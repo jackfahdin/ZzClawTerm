@@ -1,6 +1,6 @@
 use super::effects::{TransferEventContext, TransferEventEffects};
 use super::transfer_event_paths_match;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::transfer_widgets::format_file_size;
 use crate::models::{
     TransferBrowserChildrenMenuStatus, TransferBrowserPathMenuKind, TransferBrowserPathMenuState,
@@ -12,7 +12,7 @@ use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn apply_transfer_browser_event(
         &mut self,
         event: TransferJobEvent,

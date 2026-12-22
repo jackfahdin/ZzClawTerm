@@ -19,7 +19,7 @@ use zzclawterm_transport::{
 use zzclawterm_ui::nya_root;
 use serde_json::json;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::runtime_auth::state::{
     AuthMethod, CredentialResponseSender, RuntimeAuthenticationContext, RuntimeAuthenticationForm,
     SaveDestination,
@@ -29,7 +29,7 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct PromptHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     _app_subscription: Subscription,
 }
 
@@ -106,7 +106,7 @@ fn hosted<'a>(
     root: &Path,
     state: CredentialPromptState,
     dimensions: (f32, f32),
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     cx.update(|cx| cx.set_reduce_motion(true));
     let app = app_with_visible_local_session(cx, root, "terminal");
     app.update(cx, |app, cx| {
@@ -126,7 +126,7 @@ fn hosted<'a>(
     (app, cx)
 }
 
-fn draw(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn draw(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
     cx.update(|window, cx| {
         app.update(cx, |_, cx| cx.notify());

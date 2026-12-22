@@ -305,7 +305,7 @@ pub struct BlockingJobScheduler {
 
 impl BlockingJobScheduler {
     pub fn new() -> Self {
-        Self::try_new().expect("start NyaTerm blocking job scheduler")
+        Self::try_new().expect("start ZzClawTerm blocking job scheduler")
     }
 
     pub fn try_new() -> Result<Self, SchedulerStartError> {

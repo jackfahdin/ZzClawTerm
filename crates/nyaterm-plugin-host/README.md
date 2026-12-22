@@ -1,4 +1,4 @@
-# NyaTerm 扩展平台 v2
+# ZzClawTerm 扩展平台 v2
 
 ## 设计与职责
 

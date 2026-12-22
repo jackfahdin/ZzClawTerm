@@ -1,6 +1,6 @@
 use gpui::{AppContext as _, Context, IntoElement, Point, Render, Window, div, prelude::*, rgb};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{SecurityAuthTab, SecurityDropTarget};
 use crate::theme::ThemePalette;
 
@@ -67,8 +67,8 @@ pub(super) fn security_sortable_row(
     tab: SecurityAuthTab,
     id: String,
     palette: ThemePalette,
-    app: &NyaTermApp,
-    cx: &mut Context<NyaTermApp>,
+    app: &ZzClawTermApp,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let target = app
         .security

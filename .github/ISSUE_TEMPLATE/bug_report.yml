@@ -1,5 +1,5 @@
 name: 🐛 缺陷报告 / Bug report
-description: 报告 NyaTerm 的问题 / Report an issue with NyaTerm
+description: 报告 ZzClawTerm 的问题 / Report an issue with ZzClawTerm
 title: "[Bug]: "
 labels: ["bug"]
 
@@ -50,7 +50,7 @@ body:
     validations:
       required: true
     attributes:
-      label: NyaTerm 版本 / NyaTerm version
+      label: ZzClawTerm 版本 / ZzClawTerm version
       placeholder: 例如 / e.g. v1.0.0
 
   - type: dropdown

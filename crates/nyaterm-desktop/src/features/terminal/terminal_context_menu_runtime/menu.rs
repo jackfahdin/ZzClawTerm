@@ -3,7 +3,7 @@ use super::quick_highlight::{
     CUSTOM_HIGHLIGHT_SWATCH_INDEX, VISIBLE_QUICK_COLOR_COUNT, quick_color, quick_color_tooltip,
 };
 use crate::features::terminal::state::TerminalContextWord;
-use crate::features::{NyaTermApp, session::SerialUploadProtocol};
+use crate::features::{ZzClawTermApp, session::SerialUploadProtocol};
 use crate::models::{AiPreparedRequest, NavItem, SettingsTab};
 use gpui::Context;
 use zzclawterm_core::{AiAction, AiContext};
@@ -19,7 +19,7 @@ fn swatch_rgb(hex: &str) -> u32 {
     u32::from_str_radix(digits, 16).unwrap_or(0xffffff)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Drop the transient word resolved from the previous right-click. Called
     /// before every terminal right-click so a mouse-report or non-menu action
     /// cannot leave stale highlight text behind.
@@ -735,7 +735,7 @@ fn terminal_ai_prepared_request(
 mod tests {
     use super::terminal_ai_prepared_request;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::features::translation::TranslationFeatureState;
     use gpui::{AppContext as _, TestAppContext, px};
@@ -759,7 +759,7 @@ mod tests {
         ))
     }
 
-    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         let root = unique_test_dir("app");
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
@@ -773,7 +773,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     fn labels(items: &[NyaMenuItem]) -> Vec<&str> {

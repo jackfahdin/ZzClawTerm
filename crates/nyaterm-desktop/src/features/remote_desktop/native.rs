@@ -11,12 +11,12 @@ use zzclawterm_windows_rdp::NativeRdpControl;
 use raw_window_handle::RawWindowHandle;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 use super::runtime::fit_window_display_metrics;
 use super::state::{RemoteDesktopSessionState, native_rdp_state_is_displayable};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn native_rdp_view(
         &mut self,
         session_id: String,

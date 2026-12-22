@@ -56,7 +56,7 @@ Command scripts support `{{variableName}}` placeholders for dynamic parameters, 
 docker exec -it {{container_name}} bash
 ```
 
-When you run the command, NyaTerm opens a variable input dialog so the template can be completed before sending it.
+When you run the command, ZzClawTerm opens a variable input dialog so the template can be completed before sending it.
 
 ## Escape sequences and pauses
 
@@ -82,7 +82,7 @@ This script sends `admin` and Enter, waits one second, sends `secret` and Enter,
 
 Targets are fixed when the script starts sending (after submitting any variables). Switching tabs during a pause keeps the same targets. New quick commands, typing, or pasting into a target cancel the remaining steps for that session; other targets continue. Disconnecting or closing a session also cancels its remaining steps.
 
-Cancellation only stops content that has not been sent. A prefix already sent to the remote terminal remains there, and new input may be appended to it. For example, replacing `old\pobsolete` with `new command` during the pause may send `oldnew command` to the terminal. Check the remote prompt and existing input before continuing, especially during login interactions. NyaTerm does not automatically send Ctrl+C or clear input because control characters have different meanings across devices and interactive programs.
+Cancellation only stops content that has not been sent. A prefix already sent to the remote terminal remains there, and new input may be appended to it. For example, replacing `old\pobsolete` with `new command` during the pause may send `oldnew command` to the terminal. Check the remote prompt and existing input before continuing, especially during login interactions. ZzClawTerm does not automatically send Ctrl+C or clear input because control characters have different meanings across devices and interactive programs.
 
 With synchronized input, or with **Send to all sessions**, every session receives the same staged writes.
 
@@ -120,7 +120,7 @@ Common ways to categorize:
 
 ## Export quick commands
 
-Click **Export Commands** in the upper-right corner of the Quick Commands panel to export the current commands and categories as a NyaTerm JSON file. The exported file can be used to:
+Click **Export Commands** in the upper-right corner of the Quick Commands panel to export the current commands and categories as a ZzClawTerm JSON file. The exported file can be used to:
 
 - Merging into another device with **Import Quick Commands**
 - Sharing a team template
@@ -146,11 +146,11 @@ On Windows, look under your user directory:
 C:\Users\<username>\.wind\profiles\default.v10\terminal\quickbar.config
 ```
 
-Choose **WindTerm Quickbar**, then select this `quickbar.config` file. NyaTerm reads fields such as `quick.label`, `quick.text`, `quick.group`, and `quick.uuid`. WindTerm commands with `quick.type` set to `Send Text` are imported as **Append to prompt** so imported scripts are not executed immediately when clicked.
+Choose **WindTerm Quickbar**, then select this `quickbar.config` file. ZzClawTerm reads fields such as `quick.label`, `quick.text`, `quick.group`, and `quick.uuid`. WindTerm commands with `quick.type` set to `Send Text` are imported as **Append to prompt** so imported scripts are not executed immediately when clicked.
 
 ### Import from a JSON file
 
-Choose **NyaTerm JSON** to import a file like this:
+Choose **ZzClawTerm JSON** to import a file like this:
 
 ```json
 {

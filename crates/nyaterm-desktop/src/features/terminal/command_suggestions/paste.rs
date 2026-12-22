@@ -6,7 +6,7 @@ use zzclawterm_terminal::TerminalSnapshot;
 use std::sync::Arc;
 
 use super::state::CommandSuggestionState;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 pub(in crate::features::terminal) struct SuggestionPasteContext {
     pub(in crate::features::terminal) session_id: String,
@@ -30,7 +30,7 @@ impl SuggestionPasteContext {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::terminal) fn validate_command_suggestion_input(
         &mut self,
         context: &SuggestionPasteContext,

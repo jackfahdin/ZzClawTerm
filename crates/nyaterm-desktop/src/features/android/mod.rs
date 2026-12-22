@@ -399,7 +399,7 @@ impl AndroidFeatureState {
         &mut self,
         bundle: AndroidTabTransfer,
         files: &mut crate::features::file_manager::FileManagerFeatureState,
-        app: Entity<crate::features::NyaTermApp>,
+        app: Entity<crate::features::ZzClawTermApp>,
         cx: &mut gpui::App,
     ) {
         let _transfer_discovery = bundle.discovery;

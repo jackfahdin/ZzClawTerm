@@ -15,12 +15,12 @@ use rmcp::{ErrorData as McpError, RoleServer, ServerHandler};
 use serde_json::{Map, Value, json};
 
 #[derive(Clone)]
-pub(crate) struct NyaTermMcp {
+pub(crate) struct ZzClawTermMcp {
     pub(crate) bridge: BridgeClient,
     pub(crate) tools: Arc<Vec<Tool>>,
 }
 
-impl NyaTermMcp {
+impl ZzClawTermMcp {
     pub(crate) fn with_discovery_path(mut self, path: std::path::PathBuf) -> Self {
         self.bridge = self.bridge.with_discovery_path(path);
         self
@@ -34,14 +34,14 @@ impl NyaTermMcp {
     }
 }
 
-impl ServerHandler for NyaTermMcp {
+impl ServerHandler for ZzClawTermMcp {
     fn get_info(&self) -> ServerInfo {
         ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new(
                 "zzclawterm-mcp",
                 env!("CARGO_PKG_VERSION"),
             ))
-            .with_instructions("Use connection_list to discover saved hosts. When target parameters are advertised, prefer terminal_start with a connection target for noninteractive SSH commands and SFTP tools with the same target for file operations. Open a session only for an interactive terminal. NyaTerm enforces permissions and approvals.")
+            .with_instructions("Use connection_list to discover saved hosts. When target parameters are advertised, prefer terminal_start with a connection target for noninteractive SSH commands and SFTP tools with the same target for file operations. Open a session only for an interactive terminal. ZzClawTerm enforces permissions and approvals.")
     }
 
     async fn call_tool(
@@ -50,7 +50,7 @@ impl ServerHandler for NyaTermMcp {
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
         if !self.tools.iter().any(|item| item.name == request.name) {
-            return Err(McpError::invalid_params("Unknown NyaTerm tool", None));
+            return Err(McpError::invalid_params("Unknown ZzClawTerm tool", None));
         }
         // The feature guards below read connection-negotiated state and must
         // not race the first bridge connection (the same race tools/list had);
@@ -58,25 +58,25 @@ impl ServerHandler for NyaTermMcp {
         // no-op once connected.
         self.bridge.ensure_connected().await;
         if request.name == tool::SFTP_READ_IMAGE && !self.bridge.supports_read_image() {
-            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected NyaTerm Host does not support inline images."})).into());
+            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected ZzClawTerm Host does not support inline images."})).into());
         }
         if !zzclawterm_mcp_protocol::transfers::transfer_tool_supported(
             &request.name,
             self.bridge.supports_file_upload(),
             self.bridge.supports_file_download(),
         ) {
-            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected NyaTerm Host does not support this file transfer tool."})).into());
+            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected ZzClawTerm Host does not support this file transfer tool."})).into());
         }
         if matches!(
             request.name.as_ref(),
             tool::TERMINAL_START | tool::TERMINAL_POLL | tool::TERMINAL_STOP
         ) && !self.bridge.supports_lifecycle()
         {
-            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected NyaTerm Host does not support terminal jobs."})).into());
+            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected ZzClawTerm Host does not support terminal jobs."})).into());
         }
         let mut arguments = Value::Object(request.arguments.unwrap_or_default());
         if arguments.get("target").is_some() && !self.bridge.supports_connection_targets() {
-            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected NyaTerm Host does not support execution targets."})).into());
+            return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected ZzClawTerm Host does not support execution targets."})).into());
         }
         let wait = terminal_start::StartWait::take(&request.name, &mut arguments)
             .map_err(|message| McpError::invalid_params(message, None))?;
@@ -187,7 +187,7 @@ impl ServerHandler for NyaTermMcp {
                         properties.remove("mode");
                         properties.remove("idempotencyKey");
                         item.description = Some(
-                            "Open a saved terminal connection as a new NyaTerm session.".into(),
+                            "Open a saved terminal connection as a new ZzClawTerm session.".into(),
                         );
                     }
                     tool::TERMINAL_EXECUTE => {

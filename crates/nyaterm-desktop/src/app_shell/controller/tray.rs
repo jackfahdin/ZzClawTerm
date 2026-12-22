@@ -139,7 +139,7 @@ impl DesktopController {
     pub(super) fn tray_apps(
         &self,
         cx: &gpui::App,
-    ) -> Vec<(WorkspaceId, gpui::Entity<crate::features::NyaTermApp>)> {
+    ) -> Vec<(WorkspaceId, gpui::Entity<crate::features::ZzClawTermApp>)> {
         let mut apps: Vec<_> = self
             .windows
             .iter()
@@ -287,7 +287,7 @@ impl DesktopController {
                 .handle
                 .update(cx, |_, window, cx| show_tray_window(window, cx));
         } else if let Err(error) = self.open_workspace(OpenWorkspaceRequest::default(), cx) {
-            tracing::error!(%error, "could not show NyaTerm window");
+            tracing::error!(%error, "could not show ZzClawTerm window");
         }
     }
 
@@ -308,7 +308,7 @@ impl DesktopController {
             TrayAction::Show => self.show_recent_tray_window(cx),
             TrayAction::NewWindow => {
                 if let Err(error) = self.open_workspace(OpenWorkspaceRequest::default(), cx) {
-                    tracing::error!(%error, "could not open NyaTerm window");
+                    tracing::error!(%error, "could not open ZzClawTerm window");
                 }
             }
             TrayAction::Quit => self.request_quit(cx),

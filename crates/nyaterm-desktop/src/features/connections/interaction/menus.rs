@@ -5,12 +5,12 @@ use gpui::{Context, Window};
 use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use zzclawterm_core::{ConnectionType, SavedConnection};
 
-use crate::features::{NyaTermApp, session::SavedConnectionStartOptions};
+use crate::features::{ZzClawTermApp, session::SavedConnectionStartOptions};
 
 // Keep ordinary selections quick while making large accidental launches reviewable.
 const BULK_CONNECTION_CONFIRM_THRESHOLD: usize = 20;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prepare_connection_context_menu(
         &mut self,
         connection_id: String,

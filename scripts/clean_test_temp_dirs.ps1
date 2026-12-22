@@ -36,7 +36,7 @@ foreach ($directory in Get-ChildItem -LiteralPath $tempRoot -Directory -Filter "
 
 if (-not $Apply) {
     $candidates
-    Write-Host "Found $($candidates.Count) stale NyaTerm test director$(if ($candidates.Count -eq 1) { 'y' } else { 'ies' })."
+    Write-Host "Found $($candidates.Count) stale ZzClawTerm test director$(if ($candidates.Count -eq 1) { 'y' } else { 'ies' })."
     Write-Host "Run again with -Apply to remove them."
     exit 0
 }
@@ -45,4 +45,4 @@ foreach ($candidate in $candidates) {
     Remove-Item -LiteralPath $candidate -Recurse -Force
 }
 
-Write-Host "Removed $($candidates.Count) stale NyaTerm test director$(if ($candidates.Count -eq 1) { 'y' } else { 'ies' })."
+Write-Host "Removed $($candidates.Count) stale ZzClawTerm test director$(if ($candidates.Count -eq 1) { 'y' } else { 'ies' })."

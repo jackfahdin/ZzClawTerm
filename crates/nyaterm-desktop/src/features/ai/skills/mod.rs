@@ -4,7 +4,7 @@ mod generate;
 mod output;
 mod view;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use gpui::{Context, PathPromptOptions};
 use zzclawterm_core::ai::{
     AiAgentKind, AiMode,
@@ -72,7 +72,7 @@ enum ResultData {
     Imported(Box<Skill>),
     Exported,
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn skill_dir(&self) -> PathBuf {
         self.runtime.config_dir().join("skills")
     }

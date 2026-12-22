@@ -7,7 +7,7 @@ use gpui::{
 };
 use zzclawterm_ui::NyaSwitch;
 
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::ConnectionEditorSelect;
 
 use super::super::super::list::{ConnectionEditorRenderContext, connection_editor_select};
@@ -15,7 +15,7 @@ use super::ConnectionEditorSectionContext;
 
 pub(super) fn connection_editor_recording_section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

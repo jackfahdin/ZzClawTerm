@@ -1,5 +1,5 @@
 use super::TransferBrowserAvailability;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferBrowserColumnResizeState, TransferBrowserColumnWidths, TransferJobRowSnapshot,
     TransferRenameState,
@@ -119,7 +119,7 @@ pub(in crate::features) struct TransferSnapshot {
 
 pub(in crate::features) struct TransferPanel {
     /// Weak, so the panel does not keep the app alive.
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     snapshot: Option<TransferSnapshot>,
     pub(super) queue_scroll: gpui::ListState,
     queue_positions: HashMap<String, usize>,
@@ -131,7 +131,7 @@ pub(in crate::features) struct TransferPanel {
 }
 
 impl TransferPanel {
-    pub(in crate::features) fn new(app: WeakEntity<NyaTermApp>) -> Self {
+    pub(in crate::features) fn new(app: WeakEntity<ZzClawTermApp>) -> Self {
         Self {
             app,
             snapshot: None,
@@ -232,7 +232,7 @@ impl TransferPanel {
     pub(in crate::features::pages::transfers) fn with_app<R: Default>(
         &self,
         cx: &mut Context<Self>,
-        f: impl FnOnce(&mut NyaTermApp, &mut Context<NyaTermApp>) -> R,
+        f: impl FnOnce(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) -> R,
     ) -> R {
         let Some(app) = self.app.upgrade() else {
             return R::default();
@@ -245,7 +245,7 @@ impl TransferPanel {
     }
 
     /// A weak handle for a deferred callback. Render must not use it.
-    pub(in crate::features::pages::transfers) fn app_handle(&self) -> WeakEntity<NyaTermApp> {
+    pub(in crate::features::pages::transfers) fn app_handle(&self) -> WeakEntity<ZzClawTermApp> {
         self.app.clone()
     }
 
@@ -279,7 +279,7 @@ impl Render for TransferPanel {
         {
             self.paint_count += 1;
         }
-        // Zero `NyaTermApp` access, diagnostics included: GPUI records every entity
+        // Zero `ZzClawTermApp` access, diagnostics included: GPUI records every entity
         // read during a draw, so one app read here would put this panel back on the
         // app's invalidation path and undo the isolation.
         super::transfer_panel(self, window, cx)
@@ -310,7 +310,7 @@ pub(in crate::features) fn reset_queue_scroll(
 #[cfg(test)]
 mod tests {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::NavItem;
     use crate::test_support::TestConfigDir;
     use gpui::{
@@ -322,7 +322,7 @@ mod tests {
     use std::path::Path;
     use std::time::{Duration, Instant};
 
-    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
@@ -338,14 +338,14 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     /// Mirrors what `single_side_panel` gives the real panel: a constrained,
     /// definitely-sized body and the same cached style. Measuring `.cached()` against
     /// anything looser would not measure the shipped layout.
     struct AppHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
 
     impl Render for AppHost {
@@ -442,15 +442,15 @@ mod tests {
     fn hosted<'a>(
         cx: &'a mut TestAppContext,
         root: &Path,
-    ) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         let app = app(cx, root);
         host_app(cx, app)
     }
 
     fn host_app(
         cx: &mut TestAppContext,
-        app: Entity<NyaTermApp>,
-    ) -> (Entity<NyaTermApp>, &mut VisualTestContext) {
+        app: Entity<ZzClawTermApp>,
+    ) -> (Entity<ZzClawTermApp>, &mut VisualTestContext) {
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
             app.open_or_toggle_panel(NavItem::Transfers, cx);
@@ -477,7 +477,7 @@ mod tests {
     fn hosted_file_browser<'a>(
         cx: &'a mut TestAppContext,
         root: &Path,
-    ) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         let (app, vcx) = hosted(cx, root);
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -1592,7 +1592,7 @@ mod tests {
         vcx.update(|_, cx| assert_eq!(app.read(cx).transfer.browser_view().path, &target));
     }
 
-    fn wait_for_browser(vcx: &mut VisualTestContext, app: &Entity<NyaTermApp>) {
+    fn wait_for_browser(vcx: &mut VisualTestContext, app: &Entity<ZzClawTermApp>) {
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
             vcx.run_until_parked();
@@ -1618,7 +1618,7 @@ mod tests {
 
     fn show_path_menu(
         vcx: &mut VisualTestContext,
-        app: &Entity<NyaTermApp>,
+        app: &Entity<ZzClawTermApp>,
         menu: crate::models::TransferBrowserPathMenuState,
     ) {
         vcx.update(|_, cx| {
@@ -1631,7 +1631,7 @@ mod tests {
         draw_path_fixture(vcx);
     }
 
-    fn show_favorites_menu(vcx: &mut VisualTestContext, app: &Entity<NyaTermApp>, x: f32, y: f32) {
+    fn show_favorites_menu(vcx: &mut VisualTestContext, app: &Entity<ZzClawTermApp>, x: f32, y: f32) {
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.open_transfer_browser_favorites_menu(
@@ -2922,7 +2922,7 @@ mod tests {
         });
     }
 
-    fn paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+    fn paints(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
         app.read(cx).transfer_panel.read(cx).paint_count()
     }
 

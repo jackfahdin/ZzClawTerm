@@ -1,12 +1,12 @@
 use gpui::Context;
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::SecurityAuthTab;
 
 use super::jobs::{SecurityStoreLocation, load_security_catalog};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn reorder_security_entries(
         &mut self,
         tab: SecurityAuthTab,

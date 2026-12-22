@@ -4,7 +4,7 @@ use gpui::{
 };
 use zzclawterm_ui::{NyaDialogWindowExt as _, init_components, nya_root};
 
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct Host {
@@ -18,10 +18,10 @@ impl Render for Host {
 }
 
 fn open_creation_dialog(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     folder: bool,
     window: &mut Window,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) {
     if folder {
         app.open_transfer_new_folder_dialog_at("/test".into(), window, cx);

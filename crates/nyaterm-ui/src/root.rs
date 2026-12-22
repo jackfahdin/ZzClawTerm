@@ -8,7 +8,7 @@ use gpui::{
 use crate::input_focus::schedule_nya_input_blur_on_outside_pointer_down;
 use crate::theme_bridge::component_typography;
 
-/// NyaTerm's component root type.
+/// ZzClawTerm's component root type.
 ///
 /// Keep this alias inside `zzclawterm-ui` so feature modules do not depend on the
 /// third-party root type directly. Windows that render component-backed
@@ -1040,7 +1040,7 @@ mod tests {
 
     /// A list that owns the only context menu and aims it from its rows.
     ///
-    /// This is the shape a NyaTerm list has to compose: the list carries one
+    /// This is the shape a ZzClawTerm list has to compose: the list carries one
     /// `NyaContextMenu`, resets the target on capture, and each row re-aims it
     /// from its own capture handler.
     struct ListContextMenuFixture {

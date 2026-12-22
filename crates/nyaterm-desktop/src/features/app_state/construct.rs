@@ -1,4 +1,4 @@
-use super::{NyaTermApp, NyaTermProcessEntities, NyaTermStoreClients};
+use super::{ZzClawTermApp, ZzClawTermProcessEntities, ZzClawTermStoreClients};
 use crate::app_shell::session_hub::SessionHub;
 use crate::features::ai::{
     AiFeatureFocus, AiFeatureInit, AiFeatureState, AiPanel, ai_active_profile_drafts,
@@ -52,17 +52,17 @@ use zzclawterm_terminal::TerminalOutputDecoder;
 use rust_i18n::t;
 use std::collections::HashMap;
 use std::sync::Arc;
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn from_bootstrap(
         runtime: AppRuntime,
         stores: crate::entities::UiStoreHandles,
-        process_entities: NyaTermProcessEntities,
+        process_entities: ZzClawTermProcessEntities,
         workspace_init: crate::app_shell::WorkspaceInitSnapshot,
-        store_clients: NyaTermStoreClients,
+        store_clients: ZzClawTermStoreClients,
         session_hub: SessionHub,
         cx: &mut Context<Self>,
     ) -> Self {
-        let NyaTermProcessEntities {
+        let ZzClawTermProcessEntities {
             process_state,
             update,
             plugins,
@@ -74,7 +74,7 @@ impl NyaTermApp {
         let ssh_connections = session_hub.ssh_connections();
         let security_keys = session_hub.security_keys();
         zzclawterm_core::warm_terminal_input_tracker();
-        let NyaTermStoreClients {
+        let ZzClawTermStoreClients {
             ui: store_ui,
             blocking: store_blocking,
         } = store_clients;
@@ -652,14 +652,14 @@ impl NyaTermApp {
         let mut app = Self::from_bootstrap(
             runtime,
             stores,
-            NyaTermProcessEntities::new(
+            ZzClawTermProcessEntities::new(
                 process_state,
                 update,
                 cx.new(|_| crate::features::plugins::PluginProcess::empty()),
                 Default::default(),
             ),
             workspace_init,
-            NyaTermStoreClients::new(store_ui, store_blocking),
+            ZzClawTermStoreClients::new(store_ui, store_blocking),
             SessionHub::new(),
             cx,
         );

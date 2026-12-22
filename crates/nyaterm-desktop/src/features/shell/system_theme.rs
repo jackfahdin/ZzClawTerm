@@ -3,7 +3,7 @@
 use gpui::{Context, Window, WindowAppearance};
 use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 pub(in crate::features) fn system_appearance(appearance: WindowAppearance) -> SystemAppearance {
     match appearance {
@@ -12,7 +12,7 @@ pub(in crate::features) fn system_appearance(appearance: WindowAppearance) -> Sy
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn icon_system_appearance(&self) -> SystemAppearance {
         self.settings.system_appearance()
     }

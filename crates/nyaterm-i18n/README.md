@@ -1,6 +1,6 @@
 # zzclawterm-i18n
 
-Owns NyaTerm's seven translation catalogs, legacy locale aliases, stable
+Owns ZzClawTerm's seven translation catalogs, legacy locale aliases, stable
 picker ordering and one-time preload. It has no workspace or GPUI dependencies.
 
 ## Ownership

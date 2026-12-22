@@ -14,7 +14,7 @@ use effects::{
     ZmodemUploadStart,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::transfer_widgets::format_transfer_progress;
 use crate::models::{
     TransferExternalSyncPromptState, TransferJobEvent, TransferJobKind, TransferJobOutput,
@@ -25,7 +25,7 @@ use zzclawterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
 use rust_i18n::t;
 use std::collections::HashMap;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Apply one job event, reporting whether the UI needs a repaint.
     pub(super) fn apply_transfer_event(
         &mut self,

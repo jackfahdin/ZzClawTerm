@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::x11_service::X11Service;
 use futures::future::BoxFuture;
 use gpui::{BackgroundExecutor, Context};
@@ -75,7 +75,7 @@ impl X11ServerProvider for Provider {
         }
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn x11_startup(&self, cx: &mut Context<Self>) -> X11Startup {
         let service = self
             .desktop_controller

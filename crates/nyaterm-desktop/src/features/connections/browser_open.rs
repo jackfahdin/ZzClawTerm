@@ -3,7 +3,7 @@ use zzclawterm_core::SavedConnection;
 use zzclawterm_core::browser::{BrowserOpenMode, browser_url_host, normalize_browser_url};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::browser::BrowserFeature;
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::features::session::SavedConnectionStartOptions;
@@ -14,7 +14,7 @@ enum ExternalBrowserNotice {
     UnsupportedProxy,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Opens a browser connection, embedded or external, as the policy decides.
     ///
     /// No session is created either way: a browser connection has no transport,
@@ -217,7 +217,7 @@ impl NyaTermApp {
         cx.notify();
     }
 
-    /// Opens the connection inside a NyaTerm tab.
+    /// Opens the connection inside a ZzClawTerm tab.
     ///
     /// The helper itself starts on the next layout pass, because only then is the
     /// parent window handle available; this call only creates the tab and starts

@@ -13,14 +13,14 @@ use zzclawterm_store::StoreDomain;
 use zzclawterm_transport::SessionKind;
 
 use crate::features::{
-    NyaTermApp, runtime_jobs::AiAgentLoopState, runtime_jobs::AiAgentStepStatus,
+    ZzClawTermApp, runtime_jobs::AiAgentLoopState, runtime_jobs::AiAgentStepStatus,
     runtime_jobs::await_blocking_job,
 };
 
 use super::ai_jobs::observation_summary;
 use super::presentation::AiAgentStepKind;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn upsert_ai_agent_step(
         &mut self,
         step_index: u16,
@@ -207,7 +207,7 @@ impl NyaTermApp {
                 operation_id: None,
                 id: execution_id.clone(),
                 owner: format!("ai-session:{}", self.ai.chat_session_id()),
-                source: "NyaTerm Agent".into(),
+                source: "ZzClawTerm Agent".into(),
                 track_insertion: true,
                 session_id: terminal_session_id.into(),
                 command: card.command.clone(),

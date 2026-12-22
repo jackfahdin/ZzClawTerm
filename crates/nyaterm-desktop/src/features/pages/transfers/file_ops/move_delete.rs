@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::transfers::confirmations::file_delete_body;
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use crate::models::{
@@ -14,7 +14,7 @@ use zzclawterm_files::file_browser::{
 use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_transfer_move_dialog(
         &mut self,
         identity: String,

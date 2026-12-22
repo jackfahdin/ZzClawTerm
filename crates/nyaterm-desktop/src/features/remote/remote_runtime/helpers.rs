@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use zzclawterm_remote_ops::docker::RemoteDockerOverview;
 use zzclawterm_remote_ops::host::HostTarget;
 
@@ -10,7 +10,7 @@ pub(in crate::features) struct ActiveSshRuntimeContext {
     pub(in crate::features) docker_state: zzclawterm_remote_ops::docker::DockerConnectionState,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn local_host_tools_unsupported(&self) -> bool {
         cfg!(windows) && self.session.active_is_local_pty()
     }

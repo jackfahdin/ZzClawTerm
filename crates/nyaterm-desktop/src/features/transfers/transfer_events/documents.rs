@@ -1,6 +1,6 @@
 use super::effects::{TransferEventContext, TransferEventEffects};
 use super::transfer_event_remote_parent_path;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::format_permissions_octal;
 use crate::features::transfers::state::TransferEditorSaveOutcome;
 use crate::models::{
@@ -13,7 +13,7 @@ use zzclawterm_ui::NyaDialogWindowExt as _;
 use rust_i18n::t;
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn apply_transfer_documents_event(
         &mut self,
         event: TransferJobEvent,

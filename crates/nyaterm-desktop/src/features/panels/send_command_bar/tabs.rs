@@ -11,7 +11,7 @@ use rust_i18n::t;
 
 use super::super::send_command_compact_tip;
 use super::state::{SendCommandBarViewState, SendCommandDensity};
-use crate::features::{NyaTermApp, panels::SendCommandTabId, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, panels::SendCommandTabId, text_inputs::TextInputSetup};
 
 pub(super) fn display_send_tab_name(name: &str) -> String {
     if !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_digit()) {
@@ -30,7 +30,7 @@ pub(super) fn send_tab_scroll_x(current_x: f32, max_x: f32, delta_x: f32, delta_
     (current_x + dominant).clamp(-max_x.max(0.), 0.)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn select_send_tab(
         &mut self,
         id: SendCommandTabId,

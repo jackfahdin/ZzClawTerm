@@ -210,14 +210,14 @@ pub(crate) fn write_target(
     })
 }
 
-/// Infix NyaTerm's own FTP client appends while it streams an upload. The part
+/// Infix ZzClawTerm's own FTP client appends while it streams an upload. The part
 /// file is renamed over the target once every byte is written, so notices and
 /// transfer rows name the logical target instead of the file that only exists
 /// mid-transfer. Other uploads keep the exact name the client asked for.
 const PART_INFIX: &str = ".zzclawterm-part-";
 
 /// The name to report for an upload target: the final name when the client is
-/// streaming to a NyaTerm part file, otherwise `virtual_path` unchanged.
+/// streaming to a ZzClawTerm part file, otherwise `virtual_path` unchanged.
 pub(crate) fn upload_notice_path(virtual_path: &str) -> &str {
     let Some((base, suffix)) = virtual_path.rsplit_once(PART_INFIX) else {
         return virtual_path;

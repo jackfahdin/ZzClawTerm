@@ -1,5 +1,5 @@
 use super::transfer_jobs::submit_transfer_cancellable_blocking_job;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferBrowserContextTarget, TransferJobEvent, TransferJobKind, TransferJobOutput,
     TransferJobResult, TransferJobState, TransferJobStatus,
@@ -9,7 +9,7 @@ use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_join};
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn request_missing_expanded_tree_listings(
         &mut self,
         cx: &mut Context<Self>,

@@ -9,7 +9,7 @@ use zzclawterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
 use rust_i18n::t;
 use std::time::Instant;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::command_suggestions::paste::SuggestionPasteContext;
 use crate::features::terminal::editing_payload::shell_edit_payload;
 use crate::features::terminal::editing_state::SnapshotEvidence;
@@ -18,7 +18,7 @@ use crate::models::{
     strip_bracketed_paste_markers,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn paste_from_clipboard(
         &mut self,
         window: &mut Window,
@@ -782,7 +782,7 @@ mod tests {
         ParentElement as _, Render, Styled as _, TestAppContext, div,
     };
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::strip_bracketed_paste_markers;
     use crate::test_support::TestConfigDir;
@@ -793,7 +793,7 @@ mod tests {
     };
 
     struct FocusHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
 
     impl Render for FocusHost {
@@ -811,7 +811,7 @@ mod tests {
     #[test]
     fn bracketed_paste_wraps_wire_bytes_without_reencoding_body() {
         let body = [0xb2, 0xe2, b'\n'];
-        let wrapped = NyaTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(&body, true);
+        let wrapped = ZzClawTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(&body, true);
 
         assert!(wrapped.starts_with(b"\x1b[200~"));
         assert!(wrapped.ends_with(b"\x1b[201~"));
@@ -825,7 +825,7 @@ mod tests {
     fn plain_paste_wire_bytes_are_body_only() {
         let body = b"plain";
         assert_eq!(
-            NyaTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(body, false),
+            ZzClawTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(body, false),
             body
         );
     }
@@ -834,7 +834,7 @@ mod tests {
     fn existing_bracketed_paste_markers_are_not_wrapped_twice() {
         let text = strip_bracketed_paste_markers("\x1b[200~one\n二\x1b[201~");
         assert_eq!(
-            NyaTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(text.as_bytes(), true),
+            ZzClawTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(text.as_bytes(), true),
             b"\x1b[200~one\n\xe4\xba\x8c\x1b[201~"
         );
     }

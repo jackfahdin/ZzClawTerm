@@ -47,7 +47,7 @@ pub fn codex_initialize_request(id: u64, version: &str) -> Value {
         "method": "initialize",
         "id": id,
         "params": {
-            "clientInfo": { "name": "zzclawterm", "title": "NyaTerm", "version": version },
+            "clientInfo": { "name": "zzclawterm", "title": "ZzClawTerm", "version": version },
             "capabilities": { "experimentalApi": true }
         }
     })
@@ -137,9 +137,9 @@ pub fn codex_thread_resume_request_with_mcp(
     request
 }
 
-/// Codex's confirmation only permits the request to reach NyaTerm's capability
+/// Codex's confirmation only permits the request to reach ZzClawTerm's capability
 /// authorizer. It must never authorize native tools, another server, or a form
-/// asking for user data. NyaTerm still applies Confirm/Observer and session scope.
+/// asking for user data. ZzClawTerm still applies Confirm/Observer and session scope.
 pub fn codex_server_request_response(
     id: u64,
     method: &str,
@@ -201,7 +201,7 @@ pub fn codex_decline_server_request(id: u64, method: &str) -> Value {
         "mcpServer/elicitation/request" => json!({ "action": "decline", "content": null }),
         "item/tool/call" => json!({
             "success": false,
-            "contentItems": [{ "type": "inputText", "text": "Dynamic tools are disabled; use the configured NyaTerm MCP server." }]
+            "contentItems": [{ "type": "inputText", "text": "Dynamic tools are disabled; use the configured ZzClawTerm MCP server." }]
         }),
         _ => json!({ "decision": "decline" }),
     };

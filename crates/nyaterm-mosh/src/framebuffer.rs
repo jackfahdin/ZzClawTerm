@@ -13,7 +13,7 @@ const MAX_GRAPHEME_BYTES: usize = 32;
 const ALLOCATION_OVERHEAD: usize = 16;
 const ARC_OVERHEAD: usize = 2 * std::mem::size_of::<usize>() + ALLOCATION_OVERHEAD;
 
-/// Match NyaTerm's native terminal Unicode width policy.
+/// Match ZzClawTerm's native terminal Unicode width policy.
 pub(crate) fn display_cell_width(ch: char) -> Option<usize> {
     UnicodeWidthChar::width(ch).map(|width| width.min(2))
 }

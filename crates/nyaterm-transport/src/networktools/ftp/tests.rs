@@ -356,7 +356,7 @@ fn entries(dir: &std::path::Path) -> Vec<String> {
     names
 }
 
-/// The sequence NyaTerm's own FTP client uses to replace a file: upload to a
+/// The sequence ZzClawTerm's own FTP client uses to replace a file: upload to a
 /// part name, then `RNFR`/`RNTO` onto the target.
 #[test]
 fn a_part_file_is_renamed_over_the_target_when_overwriting_is_allowed() {

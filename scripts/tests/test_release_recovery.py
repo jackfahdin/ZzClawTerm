@@ -74,7 +74,7 @@ class ReleaseRecoveryTests(unittest.TestCase):
 
     def test_rejects_missing_duplicate_and_unexpected_raw_artifacts(self):
         for artifacts in (self.artifacts[:-1], self.artifacts + self.artifacts[:1],
-                          self.artifacts + [self.artifacts[0] | {"name": "NyaTerm-unexpected"}]):
+                          self.artifacts + [self.artifacts[0] | {"name": "ZzClawTerm-unexpected"}]):
             with self.assertRaisesRegex(ValueError, "inventory"):
                 release_recovery.select(self.run, 45, artifacts, self.jobs)
 

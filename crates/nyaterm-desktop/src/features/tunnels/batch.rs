@@ -1,7 +1,7 @@
 //! Group-scoped batch start/stop coordination for SSH tunnels.
 //!
 //! This is pure bookkeeping: it decides which single-tunnel jobs to dispatch
-//! next and aggregates their outcomes. Dispatch stays with `NyaTermApp`, which
+//! next and aggregates their outcomes. Dispatch stays with `ZzClawTermApp`, which
 //! reuses the ordinary single-tunnel job path, so a batch never owns an SSH
 //! transport and never blocks a GPUI callback.
 

@@ -10,7 +10,7 @@ use zzclawterm_transport::{SerialSessionConfig, TelnetSessionConfig};
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::serial_prompt_tests::{fail_serial_reconnect, hosted, prepare_serial_reconnect};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::{SessionStartResult, SessionStartSuccess};
 use crate::features::session::SavedConnectionStartOptions;
 use crate::features::test_support::app_with_visible_local_session;
@@ -159,7 +159,7 @@ fn serial_reconnect_picker_revalidates_a_saved_source_before_submitting() {
 /// A raw TCP byte sink exercises the actual queued writer on every OS. Only
 /// desktop metadata is serial; attached hardware and serial drivers are unused.
 fn loopback_serial_backend(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut TestAppContext,
 ) -> (String, TcpStream) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();

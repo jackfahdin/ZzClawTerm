@@ -19,7 +19,7 @@ use zzclawterm_ui::NyaDialogWindowExt as _;
 use raw_window_handle::RawWindowHandle;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::browser::{BrowserFeature, BrowserTab};
 use crate::models::{TerminalWindowNode, WorkspaceTabId};
 
@@ -78,7 +78,7 @@ impl SurfaceSchedule {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Whether something the page cannot paint under currently covers it.
     ///
     /// The page is a native child window on every platform, so it sits above

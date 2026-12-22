@@ -1,9 +1,9 @@
 use gpui::{Context, Window};
 use rust_i18n::t;
 
-use crate::features::{AppLifecycleEvent, NyaTermApp};
+use crate::features::{AppLifecycleEvent, ZzClawTermApp};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn has_unconfirmed_settings_changes(&self) -> bool {
         self.settings_draft_dirty() || self.has_unconfirmed_theme_changes()
     }

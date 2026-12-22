@@ -6,7 +6,7 @@ use zzclawterm_core::SshKey;
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::{authentication, bounds, draw, hosted};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::runtime_auth::state::{AuthMethod, CredentialResponseSender};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
@@ -16,7 +16,7 @@ fn click(cx: &mut VisualTestContext, selector: &'static str) {
     cx.run_until_parked();
 }
 
-fn install_key(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn install_key(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
         app.security.replace_catalog(
             vec![SshKey {
@@ -40,7 +40,7 @@ fn install_key(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
     draw(app, cx);
 }
 
-fn wait_for_editor_job(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn wait_for_editor_job(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
         draw(app, cx);

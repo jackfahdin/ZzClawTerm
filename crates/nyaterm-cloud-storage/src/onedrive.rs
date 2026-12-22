@@ -43,7 +43,7 @@ impl NativeOneDriveRemote {
     ) -> Result<Self, CloudSyncError> {
         let client = zed_reqwest::blocking::Client::builder()
             .timeout(Duration::from_secs(30))
-            .user_agent("NyaTerm")
+            .user_agent("ZzClawTerm")
             .build()
             .map_err(map_onedrive_http_error)?;
         let remote = Self {

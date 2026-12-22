@@ -32,13 +32,13 @@ mod tests;
 use toolbar::FullscreenToolbarState;
 
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     view_widgets::{child_window_root, focus_child_window_shell_if_idle},
 };
 use crate::shortcuts::{RDP_FULLSCREEN_KEY_CONTEXT, ToggleRdpFullscreen};
 
 #[cfg(windows)]
-fn is_native_rdp_session(app: &NyaTermApp, session_id: &str) -> bool {
+fn is_native_rdp_session(app: &ZzClawTermApp, session_id: &str) -> bool {
     app.remote_desktop
         .sessions
         .get(session_id)
@@ -51,7 +51,7 @@ fn is_native_rdp_session(app: &NyaTermApp, session_id: &str) -> bool {
 /// fullscreen owner. Its configured fullscreen action exits locally without
 /// reaching the remote; unbound keys forward as usual.
 struct RemoteDesktopFullscreenWindow {
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     session_id: String,
     shell_focus: FocusHandle,
     _app_observation: Option<Subscription>,
@@ -68,7 +68,7 @@ struct RemoteDesktopFullscreenWindow {
 
 impl RemoteDesktopFullscreenWindow {
     fn new(
-        app: WeakEntity<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
         session_id: String,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -209,7 +209,7 @@ impl Render for RemoteDesktopFullscreenWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Session id currently in detached fullscreen, if any.
     pub(in crate::features) fn remote_desktop_fullscreen_session(&self) -> Option<&str> {
         self.remote_desktop.fullscreen_session.as_deref()
@@ -421,7 +421,7 @@ impl NyaTermApp {
     }
 }
 
-fn open_fullscreen_window_now(app: Entity<NyaTermApp>, session_id: String, cx: &mut App) {
+fn open_fullscreen_window_now(app: Entity<ZzClawTermApp>, session_id: String, cx: &mut App) {
     // Build fullscreen options on the primary display (matches the remote
     // desktop use case) while keeping a windowed restore size.
     let restore = gpui::Bounds::centered(None, gpui::size(gpui::px(1280.), gpui::px(800.)), cx);

@@ -4,7 +4,7 @@ use serde_json::json;
 use tokio::sync::oneshot;
 
 use super::{host, queue};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::terminal_execution::TerminalExecutionPolicy;
 use crate::features::mcp::McpApprovalDecision;
 use crate::features::mcp::approval_notifications::{
@@ -13,7 +13,7 @@ use crate::features::mcp::approval_notifications::{
 };
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn post_notification(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> String {
+fn post_notification(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> String {
     cx.update(|_, cx| {
         app.update(cx, |app, cx| {
             app.schedule_mcp_approval_notification_sync(cx)

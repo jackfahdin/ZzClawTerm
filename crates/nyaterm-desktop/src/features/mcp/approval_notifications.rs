@@ -7,7 +7,7 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 use super::{McpApprovalDecision, McpApprovalRequest};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 pub(crate) const MCP_NOTIFICATION_ACTION_VIEW: &str = "view";
 pub(crate) const MCP_NOTIFICATION_ACTION_ALLOW_ONCE: &str = "allow_once";
@@ -191,7 +191,7 @@ fn risk_label(risk: &str) -> String {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     #[cfg(target_os = "macos")]
     pub(crate) fn needs_mcp_approval_attention(&self) -> bool {
         self.ai.settings_config().external_mcp.system_notification
@@ -225,7 +225,7 @@ impl NyaTermApp {
         self.mcp.approval_notifications.sync_scheduled = true;
         let this = cx.weak_entity();
         cx.defer(move |cx| {
-            let synced = NyaTermApp::update_in_main_window(&this, cx, |app, window, cx| {
+            let synced = ZzClawTermApp::update_in_main_window(&this, cx, |app, window, cx| {
                 app.mcp.approval_notifications.sync_scheduled = false;
                 app.sync_mcp_approval_notifications(window, cx);
             })

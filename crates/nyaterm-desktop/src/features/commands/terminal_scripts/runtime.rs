@@ -17,9 +17,9 @@ use std::{
 
 use super::host::{DesktopScriptHost, ScriptMessage};
 use super::{ActiveRun, ScriptBindings, ScriptLogBuffer, ScriptRunView};
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn snapshot_script_connections<'a>(
         &self,
         targets: impl Iterator<Item = &'a super::ScriptTarget>,

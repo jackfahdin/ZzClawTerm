@@ -1,19 +1,19 @@
 # 从 1.x 或 Preview 迁移到 2.0
 
-NyaTerm 2.0 使用 GPUI 原生桌面界面。请下载与操作系统、CPU 架构一致的安装包；以下流程不承诺跨架构原位升级。Windows 最低要求为 Windows 10，不支持旧版的 Windows 7 使用场景。
+ZzClawTerm 2.0 使用 GPUI 原生桌面界面。请下载与操作系统、CPU 架构一致的安装包；以下流程不承诺跨架构原位升级。Windows 最低要求为 Windows 10，不支持旧版的 Windows 7 使用场景。
 
 ## 迁移前备份
 
-完全退出 NyaTerm 后，复制完整数据目录和相关密钥文件到独立位置。稳定安装版通常使用用户目录中的 `.zzclawterm/`；便携版使用程序旁的 `data/`。备份整个便携目录可以一并保留程序、标记及密钥文件。保留原来的安装包。
+完全退出 ZzClawTerm 后，复制完整数据目录和相关密钥文件到独立位置。稳定安装版通常使用用户目录中的 `.zzclawterm/`；便携版使用程序旁的 `data/`。备份整个便携目录可以一并保留程序、标记及密钥文件。保留原来的安装包。
 
 已设置主密码时，另导出一份 `.nya` 加密备份。备份导出不能代替退出应用后的完整目录副本。不要将密钥、凭据或真实数据提交到问题报告。
 
 ## Windows 便携版
 
-1. 退出 NyaTerm，备份整个旧版便携目录。
+1. 退出 ZzClawTerm，备份整个旧版便携目录。
 2. 下载同架构的完整 2.0 便携 ZIP，先解压到临时目录。
 3. 将解压后的程序文件完整复制到旧目录，覆盖同名文件；保留旧 `data/` 和密钥，不用新包内容覆盖它们。
-4. 一并复制 `zzclawterm-rdp-helper.exe`、`zzclawterm-vnc-helper.exe`、MCP 程序及完整 ConPTY 目录。不能只替换 `NyaTerm.exe`。
+4. 一并复制 `zzclawterm-rdp-helper.exe`、`zzclawterm-vnc-helper.exe`、MCP 程序及完整 ConPTY 目录。不能只替换 `ZzClawTerm.exe`。
 5. 启动并检查版本、连接、凭据和主密码，再测试 RDP/VNC。
 
 **1.x 便携版的内置更新器不能完成此次迁移。** 它使用文件白名单且不会部署新 helper；出现更新错误时请使用上述手动流程。2.0 便携版后续更新支持完整程序包替换并保留数据。
@@ -26,7 +26,7 @@ MSI 到 NSIS 不承诺自动迁移，也不能把 EXE 当作 MSI 更新包运行
 
 ## macOS 与 Linux
 
-macOS 手动安装的用户退出应用后替换 `/Applications/NyaTerm.app`，保留用户数据目录。Homebrew 用户使用 `brew upgrade --cask zzclawterm`。
+macOS 手动安装的用户退出应用后替换 `/Applications/ZzClawTerm.app`，保留用户数据目录。Homebrew 用户使用 `brew upgrade --cask zzclawterm`。
 
 Linux AppImage 用户退出后替换同架构 AppImage 并保留可执行权限。deb/rpm 用户使用对应包管理器更新完整软件包，避免手动替换包管理器拥有的单个文件。
 

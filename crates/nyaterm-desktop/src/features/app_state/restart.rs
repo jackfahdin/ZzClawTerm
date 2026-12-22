@@ -1,9 +1,9 @@
 use gpui::Context;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn data_directory_restart_requested(&self, cx: &gpui::App) -> bool {
         self.desktop_controller
             .as_ref()

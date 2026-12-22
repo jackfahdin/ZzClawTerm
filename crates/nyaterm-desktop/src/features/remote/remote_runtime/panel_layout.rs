@@ -1,9 +1,9 @@
 //! Synchronize remote monitoring demand after active-session changes.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Re-sync the Remote panels' GPUI-facing state after the active session changed.
     ///
     /// Called from `activate_session_id`, immediately after
@@ -29,14 +29,14 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::pages::remote::RemoteMonitorKind;
     use crate::models::{NavItem, RemoteProcessSortKey};
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
     use zzclawterm_remote_ops::remote_process::RemoteProcess;
 
-    fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
@@ -57,15 +57,15 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
-    fn register_session(app: &mut NyaTermApp, session_id: &str, ssh: bool) {
+    fn register_session(app: &mut ZzClawTermApp, session_id: &str, ssh: bool) {
         register_session_with_state(app, session_id, ssh, false);
     }
 
     fn register_session_with_state(
-        app: &mut NyaTermApp,
+        app: &mut ZzClawTermApp,
         session_id: &str,
         ssh: bool,
         disconnected: bool,
@@ -147,7 +147,7 @@ mod tests {
             register_session(app, "ssh-a", true);
             register_session(app, "local-b", false);
 
-            let gpu_polling = |app: &NyaTermApp, cx: &gpui::App| {
+            let gpu_polling = |app: &ZzClawTermApp, cx: &gpui::App| {
                 app.remote_panels
                     .entity(RemoteMonitorKind::Gpu)
                     .read(cx)

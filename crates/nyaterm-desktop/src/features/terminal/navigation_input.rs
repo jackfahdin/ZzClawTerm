@@ -6,7 +6,7 @@ use zzclawterm_terminal::command_navigation::{
 use zzclawterm_terminal::{TerminalLineId, TerminalSnapshot};
 use zeroize::Zeroize;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;
 
 #[derive(Default)]
@@ -83,7 +83,7 @@ impl CommandNavigationInputState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prepare_command_navigation_input(
         &mut self,
         bytes: &[u8],

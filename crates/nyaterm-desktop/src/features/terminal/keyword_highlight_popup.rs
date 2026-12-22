@@ -8,7 +8,7 @@ use self::session_draft::{MatchInput, SessionValidation};
 
 use self::draft::RuleDraftIndex;
 use self::list::{DropPosition, KeywordListDelegate};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{
     ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
     child_window_options, child_window_root, focus_child_window_shell_if_idle,
@@ -243,7 +243,7 @@ fn merge_rules(
     Ok(merged)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Open the keyword highlight editor, or focus the window that is already
     /// open for this terminal.
     pub(in crate::features) fn open_keyword_highlight_popup(
@@ -256,7 +256,7 @@ impl NyaTermApp {
             activate_child_window(
                 &cx.entity(),
                 handle,
-                |app: &mut NyaTermApp| Some(&mut app.terminal.keyword_popup.window),
+                |app: &mut ZzClawTermApp| Some(&mut app.terminal.keyword_popup.window),
                 cx,
             );
             return;
@@ -269,7 +269,7 @@ impl NyaTermApp {
     }
 }
 
-fn open_editor(app: Entity<NyaTermApp>, session_id: String, prefill: String, cx: &mut App) {
+fn open_editor(app: Entity<ZzClawTermApp>, session_id: String, prefill: String, cx: &mut App) {
     let spec = ChildWindowSpec::modal_editor(
         t!("terminalCtx.keywordHighlightTitle").to_string(),
         880.,
@@ -324,7 +324,7 @@ struct ListSnapshotIdentity {
 }
 
 struct KeywordHighlightWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     session_id: String,
     /// Global baseline used for conflict-aware persistence. Session edits are
     /// separately validated before publication to the terminal.
@@ -364,7 +364,7 @@ struct KeywordHighlightWindow {
 
 impl KeywordHighlightWindow {
     fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         session_id: String,
         prefill: String,
         chrome: ChildWindowChrome,
@@ -2211,7 +2211,7 @@ mod tests {
         KeywordHighlightWindow, KeywordMatchOption, RuleScope, merge_rules, new_popup_rule,
         prefill_rule_from_text,
     };
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::features::view_widgets::ChildWindowSpec;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -2229,7 +2229,7 @@ mod tests {
     /// search field, so the tests drive the model directly.
     fn editor_for(
         cx: &mut TestAppContext,
-        app: gpui::Entity<NyaTermApp>,
+        app: gpui::Entity<ZzClawTermApp>,
         session_id: &str,
         prefill: &str,
     ) -> gpui::Entity<KeywordHighlightWindow> {
@@ -2924,7 +2924,7 @@ mod tests {
 mod native_probe {
     use super::KeywordHighlightWindow;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::view_widgets::ChildWindowSpec;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
@@ -2967,7 +2967,7 @@ mod native_probe {
                     startup_restore: cx.new(|_| StartupRestoreStore::default()),
                     overlays: cx.new(|_| OverlayStore::default()),
                 };
-                let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+                let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
                 app.update(cx, |app, cx| {
                     app.session.register_session_metadata(
                         "local",

@@ -222,7 +222,7 @@ fn run_protocol(
                     text = final_text;
                 }
                 if looks_like_command_plan(&text) {
-                    return Err("Codex returned a command plan instead of using NyaTerm MCP; no command was executed".to_string());
+                    return Err("Codex returned a command plan instead of using ZzClawTerm MCP; no command was executed".to_string());
                 }
                 return Ok(CodexRunResult {
                     text,

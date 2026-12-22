@@ -6,9 +6,9 @@ use zzclawterm_ui::{
 use rust_i18n::t;
 
 use super::ui_state::{ScriptRunPrompt, ScriptSource};
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn script_editor_view(
         &mut self,
         window: &mut Window,

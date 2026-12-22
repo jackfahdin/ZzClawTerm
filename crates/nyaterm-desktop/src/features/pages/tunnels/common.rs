@@ -6,7 +6,7 @@ use gpui::prelude::*;
 use gpui::{App, ClickEvent, Context, IntoElement, Window, div, px, rgb};
 use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{NetworkGroupEditorState, NetworkTab};
 
 pub(super) struct NetworkItemMenuConfig {
@@ -65,7 +65,7 @@ pub(super) fn network_move_menu_items(
     item_id: &str,
     current_group_id: Option<&str>,
     groups: impl IntoIterator<Item = (String, String)>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Vec<NyaMenuItem> {
     let groups = groups.into_iter().collect::<Vec<_>>();
     let current_group_id =
@@ -102,9 +102,9 @@ pub(super) fn network_move_menu_items(
 }
 
 pub(super) fn network_group_editor_content(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     editor: NetworkGroupEditorState,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let name_input = app
         .text_input_field(

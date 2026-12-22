@@ -72,7 +72,7 @@ function parseRelease(document: unknown): LatestRelease {
 
   const directory = `${downloadOrigin}/releases/v${version}`;
   for (const [key, file] of Object.entries(linuxPackageFiles)) {
-    packages[key as LinuxPackageKey] = `${directory}/NyaTerm_${version}_${file}`;
+    packages[key as LinuxPackageKey] = `${directory}/ZzClawTerm_${version}_${file}`;
   }
 
   return {

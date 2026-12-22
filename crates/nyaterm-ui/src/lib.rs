@@ -1,4 +1,4 @@
-//! Shared GPUI theme tokens and reusable presentation widgets for NyaTerm.
+//! Shared GPUI theme tokens and reusable presentation widgets for ZzClawTerm.
 
 pub mod action_layout;
 
@@ -120,9 +120,9 @@ pub use widgets::{
 
 #[cfg(test)]
 mod tests {
-    /// NyaTerm localises `gpui-kit`'s own widget strings by setting one
+    /// ZzClawTerm localises `gpui-kit`'s own widget strings by setting one
     /// process-wide locale, which only works because both crates read the same
-    /// `rust_i18n` global and `gpui-kit` ships the locales NyaTerm offers.
+    /// `rust_i18n` global and `gpui-kit` ships the locales ZzClawTerm offers.
     /// This pins the whole chain without mutating the global, which parallel tests
     /// would race.
     #[test]

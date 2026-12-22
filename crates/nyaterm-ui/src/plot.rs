@@ -1,4 +1,4 @@
-//! NyaTerm's plotting boundary. Callers provide data and theme colors without
+//! ZzClawTerm's plotting boundary. Callers provide data and theme colors without
 //! depending on gpui-kit's plotting types or cache lifecycle.
 
 use std::f32::consts::TAU;

@@ -39,7 +39,7 @@ use zzclawterm_ui::NyaWindowHandle;
 use zzclawterm_ui::notification::NyaNotificationKind;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;
 use zzclawterm_transport::networktools::runtime::RuntimeCommand;
 
@@ -78,7 +78,7 @@ macro_rules! networktools_log {
     };
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Share one timer across active services and diagnostics.
     fn ensure_networktools_pump(&mut self, cx: &mut Context<Self>) {
         if self.networktools.pump.is_some() {
@@ -605,7 +605,7 @@ pub(in crate::features) fn default_networktools_share_dir() -> Option<std::path:
         .or_else(|| std::env::current_dir().ok())
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Runtime commands are serialized by the background owner. Repeated clicks
     /// stay disabled until the matching result has been consumed.
     pub(in crate::features) fn toggle_networktools_service(

@@ -1,6 +1,6 @@
 pub(crate) mod model;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::sync::CloudSyncLiveState;
 use crate::models::NavItem;
 use gpui::{Context, Window};
@@ -226,7 +226,7 @@ fn build_tray(
     builder.build().map_err(|error| error.to_string())
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn tray_sync_state(&self) -> TraySyncState {
         if self.cloud_sync.job_running() {
             TraySyncState::Running

@@ -1,8 +1,8 @@
 //! Popup key ownership, dismissal and history deletion adapters.
 use super::state::command_suggestion_item_for_selection;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, KeyDownEvent};
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn dismiss_command_suggestions(&mut self, cx: &mut Context<Self>) {
         // Keep the tracked input and suppression for continued typing.
         if self.terminal.assist.commands.dismiss() {

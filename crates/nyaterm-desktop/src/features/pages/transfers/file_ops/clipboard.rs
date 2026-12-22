@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::file_operations::{
     FileOperationEndpoint, FileTransferIntent, FileTransferOperation,
 };
@@ -31,7 +31,7 @@ fn external_file_paths(cx: &gpui::App) -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn can_paste_transfer_file_clipboard(&self, cx: &gpui::App) -> bool {
         self.transfer
             .file_clipboard()

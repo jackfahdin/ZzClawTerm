@@ -3,13 +3,13 @@ use rust_i18n::t;
 use gpui::Context;
 use zzclawterm_ui::notification::NyaNotificationKind;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::tunnels::batch::{TunnelBatchAction, TunnelBatchBegin, TunnelBatchReport};
 
 /// Failures listed by name in a batch summary before the rest are counted.
 const TUNNEL_BATCH_REPORTED_FAILURES: usize = 3;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_tunnel_group(
         &mut self,
         group_id: String,

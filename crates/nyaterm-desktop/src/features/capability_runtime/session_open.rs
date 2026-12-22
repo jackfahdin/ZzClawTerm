@@ -1,6 +1,6 @@
 use super::idempotency::Lookup;
 use super::{CapabilityRequest, CapabilityRuntimeState, connection_type_name, to_value};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::session::SavedConnectionStartOptions;
 use gpui::Context;
@@ -190,7 +190,7 @@ impl CapabilityRuntimeState {
         }
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn dispatch_mcp_session_open(
         &mut self,
         request: CapabilityRequest,

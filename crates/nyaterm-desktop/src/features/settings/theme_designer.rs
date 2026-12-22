@@ -6,7 +6,7 @@ use zzclawterm_store::{StoreDomain, ThemeCommitOutcome, store_mutation};
 use zzclawterm_ui::ThemePalette;
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::features) enum ThemeIntent {
@@ -127,7 +127,7 @@ impl ThemeDesignerState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Whether quitting would silently drop a theme draft in this window.
     ///
     /// Settings is a per-window tab now, so more than one workspace can hold a

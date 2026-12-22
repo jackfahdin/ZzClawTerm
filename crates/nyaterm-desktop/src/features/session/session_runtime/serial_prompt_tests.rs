@@ -9,7 +9,7 @@ use zzclawterm_core::{ConnectionType, SavedConnection};
 use zzclawterm_transport::SessionEvent;
 use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::SavedConnectionStartOptions;
 use crate::features::session::serial_connect_prompt::SERIAL_PROMPT_CUSTOM_PORT;
 use crate::features::test_support::app_with_visible_local_session;
@@ -27,7 +27,7 @@ impl Render for Host {
 }
 
 /// A window that counts as the main window, which is what the dialog needs.
-pub(super) fn hosted(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> VisualTestContext {
+pub(super) fn hosted(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> VisualTestContext {
     cx.update(zzclawterm_ui::init_components);
     let app = app.clone();
     let handle = cx.add_window(|window, cx| {
@@ -57,7 +57,7 @@ fn serial(port_name: &str, baud_rate: u32, prompt: serde_json::Value) -> SavedCo
 
 fn open_dialog(
     cx: &mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     connection: SavedConnection,
     options: SavedConnectionStartOptions,
 ) -> VisualTestContext {
@@ -438,7 +438,7 @@ fn picking_a_listed_device_leaves_the_custom_field_behind() {
 /// A saved connection that asks at connect, and a session that opened a
 /// different device and rate than the saved hint: what the session answered is
 /// the one a reconnect has to reuse.
-pub(super) fn prepare_serial_reconnect(app: &mut NyaTermApp) {
+pub(super) fn prepare_serial_reconnect(app: &mut ZzClawTermApp) {
     let connection = serial(
         "COM7",
         115200,
@@ -532,7 +532,7 @@ fn a_failed_automatic_serial_reconnect_offers_another_device() {
     });
 }
 
-pub(super) fn fail_serial_reconnect(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>) {
+pub(super) fn fail_serial_reconnect(app: &mut ZzClawTermApp, cx: &mut Context<ZzClawTermApp>) {
     let request_id = app
         .session
         .start

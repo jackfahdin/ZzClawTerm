@@ -7,7 +7,7 @@ use gpui::{
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{NyaNumberInputOptions, NyaScrollable as _, NyaSelectableText};
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::widgets::small_button;
 
 use super::TAB_PRESET_COLORS;
@@ -37,7 +37,7 @@ fn session_info_drag_limits(viewport: (f32, f32), dialog_height: f32) -> (f32, f
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn constrain_session_info_to_viewport(&mut self) {
         let limits = session_info_drag_limits(
             self.shell.viewport_size(),
@@ -539,12 +539,12 @@ mod tests {
     };
     use zzclawterm_remote_desktop::RdpSessionConfig;
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    fn rdp_session_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn rdp_session_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         let app = app_with_visible_local_session(cx, root, "remote");
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
@@ -575,7 +575,7 @@ mod tests {
 
     fn host_app(
         cx: &mut TestAppContext,
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         window_height: f32,
     ) -> &mut VisualTestContext {
         host_app_sized(cx, app, 760., window_height)
@@ -583,7 +583,7 @@ mod tests {
 
     fn host_app_sized(
         cx: &mut TestAppContext,
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         window_width: f32,
         window_height: f32,
     ) -> &mut VisualTestContext {
@@ -604,7 +604,7 @@ mod tests {
         cx.run_until_parked();
     }
 
-    fn open_session_info(cx: &mut VisualTestContext, app: &Entity<NyaTermApp>) {
+    fn open_session_info(cx: &mut VisualTestContext, app: &Entity<ZzClawTermApp>) {
         cx.update(|window, cx| {
             app.update(cx, |app, cx| app.open_active_session_info(window, cx));
         });

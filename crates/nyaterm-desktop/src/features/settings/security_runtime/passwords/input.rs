@@ -2,12 +2,12 @@ use gpui::{Context, Modifiers, Window};
 use zzclawterm_core::SecretString;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SecurityUnlockAction;
 
 use super::SecurityPasswordLoadAction;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn bind_account_password_keys(&mut self, cx: &mut Context<Self>) {
         let app = cx.weak_entity();
         // The placeholder is not editable text. Like the connection password

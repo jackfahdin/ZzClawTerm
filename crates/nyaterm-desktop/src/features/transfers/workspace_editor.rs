@@ -1,5 +1,5 @@
 use super::remote_text_editor::RemoteTextEditor;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::WorkspaceTabId;
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*,
@@ -10,7 +10,7 @@ use rust_i18n::t;
 
 /// Retained per document, including while another tab hides its surface.
 pub(in crate::features) struct WorkspaceEditorView {
-    app: gpui::WeakEntity<NyaTermApp>,
+    app: gpui::WeakEntity<ZzClawTermApp>,
     id: String,
     editor: Option<Entity<RemoteTextEditor>>,
     focus_requested: bool,
@@ -20,7 +20,7 @@ pub(in crate::features) struct WorkspaceEditorView {
 
 impl WorkspaceEditorView {
     pub(in crate::features) fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         id: String,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -370,7 +370,7 @@ impl Render for WorkspaceEditorView {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn workspace_editor_content(
         &mut self,
         id: &str,
@@ -457,7 +457,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::{app_with_visible_local_session, editor_document};
     use crate::models::{TabDockEdge, TabDockZone, WorkspaceTabId};
     use futures::StreamExt as _;
@@ -468,7 +468,7 @@ mod tests {
     use zzclawterm_core::{InternalEditorDisplay, test_support::TestTempDir};
 
     struct WorkspaceHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
     impl Render for WorkspaceHost {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -488,7 +488,7 @@ mod tests {
     }
 
     struct EditorHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         id: String,
     }
 

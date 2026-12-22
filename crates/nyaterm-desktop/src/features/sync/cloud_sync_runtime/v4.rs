@@ -4,7 +4,7 @@ use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
 use zzclawterm_store::StoreDomain;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::sync::coordinator as cloud_sync_v4;
 use crate::features::sync::operation::{await_cloud_sync_job, lock_cloud_sync_operation};
 
@@ -17,7 +17,7 @@ enum PreviewDecision {
     Conflicts(Vec<(usize, usize)>),
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn submit_store_request_with_password_rotation<R>(
         &mut self,
         generation: u64,

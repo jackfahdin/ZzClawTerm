@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use gpui::{AppContext as _, Entity, TestAppContext};
 use zzclawterm_core::test_support::TestTempDir;
@@ -9,7 +9,7 @@ use zzclawterm_recording::recording::RecordingMode;
 use std::fs;
 use std::time::{Duration, Instant};
 
-fn fixture(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<NyaTermApp> {
+fn fixture(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<ZzClawTermApp> {
     cx.executor().allow_parking();
     let app = app_with_visible_local_session(cx, root.path(), "fixture");
     cx.update_entity(&app, |app, cx| {
@@ -32,8 +32,8 @@ fn fixture(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<NyaTermApp> {
 
 fn wait_for(
     cx: &mut TestAppContext,
-    app: &Entity<NyaTermApp>,
-    condition: impl Fn(&NyaTermApp) -> bool,
+    app: &Entity<ZzClawTermApp>,
+    condition: impl Fn(&ZzClawTermApp) -> bool,
 ) {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
@@ -49,7 +49,7 @@ fn wait_for(
     }
 }
 
-fn assert_terminal_unchanged(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) {
+fn assert_terminal_unchanged(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) {
     cx.read(|cx| {
         let app = app.read(cx);
         assert_eq!(app.terminal.session_output("fixture"), Some("fixture$ "));

@@ -3,13 +3,13 @@ use rust_i18n::t;
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
 use zzclawterm_core::truncate_preview;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::theme::ThemePalette;
 use crate::widgets::empty_panel;
 
 use super::security_auth_body_base;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn security_known_hosts_body(
         &mut self,
         palette: ThemePalette,

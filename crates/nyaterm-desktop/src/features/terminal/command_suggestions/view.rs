@@ -1,6 +1,6 @@
 //! Completion overlay layout, rendering and presentation mapping.
 use super::state::CommandSuggestionItem;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::theme::ThemePalette;
 use gpui::{
     Bounds, Context, FontWeight, IntoElement, Pixels, SharedString, anchored, div, point,
@@ -23,7 +23,7 @@ const SUGGESTION_PREVIEW_GAP: f32 = 6.0;
 const SUGGESTION_PREVIEW_MIN_HEIGHT: f32 = 32.0;
 const SUGGESTION_PREVIEW_MAX_HEIGHT: f32 = 120.0;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn suggestion_cursor_cell_for_session(
         &self,
         session_id: &str,

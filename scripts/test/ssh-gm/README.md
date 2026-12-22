@@ -1,6 +1,6 @@
 # Issue 1387: openEuler SSH-2.0 GM profile
 
-NyaTerm supports the openEuler profile `sm2-sm3` / `sm2` / `sm4-ctr` /
+ZzClawTerm supports the openEuler profile `sm2-sm3` / `sm2` / `sm4-ctr` /
 `hmac-sm3`. In the SSH algorithm editor, choose **Apply GM preset (openEuler)**.
 It populates the existing Custom lists. Compatible and Secure preferences keep
 their existing algorithms; no settings, credential, backup or known-host schema
@@ -55,7 +55,7 @@ kex->kex[KEX_SM2_SM3] = kex_gen_server;
 
 Only the fixture's listener switches to this binary; packaged files are not
 replaced. The fixed listener forces `RekeyLimit 16K`. The runner requires a
-successful reference rekey and exercises NyaTerm bulk traffic without disabling
+successful reference rekey and exercises ZzClawTerm bulk traffic without disabling
 rekey. Production peers with this defect require a server-side fix; a successful
 short login alone does not establish long-session compatibility.
 
@@ -63,12 +63,12 @@ short login alone does not establish long-session compatibility.
 
 - Reference client: standard rekey; original GM password/SM2 authentication;
   original rekey defect; fixed GM rekey; binary SFTP round trip.
-- NyaTerm: unchanged Compatible/Secure ordinary login and rejection of GM-only
+- ZzClawTerm: unchanged Compatible/Secure ordinary login and rejection of GM-only
   negotiation; explicit Custom GM password/plain/encrypted SM2 authentication;
   wrong password/host-key rejection; 1 MiB exec across server rekey.
-- NyaTerm terminal: PTY input/output and shared exec connection across rekey,
+- ZzClawTerm terminal: PTY input/output and shared exec connection across rekey,
   with successful command execution afterwards.
-- NyaTerm SFTP: file-manager operations on ordinary and GM peers, including
+- ZzClawTerm SFTP: file-manager operations on ordinary and GM peers, including
   Unicode/name collisions, create/read/write/rename, and byte-exact 1 MiB
   upload/download crossing the GM server's rekey threshold.
 - Independent KAP vector: `kap_reference.c` invokes openEuler's `kexsm2.c` for
@@ -123,7 +123,7 @@ Linux x86_64, Rust 1.99.1. A fresh container run using the pinned Git dependenci
 passed all reference/client transport and ordinary/GM SFTP checks. The original
 server rekey defect was reproduced; the fixed reference transfer received 11
 NEWKEYS messages. The complete fixed-server log recorded 160 received NEWKEYS
-messages across the reference and NyaTerm sessions. Runtime reports are under
+messages across the reference and ZzClawTerm sessions. Runtime reports are under
 `target/ssh-gm-pinned/`; containers and generated private keys were removed.
 
 `cargo check --workspace`, `cargo fmt --all -- --check`, and

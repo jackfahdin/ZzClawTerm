@@ -22,7 +22,7 @@ from scripts.tests.test_verify_native_package import fake_pe, stage_android_fixt
 def stage_payload(root: Path, target: str) -> None:
     root.mkdir(parents=True)
     machine = 0x8664 if target.startswith("x86_64") else 0xAA64
-    (root / "NyaTerm.exe").write_bytes(fake_pe(machine, subsystem=2, resource_ids=(3, 14, 16)))
+    (root / "ZzClawTerm.exe").write_bytes(fake_pe(machine, subsystem=2, resource_ids=(3, 14, 16)))
     for name in package_native.HELPER_BINS:
         (root / f"{name}.exe").write_bytes(fake_pe(machine))
     (root / "VERSION").write_text("2.0.0\n", encoding="utf-8")
@@ -168,7 +168,7 @@ class CompiledWindowsMsiTests(unittest.TestCase):
             with (mock.patch.object(package_native, "WORK_DIR", work),
                   mock.patch.object(package_native, "DIST_DIR", dist)):
                 package_native.create_windows_msi(staging, info, "2.0.0", "2.0.0")
-            path = dist / f"NyaTerm_2.0.0_{info.label}.msi"
+            path = dist / f"ZzClawTerm_2.0.0_{info.label}.msi"
             cls.packages[target] = (path, windows_msi.read_database(path), staging)
 
     def test_compiles_and_extracts_complete_packages_for_both_architectures(self) -> None:
@@ -227,7 +227,7 @@ class CompiledWindowsMsiTests(unittest.TestCase):
     def test_extracted_payload_rejects_wrong_pe_architecture_and_version(self) -> None:
         target = "x86_64-pc-windows-msvc"
         for relative, content, message in (
-            ("NyaTerm.exe", fake_pe(0xAA64), "PE machine"),
+            ("ZzClawTerm.exe", fake_pe(0xAA64), "PE machine"),
             ("zzclawterm-mcp.exe", fake_pe(0xAA64), "PE machine"),
             ("conpty/x64/conpty.dll", fake_pe(0xAA64), "ConPTY PE machine"),
             ("VERSION", b"2.0.1\n", "installed version"),

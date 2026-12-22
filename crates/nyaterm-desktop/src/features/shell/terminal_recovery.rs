@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::event_pump::terminal_performance_pressure;
 
 /// How often to advance recovery accounting while any is outstanding.
@@ -35,7 +35,7 @@ fn dedup_non_empty(session_ids: &[&str]) -> Vec<String> {
     ids
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Advance recovery deadlines while any visible session has some outstanding.
     ///
     /// Idempotent. Armed from the data-plane drain, because entering degraded mode is

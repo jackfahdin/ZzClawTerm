@@ -4,9 +4,9 @@ use zzclawterm_core::connection_tree::catalog;
 use zzclawterm_core::models::connection::ConnectionType;
 use zzclawterm_core::models::startup::{plan_startup, supports_automatic_start};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn start_specified_sessions(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let connections = self.connection_state.connections();
         let nodes = catalog(self.connection_state.groups(), connections);

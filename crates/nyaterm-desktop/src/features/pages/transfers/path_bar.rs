@@ -2,7 +2,7 @@ use super::helpers::{normalized_transfer_browser_path, remote_child_path};
 use super::menu_input::menu_input_boundary;
 use super::panel::TransferPanel;
 use super::transfer_menu_position;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{
     TransferBrowserBreadcrumbSegment, TransferBrowserChildrenMenuStatus,
     TransferBrowserPathMenuKind, TransferBrowserPathMenuState,
@@ -300,7 +300,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_path_row(
         })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn copy_current_transfer_browser_path(&mut self, cx: &mut Context<Self>) {
         let path = normalized_transfer_browser_path(self.transfer.browser_view().path);
         self.copy_text_with_feedback("copy-directory-path", path.clone(), cx);
@@ -850,7 +850,7 @@ fn transfer_browser_path_menu_entries(
     palette: crate::theme::ThemePalette,
     segments: Vec<TransferBrowserBreadcrumbSegment>,
     branch_child_path: Option<&str>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let mut list = div().flex().flex_col();
     for segment in segments {

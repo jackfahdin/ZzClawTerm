@@ -3,13 +3,13 @@ use rust_i18n::t;
 use crate::features::view_widgets::connection_failure::FailedConnectionTarget;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{
     connection_spinner, empty_workspace_action, zzclawterm_logo_mark,
 };
 use crate::models::NavItem;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn workbench_workspace_state(
         &mut self,
         cx: &mut Context<Self>,

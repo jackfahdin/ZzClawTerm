@@ -1,4 +1,4 @@
-//! NyaTerm owns OAuth and the safety policy; OpenDAL never sees refresh credentials.
+//! ZzClawTerm owns OAuth and the safety policy; OpenDAL never sees refresh credentials.
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

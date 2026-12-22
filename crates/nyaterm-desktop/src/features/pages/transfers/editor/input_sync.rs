@@ -1,10 +1,10 @@
 use super::helpers::{external_editor_watch_key, upload_external_editor_file};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TransferExternalSyncPromptState;
 use gpui::Context;
 use std::path::PathBuf;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn upload_external_editor_sync(
         &mut self,
         session_id: Option<String>,

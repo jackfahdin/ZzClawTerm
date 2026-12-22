@@ -1,6 +1,6 @@
 //! Temporary manual-file authorization. The session owns the grant; this owns only the prompt.
 use crate::features::session::remote_files::{FileAccessPurpose, FilePrivilegeStatus};
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::{TransferJobKind, TransferJobStatus};
 use gpui::{AnyWindowHandle, Context, Window};
 use zzclawterm_core::SecretString;
@@ -35,7 +35,7 @@ pub(super) fn disposable_read(kind: &TransferJobKind) -> bool {
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn refresh_manual_transfer_session(
         &mut self,
         session: &mut super::FileTransferSession,

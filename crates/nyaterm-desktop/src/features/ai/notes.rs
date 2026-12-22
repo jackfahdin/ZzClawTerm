@@ -1,8 +1,8 @@
 use super::state::references::note_query;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn note_folder_path<'a>(&'a self, mut parent: Option<&'a str>) -> String {
         let folders = self.notes.folders();
         let mut path = vec![];

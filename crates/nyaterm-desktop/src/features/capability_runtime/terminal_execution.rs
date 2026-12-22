@@ -1,5 +1,5 @@
 use super::{CapabilityCaller, CapabilityRequest};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
 use crate::features::terminal::ai_execution::{TerminalExecutionEvent, TerminalExecutionStatus};
@@ -672,7 +672,7 @@ impl TerminalExecutionState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn resolve_public_mcp_terminal_plan(
         &self,
         request: &CapabilityRequest,
@@ -710,7 +710,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn can_confirm_current_posix_shell(&self, session_id: &str) -> bool {
         self.session.active_id() == Some(session_id)
             && !self.security.screen_locked()
@@ -915,7 +915,7 @@ impl NyaTermApp {
             None
         };
         let source = match &request.caller {
-            CapabilityCaller::Native { .. } => "NyaTerm Agent".into(),
+            CapabilityCaller::Native { .. } => "ZzClawTerm Agent".into(),
             CapabilityCaller::Mcp => request.client.clone(),
         };
         args.session_id = Some(session_id.clone());

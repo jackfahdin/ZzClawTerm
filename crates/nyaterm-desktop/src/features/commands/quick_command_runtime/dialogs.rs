@@ -5,13 +5,13 @@ use zzclawterm_core::{QuickCommandCategory, uuid};
 use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     QuickCommandCategoryCreateState, QuickCommandCategoryDeleteState,
     QuickCommandCategoryRenameState, QuickCommandDetailsState, QuickCommandEditorState,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_new_quick_command_editor(
         &mut self,
         window: &mut Window,

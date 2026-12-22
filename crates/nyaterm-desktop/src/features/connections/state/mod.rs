@@ -26,7 +26,7 @@ use self::list_model::{
 use super::catalog::ConnectionCatalogState;
 use super::connection_runtime::ConnectionEditorToggle;
 use super::interaction::ConnectionDropTarget;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     ConnectionEditorCredentialOverlay, ConnectionEditorField, ConnectionEditorForwardingTab,
     ConnectionEditorPasswordSource, ConnectionEditorSelect, ConnectionEditorSshAlgorithmTab,
@@ -246,7 +246,7 @@ impl ConnectionFeatureState {
         groups: Vec<Group>,
         settings: &AppSettingsSummary,
         focus: ConnectionFeatureFocus,
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) -> Self {
         let filter_placeholder = focus.filter_placeholder;
         let search_field =
@@ -254,7 +254,7 @@ impl ConnectionFeatureState {
         // The field owns the text; the panel only needs to know when it changed.
         let search_subscription = cx.subscribe(
             &search_field,
-            |app: &mut NyaTermApp, _, event: &NyaInputEvent, cx| match event {
+            |app: &mut ZzClawTermApp, _, event: &NyaInputEvent, cx| match event {
                 NyaInputEvent::Changed(text) | NyaInputEvent::Submitted(text) => {
                     app.connection_state.set_list_search_text(text.clone());
                     app.sync_connection_keyboard_active(cx);
@@ -756,7 +756,7 @@ impl ConnectionFeatureState {
     ///
     /// Called when the editor opens, so the entities live exactly as long as the
     /// draft they mirror and never leak between edits.
-    pub fn build_editor_fields(&mut self, cx: &mut Context<NyaTermApp>) {
+    pub fn build_editor_fields(&mut self, cx: &mut Context<ZzClawTermApp>) {
         self.editor.fields.clear();
         self.editor.number_fields.clear();
         self.editor.field_subscriptions.clear();
@@ -777,7 +777,7 @@ impl ConnectionFeatureState {
                 });
                 let subscription = cx.subscribe(
                     &entity,
-                    move |app: &mut NyaTermApp, _, event, cx| match event {
+                    move |app: &mut ZzClawTermApp, _, event, cx| match event {
                         NyaNumberInputEvent::Changed(text)
                         | NyaNumberInputEvent::Submitted(text) => {
                             app.apply_connection_editor_field_text(field, text.clone(), cx);
@@ -808,7 +808,7 @@ impl ConnectionFeatureState {
             let subscription =
                 cx.subscribe(
                     &entity,
-                    move |app: &mut NyaTermApp, _, event, cx| match event {
+                    move |app: &mut ZzClawTermApp, _, event, cx| match event {
                         // The ancestor Enter handler already consumed and cleared
                         // this draft. The submitted snapshot can arrive afterwards.
                         NyaInputEvent::Submitted(_) if field == ConnectionEditorField::NewTag => {}
@@ -834,7 +834,7 @@ impl ConnectionFeatureState {
     ///
     /// The endpoint list is editable at runtime, so these entities are created
     /// lazily and refreshed from the draft whenever the editor renders.
-    pub fn ensure_editor_forwarding_endpoint_fields(&mut self, cx: &mut Context<NyaTermApp>) {
+    pub fn ensure_editor_forwarding_endpoint_fields(&mut self, cx: &mut Context<ZzClawTermApp>) {
         let seeds = self
             .editor
             .draft
@@ -861,7 +861,7 @@ impl ConnectionFeatureState {
             let subscription =
                 cx.subscribe(
                     &entity,
-                    move |app: &mut NyaTermApp, _, event, cx| match event {
+                    move |app: &mut ZzClawTermApp, _, event, cx| match event {
                         NyaInputEvent::Changed(text) | NyaInputEvent::Submitted(text) => {
                             app.set_connection_editor_agent_endpoint_field(
                                 index,
@@ -880,7 +880,7 @@ impl ConnectionFeatureState {
         }
     }
 
-    pub fn rebuild_editor_forwarding_endpoint_fields(&mut self, cx: &mut Context<NyaTermApp>) {
+    pub fn rebuild_editor_forwarding_endpoint_fields(&mut self, cx: &mut Context<ZzClawTermApp>) {
         self.editor.forwarding_endpoint_fields.clear();
         self.editor.forwarding_endpoint_field_subscriptions.clear();
         self.ensure_editor_forwarding_endpoint_fields(cx);
@@ -1732,7 +1732,7 @@ impl ConnectionFeatureState {
     pub fn build_group_editor_field(
         &mut self,
         placeholder: SharedString,
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) {
         let Some(draft) = self.group_editor.draft.as_ref() else {
             self.clear_group_editor_field();
@@ -1741,7 +1741,7 @@ impl ConnectionFeatureState {
         let entity =
             cx.new(|cx| NyaInputState::new(cx, draft.name.clone()).placeholder(placeholder));
         let subscription =
-            cx.subscribe(&entity, |app: &mut NyaTermApp, _, event, cx| match event {
+            cx.subscribe(&entity, |app: &mut ZzClawTermApp, _, event, cx| match event {
                 NyaInputEvent::Changed(text) => {
                     app.connection_state.set_group_editor_name(text.clone());
                     app.defer_connection_panel_snapshot_flush(cx);

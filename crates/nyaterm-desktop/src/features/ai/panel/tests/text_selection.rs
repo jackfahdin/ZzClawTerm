@@ -9,7 +9,7 @@ use zzclawterm_core::{AiMessage, AiMessageRole};
 use zzclawterm_ui::text::NyaTextState;
 
 use super::{chat_card, compact_app, compact_draw, edit_panel_snapshot, transcript_message};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::panel::texts::TextOwner;
 use crate::test_support::TestConfigDir;
 
@@ -31,7 +31,7 @@ impl Render for OffsetAiHost {
 fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     cx.update(zzclawterm_ui::init_components);
     let app = compact_app(cx, root);
     let panel = app.read_with(cx, |app, _| app.ai_panel.clone());
@@ -44,7 +44,7 @@ fn hosted<'a>(
     (app, vcx)
 }
 
-fn load_messages(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, messages: Vec<AiMessage>) {
+fn load_messages(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, messages: Vec<AiMessage>) {
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
             let session = app.ai.chat_session_id().to_string();
@@ -66,13 +66,13 @@ fn load_messages(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, messages
     compact_draw(app, vcx);
 }
 
-fn load_message(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, text: &str) {
+fn load_message(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, text: &str) {
     let mut message: AiMessage = (*transcript_message(0)).clone();
     message.content = text.into();
     load_messages(app, vcx, vec![message]);
 }
 
-fn message_state(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) -> NyaTextState {
+fn message_state(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) -> NyaTextState {
     vcx.update(|_, cx| {
         app.read(cx)
             .ai_panel
@@ -93,7 +93,7 @@ fn press_key(vcx: &mut VisualTestContext, key: &str) {
     vcx.simulate_event(KeyUpEvent { keystroke });
 }
 
-fn open_menu(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn open_menu(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     let text = vcx
         .debug_bounds("ai-text-Message(\"message-0\")-answer")
         .unwrap();

@@ -1,5 +1,5 @@
 use super::{DockerLabels, docker_labels};
-use crate::features::{NyaTermApp, formatting::docker_state_color, shell::gpui_code_font_family};
+use crate::features::{ZzClawTermApp, formatting::docker_state_color, shell::gpui_code_font_family};
 use crate::theme::ThemePalette;
 use crate::widgets::{small_button, status_pill};
 use gpui::{
@@ -12,7 +12,7 @@ use rust_i18n::t;
 
 /// Owns only the dialog lifetime. RemoteOps remains authoritative for its data.
 struct DockerDetailsView {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     container_id: String,
     session_id: Option<String>,
     generation: u64,
@@ -71,7 +71,7 @@ fn docker_dialog_width(viewport_width: f32) -> f32 {
     (viewport_width - 24.).clamp(1., 620.)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_docker_details(
         &mut self,
         container_id: String,
@@ -150,7 +150,7 @@ fn docker_details_panel(
     pending: bool,
     identity: crate::features::remote::remote_runtime::host_tools::HostInteractionIdentity,
     generation: u64,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let refresh_id = container_id.to_owned();
     let mut body = div().w_full().min_w_0().flex().flex_col().gap_3();
@@ -422,7 +422,7 @@ fn docker_detail_line(
     value: String,
     copyable: bool,
     copy_label: impl Into<SharedString>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let label: SharedString = label.into();
     let value_selector = format!("docker-detail-value-{label}");
@@ -558,7 +558,7 @@ fn docker_mounts_value(details: &DockerContainerDetails) -> String {
 mod tests {
     use super::docker_detail_line;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{
         AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
@@ -569,7 +569,7 @@ mod tests {
     use zzclawterm_ui::NyaDialogWindowExt;
 
     struct Host {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
     impl Render for Host {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -586,7 +586,7 @@ mod tests {
         }
     }
 
-    fn app(cx: &mut TestAppContext, dir: &TestConfigDir) -> Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext, dir: &TestConfigDir) -> Entity<ZzClawTermApp> {
         let root = dir.path();
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
@@ -600,7 +600,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         app.update(cx, |app, cx| app.sync_component_theme(cx));
         app
     }

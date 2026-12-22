@@ -1,13 +1,13 @@
 use gpui::Context;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::TextInputSetup;
 use zzclawterm_core::SearchEngineConfig;
 
 use super::helpers::urlencoding_query;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Build the two inputs an opened engine row draws.
     ///
     /// The row is the reveal boundary, so it is where they are created; the row's

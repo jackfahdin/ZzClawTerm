@@ -541,7 +541,7 @@ mod tests {
 #[cfg(test)]
 mod file_context_tests {
     use crate::TerminalScreen;
-    const MARK: &str = "\x1b]7777;NyaTermFileContext;1;0123456789abcdef0123456789abcdef;123;1000;1;L2hvbWUvdXNlcg==;L3RtcA==\x07";
+    const MARK: &str = "\x1b]7777;ZzClawTermFileContext;1;0123456789abcdef0123456789abcdef;123;1000;1;L2hvbWUvdXNlcg==;L3RtcA==\x07";
     #[test]
     fn context_follows_prompt_boundaries_even_across_single_byte_chunks() {
         for split in [false, true] {
@@ -569,11 +569,11 @@ mod file_context_tests {
         let mut screen = TerminalScreen::new(80, 24);
         screen.advance(MARK.as_bytes());
         assert!(screen.snapshot().file_context.is_some());
-        screen.advance(b"\x1b]7777;NyaTermFileContext;99;bad\x07");
+        screen.advance(b"\x1b]7777;ZzClawTermFileContext;99;bad\x07");
         assert!(screen.snapshot().file_context.is_none());
         screen.advance(MARK.as_bytes());
         screen
-            .advance(format!("\x1b]7777;NyaTermFileContext;1;{}\x07", "x".repeat(5000)).as_bytes());
+            .advance(format!("\x1b]7777;ZzClawTermFileContext;1;{}\x07", "x".repeat(5000)).as_bytes());
         assert!(screen.snapshot().file_context.is_none());
     }
 }

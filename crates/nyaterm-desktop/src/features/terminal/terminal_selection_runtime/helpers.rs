@@ -7,7 +7,7 @@ use gpui::{
     UTF16Selection, Window, prelude::*, px,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 fn terminal_input_selection() -> UTF16Selection {
     UTF16Selection {
@@ -26,7 +26,7 @@ fn terminal_visible_surface_bounds(
 
 /// Invisible canvas child that records the terminal output bounds for selection hit-testing.
 pub(in crate::features) fn terminal_bounds_tracker(
-    entity: gpui::Entity<NyaTermApp>,
+    entity: gpui::Entity<ZzClawTermApp>,
     session_id: Option<String>,
     active: bool,
 ) -> impl IntoElement {
@@ -36,7 +36,7 @@ pub(in crate::features) fn terminal_bounds_tracker(
 /// Frame-local geometry shared by the grid and its composition overlay. The
 /// overlay resolves it during prepaint, before either element starts painting.
 pub(in crate::features) fn terminal_bounds_tracker_with_exclusion(
-    entity: gpui::Entity<NyaTermApp>,
+    entity: gpui::Entity<ZzClawTermApp>,
     session_id: Option<String>,
     active: bool,
     exclusion: Rc<Cell<Option<Bounds<Pixels>>>>,
@@ -121,7 +121,7 @@ pub(in crate::features) fn terminal_bounds_tracker_with_exclusion(
     .size_full()
 }
 
-impl EntityInputHandler for NyaTermApp {
+impl EntityInputHandler for ZzClawTermApp {
     fn accepts_text_input(&self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // ElementInputHandler also uses this for prefers_ime_for_printable_keys.
         // An active macOS input source can consume Option text before KeyDown.
@@ -287,7 +287,7 @@ impl EntityInputHandler for NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn refresh_terminal_composition_surface(&mut self, session_id: &str, cx: &mut Context<Self>) {
         self.sync_terminal_surface_paint(session_id, cx);
         if let Some(surface) = self.terminal.view.surfaces.get(session_id) {

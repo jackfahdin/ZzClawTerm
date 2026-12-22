@@ -15,7 +15,7 @@ use gpui::{
     rgb,
 };
 
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field, editor_switch_row,
@@ -25,7 +25,7 @@ use super::{ConnectionEditorSectionContext, authentication};
 
 pub(super) fn connection_editor_browser_section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let content = match section.editor.section {
         ConnectionEditorSection::Basic => browser_basic(section, cx),
@@ -42,7 +42,7 @@ pub(super) fn connection_editor_browser_section(
 
 fn browser_basic(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette, editor, ..
@@ -160,7 +160,7 @@ fn browser_basic(
 /// these settings will open the system browser instead.
 fn browser_network(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette, fields, ..

@@ -1,5 +1,5 @@
 use super::super::NATIVE_EDITOR_MAX_BYTES;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
     TransferJobStatus,
@@ -8,7 +8,7 @@ use gpui::{Context, Window};
 use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextRevision};
 use zzclawterm_files::sftp::RemoteFilePath;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn activate_transfer_editor_tab(
         &mut self,
         tab_id: &str,

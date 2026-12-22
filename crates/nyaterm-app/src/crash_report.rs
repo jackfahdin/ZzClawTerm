@@ -64,7 +64,7 @@ fn write_report_body<W: Write>(
     timestamp: u128,
     pid: u32,
 ) -> fmt::Result {
-    writeln!(writer, "NyaTerm Panic Report\nFormat-Version: 1")?;
+    writeln!(writer, "ZzClawTerm Panic Report\nFormat-Version: 1")?;
     writeln!(
         writer,
         "Event: rust_panic\nTimestamp-UTC-Unix-Ms: {timestamp}"

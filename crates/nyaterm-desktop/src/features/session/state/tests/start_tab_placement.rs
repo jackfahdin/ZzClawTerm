@@ -5,7 +5,7 @@ use zzclawterm_core::InternalEditorDisplay;
 use zzclawterm_transport::{SessionInfo, SessionKind};
 
 use super::pending;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::{SessionStartResult, SessionStartSuccess};
 use crate::features::session::{SavedConnectionStartOptions, SessionStartTabPlacement};
 use crate::features::shell::session_tabs::SessionStripTabId;
@@ -13,7 +13,7 @@ use crate::features::test_support::{app_with_visible_local_session, editor_docum
 use crate::models::{TerminalWindowNode, WorkspaceSplitDirection, WorkspaceTabId};
 use crate::test_support::TestConfigDir;
 
-fn app_with_three_tabs(cx: &mut TestAppContext, root: &TestConfigDir) -> Entity<NyaTermApp> {
+fn app_with_three_tabs(cx: &mut TestAppContext, root: &TestConfigDir) -> Entity<ZzClawTermApp> {
     let app = app_with_visible_local_session(cx, root.path(), "a");
     cx.update_entity(&app, |app, _| {
         let metadata = app.session.metadata("a").unwrap().clone();
@@ -29,7 +29,7 @@ fn app_with_three_tabs(cx: &mut TestAppContext, root: &TestConfigDir) -> Entity<
     app
 }
 
-fn reserve_copy(app: &mut NyaTermApp, source: &str, request_id: &str) -> SessionStartTabPlacement {
+fn reserve_copy(app: &mut ZzClawTermApp, source: &str, request_id: &str) -> SessionStartTabPlacement {
     let options = app.prepare_session_start_options(SavedConnectionStartOptions {
         after_session_id: Some(source.into()),
         ..Default::default()
@@ -46,10 +46,10 @@ fn reserve_copy(app: &mut NyaTermApp, source: &str, request_id: &str) -> Session
 }
 
 fn complete_start(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     request_id: &str,
     session_id: &str,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) {
     let config = app
         .session
@@ -84,7 +84,7 @@ fn complete_start(
     );
 }
 
-fn strip_keys(app: &NyaTermApp, group: &str) -> Vec<String> {
+fn strip_keys(app: &ZzClawTermApp, group: &str) -> Vec<String> {
     app.session_strip_tabs(&Some(group.into()))
         .iter()
         .map(|tab| tab.id.layout_key())

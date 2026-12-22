@@ -1,9 +1,9 @@
 use gpui::Context;
 use zzclawterm_core::models::settings::TerminalWrapMode;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Apply a settings preview, rollback or reload even when no terminal is visible.
     pub(in crate::features) fn sync_terminal_wrap_mode(&mut self, cx: &mut Context<Self>) {
         let mode = self.settings.summary().terminal_wrap_mode;

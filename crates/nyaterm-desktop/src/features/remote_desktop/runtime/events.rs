@@ -1,7 +1,7 @@
 use super::errors::{format_rdp_error, rdp_error_should_retry_with_nla};
 use super::input::POINTER_MOVE_INTERVAL;
 use super::lifecycle::cancel_rdp_reconnect_schedule;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::resize::should_disable_dynamic_resize_after_state;
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
 use futures::StreamExt as _;
@@ -30,7 +30,7 @@ pub(super) fn remote_desktop_frame_interval(software_renderer: bool) -> Duration
     Duration::from_millis(if software_renderer { 33 } else { 16 })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Deliver RDP and VNC session events as the helper processes produce them.
     ///
     /// Started once at window open. Before this the runtime tick polled every
@@ -52,7 +52,7 @@ impl NyaTermApp {
                 // signals rather than waiting for the next one.
                 let _ = this.update(cx, |this, _| this.remote_desktop.arm_event_wake());
                 let drained =
-                    NyaTermApp::update_in_remote_desktop_windows(&this, cx, |this, window, cx| {
+                    ZzClawTermApp::update_in_remote_desktop_windows(&this, cx, |this, window, cx| {
                         // Any event means a session exists; the periodic clock is scoped
                         // to that, and every reconnect is scheduled from an event handler.
                         this.ensure_presentation_clock(cx);
@@ -266,7 +266,7 @@ impl NyaTermApp {
                 cx.background_executor().timer(delay).await;
                 // `update_in`: keyboard-capture sync needs the window.
                 let Ok(keep_running) =
-                    NyaTermApp::update_in_remote_desktop_windows(&this, cx, |this, window, cx| {
+                    ZzClawTermApp::update_in_remote_desktop_windows(&this, cx, |this, window, cx| {
                         if this.drive_remote_desktop_periodic(window, cx) {
                             cx.notify();
                         }
@@ -538,7 +538,7 @@ impl NyaTermApp {
                 // is what keeps an `auto` connection working when the server actually
                 // demands VNC authentication. The helper checks the effective credentials,
                 // including inherited passwords; generic authentication errors never
-                // prompt (NyaTerm issue #1046).
+                // prompt (ZzClawTerm issue #1046).
                 let prompt = fatal
                     && !retry
                     && error.kind == zzclawterm_remote_desktop::VncErrorKind::Authentication

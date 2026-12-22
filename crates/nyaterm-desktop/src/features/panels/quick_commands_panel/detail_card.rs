@@ -10,7 +10,7 @@ use zzclawterm_core::QuickCommand;
 use zzclawterm_ui::NyaScrollable;
 
 use super::super::quick_command_icon_mark;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 pub(in crate::features) struct QuickCommandCardContent<'a> {
     pub command: &'a QuickCommand,
@@ -165,7 +165,7 @@ pub(in crate::features) fn quick_command_hover_card(
     surface: gpui::Rgba,
     command: &QuickCommand,
     execution_mode: QuickCommandCardExecutionMode,
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
 ) -> impl IntoElement {
     let copy_text = command.command.clone();
     let copy_button = div()

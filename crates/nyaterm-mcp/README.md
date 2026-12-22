@@ -1,4 +1,4 @@
-# NyaTerm MCP targets
+# ZzClawTerm MCP targets
 
 When the Host advertises `connection_targets`, commands and SFTP operations can
 use a saved SSH connection without opening a terminal:
@@ -74,7 +74,7 @@ files instead of encoding data into `sftp_write_text` or terminal commands:
 }
 ```
 
-`localPath` is an absolute regular-file path on the machine running the NyaTerm
+`localPath` is an absolute regular-file path on the machine running the ZzClawTerm
 Host, including when the MCP client connects over HTTP from another machine.
 Directories and source symlinks are rejected. The Host opens and validates the
 source before connecting and keeps that file handle through automatic retries;
@@ -163,7 +163,7 @@ remote state when exit cannot be confirmed.
 ## Downloading remote files
 
 Hosts advertising `file_download` expose `sftp_download`. It downloads one
-remote file to the machine running the NyaTerm Host, even when the MCP client
+remote file to the machine running the ZzClawTerm Host, even when the MCP client
 runs on a different machine. File bytes never pass through JSON or the model.
 
 ```json
@@ -212,7 +212,7 @@ need migration.
 ## Streamable HTTP
 
 In **Settings → AI → Agents → MCP**, select **Streamable HTTP**, set a port (default
-8002), and enable external MCP access. NyaTerm starts and supervises the helper.
+8002), and enable external MCP access. ZzClawTerm starts and supervises the helper.
 The endpoint is `http://127.0.0.1:8002/mcp`; the bind address and path are fixed.
 Use **Copy config** for Codex (TOML), Claude Code, Cursor, or generic HTTP settings.
 By default, each service start generates a fresh bearer token. After restarting,
@@ -263,7 +263,7 @@ NYATERM_PLAYWRIGHT_MODULE=/path/to/playwright node scripts/tests/mcp_http/browse
 ```
 
 The test runs an isolated mock bridge and temporary local browser origin; it does
-not access a user's NyaTerm instance or print credentials.
+not access a user's ZzClawTerm instance or print credentials.
 
 ## Client setup and activity
 
@@ -271,7 +271,7 @@ The MCP settings card provides a client selector, a configuration preview and
 **Copy client configuration**. Select the transport first; stdio and HTTP each
 remember their own client selection after settings are saved. Choosing a client
 changes only the exported configuration, without restarting the service or
-interrupting jobs. Both transports still require NyaTerm to be running.
+interrupting jobs. Both transports still require ZzClawTerm to be running.
 
 | Client | Format and destination |
 | --- | --- |

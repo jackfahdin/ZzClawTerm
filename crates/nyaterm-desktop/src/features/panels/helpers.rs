@@ -7,7 +7,7 @@ use zzclawterm_ui::{NyaSwitch, NyaTooltip};
 use rust_i18n::t;
 
 use crate::features::{
-    NyaTermApp, commands::quick_command_category_label, text_inputs::TextInputSetup,
+    ZzClawTermApp, commands::quick_command_category_label, text_inputs::TextInputSetup,
 };
 use crate::models::{QuickCommandEditorField, QuickCommandSortMode};
 
@@ -282,20 +282,20 @@ pub(in crate::features::panels) struct QuickCommandEditorFieldSpec {
 
 /// A captioned box hosting one of the quick command editor's inputs.
 pub(in crate::features::panels) fn quick_command_editor_field(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     spec: QuickCommandEditorFieldSpec,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     quick_command_editor_input(app, spec, false, None, cx)
 }
 
 /// The script box, which is the one that takes newlines.
 pub(in crate::features::panels) fn quick_command_editor_script_field(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     spec: QuickCommandEditorFieldSpec,
     raw_send: bool,
     syntax_help: Option<SharedString>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let toggle = div()
         .debug_selector(|| "quick-command-editor-raw-send-control".into())
@@ -326,11 +326,11 @@ pub(in crate::features::panels) fn quick_command_editor_script_field(
 }
 
 fn quick_command_editor_input(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     spec: QuickCommandEditorFieldSpec,
     multi_line: bool,
     caption_action: Option<gpui::AnyElement>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let QuickCommandEditorFieldSpec {
         field,

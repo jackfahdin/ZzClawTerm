@@ -77,7 +77,7 @@ fn resolve_mcp_helper_from(
 }
 
 fn helper_missing_error() -> String {
-    "NyaTerm MCP helper is missing; reinstall NyaTerm or build zzclawterm-mcp beside the application"
+    "ZzClawTerm MCP helper is missing; reinstall ZzClawTerm or build zzclawterm-mcp beside the application"
         .to_string()
 }
 

@@ -275,7 +275,7 @@ mod tests {
         permissions.observe(&notification);
         assert!(
             !permissions
-                .authorize(&json!({"toolCall":{"toolCallId":"call","title":"NyaTerm MCP"}}))
+                .authorize(&json!({"toolCall":{"toolCallId":"call","title":"ZzClawTerm MCP"}}))
         );
         assert!(permissions.authorize(&request));
         assert!(!permissions.authorize(&request));

@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for your interest in contributing to NyaTerm.
+Thank you for your interest in contributing to ZzClawTerm.
 
 ## Before you start
 
@@ -94,7 +94,7 @@ pnpm --dir docs-site build
 
 ## Changing third-party dependencies
 
-The third-party dependencies NyaTerm patches are not in this repository. Each is a patch series on a fork under [github.com/nyakang](https://github.com/nyakang) on branch `zzclawterm`. The workflow is documented in [Development Setup → Changing third-party dependencies](./setup#changing-third-party-dependencies).
+The third-party dependencies ZzClawTerm patches are not in this repository. Each is a patch series on a fork under [github.com/nyakang](https://github.com/nyakang) on branch `zzclawterm`. The workflow is documented in [Development Setup → Changing third-party dependencies](./setup#changing-third-party-dependencies).
 
 In short: commit to the fork branch and push, then bump the pinned revision in the root `Cargo.toml`; keep the patch series split by concern; record the reason and the validation performed on the patch commit and in that branch's `NYATERM.md`. Note the fork branch and revision in your PR description.
 

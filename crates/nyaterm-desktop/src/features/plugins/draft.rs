@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::send_command::SendCommandDataType;
 use gpui::Context;
 use zzclawterm_core::command_draft::DraftOrigin;
@@ -26,7 +26,7 @@ pub(super) fn compose(existing: &str, incoming: &str, replace: bool) -> PluginRe
     Ok(draft)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// This adapter mutates only the composer. It has no terminal-write, target,
     /// send/Enter or history operation, even when a plugin returns many lines.
     pub(in crate::features) fn fill_plugin_draft(

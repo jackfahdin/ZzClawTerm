@@ -48,7 +48,7 @@ impl NativeS3Remote {
             // pause. Transient failures are retried as well, so a reset that
             // still slips through does not fail the whole job.
             .pool_idle_timeout(Duration::from_secs(15))
-            .user_agent("NyaTerm")
+            .user_agent("ZzClawTerm")
             .build()
             .map_err(map_s3_http_error)?;
         Ok(Self {

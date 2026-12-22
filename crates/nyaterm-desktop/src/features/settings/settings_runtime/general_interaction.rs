@@ -2,7 +2,7 @@ use gpui::Context;
 use zzclawterm_core::AppSettingsSummary;
 use zzclawterm_store::{StoreDomain, store_request};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::settings::SettingsPersistenceDomain;
 
 #[derive(Clone, Copy)]
@@ -63,7 +63,7 @@ impl SettingsSaveKind {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn publish_shared_settings(
         &self,
         settings: AppSettingsSummary,

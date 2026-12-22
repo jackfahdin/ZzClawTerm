@@ -1,7 +1,7 @@
 //! Strip private runtime evidence before generic terminal parsers or raw recording.
 use std::borrow::Cow;
 
-const PREFIX: &[u8] = b"\x1b]7777;NyaTermFileContext;";
+const PREFIX: &[u8] = b"\x1b]7777;ZzClawTermFileContext;";
 
 /// Streaming, constant-space filter. It retains only a possible prefix; once
 /// identified, even malformed or oversized private payloads are never forwarded.

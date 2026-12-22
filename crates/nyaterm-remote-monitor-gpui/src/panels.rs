@@ -55,7 +55,7 @@ impl RemoteMonitorKind {
 ///
 /// The views used to call `theme_palette()` and `shell_transparent_color(..)` on the app
 /// while rendering. Resolving them into the snapshot is what lets a panel render without
-/// touching `NyaTermApp` at all -- and that matters beyond tidiness, because GPUI records
+/// touching `ZzClawTermApp` at all -- and that matters beyond tidiness, because GPUI records
 /// every entity read during a view's render as a dependency of that view. One app read
 /// here would re-dirty the panel on every unrelated `app.notify()` and undo the whole
 /// point.
@@ -476,7 +476,7 @@ impl Render for RemoteMonitorPanel {
         {
             self.paint_count += 1;
         }
-        // Snapshot kinds render with **zero** `NyaTermApp` access, diagnostics included:
+        // Snapshot kinds render with **zero** `ZzClawTermApp` access, diagnostics included:
         // GPUI records every entity read during a view's render as a dependency of that
         // view, so one app read here would re-dirty this panel on every unrelated
         // `app.notify()`.

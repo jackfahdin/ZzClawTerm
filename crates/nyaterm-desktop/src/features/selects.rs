@@ -4,7 +4,7 @@
 //! component entity owns focus and popup state, and emits only committed value
 //! changes back to the application.
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use super::ai::AiFullAccessSetting;
 use crate::features::shell::TabMouseActionTarget;
 use crate::models::terminal::keyword_highlights::KEYWORD_REGEX_ENGINE_SELECT_ID;
@@ -59,7 +59,7 @@ impl SelectRegistry {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn dismiss_send_command_selects(
         &mut self,
         prefix: &str,
@@ -115,7 +115,7 @@ impl NyaTermApp {
             let subscription =
                 cx.subscribe(
                     &select,
-                    move |app: &mut NyaTermApp, _, event, cx| match event {
+                    move |app: &mut ZzClawTermApp, _, event, cx| match event {
                         NyaSelectEvent::Changed(value) => {
                             app.on_select_changed(&subscription_id, value.as_deref(), cx);
                         }

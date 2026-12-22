@@ -12,7 +12,7 @@ use zzclawterm_core::{
 use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::formatting::{cloud_sync_history_status, configured_cloud_sync_provider};
 use crate::features::sync::operation::{await_cloud_sync_job, lock_cloud_sync_operation};
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_result};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_result};
 use zzclawterm_core::cloud_sync::{
     self,
     control::{CloudSyncCancellation, CloudSyncOperationControl},
@@ -24,7 +24,7 @@ use super::super::{
     recover_provider_snapshot, test_provider_connection,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn show_cloud_sync_timeout(
         &mut self,
         phase: CloudSyncCancellation,
@@ -1017,7 +1017,7 @@ fn schedule_cloud_sync_cleanup(
     settings: Option<CloudSyncSettings>,
     options: LocalCloudSyncOptions,
     latest: Option<RemoteSyncPointer>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) {
     let provider = settings
         .as_ref()

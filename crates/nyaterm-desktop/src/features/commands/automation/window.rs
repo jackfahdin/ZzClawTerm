@@ -8,14 +8,14 @@ use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
 use rust_i18n::t;
 
 use super::AutomationPage;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{
     ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
     child_window_options, child_window_root, focus_child_window_shell_if_idle,
 };
 
 struct AutomationWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     focus: FocusHandle,
     chrome: ChildWindowChrome,
     rendered_page: Option<AutomationPage>,
@@ -127,7 +127,7 @@ impl Render for AutomationWindow {
     }
 }
 
-pub(super) fn close_window(app: &Entity<NyaTermApp>, window: &Window, cx: &mut App) {
+pub(super) fn close_window(app: &Entity<ZzClawTermApp>, window: &Window, cx: &mut App) {
     let id = window.window_handle().window_id();
     app.update(cx, |app, cx| {
         if app
@@ -142,7 +142,7 @@ pub(super) fn close_window(app: &Entity<NyaTermApp>, window: &Window, cx: &mut A
     });
 }
 
-pub(super) fn open_window(app: Entity<NyaTermApp>, cx: &mut App) {
+pub(super) fn open_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
     let spec = ChildWindowSpec::modal_editor(t!("automation.title").into_owned(), 1040., 720.)
         .min_size(760., 520.);
     let chrome = spec.chrome();

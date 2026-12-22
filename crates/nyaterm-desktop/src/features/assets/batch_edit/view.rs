@@ -4,7 +4,7 @@ use super::fields::{
     BatchFieldAction, BatchFieldKey, BatchFieldSpec, BatchRowLayout, FieldBasis,
     batch_field_is_select, batch_rows,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::assets::BatchEditMode;
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_ui::{
@@ -13,7 +13,7 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn asset_batch_edit_window_view(
         &mut self,
         viewport: (f32, f32),

@@ -6,10 +6,10 @@ use gpui::{
 };
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-struct MenuHost(Entity<NyaTermApp>);
+struct MenuHost(Entity<ZzClawTermApp>);
 
 impl Render for MenuHost {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -29,7 +29,7 @@ fn with_menu(
     test_name: &str,
     locale: &str,
     viewport_width: f32,
-    verify: impl FnOnce(&mut VisualTestContext, &Entity<NyaTermApp>),
+    verify: impl FnOnce(&mut VisualTestContext, &Entity<ZzClawTermApp>),
 ) {
     // The overlay uses the process-wide locale. Isolate each rendering fixture
     // in its own test process rather than changing the parallel suite's locale.
@@ -80,7 +80,7 @@ fn with_menu(
 
 fn painted_line(
     cx: &mut VisualTestContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     row_id: &'static str,
     label: &str,
 ) -> (Bounds<Pixels>, f32, f32) {

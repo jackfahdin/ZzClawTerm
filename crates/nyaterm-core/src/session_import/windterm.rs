@@ -731,12 +731,12 @@ fn parse_content_full(
     })
 }
 
-/// Convert a WindTerm `Shell` session into a NyaTerm local terminal.
+/// Convert a WindTerm `Shell` session into a ZzClawTerm local terminal.
 ///
 /// `session.target` is the shell executable, `process.arguments` the raw
 /// command line and `process.workingDirectory` the start directory. WindTerm
-/// placeholders are resolved where NyaTerm has an equivalent (`${HomeDir}`);
-/// `session.target` may be empty, which selects NyaTerm's default shell.
+/// placeholders are resolved where ZzClawTerm has an equivalent (`${HomeDir}`);
+/// `session.target` may be empty, which selects ZzClawTerm's default shell.
 fn local_shell_connection(entry: &WindtermSession) -> Option<PreparedSessionConnection> {
     let target = normalized(Some(entry.target.as_str()));
     let name = normalized(entry.label.as_deref()).or(target)?;

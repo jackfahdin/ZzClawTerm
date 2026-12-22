@@ -9,7 +9,7 @@ use crate::features::shell::event_pump::helpers::{
     terminal_frame_backlog_active_from_counts, terminal_log_plain_text,
     terminal_output_dropped_marker,
 };
-use crate::features::{NyaTermApp, formatting::short_id};
+use crate::features::{ZzClawTermApp, formatting::short_id};
 use crate::models::recording::ExecutionRecordingEvent;
 use gpui::Context;
 use zzclawterm_transport::SessionEvent;
@@ -91,7 +91,7 @@ fn terminal_error_notice_output(output: &str) -> String {
         .collect()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn drain_session_events(&mut self, cx: &mut Context<Self>) -> bool {
         let settle = connect_settle_active(self.shell.runtime.connect_settle_until, Instant::now());
         let mut drain_budget =

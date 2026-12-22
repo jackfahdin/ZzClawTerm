@@ -142,7 +142,7 @@ Linux packages stage the original 32/64/128/256/512 pixel icons with 0644
 permissions and traversable 0755 directories, independent of checkout modes or
 the builder's umask. Debian packages use `dpkg-deb --root-owner-group`; their
 `postinst configure` repairs only the installed package's regular icon files.
-`StartupWMClass` matches the X11 class (`NyaTerm` or `NyaTerm Preview`), while
+`StartupWMClass` matches the X11 class (`ZzClawTerm` or `ZzClawTerm Preview`), while
 Wayland retains the lowercase desktop ID. See the separate
 [focal compatibility builder](../compat/linux-focal/README.md) for glibc 2.31 and
 private software OpenGL artifacts.
@@ -222,7 +222,7 @@ package hashes. Recovery automatically selects one of two paths:
 - An existing signed `release-candidate` is verified and reused byte for byte,
   without resigning or regenerating manifests. An expired or ambiguous candidate
   fails recovery rather than falling back to raw packages.
-- If no candidate exists, all seven `NyaTerm-*` and seven `provenance-*` artifacts
+- If no candidate exists, all seven `ZzClawTerm-*` and seven `provenance-*` artifacts
   must be present, unexpired and carry GitHub SHA256 digests. The source Preflight
   and all six Rust test jobs must have succeeded. Package jobs may have been
   cancelled after uploading their artifacts. Recovery strictly verifies each
@@ -252,7 +252,7 @@ although these versions package native helpers as independently installed
 components. They reject a valid base application with
 `update bundle is missing an application helper`, displayed as a download
 failure. Retrying cannot repair the installed updater. Affected users must quit
-NyaTerm and manually replace the application using the matching architecture's
+ZzClawTerm and manually replace the application using the matching architecture's
 DMG from Releases, retaining the same stable/preview identity and existing user
 data. Include this manual upgrade requirement in the next release notes.
 
@@ -263,7 +263,7 @@ the missing path. Release and snapshot jobs validate their actual `.app.tar.gz`
 through the Rust bundle validator before upload. To repeat this check locally:
 
 ```sh
-NYATERM_TEST_MACOS_ARCHIVE="$PWD/dist/NyaTerm_2.1.0_macos_arm64.app.tar.gz" \
+NYATERM_TEST_MACOS_ARCHIVE="$PWD/dist/ZzClawTerm_2.1.0_macos_arm64.app.tar.gz" \
   cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
 ```
 
@@ -277,7 +277,7 @@ files still needs compatibility checks against already released updaters.
 
 The v2.0.0 portable updater rejects the ConPTY files in normal release ZIPs.
 Updating the published ZIP cannot repair that already installed updater.
-For affected users, close NyaTerm and back up the entire `data/` directory, then
+For affected users, close ZzClawTerm and back up the entire `data/` directory, then
 download the matching architecture's portable ZIP and replace the complete
 program file set, including helpers and `conpty/`. Preserve the existing `data/`
 directory; do not replace it with the ZIP's empty data directory.
@@ -289,7 +289,7 @@ ZIPs through the Rust extraction and replacement code before uploading them.
 To repeat this check locally in PowerShell:
 
 ```powershell
-$env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/NyaTerm_2.0.1_windows_x64_portable.zip').Path
+$env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/ZzClawTerm_2.0.1_windows_x64_portable.zip').Path
 $env:NYATERM_TEST_PORTABLE_ARCH = 'x86_64' # 'aarch64' for the ARM64 ZIP
 cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
 ```

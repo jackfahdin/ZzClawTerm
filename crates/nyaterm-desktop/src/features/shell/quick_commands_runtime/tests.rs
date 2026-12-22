@@ -8,7 +8,7 @@ use zzclawterm_core::{AppRuntime, RuntimeMode, StartWorkspaceMode, test_support:
 use zzclawterm_ui::nya_root;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{
     ActivityBarEntry, ActivityBarZone, BottomPanelMode, NavItem, QuickCommandSortMode,
@@ -18,7 +18,7 @@ use crate::shortcuts::{ShortcutId, WORKSPACE_KEY_CONTEXT, rebuild_keymap};
 use crate::test_support::TestAppCleanup;
 
 struct QuickCommandsHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     welcome: bool,
 }
 
@@ -55,7 +55,7 @@ impl Render for QuickCommandsHost {
 
 fn window<'a>(
     cx: &'a mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     welcome: bool,
     intercept: bool,
     overrides: HashMap<String, String>,
@@ -216,7 +216,7 @@ fn welcome_quick_commands_action_keeps_the_panel_open_on_repeated_clicks() {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     app.update(&mut cx, |app, _| {
         app.start_workspace.set_mode(StartWorkspaceMode::Workbench);
         app.set_bottom_panel_mode(BottomPanelMode::Hidden);
@@ -650,7 +650,7 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
         app.update(&mut cx, |app, cx| {
             let categories = vec![
                 zzclawterm_core::QuickCommandCategory {
@@ -758,7 +758,7 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
         startup_restore: restart_cx.new(|_| StartupRestoreStore::default()),
         overlays: restart_cx.new(|_| OverlayStore::default()),
     };
-    let restarted_app = restart_cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let restarted_app = restart_cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     restart_cx.run_until_parked();
 
     restarted_app.read_with(&restart_cx, |app, _| {

@@ -4,7 +4,7 @@ use gpui::{
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaInput};
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
 use super::{
     TERMINAL_SCROLLBAR_COLUMN_WIDTH, TERMINAL_SCROLLBAR_MIN_THUMB_HEIGHT,
@@ -15,7 +15,7 @@ use super::{
     terminal_scrollbar_track_bounds_tracker, terminal_scrollbar_track_color, track_height,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_scrollbar_element(
         &self,
         session_id: &str,

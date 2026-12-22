@@ -133,7 +133,7 @@ struct Session {
 impl Session {
     fn serve(&mut self) {
         let idle_timeout = Duration::from_secs(u64::from(self.ctx.config.idle_timeout_secs));
-        if !self.reply(220, "NyaTerm FTP server ready") {
+        if !self.reply(220, "ZzClawTerm FTP server ready") {
             return;
         }
         let mut buffer = Vec::new();
@@ -429,7 +429,7 @@ impl Session {
     }
 
     /// `RNFR` resolves and remembers the source. Clients that replace a file
-    /// (including NyaTerm's own upload) need this pair; without it the whole
+    /// (including ZzClawTerm's own upload) need this pair; without it the whole
     /// write can only ever create new names.
     fn stage_rename(&mut self, name: &str) {
         if !self.require_login() {

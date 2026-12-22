@@ -9,7 +9,7 @@ use zzclawterm_transport::{SerialPortInfo, SerialPortTransport};
 use zzclawterm_ui::NyaSelectOption;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::serial_connect_prompt::SERIAL_PROMPT_CUSTOM_PORT;
 use crate::features::text_inputs::TextInputSetup;
 
@@ -84,7 +84,7 @@ fn serial_prompt_device_options(
     options
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn serial_connect_prompt_content(
         &mut self,
         cx: &mut Context<Self>,

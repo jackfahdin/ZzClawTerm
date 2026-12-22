@@ -26,7 +26,7 @@ impl BackspaceMode {
 #[error("Unclosed quote in shell arguments")]
 pub struct UnclosedShellQuote;
 
-/// Parse the saved NyaTerm argument syntax without invoking a shell.
+/// Parse the saved ZzClawTerm argument syntax without invoking a shell.
 /// Backslashes in Windows paths are literal unless escaping a quote, slash or space.
 pub fn parse_shell_args(input: &str) -> Result<Vec<String>, UnclosedShellQuote> {
     let mut args = Vec::new();

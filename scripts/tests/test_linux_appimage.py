@@ -58,7 +58,7 @@ class AppImageRuntimeTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.build = self.root / "build"
         self.build.mkdir()
-        self.appdir = self.root / "NyaTerm.AppDir"
+        self.appdir = self.root / "ZzClawTerm.AppDir"
         (self.appdir / "usr/bin").mkdir(parents=True)
         # A private ABI avoids accidentally passing with the test host's OpenSSL.
         self.crypto = "libcrypto.so.1356"
@@ -138,7 +138,7 @@ class AppImageRuntimeTests(unittest.TestCase):
                 ),
                 "2.0.8", "2.0.8",
             )
-        packaged = self.root / "package/NyaTerm.AppDir"
+        packaged = self.root / "package/ZzClawTerm.AppDir"
         executables = [packaged / "usr/bin" / path.name for path in self.executables]
         shutil.rmtree(self.build)
         linux_appimage.verify_openssl(packaged, executables, self.machine)

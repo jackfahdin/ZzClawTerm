@@ -2,12 +2,12 @@
 
 ## Project Overview
 
-NyaTerm is a native GPUI desktop application written in Rust. It provides SSH,
+ZzClawTerm is a native GPUI desktop application written in Rust. It provides SSH,
 local shell, Telnet, Serial, RDP, VNC, SFTP, tunnels, OTP, AI assistance, and
 encrypted sync and backup in one workspace.
 
 This repository is a Rust 2024 Cargo workspace using resolver `3`. Preserve
-compatibility with existing NyaTerm configuration, credentials, backups,
+compatibility with existing ZzClawTerm configuration, credentials, backups,
 cloud-sync data, known hosts, and sessions. Any incompatible data-format change
 must include explicit conversion logic and tests.
 
@@ -22,7 +22,7 @@ must include explicit conversion logic and tests.
   and shared pure logic. Do not add GPUI
   dependencies here. Desktop authorizes and executes completion plans.
 * `crates/zzclawterm-desktop`: GPUI application composition, `AppShell`,
-  `NyaTermApp`, feature state, views, platform adapters, background-job
+  `ZzClawTermApp`, feature state, views, platform adapters, background-job
   coordination, service adapters, and GPUI Entity stores.
 * Presentation crates depend on core, ui and i18n, never desktop, store,
   transport, gpui-kit or another presentation crate, including tests:
@@ -154,7 +154,7 @@ must include explicit conversion logic and tests.
   the three business crates must not depend on each other.
 * `crates/zzclawterm-ui`: shared GPUI theme tokens, the `gpui-kit`
   integration boundary, static icon catalogs/resolvers/rendering, and reusable
-  NyaTerm presentation and interaction widgets. `NyaMarkdown` owns shared Markdown
+  ZzClawTerm presentation and interaction widgets. `NyaMarkdown` owns shared Markdown
   presentation; desktop owns persistent preview text states. Notes and file previews
   use its HTTPS-only image-source policy; other callers retain their existing policy.
   `presentation` owns stateless menu rows and panel
@@ -197,7 +197,7 @@ must include explicit conversion logic and tests.
   `icons/**` are normally tintable and rendered through `svg()` or
   `mono_icon()`; full-color assets use `img()` or `color_icon()`. Preserve the
   rendering distinction when adding assets.
-* Third-party dependencies that NyaTerm patches are not vendored. Each is a
+* Third-party dependencies that ZzClawTerm patches are not vendored. Each is a
   patch series on a fork under <https://github.com/nyakang> on branch
   `zzclawterm`, consumed from a revision pinned in the root `Cargo.toml`:
   `alacritty` (`alacritty_terminal`), `gpui-kit`, `IronRDP`
@@ -220,7 +220,7 @@ entry point. Workspace/session routing depends on registering a window before
 returning its workspace ID. Preserve that ordering; upstream `open_window`
 returns a cancellable task and is not a drop-in replacement for these calls.
 
-`NyaTermApp` is the central GPUI composition owner. Feature-specific state
+`ZzClawTermApp` is the central GPUI composition owner. Feature-specific state
 lives in focused structs for connections, commands, remote operations, remote
 desktop, security, settings, AI, terminal presentation, sessions, transfers,
 sync, translation, updates, tunnels, recording, and shell behavior.
@@ -244,7 +244,7 @@ feature owners. Schema-neutral persistence formats and parsing contracts belong
 in `zzclawterm-core`; database execution and compatibility readers belong in
 `zzclawterm-store`.
 
-The GPUI Entity stores each own state that `NyaTermApp` does not own:
+The GPUI Entity stores each own state that `ZzClawTermApp` does not own:
 
 * `StartupRestoreStore`: startup-restore queue.
 * `OverlayStore`: authoritative quick-switch overlay state.
@@ -252,12 +252,12 @@ The GPUI Entity stores each own state that `NyaTermApp` does not own:
 For new or substantially changed features:
 
 * Prefer a focused feature-state struct or a deliberately authoritative GPUI
-  Entity over new top-level `NyaTermApp` fields.
+  Entity over new top-level `ZzClawTermApp` fields.
 * Keep exactly one authoritative mutable owner for each piece of state. Do not
-  mirror independently mutable state between `NyaTermApp`, feature state, and
+  mirror independently mutable state between `ZzClawTermApp`, feature state, and
   Entity stores.
 * If a method only reads and writes one feature-state struct, place that logic
-  on the state and keep the `NyaTermApp` method as a notifier or adapter when
+  on the state and keep the `ZzClawTermApp` method as a notifier or adapter when
   needed.
 * Keep GPUI element construction in views. Pure state types should not render
   UI.
@@ -291,7 +291,7 @@ models, services, GPUI types, and helpers from their authoritative modules.
 
 Ordinary forms, prompts, searches, menus, selects, switches, and dialogs should
 use the wrappers exposed by `zzclawterm-ui`. That crate owns the
-`gpui-kit` integration, theme mapping, and stable NyaTerm component API;
+`gpui-kit` integration, theme mapping, and stable ZzClawTerm component API;
 desktop feature modules must not depend directly on `gpui-kit`.
 
 Ordinary text inputs should use `zzclawterm-ui::NyaInput` and `NyaInputState`,
@@ -358,7 +358,7 @@ Before changing these areas:
   encryption prefixes, master-key wrapping, backup formats, and fallback
   decryption behavior unless the change explicitly updates the data contract.
 * Test both new-data round trips and loading representative data written by
-  supported NyaTerm versions.
+  supported ZzClawTerm versions.
 * Do not silently discard unknown or unsupported fields.
 * Validate fully before overwriting existing user data.
 * Keep secret-bearing values masked when returning settings to the UI.

@@ -2418,7 +2418,7 @@ fn alternate_scroll_setting_gates_wheel_arrow_keys_without_losing_remote_mode() 
 
 fn assert_worker_alternate_screen_policy(
     cx: &mut TestAppContext,
-    app: &gpui::Entity<crate::features::NyaTermApp>,
+    app: &gpui::Entity<crate::features::ZzClawTermApp>,
     disabled: bool,
 ) {
     use zzclawterm_terminal_runtime::frame::TerminalFrameEvent;

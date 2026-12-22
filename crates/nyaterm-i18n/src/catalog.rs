@@ -24,7 +24,7 @@ static I18N_PRELOAD_RESULT: std::sync::OnceLock<Result<(), String>> = std::sync:
 /// Build rust-i18n's generated backend before the first UI render.
 ///
 /// rust-i18n 4.2 expands every catalog entry into one lazy initializer. With
-/// NyaTerm's full multilingual catalog that initializer exceeds the default
+/// ZzClawTerm's full multilingual catalog that initializer exceeds the default
 /// Windows main-thread stack. A short-lived worker gives that one-time build a
 /// bounded stack without moving GPUI off the platform main thread or increasing
 /// the executable's stack reservation permanently.

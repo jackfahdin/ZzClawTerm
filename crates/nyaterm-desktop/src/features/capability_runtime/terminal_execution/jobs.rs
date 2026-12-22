@@ -2,7 +2,7 @@ use super::{
     TerminalExecutionPolicy, TerminalExecutionRequest, TerminalExecutionState,
     TerminalExecutionStatus,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::{CapabilityRequest, idempotency::Lookup, to_value};
 use crate::features::mcp::server::rpc_failure;
 use crate::features::terminal::ai_execution::TerminalExecutionEvent;
@@ -370,7 +370,7 @@ impl TerminalExecutionState {
         }
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::capability_runtime) fn mcp_audit_connection_target(
         &self,
         request: &CapabilityRequest,

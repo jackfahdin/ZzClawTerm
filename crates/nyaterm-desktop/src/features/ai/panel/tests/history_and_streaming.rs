@@ -12,11 +12,11 @@ use super::{
     CompactAiHost, ai_snapshot_sets, app, compact_draw, compact_host, edit_panel_snapshot,
     transcript_message,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::test_support::TestConfigDir;
 
 struct HistoryHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 #[test]

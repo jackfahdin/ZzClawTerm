@@ -7,7 +7,7 @@ use gpui::{
     px, rgb,
 };
 
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use zzclawterm_ui::NyaRadioGroup;
 
 use super::super::super::list::{
@@ -18,7 +18,7 @@ use super::ConnectionEditorSectionContext;
 
 pub(super) fn connection_editor_ftp_section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let content = match section.editor.section {
         ConnectionEditorSection::Basic => ftp_basic(section, cx),
@@ -36,7 +36,7 @@ pub(super) fn connection_editor_ftp_section(
 
 fn ftp_basic(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -96,7 +96,7 @@ fn ftp_basic(
 
 fn ftp_charset(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -182,7 +182,7 @@ fn ftp_charset(
 
 fn ftp_advanced(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

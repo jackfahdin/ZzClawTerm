@@ -14,7 +14,7 @@ use gpui::{
     WindowOptions, div, point, prelude::FluentBuilder, px, rgb, rgba, size,
 };
 use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
-use zzclawterm_terminal_gpui::{NyaTerminalElement, NyaTerminalLayoutCache, TerminalLineDecorations};
+use zzclawterm_terminal_gpui::{ZzClawTerminalElement, ZzClawTerminalLayoutCache, TerminalLineDecorations};
 use serde_json::json;
 
 const COLS: u16 = 120;
@@ -31,14 +31,14 @@ struct Measurements {
 }
 
 struct MeasuredTerminal {
-    inner: NyaTerminalElement,
+    inner: ZzClawTerminalElement,
     measurements: Rc<RefCell<Measurements>>,
     prepaint_us: u64,
 }
 
 impl Element for MeasuredTerminal {
-    type RequestLayoutState = <NyaTerminalElement as Element>::RequestLayoutState;
-    type PrepaintState = <NyaTerminalElement as Element>::PrepaintState;
+    type RequestLayoutState = <ZzClawTerminalElement as Element>::RequestLayoutState;
+    type PrepaintState = <ZzClawTerminalElement as Element>::PrepaintState;
 
     fn id(&self) -> Option<ElementId> {
         None
@@ -94,7 +94,7 @@ impl Element for MeasuredTerminal {
 
 struct Probe {
     snapshot: Arc<TerminalSnapshot>,
-    cache: Arc<Mutex<NyaTerminalLayoutCache>>,
+    cache: Arc<Mutex<ZzClawTerminalLayoutCache>>,
     measurements: Rc<RefCell<Measurements>>,
     running: Rc<Cell<bool>>,
     cell_graphics: bool,
@@ -116,7 +116,7 @@ impl Render for Probe {
             self.cache.lock().unwrap().clear();
         }
         let palette = zzclawterm_ui::theme_palette("github-dark");
-        let mut inner = NyaTerminalElement::new(
+        let mut inner = ZzClawTerminalElement::new(
             Arc::clone(&self.snapshot),
             Arc::new(Vec::new()),
             Vec::<TerminalLineDecorations>::new(),
@@ -322,7 +322,7 @@ fn main() {
         .map_or(1.0, |ratio| ratio.parse().expect("numeric contrast"));
     assert!(minimum_contrast_ratio.is_finite() && (1.0..=21.0).contains(&minimum_contrast_ratio));
     let snapshot = fixture(&kind, cell_graphics);
-    let cache = Arc::new(Mutex::new(NyaTerminalLayoutCache::default()));
+    let cache = Arc::new(Mutex::new(ZzClawTerminalLayoutCache::default()));
     let measurements = Rc::new(RefCell::new(Measurements::default()));
     let running = Rc::new(Cell::new(true));
     set_trace_enabled(true);

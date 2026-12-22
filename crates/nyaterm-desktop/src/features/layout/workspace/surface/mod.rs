@@ -7,9 +7,9 @@ mod tabs;
 
 mod editor_tabs;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn workspace_tab_height(&self) -> f32 {
         if self.workspace_title_tabs_integrated() {
             // Fill the title bar's content height, excluding its bottom border.

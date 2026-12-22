@@ -4,10 +4,10 @@ use rust_i18n::t;
 use gpui::{Context, KeyDownEvent, MouseDownEvent, Window};
 
 use super::helpers::transfer_job_local_target_path;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::transfers::confirmations::transfer_record_body;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn select_transfer_job(
         &mut self,
         job_id: String,

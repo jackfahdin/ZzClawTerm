@@ -8,13 +8,13 @@ use zzclawterm_core::{SavedCredential, validate_prompt_regex};
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use crate::features::{
-    NyaTermApp, formatting::compact_id, formatting::none_if_blank, runtime_jobs::await_blocking_job,
+    ZzClawTermApp, formatting::compact_id, formatting::none_if_blank, runtime_jobs::await_blocking_job,
 };
 use crate::models::{SecurityAuthTab, SecurityCredentialEditorState, SecurityUnlockAction};
 
 use super::jobs::{SecurityStoreLocation, load_security_catalog};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_security_credential_editor(
         &mut self,
         credential_id: Option<String>,

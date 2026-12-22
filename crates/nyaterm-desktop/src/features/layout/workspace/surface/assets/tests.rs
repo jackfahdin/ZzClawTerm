@@ -13,7 +13,7 @@ use zzclawterm_store::{StoreDomain, store_mutation};
 use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputEvent, nya_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::assets::AssetBatchSaveSummary;
 
 use super::{
@@ -22,11 +22,11 @@ use super::{
 };
 
 struct AssetFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 struct AssetBatchFormFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for AssetBatchFormFixture {
@@ -61,7 +61,7 @@ fn connection(id: &str) -> SavedConnection {
     .unwrap()
 }
 
-fn app(cx: &mut TestAppContext, root: &TestTempDir, mode: AssetViewMode) -> Entity<NyaTermApp> {
+fn app(cx: &mut TestAppContext, root: &TestTempDir, mode: AssetViewMode) -> Entity<ZzClawTermApp> {
     // Pointer assertions need stationary dialog bounds on every platform.
     cx.update(|cx| cx.set_reduce_motion(true));
     let runtime = AppRuntime::from_parts_for_test(
@@ -76,7 +76,7 @@ fn app(cx: &mut TestAppContext, root: &TestTempDir, mode: AssetViewMode) -> Enti
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);
         app.start_workspace.set_view_mode(mode);
@@ -128,7 +128,7 @@ fn draw(cx: &mut VisualTestContext) {
     });
 }
 
-fn host<'a>(cx: &'a mut TestAppContext, app: &Entity<NyaTermApp>) -> &'a mut VisualTestContext {
+fn host<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut VisualTestContext {
     let app = app.clone();
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&app, |_, _, cx| cx.notify()).detach();
@@ -170,8 +170,8 @@ fn item_position(cx: &mut VisualTestContext, mode: AssetViewMode, id: &str) -> P
 
 fn wait_for(
     cx: &mut VisualTestContext,
-    app: &Entity<NyaTermApp>,
-    predicate: impl Fn(&NyaTermApp) -> bool,
+    app: &Entity<ZzClawTermApp>,
+    predicate: impl Fn(&ZzClawTermApp) -> bool,
 ) {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
@@ -883,7 +883,7 @@ fn rdp_connection(id: &str) -> SavedConnection {
 
 /// Three SSH connections, one local terminal, and two RDP connections, all
 /// selected, so every protocol in the selection has a distinct count.
-fn mixed_protocol_app(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<NyaTermApp> {
+fn mixed_protocol_app(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<ZzClawTermApp> {
     let app = app(cx, root, AssetViewMode::List);
     app.update(cx, |app, _| {
         let connections = vec![

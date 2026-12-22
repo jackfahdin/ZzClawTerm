@@ -91,7 +91,7 @@ pub const MCP_TOOL_REGISTRY: &[McpToolDefinition] = &[
     McpToolDefinition {
         tool: tool::GET_ENVIRONMENT,
         capability: capability::ENVIRONMENT,
-        description: "Return scoped NyaTerm sessions and the optional active and default sessions.",
+        description: "Return scoped ZzClawTerm sessions and the optional active and default sessions.",
         access: CapabilityAccess::Read,
         requires_session: false,
         read_only_hint: true,
@@ -131,7 +131,7 @@ pub const MCP_TOOL_REGISTRY: &[McpToolDefinition] = &[
     McpToolDefinition {
         tool: tool::TERMINAL_EXECUTE,
         capability: capability::TERMINAL_EXECUTE,
-        description: "Execute a command targeting an existing scoped NyaTerm terminal session. Public MCP uses the PTY in automatic or inline mode; NyaTerm's background setting uses SSH exec without inheriting the interactive shell environment.",
+        description: "Execute a command targeting an existing scoped ZzClawTerm terminal session. Public MCP uses the PTY in automatic or inline mode; ZzClawTerm's background setting uses SSH exec without inheriting the interactive shell environment.",
         access: CapabilityAccess::Write,
         requires_session: true,
         read_only_hint: false,
@@ -141,7 +141,7 @@ pub const MCP_TOOL_REGISTRY: &[McpToolDefinition] = &[
     McpToolDefinition {
         tool: tool::TERMINAL_START,
         capability: capability::TERMINAL_START,
-        description: "Start a job. In automatic execution mode saved SSH connections default to ssh_exec and sessions to inline_pty; an explicit backend selects either. NyaTerm's public MCP execution setting can force inline or background execution. Inline saved connections reuse or open a terminal and return a session job with sessionId. Exec does not inherit an interactive shell cwd or environment. Use an idempotencyKey for retries.",
+        description: "Start a job. In automatic execution mode saved SSH connections default to ssh_exec and sessions to inline_pty; an explicit backend selects either. ZzClawTerm's public MCP execution setting can force inline or background execution. Inline saved connections reuse or open a terminal and return a session job with sessionId. Exec does not inherit an interactive shell cwd or environment. Use an idempotencyKey for retries.",
         access: CapabilityAccess::Write,
         requires_session: true,
         read_only_hint: false,
@@ -241,7 +241,7 @@ pub const MCP_TOOL_REGISTRY: &[McpToolDefinition] = &[
     McpToolDefinition {
         tool: tool::SFTP_UPLOAD,
         capability: capability::SFTP_UPLOAD,
-        description: "Start a background upload of one regular binary or text file from an absolute localPath on the NyaTerm Host to an absolute remotePath filename. No Base64 or content argument. Existing files are refused unless overwrite=true. Use idempotencyKey for retries and sftp_transfer_status/sftp_transfer_cancel with the returned jobId. External MCP credentials only. Failed or cancelled transfers may leave a partial remote file; use a staging filename for deployments.",
+        description: "Start a background upload of one regular binary or text file from an absolute localPath on the ZzClawTerm Host to an absolute remotePath filename. No Base64 or content argument. Existing files are refused unless overwrite=true. Use idempotencyKey for retries and sftp_transfer_status/sftp_transfer_cancel with the returned jobId. External MCP credentials only. Failed or cancelled transfers may leave a partial remote file; use a staging filename for deployments.",
         access: CapabilityAccess::DestructiveWrite,
         requires_session: true,
         read_only_hint: false,
@@ -251,7 +251,7 @@ pub const MCP_TOOL_REGISTRY: &[McpToolDefinition] = &[
     McpToolDefinition {
         tool: tool::SFTP_DOWNLOAD,
         capability: capability::SFTP_DOWNLOAD,
-        description: "Start a background SFTP download of one remote file to an absolute localPath filename on the NyaTerm Host, not the MCP client's machine. The local parent must exist. Existing files are refused unless overwrite=true. Only a complete successful download replaces the destination; failure or cancellation preserves it. No Base64 or inline contents. External MCP credentials only. Use idempotencyKey for retries and sftp_transfer_status/sftp_transfer_cancel with the returned jobId.",
+        description: "Start a background SFTP download of one remote file to an absolute localPath filename on the ZzClawTerm Host, not the MCP client's machine. The local parent must exist. Existing files are refused unless overwrite=true. Only a complete successful download replaces the destination; failure or cancellation preserves it. No Base64 or inline contents. External MCP credentials only. Use idempotencyKey for retries and sftp_transfer_status/sftp_transfer_cancel with the returned jobId.",
         access: CapabilityAccess::DestructiveWrite,
         requires_session: true,
         read_only_hint: false,
@@ -301,7 +301,7 @@ pub const MCP_TOOL_REGISTRY: &[McpToolDefinition] = &[
     McpToolDefinition {
         tool: tool::SFTP_DELETE,
         capability: capability::SFTP_DELETE,
-        description: "Delete a remote path using NyaTerm's existing delete semantics.",
+        description: "Delete a remote path using ZzClawTerm's existing delete semantics.",
         access: CapabilityAccess::DestructiveWrite,
         requires_session: true,
         read_only_hint: false,
@@ -1165,7 +1165,7 @@ pub fn validate_tool_arguments(name: &str, value: &Value) -> Result<(), ToolCont
                 return contract_error(name, "maxBytes must be between 1 and 65536");
             }
         }
-        _ => return contract_error(name, "unknown NyaTerm MCP tool"),
+        _ => return contract_error(name, "unknown ZzClawTerm MCP tool"),
     }
     Ok(())
 }
@@ -1210,7 +1210,7 @@ pub fn tool_input_schema(name: &str) -> Result<Value, ToolContractError> {
         tool::SFTP_RENAME => input_schema::<SftpRenameArgs>(),
         tool::SFTP_CHMOD => input_schema::<SftpChmodArgs>(),
         tool::OUTPUT_READ => input_schema::<OutputReadArgs>(),
-        _ => return contract_error(name, "unknown NyaTerm MCP tool"),
+        _ => return contract_error(name, "unknown ZzClawTerm MCP tool"),
     };
     if supports_connection_target(name) {
         result["not"] = serde_json::json!({"required": ["target", "sessionId"]});
@@ -1420,7 +1420,7 @@ pub fn validate_tool_result(name: &str, value: &Value) -> Result<(), ToolContrac
         tool::SFTP_DELETE => validate_mutation(name, value, "deleted"),
         tool::SFTP_CHMOD => validate_mutation(name, value, "changed"),
         tool::OUTPUT_READ => parse_contract::<OutputChunkResult>(name, value).map(drop),
-        _ => contract_error(name, "unknown NyaTerm MCP tool"),
+        _ => contract_error(name, "unknown ZzClawTerm MCP tool"),
     }
 }
 

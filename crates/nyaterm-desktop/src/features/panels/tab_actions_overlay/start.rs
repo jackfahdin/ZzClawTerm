@@ -4,13 +4,13 @@ use gpui::{
 use zzclawterm_ui::{NyaScrollable, presentation::FittedMenuRows};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::tab_mouse::TabActionTarget;
 use crate::features::view_widgets::tab_menu_icon;
 
 use super::{TAB_ACTIONS_MENU_WIDTH, clamp_tab_actions_position};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn start_tab_actions_menu(
         &mut self,
         target: TabActionTarget,

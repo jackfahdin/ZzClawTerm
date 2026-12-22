@@ -5,11 +5,11 @@ use zzclawterm_core::{TunnelConfig, uuid};
 use zzclawterm_store::StoreDomain;
 
 use super::helpers::{network_section_key, parse_port};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::dialogs::FormSaveCompletion;
 use crate::models::{NetworkTab, NetworkTunnelEditorField, NetworkTunnelEditorState};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn set_network_tab(&mut self, tab: NetworkTab, cx: &mut Context<Self>) {
         self.connection_state.set_network_tab(tab);
         self.shell

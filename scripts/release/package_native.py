@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and package the native NyaTerm application for one Rust target."""
+"""Build and package the native ZzClawTerm application for one Rust target."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ WORK_DIR = ROOT_DIR / "target" / "native-package"
 RESOURCE_DIR = ROOT_DIR / "crates" / "zzclawterm-app" / "resources"
 ICON_DIR = RESOURCE_DIR / "icons"
 LICENSE_PATH = ROOT_DIR / "LICENSE"
-APP_NAME = "NyaTerm"
+APP_NAME = "ZzClawTerm"
 APP_BIN = "zzclawterm"
 # Only MCP is part of the base application; native protocol helpers ship as components.
 HELPER_BINS = tuple(Path(name).stem for name in windows_portable.LAYOUT["helper_files"])
@@ -106,9 +106,9 @@ class PackageIdentity:
         return f"{self.desktop_id}.desktop"
 
 
-STABLE_IDENTITY = PackageIdentity("NyaTerm", "com.kang.zzclawterm", "NyaTerm", "zzclawterm")
+STABLE_IDENTITY = PackageIdentity("ZzClawTerm", "com.kang.zzclawterm", "ZzClawTerm", "zzclawterm")
 PREVIEW_IDENTITY = PackageIdentity(
-    "NyaTerm Preview", "com.kang.zzclawterm.preview", "NyaTermPreview", "zzclawterm-preview"
+    "ZzClawTerm Preview", "com.kang.zzclawterm.preview", "ZzClawTermPreview", "zzclawterm-preview"
 )
 
 # SemVer 2.0: prerelease numeric identifiers cannot have leading zeroes.
@@ -423,7 +423,7 @@ def create_windows_packages(
         windows_msi_version(version)
     portable_root = WORK_DIR / windows_portable.LAYOUT["root"]
     portable_root.mkdir()
-    shutil.copy2(binary, portable_root / "NyaTerm.exe")
+    shutil.copy2(binary, portable_root / "ZzClawTerm.exe")
     copy_helpers(portable_root, info.target)
     copy_conpty(portable_root, info.target)
     (portable_root / PORTABLE_MARKER).touch()
@@ -445,7 +445,7 @@ def create_windows_packages(
 
     installer_root = WORK_DIR / "windows-installer"
     installer_root.mkdir()
-    shutil.copy2(binary, installer_root / "NyaTerm.exe")
+    shutil.copy2(binary, installer_root / "ZzClawTerm.exe")
     installer_helpers = copy_helpers(installer_root, info.target)
     installer_conpty = copy_conpty(installer_root, info.target)
     copy_release_documents(installer_root, version)
@@ -480,14 +480,14 @@ def create_windows_packages(
 
     output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}-setup.exe"
     script = WORK_DIR / "zzclawterm-installer.nsi"
-    protocol_command = r'$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\"'
-    document_id = ("NyaTerm.SpiceConnection" if identity == STABLE_IDENTITY
-                   else "NyaTerm.Preview.SpiceConnection")
+    protocol_command = r'$\"$INSTDIR\ZzClawTerm.exe$\" $\"%1$\"'
+    document_id = ("ZzClawTerm.SpiceConnection" if identity == STABLE_IDENTITY
+                   else "ZzClawTerm.Preview.SpiceConnection")
     document_install = "\n".join(
         f'WriteRegStr HKCU "Software\\Classes\\{key}" "{name}" "{value}"'
         for key, name, value in (
             (document_id, "", "SPICE connection"),
-            (document_id + r"\DefaultIcon", "", r"$INSTDIR\NyaTerm.exe,0"),
+            (document_id + r"\DefaultIcon", "", r"$INSTDIR\ZzClawTerm.exe,0"),
             (document_id + r"\shell\open\command", "", protocol_command),
             (r".vv\OpenWithProgids", document_id, ""),
         )
@@ -503,7 +503,7 @@ def create_windows_packages(
         for scheme in identity.url_schemes
         for suffix, name, value in (
             ("", "", f"URL:{identity.display_name} Protocol"), ("", "URL Protocol", ""),
-            (r"\DefaultIcon", "", r"$INSTDIR\NyaTerm.exe,0"),
+            (r"\DefaultIcon", "", r"$INSTDIR\ZzClawTerm.exe,0"),
             (r"\shell\open\command", "", protocol_command),
         )
     )
@@ -540,7 +540,7 @@ def create_windows_packages(
             !insertmacro MUI_PAGE_WELCOME
             !insertmacro MUI_PAGE_DIRECTORY
             !insertmacro MUI_PAGE_INSTFILES
-            !define MUI_FINISHPAGE_RUN "$INSTDIR\NyaTerm.exe"
+            !define MUI_FINISHPAGE_RUN "$INSTDIR\ZzClawTerm.exe"
             !define MUI_FINISHPAGE_RUN_TEXT "Launch {identity.display_name}"
             !insertmacro MUI_PAGE_FINISH
             !insertmacro MUI_UNPAGE_CONFIRM
@@ -584,7 +584,7 @@ def create_windows_packages(
             Section "{identity.display_name}" SecMain
               SetOutPath "$INSTDIR"
               Delete "$INSTDIR\zzclawterm-activex-helper.exe"
-              File "{nsis_path(installer_root / 'NyaTerm.exe')}"
+              File "{nsis_path(installer_root / 'ZzClawTerm.exe')}"
               {helper_install}
               File "{nsis_path(installer_root / 'LICENSE')}"
               File "{nsis_path(installer_root / 'VERSION')}"
@@ -597,18 +597,18 @@ def create_windows_packages(
               System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayName" "{identity.display_name}"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayVersion" "{version}"
-              WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayIcon" "$INSTDIR\NyaTerm.exe"
+              WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayIcon" "$INSTDIR\ZzClawTerm.exe"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
               CreateDirectory "$SMPROGRAMS\{identity.display_name}"
-              CreateShortcut "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk" "$INSTDIR\NyaTerm.exe" "" "$INSTDIR\icon.ico"
-              CreateShortcut "$DESKTOP\{identity.display_name}.lnk" "$INSTDIR\NyaTerm.exe" "" "$INSTDIR\icon.ico"
+              CreateShortcut "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk" "$INSTDIR\ZzClawTerm.exe" "" "$INSTDIR\icon.ico"
+              CreateShortcut "$DESKTOP\{identity.display_name}.lnk" "$INSTDIR\ZzClawTerm.exe" "" "$INSTDIR\icon.ico"
             SectionEnd
 
             Section "Uninstall"
               Delete "$DESKTOP\{identity.display_name}.lnk"
               Delete "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk"
               RMDir "$SMPROGRAMS\{identity.display_name}"
-              Delete "$INSTDIR\NyaTerm.exe"
+              Delete "$INSTDIR\ZzClawTerm.exe"
               {helper_uninstall}
               {conpty_uninstall}
               {conpty_uninstall_dirs}
@@ -792,7 +792,7 @@ def linux_deb_dependencies(binaries: list[Path]) -> str:
     debian = scratch / "debian"
     debian.mkdir(parents=True)
     (debian / "control").write_text(
-        "Source: zzclawterm\nPackage: zzclawterm\nArchitecture: any\nDescription: NyaTerm\n",
+        "Source: zzclawterm\nPackage: zzclawterm\nArchitecture: any\nDescription: ZzClawTerm\n",
         encoding="utf-8",
     )
     # Helpers can pull shared libraries the application itself does not need.
@@ -807,7 +807,7 @@ def create_linux_appimage(
     binary: Path, info: TargetInfo, version: str, artifact_version: str
 ) -> None:
     identity = release_identity(version)
-    appdir = WORK_DIR / "NyaTerm.AppDir"
+    appdir = WORK_DIR / "ZzClawTerm.AppDir"
     usr_bin = appdir / "usr" / "bin"
     usr_bin.mkdir(parents=True)
     app_binary = usr_bin / APP_BIN
@@ -882,7 +882,7 @@ def create_linux_deb(
             Maintainer: Kang <noreply@zzclawterm.app>
             Depends: {dependencies}
             Recommends: libvulkan1 | mesa-vulkan-drivers
-            Description: NyaTerm native GPUI terminal and SSH client
+            Description: ZzClawTerm native GPUI terminal and SSH client
              Native terminal workspace with SSH, SFTP and remote operations.
             """
         ).lstrip(),
@@ -926,7 +926,7 @@ def create_linux_rpm(
         Name: {identity.desktop_id}
         Version: {rpm_version}
         Release: {rpm_release}
-        Summary: NyaTerm native GPUI terminal and SSH client
+        Summary: ZzClawTerm native GPUI terminal and SSH client
         License: Apache-2.0
         URL: https://zzclawterm.app
         BuildArch: {linux_rpm_arch(info.target)}

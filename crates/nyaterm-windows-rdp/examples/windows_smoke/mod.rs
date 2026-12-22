@@ -264,7 +264,7 @@ pub fn run() -> Result<()> {
         let window = cx.open_window_sync(WindowOptions {
             native_child_surfaces: true,
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1100.), px(760.)), cx))),
-            titlebar: Some(gpui::TitlebarOptions { title: Some("NyaTerm native overlay smoke".into()), ..Default::default() }),
+            titlebar: Some(gpui::TitlebarOptions { title: Some("ZzClawTerm native overlay smoke".into()), ..Default::default() }),
             ..Default::default()
         }, move |window, cx| {
             window.set_native_child_surface_mode(true).expect("Native composition unavailable");

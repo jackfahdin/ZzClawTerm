@@ -8,7 +8,7 @@ use zzclawterm_ui::ChildWindowSlot;
 pub(in crate::features) mod tab_state;
 mod window;
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use crate::models::SyncInputGroup;
 
 pub(in crate::features) const GROUP_COLORS: [u32; 8] = [
@@ -637,7 +637,7 @@ impl SyncInputFeatureState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn close_sync_groups(&mut self, cx: &mut Context<Self>) {
         self.sync_input.close();
         self.forget_text_inputs("sync.groups.search");

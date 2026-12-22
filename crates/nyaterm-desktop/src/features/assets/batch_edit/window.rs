@@ -12,14 +12,14 @@ use gpui::{
 use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{
     ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
     child_window_options, child_window_root, focus_child_window_shell_if_idle,
 };
 
 pub(in crate::features) struct AssetBatchEditWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     shell_focus: FocusHandle,
     chrome: ChildWindowChrome,
     generation: u64,
@@ -27,7 +27,7 @@ pub(in crate::features) struct AssetBatchEditWindow {
 }
 
 impl AssetBatchEditWindow {
-    fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let generation = app.read(cx).start_workspace.asset_batch().generation();
         let app_subscription = cx.observe(&app, |_, _, cx| cx.notify());
         Self {
@@ -108,7 +108,7 @@ impl Render for AssetBatchEditWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn activate_asset_batch_edit_window(
         &mut self,
         cx: &mut Context<Self>,
@@ -119,7 +119,7 @@ impl NyaTermApp {
         activate_child_window(
             &cx.entity(),
             handle,
-            |app: &mut NyaTermApp| Some(app.start_workspace.asset_batch_window_slot()),
+            |app: &mut ZzClawTermApp| Some(app.start_workspace.asset_batch_window_slot()),
             cx,
         );
         true
@@ -150,7 +150,7 @@ impl NyaTermApp {
     }
 }
 
-fn open_asset_batch_edit_window_now_from_app(app: Entity<NyaTermApp>, cx: &mut App) {
+fn open_asset_batch_edit_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mut App) {
     if app
         .read(cx)
         .start_workspace
@@ -218,7 +218,7 @@ fn open_asset_batch_edit_window_now_from_app(app: Entity<NyaTermApp>, cx: &mut A
 mod native_probe {
     use super::AssetBatchEditWindow;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::assets::batch_edit::basis::compute_batch_basis;
     use crate::features::assets::batch_edit::fields::BatchFieldKey;
     use crate::features::view_widgets::ChildWindowSpec;
@@ -237,7 +237,7 @@ mod native_probe {
         gpui_platform::application().run(move |cx: &mut App| {
             let runtime = AppRuntime::from_parts_for_test(RuntimeMode::Portable, path.clone(), path.join("config"), path.join("logs"), path.join("cache"), None);
             let stores = UiStoreHandles { startup_restore: cx.new(|_| StartupRestoreStore::default()), overlays: cx.new(|_| OverlayStore::default()) };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             app.update(cx, |app, cx| {
                 let connections = (0..10).map(|index| serde_json::from_value(serde_json::json!({"id": format!("synthetic-{index}"), "name": format!("Synthetic {index}"), "type": if index % 2 == 0 { "ssh" } else { "ftp" }, "host": "example.invalid", "username": "fixture"})).unwrap()).collect::<Vec<zzclawterm_core::SavedConnection>>();
                 let ids = connections.iter().map(|connection| connection.id.clone()).collect::<Vec<_>>();

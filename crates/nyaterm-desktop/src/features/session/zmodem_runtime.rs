@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::short_id;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
@@ -126,7 +126,7 @@ impl Drop for ZmodemSessionState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn zmodem_progress_presentation(
         &self,
         session_id: &str,
@@ -1267,7 +1267,7 @@ const ZMODEM_WORKER_EVENT_DRAIN_BATCH: usize = 32;
 mod tests {
     use super::{ZmodemSessionState, ZmodemTransferJobUpdate, ZmodemWorkerEvent};
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TransferJobStatus};
     use crate::test_support::TestConfigDir;
@@ -1279,7 +1279,7 @@ mod tests {
 
     const SESSION_ID: &str = "zmodem-panel-session";
 
-    fn seed_progress(app: &mut NyaTermApp, name: &str, cx: &mut Context<NyaTermApp>) -> String {
+    fn seed_progress(app: &mut ZzClawTermApp, name: &str, cx: &mut Context<ZzClawTermApp>) -> String {
         app.handle_zmodem_event(
             SESSION_ID,
             ZmodemEvent::Progress {
@@ -1387,7 +1387,7 @@ mod tests {
     #[test]
     fn zmodem_ctrl_c_on_the_terminal_requests_cancellation() {
         use gpui::{IntoElement, Render, Window};
-        struct Host(gpui::Entity<NyaTermApp>);
+        struct Host(gpui::Entity<ZzClawTermApp>);
         impl Render for Host {
             fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
                 self.0.update(cx, |app, cx| {
@@ -1533,7 +1533,7 @@ mod tests {
     }
 
     impl RootNotifyObserver {
-        fn new(app: gpui::Entity<NyaTermApp>, cx: &mut Context<Self>) -> Self {
+        fn new(app: gpui::Entity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
             let subscription = cx.observe(&app, |observer, _, _| {
                 observer.count += 1;
             });
@@ -1544,7 +1544,7 @@ mod tests {
         }
     }
 
-    fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         let root = std::env::temp_dir().join(format!(
             "zzclawterm-zmodem-panel-{}-{}",
             std::process::id(),
@@ -1562,7 +1562,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
             app.session.register_session_metadata(

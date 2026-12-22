@@ -479,7 +479,7 @@ pub(crate) fn resolve_helper(package: &str, env_var: &str) -> Result<PathBuf, St
             .ok_or_else(|| format!("{env_var} does not name an existing file"));
     }
     let executable = std::env::current_exe()
-        .map_err(|error| format!("cannot resolve the NyaTerm executable: {error}"))?;
+        .map_err(|error| format!("cannot resolve the ZzClawTerm executable: {error}"))?;
     let filename = if cfg!(windows) {
         format!("{package}.exe")
     } else {
@@ -488,14 +488,14 @@ pub(crate) fn resolve_helper(package: &str, env_var: &str) -> Result<PathBuf, St
     let path = executable
         .parent()
         .map(|parent| parent.join(&filename))
-        .ok_or_else(|| "the NyaTerm executable has no parent directory".to_string())?;
+        .ok_or_else(|| "the ZzClawTerm executable has no parent directory".to_string())?;
     if path.is_file() {
         Ok(path)
     } else {
         // Debug builds only produce the helper when its package is built too, so
         // name the command instead of leaving a bare missing-file error.
         Err(format!(
-            "{filename} is missing beside NyaTerm ({}); install it in Plugins or run `cargo build -p {package}` in zzclawterm-plugins/native",
+            "{filename} is missing beside ZzClawTerm ({}); install it in Plugins or run `cargo build -p {package}` in zzclawterm-plugins/native",
             path.display()
         ))
     }

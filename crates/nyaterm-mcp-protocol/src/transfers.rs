@@ -1,4 +1,4 @@
-//! Local paths are resolved on the NyaTerm Host, never on a remote MCP client.
+//! Local paths are resolved on the ZzClawTerm Host, never on a remote MCP client.
 use crate::ExecutionTarget;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -13,7 +13,7 @@ pub struct SftpUploadArgs {
     pub session_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<ExecutionTarget>,
-    /// Absolute path to a regular file on the machine running NyaTerm.
+    /// Absolute path to a regular file on the machine running ZzClawTerm.
     pub local_path: String,
     /// Absolute remote filename, including its basename. Parent directories must exist.
     pub remote_path: String,
@@ -32,7 +32,7 @@ pub struct SftpDownloadArgs {
     pub session_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<ExecutionTarget>,
-    /// Absolute destination filename on the NyaTerm Host. Its parent must exist.
+    /// Absolute destination filename on the ZzClawTerm Host. Its parent must exist.
     pub local_path: String,
     /// Absolute remote source filename. Only regular-file contents can be downloaded.
     pub remote_path: String,

@@ -4,7 +4,7 @@ use gpui::{Context, FocusHandle, KeyDownEvent, Window};
 use zzclawterm_core::{SavedConnection, SessionsConfig};
 use zzclawterm_store::StoreDomain;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 #[derive(Debug, PartialEq)]
 enum SelectedConnectionsDeleteTarget {
@@ -28,7 +28,7 @@ fn selected_connections_delete_target(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_connections_clear_all_confirm(
         &mut self,
         window: &mut Window,

@@ -1,5 +1,5 @@
 use super::file_operations::FileOperationEndpoint;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, Window};
 use zzclawterm_files::sftp::SftpFileEntry;
 
@@ -10,7 +10,7 @@ pub(in crate::features) enum FileOpenMode {
     Edit,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_file_for_endpoint(
         &mut self,
         endpoint: FileOperationEndpoint,

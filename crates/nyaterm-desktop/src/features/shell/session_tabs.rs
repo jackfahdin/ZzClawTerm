@@ -2,7 +2,7 @@
 //! contain only workspace tabs; connection attempts never enter persisted layouts.
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::WorkspaceTabId;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -45,7 +45,7 @@ impl SessionStripTab {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn selected_session_strip_tab(
         &self,
         group: &Option<String>,

@@ -1,5 +1,5 @@
 use super::helpers::{TransferProgressEventSender, transfer_job_remote_parent_path};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::FileTransferSession;
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use crate::models::{
@@ -16,7 +16,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::Duration;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Use clone_for_download_batch on these options for sibling downloads.
     pub(in crate::features) fn sftp_download_path_options(&self) -> SftpPathTransferOptions {
         let duplicate_policy = self.transfer.duplicate_policy();

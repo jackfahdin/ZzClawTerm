@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferJobEvent, TransferJobResult};
 use futures::{FutureExt as _, StreamExt as _, select_biased};
 use gpui::Context;
@@ -15,7 +15,7 @@ use std::time::Duration;
 /// is kept well under that 50ms so a lone transfer is no chunkier than before.
 pub(super) const TRANSFER_UI_COALESCE_WINDOW: Duration = Duration::from_millis(16);
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Deliver transfer job events -- start, progress, finish -- as they arrive.
     ///
     /// Started once at window open. Before this the runtime tick polled

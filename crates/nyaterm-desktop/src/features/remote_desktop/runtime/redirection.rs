@@ -1,9 +1,9 @@
 use gpui::Context;
 use zzclawterm_remote_desktop::{RdpRedirectRequest, RdpRedirectResponse};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn handle_rdp_redirect_request(
         &mut self,
         session_id: &str,

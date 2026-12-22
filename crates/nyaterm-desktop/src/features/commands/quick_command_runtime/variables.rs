@@ -1,10 +1,10 @@
 use gpui::{App, Context, KeyDownEvent};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::commands::state::quick_command_variable_input_id;
 use zzclawterm_core::quick_command_script::variables::substitute_quick_command_variables;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Adopt text already shown by the prompt's retained input fields.
     ///
     /// The variable text inputs are keyed by position and outlive one prompt,

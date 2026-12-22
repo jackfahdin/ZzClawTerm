@@ -4,9 +4,9 @@ use gpui::Context;
 use zzclawterm_core::AiModelDiscovery;
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, runtime_jobs::AiDiscoveryJobResult};
+use crate::features::{ZzClawTermApp, runtime_jobs::AiDiscoveryJobResult};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Deliver AI model-discovery replies as they arrive.
     ///
     /// Started once at window open; before this the runtime tick polled for them.

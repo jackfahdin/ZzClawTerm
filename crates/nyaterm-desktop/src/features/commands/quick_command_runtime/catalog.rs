@@ -4,7 +4,7 @@ use gpui::{Context, KeyDownEvent, Window};
 use zzclawterm_core::{QuickCommand, QuickCommandCategory, QuickCommandsConfig, uuid};
 use zzclawterm_store::{StoreDomain, store_request};
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{BottomPanelMode, NavItem, QuickCommandSortMode, QuickCommandViewMode};
 
 use super::helpers::{
@@ -12,7 +12,7 @@ use super::helpers::{
 };
 use crate::features::settings::SettingsSaveKind;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn finish_quick_command_reorder(
         &mut self,
         config: Option<QuickCommandsConfig>,

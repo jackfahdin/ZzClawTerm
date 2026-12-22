@@ -9,7 +9,7 @@ use rust_i18n::t;
 
 use super::ui_state::{ScriptEditor, ScriptSource};
 use crate::features::{
-    NyaTermApp, commands::automation::AutomationPage, runtime_jobs::await_blocking_job,
+    ZzClawTermApp, commands::automation::AutomationPage, runtime_jobs::await_blocking_job,
 };
 
 const TEMPLATE: &str = "let s = attach(\"target\");\ndiscard_pending(s);\nsendln(s, \"show version\");\nwait_regex(s, r\"(?m)^[^\\r\\n]+[>#]\\s*$\", 30000);\nlog(\"Completed\");\n";
@@ -17,7 +17,7 @@ const TEMPLATE: &str = "let s = attach(\"target\");\ndiscard_pending(s);\nsendln
 #[cfg(test)]
 mod tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn new_terminal_script(&mut self, cx: &mut Context<Self>) {
         self.edit_terminal_script(
             TerminalMacro::new_script(

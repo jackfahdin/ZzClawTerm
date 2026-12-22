@@ -956,7 +956,7 @@ impl TransferFeatureState {
 
 /// Column resize is self-contained: it only reads and writes browser geometry.
 ///
-/// Keeping it here rather than on `NyaTermApp` means a drag cannot reach any
+/// Keeping it here rather than on `ZzClawTermApp` means a drag cannot reach any
 /// other app state; the page-level handlers are forwarders that own the redraw.
 impl TransferBrowserState {
     fn clear_interaction(&mut self) {

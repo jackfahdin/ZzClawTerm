@@ -1,6 +1,6 @@
 # Session Types
 
-NyaTerm supports six terminal and remote-desktop session types in one workspace:
+ZzClawTerm supports six terminal and remote-desktop session types in one workspace:
 
 - **SSH**
 - **Local Terminal**
@@ -22,7 +22,7 @@ NyaTerm supports six terminal and remote-desktop session types in one workspace:
 
 ## SSH
 
-SSH is the most capable session type in NyaTerm. It is the best fit when you need to:
+SSH is the most capable session type in ZzClawTerm. It is the best fit when you need to:
 
 - Log in to remote Linux / Unix hosts
 - Browse and transfer remote files
@@ -33,7 +33,7 @@ SSH is the most capable session type in NyaTerm. It is the best fit when you nee
 
 ## Local Terminal
 
-Local Terminal puts your local shell workflow inside the same NyaTerm workspace, for example:
+Local Terminal puts your local shell workflow inside the same ZzClawTerm workspace, for example:
 
 - Running frontend or Rust builds locally
 - Running scripts, reading logs, or using Git
@@ -79,7 +79,7 @@ When creating a serial session, you can configure:
 - Stop bits
 - `Backspace Mode`
 
-Serial sessions still live inside NyaTerm's tabbed and split workspace, so you can watch serial output in one pane while running commands in an SSH or local terminal pane.
+Serial sessions still live inside ZzClawTerm's tabbed and split workspace, so you can watch serial output in one pane while running commands in an SSH or local terminal pane.
 
 ## RDP
 
@@ -106,7 +106,7 @@ A simple rule of thumb:
 
 ## Mix them in one workspace
 
-One of NyaTerm's strengths is that you can mix these session types in the same workspace, for example:
+One of ZzClawTerm's strengths is that you can mix these session types in the same workspace, for example:
 
 - SSH on the left to watch remote logs
 - Local Terminal on the right to run packaging or Git commands

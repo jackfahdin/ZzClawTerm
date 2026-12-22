@@ -7,7 +7,7 @@ use zzclawterm_transport::SessionKind;
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaScrollable as _};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::session_kind_label;
 use crate::theme::ThemePalette;
 
@@ -17,7 +17,7 @@ pub(in crate::features) enum FailedConnectionTarget {
     Reconnect(String),
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn connection_failure_state(
         &mut self,
         target: Option<FailedConnectionTarget>,

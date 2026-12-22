@@ -22,7 +22,7 @@ const FILE_BROWSER_SCROLLBAR_SIZE_PX: f32 = 16.;
 
 /// The SFTP browser.
 ///
-/// Takes no `NyaTermApp`, including inside the `uniform_list` processor: that runs
+/// Takes no `ZzClawTermApp`, including inside the `uniform_list` processor: that runs
 /// during the draw, so an app read there is recorded exactly like one in `render`.
 pub(in crate::features::pages::transfers) fn transfer_browser_view(
     panel: &TransferPanel,

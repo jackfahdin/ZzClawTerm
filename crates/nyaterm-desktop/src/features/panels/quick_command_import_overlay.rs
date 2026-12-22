@@ -3,10 +3,10 @@ use rust_i18n::t;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, svg};
 
 use super::connection_import_overlay::{import_docs_link, import_source_card};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::QuickCommandImportPathPromptKind;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_command_import_dialog_content(
         &mut self,
         cx: &mut Context<Self>,
@@ -73,8 +73,8 @@ impl NyaTermApp {
                         palette,
                         "quick-command-import-json-card",
                         "icons/file/data-object.svg",
-                        t!("quickCommands.importNyaTermJson"),
-                        t!("quickCommands.importNyaTermJsonHint"),
+                        t!("quickCommands.importZzClawTermJson"),
+                        t!("quickCommands.importZzClawTermJsonHint"),
                         cx.listener(|this, _, window, cx| {
                             this.select_quick_command_import_source(
                                 QuickCommandImportPathPromptKind::ZzClawTermJson,

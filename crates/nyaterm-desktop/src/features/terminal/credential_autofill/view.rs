@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::command_suggestions::{
     SuggestionLayout, SuggestionOverlayPolicy, SuggestionOverlayTarget,
 };
@@ -15,7 +15,7 @@ use zzclawterm_core::{CredentialPromptKind, truncate_preview};
 use zzclawterm_ui::NyaScrollable;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn credential_suggestions_overlay(
         &self,
         viewport_bounds: Bounds<Pixels>,

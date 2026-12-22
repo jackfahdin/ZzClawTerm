@@ -2,9 +2,9 @@ use gpui::{AppContext as _, Context, Window};
 use zzclawterm_ui::{NyaDialogWindowExt as _, activate_child_window};
 
 use super::{AutomationPage, InputPresentation, MacroPromptIdentity, window::open_window};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_automation_page(
         &mut self,
         page: AutomationPage,
@@ -34,7 +34,7 @@ impl NyaTermApp {
             activate_child_window(
                 &cx.entity(),
                 handle,
-                |app: &mut NyaTermApp| Some(&mut app.commands.automation.window),
+                |app: &mut ZzClawTermApp| Some(&mut app.commands.automation.window),
                 cx,
             );
             cx.notify();

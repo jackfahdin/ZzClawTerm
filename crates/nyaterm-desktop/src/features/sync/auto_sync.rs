@@ -10,7 +10,7 @@ use zzclawterm_core::{
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 use super::cloud_sync_provider::{
     check_provider_snapshot, cleanup_provider_snapshots, pull_checked_provider_snapshot,
@@ -369,7 +369,7 @@ fn now_ms() -> u64 {
         .min(u128::from(u64::MAX)) as u64
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn auto_cloud_sync_pull_blocked(&self) -> bool {
         self.session.has_live_remote_sessions()
             || self.session.start_is_busy()
@@ -462,7 +462,7 @@ mod tests {
     #[test]
     fn checked_noop_replaces_the_remote_available_status_and_check_timestamp() {
         use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-        use crate::features::NyaTermApp;
+        use crate::features::ZzClawTermApp;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
         use zzclawterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
@@ -482,7 +482,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         app.update(&mut cx, |app, cx| {
             app.apply_auto_cloud_sync_result(
                 &Ok(AutoSyncResult::RemoteAvailable {

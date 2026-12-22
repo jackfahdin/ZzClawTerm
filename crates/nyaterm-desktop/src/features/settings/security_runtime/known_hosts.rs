@@ -2,11 +2,11 @@ use rust_i18n::t;
 
 use gpui::{Context, Window};
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 
 use super::jobs::SecurityStoreLocation;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn refresh_security_known_hosts(&mut self, cx: &mut Context<Self>) {
         if self.security.known_hosts_busy() {
             return;

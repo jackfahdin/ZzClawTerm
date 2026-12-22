@@ -64,7 +64,7 @@ pub(super) fn default_config_dir() -> anyhow::Result<PathBuf> {
 fn default_config_dir_from(executable: &Path, home: Option<&Path>) -> anyhow::Result<PathBuf> {
     let directory = executable
         .parent()
-        .ok_or_else(|| anyhow::anyhow!("cannot resolve NyaTerm executable directory"))?;
+        .ok_or_else(|| anyhow::anyhow!("cannot resolve ZzClawTerm executable directory"))?;
     if ["zzclawterm-portable", "portable.flag"]
         .into_iter()
         .any(|marker| directory.join(marker).is_file())

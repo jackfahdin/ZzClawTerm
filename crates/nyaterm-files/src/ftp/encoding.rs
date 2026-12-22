@@ -3,7 +3,7 @@ use std::io;
 use zzclawterm_core::character_encoding::CharacterEncoding;
 use suppaftp::Encoding as SuppaEncoding;
 
-/// Bridges NyaTerm's shared character catalog to suppaftp's command/list encoding hook.
+/// Bridges ZzClawTerm's shared character catalog to suppaftp's command/list encoding hook.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FtpEncoding(pub CharacterEncoding);
 

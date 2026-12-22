@@ -5,13 +5,13 @@ use zzclawterm_core::export_quick_commands_json;
 use zzclawterm_store::{StorageError, StoreDomain};
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::{QuickCommandImportPathPromptKind, QuickCommandImportPathPromptResult};
 
 use super::sources::parse_quick_commands_from_path;
 use zzclawterm_core::quick_command_import::merge_import;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_quick_command_import_dialog(
         &mut self,
         window: &mut Window,

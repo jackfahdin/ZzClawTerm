@@ -4,7 +4,7 @@ use super::{
     KeyboardInteractivePromptState, unix_seconds_now,
 };
 use crate::features::{
-    NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
+    ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
     transfers::duplicate_decision_label,
 };
 use futures::StreamExt as _;
@@ -24,7 +24,7 @@ enum KeyboardInteractiveOtpPreview {
     Refresh,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn resolve_agent_prompt(
         &mut self,
         request_id: String,

@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::terminal_execution::TerminalExecutionPolicy;
 use crate::features::capability_runtime::{
     CapabilityApprovalRequest, CapabilityCaller, CapabilityRequest, PendingCapabilityApproval,
@@ -29,7 +29,7 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct ApprovalHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     lower_presses: Rc<Cell<usize>>,
     _subscription: Subscription,
 }
@@ -52,13 +52,13 @@ fn host<'a>(
     cx: &'a mut TestAppContext,
     path: &Path,
 ) -> (
-    Entity<NyaTermApp>,
+    Entity<ZzClawTermApp>,
     &'a mut VisualTestContext,
     Rc<Cell<usize>>,
 ) {
     cx.update(|cx| {
         init_components(cx);
-        cx.set_app_identity("dev.zzclawterm.test", "NyaTerm Test");
+        cx.set_app_identity("dev.zzclawterm.test", "ZzClawTerm Test");
     });
     let app = app_with_visible_local_session(cx, path, "s");
     cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
@@ -109,7 +109,7 @@ fn press_key(cx: &mut VisualTestContext, key: &'static str) {
 }
 
 fn queue(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut VisualTestContext,
     id: &str,
     command: &str,
@@ -159,7 +159,7 @@ fn queue(
     })
 }
 
-fn current_id(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> Option<String> {
+fn current_id(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> Option<String> {
     cx.update(|_, cx| {
         app.read(cx)
             .mcp
@@ -603,7 +603,7 @@ fn background_mcp_approval_posts_a_single_use_actionable_system_notification() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
-    vcx.update(|_, cx| cx.set_app_identity("dev.zzclawterm.test", "NyaTerm Test"));
+    vcx.update(|_, cx| cx.set_app_identity("dev.zzclawterm.test", "ZzClawTerm Test"));
     let mut reply = queue(&app, vcx, "notify-one", "echo secret-fixture", true);
     vcx.update(|window, _| window.activate_window());
     draw(vcx);

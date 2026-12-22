@@ -8,13 +8,13 @@ use gpui::{
 };
 use zzclawterm_ui::NyaScrollable;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferJobKind, TransferJobMenuState, TransferJobStatus};
 use crate::theme::ThemePalette;
 
 use super::{transfer_job_can_retry, transfer_job_has_local_target, transfer_menu_position};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_job_menu_overlay(
         &mut self,
         cx: &mut Context<Self>,

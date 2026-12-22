@@ -21,7 +21,7 @@ use rust_i18n::t;
 use gpui::Context;
 use zzclawterm_ui::NyaNumberInputOptions;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::{TextInputSetup, secret_input_setup};
 use zzclawterm_core::RecordingRotationPolicy;
 
@@ -29,7 +29,7 @@ use crate::models::{
     AiActionEditorField, AiActionListKind, AiInputField, CloudSyncInputField, SettingsTab,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Rebase existing buffers after a save or rollback without creating inactive inputs.
     pub(in crate::features) fn reset_ai_settings_inputs(&mut self, cx: &mut Context<Self>) {
         let settings = self.ai.settings_config().external_mcp.clone();
@@ -921,7 +921,7 @@ mod tests {
     use zzclawterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::sync::CloudSyncLiveState;
     use crate::models::{
         AiActionEditorField, AiActionListKind, KeywordHighlightEditorField, NavItem, SettingsTab,
@@ -934,7 +934,7 @@ mod tests {
         _subscription: Subscription,
     }
 
-    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
@@ -950,10 +950,10 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
-    fn hosted(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn hosted(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         let app = app(cx, root);
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
@@ -1209,7 +1209,7 @@ mod tests {
         }
     }
 
-    fn flush(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+    fn flush(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
         vcx.update(|_, cx| {
             app.update(cx, |app, cx| app.flush_settings_panel_snapshots(cx));
         });
@@ -1217,7 +1217,7 @@ mod tests {
 
     #[track_caller]
     fn assert_built(
-        app: &Entity<NyaTermApp>,
+        app: &Entity<ZzClawTermApp>,
         vcx: &mut VisualTestContext,
         text: &[&str],
         numbers: &[&str],
@@ -1242,7 +1242,7 @@ mod tests {
     }
 
     #[track_caller]
-    fn assert_released(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, text: &[&str]) {
+    fn assert_released(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, text: &[&str]) {
         flush(app, vcx);
         vcx.update(|_, cx| {
             let panel = app.read(cx).settings_panel.read(cx);
@@ -1328,19 +1328,19 @@ mod tests {
             &app,
             vcx,
             &[
-                &NyaTermApp::keyword_highlight_text_input_id(
+                &ZzClawTermApp::keyword_highlight_text_input_id(
                     &rule_id,
                     KeywordHighlightEditorField::Name,
                 ),
-                &NyaTermApp::keyword_highlight_text_input_id(
+                &ZzClawTermApp::keyword_highlight_text_input_id(
                     &rule_id,
                     KeywordHighlightEditorField::Patterns,
                 ),
-                &NyaTermApp::keyword_highlight_text_input_id(
+                &ZzClawTermApp::keyword_highlight_text_input_id(
                     &rule_id,
                     KeywordHighlightEditorField::ColorDark,
                 ),
-                &NyaTermApp::keyword_highlight_text_input_id(
+                &ZzClawTermApp::keyword_highlight_text_input_id(
                     &rule_id,
                     KeywordHighlightEditorField::ColorLight,
                 ),
@@ -1400,12 +1400,12 @@ mod tests {
                 &app,
                 vcx,
                 &[
-                    &NyaTermApp::ai_action_text_input_id(
+                    &ZzClawTermApp::ai_action_text_input_id(
                         kind,
                         &action_id,
                         AiActionEditorField::Name,
                     ),
-                    &NyaTermApp::ai_action_text_input_id(
+                    &ZzClawTermApp::ai_action_text_input_id(
                         kind,
                         &action_id,
                         AiActionEditorField::Prompt,

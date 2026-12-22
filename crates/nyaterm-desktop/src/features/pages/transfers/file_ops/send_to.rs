@@ -1,7 +1,7 @@
 use super::super::context_menu_policy::{
     SendToCandidate, send_to_candidate_is_eligible, send_to_target_directory,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::transfer_jobs::TransferProgressEventSender;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
@@ -68,7 +68,7 @@ fn distinguish_targets(targets: &mut [TransferSendToTarget]) {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Eligible "Send to" targets for the active browser session.
     ///
     /// A target is any *other* connected local or SSH session that exposes a file

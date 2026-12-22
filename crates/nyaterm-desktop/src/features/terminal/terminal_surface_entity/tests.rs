@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_surface::{
     TerminalOverviewMarker, TerminalOverviewMarkerKind,
 };
@@ -20,7 +20,7 @@ use gpui::{
 use zzclawterm_core::{AppRuntime, KeywordHighlightScope, RuntimeMode, uuid};
 use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
 use zzclawterm_terminal_gpui::{
-    NyaTerminalLayoutCache, precompute_terminal_keyword_highlights, terminal_keyword_rules_key,
+    ZzClawTerminalLayoutCache, precompute_terminal_keyword_highlights, terminal_keyword_rules_key,
 };
 
 use super::{
@@ -812,7 +812,7 @@ fn enriched_snapshot_keeps_existing_rows_at_the_same_pixel_height() {
 fn real_window_draw_renders_visible_inactive_but_skips_unmounted_surface() {
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let layout_cache = Arc::new(Mutex::new(NyaTerminalLayoutCache::default()));
+    let layout_cache = Arc::new(Mutex::new(ZzClawTerminalLayoutCache::default()));
     let mut screen = TerminalScreen::default();
     screen.advance_decoded_text(&terminal_test_output_lines(32));
     let snapshot = Arc::new(screen.viewport_snapshot(0));
@@ -2735,7 +2735,7 @@ fn alternate_scroll_draft_routes_surface_wheel_after_toggle_and_cancel() {
 
 fn assert_alternate_scroll_surface_wheel(
     cx: &mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     surface: &Entity<TerminalSurface>,
     local: bool,
 ) {
@@ -2787,7 +2787,7 @@ fn protocol_scroll_wheel_defers_parent_update_until_surface_lease_is_released() 
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     let session_id = "session";
     let output = terminal_test_output_lines(80);
     let surface = cx.update_entity(&app, |app, cx| {
@@ -2913,7 +2913,7 @@ fn assert_return_to_live_paints_latest_last_row(
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     let output = terminal_test_output_lines(80);
     let mut screen = TerminalScreen::default();
     screen.advance_decoded_text(&output);

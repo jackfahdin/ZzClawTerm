@@ -7,7 +7,7 @@ use zzclawterm_store::{
     StoreDomain, StoreEvent, StoreRequest, StoreSubmitError, StoreTask, store_request,
 };
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use crate::features::settings::SettingsPersistenceDomain;
 
 struct ShutdownPersistenceSnapshot {
@@ -38,7 +38,7 @@ impl WorkspaceCloseSnapshot {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn capture_workspace_ui_state(&self) -> WorkspaceUiState {
         let mut ui = self.capture_live_workspace_ui_state();
         ui.layout_profiles = self.capture_workspace_layout_profiles();
@@ -268,7 +268,7 @@ impl NyaTermApp {
 
     pub(crate) fn report_shutdown_retry_required(&mut self, cx: &mut Context<Self>) {
         let message =
-            "storage is available again; retry the failed save, then close NyaTerm".to_string();
+            "storage is available again; retry the failed save, then close ZzClawTerm".to_string();
         self.settings.update_store_status(message.clone(), false);
         self.shell.set_status(message);
         cx.notify();

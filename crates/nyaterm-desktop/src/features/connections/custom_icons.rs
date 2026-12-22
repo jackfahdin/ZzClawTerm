@@ -8,7 +8,7 @@ use zzclawterm_core::models::sessions::ConnectionCustomIcon;
 use zzclawterm_preview::icons::{self, IconDecodeError};
 use zzclawterm_store::StoreDomain;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 
 #[derive(Default)]
 pub(in crate::features) struct CustomIconState {
@@ -39,7 +39,7 @@ fn decode_icon(record: &ConnectionCustomIcon) -> Result<Arc<RenderImage>, String
     render_image_from_bgra(raster.width, raster.height, &raster.pixels)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn invalidate_connection_icon_views(&mut self, cx: &mut Context<Self>) {
         self.flush_connection_panel_snapshot(cx);
         cx.notify();

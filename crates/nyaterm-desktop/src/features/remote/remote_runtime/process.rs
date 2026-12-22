@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote::state::ProcessApplyOutcome;
 use crate::features::runtime_jobs::{ProcessJobOutput, ProcessJobResult};
 use crate::models::{DockerTab, RemoteProcessSortKey};
@@ -7,7 +7,7 @@ use gpui::{Context, Window};
 use zzclawterm_remote_ops::remote_process::SshProcessService;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn set_docker_tab(&mut self, tab: DockerTab, cx: &mut Context<Self>) {
         self.remote_ops.set_docker_tab(tab);
         self.load_docker_resource_if_needed(cx);

@@ -7,11 +7,11 @@ use gpui::{
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_store::ConnectionStore;
 
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::models::SecurityAuthTab;
 
 struct SecurityListFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     width: f32,
 }
 
@@ -40,7 +40,7 @@ fn hosted<'a>(
     root: &TestTempDir,
     tab: SecurityAuthTab,
     width: f32,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let store = ConnectionStore::open(root.join("config")).unwrap();
     for (index, id) in ["a", "b", "c", "d"].into_iter().enumerate() {
         let raw = serde_json::json!({

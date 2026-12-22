@@ -50,7 +50,7 @@ pub(in crate::features) struct ShellFeatureState {
     pub(in crate::features) layout: layout::ShellLayoutState,
     pub(super) diagnostics: ShellDiagnosticState,
     resize_handle_hover: ResizeHandleHoverState,
-    /// The window `NyaTermApp` itself renders in.
+    /// The window `ZzClawTermApp` itself renders in.
     ///
     /// GPUI discards the handle `cx.open_window` returns at startup, and
     /// `cx.active_window()` is whatever the platform focused, which is the wrong
@@ -188,14 +188,14 @@ impl ShellFeatureState {
         self.status = ShellStatus::Text(status.into());
     }
 
-    /// The window `NyaTermApp` renders in, once the first frame has run.
+    /// The window `ZzClawTermApp` renders in, once the first frame has run.
     pub(in crate::features) fn main_window(&self) -> Option<NyaWindowHandle> {
         self.main_window
     }
 
     /// Record the main window on the first frame that can see it.
     ///
-    /// Only ever set once: `NyaTermApp` renders in exactly one window, and a
+    /// Only ever set once: `ZzClawTermApp` renders in exactly one window, and a
     /// child window's root is a different view type so it cannot land here.
     pub(in crate::features) fn remember_main_window(&mut self, handle: NyaWindowHandle) {
         if self.main_window.is_none() {

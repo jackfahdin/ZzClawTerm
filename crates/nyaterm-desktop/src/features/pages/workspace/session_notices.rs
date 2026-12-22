@@ -1,11 +1,11 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::notice_runtime::session_notice_text;
 use crate::features::session::notices::{ConnectionNoticePhase, SessionNoticeKind};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, relative, rgb};
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectableText};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn with_session_notice_bar(
         &mut self,
         session_id: &str,
@@ -276,7 +276,7 @@ fn session_notice_layout(content: AnyElement, bar: Option<AnyElement>) -> AnyEle
 
 #[cfg(test)]
 mod tests {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::session::notices::SessionNoticeKind;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{
@@ -285,7 +285,7 @@ mod tests {
     };
     use zzclawterm_core::test_support::TestTempDir;
 
-    struct NoticeFixture(Entity<NyaTermApp>);
+    struct NoticeFixture(Entity<ZzClawTermApp>);
 
     impl Render for NoticeFixture {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

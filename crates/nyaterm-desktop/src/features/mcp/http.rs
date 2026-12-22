@@ -1,11 +1,11 @@
 //! Desktop adapters for the process-owned HTTP service.
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 use zzclawterm_core::ai::mcp_http::McpTransport;
 use zzclawterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
 use zzclawterm_mcp_host::server::{McpHostEvent, McpHostRuntime};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn http_mcp_helper() -> Result<std::path::PathBuf, String> {
         crate::features::ai::resolve_mcp_helper()
     }

@@ -9,7 +9,7 @@ use zzclawterm_remote_desktop::{
     RemoteDesktopError, RemoteDesktopErrorCategory, RemoteDesktopViewState,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::models::{SessionLaunchConfig, session::SpiceLaunchConfig};
 
@@ -44,7 +44,7 @@ pub(in crate::features) fn spice_error_message(error: SpiceErrorKind) -> String 
     spice_error(error).message
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_temporary_spice(
         &mut self,
         document: zzclawterm_core::spice::virt_viewer::VirtViewerFile,

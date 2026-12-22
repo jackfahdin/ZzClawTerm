@@ -6,9 +6,9 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn key_tools_view(
         &self,
         window: &Window,

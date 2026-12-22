@@ -1,6 +1,6 @@
 //! One authoritative HTTP service per process, bound to an explicit workspace.
 use super::DesktopController;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use futures::StreamExt;
 use gpui::{Context, WeakEntity};
 use zzclawterm_core::{ExternalMcpSettings, SecretString, WorkspaceId, ai::mcp_http::McpTransport};
@@ -12,7 +12,7 @@ use zzclawterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap};
 
 #[derive(Default)]
 pub(super) struct HttpMcpState {
-    owner: Option<(WorkspaceId, WeakEntity<NyaTermApp>)>,
+    owner: Option<(WorkspaceId, WeakEntity<ZzClawTermApp>)>,
     ever_claimed: bool,
     settings: Option<ExternalMcpSettings>,
     generation: u64,
@@ -114,7 +114,7 @@ impl DesktopController {
     pub(crate) fn configure_http_mcp(
         &mut self,
         id: WorkspaceId,
-        app: WeakEntity<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
         settings: ExternalMcpSettings,
         claim: bool,
         cx: &mut Context<Self>,
@@ -225,7 +225,7 @@ impl DesktopController {
                 zzclawterm_core::ai::mcp_http::validate_http_token(token.expose_secret())
                     .map_err(str::to_owned)?;
             }
-            let helper = NyaTermApp::http_mcp_helper()?;
+            let helper = ZzClawTermApp::http_mcp_helper()?;
             let runtime = McpHostRuntime::start(settings.permission_mode, scope, sender, None)
                 .map_err(|_| "MCP bridge could not start".to_owned())?;
             let endpoint = runtime.endpoint();

@@ -9,7 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::app_shell::DesktopControllerGlobal;
 use crate::blocking_jobs::BlockingJobScheduler;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::{AiChatJobOutput, AiChatJobResult, AiChatWorkerEvent};
 use crate::http::ai::{AiProviderSession, stream_chat};
 use zzclawterm_store::StoreBlockingClient;
@@ -26,7 +26,7 @@ enum NativeJobEvent {
     Finished(Box<Result<AiChatJobOutput, String>>),
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn launch_native_chat(
         &mut self,
         request: AiChatRequest,

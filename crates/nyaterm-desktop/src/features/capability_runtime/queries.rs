@@ -1,5 +1,5 @@
 use super::to_value;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::recent_terminal_output;
 use crate::features::mcp::server::rpc_failure;
 use zzclawterm_core::capabilities::{CapabilityScopeSnapshot, CapabilitySession};
@@ -13,7 +13,7 @@ use zzclawterm_transport::SessionKind;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn mcp_live_sessions(&self) -> Vec<CapabilitySession> {
         self.session
             .ordered_sessions()

@@ -4,11 +4,11 @@ use zzclawterm_files::remote_file::RemoteTextGeneration;
 
 use super::RemoteFilePreviewWindow;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::{NyaTermApp, view_widgets::ChildWindowSpec};
+use crate::features::{ZzClawTermApp, view_widgets::ChildWindowSpec};
 use crate::models::{PreviewContent, PreviewViewport, TransferPreviewState};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn test_app(cx: &mut TestAppContext, root: &std::path::Path) -> Entity<NyaTermApp> {
+fn test_app(cx: &mut TestAppContext, root: &std::path::Path) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.to_path_buf(),
@@ -21,7 +21,7 @@ fn test_app(cx: &mut TestAppContext, root: &std::path::Path) -> Entity<NyaTermAp
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 fn tab(id: &str, source: &str) -> TransferPreviewState {

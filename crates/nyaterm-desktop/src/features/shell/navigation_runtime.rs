@@ -1,10 +1,10 @@
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{NavItem, PanelSide, RightFocus, SettingsTab};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_page(&mut self, item: NavItem, cx: &mut Context<Self>) {
         if item == NavItem::Settings || item.opens_settings() {
             self.open_settings_page(None, cx);

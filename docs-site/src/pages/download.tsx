@@ -202,7 +202,7 @@ export default function Download(): React.ReactElement {
         </Translate>,
       ],
       warning: (
-        <Translate values={{command: <Command>sudo xattr -cr /Applications/NyaTerm.app</Command>}}>
+        <Translate values={{command: <Command>sudo xattr -cr /Applications/ZzClawTerm.app</Command>}}>
           {'应用尚未使用 Apple 开发者证书签名。如果系统提示已损坏或无法打开，请执行 {command}'}
         </Translate>
       ),
@@ -244,9 +244,9 @@ export default function Download(): React.ReactElement {
   return (
     <Layout
       title={translate({message: '下载'})}
-      description={translate({message: '下载适用于 Windows、macOS 和 Linux 的 NyaTerm 安装包'})}>
+      description={translate({message: '下载适用于 Windows、macOS 和 Linux 的 ZzClawTerm 安装包'})}>
       <PageHero
-        title={<Translate>下载 NyaTerm</Translate>}
+        title={<Translate>下载 ZzClawTerm</Translate>}
         actions={<HeroActions release={release} />}>
         <Translate>适用于 Windows、macOS 和 Linux。</Translate>
       </PageHero>

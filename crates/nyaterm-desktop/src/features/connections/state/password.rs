@@ -5,7 +5,7 @@ use zzclawterm_core::SecretString;
 use rust_i18n::t;
 
 use super::ConnectionFeatureState;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     ConnectionEditorField, ConnectionEditorPasswordSource, ConnectionPasswordEdit,
 };
@@ -31,7 +31,7 @@ impl EditorPasswordState {
 }
 
 impl ConnectionFeatureState {
-    pub(super) fn bind_editor_password_keys(&mut self, cx: &mut Context<NyaTermApp>) {
+    pub(super) fn bind_editor_password_keys(&mut self, cx: &mut Context<ZzClawTermApp>) {
         let app = cx.weak_entity();
         // Input actions consume deletion before ordinary KeyDown listeners.
         // Intercept only the focused, unloaded connection password, before keymap dispatch.

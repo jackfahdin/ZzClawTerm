@@ -39,5 +39,5 @@ pub fn run_self_test_if_requested() -> std::io::Result<bool> {
 
 #[inline(never)]
 fn symbol_probe() {
-    panic!("NyaTerm diagnostic symbol self-test (intentional, caught)");
+    panic!("ZzClawTerm diagnostic symbol self-test (intentional, caught)");
 }

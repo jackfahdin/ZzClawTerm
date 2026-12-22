@@ -1,11 +1,11 @@
 use super::merge::{copy_settings_shell_state, settings_draft_matches};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::settings::SettingsDraftSnapshot;
 use gpui::Context;
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn begin_settings_draft(&mut self, cx: &mut Context<Self>) {
         if self.settings.has_settings_draft() {
             return;

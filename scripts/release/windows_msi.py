@@ -49,29 +49,29 @@ def write_source(staging: Path, output: Path, version: str, architecture: str) -
 
     root = ET.Element(f"{{{WIX_NAMESPACE}}}Wix")
     package = element(
-        root, "Package", Name="NyaTerm", Manufacturer="kang", Version=version,
+        root, "Package", Name="ZzClawTerm", Manufacturer="kang", Version=version,
         ProductCode=product_code(version, architecture), UpgradeCode=UPGRADE_CODE,
         Scope="perMachine", Language="1033", InstallerVersion="500", Compressed="yes",
     )
     element(package, "MajorUpgrade", Schedule="afterInstallInitialize",
             AllowDowngrades="no", AllowSameVersionUpgrades="no",
-            DowngradeErrorMessage="The same or a newer version of NyaTerm is already installed.")
+            DowngradeErrorMessage="The same or a newer version of ZzClawTerm is already installed.")
     upgrade = element(package, "Upgrade", Id=UPGRADE_CODE)
     element(upgrade, "UpgradeVersion", Minimum=version, Maximum=version,
             IncludeMinimum="yes", IncludeMaximum="yes", OnlyDetect="yes",
             Property="NYATERM_SAME_VERSION_DETECTED")
     element(package, "Launch", Condition="Installed OR NOT NYATERM_SAME_VERSION_DETECTED",
-            Message="This version of NyaTerm is already installed.")
+            Message="This version of ZzClawTerm is already installed.")
     element(package, "MediaTemplate", EmbedCab="yes")
-    element(package, "Icon", Id="NyaTermIcon", SourceFile=str((staging / "icon.ico").resolve()))
-    element(package, "Property", Id="ARPPRODUCTICON", Value="NyaTermIcon")
+    element(package, "Icon", Id="ZzClawTermIcon", SourceFile=str((staging / "icon.ico").resolve()))
+    element(package, "Property", Id="ARPPRODUCTICON", Value="ZzClawTermIcon")
     element(package, "Property", Id="ARPNOMODIFY", Value="1")
     program_files = element(package, "StandardDirectory", Id="ProgramFiles64Folder")
-    install_dir = element(program_files, "Directory", Id="INSTALLDIR", Name="NyaTerm")
+    install_dir = element(program_files, "Directory", Id="INSTALLDIR", Name="ZzClawTerm")
     menu = element(package, "StandardDirectory", Id="ProgramMenuFolder")
-    element(menu, "Directory", Id="ApplicationProgramsFolder", Name="NyaTerm")
+    element(menu, "Directory", Id="ApplicationProgramsFolder", Name="ZzClawTerm")
     element(package, "StandardDirectory", Id="DesktopFolder")
-    feature = element(package, "Feature", Id="Application", Title="NyaTerm", Level="1")
+    feature = element(package, "Feature", Id="Application", Title="ZzClawTerm", Level="1")
     directories = {Path("."): install_dir}
     for source in sorted(staging.rglob("*")):
         if not source.is_file():
@@ -92,14 +92,14 @@ def write_source(staging: Path, output: Path, version: str, architecture: str) -
         element(component, "File", Id=file_id, Source=str(source.resolve()),
                 Name=relative.name, KeyPath="yes")
         element(feature, "ComponentRef", Id=component_id)
-        if relative.as_posix() == "NyaTerm.exe":
+        if relative.as_posix() == "ZzClawTerm.exe":
             element(component, "RemoveFile", Id="RemoveLegacyActiveXHelper",
                     Name="zzclawterm-activex-helper.exe", On="install")
             for shortcut_id, directory in (("StartMenuShortcut", "ApplicationProgramsFolder"),
                                             ("DesktopShortcut", "DesktopFolder")):
                 element(component, "Shortcut", Id=shortcut_id, Directory=directory,
-                        Name="NyaTerm", Target=f"[#{file_id}]", WorkingDirectory="INSTALLDIR",
-                        Icon="NyaTermIcon")
+                        Name="ZzClawTerm", Target=f"[#{file_id}]", WorkingDirectory="INSTALLDIR",
+                        Icon="ZzClawTermIcon")
             element(component, "RemoveFolder", Id="RemoveStartMenuFolder",
                     Directory="ApplicationProgramsFolder", On="uninstall")
             # Native helper commands perform ownership-aware registration/cleanup;

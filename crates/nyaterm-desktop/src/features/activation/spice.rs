@@ -9,10 +9,10 @@ use zzclawterm_ui::{NyaScrollable as _, NyaSwitch};
 
 use super::spice_file::ImportedSpiceFile;
 use super::state::ExternalDialog;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prompt_spice_connection_file(&mut self, cx: &mut Context<Self>) {
         let picker = cx.prompt_for_paths(PathPromptOptions {
             files: true,

@@ -11,9 +11,9 @@ use rust_i18n::t;
 
 use super::{button, field_label, footer};
 use crate::features::commands::automation::{AutomationKind, AutomationPage};
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn macro_library_view(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let palette = self.theme_palette();
         let query = self.commands.automation.search.trim().to_lowercase();

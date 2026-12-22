@@ -5,7 +5,7 @@ use std::borrow::Cow;
 use super::{
     TAB_ACTIONS_MENU_WIDTH, TabActionMenuGroup, TabActionPolicy, clamp_tab_actions_position,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{tab_menu_icon, tab_menu_separator};
 use crate::models::{StartupCommandAction, TabActionsSubmenu, WorkspaceSplitDirection};
 use crate::theme::ThemePalette;
@@ -114,7 +114,7 @@ fn move_window_menu_items(
     items
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn compact_tab_actions_menu(
         &mut self,
         palette: ThemePalette,

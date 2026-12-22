@@ -1,4 +1,4 @@
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::TestConfigDir;
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
@@ -17,7 +17,7 @@ impl Render for Host {
 fn hosted_app(
     cx: &mut TestAppContext,
     root: &std::path::Path,
-) -> (Entity<NyaTermApp>, VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, VisualTestContext) {
     cx.update(zzclawterm_ui::init_components);
     cx.update(crate::features::init_protection_key_bindings);
     let app = app_with_visible_local_session(cx, root, "credential-editor");

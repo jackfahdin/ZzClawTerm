@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::{RemoteDesktopSessionState, spice::SpiceViewState};
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{SessionLaunchConfig, session::SpiceLaunchConfig};
@@ -14,7 +14,7 @@ use zzclawterm_remote_desktop::{
     spice::protocol::{SpiceMouseMode, SpiceSessionConfig},
 };
 
-struct PointerFixture(Entity<NyaTermApp>);
+struct PointerFixture(Entity<ZzClawTermApp>);
 
 impl Render for PointerFixture {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

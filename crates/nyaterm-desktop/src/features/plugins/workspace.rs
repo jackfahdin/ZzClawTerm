@@ -3,13 +3,13 @@ use zzclawterm_core::plugins::management::PluginKey;
 use zzclawterm_ui::tab_close::NyaTabCloseButton;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::plugins::view::PluginPanel;
 use crate::features::shell::session_tabs::SessionStripTabId;
 use crate::features::shell::{SessionTabDragPreview, WorkspaceTabDragPayload};
 use crate::models::{NavItem, WorkspaceTabId};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn plugin_title(&self, key: &PluginKey, cx: &gpui::App) -> String {
         let process = self.plugins.panel.read(cx).process.read(cx);
         super::projection::entries(process)

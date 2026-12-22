@@ -1,5 +1,5 @@
 use super::DirectoryKey;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::file_operations::FileOperationEndpoint;
 use crate::models::{
     TransferBrowserChildrenMenuStatus, TransferBrowserPathMenuKind, TransferJobEvent,
@@ -10,7 +10,7 @@ use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_progressive_transfer_listing(
         &mut self,
         id: String,

@@ -951,7 +951,7 @@ preparing a release and keep their releases and sections in step.
 
 ### Added
 
-- **ssh:** Prune NyaTerm's Bash shell-integration injection commands from remote command history, including shells with `cmdhist` disabled.
+- **ssh:** Prune ZzClawTerm's Bash shell-integration injection commands from remote command history, including shells with `cmdhist` disabled.
 
 ### Changed
 
@@ -980,7 +980,7 @@ preparing a release and keep their releases and sections in step.
 
 ### Added
 
-- **mcp:** Add the NyaTerm MCP sidecar, active-session reporting, session-open requests, permission modes, and Windows ACL-based discovery support.
+- **mcp:** Add the ZzClawTerm MCP sidecar, active-session reporting, session-open requests, permission modes, and Windows ACL-based discovery support.
 - **security:** Split screen locking into independent startup-lock and idle-lock settings.
 - **ssh:** Add SSH config import with `ProxyJump` and multi-hop connection support.
 - **sftp:** Add configurable pipeline depth and symlink-target management in file properties.
@@ -1219,7 +1219,7 @@ preparing a release and keep their releases and sections in step.
 
 ### Added
 
-- **external-open:** Add external connection handling, URL parsing, saved-connection matching, and confirmation dialogs for opening connection links from outside NyaTerm.
+- **external-open:** Add external connection handling, URL parsing, saved-connection matching, and confirmation dialogs for opening connection links from outside ZzClawTerm.
 - **terminal:** Add `TerminalFitScheduler` with tests, improve search lifecycle hooks, add external file-drop handling, and refresh terminal layout/output more reliably after reconnect and visibility changes.
 - **session:** Add session attachment support and hibernation logging.
 - **sftp:** Add remote file copy operations with controller support, and preserve permissions during remote file write operations.
@@ -1346,7 +1346,7 @@ preparing a release and keep their releases and sections in step.
 - **connections:** Add multi-select delete support and restore the last opened connection and expanded group state.
 - **webview:** Prevent reserved shortcuts from being intercepted by webview content.
 - **fonts:** Add JetBrainsMono Nerd Font Mono and update font defaults.
-- **xterm:** Isolate the xterm WebGL texture atlas for NyaTerm.
+- **xterm:** Isolate the xterm WebGL texture atlas for ZzClawTerm.
 - **build:** Add unlock rescue scripts and a post-install xterm WebGL patch.
 - **docker:** Add Docker sudo password handling.
 - **security-auth:** Add saved-password authentication support, credential unlock actions, credential reordering, Tab-key credential selection, and active-session-aware OTP management.
@@ -1652,7 +1652,7 @@ preparing a release and keep their releases and sections in step.
 - **panel:** Enhance the send-command panel with shell command functionality.
 - **recording:** Implement session recording, including start/stop, transcript saving, and memory limit settings.
 - **file-explorer:** Add session-scoped directory history in the path bar.
-- **import:** Support importing sessions from NyaTerm JSON format in the import dialog.
+- **import:** Support importing sessions from ZzClawTerm JSON format in the import dialog.
 - **security:** Enhance master password management with improved validation and UI updates.
 - **quick-commands:** Add dialogs for deleting and renaming quick command categories.
 - **storage:** Add password hydration for connections within a transaction.
@@ -1725,7 +1725,7 @@ preparing a release and keep their releases and sections in step.
 
 - **ssh:** Introduce a `none` authentication mode in the SSH form for enhanced connection options.
 - **runtime:** Implement portable mode support and add a Windows portable zip release.
-- **quick-commands:** Add an import dialog for quick commands supporting WindTerm and NyaTerm formats.
+- **quick-commands:** Add an import dialog for quick commands supporting WindTerm and ZzClawTerm formats.
 - **terminal:** Add disconnect session functionality.
 - **file-explorer:** Implement inline renaming for file entries.
 - **file-transfer:** Enhance progress tracking and add a clear-all action.
@@ -1880,12 +1880,12 @@ preparing a release and keep their releases and sections in step.
 - **connections:** Enhance connection management with recent connection tracking and matching localization strings.
 - **downloads:** Enhance download platform management with architecture support and dynamic release asset fetching.
 - **release:** Add Cloudflare R2 publishing and GitHub Actions workflows for release asset publishing.
-- **branding:** Update the NyaTerm logo SVG with a new gradient and eye cutout mask.
+- **branding:** Update the ZzClawTerm logo SVG with a new gradient and eye cutout mask.
 
 ### Changed
 
 - **shell:** Remove PowerShell support from ShellKind and related shell handling logic.
-- **branding:** Replace Dragonfly references with NyaTerm across documentation and the codebase.
+- **branding:** Replace Dragonfly references with ZzClawTerm across documentation and the codebase.
 - **updater:** Update the Tauri updater endpoint for improved version fetching.
 - **deps:** Add strip-ansi-escapes and vte dependencies for more reliable terminal output handling.
 - **ci:** Clean up obsolete debug publishing workflows.
@@ -2192,7 +2192,7 @@ preparing a release and keep their releases and sections in step.
 ### Added
 
 - **clipboard:** Implement readClipboardText function and update terminal components to use it for clipboard access.
-- **demos:** Add various demo scripts for showcasing NyaTerm's terminal features, including action links, file watching, keyword highlighting, and structured output.
+- **demos:** Add various demo scripts for showcasing ZzClawTerm's terminal features, including action links, file watching, keyword highlighting, and structured output.
 - **activesessions:** Enhance ActiveSessions component with search functionality, session reconnect/disconnect actions, and improved UI for session display.
 - **file-explorer:** Refactor DeleteDialog to handle multiple file deletions and improve UI; update FileExplorer to support batch delete actions.
 - **resource-monitor:** Implement refresh button and improve stats fetching with async/await; add loading state management.
@@ -2206,7 +2206,7 @@ preparing a release and keep their releases and sections in step.
 
 ### Documentation
 
-- Update README and user guides to enhance clarity on NyaTerm's features, session types, and terminal capabilities; add new sections for workspace layout, security, and network configurations.
+- Update README and user guides to enhance clarity on ZzClawTerm's features, session types, and terminal capabilities; add new sections for workspace layout, security, and network configurations.
 - **sidebars:** Update guide sections to include new topics on session types, layout, and authentication while reorganizing existing items for better clarity.
 
 ## [0.7.0] - 2026-04-12
@@ -2483,7 +2483,7 @@ preparing a release and keep their releases and sections in step.
 - **assets:** Update app icons, logo assets, and remove unused SVGs.
 - **cleanup:** Update tauri config and remove unused assets.
 - **i18n:** Integrate i18next across the application.
-- **ui:** Update page title from `NyaTerm Terminal` to `NyaTerm`.
+- **ui:** Update page title from `ZzClawTerm Terminal` to `ZzClawTerm`.
 - Update scrollbar styling.
 - Update global UI, layout visibility, and theme configuration.
 - Adopt shadcn/ui components.

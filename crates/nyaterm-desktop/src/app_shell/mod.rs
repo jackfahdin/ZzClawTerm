@@ -46,7 +46,7 @@ use rust_i18n::t;
 
 use crate::{
     entities::{OverlayStore, StartupRestoreStore, UiStoreHandles},
-    features::{AppLifecycleEvent, NyaTermApp, NyaTermProcessEntities, NyaTermStoreClients},
+    features::{AppLifecycleEvent, ZzClawTermApp, ZzClawTermProcessEntities, ZzClawTermStoreClients},
 };
 
 const SHUTDOWN_STATUS_DELAY: Duration = Duration::from_millis(200);
@@ -86,7 +86,7 @@ pub struct AppShell {
     quit_requested: bool,
     lifecycle: AppShellLifecycle,
     flushing_view_ready: bool,
-    app: Option<Entity<NyaTermApp>>,
+    app: Option<Entity<ZzClawTermApp>>,
     store_runtime: Option<StoreRuntime>,
     workspace_seed: Option<zzclawterm_core::WorkspaceRestoreState>,
     startup_restore: Entity<StartupRestoreStore>,
@@ -130,7 +130,7 @@ impl AppShell {
         let overlays = cx.new(|_| OverlayStore::default());
 
         // Do not observe UI stores for parent notify: AppShell only hosts the
-        // NyaTermApp entity, and NyaTermApp already cx.notify()s on visual dirty.
+        // ZzClawTermApp entity, and ZzClawTermApp already cx.notify()s on visual dirty.
         // Store observe → AppShell notify was amplifying every snapshot publish
         // into an extra shell paint (connect bursts, sideband heartbeats, drag).
         let subscriptions = Vec::new();
@@ -351,17 +351,17 @@ impl AppShell {
         let sync_operations = self.controller.read(cx).sync_operations();
         let app = cx.new(|cx| {
             let session_hub = self.session_hub.read(cx).clone();
-            NyaTermApp::from_bootstrap(
+            ZzClawTermApp::from_bootstrap(
                 self.runtime.clone(),
                 stores,
-                NyaTermProcessEntities::new(
+                ZzClawTermProcessEntities::new(
                     process_state,
                     update_store.clone(),
                     plugin_process,
                     sync_operations,
                 ),
                 workspace_init,
-                NyaTermStoreClients::new(
+                ZzClawTermStoreClients::new(
                     store_runtime.ui_client(),
                     store_runtime.blocking_client(),
                 ),
@@ -642,7 +642,7 @@ impl AppShell {
                     cx,
                 )
             }) {
-                tracing::error!(%error, "failed to open a new NyaTerm window");
+                tracing::error!(%error, "failed to open a new ZzClawTerm window");
             }
         });
     }
@@ -1070,7 +1070,7 @@ impl AppShell {
             })
         };
         if let Some(app) = &self.app {
-            app.update(cx, NyaTermApp::report_shutdown_retry_required);
+            app.update(cx, ZzClawTermApp::report_shutdown_retry_required);
         }
         cx.notify();
     }
@@ -1265,7 +1265,7 @@ impl AppShell {
                         .flex()
                         .flex_col()
                         .gap_3()
-                        .child(div().text_xl().child("NyaTerm could not save all changes"))
+                        .child(div().text_xl().child("ZzClawTerm could not save all changes"))
                         .child(
                             div()
                                 .text_sm()
@@ -1310,7 +1310,7 @@ impl AppShell {
 }
 
 fn build_title_menu_bar(
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     cx: &mut Context<AppShell>,
 ) -> Entity<NyaAppMenuBar> {
     use crate::models::TitleMenu;

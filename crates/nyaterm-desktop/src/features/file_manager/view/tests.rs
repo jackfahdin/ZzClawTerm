@@ -1,7 +1,7 @@
 mod focus;
 mod peer_send;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::file_manager::pane::{PaneEndpoint, PaneId};
 use crate::features::file_manager::workspace::{FileManagerSeed, FileManagerWorkspace};
 use crate::features::settings::SettingsPersistenceDomain;
@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 
 fn workspace(
     cx: &mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     path: &str,
 ) -> Entity<FileManagerWorkspace> {
     let workspace = cx.new(|cx| {
@@ -845,7 +845,7 @@ fn send_workspace_key(
 }
 
 /// The rename dialog's text field value, if the dialog is open.
-fn rename_dialog_value(app: &Entity<NyaTermApp>, cx: &App) -> Option<String> {
+fn rename_dialog_value(app: &Entity<ZzClawTermApp>, cx: &App) -> Option<String> {
     app.read(cx)
         .existing_text_input("file-manager.name")
         .map(|field| field.read(cx).value(cx))

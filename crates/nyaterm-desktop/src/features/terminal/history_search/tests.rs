@@ -9,17 +9,17 @@ use zzclawterm_terminal::protocol::TerminalProtocolState;
 use zzclawterm_transport::TelnetSessionConfig;
 
 use super::HistorySearchGesture;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{TerminalBufferCellPos, TerminalSelection};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 fn paint(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     id: &str,
     transcript: &mut String,
     data: &str,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) {
     if transcript.is_empty() {
         app.terminal
@@ -35,11 +35,11 @@ fn paint(
 }
 
 fn recall(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     id: &str,
     marked: bool,
     exit: &[u8],
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> String {
     let mut transcript = String::new();
     paint(
@@ -85,7 +85,7 @@ fn read_exact(peer: &mut TcpStream, expected: &[u8]) {
     assert_eq!(actual, expected);
 }
 
-fn settle(app: &mut NyaTermApp, id: &str, cx: &mut Context<NyaTermApp>) {
+fn settle(app: &mut ZzClawTermApp, id: &str, cx: &mut Context<ZzClawTermApp>) {
     assert!(!app.can_use_smart_cursor_selection());
     let pending = app
         .terminal

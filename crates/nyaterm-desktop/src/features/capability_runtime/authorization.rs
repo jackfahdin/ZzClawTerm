@@ -1,7 +1,7 @@
 use super::{
     CapabilityApprovalRequest, CapabilityCaller, CapabilityRequest, PendingCapabilityApproval,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
 use zzclawterm_core::ai::RiskLevel;
@@ -22,7 +22,7 @@ pub(super) struct AuthorizedRequest {
     pub(super) approval_decision: Option<String>,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn assess_capability_request_risk(
         &self,
         request: &CapabilityRequest,
@@ -82,7 +82,7 @@ impl NyaTermApp {
             return None;
         }
         let Some(definition) = definition_for_tool(&request.tool) else {
-            self.reject_capability(request, "invalid_argument", "Unknown NyaTerm MCP tool.", cx);
+            self.reject_capability(request, "invalid_argument", "Unknown ZzClawTerm MCP tool.", cx);
             return None;
         };
         if validate_tool_arguments(&request.tool, &request.arguments).is_err() {

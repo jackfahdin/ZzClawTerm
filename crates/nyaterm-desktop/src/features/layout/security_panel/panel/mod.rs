@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{Context, IntoElement, KeyDownEvent, MouseButton, div, prelude::*, px};
 use zzclawterm_ui::{NyaScrollable, NyaTabItem, NyaTabs};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{NavItem, PanelSide, SecurityAuthTab};
 
 mod credentials;
@@ -24,7 +24,7 @@ const SECURITY_AUTH_TABS: [SecurityAuthTab; 5] = [
     SecurityAuthTab::KnownHosts,
 ];
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn security_auth_panel(
         &mut self,
         cx: &mut Context<Self>,

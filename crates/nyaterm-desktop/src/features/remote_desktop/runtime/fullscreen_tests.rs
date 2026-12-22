@@ -4,7 +4,7 @@ use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
 use zzclawterm_ui::NyaWindowHandle;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 
 struct EmptyView;
@@ -24,7 +24,7 @@ fn host_window(cx: &mut TestAppContext) -> NyaWindowHandle {
 
 fn two_windows(
     cx: &mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
 ) -> (NyaWindowHandle, NyaWindowHandle) {
     let main = host_window(cx);
     let fullscreen = host_window(cx);
@@ -47,7 +47,7 @@ fn fullscreen_and_main_sessions_keep_separate_frame_and_input_windows() {
     let app = app_with_visible_local_session(&mut cx, root.path(), "main-session");
     let (main, fullscreen) = two_windows(&mut cx, &app);
 
-    let visited = NyaTermApp::update_in_remote_desktop_windows(
+    let visited = ZzClawTermApp::update_in_remote_desktop_windows(
         &app.downgrade(),
         &mut cx,
         |app, window, _| {

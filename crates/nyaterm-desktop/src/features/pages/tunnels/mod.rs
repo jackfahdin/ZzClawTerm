@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use crate::models::NetworkTab;
 use zzclawterm_ui::{NyaScrollable, NyaTabItem, NyaTabs};
 
-use super::super::NyaTermApp;
+use super::super::ZzClawTermApp;
 
 mod common;
 mod proxy;
@@ -20,7 +20,7 @@ use common::network_group_editor_content;
 use proxy::{network_proxy_editor_content, proxy_section, proxy_sections};
 use tunnel::{network_tunnel_editor_content, tunnel_section, tunnel_sections};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn tunnels_view(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = self.theme_palette();
         let tunnel_snapshots = self

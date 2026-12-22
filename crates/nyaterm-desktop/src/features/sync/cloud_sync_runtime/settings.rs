@@ -2,10 +2,10 @@ use rust_i18n::t;
 
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{CloudSyncInputField, SettingsTab};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn toggle_cloud_sync_category(
         &mut self,
         category: zzclawterm_core::sync_schema::selection::CloudSyncCategory,

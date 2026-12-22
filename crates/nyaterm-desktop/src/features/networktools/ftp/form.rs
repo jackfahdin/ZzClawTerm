@@ -8,7 +8,7 @@ use zzclawterm_core::models::networktools::DEFAULT_FTP_BIND_ADDRESS;
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectOption, NyaSwitch};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::form::{
     caption_row, field_with_caption, field_with_error, plain_caption, section, switch_row,
 };
@@ -17,7 +17,7 @@ use crate::features::text_inputs::TextInputSetup;
 
 use super::{KIND, config_input_id, validation};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn ftp_config_window_view(
         &mut self,
         cx: &mut Context<Self>,

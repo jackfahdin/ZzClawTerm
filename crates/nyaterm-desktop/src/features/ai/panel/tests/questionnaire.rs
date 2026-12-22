@@ -7,11 +7,11 @@ use zzclawterm_ui::questionnaire::{NyaQuestionnaireEvent, NyaQuestionnaireState}
 use serde_json::{Value, json};
 
 use super::{compact_draw, sized_host};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 fn ask(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     vcx: &mut VisualTestContext,
     questions: Value,
 ) -> (String, String, Entity<NyaQuestionnaireState>) {
@@ -52,7 +52,7 @@ fn ask(
     result
 }
 
-fn settle_choice(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn settle_choice(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
     vcx.executor().advance_clock(Duration::from_secs(1));
     compact_draw(app, vcx);

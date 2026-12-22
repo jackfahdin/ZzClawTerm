@@ -2,9 +2,9 @@ use gpui::{Context, IntoElement, Window};
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::UpdateCheckKind;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_update_dialog(
         &mut self,
         window: &mut Window,

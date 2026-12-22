@@ -13,7 +13,7 @@ use zzclawterm_core::{
 use zzclawterm_ui::chat::{NyaMessageScroller, NyaMessageScrollerState};
 use zzclawterm_ui::{NyaScrollable, NyaSearchInput, NyaTooltip};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::approvals::NativeCapabilityApproval;
 use crate::features::formatting::{group_ai_sessions_by_date, short_id};
 use crate::features::view_widgets::tab_menu_separator;
@@ -170,7 +170,7 @@ pub(in crate::features) struct AiHeaderPresentation {
 }
 
 pub(in crate::features) struct AiPanel {
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     snapshot: Option<AiPanelSnapshot>,
     transcript_scroll: Entity<NyaMessageScrollerState>,
     transcript_rows: Arc<[AiTranscriptRow]>,
@@ -237,7 +237,7 @@ impl AiPanel {
         cx.notify();
     }
 
-    pub(in crate::features) fn new(app: WeakEntity<NyaTermApp>, cx: &mut Context<Self>) -> Self {
+    pub(in crate::features) fn new(app: WeakEntity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
         let transcript_scroll = cx.new(|cx| NyaMessageScrollerState::new(0, cx));
         cx.observe(&transcript_scroll, |_, _, cx| cx.notify())
             .detach();
@@ -386,7 +386,7 @@ impl AiPanel {
     pub(in crate::features) fn with_app<R: Default>(
         &self,
         cx: &mut Context<Self>,
-        f: impl FnOnce(&mut NyaTermApp, &mut Context<NyaTermApp>) -> R,
+        f: impl FnOnce(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) -> R,
     ) -> R {
         let Some(app) = self.app.upgrade() else {
             return R::default();
@@ -1969,7 +1969,7 @@ fn agent_kind_label(kind: &AiAgentKind, choices: &[(AiAgentKind, String, bool)])
         return name.clone();
     }
     match kind {
-        AiAgentKind::ZzClawTerm => "NyaTerm",
+        AiAgentKind::ZzClawTerm => "ZzClawTerm",
         AiAgentKind::Acp(id) => return format!("ACP · {}", zzclawterm_core::truncate_preview(id, 12)),
         AiAgentKind::Codex => "Codex",
         AiAgentKind::ClaudeCode => "Claude",

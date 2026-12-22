@@ -71,12 +71,12 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "NyaTerm\0"
-            VALUE "ProductName", "NyaTerm\0"
+            VALUE "FileDescription", "ZzClawTerm\0"
+            VALUE "ProductName", "ZzClawTerm\0"
             VALUE "FileVersion", "{dotted}\0"
             VALUE "ProductVersion", "{version}\0"
             VALUE "InternalName", "zzclawterm\0"
-            VALUE "OriginalFilename", "NyaTerm.exe\0"
+            VALUE "OriginalFilename", "ZzClawTerm.exe\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -87,8 +87,8 @@ END
 "#
         ),
     )
-    .expect("write NyaTerm Windows resource script");
+    .expect("write ZzClawTerm Windows resource script");
     embed_resource::compile(&resource, embed_resource::NONE)
         .manifest_optional()
-        .expect("compile NyaTerm Windows resources");
+        .expect("compile ZzClawTerm Windows resources");
 }

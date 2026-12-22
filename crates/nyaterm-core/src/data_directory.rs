@@ -38,9 +38,9 @@ pub enum DataDirectoryError {
     },
     #[error("data directory is not empty: {0}")]
     NotEmpty(PathBuf),
-    #[error("data directory belongs to another NyaTerm installation: {0}")]
+    #[error("data directory belongs to another ZzClawTerm installation: {0}")]
     ForeignData(PathBuf),
-    #[error("data directory is in use by another NyaTerm instance: {0}")]
+    #[error("data directory is in use by another ZzClawTerm instance: {0}")]
     InUse(PathBuf),
     #[error("data directories on network locations are not supported: {0}")]
     NetworkPath(PathBuf),
@@ -56,9 +56,9 @@ pub enum DataDirectoryError {
     CopyMismatch(PathBuf),
     #[error("data directory requires recovery: {0}")]
     RecoveryRequired(PathBuf),
-    #[error("invalid or unsupported NyaTerm database: {0}")]
+    #[error("invalid or unsupported ZzClawTerm database: {0}")]
     InvalidDatabase(PathBuf),
-    #[error("NyaTerm database was created by a newer version: {0}")]
+    #[error("ZzClawTerm database was created by a newer version: {0}")]
     DatabaseUpgradeRequired(PathBuf),
     #[error("database is missing: {0}")]
     DatabaseMissing(PathBuf),
@@ -105,7 +105,7 @@ impl DataDirectoryError {
 pub enum SwitchMode {
     /// Copy the current database and plugins into the target directory.
     Migrate,
-    /// Use an existing NyaTerm data directory without overwriting anything.
+    /// Use an existing ZzClawTerm data directory without overwriting anything.
     Adopt,
     /// Archive the target's data before publishing the current data there.
     ReplaceWithBackup,

@@ -24,7 +24,7 @@ impl ShellFileContext {
             return None;
         }
         let mut fields = payload
-            .strip_prefix("7777;NyaTermFileContext;1;")?
+            .strip_prefix("7777;ZzClawTermFileContext;1;")?
             .split(';');
         let binding = fields.next()?;
         if binding.len() != 32 || !binding.bytes().all(|c| c.is_ascii_hexdigit()) {
@@ -75,7 +75,7 @@ mod tests {
     use super::ShellFileContext;
     #[test]
     fn file_context_is_bounded_versioned_and_redacted() {
-        let mark = "7777;NyaTermFileContext;1;0123456789abcdef0123456789abcdef;123;1000;1;L2hvbWUvdXNlcg==;L3RtcA==";
+        let mark = "7777;ZzClawTermFileContext;1;0123456789abcdef0123456789abcdef;123;1000;1;L2hvbWUvdXNlcg==;L3RtcA==";
         let context = ShellFileContext::parse_osc(mark).unwrap();
         assert_eq!(context.home, "/home/user");
         assert_eq!(context.cwd, "/tmp");

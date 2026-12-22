@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::AiDetectedErrorState;
 use crate::models::AiPreparedRequest;
 use gpui::Context;
@@ -6,7 +6,7 @@ use gpui::Window;
 use zzclawterm_core::AiAction;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn dismiss_ai_detected_error(&mut self, cx: &mut Context<Self>) {
         self.ai.dismiss_detected_error();
         self.defer_ai_panel_snapshot_flush(cx);

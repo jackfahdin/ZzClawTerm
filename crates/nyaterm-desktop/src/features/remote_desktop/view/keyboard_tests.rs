@@ -11,7 +11,7 @@ use zzclawterm_remote_desktop::{
     Framebuffer, RDP_FRAMEBUFFER_LIMITS, RdpSessionConfig, RemoteDesktopViewState, VncSessionConfig,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::init_key_bindings;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::SessionLaunchConfig;
@@ -19,7 +19,7 @@ use crate::models::SessionLaunchConfig;
 actions!(remote_desktop_keyboard_test, [RootTab, RootShiftTab]);
 
 struct KeyboardFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     local_focus: FocusHandle,
     navigations: Rc<Cell<usize>>,
 }

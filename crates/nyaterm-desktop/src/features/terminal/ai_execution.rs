@@ -1,6 +1,6 @@
 use zzclawterm_terminal::recording_sanitizer::RecordingSanitizer;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::features) enum TerminalExecutionStatus {
@@ -115,7 +115,7 @@ fn render_execution(event: TerminalExecutionEvent) -> (String, String) {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn present_terminal_execution(&self, event: TerminalExecutionEvent) {
         let (session_id, text) = render_execution(event);
         if !text.is_empty() {

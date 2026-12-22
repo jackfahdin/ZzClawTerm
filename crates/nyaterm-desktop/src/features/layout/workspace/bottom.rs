@@ -1,9 +1,9 @@
 use gpui::{Context, div, prelude::*, px};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::BottomPanelMode;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn bottom_panel_view(
         &mut self,
         cx: &mut Context<Self>,

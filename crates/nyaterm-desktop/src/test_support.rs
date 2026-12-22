@@ -188,7 +188,7 @@ pub(crate) fn spawn_webdav_healthy_server() -> (String, JoinHandle<()>) {
 
 /// An asset source that resolves icons exactly like the application does.
 ///
-/// The shell serves NyaTerm's own icon bundle first and falls back to
+/// The shell serves ZzClawTerm's own icon bundle first and falls back to
 /// gpui-kit's *default* icon pack, which only holds a small subset of the
 /// Lucide catalog. A probe that served the complete catalog would paint icons
 /// the real application cannot resolve, so a broken icon would look fine in
@@ -336,7 +336,7 @@ mod gpui_cleanup_tests {
 
     use gpui::{Context, Entity, IntoElement, Render, TestAppContext, Window, div};
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
@@ -391,7 +391,7 @@ mod gpui_cleanup_tests {
     }
 
     struct AppWindow {
-        _app: Entity<NyaTermApp>,
+        _app: Entity<ZzClawTermApp>,
     }
 
     impl Render for AppWindow {
@@ -414,7 +414,7 @@ mod gpui_cleanup_tests {
             };
             assert!(
                 weak.upgrade().is_none(),
-                "test window retained its NyaTermApp"
+                "test window retained its ZzClawTermApp"
             );
             assert!(
                 !root.path().exists(),

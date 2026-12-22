@@ -3,7 +3,7 @@ use super::helpers::{
     docker_overview_status, shell_quote,
 };
 use crate::blocking_jobs::BlockingJobScheduler;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::{compact_id, docker_compose_project_key};
 use crate::features::remote::job_state::RemoteJobTicket;
 use crate::features::runtime_jobs::{DockerJobOutput, DockerJobResult, DockerResource};
@@ -84,7 +84,7 @@ fn fetch_docker_resource(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn select_container_environment(
         &mut self,
         selection: ContainerSelection,

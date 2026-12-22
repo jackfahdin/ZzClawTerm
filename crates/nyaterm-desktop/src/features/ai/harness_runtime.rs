@@ -8,12 +8,12 @@ use zzclawterm_mcp_protocol::{RpcError, TerminalExecuteArgs};
 use rust_i18n::t;
 use serde_json::{Value, json};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::{CapabilityCaller, CapabilityRequest};
 
 use super::presentation::AiAgentStepKind;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn respond_to_native_capability_approval(
         &mut self,
         run_id: &str,
@@ -352,7 +352,7 @@ impl NyaTermApp {
                         connection_id: format!("native:{run_id}"),
                         request_id: format!("native:{run_id}:{}", call.id),
                         generation: String::new(),
-                        client: "NyaTerm Native Agent".into(),
+                        client: "ZzClawTerm Native Agent".into(),
                         permission_mode: zzclawterm_core::AiPermissionMode::Confirm,
                         scope,
                         tool: call.tool.name().into(),

@@ -370,7 +370,7 @@ fn returning_bottom_panel_to_auto_restores_compact_default_without_resetting_unr
 
 #[test]
 fn integrated_title_blank_space_and_overflow_spacer_arm_window_drag_only() {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{
@@ -380,7 +380,7 @@ fn integrated_title_blank_space_and_overflow_spacer_arm_window_drag_only() {
     use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
     use std::time::Instant;
 
-    struct Host(Entity<NyaTermApp>);
+    struct Host(Entity<ZzClawTermApp>);
     impl Render for Host {
         fn render(
             &mut self,

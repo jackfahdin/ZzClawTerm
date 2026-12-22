@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use zzclawterm_automation_runtime::host::{AutomationError, ErrorKind};
 use zzclawterm_core::automation::{SessionHandle, stream::StreamEndReason};
 
@@ -6,7 +6,7 @@ pub(super) fn unavailable() -> AutomationError {
     AutomationError::new(ErrorKind::Host, "The script target is unavailable")
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn script_owns_terminal(&self, session: &str) -> bool {
         self.commands.scripts.owners.contains_key(session)
     }

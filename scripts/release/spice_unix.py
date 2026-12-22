@@ -410,7 +410,7 @@ def prepare(target):
         (staging / "ca-bundle.pem").write_bytes(data)
         (staging / "openssl.cnf").write_text("# Use the builtin default provider.\n")
         (staging / "NOTICE.txt").write_text(
-            "NyaTerm SPICE runtime. Native libraries remain dynamically replaceable.\n"
+            "ZzClawTerm SPICE runtime. Native libraries remain dynamically replaceable.\n"
             "SOURCE.json records pinned SPICE sources, distribution versions and file hashes.\n"
             "License and copyright notices are in licenses/.\n"
             "The CA bundle is a release-pinned Mozilla trust snapshot.\n", encoding="utf-8")

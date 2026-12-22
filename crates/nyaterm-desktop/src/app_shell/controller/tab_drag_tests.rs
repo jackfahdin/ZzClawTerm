@@ -3,14 +3,14 @@ use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTe
 
 use super::{DesktopController, WorkspaceWindow};
 use crate::app_shell::{AppShell, AppShellLifecycle, AppShellStartup};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 
 impl DesktopController {
     pub(crate) fn register_tab_drag_test_workspace(
         &mut self,
         workspace_id: WorkspaceId,
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         handle: gpui::AnyWindowHandle,
         cx: &mut gpui::Context<Self>,
     ) -> Entity<AppShell> {
@@ -42,7 +42,7 @@ impl DesktopController {
 }
 
 fn with_source(
-    test: impl FnOnce(&Entity<DesktopController>, WorkspaceId, &Entity<NyaTermApp>, &mut TestAppContext),
+    test: impl FnOnce(&Entity<DesktopController>, WorkspaceId, &Entity<ZzClawTermApp>, &mut TestAppContext),
 ) {
     let root = TestTempDir::new("zzclawterm-tab-drag-preflight-controller");
     let app_root = TestTempDir::new("zzclawterm-tab-drag-preflight-app");

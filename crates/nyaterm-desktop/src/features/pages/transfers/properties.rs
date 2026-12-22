@@ -2,7 +2,7 @@ use super::{
     format_permissions_octal, normalized_transfer_browser_path, parse_transfer_mode,
     remote_file_name, remote_parent_path, transfer_properties_state_from_entry,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::file_manager::properties::FileManagerPropertiesTarget;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
@@ -13,7 +13,7 @@ use zzclawterm_core::truncate_preview;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileType};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_file_manager_properties_dialog(
         &mut self,
         entry: SftpFileEntry,

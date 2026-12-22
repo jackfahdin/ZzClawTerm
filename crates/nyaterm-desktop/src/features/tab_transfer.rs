@@ -2,7 +2,7 @@ use gpui::Context;
 use zzclawterm_core::{MoveTabDockEdge, MoveTabPlacement, MoveTabTreeRequest, WorkspaceId};
 use zzclawterm_transport::SessionKind;
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use super::session::SessionCatalogTransferBundle;
 use super::sync_input::SyncInputTransferBundle;
 use super::terminal::TerminalSessionTransferBundle;
@@ -27,7 +27,7 @@ pub(crate) struct WorkspaceTabTransferBundle {
     source_terminal_tree: Option<TerminalWindowNode>,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn has_live_sessions(&self) -> bool {
         !self.session.ordered_sessions().is_empty()
     }

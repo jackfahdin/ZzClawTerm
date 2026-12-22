@@ -10,7 +10,7 @@ use zzclawterm_transport::{
 };
 use zzclawterm_ui::NyaScrollable;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::{
     AgentPromptRequest, AgentPromptState, CredentialPromptState, HostKeyPromptChoice,
     HostKeyPromptIssue, HostKeyPromptRequest, KeyboardInteractivePromptState,
@@ -20,7 +20,7 @@ use crate::features::session::{
 use crate::features::view_widgets::dialog_action_button;
 use crate::widgets::small_button;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn agent_prompt_banner(
         &mut self,
         request: AgentPromptRequest,

@@ -8,14 +8,14 @@ use super::helpers::SmartSelectionEdge;
 use super::metrics::{
     terminal_cell_for_visual_geometry, terminal_snapshot_row_for_visual_geometry,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::editing_payload::shell_edit_payload;
 use crate::features::terminal::editing_state::SnapshotEvidence;
 use crate::features::terminal::history_search::HistorySearchGesture;
 use crate::features::terminal::terminal_surface::terminal_absolute_line_for_snapshot_row;
 use crate::models::{TerminalBufferCellPos, TerminalSelection};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn smart_input_line_selection_at_mouse(
         &self,
         position: Point<Pixels>,
@@ -435,7 +435,7 @@ mod tests {
     use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
     use zzclawterm_core::terminal::input_tracker::TerminalInputState;
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::terminal::editing_payload::shell_edit_payload;
     use zzclawterm_terminal_gpui::TerminalKeyMode;
 
@@ -456,7 +456,7 @@ mod tests {
         )
         .unwrap();
         let encoded = [0xd6, 0xd0, 0xce, 0xc4];
-        let body = NyaTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(&encoded, true);
+        let body = ZzClawTermApp::wrap_terminal_paste_wire_bytes_for_bracketed(&encoded, true);
         let (wire, logical) = shell_edit_payload(
             &plan,
             TerminalKeyMode {

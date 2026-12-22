@@ -73,7 +73,7 @@ struct SessionEventBridgeState {
     control: Mutex<SessionEventBridgeControl>,
     transfer_gate: Mutex<()>,
     ui_queue: SessionEventBridgeQueue,
-    /// Handed to `NyaTermApp::start_runtime_data_plane_drain` once, at window open.
+    /// Handed to `ZzClawTermApp::start_runtime_data_plane_drain` once, at window open.
     ui_queue_wake_rx: Mutex<Option<UnboundedReceiver<()>>>,
     source_queued_events: AtomicUsize,
     source_queued_output_bytes: AtomicUsize,

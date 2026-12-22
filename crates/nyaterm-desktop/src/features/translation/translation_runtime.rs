@@ -7,7 +7,7 @@ use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::NyaDialogWindowExt as _;
 use zzclawterm_ui::NyaScrollable;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::http::translation::translate_text;
 use crate::models::TranslateInputField;
 use crate::widgets::small_button;
@@ -15,7 +15,7 @@ use crate::widgets::small_button;
 use super::state::TranslateJobResult;
 use super::state::settings::TranslationProvider;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn test_translation_connection(
         &mut self,
         provider: TranslationProvider,

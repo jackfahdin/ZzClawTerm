@@ -7,9 +7,9 @@ use gpui::{
     Window, canvas, div, prelude::*, px, size,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn handle_remote_desktop_key_down(
         &mut self,
         session_id: &str,
@@ -64,7 +64,7 @@ impl NyaTermApp {
 
 /// Local composition state. No committed remote text is retained here.
 pub(super) struct RemoteDesktopInput {
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     session_id: String,
     focus: FocusHandle,
     marked: String,
@@ -75,7 +75,7 @@ pub(super) struct RemoteDesktopInput {
 }
 
 impl RemoteDesktopInput {
-    pub(super) fn new(app: WeakEntity<NyaTermApp>, session_id: String, focus: FocusHandle) -> Self {
+    pub(super) fn new(app: WeakEntity<ZzClawTermApp>, session_id: String, focus: FocusHandle) -> Self {
         Self {
             app,
             session_id,

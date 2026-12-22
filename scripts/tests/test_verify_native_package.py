@@ -160,10 +160,10 @@ def write_portable(
     application_resources: tuple[int, ...] = (3, 14, 16, 24),
 ) -> None:
     """Build a portable zip whose layout matches package_native's output."""
-    root = "NyaTerm-portable"
+    root = "ZzClawTerm-portable"
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(
-            f"{root}/NyaTerm.exe",
+            f"{root}/ZzClawTerm.exe",
             fake_pe(machine, subsystem=2, resource_ids=application_resources),
         )
         if helper_machine is not None:
@@ -202,7 +202,7 @@ def verify_installer_fixture(
         def extract(command, **kwargs):
             output = Path(command[3][2:])
             entries = {
-                "NyaTerm.exe": fake_pe(0x8664, subsystem=2, resource_ids=application_resources),
+                "ZzClawTerm.exe": fake_pe(0x8664, subsystem=2, resource_ids=application_resources),
                 "Uninstall.exe": fake_pe(0x8664),
                 "LICENSE": b"license",
                 "VERSION": b"2.0.0\n",
@@ -259,7 +259,7 @@ class VerifyNativePackageTests(unittest.TestCase):
     @staticmethod
     def application_metadata(version: str) -> dict[str, object]:
         metadata: dict[str, object] = {
-            "FileDescription": "NyaTerm", "ProductName": "NyaTerm",
+            "FileDescription": "ZzClawTerm", "ProductName": "ZzClawTerm",
             "FileVersion": package_native.windows_numeric_version(version),
             "ProductVersion": version,
         }
@@ -273,7 +273,7 @@ class VerifyNativePackageTests(unittest.TestCase):
         for path in ("../secret", "dir/../../secret", "/absolute/file"):
             with self.subTest(path=path), self.assertRaises(RuntimeError):
                 verify_native_package.require_safe_archive_path(path)
-        verify_native_package.require_safe_archive_path("NyaTerm/dir/file")
+        verify_native_package.require_safe_archive_path("ZzClawTerm/dir/file")
 
     def test_windows_portable_has_required_entries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -289,7 +289,7 @@ class VerifyNativePackageTests(unittest.TestCase):
                 path = Path(directory) / "portable.zip"
                 write_portable(path, 0x8664, helper_machine=0x8664)
                 with zipfile.ZipFile(path, "a") as archive:
-                    info = zipfile.ZipInfo(f"NyaTerm-portable/{name}")
+                    info = zipfile.ZipInfo(f"ZzClawTerm-portable/{name}")
                     if name == "link":
                         info.create_system = 3
                         info.external_attr = 0o120777 << 16
@@ -439,19 +439,19 @@ class VerifyNativePackageTests(unittest.TestCase):
             identity = verify_native_package.package_native.release_identity(version)
             bundle = identity.macos_bundle_name
             with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / "NyaTerm.app.tar.gz"
+                path = Path(directory) / "ZzClawTerm.app.tar.gz"
                 plist = {
                     "CFBundleIdentifier": identity.macos_identifier,
                     "CFBundleDisplayName": identity.display_name,
                     "CFBundleName": identity.display_name,
-                    "CFBundleExecutable": "NyaTerm",
+                    "CFBundleExecutable": "ZzClawTerm",
                     "CFBundleShortVersionString": version,
                     "CFBundleVersion": version,
                     "CFBundleURLTypes": [{"CFBundleURLSchemes": list(identity.url_schemes)}],
                     **verify_native_package.package_native.spice_associations.macos_declarations(),
                 }
                 entries = {
-                    f"{bundle}/Contents/MacOS/NyaTerm": fake_macho(0x0100000C),
+                    f"{bundle}/Contents/MacOS/ZzClawTerm": fake_macho(0x0100000C),
                     **{f"{bundle}/Contents/MacOS/{name}": fake_macho(0x0100000C)
                        for name in verify_native_package.helper_filenames("aarch64-apple-darwin")},
                     f"{bundle}/Contents/Info.plist": plistlib.dumps(plist),
@@ -502,9 +502,9 @@ class VerifyNativePackageTests(unittest.TestCase):
             (
                 "[Desktop Entry]",
                 "Type=Application",
-                "Name=NyaTerm",
+                "Name=ZzClawTerm",
                 "Icon=zzclawterm",
-                "StartupWMClass=NyaTerm",
+                "StartupWMClass=ZzClawTerm",
                 "Exec=/opt/zzclawterm/zzclawterm %U",
                 "MimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/et;x-scheme-handler/telnet;application/x-virt-viewer;",
             )
@@ -530,8 +530,8 @@ class VerifyNativePackageTests(unittest.TestCase):
 
     def test_preview_desktop_requires_preview_name_icon_wmclass_and_scheme(self) -> None:
         identity = verify_native_package.package_native.PREVIEW_IDENTITY
-        desktop = "\n".join(("[Desktop Entry]", "Type=Application", "Name=NyaTerm Preview",
-                             "Icon=zzclawterm-preview", "StartupWMClass=NyaTerm Preview",
+        desktop = "\n".join(("[Desktop Entry]", "Type=Application", "Name=ZzClawTerm Preview",
+                             "Icon=zzclawterm-preview", "StartupWMClass=ZzClawTerm Preview",
                              "Exec=/opt/zzclawterm-preview/zzclawterm %U", "MimeType=x-scheme-handler/zzclawterm-preview;application/x-virt-viewer;"))
         verify_native_package.verify_linux_desktop(desktop, "/opt/zzclawterm-preview/zzclawterm", "preview.desktop", identity)
         for field in ("Name", "Icon", "StartupWMClass", "MimeType"):
@@ -595,7 +595,7 @@ class VerifyNativePackageTests(unittest.TestCase):
         files = {prefix + "zzclawterm": b"app", prefix + "VERSION": b"2.0.0"}
         files.update({prefix + name: b"helper" for name in verify_native_package.helper_filenames(target)})
         files["usr/share/applications/zzclawterm.desktop"] = (
-            b"[Desktop Entry]\nType=Application\nName=NyaTerm\nIcon=zzclawterm\nStartupWMClass=NyaTerm\n"
+            b"[Desktop Entry]\nType=Application\nName=ZzClawTerm\nIcon=zzclawterm\nStartupWMClass=ZzClawTerm\n"
             b"Exec=/opt/zzclawterm/zzclawterm %U\nMimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/et;x-scheme-handler/telnet;application/x-virt-viewer;\n"
         )
         with tempfile.TemporaryDirectory() as directory:
@@ -622,9 +622,9 @@ class VerifyNativePackageTests(unittest.TestCase):
     def test_stable_windows_verification_requires_msi_before_running_tools(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ("NyaTerm_2.0.0_windows_x64-setup.exe", "NyaTerm_2.0.0_windows_x64_portable.zip"):
+            for name in ("ZzClawTerm_2.0.0_windows_x64-setup.exe", "ZzClawTerm_2.0.0_windows_x64_portable.zip"):
                 (root / name).write_bytes(b"fixture")
-            with self.assertRaisesRegex(RuntimeError, "missing release artifacts: NyaTerm_2.0.0_windows_x64.msi"):
+            with self.assertRaisesRegex(RuntimeError, "missing release artifacts: ZzClawTerm_2.0.0_windows_x64.msi"):
                 verify_native_package.verify_release(root, "x86_64-pc-windows-msvc", "2.0.0")
 
     def test_binary_header_helpers_reject_invalid_formats(self) -> None:

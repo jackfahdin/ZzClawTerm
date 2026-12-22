@@ -1,6 +1,6 @@
 //! Connection editor groups presentation.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::connections::list::ConnectionEditorFields;
 use crate::features::selects::PENDING_CONNECTION_GROUP_VALUE;
 use crate::features::text_inputs::{
@@ -56,7 +56,7 @@ pub(super) struct ConnectionEditorGroupMenuOption {
 
 pub(super) fn connection_editor_group_control(
     args: ConnectionEditorGroupControlArgs<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let ConnectionEditorGroupControlArgs {
         palette,
@@ -286,7 +286,7 @@ pub(super) fn connection_editor_group_control(
 pub(super) fn connection_editor_group_option_list(
     palette: crate::theme::ThemePalette,
     choices: &[ConnectionEditorGroupMenuOption],
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     choices
         .iter()

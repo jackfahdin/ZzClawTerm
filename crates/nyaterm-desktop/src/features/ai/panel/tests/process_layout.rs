@@ -7,7 +7,7 @@ use super::{
     chat_card, compact_host, edit_panel_snapshot, linked_command_step, sized_host,
     transcript_message,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::panel::AiPanelSnapshot;
 use crate::features::ai::panel::texts::TextOwner;
 use crate::features::ai::panel::transcript::AiTranscriptRow;
@@ -38,7 +38,7 @@ fn process_snapshot(snapshot: &mut AiPanelSnapshot) {
 }
 
 fn visible_text_keys(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     vcx: &mut VisualTestContext,
 ) -> Vec<(TextOwner, String)> {
     vcx.update(|_, cx| {

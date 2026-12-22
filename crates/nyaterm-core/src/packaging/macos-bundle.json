@@ -1,4 +1,4 @@
 {
-  "executable": "NyaTerm",
+  "executable": "ZzClawTerm",
   "helper_binaries": ["zzclawterm-mcp"]
 }

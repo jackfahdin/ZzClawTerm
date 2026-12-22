@@ -306,7 +306,7 @@ fn startup_script_fits_windows_command_line_and_sources_owned_command_hooks() {
     assert!(script.contains("full.bash"));
     assert!(script.contains("full.zsh"));
     assert!(script.contains("full.fish"));
-    assert!(script.contains("NyaTermShell"));
+    assert!(script.contains("ZzClawTermShell"));
     assert!(!script.contains('\r'));
 }
 
@@ -357,7 +357,7 @@ fn guest_identity_is_bounded_redacted_and_isolates_users_shells_and_distribution
         LocalShellIntegration::prepare(&shell("wsl.exe", &[]), "identity").unwrap();
     let encode = |text: &str| base64::engine::general_purpose::STANDARD.encode(text);
     let marker = format!(
-        "\x1b]7777;NyaTermShell:{}:{}\x07",
+        "\x1b]7777;ZzClawTermShell:{}:{}\x07",
         encode("/bin/zsh"),
         encode("guest-user")
     );
@@ -389,7 +389,7 @@ fn guest_identity_is_bounded_redacted_and_isolates_users_shells_and_distribution
         integration.completion_context(other).scope
     );
     let bad = format!(
-        "\x1b]7777;NyaTermShell:{}:{}\x07",
+        "\x1b]7777;ZzClawTermShell:{}:{}\x07",
         encode("/bin/zsh\n"),
         encode("user")
     );

@@ -1,9 +1,9 @@
 use gpui::Context;
 use zzclawterm_store::StoreDomain;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn submit_connection_tree_move(
         &mut self,
         request: zzclawterm_core::connection_tree::MoveRequest,

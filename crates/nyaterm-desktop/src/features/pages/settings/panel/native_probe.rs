@@ -1,5 +1,5 @@
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::models::{AiActionListKind, NavItem, SettingsTab};
 use crate::test_support::TestConfigDir;
@@ -68,7 +68,7 @@ fn settings_layout_native_probe() {
                 startup_restore: cx.new(|_| StartupRestoreStore::default()),
                 overlays: cx.new(|_| OverlayStore::default()),
             };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             app.update(cx, |app, cx| {
                 app.open_page(NavItem::Settings, cx);
                 app.sync_component_theme(cx);
@@ -359,7 +359,7 @@ fn keyword_highlight_settings_native_probe() {
                 startup_restore: cx.new(|_| StartupRestoreStore::default()),
                 overlays: cx.new(|_| OverlayStore::default()),
             };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             app.update(cx, |app, cx| {
                 app.open_page(NavItem::Settings, cx);
                 app.focus_settings_tab(SettingsTab::TerminalGeneral, cx);

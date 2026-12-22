@@ -19,8 +19,8 @@ pub(in crate::features) use state::{
     QuickCommandDropTarget, QuickCommandFeatureFocus,
 };
 
-use crate::features::NyaTermApp;
-impl NyaTermApp {
+use crate::features::ZzClawTermApp;
+impl ZzClawTermApp {
     pub(in crate::features) fn refresh_command_shortcuts(&mut self) {
         let keys = self.settings.summary().keybindings.clone();
         let commands = self.commands.quick_commands().to_vec();

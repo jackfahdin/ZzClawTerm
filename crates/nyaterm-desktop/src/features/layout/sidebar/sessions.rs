@@ -13,7 +13,7 @@ use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaScrollable};
 
 use crate::features::formatting::session_kind_label;
 use crate::features::perf::record_gpui_perf_sample;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::widgets::{capability_line, empty_panel, small_button, status_pill};
 
 use super::super::view_helpers::session_action_svg_button;
@@ -36,7 +36,7 @@ impl ActiveSessionsPanelModel {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn sorted_active_sessions(&self) -> Vec<SessionInfo> {
         let mut sessions = self.session.ordered_sessions();
         sort_active_sessions(&mut sessions);

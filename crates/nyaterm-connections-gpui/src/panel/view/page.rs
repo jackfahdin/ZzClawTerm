@@ -26,7 +26,7 @@ use zzclawterm_core::connection_list::ConnectionListRow;
 
 /// The panel body.
 ///
-/// Takes no `NyaTermApp`. GPUI records every entity read during a draw, so an app
+/// Takes no `ZzClawTermApp`. GPUI records every entity read during a draw, so an app
 /// read here -- even a diagnostic one -- would put the panel back on the app's
 /// invalidation path and undo the isolation this shape exists for. Everything it
 /// draws comes from the snapshot; everything it changes goes back through

@@ -5,14 +5,14 @@ use gpui::{
 };
 
 use crate::features::{
-    NyaTermApp, settings::UiLayoutSettingsUpdate, shell::state::RESIZE_HANDLE_HOVER_DELAY,
+    ZzClawTermApp, settings::UiLayoutSettingsUpdate, shell::state::RESIZE_HANDLE_HOVER_DELAY,
     view_widgets::horizontal_resize_handle_visual, view_widgets::vertical_resize_handle_visual,
 };
 use crate::models::{BottomPanelMode, PanelResizeSide};
 
 const QUICK_CMD_HEIGHT_MIN: f32 = 36.;
 const BOTTOM_PANEL_HEIGHT_MAX: f32 = 520.;
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn update_resize_handle_hover(
         &mut self,
         id: SharedString,
@@ -244,7 +244,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_transfer_height_resize(
         &mut self,
         event: &MouseDownEvent,
@@ -282,7 +282,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// The composer's content-driven height; the drag clamps its floor
     /// against this so the box can never drop below the default layout.
     fn ai_composer_natural_height(&self, cx: &App) -> Pixels {
@@ -336,7 +336,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_bottom_panel_resize(
         &mut self,
         event: &MouseDownEvent,

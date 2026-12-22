@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// How often to look for the drag having ended while a highlight is up.
 ///
@@ -24,7 +24,7 @@ use crate::features::NyaTermApp;
 /// enough and the finest that could matter.
 const DROP_HOVER_POLL_INTERVAL: Duration = Duration::from_millis(16);
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Watch for the drag ending while a drop highlight is showing.
     ///
     /// Idempotent, and armed from the places that set a highlight.

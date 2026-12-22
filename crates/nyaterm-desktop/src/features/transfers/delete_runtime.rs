@@ -2,9 +2,9 @@ use gpui::{Context, Window};
 use rust_i18n::t;
 
 use super::state::TransferDeleteOutcome;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn finish_transfer_delete_batch(
         &mut self,
         session: Option<&str>,

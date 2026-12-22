@@ -12,7 +12,7 @@ use zzclawterm_core::{AiModelConfigItem, AiModelSource, AiProviderKind};
 use zzclawterm_transport::TelnetSessionConfig;
 use zzclawterm_ui::{NyaDialogWindowExt as _, nya_popup_is_active};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::state::NewSessionMenuAnchor;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{
@@ -20,7 +20,7 @@ use crate::models::{
 };
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let app = app_with_visible_local_session(cx, root, "floating");
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);
@@ -55,7 +55,7 @@ fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
     app
 }
 
-fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<NyaTermApp>) -> &'a mut VisualTestContext {
+fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut VisualTestContext {
     let app = app.clone();
     let (_, vcx) = cx.add_window_view({
         let app = app.clone();
@@ -66,7 +66,7 @@ fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<NyaTermApp>) -> &'a mut V
     vcx
 }
 
-fn draw(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn draw(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -82,7 +82,7 @@ fn draw(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn click_icon(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, selector: &'static str) {
+fn click_icon(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, selector: &'static str) {
     draw(app, cx);
     let position = cx
         .debug_bounds(selector)
@@ -93,7 +93,7 @@ fn click_icon(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, selector: &'
     draw(app, cx);
 }
 
-fn panels(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> [Option<NavItem>; 2] {
+fn panels(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> [Option<NavItem>; 2] {
     cx.read(|cx| {
         let app = app.read(cx);
         [
@@ -103,7 +103,7 @@ fn panels(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> [Option<NavIt
     })
 }
 
-fn open_both(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn open_both(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     click_icon(app, cx, "activity-savedConnections");
     click_icon(app, cx, "activity-aiAssistant");
     assert_eq!(
@@ -623,7 +623,7 @@ fn resized_panels_use_the_rendered_bounds_and_releasing_inside_either_does_not_c
 // GPUI's test platform has no native child-window implementation, so model the
 // two dispatch orders here; HWND hit testing remains a Windows manual check.
 fn native_press(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut VisualTestContext,
     position: Point<Pixels>,
     button: MouseButton,

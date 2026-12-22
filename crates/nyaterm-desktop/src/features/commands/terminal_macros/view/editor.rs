@@ -8,9 +8,9 @@ use rust_i18n::t;
 
 use super::interaction::{KEYS, key_label, step_summary, step_title};
 use super::{button, field_label, footer};
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn macro_editor_view(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let palette = self.theme_palette();
         let Some(editor) = self.commands.macros.editor.as_ref() else {

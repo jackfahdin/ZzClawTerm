@@ -16,7 +16,7 @@ use super::super::detail_card::{QuickCommandCardExecutionMode, quick_command_hov
 use super::super::helpers::{
     QuickCommandRowHandlers, QuickCommandRowPresentation, quick_command_row_actions,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::QuickCommandViewMode;
 
 use super::{QuickCommandDragKind, QuickCommandDragPayload, QuickCommandDragPreview};
@@ -36,7 +36,7 @@ pub(super) fn quick_command_icon_slot(slot_px: f32, icon: impl IntoElement) -> i
         .child(icon)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn quick_command_items(
         &mut self,
         commands: &[QuickCommand],
@@ -703,9 +703,9 @@ mod tests {
 
     use super::QUICK_COMMAND_MENU_WIDTH;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
 
-    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         let root = std::env::temp_dir().join(format!(
             "zzclawterm-quick-command-menu-{}-{}",
             std::process::id(),
@@ -723,7 +723,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     #[test]

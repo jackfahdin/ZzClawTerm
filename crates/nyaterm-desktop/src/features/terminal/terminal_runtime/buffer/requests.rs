@@ -1,5 +1,5 @@
 use super::super::view_io::{terminal_cached_snapshot_is_current, terminal_visual_display_offset};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::trim_terminal_output_to;
 use crate::features::terminal::terminal_surface::terminal_snapshot_absolute_range;
 use crate::features::terminal::terminal_surface_entity::terminal_snapshot_covers_display_offset;
@@ -14,7 +14,7 @@ use zzclawterm_terminal::TerminalSnapshot;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_scrollback_line_limit(&self) -> usize {
         self.settings.summary().terminal_scrollback_limit()
     }

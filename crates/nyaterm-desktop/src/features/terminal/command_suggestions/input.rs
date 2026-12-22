@@ -1,6 +1,6 @@
 //! Terminal input tracking, availability and shell editing capability adapters.
 use super::diagnostics::CommandSuggestionInputTiming;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::terminal::terminal_byte_index_for_cell_col;
 use gpui::Context;
 use zzclawterm_core::completion::types::{
@@ -61,7 +61,7 @@ pub(super) fn terminal_line_prefix_for_cell_col(line: &str, cell_col: usize) -> 
     line.get(..end).unwrap_or(line).to_string()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::terminal) fn command_suggestion_fill_policy(
         &self,
         session_id: &str,

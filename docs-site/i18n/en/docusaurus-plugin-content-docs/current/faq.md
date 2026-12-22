@@ -4,7 +4,7 @@
 
 ### SSH works, so why do Local Terminal, Telnet, Serial, RDP, and VNC behave differently?
 
-Because NyaTerm supports multiple session types, and their capabilities are not identical:
+Because ZzClawTerm supports multiple session types, and their capabilities are not identical:
 
 - **SSH** — the most complete workflow, including SFTP, OTP, resource monitoring, proxy, jump host, and tunnels
 - **Local Terminal** — local shell workflow only
@@ -44,7 +44,7 @@ Check that:
 - The operating system recognizes the serial port
 - Another tool is not already holding the port open
 
-When you reopen the port dropdown on the Serial tab, NyaTerm reloads the available ports.
+When you reopen the port dropdown on the Serial tab, ZzClawTerm reloads the available ports.
 
 ## Terminal experience
 
@@ -79,7 +79,7 @@ When using a custom provider, confirm it is OpenAI-compatible and that the base 
 
 Check **Minimize the last window to tray on close** in **Settings → General**.
 
-When enabled, only closing the last workspace window hides it to the tray; active sessions and sync continue. With multiple windows, × closes the current workspace normally. Launching again or clicking the tray wakes an existing window. Choose **Quit NyaTerm** to exit the entire app. The session-tab restoration setting does not control workspace window restoration, and existing extra windows are not deleted automatically.
+When enabled, only closing the last workspace window hides it to the tray; active sessions and sync continue. With multiple windows, × closes the current workspace normally. Launching again or clicking the tray wakes an existing window. Choose **Quit ZzClawTerm** to exit the entire app. The session-tab restoration setting does not control workspace window restoration, and existing extra windows are not deleted automatically.
 
 ## File transfer
 
@@ -88,10 +88,10 @@ When enabled, only closing the last workspace window hides it to the tray; activ
 The auto-upload prompt only appears in this workflow:
 
 1. You choose **Open** on a remote file from the SSH file explorer
-2. NyaTerm downloads it into a local temporary directory and starts watching it
+2. ZzClawTerm downloads it into a local temporary directory and starts watching it
 3. You save that watched file in your local editor
 
-If you copied the file elsewhere and edited that copy manually, NyaTerm no longer knows it maps back to the remote file.
+If you copied the file elsewhere and edited that copy manually, ZzClawTerm no longer knows it maps back to the remote file.
 
 ### Why didn’t the file explorer follow my `cd` command automatically?
 
@@ -101,7 +101,7 @@ Auto-follow depends on terminal path tracking support for the session. If the cu
 
 That depends on your transfer settings:
 
-- If **ask every time** is enabled, NyaTerm prompts for a destination on each download
+- If **ask every time** is enabled, ZzClawTerm prompts for a destination on each download
 - Otherwise it uses the default download directory
 
 You can also change the default download path and the default editor in settings.
@@ -129,13 +129,13 @@ Manage them centrally in the **OTP** tab of the **Security/Auth** panel, then bi
 
 ## Import and migration
 
-### Which clients can NyaTerm import sessions from?
+### Which clients can ZzClawTerm import sessions from?
 
-Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, and NyaTerm / Electerm JSON. Each format and its caveats are documented in [Importing sessions from other clients](./guide/ssh-connection#import-sessions-from-other-clients).
+Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, and ZzClawTerm / Electerm JSON. Each format and its caveats are documented in [Importing sessions from other clients](./guide/ssh-connection#import-sessions-from-other-clients).
 
 After import, review the username, port, authentication method, and whether proxy / jump host / OTP binding still needs to be configured.
 
-### Where are NyaTerm’s config files stored?
+### Where are ZzClawTerm’s config files stored?
 
 In installed mode, the main data file is normally `~/.zzclawterm/zzclawterm.redb`; portable mode uses configuration data under the adjacent `data/config/` directory. This data includes settings, connections, keys, OTP data, tunnels, proxies, history, and other local state.
 

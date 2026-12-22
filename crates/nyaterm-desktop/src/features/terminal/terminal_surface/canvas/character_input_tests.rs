@@ -10,7 +10,7 @@ use gpui::{
 };
 use zzclawterm_transport::TelnetSessionConfig;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::settings::KeybindingRecordingMode;
 use crate::features::terminal::TERMINAL_KEY_CONTEXT;
 use crate::features::test_support::app_with_visible_local_session;
@@ -18,7 +18,7 @@ use crate::models::SessionLaunchConfig;
 use crate::shortcuts::{ShortcutId, WORKSPACE_KEY_CONTEXT, rebuild_keymap};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-struct CharacterInputHost(Entity<NyaTermApp>);
+struct CharacterInputHost(Entity<ZzClawTermApp>);
 
 impl Render for CharacterInputHost {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -69,7 +69,7 @@ impl Render for CharacterInputHost {
 }
 
 fn with_character_input_host(
-    run: impl FnOnce(&mut VisualTestContext, &Entity<NyaTermApp>, &[String], &mut [TcpStream]),
+    run: impl FnOnce(&mut VisualTestContext, &Entity<ZzClawTermApp>, &[String], &mut [TcpStream]),
 ) {
     let dir = TestConfigDir::new("zzclawterm-altgr-dispatch");
     let mut cx = TestAppContext::single();
@@ -146,7 +146,7 @@ fn press(cx: &mut VisualTestContext, event: KeyDownEvent) -> bool {
     })
 }
 
-fn commit(cx: &mut VisualTestContext, app: &Entity<NyaTermApp>, text: &str) {
+fn commit(cx: &mut VisualTestContext, app: &Entity<ZzClawTermApp>, text: &str) {
     // Model the platform's native text/IME callback, independently of KeyDown.
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -331,7 +331,7 @@ fn option_dead_key_waits_for_native_composition_and_meta_toggle_restores_shortcu
 
 fn assert_wire(
     cx: &mut VisualTestContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     ids: &[String],
     peers: &mut [TcpStream],
     expected: &[u8],

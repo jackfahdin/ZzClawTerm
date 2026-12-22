@@ -8,7 +8,7 @@ use gpui::{
 };
 use zzclawterm_ui::NyaSwitch;
 
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
 
 use super::super::super::list::{
@@ -37,7 +37,7 @@ fn vnc_switch_row(
 
 pub(super) fn connection_editor_vnc_section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let content = match section.editor.section {
         ConnectionEditorSection::Basic => div()
@@ -62,7 +62,7 @@ pub(super) fn connection_editor_vnc_section(
 
 fn vnc_basic(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -99,7 +99,7 @@ fn vnc_basic(
 
 fn vnc_authentication(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette, fields, ..
@@ -120,7 +120,7 @@ fn vnc_authentication(
 
 fn vnc_network(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette, fields, ..
@@ -153,7 +153,7 @@ fn vnc_network(
 
 fn vnc_display(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette, fields, ..
@@ -181,7 +181,7 @@ fn vnc_display(
 
 fn vnc_security(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -225,7 +225,7 @@ fn vnc_security(
 
 fn vnc_session(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

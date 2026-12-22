@@ -4,9 +4,9 @@ use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
 use rust_i18n::t;
 
 use super::{AutomationPage, DraftAction, DraftEdit};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn request_automation_edit(
         &mut self,
         document: TerminalMacro,

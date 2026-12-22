@@ -2,7 +2,7 @@ use super::{
     format_owner_group, format_sftp_modified, parse_transfer_mode, property_row,
     property_section_heading, remote_parent_path,
 };
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup, transfers::format_file_size};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup, transfers::format_file_size};
 use crate::models::{TransferPermissionTarget, TransferPropertiesState};
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
@@ -11,7 +11,7 @@ use zzclawterm_files::sftp::{SftpFileProperties, SftpFileType};
 use zzclawterm_ui::{NyaCheckbox, NyaScrollable};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_properties_dialog_content(
         &mut self,
         cx: &mut Context<Self>,

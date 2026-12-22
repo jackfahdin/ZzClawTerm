@@ -10,13 +10,13 @@ use zzclawterm_remote_desktop::{
 use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_transport::SessionInfo;
 
-use crate::features::{NyaTermApp, session::SavedConnectionStartOptions};
+use crate::features::{ZzClawTermApp, session::SavedConnectionStartOptions};
 use crate::models::{SessionLaunchConfig, WorkspacePaneNode, WorkspaceSplitDirection};
 
 mod focus;
 mod specified;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn session_allows_restore(&self, id: &str) -> bool {
         !self.session.metadata(id).is_some_and(|metadata| matches!(
             &metadata.launch_config,
@@ -938,7 +938,7 @@ fn parse_restorable_tab_color(value: Option<&str>) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::{
         app_with_visible_local_session, app_with_visible_ssh_session, session_focus_test_window,
     };
@@ -1050,7 +1050,7 @@ mod tests {
         });
     }
 
-    fn register_restored_ssh(app: &mut NyaTermApp, id: &str, connection_id: &str) {
+    fn register_restored_ssh(app: &mut ZzClawTermApp, id: &str, connection_id: &str) {
         let config = SshSessionConfig {
             name: id.to_string(),
             host: "example.test".to_string(),

@@ -2,7 +2,7 @@
 //!
 //! One method per polling pane, split out of `drive_remote_auto_refresh`, which
 //! evaluated all five in one function because one shell-wide clock called it. The
-//! *decision* stays here on `NyaTermApp` rather than moving onto the panel entities:
+//! *decision* stays here on `ZzClawTermApp` rather than moving onto the panel entities:
 //! it reads `remote_ops`' in-flight flag and `last_refresh_at` plus the settings
 //! interval, and `remote_ops` is the authoritative owner of all of that. What the
 //! panels own is the schedule that does the asking.
@@ -23,7 +23,7 @@ use std::time::{Duration, Instant};
 
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// Whether `interval_seconds` has elapsed since `last_refresh_at`.
 ///
@@ -38,7 +38,7 @@ pub(in crate::features) fn remote_refresh_due(
     })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn refresh_stats_if_due(&mut self, cx: &mut Context<Self>) -> bool {
         if !self.session.active_remote_probes_enabled() {
             return false;

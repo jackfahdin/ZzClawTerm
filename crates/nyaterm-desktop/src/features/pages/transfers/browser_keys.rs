@@ -1,9 +1,9 @@
 use super::browser_filter::transfer_browser_search_text_for_key;
 use gpui::{Context, KeyDownEvent, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn transfer_browser_file_shortcuts_available(&self) -> bool {
         let browser = self.transfer.browser_view();
         self.session

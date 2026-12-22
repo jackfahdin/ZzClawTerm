@@ -9,11 +9,11 @@ use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_transport::SessionKind;
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::DiagnosticsPathPromptResult;
 use crate::models::TransferJobStatus;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn lock_app(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.apply_shared_screen_lock(true, window, cx);
         self.broadcast_screen_lock(true, cx);
@@ -90,7 +90,7 @@ impl NyaTermApp {
         self.networktools_resume_after_unlock(cx);
         self.broadcast_screen_lock(false, cx);
         cx.spawn(async move |this, cx| {
-            let _ = NyaTermApp::update_in_main_window(&this, cx, |this, window, cx| {
+            let _ = ZzClawTermApp::update_in_main_window(&this, cx, |this, window, cx| {
                 if !this.security.screen_locked() {
                     if let Some(focus) = restore_focus {
                         window.focus(&focus, cx);

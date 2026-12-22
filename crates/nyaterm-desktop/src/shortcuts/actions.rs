@@ -1,4 +1,4 @@
-//! Semantic GPUI actions dispatched by the resolved NyaTerm keymap.
+//! Semantic GPUI actions dispatched by the resolved ZzClawTerm keymap.
 
 use gpui::actions;
 

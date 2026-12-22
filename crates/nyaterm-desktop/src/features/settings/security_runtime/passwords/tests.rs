@@ -9,7 +9,7 @@ use zzclawterm_core::models::credentials::PasswordUpdate;
 use zzclawterm_store::{ConnectionStore, StoreDomain};
 use zzclawterm_ui::{NyaInputState, nya_root};
 
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct Host;
@@ -20,7 +20,7 @@ impl Render for Host {
     }
 }
 
-fn hosted_app(cx: &mut TestAppContext, root: &Path) -> (Entity<NyaTermApp>, VisualTestContext) {
+fn hosted_app(cx: &mut TestAppContext, root: &Path) -> (Entity<ZzClawTermApp>, VisualTestContext) {
     let store = ConnectionStore::open(root.join("config")).unwrap();
     store
         .save_password(
@@ -52,7 +52,7 @@ fn hosted_app(cx: &mut TestAppContext, root: &Path) -> (Entity<NyaTermApp>, Visu
     (app, VisualTestContext::from_window(window.into(), cx))
 }
 
-fn open_editor(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, existing: bool) {
+fn open_editor(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, existing: bool) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_security_password_editor(existing.then(|| "account".into()), window, cx);
@@ -70,13 +70,13 @@ fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn input(app: &Entity<NyaTermApp>, cx: &VisualTestContext) -> Entity<NyaInputState> {
+fn input(app: &Entity<ZzClawTermApp>, cx: &VisualTestContext) -> Entity<NyaInputState> {
     app.read_with(cx, |app, _| {
         app.existing_text_input("security.editor.pw-value").unwrap()
     })
 }
 
-fn edit_password(app: &Entity<NyaTermApp>, value: &str, cx: &mut VisualTestContext) {
+fn edit_password(app: &Entity<ZzClawTermApp>, value: &str, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
         app.existing_text_input("security.editor.pw-value")
             .unwrap()

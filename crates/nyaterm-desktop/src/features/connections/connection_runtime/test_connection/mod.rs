@@ -6,7 +6,7 @@ mod tests;
 mod trust;
 
 use super::helpers::{build_saved_connection_from_editor, validate_editor_account};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::SshSessionConfigBuildContext;
 use crate::models::ConnectionKindTab;
 use errors::ConnectionTestError;
@@ -60,7 +60,7 @@ pub(in crate::features) fn connection_kind_supports_test(kind: ConnectionKindTab
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Test the current editor draft without saving it.
     ///
     /// The draft is validated with the same rules as Save, then a temporary

@@ -6,9 +6,9 @@ use zzclawterm_ui::NyaTooltip;
 use super::quick_commands_panel::{
     QuickCommandCardContent, QuickCommandCardExecutionMode, quick_command_detail_card,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_command_details_overlay(
         &mut self,
         cx: &mut Context<Self>,

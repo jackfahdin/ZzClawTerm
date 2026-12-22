@@ -12,7 +12,7 @@ use crate::text::{NyaCodeBlockActions, NyaCodeBlockPresenter, NyaTextState, NyaT
 use gpui::{App, IntoElement, RenderOnce, SharedString, Window};
 use gpui_base::text::{CodeBlock, TextView};
 
-/// Stable NyaTerm boundary for selectable Markdown rendered by gpui-kit.
+/// Stable ZzClawTerm boundary for selectable Markdown rendered by gpui-kit.
 #[derive(IntoElement)]
 pub struct NyaMarkdown {
     id: SharedString,

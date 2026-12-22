@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, IntoElement, Window, div, prelude::*, px, rgb};
 use zzclawterm_android::ipc::Control;
 use zzclawterm_ui::{NyaDropdownMenu, NyaIconButton, NyaMenuItem};
@@ -15,7 +15,7 @@ enum Action {
     Settings,
     Panel(bool),
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn android_toolbar_action(
         &mut self,
         id: &str,

@@ -1,5 +1,5 @@
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     runtime_jobs::{await_blocking_job, await_blocking_result},
     text_inputs::TextInputSetup,
 };
@@ -31,7 +31,7 @@ fn snapshot_password_prompt_title_key(kind: SnapshotPasswordPromptKind) -> &'sta
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prompt_encrypted_portable_snapshot_export(
         &mut self,
         window: &mut Window,

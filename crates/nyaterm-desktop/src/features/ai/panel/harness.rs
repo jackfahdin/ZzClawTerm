@@ -9,10 +9,10 @@ use rust_i18n::t;
 
 use super::texts::TextOwner;
 use super::{AiPanel, AiPanelSnapshot};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::state::harness::{NativeQuestionnaire, NativeRunView};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn prepare_native_questionnaire(
         &mut self,
         view: Option<&NativeRunView>,

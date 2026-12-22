@@ -1,13 +1,13 @@
 use super::merge::copy_settings_shell_state;
 use super::merge::{merge_workspace_draft, settings_apply_matches};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TranslationSecretDraft;
 use gpui::Context;
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use zzclawterm_store::StoreDomain;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn apply_settings_draft(
         &mut self,
         close_after_apply: bool,

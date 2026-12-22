@@ -14,7 +14,7 @@ use zzclawterm_core::{AppRuntime, RuntimeMode};
 
 use super::{CompactAiHost, chat_card, linked_command_step, transcript_message};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::panel::texts::TextOwner;
 use crate::features::ai::panel::{AiPanel, AiPanelSnapshot};
 use crate::features::ai::presentation::{AiAgentStepKind, AiResponsePhase};
@@ -82,7 +82,7 @@ fn fixture(snapshot: &mut AiPanelSnapshot, output_open: bool) {
     snapshot.enabled = true;
     snapshot.running = false;
     snapshot.agent_mode = true;
-    snapshot.agent_label = "NyaTerm".into();
+    snapshot.agent_label = "ZzClawTerm".into();
     snapshot.streaming_assistant_id = None;
     snapshot.response_phase = AiResponsePhase::Ended;
     snapshot.messages = messages.into();
@@ -197,7 +197,7 @@ fn ai_process_native_probe() {
                 startup_restore: cx.new(|_| StartupRestoreStore::default()),
                 overlays: cx.new(|_| OverlayStore::default()),
             };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             let panel = app.read(cx).ai_panel.clone();
             let window = cx
                 .open_window_sync(

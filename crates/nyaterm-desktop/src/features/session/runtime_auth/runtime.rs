@@ -9,9 +9,9 @@ use zzclawterm_transport::ssh_authentication::{SshAuthenticationMaterial, SshAut
 use rust_i18n::t;
 
 use super::state::{AuthMethod, RuntimeAuthenticationForm, SaveDestination};
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_result};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_result};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn submit_runtime_authentication(
         &mut self,
         window: &mut Window,

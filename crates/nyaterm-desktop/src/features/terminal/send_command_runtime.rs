@@ -9,13 +9,13 @@ use std::time::Duration;
 use gpui::{Context, KeyDownEvent};
 use zzclawterm_transport::SessionKind;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::send_command::{
     SendCommandControlFocus, SendCommandDataType, SendCommandLineEnding, SendCommandMode,
     SendCommandTarget, is_send_command_session_kind,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn set_send_command_clear_after_send(
         &mut self,
         enabled: bool,

@@ -7,12 +7,12 @@ use gpui::{
 };
 use zzclawterm_ui::{NyaCompactMenuRow, NyaFocusTrap, NyaScrollable};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TransferBrowserFavoritesMenuState;
 
 use super::{normalized_transfer_browser_path, transfer_menu_position};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::pages::transfers) fn open_transfer_browser_favorites_menu(
         &mut self,
         event: &MouseDownEvent,

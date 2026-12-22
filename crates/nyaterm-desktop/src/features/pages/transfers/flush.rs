@@ -2,12 +2,12 @@ use super::panel::{
     TransferBrowserPresentation, TransferChrome, TransferQueuePresentation, TransferSnapshot,
 };
 use super::transfer_browser_availability;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferJobRowSnapshot, TransferJobStatus};
 use gpui::Context;
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Flush the transfers panel once the current effect cycle ends.
     ///
     /// `cx.listener` and `cx.processor` both lease `TransferPanel` for the whole

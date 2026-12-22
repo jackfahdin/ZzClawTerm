@@ -1,11 +1,11 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::file_operations::FileOperationEndpoint;
 use gpui::{Context, Window};
 use zzclawterm_file_browser_gpui::completion::CompletionStatus;
 use zzclawterm_files::sftp::RemoteFilePath;
 use std::time::Duration;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn validate_transfer_path_completion(&mut self) {
         let source = self.transfer.browser_view().completion.source.clone();
         if let Some((endpoint, access, _)) = source

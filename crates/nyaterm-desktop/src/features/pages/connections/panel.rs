@@ -16,14 +16,14 @@ mod tests {
     use zzclawterm_ui::NyaInputEvent;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::connections::{
         ConnectionDragKind, ConnectionDropPosition, ConnectionDropTarget,
     };
     use crate::models::NavItem;
     use crate::test_support::TestConfigDir;
 
-    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
@@ -39,11 +39,11 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     struct AppHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         width: f32,
         cached: bool,
     }
@@ -124,9 +124,9 @@ mod tests {
         }
     }
 
-    type Mutation = Box<dyn Fn(&mut NyaTermApp)>;
+    type Mutation = Box<dyn Fn(&mut ZzClawTermApp)>;
 
-    fn select_only(app: &mut NyaTermApp, id: &str) {
+    fn select_only(app: &mut ZzClawTermApp, id: &str) {
         let visible = vec![id.to_string()];
         app.connection_state
             .select_list_connection(id.to_string(), &visible, false, false);
@@ -137,7 +137,7 @@ mod tests {
         root: &Path,
         connections: Vec<SavedConnection>,
         groups: Vec<Group>,
-    ) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         hosted_with_layout(cx, root, connections, groups, 280., true)
     }
 
@@ -147,7 +147,7 @@ mod tests {
         connections: Vec<SavedConnection>,
         groups: Vec<Group>,
         width: f32,
-    ) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         hosted_with_layout(cx, root, connections, groups, width, false)
     }
 
@@ -158,7 +158,7 @@ mod tests {
         groups: Vec<Group>,
         width: f32,
         cached: bool,
-    ) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         let app = app(cx, root);
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
@@ -184,7 +184,7 @@ mod tests {
         (app, vcx)
     }
 
-    fn paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+    fn paints(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
         app.read(cx).connection_panel.read(cx).paint_count()
     }
 
@@ -498,11 +498,11 @@ mod tests {
         cx.run_until_parked();
     }
 
-    fn rows_built(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+    fn rows_built(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
         app.read(cx).connection_panel.read(cx).rows_built()
     }
 
-    fn draw(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+    fn draw(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
         vcx.update(|window, cx| {
             app.update(cx, |_, cx| cx.notify());
             _ = window.draw(cx);
@@ -685,25 +685,25 @@ mod tests {
         for (label, mutate) in [
             (
                 "selection",
-                Box::new(|app: &mut NyaTermApp| select_only(app, "a")) as Mutation,
+                Box::new(|app: &mut ZzClawTermApp| select_only(app, "a")) as Mutation,
             ),
             (
                 "keyboard active",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     app.connection_state
                         .set_list_keyboard_active_connection_id(Some("a".to_string()));
                 }),
             ),
             (
                 "hover",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     app.connection_state
                         .set_list_group_hover("g1".to_string(), true);
                 }),
             ),
             (
                 "drop target",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     app.connection_state
                         .set_list_drop_target_if_changed(ConnectionDropTarget {
                             id: Some("a".to_string()),
@@ -714,7 +714,7 @@ mod tests {
             ),
             (
                 "search overlay",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     app.connection_state.expand_list_search();
                 }),
             ),
@@ -904,11 +904,11 @@ mod tests {
         let mutations: Vec<(&str, Mutation)> = vec![
             (
                 "select_list_connection",
-                Box::new(|app: &mut NyaTermApp| select_only(app, "a")),
+                Box::new(|app: &mut ZzClawTermApp| select_only(app, "a")),
             ),
             (
                 "additive select",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     let visible = vec!["a".to_string(), "b".to_string()];
                     app.connection_state.select_list_connection(
                         "b".to_string(),
@@ -920,19 +920,19 @@ mod tests {
             ),
             (
                 "clear_list_selection",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     app.connection_state.clear_list_selection();
                 }),
             ),
             (
                 "remove_list_connection_references",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     app.connection_state.remove_list_connection_references("a");
                 }),
             ),
             (
                 "clear_list_runtime_state",
-                Box::new(|app: &mut NyaTermApp| {
+                Box::new(|app: &mut ZzClawTermApp| {
                     app.connection_state.clear_list_runtime_state();
                 }),
             ),

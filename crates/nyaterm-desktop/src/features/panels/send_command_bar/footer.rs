@@ -6,10 +6,10 @@ use rust_i18n::t;
 
 use super::super::send_command_compact_tip;
 use super::state::{SendCommandBarViewState, SendCommandDensity};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::send_command::SendCommandDataType;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn send_command_payload_menu(
         &self,
         state: &SendCommandBarViewState,

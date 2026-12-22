@@ -1,7 +1,7 @@
 ﻿use gpui::{Context, Window};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::settings::theme_designer::ThemeIntent;
 use crate::models::{NavItem, WorkspaceTabId};
 
@@ -14,7 +14,7 @@ pub(in crate::features) fn key() -> String {
     WorkspaceTabId::settings_key()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn settings_tab_is_open(&self) -> bool {
         self.workspace_tab_ids()
             .iter()
@@ -85,7 +85,7 @@ impl NyaTermApp {
                 t!("settings.discardChangesDesc").to_string(),
                 t!("settings.discardChanges").to_string(),
                 true,
-                |app: &mut NyaTermApp, _window, cx| {
+                |app: &mut ZzClawTermApp, _window, cx| {
                     app.cancel_settings(cx);
                     true
                 },

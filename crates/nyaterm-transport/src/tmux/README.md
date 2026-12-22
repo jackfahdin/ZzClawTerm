@@ -1,6 +1,6 @@
 # Tmux control-mode discovery
 
-NyaTerm's SSH terminal integration recommends `tmux -CC` (or
+ZzClawTerm's SSH terminal integration recommends `tmux -CC` (or
 `tmux -CC attach`). The detector continuously recognizes its
 `ESC P 1000 p` output marker. Discovery does not depend on seeing the command
 in keyboard input, so aliases, scripts, history recall, editing, bracketed
@@ -16,7 +16,7 @@ double-C mode, just like `-CC`.
 
 History recall, edited input, bracketed paste, suffix guesses and indirect
 commands do not enable this compatibility window. Without explicit evidence,
-single-C output remains terminal output and NyaTerm sends no verification
+single-C output remains terminal output and ZzClawTerm sends no verification
 probe. Use `-CC` for these launch methods. A submitted `-CC` command does not
 enable bare single-C discovery.
 

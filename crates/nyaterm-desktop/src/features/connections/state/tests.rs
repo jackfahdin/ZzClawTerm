@@ -26,7 +26,7 @@ use super::{
     toggle_network_tunnel_auto_open,
 };
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::{
     connections::ConnectionDragKind, connections::ConnectionDropPosition,
     connections::ConnectionDropTarget, connections::ConnectionEditorToggle,
@@ -1993,22 +1993,22 @@ fn connection_path_pickers_update_existing_inputs_and_preserve_them_on_cancel() 
         app.connection_state.build_editor_fields(cx);
     });
 
-    type PathPicker = fn(&mut NyaTermApp, &mut gpui::Context<NyaTermApp>);
+    type PathPicker = fn(&mut ZzClawTermApp, &mut gpui::Context<ZzClawTermApp>);
     for (field, directories, prompt) in [
         (
             ConnectionEditorField::ShellPath,
             false,
-            NyaTermApp::prompt_connection_editor_shell_path as PathPicker,
+            ZzClawTermApp::prompt_connection_editor_shell_path as PathPicker,
         ),
         (
             ConnectionEditorField::WorkingDir,
             true,
-            NyaTermApp::prompt_connection_editor_working_dir as PathPicker,
+            ZzClawTermApp::prompt_connection_editor_working_dir as PathPicker,
         ),
         (
             ConnectionEditorField::RdpCustomDrivePath,
             true,
-            NyaTermApp::prompt_connection_editor_custom_drive_path as PathPicker,
+            ZzClawTermApp::prompt_connection_editor_custom_drive_path as PathPicker,
         ),
     ] {
         let input = cx.update_entity(&app, |app, _| {
@@ -2346,7 +2346,7 @@ fn set_network_proxy_editor_error_updates_active_editor() {
     );
 }
 
-fn cache_test_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+fn cache_test_app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
     let root = unique_test_dir("connection-list-cache");
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
@@ -2360,7 +2360,7 @@ fn cache_test_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 #[test]
@@ -2369,7 +2369,7 @@ fn asset_snapshots_reuse_records_and_invalidate_for_catalog_and_view_changes() {
     use std::sync::Arc;
 
     fn records(
-        app: &mut NyaTermApp,
+        app: &mut ZzClawTermApp,
         labels: &AssetDisplayLabels,
         root: &str,
     ) -> Arc<[AssetRecord]> {
@@ -2433,7 +2433,7 @@ fn asset_snapshots_reuse_records_and_invalidate_for_catalog_and_view_changes() {
     });
 }
 
-fn seed_cached_connections(cx: &mut TestAppContext, app: &gpui::Entity<NyaTermApp>) {
+fn seed_cached_connections(cx: &mut TestAppContext, app: &gpui::Entity<ZzClawTermApp>) {
     let connections = vec![
         saved_connection("root", "Root", None, 0),
         saved_connection("parent", "Parent", Some("parent-group"), 1),

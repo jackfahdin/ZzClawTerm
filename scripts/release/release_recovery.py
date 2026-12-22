@@ -30,7 +30,7 @@ TEST_JOBS = {
         "windows-x64", "windows-desktop",
     )
 }
-RAW_ARTIFACTS = {f"{prefix}-{platform}" for prefix in ("NyaTerm", "provenance")
+RAW_ARTIFACTS = {f"{prefix}-{platform}" for prefix in ("ZzClawTerm", "provenance")
                  for platform in PLATFORMS}
 
 
@@ -64,7 +64,7 @@ def pages(path: str, key: str) -> list[dict]:
 
 def missing_platforms(artifacts: list[dict]) -> list[str]:
     names = {item["name"] for item in artifacts}
-    return [label for label in PLATFORMS if f"NyaTerm-{label}" not in names]
+    return [label for label in PLATFORMS if f"ZzClawTerm-{label}" not in names]
 
 
 def matrices(missing: list[str]) -> dict[str, list[str]]:
@@ -93,7 +93,7 @@ def select(run: dict, workflow_id: int, artifacts: list[dict], jobs: list[dict],
             or any(job["conclusion"] != "success" for job in tests)):
         raise ValueError("raw recovery requires all six source Rust test jobs to succeed")
     selected = [item for item in artifacts
-                if item["name"].startswith(("NyaTerm-", "provenance-"))]
+                if item["name"].startswith(("ZzClawTerm-", "provenance-"))]
     missing = missing_platforms(selected)
     if repair_sha and missing:
         if run["head_sha"] != repair_sha or run.get("event") != "push":
@@ -101,7 +101,7 @@ def select(run: dict, workflow_id: int, artifacts: list[dict], jobs: list[dict],
         if not selected:
             raise ValueError("no packages available for partial recovery")
         # Never discard partial uploads, expired packages or duplicate records.
-        absent = {f"{prefix}-{label}" for label in missing for prefix in ("NyaTerm", "provenance")}
+        absent = {f"{prefix}-{label}" for label in missing for prefix in ("ZzClawTerm", "provenance")}
         validate_archives(run, selected, RAW_ARTIFACTS - absent)
         return "repair", selected
     validate_archives(run, selected, RAW_ARTIFACTS)
@@ -198,7 +198,7 @@ def main() -> None:
             current = {"id": int(os.environ["GITHUB_RUN_ID"]), "head_sha": os.environ["GITHUB_SHA"]}
             path = f"repos/{args.repository}/actions/runs/{current['id']}/artifacts"
             rebuilt = [item for item in pages(path, "artifacts")
-                       if item["name"].startswith(("NyaTerm-", "provenance-"))]
+                       if item["name"].startswith(("ZzClawTerm-", "provenance-"))]
             validate_archives(current, rebuilt, RAW_ARTIFACTS - {item["name"] for item in artifacts})
             artifacts.extend(rebuilt)
             (args.directory / "repair.json").write_text(json.dumps({

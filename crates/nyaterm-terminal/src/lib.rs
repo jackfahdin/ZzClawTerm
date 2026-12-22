@@ -606,11 +606,11 @@ impl std::fmt::Debug for TerminalEffects {
 }
 
 #[derive(Clone, Default)]
-pub struct NyaTermEventProxy {
+pub struct ZzClawTermEventProxy {
     events: Arc<Mutex<Vec<Event>>>,
 }
 
-impl NyaTermEventProxy {
+impl ZzClawTermEventProxy {
     fn drain(&self) -> Vec<Event> {
         self.events
             .lock()
@@ -619,7 +619,7 @@ impl NyaTermEventProxy {
     }
 }
 
-impl EventListener for NyaTermEventProxy {
+impl EventListener for ZzClawTermEventProxy {
     fn send_event(&self, event: Event) {
         if let Ok(mut events) = self.events.lock() {
             events.push(event);
@@ -866,11 +866,11 @@ pub struct TerminalCore {
     synchronized_output: synchronized_output::SynchronizedOutput,
     file_context_filter: zzclawterm_core::terminal::file_context::filter::FileContextFilter,
     scroll_region_tracker: scroll_region::ScrollRegionTracker,
-    term: Term<NyaTermEventProxy>,
+    term: Term<ZzClawTermEventProxy>,
     term_config: Config,
     color_palette: TerminalColorPalette,
-    proxy: NyaTermEventProxy,
-    sidecar: NyaTermSidecar,
+    proxy: ZzClawTermEventProxy,
+    sidecar: ZzClawTermSidecar,
     pending_effects: TerminalEffects,
     primary_lines: ScreenLineState,
     alternate_lines: ScreenLineState,
@@ -1036,7 +1036,7 @@ impl TerminalCore {
     fn new_with_config(cols: u16, rows: u16, config: Config) -> Self {
         let cols = usize::from(cols).max(1);
         let rows = usize::from(rows).max(1);
-        let proxy = NyaTermEventProxy::default();
+        let proxy = ZzClawTermEventProxy::default();
         let size = TermSize { cols, rows };
         let scrollback_limit = config.scrolling_history;
         let mut term = Term::new(config.clone(), &size, proxy.clone());
@@ -1066,7 +1066,7 @@ impl TerminalCore {
             term_config: config,
             color_palette: TerminalColorPalette::default(),
             proxy,
-            sidecar: NyaTermSidecar::default(),
+            sidecar: ZzClawTermSidecar::default(),
             pending_effects: TerminalEffects::default(),
             primary_lines,
             alternate_lines,
@@ -3116,7 +3116,7 @@ impl TerminalCore {
 }
 
 fn snapshot_from_term(
-    term: &Term<NyaTermEventProxy>,
+    term: &Term<ZzClawTermEventProxy>,
     requested_offset: usize,
     line_state: &ScreenLineState,
     shell_integration: bool,
@@ -3136,7 +3136,7 @@ fn snapshot_from_term(
 }
 
 fn active_input_soft_wrap_end(
-    term: &Term<NyaTermEventProxy>,
+    term: &Term<ZzClawTermEventProxy>,
     line_state: &ScreenLineState,
 ) -> Option<i64> {
     let anchor = line_state.input_anchor?;
@@ -3173,7 +3173,7 @@ struct TerminalSnapshotWindow {
 }
 
 fn snapshot_window_from_term(
-    term: &Term<NyaTermEventProxy>,
+    term: &Term<ZzClawTermEventProxy>,
     window: TerminalSnapshotWindow,
     line_state: &ScreenLineState,
     shell_integration: bool,
@@ -3405,7 +3405,7 @@ fn snapshot_window_from_term(
 }
 
 fn history_state_from_term(
-    term: &Term<NyaTermEventProxy>,
+    term: &Term<ZzClawTermEventProxy>,
     line_state: &ScreenLineState,
 ) -> TerminalHistoryState {
     let alternate_screen = term.mode().contains(TermMode::ALT_SCREEN);
@@ -3445,7 +3445,7 @@ struct SnapshotRowMetadata {
 }
 
 fn snapshot_row_from_term(
-    term: &Term<NyaTermEventProxy>,
+    term: &Term<ZzClawTermEventProxy>,
     line: Option<Line>,
     cols: usize,
     metadata: SnapshotRowMetadata,
@@ -3521,7 +3521,7 @@ fn snapshot_row_from_term(
     }
 }
 
-fn line_signature(term: &Term<NyaTermEventProxy>, line: Line, cols: usize) -> u64 {
+fn line_signature(term: &Term<ZzClawTermEventProxy>, line: Line, cols: usize) -> u64 {
     grid_line_signature(term.grid(), line, cols)
 }
 
@@ -3584,7 +3584,7 @@ fn terminal_search_regex_pattern(key: &TerminalSearchCacheKey) -> String {
 }
 
 fn push_terminal_grid_match_segments(
-    term: &Term<NyaTermEventProxy>,
+    term: &Term<ZzClawTermEventProxy>,
     found: alacritty_terminal::term::search::Match,
     limit: usize,
     direction: TerminalSearchDirection,
@@ -3640,7 +3640,7 @@ fn terminal_ordered_match_points(found: alacritty_terminal::term::search::Match)
 }
 
 fn terminal_grid_match_is_whole_word(
-    term: &Term<NyaTermEventProxy>,
+    term: &Term<ZzClawTermEventProxy>,
     found: &alacritty_terminal::term::search::Match,
 ) -> bool {
     let (start, end) = terminal_ordered_match_points(found.clone());
@@ -3656,7 +3656,7 @@ fn terminal_grid_match_is_whole_word(
         && !after.is_some_and(terminal_search_is_word_char)
 }
 
-fn terminal_word_char_at(term: &Term<NyaTermEventProxy>, point: Point) -> Option<char> {
+fn terminal_word_char_at(term: &Term<ZzClawTermEventProxy>, point: Point) -> Option<char> {
     if point.line < term.topmost_line() || point.line > term.bottommost_line() {
         return None;
     }
@@ -3907,7 +3907,7 @@ struct ShellBoundary {
 }
 
 #[derive(Default)]
-struct NyaTermSidecar {
+struct ZzClawTermSidecar {
     osc: Option<Vec<u8>>,
     escaped: bool,
     file_context: Option<Arc<zzclawterm_core::terminal::file_context::ShellFileContext>>,
@@ -3921,7 +3921,7 @@ struct NyaTermSidecar {
     pending_lifecycle: Vec<ShellLifecycleEvent>,
 }
 
-impl NyaTermSidecar {
+impl ZzClawTermSidecar {
     fn record_lifecycle(&mut self, event: ShellLifecycleEvent) {
         if self.pending_lifecycle.len() < 1024 {
             self.pending_lifecycle.push(event);
@@ -3983,7 +3983,7 @@ impl NyaTermSidecar {
             return None;
         }
         let text = String::from_utf8_lossy(payload);
-        if text.starts_with("7777;NyaTermFileContext;") {
+        if text.starts_with("7777;ZzClawTermFileContext;") {
             self.file_context =
                 zzclawterm_core::terminal::file_context::ShellFileContext::parse_osc(&text)
                     .map(Arc::new);

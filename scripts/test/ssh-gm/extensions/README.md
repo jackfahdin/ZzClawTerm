@@ -3,7 +3,7 @@
 See [VALIDATION.md](VALIDATION.md) for the verified dependency revision,
 acceptance results, workspace-test failures and platform limitations.
 
-NyaTerm supports explicitly selected SSH `sm4-cbc`, and imports SM2 PKCS#8
+ZzClawTerm supports explicitly selected SSH `sm4-cbc`, and imports SM2 PKCS#8
 private keys in PEM or DER form. The existing openEuler preset still uses
 `sm4-ctr`; choose `sm4-cbc` in the Custom cipher list when required by the peer.
 Compatible and Secure preferences do not enable these algorithms.
@@ -30,7 +30,7 @@ can still be copied without decrypting the private container.
 
 ## Reproduce
 
-On Linux with Docker, Python 3, OpenSSL with SM2/SM4 enabled, and NyaTerm's Rust
+On Linux with Docker, Python 3, OpenSSL with SM2/SM4 enabled, and ZzClawTerm's Rust
 build environment:
 
 ```sh

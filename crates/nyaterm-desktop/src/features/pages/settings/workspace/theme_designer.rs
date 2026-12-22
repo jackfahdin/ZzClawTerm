@@ -12,7 +12,7 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::settings::theme_designer::{
     MIN_TEXT_CONTRAST, ThemeDesignerState, ThemeIntent,
@@ -1189,7 +1189,7 @@ struct ThemeRowState {
 
 fn menu_action(
     panel: &WeakEntity<SettingsPanel>,
-    action: impl Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+    action: impl Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
 ) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
     let panel = panel.clone();
     move |_, _, cx| {
@@ -1442,7 +1442,7 @@ fn theme_preview(p: ThemePalette, name: &str) -> AnyElement {
         .child(
             div()
                 .text_color(rgb(p.terminal_fg_intense.unwrap_or(p.terminal_fg)))
-                .child("NyaTerm — UTF-8 你好"),
+                .child("ZzClawTerm — UTF-8 你好"),
         )
         .child(
             div()

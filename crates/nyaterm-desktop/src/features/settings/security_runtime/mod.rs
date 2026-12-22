@@ -1,6 +1,6 @@
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 mod credentials;
 mod delete;
@@ -15,7 +15,7 @@ mod public_key;
 mod reorder;
 mod unlock;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Apply an edit from one of the security editors' inputs.
     ///
     /// `id` is what follows `security.editor.` in the field id, which names the

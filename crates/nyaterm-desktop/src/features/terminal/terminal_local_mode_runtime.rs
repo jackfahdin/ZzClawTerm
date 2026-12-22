@@ -4,7 +4,7 @@
 //! existing shortcut interceptor and Terminal scope stay active, while plain
 //! navigation keys are consumed here instead of being written to the PTY.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_surface::terminal_snapshot_absolute_range;
 use gpui::{Context, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
 use zzclawterm_terminal::local_mode::{
@@ -64,7 +64,7 @@ fn local_mode_endpoint_boundary(
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_local_mode_session(&self) -> Option<&str> {
         self.terminal.local_mode.session_id.as_deref()
     }
@@ -737,10 +737,10 @@ mod regression_tests {
     use gpui::{AppContext as _, KeyDownEvent, Keystroke, Modifiers, TestAppContext};
 
     fn pointer(
-        app: &crate::features::NyaTermApp,
+        app: &crate::features::ZzClawTermApp,
         col: f32,
         row: f32,
-        cx: &mut gpui::Context<crate::features::NyaTermApp>,
+        cx: &mut gpui::Context<crate::features::ZzClawTermApp>,
     ) -> gpui::Point<gpui::Pixels> {
         let geometry = app
             .terminal_hit_test_geometry_for_session(Some("a"), cx)
@@ -753,8 +753,8 @@ mod regression_tests {
         )
     }
     fn seed_reader(
-        app: &mut crate::features::NyaTermApp,
-        cx: &mut gpui::Context<crate::features::NyaTermApp>,
+        app: &mut crate::features::ZzClawTermApp,
+        cx: &mut gpui::Context<crate::features::ZzClawTermApp>,
     ) {
         app.terminal.layout.surface_bounds = Some(gpui::Bounds {
             origin: gpui::Point::default(),

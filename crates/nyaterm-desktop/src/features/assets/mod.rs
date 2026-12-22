@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{
     AppContext as _, Context, Entity, ScrollHandle, SharedString, Subscription,
     UniformListScrollHandle,
@@ -145,7 +145,7 @@ impl StartWorkspaceFeatureState {
     pub fn new(
         groups: &[Group],
         settings: &zzclawterm_core::AppSettingsSummary,
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) -> Self {
         let search_field = cx.new(|cx| {
             NyaInputState::new(cx, String::new())
@@ -153,7 +153,7 @@ impl StartWorkspaceFeatureState {
         });
         let search_subscription = cx.subscribe(
             &search_field,
-            |app: &mut NyaTermApp, _, event: &NyaInputEvent, cx| {
+            |app: &mut ZzClawTermApp, _, event: &NyaInputEvent, cx| {
                 if let NyaInputEvent::Changed(value) | NyaInputEvent::Submitted(value) = event {
                     app.start_workspace.search = value.clone();
                     cx.notify();
@@ -178,7 +178,7 @@ impl StartWorkspaceFeatureState {
         });
         let group_subscription = cx.subscribe(
             &group_select,
-            |app: &mut NyaTermApp, _, event: &NyaSelectEvent, cx| {
+            |app: &mut ZzClawTermApp, _, event: &NyaSelectEvent, cx| {
                 let NyaSelectEvent::Changed(value) = event;
                 app.start_workspace.selected_group_id =
                     value.clone().filter(|value| !value.is_empty());
@@ -507,7 +507,7 @@ impl StartWorkspaceFeatureState {
     pub fn group_select(&self) -> Entity<NyaSelectState> {
         self.group_select.clone()
     }
-    pub fn sync_group_options(&mut self, groups: &[Group], cx: &mut Context<NyaTermApp>) {
+    pub fn sync_group_options(&mut self, groups: &[Group], cx: &mut Context<ZzClawTermApp>) {
         self.group_options_revision = None;
         let root_label = rust_i18n::t!("assets.title").to_string();
         if self
@@ -546,7 +546,7 @@ impl StartWorkspaceFeatureState {
         &mut self,
         revision: u64,
         groups: &[Group],
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) {
         let key = (revision, rust_i18n::t!("assets.title").to_string());
         if self.group_options_revision.as_ref() == Some(&key) {
@@ -557,7 +557,7 @@ impl StartWorkspaceFeatureState {
         self.group_options_revision = Some(key);
     }
 
-    fn sync_selected_group(&self, cx: &mut Context<NyaTermApp>) {
+    fn sync_selected_group(&self, cx: &mut Context<ZzClawTermApp>) {
         self.group_select.update(cx, |select, cx| {
             select.set_selected_value(Some(self.selected_group_id.clone().unwrap_or_default()), cx);
         });
@@ -714,7 +714,7 @@ impl StartWorkspaceFeatureState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn monitored_ssh_connection_id(&self, session_id: &str) -> Option<String> {
         let connection_id = self
             .session

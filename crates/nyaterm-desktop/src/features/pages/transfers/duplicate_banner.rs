@@ -5,7 +5,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::download_file_name_from_remote_path;
 use crate::features::session::{DuplicatePromptAction, SftpDuplicatePromptState};
 use crate::features::view_widgets::bounded_dialog_width;
@@ -19,7 +19,7 @@ use rust_i18n::t;
 
 struct DuplicatePromptDialogContent {
     focus: FocusHandle,
-    app: gpui::WeakEntity<NyaTermApp>,
+    app: gpui::WeakEntity<ZzClawTermApp>,
     prompt: SftpDuplicatePromptState,
     palette: ThemePalette,
     answered: Arc<AtomicBool>,
@@ -28,7 +28,7 @@ struct DuplicatePromptDialogContent {
 
 impl DuplicatePromptDialogContent {
     fn new(
-        app: gpui::WeakEntity<NyaTermApp>,
+        app: gpui::WeakEntity<ZzClawTermApp>,
         prompt: SftpDuplicatePromptState,
         palette: ThemePalette,
         answered: Arc<AtomicBool>,
@@ -204,7 +204,7 @@ impl Render for DuplicatePromptDialogContent {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_duplicate_prompt_dialog(
         &mut self,
         prompt: SftpDuplicatePromptState,

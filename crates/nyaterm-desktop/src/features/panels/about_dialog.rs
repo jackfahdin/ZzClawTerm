@@ -5,7 +5,7 @@ use zzclawterm_core::packaging;
 use zzclawterm_core::runtime::RuntimeMode;
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::gpui_code_font_family;
 use crate::features::view_widgets::zzclawterm_app_icon;
 
@@ -39,7 +39,7 @@ fn conpty_display() -> String {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_about(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if window.has_active_nya_dialog(cx) {
             return;
@@ -58,7 +58,7 @@ impl NyaTermApp {
         let palette = self.theme_palette();
         let (support_info, support_rows) = {
             let mut support_info = format!(
-                "NyaTerm {}\nOS: {}\nArchitecture: {}\nMode: {:?}",
+                "ZzClawTerm {}\nOS: {}\nArchitecture: {}\nMode: {:?}",
                 env!("CARGO_PKG_VERSION"),
                 std::env::consts::OS,
                 std::env::consts::ARCH,

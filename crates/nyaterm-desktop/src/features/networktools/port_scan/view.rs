@@ -1,7 +1,7 @@
 //! Port scan child window.
 //!
 //! The window owns presentation only: it reads the settings and the row
-//! snapshot the state publishes, and every mutation goes through `NyaTermApp`
+//! snapshot the state publishes, and every mutation goes through `ZzClawTermApp`
 //! (group selection, preset editing, start/stop, save). Nothing here touches
 //! the network stack.
 
@@ -25,7 +25,7 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::worst_case_ms;
 use crate::features::networktools::port_scan::groups::{
     add_ports, configured_port_count, group_from_value, group_options, groups_fingerprint,
@@ -78,7 +78,7 @@ struct ParsedCustom {
 }
 
 pub struct PortScanWindow {
-    pub app: Entity<NyaTermApp>,
+    pub app: Entity<ZzClawTermApp>,
     pub focus: FocusHandle,
     chrome: ChildWindowChrome,
     host_input: Entity<NyaInputState>,
@@ -112,7 +112,7 @@ pub struct PortScanWindow {
 }
 
 impl PortScanWindow {
-    pub fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    pub fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let locale = rust_i18n::locale().to_string();
         let (host, custom, timeout_ms, concurrency, selected_id, options, fingerprint) = {
             let state = &app.read(cx).networktools.port_scan;
@@ -264,7 +264,7 @@ impl PortScanWindow {
     /// Put a host chosen in another tool (the ping sweep) into the host field.
     /// The generation keeps later app notifications from overwriting what the
     /// user typed afterwards.
-    fn apply_host_request(&mut self, app: &Entity<NyaTermApp>, cx: &mut Context<Self>) {
+    fn apply_host_request(&mut self, app: &Entity<ZzClawTermApp>, cx: &mut Context<Self>) {
         let request = app.read(cx).networktools.port_scan.host_request.clone();
         let Some((id, host)) = request else {
             return;
@@ -1222,11 +1222,11 @@ impl Render for PortScanWindow {
 // open_port_scan_window_now — deferred entry point
 // ============================================================================
 
-pub fn open_port_scan_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
+pub fn open_port_scan_window_now(app: Entity<ZzClawTermApp>, cx: &mut App) {
     let is_open = app.read(cx).networktools.port_scan.is_open();
     if is_open {
         if let Some(handle) = app.read(cx).networktools.port_scan.window.handle() {
-            let slot: fn(&mut NyaTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
+            let slot: fn(&mut ZzClawTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
                 |app| Some(&mut app.networktools.port_scan.window);
             activate_child_window(&app, handle, slot, cx);
         }

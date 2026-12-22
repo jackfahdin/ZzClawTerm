@@ -1,5 +1,5 @@
 use super::{NoteTerminalTarget, compact_target_name, distinguish_target_labels};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{
     SessionLaunchConfig, TerminalWindowNode, WorkspacePaneNode, WorkspaceSplitDirection,
@@ -52,7 +52,7 @@ fn note_target_labels_stay_compact_and_distinct_without_exposing_session_ids() {
 
 struct Fixture {
     cx: TestAppContext,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     manager: Arc<SessionManager>,
     target: NoteTerminalTarget,
     peer: TcpStream,
@@ -183,7 +183,7 @@ fn note_run_sends_to_explicit_inactive_terminal_while_note_tab_is_active() {
     });
 }
 
-struct NoteSplitHost(Entity<NyaTermApp>);
+struct NoteSplitHost(Entity<ZzClawTermApp>);
 
 impl Render for NoteSplitHost {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

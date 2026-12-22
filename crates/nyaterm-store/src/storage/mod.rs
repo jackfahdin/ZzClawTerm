@@ -153,7 +153,7 @@ pub enum StorageError {
     InvalidDatabaseHeader(PathBuf),
     #[error("database is not a regular file: {0}")]
     NotRegularDatabase(PathBuf),
-    #[error("unsupported NyaTerm database layout: {0}")]
+    #[error("unsupported ZzClawTerm database layout: {0}")]
     UnsupportedDatabaseLayout(PathBuf),
     #[error("failed to inspect database {path}: {source}")]
     InspectDatabase {

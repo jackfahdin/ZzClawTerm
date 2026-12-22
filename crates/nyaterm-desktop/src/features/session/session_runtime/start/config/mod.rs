@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::session_runtime::start::config::ssh::build_ssh_session_config_with_context;
 use crate::features::session::{
     AgentPromptBroker, CredentialPromptBroker, HostKeyPromptBroker, NativeOtpProvider,
@@ -27,7 +27,7 @@ pub(in crate::features) struct SshSessionConfigBuildContext {
     pub(in crate::features) security_keys: Arc<zzclawterm_transport::security_key::SecurityKeyService>,
     pub(in crate::features) otp_provider: Arc<NativeOtpProvider>,
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn ssh_session_config_build_context(
         &self,
     ) -> SshSessionConfigBuildContext {

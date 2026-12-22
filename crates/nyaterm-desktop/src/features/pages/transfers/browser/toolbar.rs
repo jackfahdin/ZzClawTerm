@@ -3,7 +3,7 @@ use super::helpers::{
     compact_transfer_toolbar_button, compact_transfer_toolbar_button_active,
     compact_transfer_toolbar_button_enabled, compact_transfer_upload_menu_button,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TransferPathPromptKind;
 use crate::shortcuts::format_label_with_shortcut;
 use gpui::{Context, IntoElement, Window, div, prelude::*, px};
@@ -349,7 +349,7 @@ fn overflow_items(
     items
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::pages::transfers) fn file_toolbar_target_is_current(
         &self,
         target: &ToolbarTarget,

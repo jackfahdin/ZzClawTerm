@@ -2,7 +2,7 @@
 title: NyaScript terminal automation
 ---
 
-NyaScript runs interactive tasks using NyaTerm connections, terminals and credentials. Open **Quick commands → Terminal macros → New script**, edit the source, then choose **Check** or **Run**.
+NyaScript runs interactive tasks using ZzClawTerm connections, terminals and credentials. Open **Quick commands → Terminal macros → New script**, edit the source, then choose **Check** or **Run**.
 
 ## Editing and running
 
@@ -12,9 +12,9 @@ The editor provides NyaScript highlighting, keyword and builtin completion, and 
 
 Checks validate literal regular expressions, key names, wait patterns and timeouts before execution. Parameter errors that a `try/catch` in the same task can handle produce warnings and retain their runtime behavior. Resource-limit errors still prevent execution. Variables and computed arguments remain validated at runtime.
 
-Before execution, bind script aliases to saved connections, open sessions and credentials. Bindings apply to that run, so passwords need not appear in source. Existing step macros keep their recording and replay behavior. Older NyaTerm versions preserve script documents but display them as unsupported.
+Before execution, bind script aliases to saved connections, open sessions and credentials. Bindings apply to that run, so passwords need not appear in source. Existing step macros keep their recording and replay behavior. Older ZzClawTerm versions preserve script documents but display them as unsupported.
 
-Newly recorded step macros send text literally, so `{{...}}` in Docker commands is not automatically treated as a variable. Enable **Expand variables** on a text step to use placeholders; extracting a variable enables this option automatically. Existing macros and manually added steps retain their original variable rules. Older NyaTerm versions preserve new macros containing literal steps but cannot execute them.
+Newly recorded step macros send text literally, so `{{...}}` in Docker commands is not automatically treated as a variable. Enable **Expand variables** on a text step to use placeholders; extracting a variable enables this option automatically. Existing macros and manually added steps retain their original variable rules. Older ZzClawTerm versions preserve new macros containing literal steps but cannot execute them.
 
 Macro and script exports include only their referenced categories and ancestors. Import creates document copies and reuses uniquely matching category paths; ambiguous paths or conflicting extension metadata reject the entire import. Imports and exports both have a 16 MiB limit. Export documents individually when the combined archive exceeds it.
 

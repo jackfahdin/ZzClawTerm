@@ -20,9 +20,9 @@ use zzclawterm_terminal::editing::{recover_marked_input, resolve_input};
 
 use super::command_suggestions::state::PendingCommandHistoryEntry;
 use super::editing_state::SnapshotEvidence;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Test adapter for callers that do not own a transport write.
     #[cfg(test)]
     pub(in crate::features) fn note_shell_editing_input(
@@ -1105,7 +1105,7 @@ mod tests {
             // The view is rebuilt from the whole byte stream each time, which
             // is exactly what one persistent screen would have received.
             let mut stream = String::new();
-            let mut feed = |app: &mut crate::features::NyaTermApp, text: &str| {
+            let mut feed = |app: &mut crate::features::ZzClawTermApp, text: &str| {
                 stream.push_str(text);
                 app.terminal
                     .seed_session_view("s1".into(), stream.clone(), "UTF-8");

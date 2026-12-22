@@ -1,5 +1,5 @@
 use super::{MacroEditor, Recording, Running};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::commands::automation::{AutomationPage, MacroPromptIdentity};
 use crate::features::terminal::terminal_runtime::{
     StagedCommandInput, StagedQuickCommandWriteError,
@@ -15,7 +15,7 @@ use zzclawterm_store::{StoreDomain, store_mutation, store_request};
 use zzclawterm_terminal_runtime::frame::{OutputCondition, OutputObservation};
 use std::time::{Duration, Instant};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn activate_terminal_macro_sync(&mut self, cx: &mut Context<Self>) {
         if self.cloud_sync.settings().selection != Default::default() || self.settings_draft_dirty()
         {

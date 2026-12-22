@@ -1995,7 +1995,7 @@ fn short_session_id(session_id: &str) -> String {
 
 fn format_session_header(context: &RecordingContext) -> String {
     let mut lines = vec![
-        "========== NyaTerm Session ==========".to_string(),
+        "========== ZzClawTerm Session ==========".to_string(),
         format!("Session: {}", context.session_name),
         format!("Protocol: {}", context.protocol),
     ];
@@ -2033,7 +2033,7 @@ fn format_session_footer(context: &RecordingContext, reason: &str) -> String {
     let stopped_at = local_now();
     let duration = stopped_at - context.started_at;
     format!(
-        "\n========== NyaTerm Session End ==========\nStopped: {}\nReason: {reason}\nDuration: {}s\n=========================================\n",
+        "\n========== ZzClawTerm Session End ==========\nStopped: {}\nReason: {reason}\nDuration: {}s\n=========================================\n",
         stopped_at
             .format(time::macros::format_description!(
                 "[year]-[month]-[day] [hour]:[minute]:[second]"
@@ -2309,10 +2309,10 @@ mod tests {
             .start_with_profile("s1", context, profile, Some(path.clone()))
             .unwrap();
         manager.write_raw_output("s1", b"before\n");
-        manager.write_raw_output("s1", b"\x1b]7777;NyaTermFileContext;unfinished");
+        manager.write_raw_output("s1", b"\x1b]7777;ZzClawTermFileContext;unfinished");
         manager.disconnect_session("s1");
         manager.write_raw_output("s2", b"\x1b[32mearly\x1b[0m\n");
-        manager.write_raw_output("s2", b"\x1b]7777;NyaTermFile");
+        manager.write_raw_output("s2", b"\x1b]7777;ZzClawTermFile");
         manager.rekey_session("s1", "s2");
         manager.write_raw_output("s2", b"Context;1;private-context\x07");
         manager.write_raw_output("s2", b"after\n");
@@ -2597,7 +2597,7 @@ mod tests {
         manager
             .start_with_profile("s1", context, profile, Some(path.clone()))
             .unwrap();
-        let marker = b"\x1b]7777;NyaTermFileContext;1;private-runtime-evidence\x07";
+        let marker = b"\x1b]7777;ZzClawTermFileContext;1;private-runtime-evidence\x07";
         for split in 0..=marker.len() {
             manager.write_raw_output("s1", b"\xff\x1b[31m");
             manager.write_raw_output("s1", &marker[..split]);

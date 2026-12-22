@@ -222,11 +222,11 @@ def create_deb(stage, output, version, machine=None):
         launcher.chmod(0o755)
         desktop = root / "usr/share/applications" / (desktop_id + ".desktop")
         desktop.parent.mkdir(parents=True)
-        wm_class = "NyaTerm Preview" if "-" in version.split("+", 1)[0] else "NyaTerm"
+        wm_class = "ZzClawTerm Preview" if "-" in version.split("+", 1)[0] else "ZzClawTerm"
         desktop.write_text(textwrap.dedent("""\
             [Desktop Entry]
             Type=Application
-            Name=NyaTerm (Compatibility)
+            Name=ZzClawTerm (Compatibility)
             Comment=Ubuntu 20.04 terminal with GPU rendering and a CPU fallback
             Exec=/usr/bin/zzclawterm-compat %U
             Icon=zzclawterm-compat
@@ -257,15 +257,15 @@ def create_deb(stage, output, version, machine=None):
             Section: net
             Priority: optional
             Architecture: {}
-            Maintainer: NyaTerm compatibility packaging <noreply@github.com>
+            Maintainer: ZzClawTerm compatibility packaging <noreply@github.com>
             Depends: bash, {}
             Recommends: libvulkan1 | mesa-vulkan-drivers
-            Description: NyaTerm Ubuntu 20.04 compatibility build with GPU rendering and a CPU fallback
+            Description: ZzClawTerm Ubuntu 20.04 compatibility build with GPU rendering and a CPU fallback
              Includes MCP and private Mesa runtime; native protocol components are installed separately.
              Requires X11. Does not replace libc or system graphics drivers.
             """).format(version.replace("-", "~"), arch.deb, dependencies), encoding="utf-8")
         linux_icons.normalize_permissions(root)
-        artifact = output / ("NyaTerm_{}_linux_{}_glibc231.deb".format(version, arch.artifact))
+        artifact = output / ("ZzClawTerm_{}_linux_{}_glibc231.deb".format(version, arch.artifact))
         subprocess.run(["dpkg-deb", "--build", "--root-owner-group", str(root), str(artifact)],
                        check=True)
     print(artifact)
@@ -284,7 +284,7 @@ def deb_dependencies(binaries):
         (scratch / "debian").mkdir()
         (scratch / "debian/control").write_text(
             "Source: zzclawterm-compat\nPackage: zzclawterm-compat\nArchitecture: any\n"
-            "Description: NyaTerm compatibility build\n", encoding="utf-8")
+            "Description: ZzClawTerm compatibility build\n", encoding="utf-8")
         args = ["dpkg-shlibdeps", "-O"]
         private_libraries = binaries[0].parent / "android-libs"
         if private_libraries.is_dir():
@@ -316,7 +316,7 @@ def create_package(binary_dir, output, version, opengl, deb=False):
         raise ValueError("invalid artifact version")
     graphics = audit_opengl(opengl)
     output.mkdir(parents=True, exist_ok=True)
-    label = "NyaTerm_{}_linux_{}_glibc231".format(version, arch.artifact)
+    label = "ZzClawTerm_{}_linux_{}_glibc231".format(version, arch.artifact)
     with tempfile.TemporaryDirectory() as directory:
         stage = Path(directory) / label
         stage.mkdir()
@@ -327,7 +327,7 @@ def create_package(binary_dir, output, version, opengl, deb=False):
         spice_reports = []
         reports = [audit(stage / name, android=name == "zzclawterm-android-helper") for name in BINARIES]
         # Portable mode keeps all data beside the application, without touching
-        # installed NyaTerm data or depending on a fixed installation prefix.
+        # installed ZzClawTerm data or depending on a fixed installation prefix.
         (stage / "zzclawterm-portable").touch()
         for source in (ROOT / "LICENSE", Path(__file__).with_name("diagnose.sh"),
                        Path(__file__).with_name("start-zzclawterm.sh"),

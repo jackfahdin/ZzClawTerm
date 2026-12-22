@@ -7,7 +7,7 @@ use zzclawterm_store::{ConnectionStore, LoadBootstrap, StoreConfig, StoreDomain,
 
 use crate::app_shell::{AppShellStartup, DesktopController};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::settings::{SettingsPersistenceDomain, SettingsSaveKind};
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{BottomPanelMode, NavItem};
@@ -17,7 +17,7 @@ fn app_from_store(
     cx: &mut TestAppContext,
     root: &std::path::Path,
     store: &StoreRuntime,
-) -> Entity<NyaTermApp> {
+) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.into(),
@@ -30,7 +30,7 @@ fn app_from_store(
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new_with_test_store(runtime, stores, store, cx))
+    cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, store, cx))
 }
 
 #[test]

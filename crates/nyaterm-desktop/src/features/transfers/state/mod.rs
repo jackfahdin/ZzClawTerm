@@ -113,7 +113,7 @@ pub(in crate::features) struct TransferFeatureFocus {
 /// Upload/download job queue.
 struct TransferQueueState {
     tx: UnboundedSender<TransferJobResult>,
-    /// Taken once by `NyaTermApp::start_transfer_event_drain`, which owns
+    /// Taken once by `ZzClawTermApp::start_transfer_event_drain`, which owns
     /// delivery from then on. `None` afterwards, so a second start is a no-op.
     rx: Option<UnboundedReceiver<TransferJobResult>>,
     jobs: Vec<TransferJobState>,

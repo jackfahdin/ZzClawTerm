@@ -1,8 +1,8 @@
 use super::state::SendCommandBarViewState;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use gpui::{Context, IntoElement, div, prelude::*, px};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn send_command_text_composer(
         &mut self,
         state: &SendCommandBarViewState,

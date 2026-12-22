@@ -6,10 +6,10 @@ use zzclawterm_ui::{
 use rust_i18n::t;
 
 use super::state::SendCommandBarViewState;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::send_command::{SendCommandSelection, SendCommandTarget};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn send_command_target_picker(
         &mut self,
         state: &SendCommandBarViewState,

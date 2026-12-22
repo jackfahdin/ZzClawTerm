@@ -23,7 +23,7 @@ and does not depend on Vulkan or that proprietary driver.
 | Private OpenGL runtime | **83 ELF libraries** audited; highest required GLIBC version **2.17**; required C++ libraries included; focal `ldd -r` resolved |
 | Runtime reproducibility | Full checksum-pinned preparation script executed from an empty project-local download cache |
 | Actual archive relocation | Extracted into a new temporary directory and launched using its own `start-zzclawterm.sh` |
-| Graphics on focal | **Passed**: OpenGL/llvmpipe, Vulkan ICDs disabled, no NVIDIA device/driver; 1280×800 NyaTerm window and workbench screenshot inspected |
+| Graphics on focal | **Passed**: OpenGL/llvmpipe, Vulkan ICDs disabled, no NVIDIA device/driver; 1280×800 ZzClawTerm window and workbench screenshot inspected |
 | RDP/VNC lifecycle tests | **22 passed**, no skips or failures, release-profile binaries on focal |
 | ABI, EGL adapter and packaging/release Python tests | **65 passed**, **1 skipped** (Windows NSIS unavailable), no failures |
 | Shell/workflow validation | `bash -n`, `git diff --check`, actionlint 1.7.7 passed |
@@ -87,7 +87,7 @@ were unchanged. No Release, tag or attachment was published or modified.
 | Real compatibility deb install | `dpkg -i` succeeded in a separate disposable focal container; `/usr/bin/zzclawterm-compat` rendered a workbench as ordinary UID 1000 |
 | Installed icon lookup and decoding | Ordinary-user GTK icon-theme lookup and GdkPixbuf decoding passed at **128, 256 and 512 pixels**; root:root / 0644 |
 | Install repair | Intentionally changed an installed icon to 0600; repeated `postinst configure` restored 0644 successfully |
-| X11 identity | Real application window reported `("zzclawterm" "NyaTerm")`; native adapter regression tested stable and preview class/instance pairs against an Xvfb server |
+| X11 identity | Real application window reported `("zzclawterm" "ZzClawTerm")`; native adapter regression tested stable and preview class/instance pairs against an Xvfb server |
 | Helper lifecycle regression | **22 passed**, release-profile RDP/VNC helpers on focal |
 | Python scripts | **122 tests**, 114 passed and 8 platform/tool skips; focal Python 3.8 ABI/package suite **9 passed** |
 | Packaging regressions | Real dpkg archives checked for root ownership and readable icons, including restrictive source permissions, repeated configure, missing sizes, symlinks and unrelated-file preservation |
@@ -216,7 +216,7 @@ zsh／fish 时省略了推荐包，缺少 Fish history 使用的 pager。已验�
 | 私有 OpenGL | **83 个 ELF 库**审计通过，最高要求 **GLIBC 2.17**；使用原校验和锁定的运行库缓存并重新执行整理／EGL 适配层构建 |
 | 真实 tar | 新目录重新解压并以普通用户启动；绘制 1280×800 工作台，截图已检查；日志确认 llvmpipe／backend=Gl／type=Cpu，Vulkan ICD 禁用 |
 | 真实 deb | 独立一次性 focal 容器 `dpkg -i` 安装，普通 UID 1000 执行 `/usr/bin/zzclawterm-compat` 绘制工作台，截图已检查 |
-| 实际窗口类名 | tar 和安装版均为 `("zzclawterm", "NyaTerm")`，与 desktop 的 StartupWMClass 一致 |
+| 实际窗口类名 | tar 和安装版均为 `("zzclawterm", "ZzClawTerm")`，与 desktop 的 StartupWMClass 一致 |
 | 归档权限与图标 | tar 的 1339 个条目、deb 的 1363 个条目均为 root 元数据；目录 0755，常规数据 0644、可执行文件 0755；五种尺寸图标与仓库原 PNG 逐字节一致 |
 | 安装后图标与修复 | 普通用户 GTK 图标主题查找和 GdkPixbuf 解码 128／256／512 均通过；root:root／0644；主动改为 0600 后重复 postinst configure 两次成功修复 |
 | 优化版辅助进程 | RDP／VNC 生命周期回归 **22 通过**，无失败或忽略 |
@@ -261,7 +261,7 @@ Mesa 路径、不强制 llvmpipe，也不禁用 Vulkan。锁定 GPUI 的适配�
 | focal Python 3.8 专项 | ABI／打包与启动器 **16 项全部通过** |
 | 默认 GPU 路径 | 记录型可执行文件验证默认／空模式、无私有运行库启动、系统驱动环境保留、参数含空格、CLI 覆盖、选项转义及退出码；默认没有注入七项软件渲染环境变量 |
 | 安装版入口 | 实际安装新 deb 后，以普通 UID 1000 调用 `/usr/bin/zzclawterm-compat`；使用临时记录型可执行文件验证 GPU 默认及 `--software` 选择，随后恢复原 ELF 并确认其 SHA-256 未变 |
-| tar 软件回退 | 实际新 tar 解压后执行 `start-zzclawterm.sh --software`，普通用户在 focal Xvfb 绘制工作台，截图已检查；日志为 llvmpipe／backend=Gl／type=Cpu，实际 WM_CLASS 为 ("zzclawterm", "NyaTerm") |
+| tar 软件回退 | 实际新 tar 解压后执行 `start-zzclawterm.sh --software`，普通用户在 focal Xvfb 绘制工作台，截图已检查；日志为 llvmpipe／backend=Gl／type=Cpu，实际 WM_CLASS 为 ("zzclawterm", "ZzClawTerm") |
 | deb 软件回退 | 新 deb 独立安装，普通用户执行 `zzclawterm-compat --software` 绘制工作台；128／256／512 图标主题查找与解码、重复 postinst 权限修复均通过 |
 | 实际包与 ABI | 四个 ELF 与已发布 2.0.1 二进制逐字节一致，重新执行 ABI 审计，各自最高 GLIBC 2.30；83 个私有库最高 GLIBC 2.17；归档 root 所有权、0755／0644 权限、五尺寸图标与 SHA-256 通过 |
 | 桌面动作与源码 | 实际 deb 的 desktop-file-validate 退出 0（只有原有 Categories 提示）；Shell 语法、actionlint、架构边界和差异空白检查通过 |
@@ -317,7 +317,7 @@ SHA-256 已重新读取，保持不变。本轮只提交本地源码，不推送
 | 真实 tar 软件回退 | 新目录解压本轮归档，以普通用户运行 `start-zzclawterm.sh --software`，绘制 1280×800 工作台并检查截图；llvmpipe／`backend=Gl`／`type=Cpu`，Vulkan ICD 禁用 |
 | 真实 deb 软件回退 | 独立一次性 focal 容器安装，普通 UID 1000 运行 `zzclawterm-compat --software` 绘制工作台并检查截图；同为软件 OpenGL |
 | GPU 默认契约 | 启动器回归和真实安装入口的记录型可执行文件确认：参数原样转发、默认不注入七项软件渲染变量；随后恢复真实 ELF 并确认 SHA-256 不变 |
-| 窗口身份 | 实际 tar／deb 均为 `("zzclawterm", "NyaTerm")`，与 `StartupWMClass=NyaTerm` 一致；实际 desktop 通过 `desktop-file-validate`，含显式 CPU 软件渲染动作 |
+| 窗口身份 | 实际 tar／deb 均为 `("zzclawterm", "ZzClawTerm")`，与 `StartupWMClass=ZzClawTerm` 一致；实际 desktop 通过 `desktop-file-validate`，含显式 CPU 软件渲染动作 |
 | 归档、权限、图标 | tar **1339** 条目、deb **1363** 条目检查 root 元数据、目录／可执行文件 0755 与数据 0644；32／64／128／256／512 图标与原 PNG 逐字节一致 |
 | 安装图标 | 普通用户 GTK 主题查找和 GdkPixbuf 解码 128／256／512 均通过，root:root／0644；主动改为 0600 后重复 `postinst configure` 两次修复成功 |
 | 实际发行助手生命周期 | 直接复用本轮缓存测试二进制，调用与包内逐字节一致的正式 RDP／VNC 可执行文件，**22 通过、0 失败**；前后 SHA-256 相同 |
@@ -339,8 +339,8 @@ Windows 诊断脚本的 `tomllib` 依赖使用外层 Python 3.12 验证，focal 
 
 | 新制品 | SHA-256 |
 | --- | --- |
-| `NyaTerm_2.0.1+compat.2_linux_x64_glibc231.tar.gz` | `0f02f995961051ffae7b030eb46c0b15658e696d6542b0c05e8d5141a8414a33` |
-| `NyaTerm_2.0.1+compat.2_linux_x64_glibc231.deb` | `b2950b36ad192d97ad08dfdf739b412cd4a5b38e14418282fb3d5a29582001c5` |
+| `ZzClawTerm_2.0.1+compat.2_linux_x64_glibc231.tar.gz` | `0f02f995961051ffae7b030eb46c0b15658e696d6542b0c05e8d5141a8414a33` |
+| `ZzClawTerm_2.0.1+compat.2_linux_x64_glibc231.deb` | `b2950b36ad192d97ad08dfdf739b412cd4a5b38e14418282fb3d5a29582001c5` |
 
 本轮证据位于 `target/validation-20261104/`：`recovered-gpu-9733.bundle`、
 `workspace-summary.json`、`workspace-tests.log`、`debug-profile.json`、`x11-test.log`、

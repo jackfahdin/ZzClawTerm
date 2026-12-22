@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::{AppContext as _, Context};
 use zzclawterm_core::character_encoding::CharacterEncoding;
@@ -8,7 +8,7 @@ use zzclawterm_transport::terminal_encoding::TerminalEncodingChangeError;
 #[cfg(test)]
 mod tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_supports_encoding_change(&self, id: &str) -> bool {
         self.session.metadata(id).is_some_and(|metadata| {
             matches!(

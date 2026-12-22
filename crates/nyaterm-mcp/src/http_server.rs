@@ -2,7 +2,7 @@
 mod batch;
 #[cfg(test)]
 mod tests;
-use crate::{bridge::BridgeEndpoint, handler::NyaTermMcp};
+use crate::{bridge::BridgeEndpoint, handler::ZzClawTermMcp};
 use bytes::Bytes;
 use http::{HeaderValue, Method, Request, Response, StatusCode};
 use http_body_util::{BodyExt, Full, Limited, combinators::UnsyncBoxBody};
@@ -43,7 +43,7 @@ const VERSIONS: &[ProtocolVersion] = &[
     ProtocolVersion::V_2025_11_25,
 ];
 
-struct HttpHandler(NyaTermMcp);
+struct HttpHandler(ZzClawTermMcp);
 impl ServerHandler for HttpHandler {
     fn supported_protocol_versions(&self) -> std::borrow::Cow<'static, [ProtocolVersion]> {
         std::borrow::Cow::Borrowed(VERSIONS)
@@ -99,7 +99,7 @@ impl HttpServer {
             .with_max_request_body_bytes(MAX_BODY);
         // Never clone a handler: BridgeClient::clone shares the owner's recovery credential.
         let service = StreamableHttpService::new(
-            move || Ok(HttpHandler(NyaTermMcp::new(endpoint.clone()))),
+            move || Ok(HttpHandler(ZzClawTermMcp::new(endpoint.clone()))),
             sessions.clone(),
             config,
         );

@@ -1,10 +1,10 @@
 use super::state::{SendCommandBarViewState, SendCommandDensity};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::IntoElement;
 use zzclawterm_ui::hex_editor::NyaHexEditor;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn send_command_hex_composer(
         &self,
         state: &SendCommandBarViewState,

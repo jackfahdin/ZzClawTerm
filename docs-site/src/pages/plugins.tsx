@@ -460,7 +460,7 @@ function ComponentDetail({component, remote}: {component: NativeComponent; remot
         </div>
         <div>
           <dt>
-            <Translate>适用的 NyaTerm 版本</Translate>
+            <Translate>适用的 ZzClawTerm 版本</Translate>
           </dt>
           <dd>
             {remote.status === 'loading' ? <span className={styles.skeleton} aria-hidden="true" /> : null}
@@ -639,7 +639,7 @@ export default function PluginsPage(): React.ReactElement {
   return (
     <Layout
       title={translate({message: '插件'})}
-      description={translate({message: 'NyaTerm 的官方原生组件与 WASM 扩展：按需安装、签名校验、按范围授权'})}>
+      description={translate({message: 'ZzClawTerm 的官方原生组件与 WASM 扩展：按需安装、签名校验、按范围授权'})}>
       <PageHero
         eyebrow={<Translate>插件</Translate>}
         title={<Translate>需要时再安装的组件与扩展</Translate>}

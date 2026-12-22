@@ -31,7 +31,7 @@ The repair lives in the `zzclawterm` branches of these forks:
 | [xim-rs](https://github.com/nyakang/xim-rs) | `d422786a20d3da13e610ca8faec6b518dc008f5f` | Private X11 communication-window cleanup, server-loss detection, and test transport access |
 | [gpui-kit](https://github.com/nyakang/gpui-kit) | `28560dc7ea4a461362d83a46aa5b6fa1665fdca1` | Align GPUI and transitive XIM pins; no component source changes |
 
-NyaTerm additionally reports changes to the terminal's composition/cursor bounds,
+ZzClawTerm additionally reports changes to the terminal's composition/cursor bounds,
 viewport, active session, focus, and scale through GPUI's coordinate invalidation
 API. The presentation cache suppresses identical notifications. No persistence
 format or credential contract changes are needed.
@@ -67,7 +67,7 @@ It creates a private display, D-Bus session, and XDG configuration. Each run
 checks Chinese commits, 100 focus switches, service restart without application
 restart, and 60 seconds of continuous input. Fcitx runs also measure candidate
 placement at two caret positions. Output contains synthetic-input counters, not
-user text. The probe uses two real GPUI windows, not the full NyaTerm UI.
+user text. The probe uses two real GPUI windows, not the full ZzClawTerm UI.
 
 From the pinned xim-rs checkout, using a disposable X server:
 
@@ -88,7 +88,7 @@ default and callback-preedit configurations and with IBus 1.5.34-rc2/Rime 1.6.0.
 Default Fcitx5 advertises server-rendered preedit, so negotiating only callback
 styles would break that configuration. Both styles are covered.
 
-In NyaTerm, the application check and formatting check passed. The desktop test
+In ZzClawTerm, the application check and formatting check passed. The desktop test
 filter above passed 959 tests, including the new anchor observation test and the
 existing composition cleanup, painted/native caret alignment, and fractional
 horizontal-scroll geometry tests. The filter also matches unrelated `runtime`
@@ -112,7 +112,7 @@ IME change. The full suite therefore is not reported as green.
 
 These runs establish X11 protocol behavior under Xvfb/Openbox. They do not replace
 acceptance on KDE/GNOME, the reporters' exact input-method versions/schemas, or
-physical multi-monitor setups. Before release, also exercise the actual NyaTerm
+physical multi-monitor setups. Before release, also exercise the actual ZzClawTerm
 terminal and quick-command search: cold start, switching between fields and apps,
 moving/resizing/minimizing the window, and input-method restart. Use an isolated
 `NYATERM_DATA_DIR`. Check scale changes and negative monitor coordinates, then

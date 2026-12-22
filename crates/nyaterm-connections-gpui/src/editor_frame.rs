@@ -26,7 +26,7 @@ pub struct EditorChrome {
 /// Event routing for the shared editor frame.
 ///
 /// The frame owns layout only, so every interaction is forwarded to the host
-/// rather than reaching into `NyaTermApp` state from this module.
+/// rather than reaching into `ZzClawTermApp` state from this module.
 pub trait EditorFrameHost: 'static + Sized {
     fn editor_frame_select_section(
         &mut self,

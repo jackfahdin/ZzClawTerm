@@ -10,7 +10,7 @@ use rust_i18n::t;
 use tokio_util::sync::CancellationToken;
 
 use super::McpApprovalDecision;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::gpui_code_font_family;
 
 #[derive(Default)]
@@ -31,7 +31,7 @@ struct PresentedApproval {
 /// The queue owns authorization. These views only observe it and render either
 /// the scrolling body or the fixed footer of the same tracked dialog.
 struct ApprovalPart {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     request_id: String,
     footer: bool,
     _subscription: Subscription,
@@ -39,7 +39,7 @@ struct ApprovalPart {
 
 impl ApprovalPart {
     fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         request_id: String,
         footer: bool,
         cx: &mut Context<Self>,
@@ -71,7 +71,7 @@ impl Render for ApprovalPart {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn mcp_approval_is_blocked(&self) -> bool {
         self.security.screen_locked()
             || self.session.prompt_has_active_ssh_auth()

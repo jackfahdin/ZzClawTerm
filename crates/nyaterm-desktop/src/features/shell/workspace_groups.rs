@@ -1,8 +1,8 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TerminalWindowNode;
 use gpui::{Context, Focusable as _, Window};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn select_terminal_group_tab(
         &mut self,
         index: usize,
@@ -256,7 +256,7 @@ mod tests {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::session::PendingSessionStart;
     use crate::features::shell::session_tabs::SessionStripTabId;
-    use crate::features::{NyaTermApp, session::SavedConnectionStartOptions};
+    use crate::features::{ZzClawTermApp, session::SavedConnectionStartOptions};
     use crate::models::{
         SessionLaunchConfig, SessionRuntimeMetadata, SmartSplitMode, TabDockEdge, TabDockZone,
         TerminalWindowNode, WorkspacePaneNode, WorkspaceSplitDirection,
@@ -447,7 +447,7 @@ mod tests {
         });
     }
 
-    fn fixture(cx: &mut TestAppContext) -> (Entity<NyaTermApp>, TestTempDir) {
+    fn fixture(cx: &mut TestAppContext) -> (Entity<ZzClawTermApp>, TestTempDir) {
         let root = TestTempDir::new("zzclawterm-terminal-groups");
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
@@ -461,7 +461,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         app.update(cx, |app, _| {
             app.session.mark_restore_complete();
             app.shell.set_workspace_pane_layout_restored(true);
@@ -476,7 +476,7 @@ mod tests {
         (app, root)
     }
 
-    fn register(app: &mut NyaTermApp, id: &str) {
+    fn register(app: &mut ZzClawTermApp, id: &str) {
         app.session.register_session_metadata(
             id,
             SessionRuntimeMetadata {

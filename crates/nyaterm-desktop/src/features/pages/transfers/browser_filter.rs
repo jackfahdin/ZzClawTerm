@@ -1,5 +1,5 @@
 use super::helpers::transfer_browser_search_status;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use gpui::{Context, KeyDownEvent, Window};
 use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
@@ -7,7 +7,7 @@ use rust_i18n::t;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// The filtered, sorted listing, from the state's memo.
     ///
     /// A thin wrapper for one reason: `show_hidden` lives in settings and the memo

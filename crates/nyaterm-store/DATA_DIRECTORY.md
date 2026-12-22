@@ -13,7 +13,7 @@ the previous installation owner to release its lock. The store closes its databa
 before acknowledging shutdown. A launch failure restores the previous selection,
 removes the handoff marker and returns to the application.
 
-An existing selection must contain a usable NyaTerm database. A missing selection
+An existing selection must contain a usable ZzClawTerm database. A missing selection
 is never recreated as an empty database: startup opens recovery without a writable
 store. Retry relaunches through the installation-owner handoff. Explicitly adopting
 an existing directory validates it and persists the selection before any workspace

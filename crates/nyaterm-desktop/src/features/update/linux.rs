@@ -4,9 +4,9 @@ use zzclawterm_core::secret::SecretString;
 use zzclawterm_updater::linux::{Authorization, InstallOutcome};
 
 use super::{UpdateEvent, UpdatePhase};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_package_install(
         &mut self,
         authorization: Authorization,

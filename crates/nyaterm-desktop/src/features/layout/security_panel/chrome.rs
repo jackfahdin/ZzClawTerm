@@ -2,9 +2,9 @@ use rust_i18n::t;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn security_secret_footer(
         &self,
         cx: &mut Context<Self>,
@@ -123,7 +123,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn public_key_passphrase_view(
         &mut self,
         request_id: u64,

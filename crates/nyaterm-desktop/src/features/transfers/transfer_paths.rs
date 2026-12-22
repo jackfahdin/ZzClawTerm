@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::UploadBatchDuplicateResolver;
 use crate::features::transfers::FileTransferSession;
 use crate::models::{TransferPathPromptKind, TransferPathPromptResult};
@@ -32,7 +32,7 @@ struct BrowserUploadRequest {
     fallback_name: &'static str,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prompt_transfer_download_path_setting(
         &mut self,
         cx: &mut Context<Self>,
@@ -868,7 +868,7 @@ fn local_directory_children(directories: &[PathBuf]) -> Result<Vec<PathBuf>, Str
 mod tests {
     use super::{local_directory_children, transfer_upload_local_name};
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::SettingsTab;
     use gpui::{AppContext as _, Context, TestAppContext};
     use zzclawterm_core::{AppRuntime, AppSettingsSummary, RuntimeMode, test_support::TestTempDir};
@@ -1199,7 +1199,7 @@ mod tests {
         input_id: &str,
         tab: SettingsTab,
         directories: bool,
-        prompt: fn(&mut NyaTermApp, &mut Context<NyaTermApp>),
+        prompt: fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>),
         value: fn(&AppSettingsSummary) -> &str,
     ) {
         let mut cx = TestAppContext::single();
@@ -1217,7 +1217,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         let input = cx.update_entity(&app, |app, cx| {
             app.begin_settings_draft(cx);
             app.ensure_settings_tab_inputs(tab, cx);
@@ -1257,7 +1257,7 @@ mod tests {
             "settings.transfer.download-path",
             SettingsTab::Transfer,
             true,
-            NyaTermApp::prompt_transfer_download_path_setting,
+            ZzClawTermApp::prompt_transfer_download_path_setting,
             |summary| &summary.transfer_download_path,
         );
     }
@@ -1268,7 +1268,7 @@ mod tests {
             "settings.recording.path",
             SettingsTab::TerminalGeneral,
             true,
-            NyaTermApp::prompt_recording_path_setting,
+            ZzClawTermApp::prompt_recording_path_setting,
             |summary| &summary.recording_path,
         );
     }
@@ -1279,7 +1279,7 @@ mod tests {
             "settings.transfer.default-editor",
             SettingsTab::Transfer,
             false,
-            NyaTermApp::prompt_transfer_default_editor_setting,
+            ZzClawTermApp::prompt_transfer_default_editor_setting,
             |summary| &summary.transfer_default_editor,
         );
     }

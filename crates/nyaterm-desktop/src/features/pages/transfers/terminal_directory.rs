@@ -12,7 +12,7 @@ use zzclawterm_transport::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{SessionLaunchConfig, StartupCommandRequest};
 
 use super::TransferPathPart;
@@ -49,7 +49,7 @@ fn directory_terminal_launch(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn transfer_terminal_shell(&self, session_id: &str) -> Option<DirectoryShell> {
         // Runtime context describes the resolved shell, including Windows
         // Terminal profiles whose saved launcher is only an alias.

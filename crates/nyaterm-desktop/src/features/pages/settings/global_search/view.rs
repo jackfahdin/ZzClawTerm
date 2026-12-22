@@ -2,7 +2,7 @@ use super::{
     PendingJump,
     catalog::{DEFINITIONS, SettingsItemId},
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::models::SettingsTab;
 use gpui::{
@@ -420,7 +420,7 @@ impl SettingsPanel {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn try_focus_settings_search(
         &mut self,
         event: &gpui::KeyDownEvent,

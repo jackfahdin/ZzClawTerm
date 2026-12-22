@@ -72,7 +72,7 @@ impl CredentialCrypto {
                 decrypt_bytes(&raw, &legacy_key)
                     .map_err(|legacy_error| {
                         CredentialCryptoError::Decrypt(format!(
-                            "NyaTerm key prefix failed ({new_error}); legacy Dragonfly key prefix failed ({legacy_error})"
+                            "ZzClawTerm key prefix failed ({new_error}); legacy Dragonfly key prefix failed ({legacy_error})"
                         ))
                     })
                     .and_then(|value| String::from_utf8(value).map_err(Into::into))
@@ -163,7 +163,7 @@ impl CredentialCrypto {
                     .map(|master_key| (master_key, true))
                     .map_err(|legacy_error| {
                         CredentialCryptoError::Decrypt(format!(
-                            "unwrap master.key: NyaTerm key prefix failed ({new_error}); legacy Dragonfly key prefix failed ({legacy_error})"
+                            "unwrap master.key: ZzClawTerm key prefix failed ({new_error}); legacy Dragonfly key prefix failed ({legacy_error})"
                         ))
                     })
             }

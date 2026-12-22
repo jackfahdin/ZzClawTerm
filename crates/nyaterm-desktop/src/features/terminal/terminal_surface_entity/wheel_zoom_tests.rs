@@ -12,13 +12,13 @@ use zzclawterm_terminal::TerminalScreen;
 use zzclawterm_transport::TelnetSessionConfig;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TerminalProtocolState;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 use super::{TerminalPaintedHitTestGeometry, TerminalSurface};
 
-fn zoom_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+fn zoom_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.to_path_buf(),
@@ -31,12 +31,12 @@ fn zoom_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 fn zoom_surface(
     cx: &mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     id: &str,
 ) -> Entity<TerminalSurface> {
     cx.update_entity(app, |app, cx| {

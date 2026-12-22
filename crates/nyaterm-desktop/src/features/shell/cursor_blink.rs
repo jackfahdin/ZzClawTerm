@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// Blink half-period. Matches the Tauri build's caret.
 pub(in crate::features) const CURSOR_BLINK_INTERVAL: Duration = Duration::from_millis(530);
@@ -41,7 +41,7 @@ fn cursor_blink_phase_may_advance(output_pressure: bool, connect_settle: bool) -
     !output_pressure && !connect_settle
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Start the blink clock if it should be running and is not already.
     ///
     /// Idempotent and cheap, so it can be called from anywhere a blink input might
@@ -119,7 +119,7 @@ mod tests {
     fn app_with_blinking_caret(
         cx: &mut TestAppContext,
         root: &TestConfigDir,
-    ) -> gpui::Entity<crate::features::NyaTermApp> {
+    ) -> gpui::Entity<crate::features::ZzClawTermApp> {
         app_with_visible_local_session(cx, root.path(), SESSION_ID)
     }
 

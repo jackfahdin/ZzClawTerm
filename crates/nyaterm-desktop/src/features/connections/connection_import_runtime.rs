@@ -23,7 +23,7 @@ use crate::features::connections::state::import::{
     ConnectionImportReportView, MobaImportSlot, MobaXtermPasswordContext,
 };
 use crate::features::text_inputs::TextInputSetup;
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::ConnectionImportSource;
 
 #[derive(Default)]
@@ -76,7 +76,7 @@ enum PreparedConnectionImport {
 impl ConnectionImportSource {
     fn prompt_label(self) -> Cow<'static, str> {
         match self {
-            Self::ZzClawTermBackup => Cow::Borrowed("Import NyaTerm backup"),
+            Self::ZzClawTermBackup => Cow::Borrowed("Import ZzClawTerm backup"),
             Self::Xshell => Cow::Borrowed("Import Xshell .xts sessions"),
             Self::MobaXterm => Cow::Borrowed("Import MobaXterm .mxtsessions or .ini"),
             Self::WindTerm => Cow::Borrowed("Import WindTerm .sessions file"),
@@ -85,13 +85,13 @@ impl ConnectionImportSource {
             Self::Termius => Cow::Borrowed("Import Termius IndexedDB directory"),
             Self::SshConfig => t!("savedConnections.importSshConfigPrompt"),
             Self::Electerm => Cow::Borrowed("Import Electerm bookmarks JSON"),
-            Self::ZzClawTermJson => Cow::Borrowed("Import NyaTerm sessions JSON"),
+            Self::ZzClawTermJson => Cow::Borrowed("Import ZzClawTerm sessions JSON"),
         }
     }
 
     fn selecting_status(self) -> Cow<'static, str> {
         match self {
-            Self::ZzClawTermBackup => Cow::Borrowed("selecting NyaTerm backup"),
+            Self::ZzClawTermBackup => Cow::Borrowed("selecting ZzClawTerm backup"),
             Self::Xshell => Cow::Borrowed("selecting Xshell session import file"),
             Self::MobaXterm => Cow::Borrowed("selecting MobaXterm session import file"),
             Self::WindTerm => Cow::Borrowed("selecting WindTerm session import file"),
@@ -100,7 +100,7 @@ impl ConnectionImportSource {
             Self::Termius => Cow::Borrowed("selecting Termius IndexedDB directory"),
             Self::SshConfig => t!("savedConnections.importSshConfigSelecting"),
             Self::Electerm => Cow::Borrowed("selecting Electerm bookmarks JSON"),
-            Self::ZzClawTermJson => Cow::Borrowed("selecting NyaTerm session JSON"),
+            Self::ZzClawTermJson => Cow::Borrowed("selecting ZzClawTerm session JSON"),
         }
     }
 
@@ -109,7 +109,7 @@ impl ConnectionImportSource {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_connection_import_dialog(
         &mut self,
         window: &mut Window,

@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::features::terminal::credential_autofill::PENDING_PASSWORD_TTL_MS;
 use crate::features::terminal::credential_autofill::detection::credential_autofill_prompt_text_from_visible;
@@ -11,7 +11,7 @@ use zzclawterm_core::CredentialPromptKind;
 use zzclawterm_store::{StoreDomain, store_request};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn credential_access_stamp(&self) -> (u64, u64) {
         (
             self.store_blocking_client().credential_generation(),

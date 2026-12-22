@@ -15,7 +15,7 @@ use rust_i18n::t;
 
 use super::pane::PaneId;
 use super::workspace::FileManagerWorkspace;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::file_operations::FileTransferOperation;
 use crate::theme::ThemePalette;
 
@@ -27,7 +27,7 @@ pub(in crate::features) enum FileManagerNameKind {
 }
 
 impl FileManagerWorkspace {
-    fn read_app<R: Default>(&self, cx: &App, f: impl FnOnce(&NyaTermApp) -> R) -> R {
+    fn read_app<R: Default>(&self, cx: &App, f: impl FnOnce(&ZzClawTermApp) -> R) -> R {
         self.app
             .upgrade()
             .map(|app| f(app.read(cx)))
@@ -38,7 +38,7 @@ impl FileManagerWorkspace {
         &self,
         window: &Window,
         cx: &mut Context<Self>,
-        f: impl FnOnce(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) + 'static,
+        f: impl FnOnce(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) + 'static,
     ) {
         let app = self.app.clone();
         // The workspace is leased during listeners. Enter the app only after

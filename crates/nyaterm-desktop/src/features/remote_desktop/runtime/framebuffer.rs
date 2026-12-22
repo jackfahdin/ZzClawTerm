@@ -1,6 +1,6 @@
 use super::events::{remote_desktop_frame_interval, set_rdp_view_error};
 use super::lifecycle::clear_rdp_reconnect_after_frame;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::RemoteDesktopSessionState;
 use crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource;
 use gpui::{Bounds, Context, DevicePixels, Window, point, size};
@@ -12,7 +12,7 @@ use zzclawterm_remote_desktop::{
     FramebufferLimits, RdpErrorKind, RemoteCursorEvent, validate_framebuffer_dimensions,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn stop_remote_desktop_uploads(
         &mut self,
         session_id: &str,

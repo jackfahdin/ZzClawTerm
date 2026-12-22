@@ -8,7 +8,7 @@ use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::tab_close::NyaTabCloseButton;
 use zzclawterm_ui::{NyaScrollable, NyaTooltip};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TransferExternalSyncPromptState;
 
 #[derive(Clone, Copy)]
@@ -74,7 +74,7 @@ fn external_sync_button(
         .on_click(on_click)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_external_sync_prompt_overlay(
         &mut self,
         cx: &mut Context<Self>,

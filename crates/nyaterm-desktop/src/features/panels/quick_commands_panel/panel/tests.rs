@@ -10,11 +10,11 @@ use zzclawterm_core::{
 use zzclawterm_ui::nya_root;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::QuickCommandViewMode;
 
 struct QuickCommandsFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for QuickCommandsFixture {
@@ -50,7 +50,7 @@ fn command(id: &str, text: &str) -> QuickCommand {
 }
 
 struct QuickCommandEditorFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     native: bool,
 }
 
@@ -267,7 +267,7 @@ fn quick_command_editor_segmented_select_shows_options_and_saves_profile() {
     });
 }
 
-fn app(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<NyaTermApp> {
+fn app(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.path().to_path_buf(),
@@ -280,7 +280,7 @@ fn app(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     app
 }
@@ -634,7 +634,7 @@ fn quick_command_clear_all_requires_confirmation_and_preserves_macros_across_fil
 }
 
 struct QuickCommandVariableFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for QuickCommandVariableFixture {
@@ -937,7 +937,7 @@ fn quick_command_variable_autofocus_keeps_the_prefilled_value() {
     assert_eq!(first.read_with(cx, |input, cx| input.value(cx)), "serverX");
 }
 
-fn host<'a>(cx: &'a mut TestAppContext, app: &Entity<NyaTermApp>) -> &'a mut VisualTestContext {
+fn host<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut VisualTestContext {
     let fixture_app = app.clone();
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
@@ -1610,7 +1610,7 @@ fn command_drag_to_all_keeps_category_but_uncategorized_removes_it() {
 }
 
 struct QuickCommandHoverFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     lower_events: std::rc::Rc<std::cell::Cell<usize>>,
 }
 

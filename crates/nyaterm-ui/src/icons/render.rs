@@ -113,7 +113,7 @@ pub fn activity_icon(path: &'static str, color: Hsla, size_px: f32) -> AnyElemen
     mono_icon(path, color, size_px).into_any_element()
 }
 
-/// Faded NyaTerm logo used by empty workspace (Tauri EmptyWorkspaceState).
+/// Faded ZzClawTerm logo used by empty workspace (Tauri EmptyWorkspaceState).
 pub fn zzclawterm_logo_mark(palette: ThemePalette, size_px: f32, opacity: f32) -> impl IntoElement {
     div()
         .size(px(size_px))

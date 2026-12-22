@@ -1,9 +1,9 @@
 use gpui::{Context, KeyDownEvent, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::AiSettingsMutation;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn toggle_ai_model_enabled(
         &mut self,
         model_id: String,

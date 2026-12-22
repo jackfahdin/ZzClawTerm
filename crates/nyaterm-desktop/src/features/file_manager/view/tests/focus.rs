@@ -1,5 +1,5 @@
 use super::{FileManagerLayoutFixture, draw_file_manager, workspace};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::file_manager::pane::PaneId;
 use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::features::test_support::app_with_visible_local_session;
@@ -10,7 +10,7 @@ fn fixture<'a>(
     cx: &'a mut TestAppContext,
     root: &TestTempDir,
 ) -> (
-    Entity<NyaTermApp>,
+    Entity<ZzClawTermApp>,
     Entity<FileManagerWorkspace>,
     &'a mut VisualTestContext,
 ) {

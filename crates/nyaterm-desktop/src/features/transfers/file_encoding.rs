@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TransferEditorState;
 use gpui::{Context, Entity, Window};
 use zzclawterm_core::file_encoding::{
@@ -26,7 +26,7 @@ pub(in crate::features) fn encoding_error_message(error: &anyhow::Error) -> Stri
 }
 
 pub(super) fn editor_encoding_menu(
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     document: &TransferEditorState,
 ) -> NyaDropdownMenu {
     let label = if document.revision.is_none() {
@@ -96,7 +96,7 @@ pub(super) fn editor_encoding_menu(
         })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn reopen_editor_with_encoding(
         &mut self,
         id: &str,

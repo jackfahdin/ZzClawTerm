@@ -1,7 +1,7 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn pending_settings_cloud_error(&self) -> Option<String> {
         let settings = self.cloud_sync.pending_settings();
         if !settings.enabled {

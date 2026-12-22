@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{App, Context, WeakEntity, Window};
 use zzclawterm_connections_gpui::panel::actions::{
     ConnectionMenuKind, ConnectionMenuProvider, ConnectionPanelAction as A, ConnectionPanelHandler,
@@ -6,7 +6,7 @@ use zzclawterm_connections_gpui::panel::actions::{
 use std::rc::Rc;
 
 pub(in crate::features) fn panel_handlers(
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
 ) -> (ConnectionPanelHandler, ConnectionMenuProvider) {
     let menu_app = app.clone();
     let handler = Rc::new(move |action, window: Option<&mut Window>, cx: &mut App| {
@@ -26,7 +26,7 @@ pub(in crate::features) fn panel_handlers(
     (handler, menu)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn handle_connection_panel_action(
         &mut self,
         action: A,

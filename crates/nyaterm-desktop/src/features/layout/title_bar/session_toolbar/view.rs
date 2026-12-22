@@ -3,12 +3,12 @@ use zzclawterm_ui::NyaIconButton;
 use rust_i18n::t;
 
 use super::policy::SessionToolbarAction;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::layout::title_bar::definition::{TitleMenuCommand, TitleMenuDefinition};
 use crate::models::HeaderStatusMode;
 use crate::shortcuts::format_label_with_shortcut;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::layout::title_bar) fn session_toolbar_menu_definitions(
         &self,
     ) -> Vec<TitleMenuDefinition> {

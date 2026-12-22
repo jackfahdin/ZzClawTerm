@@ -1,9 +1,9 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SettingsTab;
 use gpui::Context;
 use zzclawterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn edit_action_layout(
         &mut self,
         surface: ActionSurface,

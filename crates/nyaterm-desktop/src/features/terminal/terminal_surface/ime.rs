@@ -1,10 +1,10 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_selection_runtime::terminal_font_with_features;
 use crate::features::terminal::terminal_surface_entity::terminal_snapshot_anchor_row_for_display_offset;
 use gpui::{App, Bounds, FontWeight, Pixels, Window, bounds, point, px, rgb, size};
 use zzclawterm_terminal_gpui::ime::{CARET_WIDTH, TerminalImeLayout, TerminalImeStyle};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_ime_anchor_bounds(
         &self,
         element_bounds: Bounds<Pixels>,
@@ -141,7 +141,7 @@ mod tests {
         Window, bounds, div, point, prelude::*, px, size,
     };
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::shell::window_material::ShellBackground;
     use crate::features::terminal::terminal_selection_runtime::terminal_bounds_tracker;
     use crate::features::terminal::terminal_surface_entity::TerminalSurface;
@@ -157,7 +157,7 @@ mod tests {
         }
     }
 
-    struct ImeHost(Entity<NyaTermApp>);
+    struct ImeHost(Entity<ZzClawTermApp>);
 
     struct ImeSurfaceHost {
         surface: Entity<TerminalSurface>,

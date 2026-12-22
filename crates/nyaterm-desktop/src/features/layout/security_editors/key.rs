@@ -6,13 +6,13 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{SecurityKeyEditorState, SecurityKeyGeneratedSummary, SecurityKeySourceMode};
 use crate::widgets::small_button;
 
 use super::super::view_helpers::security_editor_field;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn security_private_key_view(
         &mut self,
         cx: &mut Context<Self>,

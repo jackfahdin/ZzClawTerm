@@ -1,4 +1,4 @@
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
 use gpui::{
@@ -10,7 +10,7 @@ use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
 use std::path::Path;
 
 struct SessionFocusHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for SessionFocusHost {
@@ -31,7 +31,7 @@ impl Render for SessionFocusHost {
 
 pub(crate) fn session_focus_test_window<'a>(
     cx: &'a mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
 ) -> &'a mut VisualTestContext {
     let app = app.clone();
     let (_, cx) = cx.add_window_view(move |_, _| SessionFocusHost { app });
@@ -46,7 +46,7 @@ pub(crate) fn app_with_visible_local_session(
     cx: &mut gpui::TestAppContext,
     root: &Path,
     session_id: &str,
-) -> gpui::Entity<NyaTermApp> {
+) -> gpui::Entity<ZzClawTermApp> {
     app_with_visible_session(
         cx,
         root,
@@ -96,7 +96,7 @@ pub(crate) fn app_with_visible_android_session(
     root: &Path,
     session_id: &str,
     directory: &str,
-) -> Entity<NyaTermApp> {
+) -> Entity<ZzClawTermApp> {
     let config = android_session_config_for_test(directory);
     let app = app_with_visible_session(
         cx,
@@ -136,7 +136,7 @@ pub(crate) fn app_with_visible_ssh_session(
     cx: &mut gpui::TestAppContext,
     root: &Path,
     session_id: &str,
-) -> gpui::Entity<NyaTermApp> {
+) -> gpui::Entity<ZzClawTermApp> {
     let config = SshSessionConfig {
         name: session_id.to_string(),
         host: "example.test".to_string(),
@@ -158,7 +158,7 @@ fn app_with_visible_session(
     session_id: &str,
     launch_config: SessionLaunchConfig,
     ssh_config: Option<SshSessionConfig>,
-) -> gpui::Entity<NyaTermApp> {
+) -> gpui::Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.to_path_buf(),
@@ -171,7 +171,7 @@ fn app_with_visible_session(
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     cx.update_entity(&app, |app, _| {
         // Session lifecycle fixtures model an already acquired component. The
         // nonexistent helper prevents network/process work if a job escapes its gate.

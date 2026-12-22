@@ -3,12 +3,12 @@ use zzclawterm_core::models::credentials::PasswordUpdate;
 use zzclawterm_ui::{NyaDropdownMenu, NyaInputShell, NyaMenuItem};
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityPasswordEditorState;
 
 use super::super::view_helpers::security_editor_field;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn security_password_editor_header_view(&self) -> impl IntoElement {
         let palette = self.theme_palette();
         let account_id = self

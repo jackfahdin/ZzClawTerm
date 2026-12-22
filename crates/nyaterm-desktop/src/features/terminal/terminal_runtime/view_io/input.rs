@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::recording::ExecutionRecordingEvent;
 use crate::terminal::{
     TerminalKeyMode, terminal_key_bytes_with_mode, terminal_key_release_bytes_with_mode,
@@ -159,7 +159,7 @@ pub(super) fn terminal_should_track_command_suggestion_input(
     track_suggestions && command_suggestions_enabled
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Authorize application input before changing editing/recording state.
     /// Protocol responses use their separate transport path and remain enabled.
     pub(in crate::features) fn ensure_terminal_input_allowed(

@@ -2,14 +2,14 @@ use std::collections::HashMap;
 
 use gpui::{Context, KeyDownEvent, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::settings::KeybindingRecordingMode;
 use crate::shortcuts::{
     ShortcutBinding, ShortcutId, conflicting_shortcut, keystroke_to_hotkey_string,
 };
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// First display chord for empty-workspace / UI labels (Tauri-style chips).
     pub(in crate::features) fn display_shortcut_for(&self, id: &str, fallback: &str) -> String {
         use crate::shortcuts::{format_hotkey_for_display, shortcut_keys_for};
@@ -257,7 +257,7 @@ mod tests {
     use zzclawterm_core::test_support::TestTempDir;
     use zzclawterm_store::StoreDomain;
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::settings::KeybindingRecordingMode;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::NavItem;
@@ -266,7 +266,7 @@ mod tests {
     actions!(keybinding_recording_tests, [BoundToCtrlW]);
 
     struct RecorderHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         fired: Rc<Cell<usize>>,
     }
 
@@ -532,7 +532,7 @@ mod tests {
     /// focused search input. While idle, a plain key must keep propagating so
     /// characters reach the input; only an active recording may consume it.
     struct PassthroughHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         reached_input: Rc<Cell<usize>>,
     }
 

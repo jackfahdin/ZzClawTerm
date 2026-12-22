@@ -52,7 +52,7 @@ pub fn command_row_highlight_index(
 /// Primary wash covering one command row, including the padding around a custom
 /// child.
 ///
-/// The command item paints its highlight with the theme accent. NyaTerm maps
+/// The command item paints its highlight with the theme accent. ZzClawTerm maps
 /// that token to the hover surface, which sits only a few steps from the
 /// popover, so the current row is hard to see. A custom child is laid out
 /// inside the item's `px_2` / `py_1p5` padding (half a rem, and 0.375 rem),

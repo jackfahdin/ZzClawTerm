@@ -2,10 +2,10 @@ use gpui::Context;
 use zzclawterm_store::{StoreDomain, store_request};
 
 use crate::features::shell::TerminalWindowDockResult;
-use crate::features::{NyaTermApp, formatting::short_id};
+use crate::features::{ZzClawTermApp, formatting::short_id};
 use crate::models::{NavItem, SmartSplitMode, TabDockZone};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Ensure every live session appears in the multi-leaf layout once it is enabled.
     pub(in crate::features) fn reconcile_terminal_windows(&mut self) {
         let mut live_ids = self

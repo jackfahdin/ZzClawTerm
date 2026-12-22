@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::remote::{HostToolKind, RemoteMonitorKind};
 use crate::models::{NavItem, PanelSide};
 
@@ -14,7 +14,7 @@ pub(in crate::features) fn cached_panel_style() -> gpui::StyleRefinement {
     gpui::StyleRefinement::default().size_full()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn sidebar(
         &mut self,
         draw_shared_edge: bool,

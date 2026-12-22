@@ -1,11 +1,11 @@
-//! Async access to `NyaTermApp` inside the window it renders in.
+//! Async access to `ZzClawTermApp` inside the window it renders in.
 
 use anyhow::Context as _;
 use gpui::{AppContext, Context, WeakEntity, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// `WeakEntity::update_in`, pinned to the main window.
     ///
     /// GPUI resolves `update_in` to whichever window last drew while reading the
@@ -53,10 +53,10 @@ mod tests {
     use gpui::{AnyWindowHandle, AppContext as _, Entity, TestAppContext, VisualTestContext};
     use zzclawterm_core::test_support::TestTempDir;
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
 
-    fn open_window_reading(app: &Entity<NyaTermApp>, cx: &mut TestAppContext) -> AnyWindowHandle {
+    fn open_window_reading(app: &Entity<ZzClawTermApp>, cx: &mut TestAppContext) -> AnyWindowHandle {
         let app = app.clone();
         let handle = cx.add_window(move |window, cx| {
             let host = cx.new(|_| ReadsApp(app));
@@ -89,14 +89,14 @@ mod tests {
             .unwrap();
         assert_eq!(plain, child, "GPUI rebinds the entity to the drawing child");
 
-        let pinned = NyaTermApp::update_in_main_window(&weak, &mut cx, |_, window, _| {
+        let pinned = ZzClawTermApp::update_in_main_window(&weak, &mut cx, |_, window, _| {
             window.window_handle()
         })
         .unwrap();
         assert_eq!(pinned, main);
     }
 
-    struct ReadsApp(Entity<NyaTermApp>);
+    struct ReadsApp(Entity<ZzClawTermApp>);
 
     impl gpui::Render for ReadsApp {
         fn render(

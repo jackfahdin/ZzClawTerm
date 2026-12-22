@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../static/img/zzclawterm.svg" alt="NyaTerm" width="128" height="128">
+  <img src="../static/img/zzclawterm.svg" alt="ZzClawTerm" width="128" height="128">
 </p>
 
-<h1 align="center">NyaTerm</h1>
+<h1 align="center">ZzClawTerm</h1>
 
 <p align="center">
   <em>/ˈnjaː tɜːrm/</em>
@@ -52,7 +52,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/product-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/product-light.png">
-    <img alt="Workspace principal do NyaTerm" src="../static/img/home/product-light.png">
+    <img alt="Workspace principal do ZzClawTerm" src="../static/img/home/product-light.png">
   </picture>
 </p>
 
@@ -61,7 +61,7 @@
 <a name="ai-assistant"></a>
 # Assistente de IA
 
-O NyaTerm inclui um painel de Assistente de IA para geração de comandos, explicação da saída do terminal, análise de erros e fluxos de trabalho multietapa no terminal.
+O ZzClawTerm inclui um painel de Assistente de IA para geração de comandos, explicação da saída do terminal, análise de erros e fluxos de trabalho multietapa no terminal.
 
 ## O que ele faz
 
@@ -78,21 +78,21 @@ O NyaTerm inclui um painel de Assistente de IA para geração de comandos, expli
 ---
 
 <a name="what-is-zzclawterm"></a>
-# O que é o NyaTerm
+# O que é o ZzClawTerm
 
-**NyaTerm** é um cliente desktop nativo em GPUI para operações centradas em SSH e fluxos de terminal mistos. Seu workspace em Rust combina a interface desktop, renderização de terminal, protocolos de transporte, persistência, autenticação, ferramentas de rede, ações de terminal assistidas por IA, importação/exportação de sessões, diagnósticos e sincronização/backup criptografados em uma única aplicação.
+**ZzClawTerm** é um cliente desktop nativo em GPUI para operações centradas em SSH e fluxos de terminal mistos. Seu workspace em Rust combina a interface desktop, renderização de terminal, protocolos de transporte, persistência, autenticação, ferramentas de rede, ações de terminal assistidas por IA, importação/exportação de sessões, diagnósticos e sincronização/backup criptografados em uma única aplicação.
 
-- **NyaTerm é** um cliente SSH para desenvolvedores, administradores de sistema e engenheiros DevOps
-- **NyaTerm é** um workspace de terminal com abas, divisões horizontais e verticais
-- **NyaTerm é** um navegador SFTP com fila de transferências e fluxo de editar localmente e enviar de volta
-- **NyaTerm oferece suporte** a sessões SSH, Terminal Local, Telnet, Serial, RDP e VNC
+- **ZzClawTerm é** um cliente SSH para desenvolvedores, administradores de sistema e engenheiros DevOps
+- **ZzClawTerm é** um workspace de terminal com abas, divisões horizontais e verticais
+- **ZzClawTerm é** um navegador SFTP com fila de transferências e fluxo de editar localmente e enviar de volta
+- **ZzClawTerm oferece suporte** a sessões SSH, Terminal Local, Telnet, Serial, RDP e VNC
 
 ---
 
 <a name="why-zzclawterm"></a>
-# Por que usar o NyaTerm
+# Por que usar o ZzClawTerm
 
-O NyaTerm foi criado para quem passa o dia alternando entre servidores, comandos locais, dispositivos e arquivos de configuração.
+O ZzClawTerm foi criado para quem passa o dia alternando entre servidores, comandos locais, dispositivos e arquivos de configuração.
 
 - **Foco no workspace** — mantenha terminais relacionados juntos com abas, painéis divididos, painéis laterais e janelas filhas
 - **Operações remotas no contexto** — navegue arquivos SFTP, acompanhe caminhos do terminal, execute transferências e edite arquivos remotos sem sair da sessão
@@ -168,8 +168,8 @@ O NyaTerm foi criado para quem passa o dia alternando entre servidores, comandos
 - Senha mestra obrigatória antes de sincronizar, fazer backup, importar/exportar com criptografia ou executar backups criptografados agendados
 - Verificações de sincronização na inicialização, autoenvio com debounce após alterações locais compatíveis, atualizações detalhadas de status e retenção de backups agendados
 - Ações manuais de teste / envio / recebimento / backup, restauração de backup remoto e resolução de conflitos no nível de snapshot
-- Importação de sessões de Xshell, MobaXterm, WindTerm e definições JSON do NyaTerm
-- Importação/exportação `.nya` criptografada de todo o aplicativo para configuração portátil do NyaTerm
+- Importação de sessões de Xshell, MobaXterm, WindTerm e definições JSON do ZzClawTerm
+- Importação/exportação `.nya` criptografada de todo o aplicativo para configuração portátil do ZzClawTerm
 
 ---
 
@@ -184,7 +184,7 @@ Gerencie sessões SSH, shell local, Telnet e Serial em um único workspace com a
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/overview-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/overview-light.png">
-    <img alt="Visão geral do workspace do NyaTerm" src="../static/img/home/overview-light.png">
+    <img alt="Visão geral do workspace do ZzClawTerm" src="../static/img/home/overview-light.png">
   </picture>
 </p>
 
@@ -196,7 +196,7 @@ Use um papel de parede local atrás da janela principal, ajuste `Image Sizing`, 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/cover-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/cover-light.png">
-    <img alt="Personalização da imagem de fundo do NyaTerm" src="../static/img/home/cover-light.png">
+    <img alt="Personalização da imagem de fundo do ZzClawTerm" src="../static/img/home/cover-light.png">
   </picture>
 </p>
 
@@ -208,7 +208,7 @@ Use histórico de comandos, busca, tradução, links de ação, carimbos de data
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/terminal-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/terminal-light.png">
-    <img alt="Recursos do terminal do NyaTerm" src="../static/img/home/terminal-light.png">
+    <img alt="Recursos do terminal do ZzClawTerm" src="../static/img/home/terminal-light.png">
   </picture>
 </p>
 
@@ -220,7 +220,7 @@ Navegue arquivos SFTP ao lado do terminal, gerencie transferências e envie alte
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/files-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/files-light.png">
-    <img alt="Fluxo de arquivos SFTP do NyaTerm" src="../static/img/home/files-light.png">
+    <img alt="Fluxo de arquivos SFTP do ZzClawTerm" src="../static/img/home/files-light.png">
   </picture>
 </p>
 
@@ -232,7 +232,7 @@ Gerencie credenciais, OTP, hosts conhecidos, proxies, hosts de salto e túneis S
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/security-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/security-light.png">
-    <img alt="Ferramentas de segurança e rede do NyaTerm" src="../static/img/home/security-light.png">
+    <img alt="Ferramentas de segurança e rede do ZzClawTerm" src="../static/img/home/security-light.png">
   </picture>
 </p>
 
@@ -244,7 +244,7 @@ Sincronize snapshots de configuração portáteis criptografados e restaure back
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/sync-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/sync-light.png">
-    <img alt="Sincronização e backup do NyaTerm" src="../static/img/home/sync-light.png">
+    <img alt="Sincronização e backup do ZzClawTerm" src="../static/img/home/sync-light.png">
   </picture>
 </p>
 
@@ -295,29 +295,29 @@ Baixe a versão mais recente para sua plataforma em [zzclawterm.app](https://zzc
 | macOS | `.dmg` |
 | Linux | `.deb` / `.AppImage` / `.rpm` |
 
-Na edição portátil do Windows, extraia o ZIP e execute `NyaTerm.exe`; os dados ficam no diretório `data/` ao lado. O comando GPUI **Ajuda → Verificar atualizações** usa manifestos assinados e oferece suporte ao download e à instalação de atualizações para os tipos de instalação compatíveis. Instalações via Homebrew e deb/rpm usam seu respectivo gerenciador de pacotes.
+Na edição portátil do Windows, extraia o ZIP e execute `ZzClawTerm.exe`; os dados ficam no diretório `data/` ao lado. O comando GPUI **Ajuda → Verificar atualizações** usa manifestos assinados e oferece suporte ao download e à instalação de atualizações para os tipos de instalação compatíveis. Instalações via Homebrew e deb/rpm usam seu respectivo gerenciador de pacotes.
 
 **Migrando da 1.x: as instalações portáteis do Windows e as antigas instalações MSI exigem atualização manual.** Antes de tudo, saia do aplicativo e faça backup de todos os dados e chaves. Substitua todo o conteúdo do programa portátil preservando `data/`; no caso do MSI, faça backup, desinstale a versão antiga e instale a versão NSIS. Substituir apenas o executável principal não é suficiente, e não há promessa de migração automática para todos os instaladores legados. Consulte o [guia de migração para 2.0](https://zzclawterm.app/en/docs/getting-started/migration-v2).
 
 ### macOS
 
-Usuários de macOS podem instalar o NyaTerm com Homebrew:
+Usuários de macOS podem instalar o ZzClawTerm com Homebrew:
 
 ```bash
 brew install nyakang/zzclawterm/zzclawterm
 ```
 
-Isso usa o tap [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) e instala o cask `zzclawterm`. Você também pode baixar o instalador `.dmg` em [zzclawterm.app](https://zzclawterm.app) ou em [Releases](https://github.com/nyakang/zzclawterm/releases) e arrastar o NyaTerm para `/Applications`.
+Isso usa o tap [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) e instala o cask `zzclawterm`. Você também pode baixar o instalador `.dmg` em [zzclawterm.app](https://zzclawterm.app) ou em [Releases](https://github.com/nyakang/zzclawterm/releases) e arrastar o ZzClawTerm para `/Applications`.
 
-Atualmente, o NyaTerm não é assinado com um certificado de desenvolvedor da Apple. Se o macOS informar que o aplicativo está danificado ou não pode ser aberto após a instalação, remova o atributo de quarentena e abra novamente:
+Atualmente, o ZzClawTerm não é assinado com um certificado de desenvolvedor da Apple. Se o macOS informar que o aplicativo está danificado ou não pode ser aberto após a instalação, remova o atributo de quarentena e abra novamente:
 
 ```bash
-sudo xattr -cr /Applications/NyaTerm.app
+sudo xattr -cr /Applications/ZzClawTerm.app
 ```
 
 ### Arch Linux / AUR
 
-Usuários de Arch Linux podem instalar o NyaTerm pela AUR:
+Usuários de Arch Linux podem instalar o ZzClawTerm pela AUR:
 
 ```bash
 yay -S zzclawterm-bin
@@ -381,11 +381,11 @@ cargo run -p zzclawterm-app --bin zzclawterm
 <a name="credits"></a>
 # Créditos
 
-Obrigado aos seguintes projetos e bibliotecas que tornam o NyaTerm possível:
+Obrigado aos seguintes projetos e bibliotecas que tornam o ZzClawTerm possível:
 
-- [WindTerm](https://github.com/kingToolbox/WindTerm) — inspirou o design e os recursos do NyaTerm
+- [WindTerm](https://github.com/kingToolbox/WindTerm) — inspirou o design e os recursos do ZzClawTerm
 - [tabby](https://github.com/Eugeny/tabby) — um excelente terminal multiplataforma que inspirou várias decisões de design
-- [Alacritty](https://github.com/alacritty/alacritty) — componentes de emulação de terminal usados pelo NyaTerm
+- [Alacritty](https://github.com/alacritty/alacritty) — componentes de emulação de terminal usados pelo ZzClawTerm
 - [russh](https://github.com/warp-tech/russh) — uma implementação cliente/servidor SSH em Rust
 
 ---
@@ -393,7 +393,7 @@ Obrigado aos seguintes projetos e bibliotecas que tornam o NyaTerm possível:
 <a name="sponsor"></a>
 # Patrocínio
 
-Se o NyaTerm ajuda no seu desenvolvimento, operações ou fluxo de terminal remoto diário, você pode apoiar a manutenção contínua pela [página de patrocínio](./en/docusaurus-plugin-content-docs/current/sponsor.md).
+Se o ZzClawTerm ajuda no seu desenvolvimento, operações ou fluxo de terminal remoto diário, você pode apoiar a manutenção contínua pela [página de patrocínio](./en/docusaurus-plugin-content-docs/current/sponsor.md).
 
 ---
 

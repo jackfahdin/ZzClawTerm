@@ -1,5 +1,5 @@
 use super::{ConnectionStatus, ProviderMessage};
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::image_presentation::render_image_from_bgra;
 use gpui::{AppContext as _, Context, PathPromptOptions, Window};
 use zzclawterm_core::ai::provider_settings::{
@@ -8,7 +8,7 @@ use zzclawterm_core::ai::provider_settings::{
 use zzclawterm_core::ai::{AiModelReasoningEffort, AiProviderKind};
 use zzclawterm_preview::icons::{self, IconDecodeError};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn spawn_ai_provider_job<T: Send + 'static>(
         &mut self,
         future: impl std::future::Future<Output = Result<T, String>> + Send + 'static,

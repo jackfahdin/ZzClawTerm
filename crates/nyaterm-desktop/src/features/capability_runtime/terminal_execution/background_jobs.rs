@@ -1,5 +1,5 @@
 use super::jobs::TerminalJob;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::{CapabilityRequest, to_value};
 use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
@@ -87,7 +87,7 @@ impl super::TerminalExecutionState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn toggle_background_tasks(&mut self, cx: &mut Context<Self>) {
         self.mcp.background_tasks.open = !self.mcp.background_tasks.open;
         self.request_settings_panel_refresh(cx);

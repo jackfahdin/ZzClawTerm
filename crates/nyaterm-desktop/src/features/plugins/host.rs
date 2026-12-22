@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::recent_terminal_output;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::Context;
@@ -21,7 +21,7 @@ fn complete(bytes: Vec<u8>) -> PluginResult<TaskEvent> {
     })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn dispatch_extension_host(
         &mut self,
         message: DesktopRequest,

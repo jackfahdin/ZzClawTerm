@@ -1,11 +1,11 @@
 use gpui::{Context, TestAppContext};
 use zzclawterm_core::models::settings::TerminalWrapMode;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn finish_frames(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>) {
+fn finish_frames(app: &mut ZzClawTermApp, cx: &mut Context<ZzClawTermApp>) {
     for _ in 0..16 {
         app.terminal
             .view

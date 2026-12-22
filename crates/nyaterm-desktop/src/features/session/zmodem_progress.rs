@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 
 use zzclawterm_terminal::local_progress::{LocalProgressCommand, LocalProgressFrame};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::transfers::format_browser_file_size;
 use crate::models::TransferJobKind;
 
@@ -26,7 +26,7 @@ fn size(bytes: u64) -> String {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn present_zmodem_progress(&mut self, session_id: &str, force: bool) {
         let Some(progress) = self.zmodem_progress_presentation(session_id) else {
             return;

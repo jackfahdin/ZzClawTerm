@@ -4,12 +4,12 @@ use gpui::{ClickEvent, Context, IntoElement, SharedString, div, prelude::*, px, 
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{NyaIconButton, NyaScrollable, NyaTabItem, NyaTabs, NyaTooltip};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::state::command_history::{
     CommandHistoryFilter, CommandHistorySource,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn command_history_panel(
         &mut self,
         cx: &mut Context<Self>,

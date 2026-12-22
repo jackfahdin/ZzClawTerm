@@ -1,5 +1,5 @@
 use super::{app, finish_settings_apply};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{Entity, TestAppContext};
 use zzclawterm_core::KeywordHighlightConfig;
@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 const RULES: &str = r##"[{"id":"imported","name":"Imported","patterns":["fatal"],"color_dark":"#ff7b72","color_light":"#cf222e","enabled":true}]"##;
 
-fn stored_keywords(app: &Entity<NyaTermApp>, cx: &mut TestAppContext) -> KeywordHighlightConfig {
+fn stored_keywords(app: &Entity<ZzClawTermApp>, cx: &mut TestAppContext) -> KeywordHighlightConfig {
     app.update(cx, |app, _| {
         app.store_blocking_client()
             .request_fn(StoreDomain::Settings, |store| {
@@ -18,7 +18,7 @@ fn stored_keywords(app: &Entity<NyaTermApp>, cx: &mut TestAppContext) -> Keyword
     })
 }
 
-fn finish_import(app: &Entity<NyaTermApp>, cx: &mut TestAppContext) {
+fn finish_import(app: &Entity<ZzClawTermApp>, cx: &mut TestAppContext) {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
         cx.run_until_parked();

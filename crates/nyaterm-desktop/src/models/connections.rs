@@ -753,7 +753,7 @@ pub(crate) struct CredentialAutofillMatchPipeline {
     command_tx: Option<mpsc::Sender<CredentialAutofillMatchRequest>>,
     worker: Option<thread::JoinHandle<()>>,
     event_queue: CredentialAutofillMatchEventQueue,
-    /// Taken once by `NyaTermApp::start_credential_autofill_match_drain`,
+    /// Taken once by `ZzClawTermApp::start_credential_autofill_match_drain`,
     /// which owns delivery from then on.
     wake_rx: Option<UnboundedReceiver<()>>,
 }

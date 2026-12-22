@@ -14,13 +14,13 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, view_widgets::mono_icon};
+use crate::features::{ZzClawTermApp, view_widgets::mono_icon};
 
 use super::NoteTreeRow;
 
 use zzclawterm_notes_gpui::tree::NotesDragPayload;
 pub(in crate::features) struct NotesPanel {
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     search: Entity<NyaInputState>,
     rename: Entity<NyaInputState>,
     renaming_id: Option<String>,
@@ -36,7 +36,7 @@ pub(in crate::features) struct NotesPanel {
 }
 
 impl NotesPanel {
-    pub(in crate::features) fn new(app: WeakEntity<NyaTermApp>, cx: &mut Context<Self>) -> Self {
+    pub(in crate::features) fn new(app: WeakEntity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
         let search = cx.new(|cx| {
             NyaInputState::new(cx, String::new()).placeholder(t!("notes.searchPlaceholder"))
         });
@@ -93,7 +93,7 @@ impl NotesPanel {
     fn with_app(
         &self,
         cx: &mut Context<Self>,
-        f: impl FnOnce(&mut NyaTermApp, &mut Context<NyaTermApp>),
+        f: impl FnOnce(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>),
     ) {
         if let Some(app) = self.app.upgrade() {
             app.update(cx, f);
@@ -420,7 +420,7 @@ impl Render for NotesPanel {
     }
 }
 
-fn notes_more_menu(app: WeakEntity<NyaTermApp>) -> NyaDropdownMenu {
+fn notes_more_menu(app: WeakEntity<ZzClawTermApp>) -> NyaDropdownMenu {
     zzclawterm_notes_gpui::menus::more_menu(Rc::new(move |action, window, cx| {
         dispatch_menu_action(&app, action, window, cx);
     }))
@@ -431,8 +431,8 @@ fn toolbar_button(
     icon: &'static str,
     tooltip: impl Into<SharedString>,
     palette: crate::theme::ThemePalette,
-    app: WeakEntity<NyaTermApp>,
-    action: impl Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+    app: WeakEntity<ZzClawTermApp>,
+    action: impl Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
 ) -> gpui::AnyElement {
     let tooltip = tooltip.into();
     div()
@@ -459,7 +459,7 @@ fn note_row(
     row: NoteTreeRow,
     selected_id: Option<&str>,
     palette: crate::theme::ThemePalette,
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     context_target: Rc<RefCell<Option<String>>>,
     _cx: &mut Context<NotesPanel>,
 ) -> gpui::AnyElement {
@@ -498,7 +498,7 @@ fn note_row(
 
 fn note_context_menu_items(
     target_id: Option<String>,
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     panel: WeakEntity<NotesPanel>,
     cx: &mut gpui::App,
 ) -> Vec<NyaMenuItem> {
@@ -536,7 +536,7 @@ fn note_context_menu_items(
 }
 
 fn dispatch_menu_action(
-    app: &WeakEntity<NyaTermApp>,
+    app: &WeakEntity<ZzClawTermApp>,
     action: zzclawterm_notes_gpui::menus::MenuAction,
     window: &mut Window,
     cx: &mut gpui::App,
@@ -571,14 +571,14 @@ mod tests {
     };
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::test_support::TestConfigDir;
     use zzclawterm_ui::NyaDialogWindowExt as _;
 
     use super::note_context_menu_items;
 
     struct NotesHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
 
     impl Render for NotesHost {
@@ -592,7 +592,7 @@ mod tests {
         }
     }
 
-    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.to_path_buf(),
@@ -605,10 +605,10 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
-    fn draw(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+    fn draw(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
         cx.run_until_parked();
         cx.update(|window, cx| {
             app.update(cx, |_, cx| cx.notify());
@@ -786,7 +786,7 @@ mod tests {
                     folders: vec![NoteFolder {
                         id: "folder-1".into(),
                         parent_id: None,
-                        name: "NyaTerm".into(),
+                        name: "ZzClawTerm".into(),
                         sort_order: 0,
                         created_at_ms: 1,
                         updated_at_ms: 1,

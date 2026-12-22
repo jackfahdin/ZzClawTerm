@@ -8,7 +8,7 @@ use super::event_batch::{
 use super::requests::{
     terminal_scroll_enrichment_should_request, terminal_snapshot_frame_covers_scroll_target,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_search_runtime::terminal_search_index_for_position;
 use crate::features::terminal::terminal_surface_entity::terminal_surface_paint_count;
 use crate::models::{
@@ -22,7 +22,7 @@ use gpui::Context;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     #[cfg(test)]
     pub(in crate::features) fn flush_terminal_frames_for_test(&mut self, cx: &mut Context<Self>) {
         self.terminal.view.frame_pipeline.flush_for_test();
@@ -532,7 +532,7 @@ impl NyaTermApp {
         if chrome_notify {
             self.shell.note_terminal_chrome_frame_notify();
         }
-        // Only chrome dirtiness bubbles to NyaTermApp full-shell notify.
+        // Only chrome dirtiness bubbles to ZzClawTermApp full-shell notify.
         TerminalFrameApplyResult {
             chrome_dirty: chrome_notify,
             surface_notify: surface_notify.map(|notify| notify.with_session(session_id)),

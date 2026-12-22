@@ -1,5 +1,5 @@
 use super::transfer_wire::TransferWire;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
 use gpui::{Context, PathPromptOptions, SharedString, Window};
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
@@ -165,7 +165,7 @@ impl XymodemSessionState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prompt_serial_upload_files(
         &mut self,
         session_id: String,

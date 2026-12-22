@@ -1,6 +1,6 @@
 use super::append_retained_backup_warning;
 use super::effects::{TransferEventContext, TransferEventEffects, ZmodemUploadStart};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::transfer_widgets::{format_file_size, format_transfer_progress};
 use crate::models::{
     TransferBrowserChildrenMenuStatus, TransferBrowserPathMenuKind, TransferBrowserPathMenuState,
@@ -12,7 +12,7 @@ use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn apply_transfer_jobs_event(
         &mut self,
         event: TransferJobEvent,
@@ -218,7 +218,7 @@ impl NyaTermApp {
         }
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn apply_file_operation_event(
         &mut self,
         event: TransferJobResult,

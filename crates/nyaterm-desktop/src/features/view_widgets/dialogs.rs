@@ -13,18 +13,18 @@ use zzclawterm_ui::{
     NyaConfirmDialog, NyaDialog, NyaDialogFooter, NyaDialogHandle, NyaDialogWindowExt,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-pub(in crate::features) type FormSaveCompletion = Box<dyn FnOnce(bool, &mut Context<NyaTermApp>)>;
+pub(in crate::features) type FormSaveCompletion = Box<dyn FnOnce(bool, &mut Context<ZzClawTermApp>)>;
 
 type FormRenderer =
-    dyn Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static;
+    dyn Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static;
 type FormSubmitHandler =
-    dyn Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static;
-type AppDialogHandler = dyn Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static;
-type FormBusyPredicate = dyn Fn(&NyaTermApp) -> bool + 'static;
+    dyn Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static;
+type AppDialogHandler = dyn Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static;
+type FormBusyPredicate = dyn Fn(&ZzClawTermApp) -> bool + 'static;
 type ConfirmHandler =
-    dyn Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static;
+    dyn Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static;
 
 /// Button focus is independent of destructive styling. Existing confirmations
 /// default to Cancel; callers opt into a primary action for routine workflows.
@@ -53,14 +53,14 @@ impl From<bool> for ConfirmationOptions {
 }
 
 struct AppDialogContent {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     renderer: Rc<FormRenderer>,
     _app_subscription: Subscription,
     _release_subscription: Option<Subscription>,
 }
 
 impl AppDialogContent {
-    fn new(app: Entity<NyaTermApp>, renderer: Rc<FormRenderer>, cx: &mut Context<Self>) -> Self {
+    fn new(app: Entity<ZzClawTermApp>, renderer: Rc<FormRenderer>, cx: &mut Context<Self>) -> Self {
         let app_subscription = cx.observe(&app, |_, _, cx| cx.notify());
         Self {
             app,
@@ -79,7 +79,7 @@ impl Render for AppDialogContent {
 }
 
 struct AppDialogFooter {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     cancel_label: String,
     action_label: String,
     busy: Rc<FormBusyPredicate>,
@@ -89,7 +89,7 @@ struct AppDialogFooter {
 
 impl AppDialogFooter {
     fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         cancel_label: String,
         action_label: String,
         busy: Rc<FormBusyPredicate>,
@@ -117,10 +117,10 @@ impl Render for AppDialogFooter {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn reactive_dialog_content(
         &self,
-        render: impl Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
+        render: impl Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
         cx: &mut Context<Self>,
     ) -> AnyView {
         let app = cx.entity();
@@ -159,8 +159,8 @@ impl NyaTermApp {
         &mut self,
         title: String,
         width: f32,
-        render: impl Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
-        on_close: impl Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+        render: impl Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        on_close: impl Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -191,9 +191,9 @@ impl NyaTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) where
-        R: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
-        S: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+        R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        S: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
     {
         self.open_tracked_form_dialog(spec, window, cx);
     }
@@ -205,9 +205,9 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) -> NyaDialogHandle
     where
-        R: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
-        S: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+        R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        S: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
     {
         let (title, width, action_label, render, on_submit, on_cancel) = spec;
         let cancel_label = t!("common.cancel").to_string();
@@ -245,9 +245,9 @@ impl NyaTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) where
-        R: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
-        S: Fn(&mut NyaTermApp, FormSaveCompletion, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+        R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        S: Fn(&mut ZzClawTermApp, FormSaveCompletion, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
     {
         let (title, width, action_label, render, save, cancel) = spec;
         let pending = Rc::new(Cell::new(false));
@@ -300,10 +300,10 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) where
         T: IntoElement + Clone + 'static,
-        R: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
-        S: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
-        B: Fn(&NyaTermApp) -> bool + 'static,
+        R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        S: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
+        B: Fn(&ZzClawTermApp) -> bool + 'static,
     {
         self.open_guarded_form_dialog_impl(spec, false, window, cx);
     }
@@ -316,10 +316,10 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) -> NyaDialogHandle
     where
-        R: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
-        S: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
-        B: Fn(&NyaTermApp) -> bool + 'static,
+        R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        S: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
+        B: Fn(&ZzClawTermApp) -> bool + 'static,
     {
         self.open_guarded_form_dialog_impl(spec, true, window, cx)
     }
@@ -333,10 +333,10 @@ impl NyaTermApp {
     ) -> NyaDialogHandle
     where
         T: IntoElement + Clone + 'static,
-        R: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> AnyElement + 'static,
-        S: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
-        B: Fn(&NyaTermApp) -> bool + 'static,
+        R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        S: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
+        B: Fn(&ZzClawTermApp) -> bool + 'static,
     {
         let (title, width, action_label, render, on_submit, on_cancel, busy) = spec;
         let cancel_label = t!("common.cancel").to_string();
@@ -422,7 +422,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) where
         O: Into<ConfirmationOptions>,
-        F: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
+        F: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
     {
         let (title, message, action_label, danger, on_confirm) = spec;
         self.open_confirm_dialog_with_cancel(
@@ -439,8 +439,8 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) where
         O: Into<ConfirmationOptions>,
-        F: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+        F: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
     {
         self.open_confirm_content_dialog_with_cancel(spec, window, cx);
     }
@@ -458,7 +458,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) where
         O: Into<ConfirmationOptions>,
-        F: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
+        F: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
     {
         let (title, body, action, danger, confirm) = spec;
         self.open_confirm_content_dialog_with_cancel(
@@ -475,8 +475,8 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) where
         O: Into<ConfirmationOptions>,
-        F: Fn(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>) -> bool + 'static,
-        C: Fn(&mut NyaTermApp, &mut Context<NyaTermApp>) + 'static,
+        F: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
         M: gpui::IntoElement + Clone + 'static,
     {
         let (title, message, action_label, options, on_confirm, on_cancel) = spec;

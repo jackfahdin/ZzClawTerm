@@ -9,7 +9,7 @@ use zzclawterm_ui::window_chrome::title_drag_region;
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaInput};
 
 use crate::features::view_widgets::{zzclawterm_app_icon, window_control_button};
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
 const LOCK_SCREEN_TITLE_BAR_HEIGHT: f32 = 40.;
 const LOCK_SCREEN_FORM_WIDTH: f32 = 320.;
@@ -17,7 +17,7 @@ const LOCK_SCREEN_CARD_PADDING: f32 = 24.;
 const LOCK_SCREEN_CARD_WIDTH: f32 = LOCK_SCREEN_FORM_WIDTH + LOCK_SCREEN_CARD_PADDING * 2.;
 const LOCK_SCREEN_CONTROL_HEIGHT: f32 = 44.;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn lock_screen_overlay(
         &mut self,
         window: &mut Window,
@@ -387,12 +387,12 @@ mod tests {
     use zzclawterm_ui::nya_root;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::text_inputs::TextInputSetup;
     use crate::features::view_widgets::modal_overlay_layer;
 
     struct LockScreenFixture {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         workspace_mouse_downs: Rc<Cell<usize>>,
     }
 
@@ -421,7 +421,7 @@ mod tests {
         cx: &mut TestAppContext,
         root: &TestTempDir,
         has_master_password: bool,
-    ) -> Entity<NyaTermApp> {
+    ) -> Entity<ZzClawTermApp> {
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.path().to_path_buf(),
@@ -434,7 +434,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         app.update(cx, |app, cx| {
             let mut summary = app.settings.summary().clone();
             summary.has_master_password = has_master_password;

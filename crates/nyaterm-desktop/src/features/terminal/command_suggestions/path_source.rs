@@ -1,6 +1,6 @@
 //! Per-application bounded path queries; no filesystem work runs in GPUI updates.
 use crate::blocking_jobs::BlockingJobScheduler;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::remote_files::FileAccessPurpose;
 use futures::{
     FutureExt,
@@ -537,7 +537,7 @@ impl PathSource {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn path_source_for_session(
         &mut self,
         session_id: &str,

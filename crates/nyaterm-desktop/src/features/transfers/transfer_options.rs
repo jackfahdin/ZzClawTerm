@@ -1,7 +1,7 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn sftp_transfer_options(&self) -> SftpTransferOptions {
         SftpTransferOptions::default()
             .with_buffer_size_bytes(self.settings.summary().transfer_buffer_size as usize * 1024)

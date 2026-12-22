@@ -12,7 +12,7 @@ use zzclawterm_ui::window_chrome::{TitleDragEvent, title_drag_region};
 use time::{OffsetDateTime, UtcOffset, Weekday, macros::format_description};
 
 use crate::features::{
-    NyaTermApp, formatting::format_rate, formatting::format_uptime, formatting::short_id,
+    ZzClawTermApp, formatting::format_rate, formatting::format_uptime, formatting::short_id,
     view_widgets::connection_type_icon, view_widgets::logo_mark,
     view_widgets::window_control_button,
 };
@@ -86,7 +86,7 @@ impl HeaderStatusContent {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn handle_title_drag_event(
         &mut self,
         event: &TitleDragEvent,

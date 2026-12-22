@@ -1,6 +1,6 @@
 use super::pane::{PaneEndpoint, PaneId, PaneNavigationSnapshot};
 use super::workspace::{FileManagerListResult, FileManagerWorkspace};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::directory_browser::DirectoryKey;
 use gpui::{Context, Entity};
 use zzclawterm_files::file_browser::FileBrowserService;
@@ -14,7 +14,7 @@ pub(super) struct PaneBrowseRequest {
     pub baseline: PaneNavigationSnapshot,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn browse_file_manager_pane(
         &mut self,
         workspace: Entity<FileManagerWorkspace>,

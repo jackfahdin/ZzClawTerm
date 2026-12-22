@@ -6,17 +6,17 @@ use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
 use zzclawterm_transport::LocalSessionConfig;
 use zzclawterm_ui::NyaDropdownMenu;
 
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::models::{
     SessionLaunchConfig, SessionRuntimeMetadata, SmartSplitMode, TabDockEdge, TabDockZone,
     TitleMenu,
 };
 
 struct WorkspaceFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 struct FullWindowFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 impl Render for FullWindowFixture {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -52,7 +52,7 @@ impl Render for WorkspaceFixture {
     }
 }
 
-fn draw(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn draw(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
     cx.update(|window, cx| {
         app.update(cx, |_, cx| cx.notify());

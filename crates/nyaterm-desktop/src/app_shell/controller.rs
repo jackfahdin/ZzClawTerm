@@ -351,7 +351,7 @@ impl DesktopController {
         &self,
         preferred: WorkspaceId,
         cx: &gpui::App,
-    ) -> Option<gpui::WeakEntity<crate::features::NyaTermApp>> {
+    ) -> Option<gpui::WeakEntity<crate::features::ZzClawTermApp>> {
         std::iter::once(preferred)
             .chain(self.most_recent_workspace_id)
             .chain(self.windows.keys().copied())

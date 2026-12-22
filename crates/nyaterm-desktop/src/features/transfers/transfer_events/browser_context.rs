@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::state::TransferFeatureState;
 use zzclawterm_files::sftp::SftpFileEntry;
 use std::collections::{HashSet, VecDeque};
@@ -26,7 +26,7 @@ pub(super) struct TransferBrowserEventSnapshot {
 
 /// Save/restore of everything a browser event may rewind.
 ///
-/// Taking `&TransferFeatureState` rather than `&NyaTermApp` means a snapshot
+/// Taking `&TransferFeatureState` rather than `&ZzClawTermApp` means a snapshot
 /// can only capture and replay transfer state, which is what the callers
 /// intend. The captured fields are unchanged.
 impl TransferFeatureState {
@@ -74,7 +74,7 @@ impl TransferFeatureState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Picker results belong to their captured session even after a tab switch.
     pub(in crate::features::transfers) fn with_transfer_browser_session(
         &mut self,

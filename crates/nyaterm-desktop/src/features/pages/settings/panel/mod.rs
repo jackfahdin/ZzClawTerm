@@ -8,7 +8,7 @@ mod snapshot;
 mod tests;
 mod view;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::selects::SelectRegistry;
 use crate::features::settings::spacing::TerminalSpacing;
 use crate::features::translation::state::settings::TranslationSettingsView;
@@ -52,7 +52,7 @@ pub(in crate::features) struct SettingsPanel {
     /// Whether the per-field conflict rows are expanded below the group cards.
     /// Off by default: the grouped cards are the primary surface.
     pub(in crate::features::pages::settings) cloud_sync_conflict_rows_visible: bool,
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     snapshot: Option<SettingsSnapshot>,
     pub(in crate::features) settings: SettingsPresentation,
     pub(in crate::features) ai: AiSettingsPresentation,
@@ -103,7 +103,7 @@ pub(in crate::features) struct SettingsPanel {
 }
 
 impl SettingsPanel {
-    pub(in crate::features) fn new(app: WeakEntity<NyaTermApp>, cx: &mut Context<Self>) -> Self {
+    pub(in crate::features) fn new(app: WeakEntity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
         let mut spacing_subscriptions = Vec::new();
         let spacing_sliders = TerminalSpacing::ALL.map(|field| {
             let options = field.options();
@@ -348,7 +348,7 @@ impl SettingsPanel {
     pub(in crate::features::pages::settings) fn with_app<R: Default>(
         &self,
         cx: &mut Context<Self>,
-        f: impl FnOnce(&mut NyaTermApp, &mut Context<NyaTermApp>) -> R,
+        f: impl FnOnce(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) -> R,
     ) -> R {
         let Some(app) = self.app.upgrade() else {
             return R::default();

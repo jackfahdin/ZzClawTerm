@@ -22,7 +22,7 @@ use std::sync::Arc;
 
 /// The Processes panel, rendered from a snapshot.
 ///
-/// Takes no `NyaTermApp`. GPUI records every entity read during a view's render as a
+/// Takes no `ZzClawTermApp`. GPUI records every entity read during a view's render as a
 /// dependency of that view, so a single app read here would re-dirty this panel on every
 /// unrelated `app.notify()`.
 #[allow(clippy::too_many_arguments)]

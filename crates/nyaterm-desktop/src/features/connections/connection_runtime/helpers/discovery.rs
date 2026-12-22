@@ -1,10 +1,10 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::Context;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_store::store_request;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn set_connection_editor_error(
         &mut self,
         error: String,

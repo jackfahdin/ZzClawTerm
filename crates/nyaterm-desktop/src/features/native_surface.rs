@@ -18,7 +18,7 @@
 #![cfg(any(windows, test))]
 
 #[cfg(windows)]
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// A feature that can require the native child-window presentation scope.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,7 +78,7 @@ impl NativeSurfaceOwners {
 }
 
 #[cfg(windows)]
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Owners that currently require the native presentation scope.
     ///
     /// Computed on demand instead of cached, so no feature can leave a stale

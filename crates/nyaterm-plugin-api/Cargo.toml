@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.89"
 license.workspace = true
 repository.workspace = true
-description = "Rust guest SDK and WIT for NyaTerm plugins"
+description = "Rust guest SDK and WIT for ZzClawTerm plugins"
 
 [features]
 default = ["guest"]

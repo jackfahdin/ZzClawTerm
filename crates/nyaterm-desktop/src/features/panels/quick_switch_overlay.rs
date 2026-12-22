@@ -11,7 +11,7 @@ use zzclawterm_ui::{
     NyaCommand, NyaCommandItem, command_row_highlight_index, command_row_selection_wash,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::quick_switch_runtime::quick_switch_search::QuickSwitchSearchIndex;
 use crate::models::QuickSwitchItem;
 use crate::widgets::status_pill;
@@ -24,7 +24,7 @@ enum QuickSwitchBadge {
 }
 
 struct QuickSwitchView {
-    app: gpui::WeakEntity<NyaTermApp>,
+    app: gpui::WeakEntity<ZzClawTermApp>,
     command: Entity<zzclawterm_ui::NyaCommandState>,
     _observations: Vec<gpui::Subscription>,
     dirty: bool,
@@ -41,7 +41,7 @@ struct QuickSwitchView {
     catalog_builds: usize,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn new_quick_switch_view(
         &self,
         command: Entity<zzclawterm_ui::NyaCommandState>,

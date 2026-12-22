@@ -1,5 +1,5 @@
 use super::{TerminalSurface, terminal_surface_visible_rows_for_viewport};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::terminal::command_blocks::{CommandBlockAction, TerminalCommandBlockState};
 use gpui::{
     AnyElement, Context, IntoElement, MouseButton, SharedString, WeakEntity, div, prelude::*, px,
@@ -8,7 +8,7 @@ use gpui::{
 use zzclawterm_terminal::TerminalSnapshot;
 use zzclawterm_terminal_gpui::command_blocks::{COMMAND_RAIL_WIDTH, command_rail_row};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Reconcile all sessions, including hidden tabs, for menu changes and settings reloads.
     pub(in crate::features) fn apply_terminal_command_blocks_setting(
         &mut self,
@@ -322,7 +322,7 @@ impl TerminalSurface {
 
 #[cfg(test)]
 mod tests {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::TerminalFrameEvent;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -333,7 +333,7 @@ mod tests {
     use std::collections::VecDeque;
 
     struct Host {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
     impl Render for Host {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

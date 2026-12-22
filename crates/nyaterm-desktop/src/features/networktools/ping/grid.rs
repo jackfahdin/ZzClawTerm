@@ -7,7 +7,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::RowAction;
 
 use gpui::{
@@ -239,7 +239,7 @@ fn ping_cell(
 /// by the visible rows only, so nothing is copied per frame.
 pub fn render_ping_grid(
     state: &mut PingGridState,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     targets: Arc<[String]>,
     palette: ThemePalette,
     actions: &PingGridActions,

@@ -14,7 +14,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::{DEFAULT_WAIT_MS, MAX_WAIT_MS, StartWait, input_schema, result_schema};
 use crate::bridge::{BridgeClient, BridgeEndpoint};
-use crate::{NyaTermMcp, build_tools};
+use crate::{ZzClawTermMcp, build_tools};
 
 enum Reply {
     Value(Value),
@@ -146,7 +146,7 @@ impl Host {
     }
 
     async fn mcp_call(&self, arguments: Value) -> Value {
-        let server = NyaTermMcp {
+        let server = ZzClawTermMcp {
             bridge: self.bridge.clone(),
             tools: Arc::new(build_tools()),
         };

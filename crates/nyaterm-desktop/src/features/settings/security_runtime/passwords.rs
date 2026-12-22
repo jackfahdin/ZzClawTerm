@@ -11,7 +11,7 @@ use zzclawterm_core::SavedPassword;
 use zzclawterm_core::models::credentials::PasswordUpdate;
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
-use crate::features::{NyaTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 use crate::models::{SecurityAuthTab, SecurityPasswordEditorState, SecurityUnlockAction};
 
 use super::jobs::{SecurityStoreLocation, load_security_catalog};
@@ -24,7 +24,7 @@ pub(super) enum SecurityPasswordLoadAction {
     Send(SecurityPasswordSendRequest),
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_connection_account_editor(
         &mut self,
         id: Option<String>,

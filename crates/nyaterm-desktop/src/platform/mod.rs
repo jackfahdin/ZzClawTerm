@@ -14,7 +14,7 @@ pub(crate) mod windows;
 #[cfg(windows)]
 pub(crate) mod windows_acl;
 
-/// Whether this build can register NyaTerm for the current user's login.
+/// Whether this build can register ZzClawTerm for the current user's login.
 pub(crate) const fn launch_at_login_supported() -> bool {
     cfg!(windows)
 }

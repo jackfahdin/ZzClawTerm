@@ -1,6 +1,6 @@
 use super::inputs::FileManagerPaneInputs;
 use super::pane::{BrowserPaneState, PaneEndpoint, PaneId, PaneNavigationSnapshot};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, WeakEntity};
 use zzclawterm_core::FileManagerPaneSide;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
@@ -40,7 +40,7 @@ impl Default for FileManagerQueuePresentation {
 }
 
 pub(in crate::features) struct FileManagerWorkspace {
-    pub(in crate::features) app: WeakEntity<NyaTermApp>,
+    pub(in crate::features) app: WeakEntity<ZzClawTermApp>,
     pub id: String,
     pub(in crate::features) left: BrowserPaneState,
     pub(in crate::features) right: BrowserPaneState,
@@ -83,7 +83,7 @@ pub(in crate::features) struct FileManagerListResult {
 
 impl FileManagerWorkspace {
     pub(in crate::features) fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         id: String,
         seed: FileManagerSeed,
         cx: &mut Context<Self>,
@@ -198,7 +198,7 @@ impl FileManagerWorkspace {
 
     pub(in crate::features) fn rebind_app(
         &mut self,
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         cx: &mut Context<Self>,
     ) {
         self.app = app.downgrade();

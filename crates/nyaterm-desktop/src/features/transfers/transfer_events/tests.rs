@@ -3,7 +3,7 @@ use super::{
     transfer_event_needs_ui_refresh, transfer_navigation_job_is_stale,
 };
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
     TransferJobStatus,
@@ -365,7 +365,7 @@ fn skipped_job_does_not_cancel_other_batch_jobs() {
     });
 }
 
-fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<NyaTermApp> {
+fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<ZzClawTermApp> {
     // A uuid rather than a clock reading: these tests run in parallel and
     // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
     // which would share one config dir and so one settings database.
@@ -381,14 +381,14 @@ fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 /// The drain reaches the app through `update_in`, which resolves the window the
 /// app is displayed in. That mapping is only populated by a draw, so these tests
 /// need a real window that reads the app -- not just the entity.
 struct AppHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for AppHost {
@@ -405,7 +405,7 @@ impl Render for AppHost {
 fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let app = app(cx, root);
     let host_app = app.clone();
     let (_, vcx) = cx.add_window_view(move |_, _| AppHost { app: host_app });

@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px, rgb};
 use zzclawterm_ui::NyaCheckbox;
 
-use crate::features::{NyaTermApp, shell::gpui_code_font_family, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, shell::gpui_code_font_family, text_inputs::TextInputSetup};
 use crate::models::{
     TransferNewFileState, TransferNewFolderState, TransferNewSymlinkState,
     TransferPermissionTarget, TransferSymlinkField,
@@ -18,7 +18,7 @@ mod create_permissions;
 #[cfg(test)]
 mod tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_new_folder_dialog_content(
         &mut self,
         cx: &mut Context<Self>,

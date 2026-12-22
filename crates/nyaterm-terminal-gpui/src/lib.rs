@@ -97,7 +97,7 @@ fn resolve_cell_bg(
 }
 
 pub use element::{
-    NyaTerminalElement, NyaTerminalLayoutCache, NyaTerminalLayoutCacheStats, TerminalBufferMatch,
+    ZzClawTerminalElement, ZzClawTerminalLayoutCache, ZzClawTerminalLayoutCacheStats, TerminalBufferMatch,
     TerminalGridSelection, TerminalLineDecorations, TerminalSearchFlags,
 };
 pub use input::{

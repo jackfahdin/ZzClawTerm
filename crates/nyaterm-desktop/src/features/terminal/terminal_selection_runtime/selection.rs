@@ -6,7 +6,7 @@ use zzclawterm_terminal::{
     TerminalScreen, TerminalSnapshot, terminal_text_cell_slice, terminal_text_cells,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::LostTerminalSelectionRecovery;
 use crate::features::terminal::state::{
     TerminalBlockSelectionGesture, TerminalSelectionAutoscroll, TerminalSelectionTextStatus,
@@ -39,7 +39,7 @@ const TERMINAL_SELECTED_OCCURRENCE_LIMIT: usize = 2000;
 const TERMINAL_SELECTED_OCCURRENCE_MAX_CHARS: usize = 256;
 const TERMINAL_SELECTION_IMMEDIATE_CELL_LIMIT: usize = 4096;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn clear_terminal_block_selection(&mut self, cx: &mut Context<Self>) {
         if self
             .terminal
@@ -1463,7 +1463,7 @@ mod tests {
     use zzclawterm_terminal::selection::{TerminalCellSide, TerminalSelectionEndpoint};
 
     use super::super::metrics::TerminalHitTestGeometry;
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::terminal::terminal_surface::{
         terminal_absolute_line_for_snapshot_row, terminal_snapshot_absolute_range,
     };
@@ -1510,7 +1510,7 @@ mod tests {
             };
             let pointer = gpui::point(px(9.), px(9.));
             let old =
-                NyaTermApp::terminal_selection_endpoint_for_visual_geometry(pointer, &geometry)
+                ZzClawTermApp::terminal_selection_endpoint_for_visual_geometry(pointer, &geometry)
                     .unwrap();
             screen.advance(b"11\r\n12\r\n");
             app.terminal
@@ -1588,24 +1588,24 @@ mod tests {
     }
 
     pub(super) fn click_terminal_cell(
-        app: &mut NyaTermApp,
+        app: &mut ZzClawTermApp,
         session_id: &str,
         row: usize,
         col: usize,
         shift: bool,
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) {
         click_terminal_cell_with_click_count(app, session_id, row, col, shift, 1, cx);
     }
 
     fn click_terminal_cell_with_click_count(
-        app: &mut NyaTermApp,
+        app: &mut ZzClawTermApp,
         session_id: &str,
         row: usize,
         col: usize,
         shift: bool,
         click_count: usize,
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) {
         let geometry = app
             .terminal_hit_test_geometry_for_session(Some(session_id), cx)
@@ -1646,7 +1646,7 @@ mod tests {
         );
     }
 
-    pub(super) fn seed_click_selection_fixture(app: &mut NyaTermApp) {
+    pub(super) fn seed_click_selection_fixture(app: &mut ZzClawTermApp) {
         app.terminal.layout.surface_bounds = Some(Bounds {
             origin: Point::default(),
             size: Size {
@@ -2040,14 +2040,14 @@ mod tests {
             viewport_rows: 3,
             visual_y_offset: -(anchor as f32) * 16.0,
         };
-        let above = NyaTermApp::terminal_selection_endpoint_for_visual_geometry(
+        let above = ZzClawTermApp::terminal_selection_endpoint_for_visual_geometry(
             Point {
                 x: px(8.0),
                 y: px(-100.0),
             },
             &geometry,
         );
-        let below = NyaTermApp::terminal_selection_endpoint_for_visual_geometry(
+        let below = ZzClawTermApp::terminal_selection_endpoint_for_visual_geometry(
             Point {
                 x: px(8.0),
                 y: px(100.0),
@@ -2370,7 +2370,7 @@ mod tests {
                 .seed_session_view(info.id.clone(), "root@host:~# ls".into(), "UTF-8");
         });
 
-        let read_sentinel = |app: &gpui::Entity<NyaTermApp>,
+        let read_sentinel = |app: &gpui::Entity<ZzClawTermApp>,
                              cx: &mut TestAppContext,
                              peer: &mut std::net::TcpStream,
                              sentinel: &[u8],

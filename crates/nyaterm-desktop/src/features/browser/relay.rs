@@ -23,11 +23,11 @@ use zzclawterm_transport::SshProxyConfig;
 use zzclawterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_result;
 use crate::features::session::{SshSessionConfigBuildContext, load_proxy_jump_config_with_context};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Brings a tab's relay in step with the connection's current proxy setup.
     ///
     /// Called when a tab is opened, when the user retries it, and whenever the

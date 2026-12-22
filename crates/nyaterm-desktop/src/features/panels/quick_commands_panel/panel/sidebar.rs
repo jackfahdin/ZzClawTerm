@@ -5,12 +5,12 @@ use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaScrollable};
 
 use super::super::super::QuickCommandCategoryOption;
 use crate::features::{
-    NyaTermApp, commands::QuickCommandDropPosition, commands::QuickCommandDropTarget,
+    ZzClawTermApp, commands::QuickCommandDropPosition, commands::QuickCommandDropTarget,
 };
 
 use super::{QuickCommandDragKind, QuickCommandDragPayload, QuickCommandDragPreview};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn quick_command_category_sidebar(
         &mut self,
         categories: Vec<QuickCommandCategoryOption>,
@@ -520,9 +520,9 @@ mod tests {
     use zzclawterm_ui::NyaMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
 
-    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and a
         // nanosecond timestamp can repeat, which would share one config dir.
         let root = std::env::temp_dir().join(format!(
@@ -542,7 +542,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     fn category(id: &str, order: i32) -> QuickCommandCategory {
@@ -558,7 +558,7 @@ mod tests {
         items.iter().map(NyaMenuItem::test_label).collect()
     }
 
-    fn stored_selected_category(app: &gpui::Entity<NyaTermApp>, cx: &mut TestAppContext) -> String {
+    fn stored_selected_category(app: &gpui::Entity<ZzClawTermApp>, cx: &mut TestAppContext) -> String {
         cx.update_entity(app, |app, _| {
             app.store_blocking_client()
                 .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
@@ -670,7 +670,7 @@ mod tests {
             );
         });
 
-        let disabled = |app: &gpui::Entity<NyaTermApp>, cx: &mut TestAppContext, id: &str| {
+        let disabled = |app: &gpui::Entity<ZzClawTermApp>, cx: &mut TestAppContext, id: &str| {
             let items = cx.update_entity(app, |app, cx| {
                 app.quick_command_category_menu_items_for_test(id.to_string(), cx)
             });

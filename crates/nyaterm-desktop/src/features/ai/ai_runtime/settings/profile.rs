@@ -5,10 +5,10 @@ use zzclawterm_core::{
     CodexThreadMode, ExternalMcpSessionScope, McpTerminalDisplayMode, RiskLevel,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::AiFullAccessSetting;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn toggle_ai_enabled(&mut self, cx: &mut Context<Self>) {
         self.ai.toggle_settings_enabled();
         self.persist_ai_settings_now(cx);

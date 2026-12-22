@@ -6,13 +6,13 @@ use gpui::{Context, Window};
 
 use crate::features::formatting::{normalize_startup_command, short_id};
 use crate::features::shell::tray::minimize_window_if_supported;
-use crate::features::{AppLifecycleEvent, NyaTermApp};
+use crate::features::{AppLifecycleEvent, ZzClawTermApp};
 use crate::models::StartupCommandRequest;
 use crate::models::session::StartupCommandOrigin;
 use crate::terminal::INITIAL_TERMINAL_BANNER;
 use crate::terminal::initial_terminal_screen;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn schedule_startup_command(
         &mut self,
         session_id: String,

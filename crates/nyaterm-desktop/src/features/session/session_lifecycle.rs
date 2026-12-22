@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use gpui::{Context, Window};
 
 use crate::features::formatting::short_id;
-use crate::features::{NyaTermApp, session::SavedConnectionStartOptions};
+use crate::features::{ZzClawTermApp, session::SavedConnectionStartOptions};
 use crate::models::{SessionLaunchConfig, StartupCommandRequest};
 
 use super::session_runtime::{MultiplexSshStartRequest, SessionStartFocusTarget};
@@ -11,7 +11,7 @@ use super::state::SerialConnectSelection;
 
 const RECONNECTING_BANNER: &str = "\r\n\x1b[36m[Reconnecting…]\x1b[0m\r\n";
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn duplicate_active_session(
         &mut self,
         window: &mut Window,

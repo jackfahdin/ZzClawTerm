@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource;
 use crate::models::SessionLaunchConfig;
 use gpui::{ClipboardItem, Context, Window};
@@ -8,7 +8,7 @@ use zzclawterm_remote_desktop::spice::protocol::{
 use zzclawterm_remote_desktop::spice::session::SpiceEvent;
 use zzclawterm_remote_desktop::{ClipboardOrigin, RemoteDesktopViewState};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::remote_desktop) fn sync_spice_presentation_visibility(
         &mut self,
         window: &Window,

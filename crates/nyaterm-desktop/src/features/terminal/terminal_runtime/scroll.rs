@@ -11,7 +11,7 @@ use zzclawterm_core::{
 };
 use zzclawterm_transport::SessionKind;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_surface::{
     TERMINAL_SCROLLBAR_MIN_THUMB_HEIGHT, TerminalScrollbarDragState, TerminalScrollbarInput,
     terminal_scroll_offset_from_pointer, terminal_scrollbar_metrics, track_height,
@@ -250,7 +250,7 @@ pub(in crate::features) struct TerminalScrollWheelStateResult {
     pub handled: bool,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn reset_terminal_command_navigation_for_session(
         &self,
         session_id: &str,
@@ -1808,7 +1808,7 @@ mod tests {
     };
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
 
     use super::{
         TERMINAL_SCROLL_POSITION_NOTIFY_DELAY, TERMINAL_SCROLLBAR_DRAG_NOTIFY_DELAY,
@@ -2224,7 +2224,7 @@ mod tests {
         );
     }
 
-    fn app_for_resize(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn app_for_resize(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' clock granularity lets a timestamp repeat, which would share
         // one config dir and so one settings database.
@@ -2245,7 +2245,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     #[test]

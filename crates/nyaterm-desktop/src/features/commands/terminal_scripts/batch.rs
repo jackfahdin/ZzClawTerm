@@ -8,9 +8,9 @@ use super::{
     ScriptBindings, ScriptTarget,
     ui_state::{ScriptBatch, ScriptBatchSummary},
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn queue_script_batch(
         &mut self,
         document: TerminalMacro,

@@ -1,10 +1,10 @@
 use gpui::{Context, Focusable as _, IntoElement, KeyDownEvent, Window, div, prelude::*, px, rgb};
 
 use super::state::SendCommandBarViewState;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::send_command::SendCommandDataType;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn focus_send_command_composer(
         &mut self,
         window: &mut Window,

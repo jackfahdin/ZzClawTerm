@@ -2,7 +2,7 @@ use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_ui::{NyaIconButton, NyaInput, NyaTag};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::connections::list::ConnectionEditorFields;
 use crate::features::text_inputs::{ordinary_input_focus_ring, ordinary_input_shell_border_color};
 use crate::models::{ConnectionEditorField, ConnectionEditorState};
@@ -12,7 +12,7 @@ pub(super) fn connection_tags_field(
     palette: ThemePalette,
     editor: &ConnectionEditorState,
     fields: &ConnectionEditorFields,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let entity = fields.get(&ConnectionEditorField::NewTag);
     let handle = entity.map(|field| field.read(cx).focus_handle());

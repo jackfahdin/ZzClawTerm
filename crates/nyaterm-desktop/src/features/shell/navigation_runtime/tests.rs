@@ -2,13 +2,13 @@ use gpui::{AppContext as _, EmptyView, Entity, TestAppContext, px, size};
 use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 
 use crate::app_shell::{AppShellStartup, DesktopController, DesktopControllerGlobal};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{NavItem, SettingsTab, WorkspaceTabId};
 use crate::test_support::TestAppCleanup;
 
 fn with_two_workspaces(
-    test: impl FnOnce(&Entity<NyaTermApp>, &Entity<NyaTermApp>, &mut TestAppContext),
+    test: impl FnOnce(&Entity<ZzClawTermApp>, &Entity<ZzClawTermApp>, &mut TestAppContext),
 ) {
     let root = TestTempDir::new("zzclawterm-settings-navigation-controller");
     let first_root = TestTempDir::new("zzclawterm-settings-navigation-first");

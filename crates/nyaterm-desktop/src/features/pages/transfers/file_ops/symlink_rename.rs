@@ -1,5 +1,5 @@
 use super::super::helpers::{remote_child_path, valid_remote_child_name};
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
     TransferJobStatus, TransferNewSymlinkState, TransferRenameState, TransferSymlinkField,
@@ -23,7 +23,7 @@ fn rename_selection_end(name: &str, is_directory: bool) -> usize {
     name.len()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_transfer_new_symlink_dialog(
         &mut self,
         window: &mut Window,

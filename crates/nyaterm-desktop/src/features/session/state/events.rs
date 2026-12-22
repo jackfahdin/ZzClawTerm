@@ -82,7 +82,7 @@ impl SessionFeatureState {
         self.event_bridge
             .drain_events_with_output_budget(max_events, max_output_bytes)
     }
-    /// Taken once by `NyaTermApp::start_runtime_data_plane_drain`.
+    /// Taken once by `ZzClawTermApp::start_runtime_data_plane_drain`.
     pub(in crate::features) fn take_event_bridge_wake_receiver(
         &self,
     ) -> Option<UnboundedReceiver<()>> {

@@ -5,7 +5,7 @@ use zzclawterm_core::OtpEntry;
 use zzclawterm_ui::NyaDialogWindowExt as _;
 use std::time::Duration;
 
-use crate::features::{NyaTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 use crate::models::{SecurityAuthTab, SecurityOtpEditorState};
 use zzclawterm_transport::SessionKind;
 
@@ -18,7 +18,7 @@ enum SecurityOtpCodeAction {
     Send,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn import_security_otp_from_qr(
         &mut self,
         window: &mut Window,
@@ -131,7 +131,7 @@ fn security_otp_from_uri(uri: &str) -> Result<SecurityOtpEditorState, String> {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn open_security_otp_editor_with_draft(
         &mut self,
         editor: SecurityOtpEditorState,

@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use futures::channel::oneshot;
 use gpui::Context;
@@ -35,7 +35,7 @@ pub(in crate::features::plugins) fn native_description(id: NativeComponentId) ->
     t!(&key).to_string()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn native_component_service(
         &self,
         cx: &gpui::App,
@@ -110,7 +110,7 @@ impl NyaTermApp {
                 }
                 let (reply, answer) = oneshot::channel();
                 let reply = Rc::new(RefCell::new(Some(reply)));
-                NyaTermApp::update_in_main_window(&this, cx, move |app, window, cx| {
+                ZzClawTermApp::update_in_main_window(&this, cx, move |app, window, cx| {
                     let confirm = reply.clone();
                     let display_name = native_display_name(id);
                     app.open_confirm_dialog_with_cancel(

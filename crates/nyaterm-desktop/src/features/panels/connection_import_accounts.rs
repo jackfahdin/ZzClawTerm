@@ -11,12 +11,12 @@ use gpui::{
 use zzclawterm_core::WindtermOneKeyConfigState;
 use zzclawterm_ui::{NyaScrollable, NyaSwitch};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::connections::WindtermAccountDraft;
 use crate::features::text_inputs::TextInputSetup;
 use crate::theme::ThemePalette;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Step 2 of the WindTerm import: confirm the accounts inferred from
     /// `onekeys.config`, letting the user fill in or override each credential
     /// before the sessions and accounts are written together.

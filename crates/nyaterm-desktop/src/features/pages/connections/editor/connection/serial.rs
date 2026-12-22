@@ -10,7 +10,7 @@ use gpui::{
 };
 use zzclawterm_ui::{NyaPopover, NyaScrollable};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
 
 use super::super::super::list::{
@@ -27,7 +27,7 @@ const SERIAL_BAUD_PRESETS: [&str; 12] = [
 fn serial_baud_picker(
     section: ConnectionEditorSectionContext<'_>,
     open: bool,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let ConnectionEditorSectionContext {
         palette,
@@ -272,7 +272,7 @@ fn serial_baud_picker(
 
 pub(super) fn connection_editor_serial_section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let content = match section.editor.section {
         ConnectionEditorSection::Basic | ConnectionEditorSection::Serial => {
@@ -291,7 +291,7 @@ pub(super) fn connection_editor_serial_section(
 
 fn serial_settings(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -407,7 +407,7 @@ fn serial_settings(
 
 fn serial_terminal(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

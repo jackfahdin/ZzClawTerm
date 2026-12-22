@@ -1,6 +1,6 @@
 //! Session owners wake the Windows controller only on lifecycle changes.
 #[cfg(windows)]
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 #[cfg(windows)]
 use gpui::AppContext as _;
 #[cfg(windows)]
@@ -71,7 +71,7 @@ fn terminal(kind: SessionKind) -> bool {
 }
 
 #[cfg(windows)]
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn observe_session_activity(
         &mut self,
         workspace: WorkspaceId,

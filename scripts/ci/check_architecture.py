@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject new violations of NyaTerm's crate and runtime architecture rules."""
+"""Reject new violations of ZzClawTerm's crate and runtime architecture rules."""
 
 from __future__ import annotations
 

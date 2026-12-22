@@ -5,10 +5,10 @@ use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputState};
 use rust_i18n::t;
 
 use super::jobs::SecurityStoreLocation;
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::SecurityUnlockAction;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn copy_security_public_key(
         &mut self,
         key_id: String,

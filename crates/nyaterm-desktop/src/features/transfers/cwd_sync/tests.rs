@@ -1,5 +1,5 @@
 use super::cwd_paths_equal;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::{app_with_visible_local_session, session_focus_test_window};
 use crate::models::{
     NavItem, PanelOpenMode, SessionLaunchConfig, TransferCwdSyncReason, TransferJobEvent,
@@ -19,7 +19,7 @@ const SESSION: &str = "cwd-session";
 
 mod tree_navigation;
 
-fn with_browser(test: impl FnOnce(&Entity<NyaTermApp>, &mut VisualTestContext, &Path)) {
+fn with_browser(test: impl FnOnce(&Entity<ZzClawTermApp>, &mut VisualTestContext, &Path)) {
     let root = TestConfigDir::new("zzclawterm-cwd-events");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
@@ -47,7 +47,7 @@ fn path(root: &Path, name: &str) -> String {
     root.join(name).to_string_lossy().into_owned()
 }
 
-fn latest_request(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> String {
+fn latest_request(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> String {
     cx.update(|_, cx| {
         app.read(cx)
             .transfer
@@ -62,7 +62,7 @@ fn latest_request(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> Strin
     })
 }
 
-fn request_count(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> usize {
+fn request_count(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> usize {
     cx.update(|_, cx| {
         app.read(cx)
             .transfer
@@ -75,7 +75,7 @@ fn request_count(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> usize 
 }
 
 fn finish(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut VisualTestContext,
     id: &str,
     result: Result<&str, &str>,
@@ -139,7 +139,7 @@ fn finish(
     cx.run_until_parked();
 }
 
-fn report(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, cwd: String) {
+fn report(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, cwd: String) {
     cx.update(|_, cx| {
         app.update(cx, |app, cx| {
             app.apply_session_cwd(SESSION, cwd, cx);
@@ -147,7 +147,7 @@ fn report(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, cwd: String) {
     });
 }
 
-fn navigate(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, target: String) -> String {
+fn navigate(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, target: String) -> String {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_transfer_browser_directory(target, window, cx);
@@ -157,7 +157,7 @@ fn navigate(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, target: String
 }
 
 fn assert_directory(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut VisualTestContext,
     target: &str,
     name: &str,
@@ -189,7 +189,7 @@ fn entry(name: &str, path: &str, file_type: SftpFileType) -> SftpFileEntry {
     }
 }
 
-fn seed_tree_listing(app: &mut NyaTermApp, path: &str, entries: Vec<SftpFileEntry>) {
+fn seed_tree_listing(app: &mut ZzClawTermApp, path: &str, entries: Vec<SftpFileEntry>) {
     app.transfer.seed_tree_listing(
         SESSION,
         FileBrowserBackendKind::Local,
@@ -199,7 +199,7 @@ fn seed_tree_listing(app: &mut NyaTermApp, path: &str, entries: Vec<SftpFileEntr
 }
 
 /// Model the server's ancestor listings so a deep target can be revealed.
-fn seed_ancestor_tree_listings(app: &mut NyaTermApp, target: &Path) {
+fn seed_ancestor_tree_listings(app: &mut ZzClawTermApp, target: &Path) {
     for child in target.ancestors() {
         let Some(parent) = child.parent() else {
             continue;
@@ -219,14 +219,14 @@ fn seed_ancestor_tree_listings(app: &mut NyaTermApp, target: &Path) {
     }
 }
 
-fn enable_tree_mode(app: &mut NyaTermApp) {
+fn enable_tree_mode(app: &mut ZzClawTermApp) {
     let mut summary = app.settings.summary().clone();
     summary.ui_file_explorer_view_mode = TransferBrowserViewMode::Tree;
     app.settings.replace_summary(summary);
 }
 
 /// The row key and expansion flag of the tree row at `target`.
-fn tree_row(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, target: &str) -> (String, bool) {
+fn tree_row(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, target: &str) -> (String, bool) {
     cx.update(|_, cx| {
         app.update(cx, |app, _| {
             app.transfer
@@ -240,7 +240,7 @@ fn tree_row(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, target: &str) 
     })
 }
 
-fn tree_focused(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> Option<String> {
+fn tree_focused(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> Option<String> {
     cx.update(|_, cx| {
         app.update(cx, |app, _| {
             app.transfer
@@ -251,11 +251,11 @@ fn tree_focused(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> Option<
     })
 }
 
-fn browser_path(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> String {
+fn browser_path(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> String {
     cx.update(|_, cx| app.read(cx).transfer.browser_view().path.to_string())
 }
 
-fn select_tree_row(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, key: String) {
+fn select_tree_row(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, key: String) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.select_transfer_tree_row(key, false, false, window, cx)
@@ -263,7 +263,7 @@ fn select_tree_row(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, key: St
     });
 }
 
-fn double_click_tree_row(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn double_click_tree_row(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.double_click_transfer_tree_row(window, cx))
     });
@@ -1313,7 +1313,7 @@ fn wsl_internal_cwds_navigate_the_browser_through_wsl_localhost() {
 }
 
 #[cfg(windows)]
-fn with_wsl_browser(test: impl FnOnce(&Entity<NyaTermApp>, &mut VisualTestContext)) {
+fn with_wsl_browser(test: impl FnOnce(&Entity<ZzClawTermApp>, &mut VisualTestContext)) {
     with_browser(|app, cx, _| {
         cx.update(|_, cx| {
             app.update(cx, |app, _| {

@@ -1,4 +1,4 @@
-use crate::features::{AppLifecycleEvent, NyaTermApp};
+use crate::features::{AppLifecycleEvent, ZzClawTermApp};
 use crate::models::{NavItem, WorkspaceTabId};
 use gpui::{AppContext as _, Context, Window, div, prelude::*};
 use zzclawterm_core::InternalEditorDisplay;
@@ -27,7 +27,7 @@ impl EditorCloseApproval {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn has_unconfirmed_editor_changes(&self, cx: &gpui::App) -> bool {
         self.notes.has_unapproved_changes(cx)
             || self.transfer.editor_documents().iter().any(|document| {
@@ -713,7 +713,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::{
         app_with_visible_local_session, editor_document as document,
     };
@@ -726,7 +726,7 @@ mod tests {
     use zzclawterm_ui::NyaDialogWindowExt as _;
 
     struct EditorCloseHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         display: InternalEditorDisplay,
     }
 

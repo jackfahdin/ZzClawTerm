@@ -325,7 +325,7 @@ fn start_tab_actions_follow_state_and_configuration_and_never_fall_back_to_anoth
 }
 
 struct StartTabActionsHost {
-    app: gpui::Entity<crate::features::NyaTermApp>,
+    app: gpui::Entity<crate::features::ZzClawTermApp>,
 }
 
 impl gpui::Render for StartTabActionsHost {

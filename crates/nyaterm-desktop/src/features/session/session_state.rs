@@ -4,11 +4,11 @@ use std::borrow::Cow;
 
 use gpui::{Context, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::{session_kind_label, short_id};
 use crate::models::{NavItem, SessionLaunchConfig};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn active_session_info_line(&self) -> Option<String> {
         let session_id = self.session.active_id()?;
         let name = self.session.display_name(session_id)?;
@@ -627,7 +627,7 @@ impl NyaTermApp {
         self.session.dialogs.close_tab_actions();
         if let Some(restore_focus) = restore_focus {
             cx.spawn(async move |this, cx| {
-                let _ = NyaTermApp::update_in_main_window(&this, cx, |_, window, cx| {
+                let _ = ZzClawTermApp::update_in_main_window(&this, cx, |_, window, cx| {
                     if window.focused(cx).as_ref() == Some(&menu_focus) {
                         window.focus(&restore_focus, cx);
                     }

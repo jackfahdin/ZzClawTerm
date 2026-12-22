@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use std::sync::Arc;
 
 use super::{compact_draw, compact_host, edit_panel_snapshot, transcript_message};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::panel::texts::TextOwner;
 use crate::features::ai::panel::transcript::{AiTranscriptRow, transcript_update};
 use crate::features::capability_runtime::approvals::NativeCapabilityApproval;
@@ -18,11 +18,11 @@ use crate::features::capability_runtime::{
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 fn queue_native_approval(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     tool_name: &str,
     arguments: Value,
     allow_session: bool,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> (
     NativeCapabilityApproval,
     tokio::sync::oneshot::Receiver<Result<Value, RpcError>>,
@@ -54,7 +54,7 @@ fn queue_native_approval(
         connection_id: format!("native:{run_id}"),
         request_id: request_id.clone(),
         generation: String::new(),
-        client: "NyaTerm Native Agent".into(),
+        client: "ZzClawTerm Native Agent".into(),
         permission_mode: AiPermissionMode::Confirm,
         scope,
         tool: tool_name.into(),
@@ -97,7 +97,7 @@ fn queue_native_approval(
 }
 
 fn respond(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     view: &NativeCapabilityApproval,
     decision: AgentApprovalDecision,
     cx: &mut gpui::App,

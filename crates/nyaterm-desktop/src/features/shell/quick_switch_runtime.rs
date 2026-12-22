@@ -4,7 +4,7 @@ use gpui::{AppContext as _, Context, Focusable as _, Window};
 use zzclawterm_ui::NyaCommandState;
 
 use crate::entities::{OverlayStore, QuickSwitchState};
-use crate::features::{NyaTermApp, formatting::session_kind_label, formatting::short_id};
+use crate::features::{ZzClawTermApp, formatting::session_kind_label, formatting::short_id};
 use crate::models::{QuickSwitchItem, SessionLaunchConfig};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,7 +24,7 @@ fn workspace_surface_focus_target(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_switch_state(
         &self,
         cx: &mut Context<Self>,

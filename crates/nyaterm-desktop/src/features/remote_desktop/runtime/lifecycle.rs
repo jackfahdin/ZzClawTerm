@@ -1,5 +1,5 @@
 use super::errors::rdp_error_should_retry_with_nla;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::status::ShellStatus;
 use gpui::AppContext as _;
 use gpui::Context;
@@ -42,7 +42,7 @@ impl RemoteDesktopRecovery {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn settle_remote_desktop_restore(&mut self, cx: &mut Context<Self>) {
         let Some(id) = self.remote_desktop.restore_pending.clone() else {
             return;
@@ -1180,7 +1180,7 @@ impl NyaTermApp {
 /// Only a connection that was lost may be retried automatically.
 ///
 /// A session the server ended -- most often because another connection took it over --
-/// ends its replacement for the same reason, so two NyaTerm clients chasing each other
+/// ends its replacement for the same reason, so two ZzClawTerm clients chasing each other
 /// never settles and neither side gets a usable desktop. Those arrive as
 /// [`RdpErrorKind::Session`] and wait for the view's manual retry instead.
 pub(super) fn rdp_error_is_retryable(kind: RdpErrorKind) -> bool {
@@ -1244,7 +1244,7 @@ pub(super) fn remote_desktop_authentication_disabled(
     auth.is_some_and(|auth| auth.mode == "none")
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Whether a session came from a connection configured with "No authentication".
     /// Used to pick the NLA guidance that matches what the session is allowed to do.
     pub(in crate::features) fn rdp_session_auth_disabled(&self, session_id: &str) -> bool {

@@ -11,7 +11,7 @@ use gpui::{
 use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
 
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     view_widgets::{
         ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
         child_window_options, child_window_root, focus_child_window_shell_if_idle,
@@ -19,14 +19,14 @@ use crate::features::{
 };
 
 pub(in crate::features::commands) struct QuickCommandWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     shell_focus: FocusHandle,
     chrome: ChildWindowChrome,
     _app_subscription: Subscription,
 }
 
 impl QuickCommandWindow {
-    fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let app_subscription = cx.observe(&app, |_, _, cx| cx.notify());
         Self {
             app,
@@ -89,7 +89,7 @@ impl Render for QuickCommandWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_command_editor_title(&self) -> Cow<'static, str> {
         if self
             .commands
@@ -116,7 +116,7 @@ impl NyaTermApp {
         activate_child_window(
             &cx.entity(),
             handle,
-            |app: &mut NyaTermApp| Some(app.commands.quick_editor_window_slot()),
+            |app: &mut ZzClawTermApp| Some(app.commands.quick_editor_window_slot()),
             cx,
         );
         true
@@ -148,7 +148,7 @@ impl NyaTermApp {
     }
 }
 
-fn open_quick_command_window_now_from_app(app: Entity<NyaTermApp>, cx: &mut App) {
+fn open_quick_command_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mut App) {
     if app.read(cx).commands.quick_editor_window().is_some() {
         app.update(cx, |app, cx| {
             app.commands.cancel_quick_editor_window_request();

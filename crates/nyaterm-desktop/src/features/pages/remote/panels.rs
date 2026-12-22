@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote::remote_runtime::host_tools::HostInteractionIdentity;
 use crate::features::text_inputs::TextInputSetup;
 use crate::models::NavItem;
@@ -29,7 +29,7 @@ impl RemoteMonitorNavigation for RemoteMonitorKind {
         }
     }
 }
-/// The five panel entities, as one field on `NyaTermApp`.
+/// The five panel entities, as one field on `ZzClawTermApp`.
 pub(in crate::features) struct RemotePanels {
     host_identity: Option<HostInteractionIdentity>,
     host_token: HostInteractionToken,
@@ -42,10 +42,10 @@ pub(in crate::features) struct RemotePanels {
 
 impl RemotePanels {
     pub(in crate::features) fn new(
-        app: WeakEntity<NyaTermApp>,
-        cx: &mut Context<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) -> Self {
-        let panel = |kind: RemoteMonitorKind, cx: &mut Context<NyaTermApp>| {
+        let panel = |kind: RemoteMonitorKind, cx: &mut Context<ZzClawTermApp>| {
             let app = app.clone();
             let handler: RemoteMonitorActionHandler = Rc::new(move |action, window, cx| {
                 let Some(app) = app.upgrade() else {
@@ -82,7 +82,7 @@ impl RemotePanels {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn handle_remote_monitor_action(
         &mut self,
         action: RemoteMonitorAction,
@@ -564,7 +564,7 @@ mod tests {
         RemoteMonitorData, RemoteMonitorKind, RemoteMonitorNavigation, RemoteMonitorPanel,
     };
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::test_support::TestConfigDir;
     use gpui::{
         AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _,
@@ -581,7 +581,7 @@ mod tests {
         RemoteMonitorKind::Docker,
     ];
 
-    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
@@ -597,7 +597,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     struct PanelHost {
@@ -999,7 +999,7 @@ mod tests {
         use std::sync::Arc;
         use std::time::{Duration, Instant};
         let now = Instant::now();
-        let apply = |app: &mut NyaTermApp, count: usize| {
+        let apply = |app: &mut ZzClawTermApp, count: usize| {
             let mut stats = RemoteStats::default();
             stats.network_sample_time.sampled_at = Some(now);
             stats.disks = vec![zzclawterm_remote_ops::stats::DiskInfo {
@@ -1268,7 +1268,7 @@ mod tests {
     }
 
     struct AppHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
 
     impl Render for AppHost {
@@ -1357,7 +1357,7 @@ mod tests {
     /// `active_ssh_config` reads the active session's metadata, so this is the whole
     /// requirement. The host is empty because none of these tests advance the clock,
     /// so no refresh is ever submitted and nothing tries to connect.
-    fn activate_ssh_session(app: &Entity<NyaTermApp>, cx: &mut TestAppContext) {
+    fn activate_ssh_session(app: &Entity<ZzClawTermApp>, cx: &mut TestAppContext) {
         cx.update_entity(app, |app, _| {
             app.session.register_session_metadata(
                 "remote-panel-test",
@@ -1432,7 +1432,7 @@ mod tests {
         });
     }
 
-    fn polling(app: &Entity<NyaTermApp>, cx: &mut TestAppContext) -> Vec<RemoteMonitorKind> {
+    fn polling(app: &Entity<ZzClawTermApp>, cx: &mut TestAppContext) -> Vec<RemoteMonitorKind> {
         cx.update_entity(app, |app, cx| {
             RemoteMonitorKind::ALL
                 .into_iter()
@@ -1782,7 +1782,7 @@ mod tests {
 mod isolation_tests {
     use super::RemoteMonitorKind;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::runtime_jobs::DockerResource;
     use crate::models::{DockerTab, NavItem, SessionLaunchConfig, SessionRuntimeMetadata};
     use crate::test_support::TestConfigDir;
@@ -1797,7 +1797,7 @@ mod isolation_tests {
     use zzclawterm_ui::NyaInputEvent;
     use std::path::Path;
 
-    fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and Windows'
         // ~15ms clock granularity lets a nanosecond timestamp repeat, which would share
         // one config dir and so one settings database.
@@ -1813,11 +1813,11 @@ mod isolation_tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     struct AppHost {
-        app: gpui::Entity<NyaTermApp>,
+        app: gpui::Entity<ZzClawTermApp>,
     }
 
     impl Render for AppHost {
@@ -1830,7 +1830,7 @@ mod isolation_tests {
         }
     }
 
-    fn paints(app: &gpui::Entity<NyaTermApp>, cx: &gpui::App) -> [usize; 3] {
+    fn paints(app: &gpui::Entity<ZzClawTermApp>, cx: &gpui::App) -> [usize; 3] {
         let count = |kind| {
             app.read(cx)
                 .remote_panels
@@ -1849,7 +1849,7 @@ mod isolation_tests {
     fn hosted<'a>(
         cx: &'a mut TestAppContext,
         root: &Path,
-    ) -> (gpui::Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (gpui::Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         let app = app(cx, root);
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
@@ -1888,7 +1888,7 @@ mod isolation_tests {
     /// An `app.notify()` that changed nothing in a panel must not re-run its render.
     ///
     /// This is the whole point of the batch, and it is only true because the panel render
-    /// makes **zero** `NyaTermApp` accesses: GPUI records every entity read during a
+    /// makes **zero** `ZzClawTermApp` accesses: GPUI records every entity read during a
     /// view's render as a dependency of that view, so one app read -- diagnostics included
     /// -- would put the panel in `window.dirty_views` on every notify and the cached
     /// subtree would never be reused.
@@ -2172,7 +2172,7 @@ mod isolation_tests {
     fn hosted_processes<'a>(
         cx: &'a mut TestAppContext,
         root: &Path,
-    ) -> (gpui::Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (gpui::Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         let app = app(cx, root);
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
@@ -2208,7 +2208,7 @@ mod isolation_tests {
         (app, vcx)
     }
 
-    fn process_paints(app: &gpui::Entity<NyaTermApp>, cx: &gpui::App) -> usize {
+    fn process_paints(app: &gpui::Entity<ZzClawTermApp>, cx: &gpui::App) -> usize {
         app.read(cx)
             .remote_panels
             .entity(RemoteMonitorKind::Processes)
@@ -2390,17 +2390,17 @@ mod isolation_tests {
         for (label, mutate) in [
             (
                 "search",
-                &(|app: &mut NyaTermApp| app.remote_ops.apply_process_search("sleep".to_string()))
-                    as &dyn Fn(&mut NyaTermApp),
+                &(|app: &mut ZzClawTermApp| app.remote_ops.apply_process_search("sleep".to_string()))
+                    as &dyn Fn(&mut ZzClawTermApp),
             ),
-            ("sort", &|app: &mut NyaTermApp| {
+            ("sort", &|app: &mut ZzClawTermApp| {
                 app.remote_ops
                     .toggle_process_sort(crate::models::RemoteProcessSortKey::Pid)
             }),
-            ("selection", &|app: &mut NyaTermApp| {
+            ("selection", &|app: &mut ZzClawTermApp| {
                 app.remote_ops.toggle_process_selection(3)
             }),
-            ("nice input", &|app: &mut NyaTermApp| {
+            ("nice input", &|app: &mut ZzClawTermApp| {
                 app.remote_ops.apply_process_nice_input("-5".to_string())
             }),
         ] {
@@ -2585,7 +2585,7 @@ mod isolation_tests {
     fn hosted_docker<'a>(
         cx: &'a mut TestAppContext,
         root: &Path,
-    ) -> (gpui::Entity<NyaTermApp>, &'a mut VisualTestContext) {
+    ) -> (gpui::Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
         let app = app(cx, root);
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
@@ -2652,7 +2652,7 @@ mod isolation_tests {
         }
     }
 
-    fn docker_paints(app: &gpui::Entity<NyaTermApp>, cx: &gpui::App) -> usize {
+    fn docker_paints(app: &gpui::Entity<ZzClawTermApp>, cx: &gpui::App) -> usize {
         app.read(cx)
             .remote_panels
             .entity(RemoteMonitorKind::Docker)
@@ -2750,20 +2750,20 @@ mod isolation_tests {
         for (label, mutate) in [
             (
                 "search",
-                &(|app: &mut NyaTermApp| app.remote_ops.apply_docker_search("name1".to_string()))
-                    as &dyn Fn(&mut NyaTermApp),
+                &(|app: &mut ZzClawTermApp| app.remote_ops.apply_docker_search("name1".to_string()))
+                    as &dyn Fn(&mut ZzClawTermApp),
             ),
-            ("tab", &|app: &mut NyaTermApp| {
+            ("tab", &|app: &mut ZzClawTermApp| {
                 app.remote_ops.set_docker_tab(DockerTab::Images)
             }),
-            ("container menu", &|app: &mut NyaTermApp| {
+            ("container menu", &|app: &mut ZzClawTermApp| {
                 app.remote_ops
                     .toggle_docker_container_menu("c0".to_string())
             }),
-            ("header menu", &|app: &mut NyaTermApp| {
+            ("header menu", &|app: &mut ZzClawTermApp| {
                 app.remote_ops.toggle_docker_header_menu()
             }),
-            ("compose project", &|app: &mut NyaTermApp| {
+            ("compose project", &|app: &mut ZzClawTermApp| {
                 app.remote_ops
                     .toggle_compose_project("k".to_string(), "proj");
             }),

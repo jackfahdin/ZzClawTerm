@@ -1,7 +1,7 @@
 use gpui::{Context, IntoElement, div, prelude::*};
 use rust_i18n::t;
 
-use super::super::NyaTermApp;
+use super::super::ZzClawTermApp;
 use crate::models::WorkspacePaneNode;
 
 #[cfg(test)]
@@ -12,7 +12,7 @@ mod session_notices;
 mod tab_docking_tests;
 mod terminal_windows;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn workspace_view(
         &mut self,
         cx: &mut Context<Self>,

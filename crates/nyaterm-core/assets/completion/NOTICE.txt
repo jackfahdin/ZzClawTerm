@@ -1,4 +1,4 @@
-NyaTerm command completion includes declaration data from carapace-bin v1.8.1,
+ZzClawTerm command completion includes declaration data from carapace-bin v1.8.1,
 revision 6bc2b8d69a2474b6eeb626a85ef83254c2ab7d82, under the MIT license.
 Source: https://github.com/carapace-sh/carapace-bin
 See LICENSE.carapace for the original copyright and license text.

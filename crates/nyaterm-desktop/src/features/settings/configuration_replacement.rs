@@ -6,9 +6,9 @@ use crate::app_shell::DesktopController;
 use crate::app_shell::configuration_replacement::{
     ConfigurationReplacementBlockReason, ConfigurationReplacementLease,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn restore_imported_workspace_layout(
         &mut self,
         lease: &ConfigurationReplacementLease,

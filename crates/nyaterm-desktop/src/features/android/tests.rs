@@ -484,7 +484,7 @@ fn android_split_screens_have_distinct_focus_and_release_only_the_blurred_screen
     use crate::features::android::ScreenState;
     use crate::features::test_support::app_with_visible_android_session;
     use gpui::{IntoElement as _, ParentElement as _, Styled as _};
-    struct Host(gpui::Entity<crate::features::NyaTermApp>);
+    struct Host(gpui::Entity<crate::features::ZzClawTermApp>);
     impl gpui::Render for Host {
         fn render(
             &mut self,
@@ -602,7 +602,7 @@ fn missing_adb_connection() -> zzclawterm_core::SavedConnection {
 }
 
 fn wait_for_android_bind(
-    app: &gpui::Entity<crate::features::NyaTermApp>,
+    app: &gpui::Entity<crate::features::ZzClawTermApp>,
     cx: &mut gpui::TestAppContext,
 ) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);

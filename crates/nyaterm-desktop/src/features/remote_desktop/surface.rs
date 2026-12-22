@@ -1,17 +1,17 @@
 use gpui::{Context, IntoElement, Render, Subscription, WeakEntity, Window, div};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// Render boundary only; the feature state remains the authoritative session owner.
 pub(super) struct RemoteDesktopSurface {
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     session_id: String,
     _app_observation: Option<Subscription>,
 }
 
 impl RemoteDesktopSurface {
     pub(super) fn new(
-        app: WeakEntity<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
         session_id: String,
         cx: &mut Context<Self>,
     ) -> Self {

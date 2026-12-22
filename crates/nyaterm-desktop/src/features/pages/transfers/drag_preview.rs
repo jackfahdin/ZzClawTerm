@@ -5,7 +5,7 @@ use zzclawterm_file_browser_gpui::transfer_view::drag_preview::TransferDragPrevi
 pub(super) fn with_transfer_drag<E: gpui::StatefulInteractiveElement>(
     element: E,
     drag: crate::features::transfers::drag_export::DraggedSelection,
-    app: gpui::WeakEntity<crate::features::NyaTermApp>,
+    app: gpui::WeakEntity<crate::features::ZzClawTermApp>,
     name: String,
     palette: ThemePalette,
 ) -> E {

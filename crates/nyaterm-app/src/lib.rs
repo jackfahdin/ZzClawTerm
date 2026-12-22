@@ -1,4 +1,4 @@
-//! Bundled assets and process diagnostics for the NyaTerm shell.
+//! Bundled assets and process diagnostics for the ZzClawTerm shell.
 //!
 //! The binary is the real entry point. This library exposes the asset registry
 //! for tests and the `icon_gallery` example, and the panic reporter for isolated

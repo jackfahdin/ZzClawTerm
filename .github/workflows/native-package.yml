@@ -22,7 +22,7 @@ on:
         required: true
         type: string
       self_hosted_linux:
-        description: Use the Ubuntu 22.04 NyaTerm Linux runners for tag releases
+        description: Use the Ubuntu 22.04 ZzClawTerm Linux runners for tag releases
         required: false
         default: false
         type: boolean
@@ -89,7 +89,7 @@ jobs:
           kind = os.environ['RELEASE_TYPE']
           if kind not in ('release', 'snapshot') or version != os.environ['VERSION']:
               raise SystemExit('invalid package version or release type')
-          label, prefix = ('main-snapshot', 'main-snapshot') if kind == 'snapshot' else (version, 'NyaTerm')
+          label, prefix = ('main-snapshot', 'main-snapshot') if kind == 'snapshot' else (version, 'ZzClawTerm')
           if os.environ['ARTIFACT_VERSION'] != label or os.environ['ARTIFACT_PREFIX'] != prefix:
               raise SystemExit('package filename contract mismatch')
           PY
@@ -174,7 +174,7 @@ jobs:
         run: |
           arch=x64
           if [[ "${TARGET}" == 'aarch64-apple-darwin' ]]; then arch=arm64; fi
-          export NYATERM_TEST_MACOS_ARCHIVE="${PWD}/dist/NyaTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz"
+          export NYATERM_TEST_MACOS_ARCHIVE="${PWD}/dist/ZzClawTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz"
           cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
       # Run host tests even when the package contains ARM64 executables.
       - name: Configure MSVC for host tests
@@ -191,7 +191,7 @@ jobs:
         run: |
           $arch = if ($env:TARGET -eq 'aarch64-pc-windows-msvc') { 'arm64' } else { 'x64' }
           $env:NYATERM_TEST_PORTABLE_ARCH = if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' }
-          $env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/NyaTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
+          $env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/ZzClawTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
           cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
       - name: Record package provenance
         shell: bash

@@ -115,7 +115,7 @@ impl BridgeClient {
     }
 
     /// Re-resolve the endpoint from the discovery document on every connection
-    /// attempt, so a restarted NyaTerm publishing a new bridge credential heals
+    /// attempt, so a restarted ZzClawTerm publishing a new bridge credential heals
     /// the next connection instead of staying wedged on the dead endpoint until
     /// the forwarder itself is restarted. A missing or invalid document falls
     /// back to the last fully negotiated endpoint, or the constructor endpoint
@@ -343,7 +343,7 @@ async fn wait_for_deadline(deadline: Option<Instant>) {
 }
 
 fn deadline_error() -> RpcError {
-    bridge_error("bridge_timeout", "NyaTerm MCP bridge request timed out.")
+    bridge_error("bridge_timeout", "ZzClawTerm MCP bridge request timed out.")
 }
 
 enum ConnectionRpcError {
@@ -369,7 +369,7 @@ async fn connection_rpc(
         Ok(result) => result,
         Err(_) => Err(ConnectionRpcError::Disconnected(bridge_error(
             "bridge_timeout",
-            "NyaTerm MCP bridge request timed out.",
+            "ZzClawTerm MCP bridge request timed out.",
         ))),
     }
 }
@@ -532,7 +532,7 @@ async fn read_response(connection: &mut Connection) -> std::io::Result<RpcRespon
         .ok_or_else(|| {
             std::io::Error::new(
                 std::io::ErrorKind::UnexpectedEof,
-                "NyaTerm MCP bridge disconnected",
+                "ZzClawTerm MCP bridge disconnected",
             )
         })?;
     serde_json::from_slice(&line).map_err(std::io::Error::other)
@@ -598,7 +598,7 @@ pub fn resolve_endpoint_source() -> Result<EndpointSource, Box<dyn std::error::E
     if let (Some(host), Some(port), Some(token), Some(generation)) = (host, port, token, generation)
     {
         if host != "127.0.0.1" {
-            return Err("NyaTerm MCP bridge host must be 127.0.0.1".into());
+            return Err("ZzClawTerm MCP bridge host must be 127.0.0.1".into());
         }
         return Ok(EndpointSource::Fixed(BridgeEndpoint {
             host,
@@ -609,7 +609,7 @@ pub fn resolve_endpoint_source() -> Result<EndpointSource, Box<dyn std::error::E
         }));
     }
     if ephemeral {
-        return Err("NyaTerm ephemeral MCP credential is incomplete or unavailable".into());
+        return Err("ZzClawTerm ephemeral MCP credential is incomplete or unavailable".into());
     }
     let path = discovery_path()?;
     let endpoint = read_discovery_endpoint(&path)?;
@@ -623,7 +623,7 @@ fn read_discovery_endpoint(
 ) -> Result<BridgeEndpoint, Box<dyn std::error::Error>> {
     let document: DiscoveryDocument = serde_json::from_slice(&std::fs::read(path)?)?;
     if document.version != PROTOCOL_VERSION || document.host != "127.0.0.1" {
-        return Err("Unsupported or unsafe NyaTerm MCP discovery document".into());
+        return Err("Unsupported or unsafe ZzClawTerm MCP discovery document".into());
     }
     Ok(BridgeEndpoint {
         host: document.host,
@@ -889,7 +889,7 @@ mod tests {
     async fn reconnects_through_rotated_discovery_document() {
         use zzclawterm_mcp_protocol::{DiscoveryDocument, PROTOCOL_VERSION};
 
-        // A restarted NyaTerm republishes the discovery document with a new
+        // A restarted ZzClawTerm republishes the discovery document with a new
         // port and generation. A discovery-sourced client must pick up the
         // rotated document on the next connection attempt instead of staying
         // wedged on the dead endpoint until the forwarder is restarted.

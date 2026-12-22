@@ -62,11 +62,11 @@ macro_rules! register_plugin {
         static NYATERM_PLUGIN_API_VERSION: [u8; $crate::abi::API_VERSION_BYTES.len()] =
             $crate::abi::API_VERSION_BYTES;
 
-        struct NyaTermGuest;
+        struct ZzClawTermGuest;
         std::thread_local! {
             static NYATERM_PLUGIN: std::cell::RefCell<$plugin> = std::cell::RefCell::new(<$plugin as Default>::default());
         }
-        impl $crate::bindings::Guest for NyaTermGuest {
+        impl $crate::bindings::Guest for ZzClawTermGuest {
             fn api_version() -> $crate::Version { $crate::API_VERSION }
             fn initialize(identity: $crate::Identity) -> Result<(), $crate::PluginError> {
                 NYATERM_PLUGIN.with(|p| $crate::Plugin::initialize(&mut *p.borrow_mut(), identity))
@@ -77,7 +77,7 @@ macro_rules! register_plugin {
             fn shutdown() { NYATERM_PLUGIN.with(|p| $crate::Plugin::shutdown(&mut *p.borrow_mut())); }
             fn task_ready(task: u64) { NYATERM_PLUGIN.with(|p| $crate::Plugin::task_ready(&mut *p.borrow_mut(), task)); }
         }
-        $crate::bindings::export!(NyaTermGuest with_types_in $crate::bindings);
+        $crate::bindings::export!(ZzClawTermGuest with_types_in $crate::bindings);
     };
 }
 

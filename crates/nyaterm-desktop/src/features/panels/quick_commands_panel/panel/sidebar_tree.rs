@@ -27,7 +27,7 @@ use super::{
     quick_command_view_menu_button_with_id,
 };
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     commands::{QuickCommandDropPosition, QuickCommandDropTarget},
     text_inputs::TextInputSetup,
     view_widgets::mono_icon,
@@ -223,7 +223,7 @@ fn sidebar_group_icon(kind: SidebarSectionKind, expanded: bool, link_color: u32)
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Right-aligned muted count in the shared PanelHeader, matching Saved Connections.
     pub(in crate::features) fn quick_commands_sidebar_header_count(&self) -> Option<AnyElement> {
         let total = self.commands.quick_commands().len();

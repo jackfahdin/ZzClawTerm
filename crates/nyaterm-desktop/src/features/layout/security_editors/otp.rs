@@ -6,14 +6,14 @@ use gpui::{Context, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
 use zzclawterm_core::validate_prompt_regex;
 use zzclawterm_ui::NyaNumberInputOptions;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityOtpEditorState;
 
 use super::super::view_helpers::{
     security_editor_field, security_number_editor_field, security_type_chip,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn security_otp_editor_view(
         &mut self,
         editor: SecurityOtpEditorState,

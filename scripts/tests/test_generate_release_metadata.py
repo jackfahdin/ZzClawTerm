@@ -52,7 +52,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             self.assertEqual(
                 downloads["platforms"]["darwin-aarch64"]["url"],
                 "https://downloads.zzclawterm.app/releases/v2.0.0/"
-                "NyaTerm_2.0.0_macos_arm64.dmg",
+                "ZzClawTerm_2.0.0_macos_arm64.dmg",
             )
             self.assertEqual(
                 updater["platforms"]["windows-x86_64"],
@@ -64,7 +64,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
 
             checksum_lines = (directory / "SHA256SUMS").read_text().splitlines()
             self.assertEqual(checksum_lines, sorted(checksum_lines, key=lambda line: line[66:]))
-            portable = directory / "NyaTerm_2.0.0_windows_x64_portable.zip"
+            portable = directory / "ZzClawTerm_2.0.0_windows_x64_portable.zip"
             self.assertIn(
                 f"{hashlib.sha256(portable.read_bytes()).hexdigest()}  {portable.name}",
                 checksum_lines,
@@ -94,7 +94,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             del manifest["platforms"]["linux-aarch64-deb-glibc231"]
             (directory / "latest.json").write_text(json.dumps(manifest))
             verify_release_metadata.verify(directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app", check_assets=False)
-            (directory / f"NyaTerm_{version}_linux_x64.deb.sig").unlink()
+            (directory / f"ZzClawTerm_{version}_linux_x64.deb.sig").unlink()
             with self.assertRaisesRegex(RuntimeError, "missing updater signature"):
                 generate_release_metadata.generate(directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app", notes="", pub_date="", include_focal=True)
 
@@ -182,7 +182,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as temporary:
                 directory = Path(temporary)
                 self.make_release(directory)
-                (directory / f"NyaTerm_2.0.0_windows_arm64{suffix}").unlink()
+                (directory / f"ZzClawTerm_2.0.0_windows_arm64{suffix}").unlink()
                 with self.subTest(suffix=suffix), self.assertRaisesRegex(RuntimeError, message):
                     generate_release_metadata.generate(
                         directory, version="2.0.0", tag="v2.0.0",
@@ -249,7 +249,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             latest = json.loads(latest_path.read_text(encoding="utf-8"))
             latest["platforms"]["windows-x86_64"]["url"] = (
                 "https://downloads.zzclawterm.app/releases/releases/v2.0.0/"
-                "NyaTerm_2.0.0_windows_x64-setup.exe"
+                "ZzClawTerm_2.0.0_windows_x64-setup.exe"
             )
             latest_path.write_text(json.dumps(latest), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "noncanonical"):

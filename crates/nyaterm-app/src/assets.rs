@@ -27,9 +27,9 @@ use rust_embed::RustEmbed;
 pub struct EmbeddedAssets;
 
 /// Bundled SVG assets for the native shell (activity icons, logo, connection icons).
-pub struct NyaTermAssets;
+pub struct ZzClawTermAssets;
 
-impl AssetSource for NyaTermAssets {
+impl AssetSource for ZzClawTermAssets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         let path = path.trim_start_matches('/');
         if let Some(file) = EmbeddedAssets::get(path) {
@@ -37,7 +37,7 @@ impl AssetSource for NyaTermAssets {
         }
 
         // gpui-kit's built-in controls address their bundled icons by
-        // names like `icons/search.svg`. Keep NyaTerm assets authoritative, then
+        // names like `icons/search.svg`. Keep ZzClawTerm assets authoritative, then
         // fall back to the component asset pack for paths we do not ship.
         match gpui_kit::assets::Assets.load(path) {
             Ok(asset) => Ok(asset),
@@ -71,7 +71,7 @@ impl AssetSource for NyaTermAssets {
 mod tests {
     use gpui::AssetSource;
 
-    use super::{EmbeddedAssets, NyaTermAssets};
+    use super::{EmbeddedAssets, ZzClawTermAssets};
 
     /// `img()` rasterizes at `SMOOTH_SVG_SCALE_FACTOR` (2.0) times the asset's
     /// *intrinsic* size, not its display size, and `App::fetch_asset` never evicts
@@ -144,8 +144,8 @@ mod tests {
 
     #[test]
     fn list_returns_only_entries_below_the_requested_prefix() {
-        let all = NyaTermAssets.list("").expect("list all");
-        let icons = NyaTermAssets.list("icons").expect("list icons");
+        let all = ZzClawTermAssets.list("").expect("list all");
+        let icons = ZzClawTermAssets.list("icons").expect("list icons");
 
         assert!(!icons.is_empty(), "no icons are embedded");
         assert!(icons.len() <= all.len());
@@ -190,7 +190,7 @@ mod tests {
 
     /// The keyword highlight editor draws its delete and clear buttons with
     /// gpui-kit's `Trash` icon, which addresses `icons/trash.svg`. That path is
-    /// not part of gpui-kit's default icon bundle, so NyaTerm has to ship it
+    /// not part of gpui-kit's default icon bundle, so ZzClawTerm has to ship it
     /// itself; without it the buttons render blank.
     ///
     /// The same holds for the three matching options of the pattern box. They

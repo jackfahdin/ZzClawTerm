@@ -1,4 +1,4 @@
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use gpui::{
     AppContext as _, ClipboardItem, Context, Entity, IntoElement, Render, TestAppContext,
     VisualTestContext, Window, div,
@@ -17,7 +17,7 @@ impl Render for Workspace {
 fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &std::path::Path,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let app = app_with_visible_local_session(cx, root, "pkcs8-copy");
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);

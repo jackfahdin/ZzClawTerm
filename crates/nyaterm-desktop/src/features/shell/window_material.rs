@@ -3,7 +3,7 @@
 use gpui::{Context, Rgba, WindowBackgroundAppearance, rgb, rgba};
 use zzclawterm_core::models::window_material::WindowMaterial;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::platform::{WindowMaterialCapabilities, window_material_capabilities};
 
 pub(in crate::features) fn resolve_window_material(
@@ -72,7 +72,7 @@ impl ShellBackground {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn shell_background(&self) -> ShellBackground {
         let settings = self.settings.summary();
         ShellBackground {

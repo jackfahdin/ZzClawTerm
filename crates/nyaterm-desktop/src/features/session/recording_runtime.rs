@@ -1,4 +1,4 @@
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
 use zzclawterm_core::{
@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use time::OffsetDateTime;
 use time::macros::format_description;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn toggle_active_session_recording(&mut self, cx: &mut Context<Self>) {
         let Some(session_id) = self.session.active_id_owned() else {
             self.shell
@@ -294,7 +294,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn recording_profile_for_session(
         &self,
         session_id: &str,

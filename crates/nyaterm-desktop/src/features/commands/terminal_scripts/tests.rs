@@ -17,7 +17,7 @@ use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 
 use super::{ActiveRun, ScriptBindings, ScriptLease, ScriptRunView};
 use crate::features::{
-    NyaTermApp, terminal::terminal_runtime::StagedCommandInput,
+    ZzClawTermApp, terminal::terminal_runtime::StagedCommandInput,
     test_support::app_with_visible_local_session,
 };
 use crate::models::SessionLaunchConfig;
@@ -25,7 +25,7 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct Fixture {
     cx: TestAppContext,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     ids: Vec<String>,
     peers: Vec<TcpStream>,
     manager: Arc<SessionManager>,
@@ -103,7 +103,7 @@ impl Drop for Fixture {
     }
 }
 
-fn install(app: &mut NyaTermApp, run: u64, ids: &[String]) -> (RunControl, Vec<SessionHandle>) {
+fn install(app: &mut ZzClawTermApp, run: u64, ids: &[String]) -> (RunControl, Vec<SessionHandle>) {
     let control = RunControl::default();
     app.commands.scripts.active.insert(
         run,

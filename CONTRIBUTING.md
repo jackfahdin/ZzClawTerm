@@ -1,4 +1,4 @@
-# Contributing to NyaTerm
+# Contributing to ZzClawTerm
 
 ## Before changing code
 

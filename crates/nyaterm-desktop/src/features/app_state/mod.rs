@@ -36,19 +36,19 @@ mod restart;
 mod store_runtime;
 pub(crate) use store_runtime::WorkspaceCloseSnapshot;
 
-pub(crate) struct NyaTermStoreClients {
+pub(crate) struct ZzClawTermStoreClients {
     pub(crate) ui: StoreUiClient,
     pub(crate) blocking: StoreBlockingClient,
 }
 
-pub(crate) struct NyaTermProcessEntities {
+pub(crate) struct ZzClawTermProcessEntities {
     pub(crate) process_state: gpui::Entity<crate::app_shell::ProcessStateStore>,
     pub(crate) update: gpui::Entity<super::update::UpdateStore>,
     pub(crate) plugins: gpui::Entity<super::plugins::PluginProcess>,
     pub(crate) sync_operations: super::sync::operation::CloudSyncOperationRegistry,
 }
 
-impl NyaTermProcessEntities {
+impl ZzClawTermProcessEntities {
     pub(crate) fn new(
         process_state: gpui::Entity<crate::app_shell::ProcessStateStore>,
         update: gpui::Entity<super::update::UpdateStore>,
@@ -64,13 +64,13 @@ impl NyaTermProcessEntities {
     }
 }
 
-impl NyaTermStoreClients {
+impl ZzClawTermStoreClients {
     pub(crate) fn new(ui: StoreUiClient, blocking: StoreBlockingClient) -> Self {
         Self { ui, blocking }
     }
 }
 
-pub struct NyaTermApp {
+pub struct ZzClawTermApp {
     pub(in crate::features) workspace_id: zzclawterm_core::WorkspaceId,
     pub(in crate::features) workspace_revision: u64,
     /// Set once a data-directory switch is queued and the ordinary shutdown is
@@ -134,11 +134,11 @@ pub struct NyaTermApp {
     pub(in crate::features) _test_config_dir: Option<crate::test_support::TestConfigDir>,
 }
 
-impl gpui::EventEmitter<NotesCatalogEvent> for NyaTermApp {}
+impl gpui::EventEmitter<NotesCatalogEvent> for ZzClawTermApp {}
 
 /// Requests that the application shell start its orderly shutdown sequence.
 ///
-/// The shell owns persistence and worker shutdown, while `NyaTermApp` owns the
+/// The shell owns persistence and worker shutdown, while `ZzClawTermApp` owns the
 /// user-facing close confirmation. An event keeps those responsibilities
 /// separate without allowing a window-close callback to bypass the dialog.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -148,4 +148,4 @@ pub(crate) enum AppLifecycleEvent {
     NewWindowRequested,
 }
 
-impl gpui::EventEmitter<AppLifecycleEvent> for NyaTermApp {}
+impl gpui::EventEmitter<AppLifecycleEvent> for ZzClawTermApp {}

@@ -1,10 +1,10 @@
 # GPUI Desktop Development
 
-NyaTerm's native interface lives in `crates/zzclawterm-desktop`, while shared controls live in `crates/zzclawterm-ui`. The desktop layer includes GPUI state, views, window interaction, platform adapters, and integration points for background-job results.
+ZzClawTerm's native interface lives in `crates/zzclawterm-desktop`, while shared controls live in `crates/zzclawterm-ui`. The desktop layer includes GPUI state, views, window interaction, platform adapters, and integration points for background-job results.
 
 ## Entry point and windows
 
-`zzclawterm-app` creates the root window and `AppShell`. After storage bootstrap completes, `AppShell` creates the `NyaTermApp` Entity and starts workspace restoration.
+`zzclawterm-app` creates the root window and `AppShell`. After storage bootstrap completes, `AppShell` creates the `ZzClawTermApp` Entity and starts workspace restoration.
 
 Independent settings, connection editor, quick-command, and remote-text-editor windows are created with GPUI `open_window`. Windows exchange Entities, typed state, or explicit callbacks rather than URL routing or message bridges.
 
@@ -25,18 +25,18 @@ crates/zzclawterm-desktop/src/
 
 ## State management
 
-`NyaTermApp` composes focused feature-state structs. A method that only changes one domain should generally live on that state. Keep a thin `NyaTermApp` adapter when GPUI notification, window access, or cross-domain coordination is required.
+`ZzClawTermApp` composes focused feature-state structs. A method that only changes one domain should generally live on that state. Keep a thin `ZzClawTermApp` adapter when GPUI notification, window access, or cross-domain coordination is required.
 
 Follow these ownership rules:
 
 - Each mutable value has one authoritative owner.
-- Do not keep writable mirrors in both `NyaTermApp`/feature state and an Entity store.
+- Do not keep writable mirrors in both `ZzClawTermApp`/feature state and an Entity store.
 - Views read current state directly; they do not publish and read back snapshots during render.
 - Cross-thread work returns through typed events or typed task results in a GPUI update.
 
 ## Views and controls
 
-Helpers that build GPUI elements remain with views or desktop features. Do not move view construction onto pure state merely to reduce the number of `impl NyaTermApp` blocks.
+Helpers that build GPUI elements remain with views or desktop features. Do not move view construction onto pure state merely to reduce the number of `impl ZzClawTermApp` blocks.
 
 Ordinary inputs, selects, menus, switches, and dialogs use the stable component API exposed by `zzclawterm-ui`. Desktop features do not depend directly on `gpui-kit`. Ordinary text fields use `NyaInput`/`NyaInputState` or the id registry in `features/text_inputs.rs`, with definite dimensions around the input.
 

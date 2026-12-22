@@ -387,7 +387,7 @@ fn decoded_rgba_bytes(width: u32, height: u32) -> Option<u64> {
     (bytes <= MAX_DECODED_IMAGE_BYTES).then_some(bytes)
 }
 
-/// NyaTerm intermediate raster container produced by the Sixel decoder:
+/// ZzClawTerm intermediate raster container produced by the Sixel decoder:
 /// `NYAR` + width:u32le + height:u32le + RGBA8 pixels.
 fn unpack_nyar(data: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
     if data.len() < 12 || &data[..4] != b"NYAR" {

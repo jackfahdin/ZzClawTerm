@@ -1,5 +1,5 @@
 use super::transfer_wire::TransferWire;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::short_id;
 use crate::models::{
     TransferJobKind, TransferJobState, TransferJobStatus, TransferPathPromptKind,
@@ -156,7 +156,7 @@ impl Drop for TrzszSessionState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn trzsz_transfer_active(&self, session_id: &str) -> bool {
         self.session
             .trzsz_state(session_id)

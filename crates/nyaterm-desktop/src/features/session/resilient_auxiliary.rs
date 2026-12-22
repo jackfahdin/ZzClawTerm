@@ -1,5 +1,5 @@
 //! Auxiliary SSH reconnects without replacing a Mosh or ET terminal.
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::{Context, Task};
 use zzclawterm_transport::connection_attempt::ConnectionAttempt;
@@ -15,7 +15,7 @@ impl Drop for AuxiliaryJob {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn ensure_resilient_auxiliary_services(
         &mut self,
         cx: &mut Context<Self>,

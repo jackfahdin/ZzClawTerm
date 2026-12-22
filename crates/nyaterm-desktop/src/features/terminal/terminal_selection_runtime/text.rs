@@ -1,7 +1,7 @@
 use gpui::{ClipboardItem, Context};
 use zzclawterm_ui::notification::NyaNotificationKind;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::state::TerminalSelectionTextStatus;
 use crate::models::terminal::TerminalSelectionTextResult;
 use crate::models::{TerminalSelection, TerminalSelectionTextError};
@@ -9,7 +9,7 @@ use crate::models::{TerminalSelection, TerminalSelectionTextError};
 #[cfg(test)]
 mod tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn reanchor_terminal_selection_for_session(
         &mut self,
         session_id: &str,

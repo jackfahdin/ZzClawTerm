@@ -7,7 +7,7 @@ use gpui::{
     px, rgb,
 };
 
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
 use zzclawterm_ui::NyaSwitch;
 
@@ -48,7 +48,7 @@ fn telnet_switch_row(
 
 pub(super) fn connection_editor_telnet_section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let content = match section.editor.section {
         ConnectionEditorSection::Basic => div()
@@ -73,7 +73,7 @@ pub(super) fn connection_editor_telnet_section(
 
 fn telnet_network(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette, fields, ..
@@ -118,7 +118,7 @@ fn telnet_network(
 
 fn telnet_basic(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -155,7 +155,7 @@ fn telnet_basic(
 
 fn telnet_authentication(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     div()
         .flex()
@@ -167,7 +167,7 @@ fn telnet_authentication(
 
 fn telnet_terminal(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -248,7 +248,7 @@ fn telnet_terminal(
 
 fn telnet_compatibility(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -378,7 +378,7 @@ fn telnet_compatibility(
 
 fn telnet_auto_login(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

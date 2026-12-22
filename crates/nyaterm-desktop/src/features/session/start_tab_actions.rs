@@ -2,7 +2,7 @@ use gpui::{Context, Window};
 use zzclawterm_core::{ConnectionType, uuid};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::tab_mouse::TabActionTarget;
 use crate::models::SessionLaunchConfig;
 
@@ -27,7 +27,7 @@ impl StartTabActionContext {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_tab_action_context(
         &self,
         target: &TabActionTarget,

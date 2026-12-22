@@ -1,5 +1,5 @@
 use super::helpers::{submit_transfer_blocking_job, submit_transfer_cancellable_blocking_job};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferBrowserChildrenMenuStatus, TransferBrowserNavigationSnapshot,
     TransferBrowserPathMenuKind, TransferBrowserPathMenuState, TransferJobEvent, TransferJobKind,
@@ -8,7 +8,7 @@ use crate::models::{
 use gpui::Context;
 use zzclawterm_files::sftp::SftpFileEntry;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_transfer_initial_directory_job(
         &mut self,
         cx: &mut Context<Self>,

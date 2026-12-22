@@ -110,7 +110,7 @@ pub(super) fn run(
     .map_err(|error| format!("failed to start update helper: {error}"))?;
 
     if i18n_ready {
-        let title = wide("NyaTerm");
+        let title = wide("ZzClawTerm");
         let instruction = wide(&t!("updater.installing"));
         let content = wide(&stage_label(UpdateStage::Waiting));
         let mut state = DialogState {

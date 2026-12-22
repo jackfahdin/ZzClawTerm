@@ -1,7 +1,7 @@
 use gpui::Context;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::platform::mstsc::{MstscError, MstscTarget};
 
@@ -15,7 +15,7 @@ pub(super) fn error_message(error: MstscError) -> String {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn start_mstsc_connection(
         &mut self,
         connection: zzclawterm_core::SavedConnection,

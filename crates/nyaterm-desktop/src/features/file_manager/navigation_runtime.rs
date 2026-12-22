@@ -1,5 +1,5 @@
 use super::pane::{PaneEndpoint, PaneId, PanePathMenu};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::Context;
 use zzclawterm_files::sftp::RemoteFilePath;
@@ -11,7 +11,7 @@ pub(super) struct ChildrenRequest {
     pub branch: Option<RemoteFilePath>,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn resolve_file_manager_path_home(
         &mut self,
         manager: String,

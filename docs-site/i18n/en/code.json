@@ -53,8 +53,8 @@
   "home.hero.titleTail": {
     "message": "in one desktop terminal"
   },
-  "NyaTerm 将终端会话、远程文件、认证信息、端口转发和配置备份放在同一个桌面应用中，适合日常开发、服务器维护和设备调试。": {
-    "message": "NyaTerm brings terminal sessions, remote files, credentials, port forwarding, and configuration backups into one desktop app for daily development, server maintenance, and device debugging."
+  "ZzClawTerm 将终端会话、远程文件、认证信息、端口转发和配置备份放在同一个桌面应用中，适合日常开发、服务器维护和设备调试。": {
+    "message": "ZzClawTerm brings terminal sessions, remote files, credentials, port forwarding, and configuration backups into one desktop app for daily development, server maintenance, and device debugging."
   },
   "功能展示": {
     "message": "Feature showcase"
@@ -137,8 +137,8 @@
   "同步和恢复可移植配置": {
     "message": "Sync portable configuration"
   },
-  "NyaTerm 可将连接、凭据配置和常用设置打包为加密快照，用于备份、迁移或在多台设备之间同步。": {
-    "message": "NyaTerm can package connections, credential settings, and common preferences into encrypted snapshots for sync across devices."
+  "ZzClawTerm 可将连接、凭据配置和常用设置打包为加密快照，用于备份、迁移或在多台设备之间同步。": {
+    "message": "ZzClawTerm can package connections, credential settings, and common preferences into encrypted snapshots for sync across devices."
   },
   "支持 WebDAV 和 S3 兼容存储": {
     "message": "Supports WebDAV and S3-compatible storage"
@@ -152,8 +152,8 @@
   "更新日志": {
     "message": "Changelog"
   },
-  "查看 NyaTerm 的版本演进与功能更新记录": {
-    "message": "View NyaTerm's release history and feature updates"
+  "查看 ZzClawTerm 的版本演进与功能更新记录": {
+    "message": "View ZzClawTerm's release history and feature updates"
   },
   "项目日志与版本演进": {
     "message": "Project changelog and release evolution"
@@ -173,8 +173,8 @@
   "Linux ARM64": {
     "message": "Linux ARM64"
   },
-  "NyaTerm 产品截图": {
-    "message": "NyaTerm product screenshot"
+  "ZzClawTerm 产品截图": {
+    "message": "ZzClawTerm product screenshot"
   },
   "远程桌面": {
     "message": "Remote desktop"
@@ -242,8 +242,8 @@
   "RDP、VNC 这些功能需要另外安装吗？": {
     "message": "Do features like RDP and VNC need a separate install?"
   },
-  "内置 RDP、VNC、SPICE、Android 和 X11 Server 等功能由独立的原生组件提供。第一次用到时 NyaTerm 会询问是否下载，也可以提前在应用的“插件”中安装，或者下载离线包后从文件导入。": {
-    "message": "Built-in RDP, VNC, SPICE, Android, and the X11 Server are provided by separate native components. NyaTerm asks before downloading one the first time it is needed; you can also install it ahead of time under Plugins in the app, or download an offline package and import it from a file."
+  "内置 RDP、VNC、SPICE、Android 和 X11 Server 等功能由独立的原生组件提供。第一次用到时 ZzClawTerm 会询问是否下载，也可以提前在应用的“插件”中安装，或者下载离线包后从文件导入。": {
+    "message": "Built-in RDP, VNC, SPICE, Android, and the X11 Server are provided by separate native components. ZzClawTerm asks before downloading one the first time it is needed; you can also install it ahead of time under Plugins in the app, or download an offline package and import it from a file."
   },
   "查看插件与组件": {
     "message": "Plugins and components"
@@ -392,8 +392,8 @@
   "平台": {
     "message": "Platforms"
   },
-  "适用的 NyaTerm 版本": {
-    "message": "Compatible NyaTerm versions"
+  "适用的 ZzClawTerm 版本": {
+    "message": "Compatible ZzClawTerm versions"
   },
   "离线安装包": {
     "message": "Offline packages"
@@ -410,8 +410,8 @@
   "插件": {
     "message": "Plugins"
   },
-  "NyaTerm 的官方原生组件与 WASM 扩展：按需安装、签名校验、按范围授权": {
-    "message": "Official native components and WASM extensions for NyaTerm: installed on demand, signature-verified, and authorized per scope"
+  "ZzClawTerm 的官方原生组件与 WASM 扩展：按需安装、签名校验、按范围授权": {
+    "message": "Official native components and WASM extensions for ZzClawTerm: installed on demand, signature-verified, and authorized per scope"
   },
   "需要时再安装的组件与扩展": {
     "message": "Components and extensions, installed when you need them"
@@ -500,8 +500,8 @@
   "原生组件": {
     "message": "Native components"
   },
-  "下载 NyaTerm": {
-    "message": "Download NyaTerm"
+  "下载 ZzClawTerm": {
+    "message": "Download ZzClawTerm"
   },
   "全部安装包": {
     "message": "All packages"
@@ -554,8 +554,8 @@
   "Ubuntu 20.04 请使用 {compat}；Arch Linux 可以从 AUR 安装 {aur}。": {
     "message": "On Ubuntu 20.04, use the {compat}. Arch Linux users can install {aur} from the AUR."
   },
-  "下载适用于 Windows、macOS 和 Linux 的 NyaTerm 安装包": {
-    "message": "Download NyaTerm packages for Windows, macOS and Linux"
+  "下载适用于 Windows、macOS 和 Linux 的 ZzClawTerm 安装包": {
+    "message": "Download ZzClawTerm packages for Windows, macOS and Linux"
   },
   "适用于 Windows、macOS 和 Linux。": {
     "message": "Available for Windows, macOS and Linux."

@@ -23,7 +23,7 @@ use zzclawterm_transport::{SessionEvent, SessionManager, TelnetSessionConfig};
 
 use super::{ActiveRun, PendingKind, PendingSession, ScriptBindings, ScriptLease, ScriptTarget};
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     test_support::{app_with_visible_local_session, session_focus_test_window},
 };
 use crate::models::SessionLaunchConfig;
@@ -33,7 +33,7 @@ type Reply = oneshot::Receiver<Result<HostResponse, AutomationError>>;
 
 struct Fixture {
     cx: TestAppContext,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     manager: Arc<SessionManager>,
     _cleanup: TestAppCleanup,
     _root: TestConfigDir,
@@ -214,7 +214,7 @@ fn session(response: HostResponse) -> SessionConnection {
 }
 
 fn boundary(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     kind: PendingKind,
     reply: oneshot::Sender<Result<HostResponse, AutomationError>>,
 ) {

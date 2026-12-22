@@ -23,7 +23,7 @@ pub enum AgentError {
     #[error("This Agent strategy has not passed the strict execution policy")]
     UnsupportedStrategy,
     #[error(
-        "Codex configuration cannot be isolated for NyaTerm MCP execution; existing history is preserved"
+        "Codex configuration cannot be isolated for ZzClawTerm MCP execution; existing history is preserved"
     )]
     PolicyUnavailable,
     #[error("Agent startup or transport failed")]

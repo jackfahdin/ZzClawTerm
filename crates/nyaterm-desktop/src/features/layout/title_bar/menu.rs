@@ -8,13 +8,13 @@ use zzclawterm_core::packaging;
 use zzclawterm_ui::{NyaAppMenuBar, NyaDialogWindowExt as _, NyaMenuItem};
 
 use super::definition::{TitleMenuCommand, TitleMenuDefinition, TitleMenuKind};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     ActivityBarEntry, ActivityBarZone, NavItem, PanelOpenMode, PanelSide, SettingsTab,
     SmartSplitMode, TitleMenu,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn title_menu_command_enabled(&self, command: &TitleMenuCommand, cx: &App) -> bool {
         if self.security.screen_locked() && *command != TitleMenuCommand::About {
             return false;
@@ -495,7 +495,7 @@ impl NyaTermApp {
                 .icon("icons/menu/article.svg")
                 .command(TitleMenuCommand::ViewLogs),
             TitleMenuDefinition::separator(),
-            TitleMenuDefinition::action(format!("{} NyaTerm", t!("menu.about")))
+            TitleMenuDefinition::action(format!("{} ZzClawTerm", t!("menu.about")))
                 .icon("icons/menu/info.svg")
                 .command(TitleMenuCommand::About),
         ]);
@@ -766,7 +766,7 @@ mod tests {
     use zzclawterm_ui::NyaMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::layout::title_bar::definition::{TitleMenuCommand, TitleMenuKind};
     use crate::features::update::{UpdateCheckKind, UpdateEvent};
     use crate::models::TitleMenu;
@@ -814,7 +814,7 @@ mod tests {
     }
 
     struct ShortcutCommandWindow {
-        app: gpui::Entity<NyaTermApp>,
+        app: gpui::Entity<ZzClawTermApp>,
         focus: gpui::FocusHandle,
     }
 
@@ -1094,7 +1094,7 @@ mod tests {
         ))
     }
 
-    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         let root = unique_test_dir();
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
@@ -1108,7 +1108,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     #[test]

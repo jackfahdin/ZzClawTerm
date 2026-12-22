@@ -5,7 +5,7 @@ use super::basis::{
 use super::fields::{BatchFieldKey, FieldBasis};
 use super::options;
 use super::{ASSET_BATCH_SELECT_PREFIX, ASSET_BATCH_TEXT_PREFIX};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::TextInputSetup;
 use gpui::{Context, PathPromptOptions, SharedString, Window};
 use zzclawterm_core::models::SshProfile;
@@ -48,7 +48,7 @@ struct PreparedAssetBatchUpdates {
     summary: AssetBatchSaveSummary,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Open the editor for the current asset selection. Creating the widget
     /// entities here, in an event handler, keeps the render path read-only.
     ///

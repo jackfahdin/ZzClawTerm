@@ -5,12 +5,12 @@ use gpui::{
 use zzclawterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::BottomPanelMode;
 use crate::send_command::SendCommandDataType;
 
 struct CommandPanelFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     width: f32,
 }
 
@@ -106,7 +106,7 @@ fn command_panel_keeps_editor_and_action_inside_empty_workspace_at_all_sizes() {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     app.update(&mut cx, |app, cx| {
         app.sync_component_theme(cx);
         app.set_bottom_panel_mode(BottomPanelMode::CommandSend);
@@ -389,7 +389,7 @@ fn command_send_target_picker_native_preview() {
     use std::time::Duration;
 
     struct PickerPreview {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         send_tabs: bool,
     }
     impl Render for PickerPreview {
@@ -472,7 +472,7 @@ fn command_send_target_picker_native_preview() {
                 startup_restore: cx.new(|_| StartupRestoreStore::default()),
                 overlays: cx.new(|_| OverlayStore::default()),
             };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             app.update(cx, |app, cx| {
                 app.sync_component_theme(cx);
                 rust_i18n::set_locale("zh-CN");
@@ -995,7 +995,7 @@ fn command_send_payload_menu_toggles_escapes_only_for_idle_text_tabs() {
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let root = TestTempDir::new("zzclawterm-send-escape-menu");
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
-    let escape_item = |app: &NyaTermApp, cx: &mut Context<NyaTermApp>| {
+    let escape_item = |app: &ZzClawTermApp, cx: &mut Context<ZzClawTermApp>| {
         let state = app.send_command_bar_view_state(cx);
         app.send_command_payload_menu(&state, cx)
             .into_iter()

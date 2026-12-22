@@ -1,10 +1,10 @@
 use super::general_interaction::SettingsSaveKind;
-use crate::features::{NyaTermApp, transfers::duplicate_policy_label};
+use crate::features::{ZzClawTermApp, transfers::duplicate_policy_label};
 use gpui::Context;
 use zzclawterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn update_host_key_policy(
         &mut self,
         policy: &'static str,

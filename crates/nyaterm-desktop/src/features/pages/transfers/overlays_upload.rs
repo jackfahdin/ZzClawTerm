@@ -8,13 +8,13 @@ use gpui::{
 };
 use zzclawterm_ui::{NyaScrollable, NyaTooltip};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserUploadMenuState, TransferPathPromptKind};
 use crate::theme::ThemePalette;
 
 use super::transfer_menu_position;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::pages::transfers) fn open_transfer_browser_upload_menu(
         &mut self,
         event: &MouseDownEvent,

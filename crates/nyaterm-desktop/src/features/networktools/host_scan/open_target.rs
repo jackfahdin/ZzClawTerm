@@ -15,7 +15,7 @@ use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
 use zzclawterm_core::{ConnectionType, SavedConnection};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::SavedConnectionStartOptions;
 
 /// What one open protocol cell stands for.
@@ -35,9 +35,9 @@ pub(in crate::features) struct HostScanTarget {
 /// window, and handing focus to a terminal that belongs to another window would
 /// focus nothing. The scan window keeps focus and the new tab appears behind it.
 pub(in crate::features) fn open_target(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     target: &HostScanTarget,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) {
     if let Some(connection) = matching_saved_connection(app.connection_state.connections(), target)
     {

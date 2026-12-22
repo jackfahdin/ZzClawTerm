@@ -3,10 +3,10 @@ use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{ActivityBarEntry, TitleMenu};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn workspace_tools_controls(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let metrics = self.effective_ui_metrics();
         let focus = self.workspace_focus_active();

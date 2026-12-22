@@ -267,11 +267,11 @@ fn resolve_github_gist_id(
             access_token,
         )
         .json(&serde_json::json!({
-            "description": "NyaTerm encrypted cloud sync storage",
+            "description": "ZzClawTerm encrypted cloud sync storage",
             "public": false,
             "files": {
                 "zzclawterm-readme.txt": {
-                    "content": "This private gist stores encrypted NyaTerm cloud sync objects."
+                    "content": "This private gist stores encrypted ZzClawTerm cloud sync objects."
                 }
             }
         }))
@@ -313,7 +313,7 @@ fn response_error(response: Response, operation: &str) -> String {
 fn github_client() -> Result<Client, String> {
     Client::builder()
         .timeout(Duration::from_secs(30))
-        .user_agent("NyaTerm")
+        .user_agent("ZzClawTerm")
         .build()
         .map_err(map_http_error)
 }

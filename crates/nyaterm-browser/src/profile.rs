@@ -19,7 +19,7 @@ impl Profile {
             .unwrap_or_else(std::env::temp_dir);
         Self(Arc::new(Inner {
             path: base
-                .join("NyaTerm")
+                .join("ZzClawTerm")
                 .join("browser-v2")
                 .join(uuid::Uuid::new_v4().to_string()),
             lease: Mutex::new(None),

@@ -1,10 +1,10 @@
 //! Connection editor selectors presentation.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::ConnectionEditorSelect;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn focus_connection_editor_select(
         &self,
         select: ConnectionEditorSelect,

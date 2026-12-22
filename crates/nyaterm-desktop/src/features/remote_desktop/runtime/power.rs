@@ -18,7 +18,7 @@ use std::time::{Duration, Instant, SystemTime};
 use gpui::Context;
 use zzclawterm_remote_desktop::RemoteDesktopViewState;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// Sleep shorter than this leaves the server-side session and its transport
 /// plausibly intact; longer sleeps are rebuilt without probing.
@@ -107,7 +107,7 @@ pub(in crate::features::remote_desktop) fn resume_action(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Entry point from the process-wide platform power observer.
     pub(crate) fn handle_system_power_event(
         &mut self,

@@ -9,12 +9,12 @@ use super::{
     ScriptBindings, ScriptTarget,
     ui_state::{BindingChoice, BindingValue, ScriptBindingRow, ScriptRunPrompt},
 };
-use crate::features::{NyaTermApp, commands::automation::AutomationPage};
+use crate::features::{ZzClawTermApp, commands::automation::AutomationPage};
 use crate::models::{
     CredentialAutofillTarget, SessionLaunchConfig, credential_autofill_target_display_name,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn prepare_script_bindings(
         &mut self,
         document: TerminalMacro,

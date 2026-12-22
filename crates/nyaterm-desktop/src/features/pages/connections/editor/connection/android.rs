@@ -1,6 +1,6 @@
 use super::super::super::list::{editor_stepper_field, required};
 use super::{ConnectionEditorSectionContext, editor_field};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::android::labels::device_status_label;
 use crate::models::{ConnectionEditorField, ConnectionEditorSection};
 use gpui::{Context, div, prelude::*, px, rgb};
@@ -8,10 +8,10 @@ use zzclawterm_ui::NyaSwitch;
 use rust_i18n::t;
 
 pub(super) fn section(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     section: ConnectionEditorSectionContext<'_>,
     snapshot: zzclawterm_android::devices::DeviceSnapshot,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

@@ -4,9 +4,9 @@ use zzclawterm_ui::NyaButtonVariant;
 use rust_i18n::t;
 
 use super::button;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_macro_controls(
         &mut self,
         cx: &mut Context<Self>,

@@ -1,5 +1,5 @@
 use super::errors::format_rdp_error;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::status::ShellStatus;
 use gpui::Bounds;
 use gpui::Context;
@@ -36,7 +36,7 @@ pub(super) fn remote_cursor_repaint_interval(software_renderer: bool) -> Duratio
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn clear_remote_composition(
         &mut self,
         session_id: &str,

@@ -2,7 +2,7 @@ pub(crate) use zzclawterm_terminal::terminal_byte_index_for_cell_col;
 #[cfg(test)]
 pub(crate) use zzclawterm_terminal::{TerminalTextCell, terminal_text_cells};
 pub(crate) use zzclawterm_terminal_gpui::{
-    NyaTerminalElement, NyaTerminalLayoutCache, TerminalBufferMatch, TerminalGridSelection,
+    ZzClawTerminalElement, ZzClawTerminalLayoutCache, TerminalBufferMatch, TerminalGridSelection,
     TerminalKeyMode, TerminalKeywordHighlightConfig, TerminalKeywordHighlightSnapshot,
     TerminalKeywordHighlighter, TerminalLineDecorations, compile_terminal_keyword_highlighter,
     terminal_font_features, terminal_key_bytes_with_mode, terminal_key_release_bytes_with_mode,

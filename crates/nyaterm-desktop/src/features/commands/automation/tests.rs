@@ -10,7 +10,7 @@ use zzclawterm_core::{
 use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
 
 use super::{AutomationKind, AutomationPage};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::commands::terminal_scripts::ScriptBindings;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::features::view_widgets::init_child_window_key_bindings;
@@ -23,7 +23,7 @@ impl Render for ParentHost {
     }
 }
 
-pub(super) fn parent_window(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> NyaWindowHandle {
+pub(super) fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> NyaWindowHandle {
     cx.update(init_child_window_key_bindings);
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let focus = app.read_with(cx, |app, _| app.terminal.input_focus().clone());
@@ -45,7 +45,7 @@ pub(super) fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-pub(super) fn child_window(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> VisualTestContext {
+pub(super) fn child_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> VisualTestContext {
     cx.run_until_parked();
     let handle = app.read_with(cx, |app, _| {
         app.commands

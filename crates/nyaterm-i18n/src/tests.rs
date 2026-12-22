@@ -328,7 +328,7 @@ fn shared_backend_matches_every_source_translation_without_fallback() {
 
 /// Entries whose `{{..}}` is literal text rather than an i18n slot.
 ///
-/// Quick-command and macro help document NyaTerm's own variable syntax.
+/// Quick-command and macro help document ZzClawTerm's own variable syntax.
 /// These examples must render literally, never be interpolated by `t!`.
 const HANDLEBARS_IS_LITERAL: &[&str] = &["quickCommands.syntaxHelp", "macro.variableHint"];
 

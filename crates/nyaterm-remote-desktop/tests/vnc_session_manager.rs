@@ -274,7 +274,7 @@ fn auto_security_without_password_connects_to_a_no_auth_server() {
 /// A busy server splits one update into far more rectangles than the old 1024
 /// ceiling allowed. Even the maximum u16 rectangle count is legal RFB and
 /// must produce every frame instead of failing the session with a protocol error
-/// (NyaTerm issue #1045).
+/// (ZzClawTerm issue #1045).
 #[test]
 #[ignore = "requires independently built native helper"]
 fn busy_update_with_maximum_rectangle_count_keeps_the_session_alive() {

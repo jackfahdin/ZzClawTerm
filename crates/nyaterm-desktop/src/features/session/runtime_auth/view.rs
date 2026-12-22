@@ -9,7 +9,7 @@ use rust_i18n::t;
 
 use super::state::{AuthMethod, SaveDestination};
 use crate::features::root::SSH_AUTH_OVERLAY_PADDING_PX;
-use crate::features::{NyaTermApp, session::CredentialPromptState, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, session::CredentialPromptState, text_inputs::TextInputSetup};
 
 const CARD_PADDING_PX: f32 = 24.;
 const CARD_BORDER_PX: f32 = 1.;
@@ -31,7 +31,7 @@ pub(in crate::features) fn server_message_text(messages: &SshAuthMessages) -> St
     .join("\n\n")
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn ssh_server_messages(
         &self,
         messages: &SshAuthMessages,

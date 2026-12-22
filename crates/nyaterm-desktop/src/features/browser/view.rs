@@ -14,7 +14,7 @@ use zzclawterm_browser::{BrowserCommand, PhysicalRect};
 use zzclawterm_ui::{NyaButton, NyaContextMenu, NyaIconButton, NyaInput, NyaMenuItem, NyaTooltip};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::browser::{MAX_ZOOM_MILLI, MIN_ZOOM_MILLI};
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::models::WorkspaceTabId;
@@ -90,7 +90,7 @@ fn browser_error_text(error: &str, context: FailureContext<'_>) -> String {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn browser_tab_content(
         &mut self,
         id: &str,

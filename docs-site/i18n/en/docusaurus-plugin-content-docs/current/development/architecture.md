@@ -1,6 +1,6 @@
 # Architecture
 
-NyaTerm is a native Rust desktop application built with **GPUI**. Its interface, terminal emulator, connection transports, and persistence implementation live in one Cargo workspace without a browser runtime or an IPC bridge.
+ZzClawTerm is a native Rust desktop application built with **GPUI**. Its interface, terminal emulator, connection transports, and persistence implementation live in one Cargo workspace without a browser runtime or an IPC bridge.
 
 ## Layers
 
@@ -8,7 +8,7 @@ NyaTerm is a native Rust desktop application built with **GPUI**. Its interface,
 zzclawterm-app
   └─ starts GPUI, registers assets, creates the root window
        └─ zzclawterm-desktop
-            ├─ AppShell / NyaTermApp / feature state / views
+            ├─ AppShell / ZzClawTermApp / feature state / views
             ├─ zzclawterm-i18n              shared catalogs and locale normalization
             ├─ zzclawterm-completion-runtime completion worker and spec loader
             ├─ zzclawterm-ui                shared GPUI controls and theme
@@ -57,15 +57,15 @@ The main responsibilities are:
 2. Register embedded assets and shared components with GPUI.
 3. Create the native root window and an `AppShell` Entity.
 4. Let `AppShell` start `StoreRuntime` and load the bootstrap snapshot asynchronously.
-5. After validation succeeds, create `NyaTermApp`, then restore the window layout and sessions.
+5. After validation succeeds, create `ZzClawTermApp`, then restore the window layout and sessions.
 
 `AppShell` also owns application-level loading, recovery, and pre-exit flushing. A storage startup failure enters a recovery view instead of constructing the main application from unvalidated data.
 
 ## State ownership
 
-`NyaTermApp` is the GPUI composition center, while focused feature-state structs own major UI domains such as connections, sessions, terminal presentation, transfers, settings, security, AI, sync, and remote operations.
+`ZzClawTermApp` is the GPUI composition center, while focused feature-state structs own major UI domains such as connections, sessions, terminal presentation, transfers, settings, security, AI, sync, and remote operations.
 
-Each value has one writable owner. The remaining independent Entity stores own only state that `NyaTermApp` does not own:
+Each value has one writable owner. The remaining independent Entity stores own only state that `ZzClawTermApp` does not own:
 
 - `StartupRestoreStore` for the startup restore queue
 - `OverlayStore` for the quick-switch overlay

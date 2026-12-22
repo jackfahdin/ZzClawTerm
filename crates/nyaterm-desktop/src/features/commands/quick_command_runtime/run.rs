@@ -6,7 +6,7 @@ use zzclawterm_core::{AiCommandCard, AppendAiAuditRequest, QuickCommand, QuickCo
 use zzclawterm_store::StoreDomain;
 use std::time::{Duration, Instant};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::commands::staged::{
     StagedCommandDelay, StagedCommandHistory, StagedQuickCommandTarget,
 };
@@ -55,7 +55,7 @@ impl QuickCommandSendPlan {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn save_ai_command_card_by_id(
         &mut self,
         card_id: String,

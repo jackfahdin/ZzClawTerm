@@ -138,11 +138,11 @@ fn sftp_service_round_trips_file_manager_operations() -> anyhow::Result<()> {
         service.create_file_path(&remote_file, Some(0o640))?;
 
         let saved =
-            service.write_text_file(&remote_file, "hello from NyaTerm\n", None, None, true)?;
+            service.write_text_file(&remote_file, "hello from ZzClawTerm\n", None, None, true)?;
         anyhow::ensure!(matches!(saved, SftpWriteTextResult::Saved { .. }));
 
         let text = service.read_text_file(&remote_file, 1024)?;
-        anyhow::ensure!(text.content == "hello from NyaTerm\n");
+        anyhow::ensure!(text.content == "hello from ZzClawTerm\n");
 
         let properties = service.file_properties(&remote_file)?;
         anyhow::ensure!(properties.name == "file2.txt");

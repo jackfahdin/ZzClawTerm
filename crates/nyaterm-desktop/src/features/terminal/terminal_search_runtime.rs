@@ -1,7 +1,7 @@
 use crate::features::terminal::terminal_surface::{
     TerminalOverviewMarker, TerminalOverviewMarkerKind,
 };
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{
     RecordingWriteEvent, TerminalFrameSearchKey, TerminalFrameSearchPurpose,
     TerminalFrameSearchResult, TerminalSelection, terminal_frame_search_result_is_current,
@@ -74,7 +74,7 @@ pub(in crate::features) fn terminal_search_index_for_position(
         .min(occurrences.len().saturating_sub(1))
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_terminal_search(
         &mut self,
         window: &mut Window,
@@ -862,12 +862,12 @@ mod tests {
 
     #[test]
     fn terminal_search_keyboard_navigates_without_restarting_and_restores_focus() {
-        use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+        use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
         use gpui::{
             AppContext as _, InteractiveElement as _, IntoElement, ParentElement as _, Render,
             Styled as _,
         };
-        struct FindWindow(gpui::Entity<NyaTermApp>);
+        struct FindWindow(gpui::Entity<ZzClawTermApp>);
         impl Render for FindWindow {
             fn render(
                 &mut self,

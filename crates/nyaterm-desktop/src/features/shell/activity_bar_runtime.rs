@@ -5,7 +5,7 @@ use gpui::{
 use zzclawterm_core::truncate_preview;
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, runtime_jobs::ActivitySide, view_widgets::mono_icon};
+use crate::features::{ZzClawTermApp, runtime_jobs::ActivitySide, view_widgets::mono_icon};
 use crate::models::{
     ActivityBarContextMenuState, ActivityBarContextTarget, ActivityBarEntry,
     ActivityBarLayoutState, ActivityBarZone, BottomPanelMode, NavItem, PanelSide,
@@ -64,7 +64,7 @@ impl Render for ActivityBarDragPreview {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn activity_side_has_items(&self, side: ActivitySide) -> bool {
         let zones = match side {
             ActivitySide::Left => [ActivityBarZone::LeftTop, ActivityBarZone::LeftBottom],
@@ -685,11 +685,11 @@ mod tests {
     use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::{ActivityBarZone, NavItem, PanelOpenMode, PanelSide};
     use crate::test_support::TestConfigDir;
 
-    fn test_app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<NyaTermApp> {
+    fn test_app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<ZzClawTermApp> {
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.to_path_buf(),
@@ -702,7 +702,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     #[test]

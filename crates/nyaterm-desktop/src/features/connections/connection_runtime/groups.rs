@@ -4,10 +4,10 @@ use gpui::{Context, KeyDownEvent, Window};
 use zzclawterm_core::{Group, uuid};
 use zzclawterm_store::StoreDomain;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::ConnectionGroupEditorMode;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_connection_group_editor(
         &mut self,
         group_id: Option<String>,

@@ -105,7 +105,7 @@ pub(in crate::features) struct SessionStartTabPlacement {
 
 pub(in crate::features::session) struct SessionStartFeatureState {
     pub(super) tx: UnboundedSender<SessionStartResult>,
-    /// Taken once by `NyaTermApp::start_session_start_event_drain`, which owns
+    /// Taken once by `ZzClawTermApp::start_session_start_event_drain`, which owns
     /// delivery from then on. `None` afterwards, so a second start is a no-op.
     pub(super) rx: Option<UnboundedReceiver<SessionStartResult>>,
     pub(super) pending: HashMap<String, PendingSessionStart>,

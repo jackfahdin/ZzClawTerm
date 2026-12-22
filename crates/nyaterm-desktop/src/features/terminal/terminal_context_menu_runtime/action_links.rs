@@ -4,7 +4,7 @@ use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTooltip};
 
 use crate::action_links::ActionLinkTarget;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 use super::helpers::{clamp_menu_position, terminal_ctx_item_with_icon};
 
@@ -35,7 +35,7 @@ fn mac_sample_runs(sample: &str) -> Vec<(&str, bool)> {
     runs
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn action_link_menu_overlay(
         &mut self,
         cx: &mut Context<Self>,

@@ -944,7 +944,7 @@
 
 ### 新增
 
-- **ssh:** 从远端 Bash 历史中清除 NyaTerm Shell 集成注入命令，包括关闭 cmdhist 的 Shell。
+- **ssh:** 从远端 Bash 历史中清除 ZzClawTerm Shell 集成注入命令，包括关闭 cmdhist 的 Shell。
 
 ### 变更
 
@@ -973,7 +973,7 @@
 
 ### 新增
 
-- **mcp:** 新增 NyaTerm MCP 辅助程序、活动会话报告、打开会话请求、权限模式及基于 Windows ACL 的发现支持。
+- **mcp:** 新增 ZzClawTerm MCP 辅助程序、活动会话报告、打开会话请求、权限模式及基于 Windows ACL 的发现支持。
 - **security:** 将锁屏拆分为独立的启动锁定和空闲锁定设置。
 - **ssh:** 新增 SSH config 导入，支持 ProxyJump 与多跳连接。
 - **sftp:** 新增可配置的 SFTP 流水线深度，以及文件属性中的符号链接目标管理。
@@ -1208,7 +1208,7 @@
 
 ### 新增
 
-- **external-open:** 新增外部连接打开处理、URL 解析、已保存连接匹配和确认对话框，可从 NyaTerm 外部打开连接链接。
+- **external-open:** 新增外部连接打开处理、URL 解析、已保存连接匹配和确认对话框，可从 ZzClawTerm 外部打开连接链接。
 - **terminal:** 新增 `TerminalFitScheduler` 与相关测试，增强搜索生命周期 hooks，支持终端外部文件拖放，并在重连和可见性变化后更可靠地刷新终端布局与输出。
 - **session:** 新增会话附加支持和休眠日志。
 - **sftp:** 新增带 controller 支持的远程文件复制，并在远程文件写入时恢复权限。
@@ -1335,7 +1335,7 @@
 - **connections:** 新增批量删除支持，并恢复上次打开连接和分组展开状态。
 - **webview:** 支持阻止 webview 内容拦截保留快捷键。
 - **fonts:** 新增 JetBrainsMono Nerd Font Mono 并更新字体默认值。
-- **xterm:** 为 NyaTerm 隔离 xterm WebGL texture atlas。
+- **xterm:** 为 ZzClawTerm 隔离 xterm WebGL texture atlas。
 - **build:** 新增解锁救援脚本和 xterm WebGL post-install patch。
 - **docker:** 新增 Docker sudo 密码处理。
 - **security-auth:** 新增已保存密码认证、凭据解锁动作、凭据重排、Tab 键凭据选择，以及感知活动会话的 OTP 管理。
@@ -1569,7 +1569,7 @@
 
 ### 文档
 
-- **README:** 新增 NyaTerm 的 Arch Linux 安装说明。
+- **README:** 新增 ZzClawTerm 的 Arch Linux 安装说明。
 
 ## [1.1.5] - 2026-06-09
 
@@ -1638,7 +1638,7 @@
 - **panel:** 增强发送命令面板的 shell 命令功能。
 - **recording:** 实现会话录制，包括开始/停止、保存转录文本和内存限制设置。
 - **file-explorer:** 在路径栏中新增按会话维度的目录历史。
-- **import:** 在导入对话框中支持从 NyaTerm JSON 格式导入会话。
+- **import:** 在导入对话框中支持从 ZzClawTerm JSON 格式导入会话。
 - **security:** 增强主密码管理，改进校验和界面。
 - **quick-commands:** 新增用于删除和重命名快捷命令分类的对话框。
 - **docs-site:** 新增离线本地搜索。
@@ -1710,7 +1710,7 @@
 
 - **ssh:** 在 SSH 表单中引入 `none` 认证模式，丰富连接选项。
 - **runtime:** 实现便携模式支持，并新增 Windows 便携版 zip 发布。
-- **quick-commands:** 新增快捷命令导入对话框，支持 WindTerm 和 NyaTerm 格式。
+- **quick-commands:** 新增快捷命令导入对话框，支持 WindTerm 和 ZzClawTerm 格式。
 - **terminal:** 新增断开会话功能。
 - **file-explorer:** 为文件项实现内联重命名。
 - **file-transfer:** 增强进度跟踪并新增清空全部操作。
@@ -1865,12 +1865,12 @@
 - **connections:** 增强连接管理，加入最近连接跟踪，并补充对应本地化文案。
 - **downloads:** 增强下载平台管理，支持架构识别和动态获取发布资产。
 - **release:** 新增 Cloudflare R2 发布流程和用于发布资产上传的 GitHub Actions 工作流。
-- **branding:** 更新 NyaTerm logo SVG，使用新的渐变和眼部镂空遮罩。
+- **branding:** 更新 ZzClawTerm logo SVG，使用新的渐变和眼部镂空遮罩。
 
 ### 变更
 
 - **shell:** 移除 ShellKind 及相关逻辑中的 PowerShell 支持。
-- **branding:** 将文档和代码库中的 Dragonfly 引用替换为 NyaTerm。
+- **branding:** 将文档和代码库中的 Dragonfly 引用替换为 ZzClawTerm。
 - **updater:** 更新 Tauri updater endpoint，以改进版本获取流程。
 - **deps:** 新增 strip-ansi-escapes 和 vte 依赖，以提升终端输出处理的可靠性。
 - **ci:** 清理过期的调试发布工作流。
@@ -2177,7 +2177,7 @@
 ### 新增
 
 - **clipboard:** 实现 readClipboardText 函数，并更新终端组件以使用它访问剪贴板。
-- **demos:** 新增多种演示脚本，用于展示 NyaTerm 的终端特性，包括动作链接、文件监听、关键词高亮和结构化输出。
+- **demos:** 新增多种演示脚本，用于展示 ZzClawTerm 的终端特性，包括动作链接、文件监听、关键词高亮和结构化输出。
 - **activesessions:** 增强 ActiveSessions 组件，加入搜索功能、会话重连/断开操作，并改进会话展示界面。
 - **file-explorer:** 重构 DeleteDialog 以处理多文件删除，并改进界面；同时更新 FileExplorer 以支持批量删除操作。
 - **resource-monitor:** 实现刷新按钮，并使用 async/await 改进统计信息获取流程；同时增加加载状态管理。
@@ -2191,7 +2191,7 @@
 
 ### 文档
 
-- 更新 README 和用户指南，增强对 NyaTerm 功能、会话类型和终端能力的说明，并新增工作区布局、安全和网络配置等章节。
+- 更新 README 和用户指南，增强对 ZzClawTerm 功能、会话类型和终端能力的说明，并新增工作区布局、安全和网络配置等章节。
 - **sidebars:** 更新指南章节，加入会话类型、布局和认证等主题，并重新组织现有条目以提升清晰度。
 
 ## [0.7.0] - 2026-04-12
@@ -2468,7 +2468,7 @@
 - **assets:** 更新应用图标和 logo 资源，并移除未使用的 SVG。
 - **cleanup:** 更新 tauri 配置并移除未使用资源。
 - **i18n:** 在整个应用中集成 i18next。
-- **ui:** 将页面标题从 `NyaTerm Terminal` 更新为 `NyaTerm`。
+- **ui:** 将页面标题从 `ZzClawTerm Terminal` 更新为 `ZzClawTerm`。
 - 更新滚动条样式。
 - 更新全局 UI、布局可见性和主题配置。
 - 采用 shadcn/ui 组件。

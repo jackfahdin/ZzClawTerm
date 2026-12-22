@@ -2,7 +2,7 @@ use super::operations::FileManagerSelection;
 use super::pane::{PaneEndpoint, PaneId};
 use super::view::FileManagerNameKind;
 use super::workspace::{FileManagerListResult, FileManagerWorkspace};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::features::text_inputs::TextInputSetup;
 use crate::features::transfers::file_operations::{
@@ -14,7 +14,7 @@ use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService}
 use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn file_browser_backend_for_endpoint(
         &self,
         endpoint: &PaneEndpoint,

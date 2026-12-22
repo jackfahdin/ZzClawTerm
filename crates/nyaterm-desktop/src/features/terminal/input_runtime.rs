@@ -1,9 +1,9 @@
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::AiInputField;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Apply an edit from one of the AI settings inputs.
     pub(in crate::features) fn apply_ai_input(
         &mut self,

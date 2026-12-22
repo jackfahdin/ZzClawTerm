@@ -131,7 +131,7 @@ def main():
         (output / name).unlink(missing_ok=True)
     dist = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("dist")
     arch = architecture()
-    archives = list(dist.glob("NyaTerm_*_linux_{}_glibc231.tar.gz".format(arch.artifact)))
+    archives = list(dist.glob("ZzClawTerm_*_linux_{}_glibc231.tar.gz".format(arch.artifact)))
     if len(archives) != 1:
         raise RuntimeError("expected exactly one newly built focal archive in dist")
     with tempfile.TemporaryDirectory() as directory:
@@ -139,7 +139,7 @@ def main():
         with tarfile.open(archives[0]) as archive:
             archive.extractall(directory)
         application = next(Path(directory).glob("*/zzclawterm"))
-        debs = list(dist.glob("NyaTerm_*_linux_{}_glibc231.deb".format(arch.artifact)))
+        debs = list(dist.glob("ZzClawTerm_*_linux_{}_glibc231.deb".format(arch.artifact)))
         if debs:
             if len(debs) != 1:
                 raise RuntimeError("expected one focal deb")
@@ -163,9 +163,9 @@ def main():
                     if process.poll() is not None:
                         raise RuntimeError("application exited: inspect application.log")
                     tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-                    window = re.search(r'(0x[0-9a-f]+) "NyaTerm(?: Preview)?".*?1280x800', tree)
+                    window = re.search(r'(0x[0-9a-f]+) "ZzClawTerm(?: Preview)?".*?1280x800', tree)
                     if window:
-                        wm_class = re.search(r'\("(zzclawterm(?:-preview)?)" "(NyaTerm(?: Preview)?)"\)', window[0])
+                        wm_class = re.search(r'\("(zzclawterm(?:-preview)?)" "(ZzClawTerm(?: Preview)?)"\)', window[0])
                         if not wm_class:
                             # GPUI maps the native window before constructing the
                             # root view, where the X11 class is installed.
@@ -185,7 +185,7 @@ def main():
                         print("PASS: packaged application window and screenshot captured")
                         return
                     time.sleep(0.5)
-                raise RuntimeError("no rendered NyaTerm window within 60 seconds")
+                raise RuntimeError("no rendered ZzClawTerm window within 60 seconds")
             finally:
                 if process.poll() is None:
                     os.killpg(process.pid, signal.SIGTERM)

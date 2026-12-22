@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::event_wake::{ANY_INTEREST, EventWake};
 use futures::StreamExt as _;
 use gpui::{
@@ -7,7 +7,7 @@ use gpui::{
 use std::sync::Arc;
 
 pub(super) struct AndroidSurface {
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     id: String,
     wake: EventWake,
     bound_attempt: Option<u64>,
@@ -18,7 +18,7 @@ pub(super) struct AndroidSurface {
     _events: Task<()>,
 }
 impl AndroidSurface {
-    pub(super) fn new(app: WeakEntity<NyaTermApp>, id: String, cx: &mut Context<Self>) -> Self {
+    pub(super) fn new(app: WeakEntity<ZzClawTermApp>, id: String, cx: &mut Context<Self>) -> Self {
         let observe = app.upgrade().map(|app| {
             cx.observe(&app, |surface, app, cx| {
                 if app

@@ -1,10 +1,10 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 use zzclawterm_core::plugins::invocation::ActionInput;
 use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
 use zzclawterm_ui::NyaMenuItem;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn extension_context_menu(
         &self,
         session_id: &str,

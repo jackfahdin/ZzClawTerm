@@ -19,7 +19,7 @@ use super::start::SshSessionConfigBuildContext;
 use super::{MultiplexSshStartRequest, PendingSessionStartRegistration};
 use crate::features::formatting::{session_kind_label, short_id};
 use crate::features::{
-    NyaTermApp, runtime_jobs::SessionStartResult, runtime_jobs::SessionStartSuccess,
+    ZzClawTermApp, runtime_jobs::SessionStartResult, runtime_jobs::SessionStartSuccess,
     runtime_jobs::submit_session_start_job, session::PendingSessionStart,
     session::SavedConnectionStartOptions, session::SessionStartEventRequest,
 };
@@ -33,7 +33,7 @@ struct BackgroundSessionStartRequest {
     options: SavedConnectionStartOptions,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::session) fn session_start_should_activate(
         &self,
         was_active: bool,
@@ -896,7 +896,7 @@ impl NyaTermApp {
             while let Some(event) = rx.next().await {
                 // `update_in`: pumping the restore queue opens sessions, which needs
                 // the window.
-                if NyaTermApp::update_in_main_window(&this, cx, |this, window, cx| {
+                if ZzClawTermApp::update_in_main_window(&this, cx, |this, window, cx| {
                     this.apply_session_start_event(event, cx);
                     // A start finishing is precisely when the next queued restore
                     // may go; the idle plane used to poll for that.

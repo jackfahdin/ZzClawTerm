@@ -173,14 +173,14 @@ struct TerminalKeywordLayoutState {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct NyaTerminalLayoutCacheStats {
+pub struct ZzClawTerminalLayoutCacheStats {
     pub hits: u64,
     pub misses: u64,
     pub shape_calls: u64,
     pub shape_duration_us: u64,
 }
 
-impl NyaTerminalLayoutCacheStats {
+impl ZzClawTerminalLayoutCacheStats {
     /// Returns work recorded by one cache since an earlier observation.
     ///
     /// Counters remain cumulative so independent surfaces and parallel tests do
@@ -198,7 +198,7 @@ impl NyaTerminalLayoutCacheStats {
 }
 
 #[derive(Debug, Default)]
-pub struct NyaTerminalLayoutCache {
+pub struct ZzClawTerminalLayoutCache {
     ascii: Option<Box<AsciiLayoutCache>>,
     contrast: TerminalContrastCache,
     image_residents: HashMap<u64, Arc<()>>,
@@ -220,9 +220,9 @@ const TERMINAL_LAYOUT_CACHE_ROW_ORDER_MIN_COMPACT: usize = 256;
 const TERMINAL_ELEMENT_PREPAINT_SLOW_MS: u128 = 12;
 const TERMINAL_ELEMENT_PAINT_SLOW_MS: u128 = 12;
 
-impl NyaTerminalLayoutCache {
-    pub fn stats(&self) -> NyaTerminalLayoutCacheStats {
-        NyaTerminalLayoutCacheStats {
+impl ZzClawTerminalLayoutCache {
+    pub fn stats(&self) -> ZzClawTerminalLayoutCacheStats {
+        ZzClawTerminalLayoutCacheStats {
             hits: self.hits,
             misses: self.misses,
             shape_calls: self.shape_calls,
@@ -416,14 +416,14 @@ impl NyaTerminalLayoutCache {
 #[cfg(test)]
 mod layout_cache_tests;
 
-pub struct NyaTerminalElement {
+pub struct ZzClawTerminalElement {
     snapshot: Arc<TerminalSnapshot>,
     keyword_rules: Arc<Vec<ResolvedKeywordHighlightRule>>,
     keyword_highlights: Option<Arc<TerminalKeywordHighlightSnapshot>>,
     decorations: Arc<[TerminalLineDecorations]>,
     selection: Option<TerminalGridSelection>,
     local_mode_cursor: Option<TerminalBufferCellPos>,
-    layout_cache: Option<Arc<Mutex<NyaTerminalLayoutCache>>>,
+    layout_cache: Option<Arc<Mutex<ZzClawTerminalLayoutCache>>>,
     show_cursor: bool,
     cursor_style: String,
     cell_width: f32,
@@ -493,7 +493,7 @@ pub struct TerminalCursorGlyphPaint {
 }
 
 #[derive(Default)]
-pub struct NyaTerminalPaintPlan {
+pub struct ZzClawTerminalPaintPlan {
     /// Shell-input and click-target row washes, below all terminal content.
     zebra_stripes: Vec<PaintQuad>,
     /// Explicit terminal cell backgrounds (under protocol images).
@@ -524,7 +524,7 @@ pub struct NyaTerminalPaintPlan {
     text_run_count: usize,
 }
 
-impl NyaTerminalElement {
+impl ZzClawTerminalElement {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         snapshot: Arc<TerminalSnapshot>,
@@ -573,7 +573,7 @@ impl NyaTerminalElement {
         }
     }
 
-    pub fn with_layout_cache(mut self, cache: Arc<Mutex<NyaTerminalLayoutCache>>) -> Self {
+    pub fn with_layout_cache(mut self, cache: Arc<Mutex<ZzClawTerminalLayoutCache>>) -> Self {
         self.layout_cache = Some(cache);
         self
     }
@@ -1735,7 +1735,7 @@ fn push_terminal_image_placeholder(
     w: Pixels,
     above_text: bool,
     palette: zzclawterm_ui::ThemePalette,
-    plan: &mut NyaTerminalPaintPlan,
+    plan: &mut ZzClawTerminalPaintPlan,
 ) {
     let mut wash = rgb(palette.accent);
     wash.a = 0.18;
@@ -1751,9 +1751,9 @@ fn push_terminal_image_placeholder(
     }
 }
 
-impl Element for NyaTerminalElement {
+impl Element for ZzClawTerminalElement {
     type RequestLayoutState = ();
-    type PrepaintState = NyaTerminalPaintPlan;
+    type PrepaintState = ZzClawTerminalPaintPlan;
 
     fn id(&self) -> Option<ElementId> {
         None
@@ -1797,14 +1797,14 @@ impl Element for NyaTerminalElement {
         let started_at = Instant::now();
         let visible_bounds = window.content_mask().bounds.intersect(&bounds);
         if visible_bounds.size.width <= px(0.) || visible_bounds.size.height <= px(0.) {
-            return NyaTerminalPaintPlan::default();
+            return ZzClawTerminalPaintPlan::default();
         }
         let layout_cache = self.layout_cache.clone();
         let mut layout_cache = layout_cache.as_ref().and_then(|cache| cache.lock().ok());
         let cache_stats_before = layout_cache
             .as_ref()
             .map(|cache| (cache.hits, cache.misses));
-        let mut plan = NyaTerminalPaintPlan::default();
+        let mut plan = ZzClawTerminalPaintPlan::default();
         let cell_w = self.cell_width.max(1.);
         let scale_factor = window.scale_factor();
         let cell_h = zzclawterm_core::terminal_snapped_cell_height(self.cell_height, scale_factor);

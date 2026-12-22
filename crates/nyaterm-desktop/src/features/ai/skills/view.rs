@@ -1,11 +1,11 @@
 use super::{Manager, Operation, Review};
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, rgb};
 use zzclawterm_core::ai::{AiAgentKind, AiMessageRole, skills::Skill};
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_skills(
         &mut self,
         answer: Option<&str>,

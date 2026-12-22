@@ -1,6 +1,6 @@
 use gpui::{Context, Div, InteractiveElement, Stateful, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{NavItem, StartupCommandAction};
 use crate::shortcuts::{
     CloseTab, CommandShortcutTarget, CopySelectedConnections, DownloadFiles, DuplicateSession,
@@ -34,7 +34,7 @@ fn shortcut_interceptor_dispatches(id: ShortcutId) -> bool {
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn ensure_shortcut_interceptor(&mut self, cx: &mut Context<Self>) {
         if self.shell.runtime.shortcut_interceptor.is_some() || self.shell.main_window().is_none() {
             return;

@@ -7,13 +7,13 @@ use gpui::{
 };
 
 use super::terminal_action_prompt_text;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::recent_terminal_output;
 use crate::features::view_widgets::tab_action_button;
 use crate::models::{BottomPanelMode, RightFocus};
 use crate::widgets::small_button;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_actions_overlay(
         &mut self,
         cx: &mut Context<Self>,

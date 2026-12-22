@@ -18,7 +18,7 @@ use zeroize::Zeroize;
 
 use super::editing_state::SnapshotEvidence;
 use super::terminal_surface::terminal_absolute_line_for_snapshot_row;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{SessionLaunchConfig, TerminalSelection};
 
 #[cfg(test)]
@@ -90,7 +90,7 @@ impl HistorySearchGesture {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn history_search_environment_allows_editing(&self) -> bool {
         let Some(id) = self.session.active_id() else {
             return false;

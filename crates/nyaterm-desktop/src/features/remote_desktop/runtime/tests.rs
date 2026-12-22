@@ -343,11 +343,11 @@ fn a_drawn_connecting_tab_hands_its_panel_to_the_connect() {
     use zzclawterm_core::test_support::TestTempDir;
 
     use super::resize::fit_window_display_metrics;
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::SessionLaunchConfig;
 
     struct PanelHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         session_id: String,
     }
 
@@ -650,7 +650,7 @@ fn vnc_password_prompts_follow_the_security_policy() {
 
 /// A passwordless `auto` connection reaches the server without a prompt. When that
 /// server turns out to demand VNC authentication, the failure must ask for a
-/// password instead of parking a dead session (NyaTerm issue #1046).
+/// password instead of parking a dead session (ZzClawTerm issue #1046).
 #[test]
 fn vnc_authentication_failure_prompts_for_a_missing_password() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};

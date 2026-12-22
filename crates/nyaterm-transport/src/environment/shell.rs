@@ -686,7 +686,7 @@ pub(super) fn build_shell_command(shell_path: &Path, script: &str) -> Command {
             // the environment values survive a non-UTF-8 console code page.
             command.args(["/d", "/s", "/u", "/c", script]);
         }
-        // Environment discovery is a pipe-only background probe. NyaTerm is a
+        // Environment discovery is a pipe-only background probe. ZzClawTerm is a
         // GUI-subsystem process, so an ordinary console child would otherwise
         // create a short-lived visible console during application startup.
         command.creation_flags(CREATE_NO_WINDOW);

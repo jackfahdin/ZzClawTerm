@@ -1,5 +1,5 @@
 use super::PASSWORD_INPUT;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::remote_files::tests::{Connection, connection};
 use crate::features::session::remote_files::{FileAccessPurpose, FilePrivilegeStatus};
 use crate::features::test_support::app_with_visible_ssh_session;
@@ -21,7 +21,7 @@ fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &std::path::Path,
     connection: &Connection,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     // This fixture drives real SSH and blocking directory workers.
     cx.executor().allow_parking();
     let app = app_with_visible_ssh_session(cx, root, "sudo-test");

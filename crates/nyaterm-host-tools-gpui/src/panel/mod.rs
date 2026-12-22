@@ -1,7 +1,7 @@
 //! The Ports and Services panels.
 //!
 //! Each panel is its own GPUI entity and the single owner of its data, filter,
-//! sort, selection and refresh clock. It never reads `NyaTermApp` while
+//! sort, selection and refresh clock. It never reads `ZzClawTermApp` while
 //! rendering: the app pushes the resolved host (this machine or an SSH
 //! connection) and the theme at its own boundaries, and everything else a panel
 //! needs lives here. Refreshes run on the blocking-job scheduler and come back

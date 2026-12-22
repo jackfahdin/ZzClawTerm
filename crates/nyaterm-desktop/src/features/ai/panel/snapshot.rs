@@ -2,7 +2,7 @@ use super::{
     AI_COMPOSER_RESIZE_HANDLE_ID, AiAgentStepPresentation, AiHeaderPresentation,
     AiMentionCandidate, AiModelChoice, AiPanelChrome, AiPanelSnapshot, AiTargetSession,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::short_id;
 use crate::features::text_inputs::TextInputSetup;
 use gpui::Context;
@@ -20,7 +20,7 @@ use zzclawterm_core::truncate_preview;
 use rust_i18n::t;
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn ai_header_presentation(&self) -> AiHeaderPresentation {
         let selected_model_id = self.ai_selected_model_id();
         let mut model_label = selected_model_id
@@ -329,7 +329,7 @@ impl NyaTermApp {
             agent_kind,
             reasoning_effort: self.ai.settings_config().default_reasoning_effort.clone(),
             reasoning_choices,
-            agent_choices: std::iter::once((AiAgentKind::ZzClawTerm, "NyaTerm".to_owned(), true))
+            agent_choices: std::iter::once((AiAgentKind::ZzClawTerm, "ZzClawTerm".to_owned(), true))
                 .chain(profiles(self.ai.settings_config()).iter().map(|p| {
                     (
                         p.agent_kind(),

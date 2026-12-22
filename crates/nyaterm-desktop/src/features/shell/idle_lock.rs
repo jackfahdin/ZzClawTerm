@@ -1,10 +1,10 @@
 //! Policy preview adapter; the process controller owns the only idle deadline.
 
 use crate::app_shell::idle_lock::IdleLockPolicy;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn idle_lock_preview(&self) -> Option<IdleLockPolicy> {
         self.settings
             .has_settings_draft()

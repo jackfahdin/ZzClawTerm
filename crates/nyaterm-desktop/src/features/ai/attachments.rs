@@ -12,7 +12,7 @@ use rust_i18n::t;
 
 use super::state::attachments::DraftAttachment;
 use crate::{
-    features::{NyaTermApp, runtime_jobs::await_blocking_job},
+    features::{ZzClawTermApp, runtime_jobs::await_blocking_job},
     image_presentation::{image_format_extension, render_image_from_bgra},
 };
 
@@ -36,7 +36,7 @@ fn render_prepared(
     Ok((attachment, image))
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn pick_ai_attachments(
         &mut self,
         images: bool,

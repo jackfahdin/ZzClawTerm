@@ -2,9 +2,9 @@ use gpui::Context;
 use zzclawterm_core::{SavedConnection, uuid};
 use zzclawterm_store::StoreDomain;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Tauri connection selection: plain click replaces, Ctrl/Cmd toggles, Shift ranges.
     pub(in crate::features) fn select_connection(
         &mut self,

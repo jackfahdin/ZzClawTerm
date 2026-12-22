@@ -14,7 +14,7 @@ use zzclawterm_transport::tmux::{TmuxStatePayload, TmuxUiNode, TmuxWindowInfo};
 use zzclawterm_ui::NyaScrollable as _;
 use rust_i18n::t;
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use super::text_inputs::TextInputSetup;
 use crate::features::view_widgets::color_icon;
 use crate::models::{WorkspacePaneNode, WorkspaceSplitDirection};
@@ -126,7 +126,7 @@ const TMUX_COMMON_COMMANDS: &[&str] = &[
     "synchronize-panes",
 ];
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Fold a transport `TmuxUiNode` into the workspace pane tree. `direction`
     /// uses the same vocabulary as `WorkspacePaneNode` restore (`"vertical"` =
     /// side-by-side columns, `"horizontal"` = stacked rows).

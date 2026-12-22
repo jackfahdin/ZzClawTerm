@@ -6,10 +6,10 @@ use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
 
 use crate::features::commands::terminal_scripts::ui_state::{ScriptEditor, ScriptSource};
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn install_draft(app: &Entity<NyaTermApp>, cx: &mut TestAppContext, source: &str) {
+fn install_draft(app: &Entity<ZzClawTermApp>, cx: &mut TestAppContext, source: &str) {
     app.update(cx, |app, _| {
         app.commands.scripts.ui.editor_generation += 1;
         app.commands.scripts.ui.editor = Some(ScriptEditor {

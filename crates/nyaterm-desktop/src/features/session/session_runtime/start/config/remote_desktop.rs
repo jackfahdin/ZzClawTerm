@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::session_runtime::start::config::credentials::inline_connection_password;
 use crate::models::SessionLaunchConfig;
 use crate::models::session::RdpLaunchConfig;
@@ -10,7 +10,7 @@ use zzclawterm_remote_desktop::{
     parse_vnc_security_mode,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn saved_remote_desktop_launch_config(
         &self,
         connection: &SavedConnection,

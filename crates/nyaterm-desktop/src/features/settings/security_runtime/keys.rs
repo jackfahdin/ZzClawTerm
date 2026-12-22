@@ -7,7 +7,7 @@ use zzclawterm_ui::{NyaDialog, NyaDialogFooter, NyaDialogWindowExt as _};
 use rust_i18n::t;
 
 use crate::features::{
-    NyaTermApp, formatting::compact_id, runtime_jobs::await_blocking_job,
+    ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job,
     text_inputs::TextInputSetup,
 };
 use crate::models::{
@@ -18,7 +18,7 @@ use crate::models::{
 use super::jobs::{SecurityStoreLocation, load_security_catalog};
 use super::key_tools::work;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_connection_key_editor(
         &mut self,
         key_id: Option<String>,

@@ -7,7 +7,7 @@ use gpui::{
 };
 
 use super::{CompactAiHost, compact_app, compact_draw};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::panel::{AiPanel, AiTargetSession};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
@@ -17,7 +17,7 @@ fn host<'a>(
     width: f32,
     height: f32,
 ) -> (
-    Entity<NyaTermApp>,
+    Entity<ZzClawTermApp>,
     Entity<CompactAiHost>,
     &'a mut VisualTestContext,
 ) {
@@ -33,14 +33,14 @@ fn host<'a>(
     (app, host, vcx)
 }
 
-fn settle(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn settle(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     // Both the input engine and the panel publish post-layout measurements.
     for _ in 0..3 {
         compact_draw(app, vcx);
     }
 }
 
-fn resize(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, delta: Pixels) {
+fn resize(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, delta: Pixels) {
     let edge = vcx
         .debug_bounds("ai-composer-resize-handle")
         .unwrap()

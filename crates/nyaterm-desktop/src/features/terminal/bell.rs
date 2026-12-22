@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use gpui::{AppContext as _, Context};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 const BELL_INTERVAL: Duration = Duration::from_millis(200);
 
@@ -36,7 +36,7 @@ impl TerminalBellState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn terminal_bell_allowed(&self, session_id: &str) -> bool {
         self.settings.summary().terminal_bell_enabled
             && !self.security.screen_locked()

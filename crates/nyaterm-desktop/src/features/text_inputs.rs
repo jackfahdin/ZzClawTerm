@@ -23,7 +23,7 @@ use zzclawterm_ui::{
     NyaNumberInputOptions, NyaNumberInputState, NyaSearchInput,
 };
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 
 pub(in crate::features) use zzclawterm_ui::input_chrome::{
     ORDINARY_INPUT_SHELL_PADDING_X_PX, ordinary_input_focus_ring, ordinary_input_shell_border_color,
@@ -133,7 +133,7 @@ pub(in crate::features) struct TextInputRegistry {
     number_subscriptions: HashMap<SharedString, Subscription>,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn retain_acp_inputs(
         &mut self,
         valid: &std::collections::HashSet<String>,
@@ -261,7 +261,7 @@ impl NyaTermApp {
         let subscription =
             cx.subscribe(
                 &entity,
-                move |app: &mut NyaTermApp, _, event, cx| match event {
+                move |app: &mut ZzClawTermApp, _, event, cx| match event {
                     NyaInputEvent::Changed(text) => {
                         app.on_text_input_changed(subscription_id.clone(), text.clone(), cx);
                     }
@@ -403,7 +403,7 @@ impl NyaTermApp {
         let subscription =
             cx.subscribe(
                 &entity,
-                move |app: &mut NyaTermApp, _, event, cx| match event {
+                move |app: &mut ZzClawTermApp, _, event, cx| match event {
                     NyaNumberInputEvent::Changed(text) | NyaNumberInputEvent::Submitted(text) => {
                         app.on_text_input_changed(subscription_id.clone(), text.clone(), cx);
                     }
@@ -841,7 +841,7 @@ pub(in crate::features) fn ordinary_input_box(
     metrics: zzclawterm_ui::sizing::UiMetrics,
     id: impl Into<SharedString>,
     field: Entity<NyaInputState>,
-    cx: &Context<NyaTermApp>,
+    cx: &Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let handle = field.read(cx).focus_handle();
     let focused = field.read(cx).has_focus();

@@ -286,7 +286,7 @@ pub fn display_name(settings: &AiSettings, kind: &AiAgentKind) -> String {
     resolve_profile(settings, kind)
         .map(|p| p.name.clone())
         .unwrap_or_else(|| match kind {
-            AiAgentKind::ZzClawTerm => "NyaTerm".into(),
+            AiAgentKind::ZzClawTerm => "ZzClawTerm".into(),
             AiAgentKind::Codex => "Codex".into(),
             AiAgentKind::ClaudeCode => "Claude Code".into(),
             AiAgentKind::Acp(_) => "Unavailable ACP Agent".into(),

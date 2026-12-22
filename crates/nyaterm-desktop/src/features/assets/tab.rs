@@ -3,7 +3,7 @@ use zzclawterm_ui::NyaTooltip;
 use zzclawterm_ui::tab_close::NyaTabCloseButton;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::session_tabs::SessionStripTabId;
 use crate::features::shell::{SessionTabDragPreview, WorkspaceTabDragPayload};
 use crate::models::WorkspaceTabId;
@@ -12,7 +12,7 @@ fn key() -> String {
     WorkspaceTabId::assets_key()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn assets_tab_is_open(&self) -> bool {
         self.workspace_tab_ids()
             .iter()

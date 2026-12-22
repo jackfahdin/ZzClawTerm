@@ -6,14 +6,14 @@ use zzclawterm_store::{StoreBlockingClient, StoreConfig, StoreDomain, StoreRunti
 use serde_json::json;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::browser::credentials::BrowserCredentials;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct Fixture {
     // Quit GPUI before releasing the entities, store client and temporary files.
     _cleanup: TestAppCleanup,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     store: StoreBlockingClient,
     store_runtime: StoreRuntime,
     cx: TestAppContext,
@@ -52,7 +52,7 @@ impl Fixture {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
         app.update(&mut cx, |app, _| {
             app.browser
                 .open("console", "Console", "https://example.test/");

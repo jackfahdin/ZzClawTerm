@@ -1,10 +1,10 @@
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 use super::general_interaction::SettingsSaveKind;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn sync_local_shell_inputs(&self, cx: &mut Context<Self>) {
         let settings = self.settings.summary();
         for (id, value) in [

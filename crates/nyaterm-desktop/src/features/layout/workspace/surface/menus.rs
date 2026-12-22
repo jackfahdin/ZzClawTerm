@@ -9,7 +9,7 @@ use gpui::{
 };
 use zzclawterm_core::{ConnectionType, Group, SavedConnection, build_group_path, truncate_preview};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::SessionTabTooltip;
 use crate::features::view_widgets::themed_icon;
 use crate::theme::ThemePalette;
@@ -180,7 +180,7 @@ fn new_session_connections_for_group(
     matches
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn render_open_tabs_menu_for_group(
         &mut self,
         group: Option<&str>,

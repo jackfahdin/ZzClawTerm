@@ -6,10 +6,10 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityCredentialEditorState;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn credential_account_picker(
         &mut self,
         editor: &SecurityCredentialEditorState,

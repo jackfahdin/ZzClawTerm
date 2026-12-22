@@ -58,18 +58,18 @@ mod tests {
     fn shell_commands_support_verbatim_drive_and_unc_paths() {
         for (input, expected) in [
             (
-                r"C:\Program Files\NyaTerm\NyaTerm.exe",
-                r"C:\Program Files\NyaTerm\NyaTerm.exe",
+                r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe",
+                r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe",
             ),
             (
-                r"\\?\C:\Program Files\NyaTerm\NyaTerm.exe",
-                r"C:\Program Files\NyaTerm\NyaTerm.exe",
+                r"\\?\C:\Program Files\ZzClawTerm\ZzClawTerm.exe",
+                r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe",
             ),
-            (r"\\?\C:\用户\NyaTerm.exe", r"C:\用户\NyaTerm.exe"),
-            (r"\\server\share\NyaTerm.exe", r"\\server\share\NyaTerm.exe"),
+            (r"\\?\C:\用户\ZzClawTerm.exe", r"C:\用户\ZzClawTerm.exe"),
+            (r"\\server\share\ZzClawTerm.exe", r"\\server\share\ZzClawTerm.exe"),
             (
-                r"\\?\UNC\server\share\NyaTerm.exe",
-                r"\\server\share\NyaTerm.exe",
+                r"\\?\UNC\server\share\ZzClawTerm.exe",
+                r"\\server\share\ZzClawTerm.exe",
             ),
         ] {
             assert_eq!(command(Path::new(input)), format!("\"{expected}\" \"%1\""));
@@ -80,10 +80,10 @@ mod tests {
     #[test]
     fn cleanup_recognizes_legacy_paths_but_preserves_other_handlers() {
         for (normal, legacy) in [
-            (r"C:\NyaTerm\NyaTerm.exe", r"\\?\C:\NyaTerm\NyaTerm.exe"),
+            (r"C:\ZzClawTerm\ZzClawTerm.exe", r"\\?\C:\ZzClawTerm\ZzClawTerm.exe"),
             (
-                r"\\server\share\NyaTerm.exe",
-                r"\\?\UNC\server\share\NyaTerm.exe",
+                r"\\server\share\ZzClawTerm.exe",
+                r"\\?\UNC\server\share\ZzClawTerm.exe",
             ),
         ] {
             for executable in [normal, legacy] {
@@ -100,7 +100,7 @@ mod tests {
                     ));
                 }
                 assert!(!owns_command(
-                    r#""C:\Other\NyaTerm.exe" "%1""#,
+                    r#""C:\Other\ZzClawTerm.exe" "%1""#,
                     Path::new(executable),
                 ));
             }
@@ -110,12 +110,12 @@ mod tests {
     #[test]
     fn verbatim_only_names_and_device_namespaces_are_preserved() {
         for path in [
-            r"\\?\Volume{123}\NyaTerm.exe",
-            r"\\.\C:\NyaTerm.exe",
-            r"\\?\C:\folder.\NyaTerm.exe",
-            r"\\?\C:\folder \NyaTerm.exe",
-            r"\\?\C:\folder\..\NyaTerm.exe",
-            r"\\?\UNC\server\share\folder.\NyaTerm.exe",
+            r"\\?\Volume{123}\ZzClawTerm.exe",
+            r"\\.\C:\ZzClawTerm.exe",
+            r"\\?\C:\folder.\ZzClawTerm.exe",
+            r"\\?\C:\folder \ZzClawTerm.exe",
+            r"\\?\C:\folder\..\ZzClawTerm.exe",
+            r"\\?\UNC\server\share\folder.\ZzClawTerm.exe",
         ] {
             assert_eq!(command(Path::new(path)), format!("\"{path}\" \"%1\""));
         }

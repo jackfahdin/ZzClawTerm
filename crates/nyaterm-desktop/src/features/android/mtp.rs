@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::features::session::SavedConnectionStartOptions;
 use crate::models::SessionLaunchConfig;
@@ -19,7 +19,7 @@ pub(in crate::features) struct MtpFeatureState {
     generation: u64,
     clock: Option<gpui::Task<()>>,
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn discover_mtp_devices(&mut self, cx: &mut Context<Self>) {
         if self.android.mtp.loading {
             return;

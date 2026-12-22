@@ -1,10 +1,10 @@
 use gpui::{Context, Window};
 use zzclawterm_store::{StorageError, StoreDomain, store_request};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{ConnectionEditorField, ConnectionPasswordEdit, SecurityUnlockAction};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn toggle_connection_password_visibility(
         &mut self,
         window: &mut Window,

@@ -82,7 +82,7 @@ admin\r\psecret\r\pdisplay version
 
 目标会话在脚本开始发送时固定（如有变量，则在提交变量后固定）。暂停期间切换标签不会改变目标。在某个目标会话中发送新快捷命令、手动输入或粘贴，会取消旧脚本对此会话的后续发送，其他目标继续执行。断开或关闭会话也会取消其剩余步骤。
 
-取消只会阻止尚未发送的内容，已经发送到远程终端的前缀仍然保留，新输入可能直接接在它后面。例如，`old\pobsolete` 在暂停时被 `new command` 替代，终端可能收到 `oldnew command`。继续输入前请确认远程提示和已有内容，尤其是在登录交互中。NyaTerm 不会自动发送 Ctrl+C 或清除输入，因为不同设备和交互程序对控制字符的含义不同。
+取消只会阻止尚未发送的内容，已经发送到远程终端的前缀仍然保留，新输入可能直接接在它后面。例如，`old\pobsolete` 在暂停时被 `new command` 替代，终端可能收到 `oldnew command`。继续输入前请确认远程提示和已有内容，尤其是在登录交互中。ZzClawTerm 不会自动发送 Ctrl+C 或清除输入，因为不同设备和交互程序对控制字符的含义不同。
 
 开启同步输入或使用「发送到所有会话」时，每个会话按同样的分段发送。
 
@@ -120,7 +120,7 @@ admin\r\psecret\r\pdisplay version
 
 ## 导出快捷命令
 
-在快捷命令面板右上角点击 **导出快捷命令**，把当前快捷命令和分类导出为 NyaTerm JSON 文件。导出文件可用于：
+在快捷命令面板右上角点击 **导出快捷命令**，把当前快捷命令和分类导出为 ZzClawTerm JSON 文件。导出文件可用于：
 
 - 在另一台设备上通过 **导入快捷命令** 合并
 - 作为团队模板分发
@@ -146,11 +146,11 @@ WindTerm 的快捷命令文件通常位于：
 C:\Users\<用户名>\.wind\profiles\default.v10\terminal\quickbar.config
 ```
 
-选择 **WindTerm Quickbar** 后，选中这个 `quickbar.config` 文件即可导入。NyaTerm 会读取 `quick.label`、`quick.text`、`quick.group` 和 `quick.uuid` 等字段，并把 WindTerm 的 `Send Text` 类型导入为 **追加到输入行**，避免点击后立即执行脚本。
+选择 **WindTerm Quickbar** 后，选中这个 `quickbar.config` 文件即可导入。ZzClawTerm 会读取 `quick.label`、`quick.text`、`quick.group` 和 `quick.uuid` 等字段，并把 WindTerm 的 `Send Text` 类型导入为 **追加到输入行**，避免点击后立即执行脚本。
 
 ### 从 JSON 文件导入
 
-选择 **NyaTerm JSON** 后，可以导入下面这种 JSON 文件：
+选择 **ZzClawTerm JSON** 后，可以导入下面这种 JSON 文件：
 
 ```json
 {

@@ -2,7 +2,7 @@ mod font_drag;
 
 use super::SettingsPanel;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::settings::inputs::ALL_SETTINGS_TABS;
 use crate::models::{AiActionEditorField, AiActionListKind, NavItem, SettingsTab};
 use crate::test_support::TestConfigDir;
@@ -13,7 +13,7 @@ use gpui::{
 use zzclawterm_core::{AppRuntime, RuntimeMode};
 use std::path::Path;
 
-fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.to_path_buf(),
@@ -26,7 +26,7 @@ fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 #[test]
@@ -91,7 +91,7 @@ fn agent_executable_picker_updates_draft_and_input_and_ignores_cancelled_or_stal
 }
 
 struct MainHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     fill: bool,
 }
 
@@ -124,7 +124,7 @@ struct PanelHost {
 }
 
 struct ResizablePanelHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     width: f32,
 }
 
@@ -605,7 +605,7 @@ impl Render for PanelHost {
 fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let app = app(cx, root);
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
@@ -625,7 +625,7 @@ fn hosted<'a>(
     (app, vcx)
 }
 
-fn draw(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn draw(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| {
         app.update(cx, |_, cx| cx.notify());
         _ = window.draw(cx);
@@ -633,11 +633,11 @@ fn draw(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn main_panel(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> Entity<SettingsPanel> {
+fn main_panel(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> Entity<SettingsPanel> {
     app.read(cx).settings_panel.clone()
 }
 
-fn paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+fn paints(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
     app.read(cx).settings_panel.read(cx).paint_count
 }
 
@@ -645,7 +645,7 @@ fn rebuilds(panel: &Entity<SettingsPanel>, cx: &mut gpui::App) -> usize {
     panel.read(cx).rebuild_count
 }
 
-fn click_footer(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, selector: &'static str) {
+fn click_footer(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, selector: &'static str) {
     draw(app, vcx);
     let bounds = vcx
         .debug_bounds(selector)
@@ -803,7 +803,7 @@ fn dragging_font_handles_reorders_only_the_target_stack_and_saves_on_apply() {
                     target: &'static str,
                     sliding_neighbor: Option<(&'static str, &'static str)>,
                     cancel: bool| {
-        let stacks = |app: &NyaTermApp| {
+        let stacks = |app: &ZzClawTermApp| {
             let summary = app.settings.summary();
             (
                 summary.ui_font_family.clone(),
@@ -974,7 +974,7 @@ fn icon_color_cards_update_the_appearance_draft() {
 #[test]
 fn system_theme_mode_controls_update_cached_settings_and_can_return_to_manual() {
     use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
-    fn choose_mode(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, system: bool) {
+    fn choose_mode(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, system: bool) {
         for _ in 0..3 {
             draw(app, vcx);
         }
@@ -1573,7 +1573,7 @@ fn theme_manager_can_render_browsing_editing_and_unsaved_navigation() {
     vcx.update(|_, cx| assert!(!app.read(cx).settings.theme_designer().open));
 }
 
-fn assert_theme_manager_stays_side_by_side(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn assert_theme_manager_stays_side_by_side(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     for width in [640., 849., 850., 1000., 640.] {
         vcx.simulate_resize(gpui::size(px(width), px(480.)));
         draw(app, vcx);
@@ -1904,7 +1904,7 @@ fn inactive_cloud_sync_state_does_not_rebuild_settings_snapshot() {
     });
 }
 
-fn activate(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, tab: SettingsTab) {
+fn activate(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, tab: SettingsTab) {
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| app.focus_settings_tab(tab, cx));
     });
@@ -1916,9 +1916,9 @@ fn activate(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, tab: Settings
 /// Every listener on the panel goes through `with_app`, which requests a snapshot
 /// refresh afterwards, so a test that calls the action directly has to as well.
 fn from_panel(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     vcx: &mut VisualTestContext,
-    f: impl FnOnce(&mut NyaTermApp, &mut gpui::Window, &mut gpui::Context<NyaTermApp>),
+    f: impl FnOnce(&mut ZzClawTermApp, &mut gpui::Window, &mut gpui::Context<ZzClawTermApp>),
 ) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -1929,7 +1929,7 @@ fn from_panel(
     draw(app, vcx);
 }
 
-fn drawn_text_inputs(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, ids: &[&str]) {
+fn drawn_text_inputs(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, ids: &[&str]) {
     vcx.update(|_, cx| {
         let panel = app.read(cx).settings_panel.read(cx);
         let snapshot = panel.snapshot().expect("the panel drew with a snapshot");

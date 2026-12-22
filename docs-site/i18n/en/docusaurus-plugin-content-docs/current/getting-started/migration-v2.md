@@ -1,19 +1,19 @@
 # Migrate from 1.x or Preview to 2.0
 
-NyaTerm 2.0 uses a native GPUI desktop interface. Choose a package matching your operating system and CPU architecture; these instructions do not promise an in-place architecture change. Windows 10 is the minimum requirement; legacy Windows 7 installations are not supported.
+ZzClawTerm 2.0 uses a native GPUI desktop interface. Choose a package matching your operating system and CPU architecture; these instructions do not promise an in-place architecture change. Windows 10 is the minimum requirement; legacy Windows 7 installations are not supported.
 
 ## Back up before migrating
 
-Quit NyaTerm completely, then copy the entire data directory and related key files to a separate location. Stable installed builds normally use `.zzclawterm/` in your user directory; portable builds use `data/` beside the program. Backing up the entire portable directory also preserves programs, markers, and key files. Keep your original installer.
+Quit ZzClawTerm completely, then copy the entire data directory and related key files to a separate location. Stable installed builds normally use `.zzclawterm/` in your user directory; portable builds use `data/` beside the program. Backing up the entire portable directory also preserves programs, markers, and key files. Keep your original installer.
 
 If you have a master password, also export an encrypted `.nya` backup. An exported backup does not replace a complete directory copy made while the application is closed. Do not attach keys, credentials, or real user data to issue reports.
 
 ## Windows portable builds
 
-1. Quit NyaTerm and back up the entire old portable directory.
+1. Quit ZzClawTerm and back up the entire old portable directory.
 2. Download the complete 2.0 portable ZIP for the same architecture and extract it to a temporary directory.
 3. Copy all extracted program files into the old directory, replacing matching files. Preserve the existing `data/` directory and key files; do not overwrite them with package contents.
-4. Include `zzclawterm-rdp-helper.exe`, `zzclawterm-vnc-helper.exe`, the MCP program, and the complete ConPTY directory. Replacing only `NyaTerm.exe` is insufficient.
+4. Include `zzclawterm-rdp-helper.exe`, `zzclawterm-vnc-helper.exe`, the MCP program, and the complete ConPTY directory. Replacing only `ZzClawTerm.exe` is insufficient.
 5. Start the application, verify its version, connections, credentials, and master password, then test RDP/VNC.
 
 **The 1.x portable updater cannot perform this migration.** It uses a file allowlist and does not deploy the new helpers. Use the manual procedure above if the updater fails. Subsequent 2.0 portable updates support replacing the full program payload while preserving data.
@@ -26,7 +26,7 @@ Automatic MSI-to-NSIS migration is not promised, and an EXE must not be treated 
 
 ## macOS and Linux
 
-For a manually installed macOS application, quit and replace `/Applications/NyaTerm.app`, retaining the user data directory. Homebrew users should run `brew upgrade --cask zzclawterm`.
+For a manually installed macOS application, quit and replace `/Applications/ZzClawTerm.app`, retaining the user data directory. Homebrew users should run `brew upgrade --cask zzclawterm`.
 
 On Linux, quit before replacing an AppImage with one for the same architecture and preserve its executable permission. For deb/rpm installations, update the complete package using the appropriate package manager rather than replacing individual managed files.
 

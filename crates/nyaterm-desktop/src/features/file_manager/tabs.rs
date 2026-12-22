@@ -1,14 +1,14 @@
 use super::pane::{PaneEndpoint, PaneId};
 use super::state::FileManagerSidebarRestore;
 use super::workspace::{FileManagerSeed, FileManagerWorkspace};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{NavItem, PanelSide, WorkspaceTabId};
 use gpui::{Context, div, prelude::*};
 use zzclawterm_core::{FileManagerPaneRestore, FileManagerPaneSide, FileManagerSourceRestore};
 use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_file_manager_tab(
         &mut self,
         seed: Option<FileManagerSeed>,
@@ -605,7 +605,7 @@ impl FileManagerWorkspace {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn workspace_file_manager_content(
         &mut self,
         id: &str,
@@ -618,7 +618,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn session_is_sftp_only(&self, id: &str) -> bool {
         let Some(metadata) = self.session.metadata(id) else {
             return false;

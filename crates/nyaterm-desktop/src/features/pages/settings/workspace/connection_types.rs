@@ -492,7 +492,7 @@ mod tests {
 
     use super::drop_target_index;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::pages::settings::panel::SettingsPanel;
     use crate::models::{ConnectionKindTab, NavItem, SettingsTab};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -530,7 +530,7 @@ mod tests {
         }
     }
 
-    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.to_path_buf(),
@@ -543,11 +543,11 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     fn draw_settings(
-        app: &Entity<NyaTermApp>,
+        app: &Entity<ZzClawTermApp>,
         panel: &Entity<SettingsPanel>,
         cx: &mut VisualTestContext,
     ) {

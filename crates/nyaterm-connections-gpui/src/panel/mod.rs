@@ -305,7 +305,7 @@ impl Render for ConnectionPanel {
         {
             self.paint_count += 1;
         }
-        // Renders with **zero** `NyaTermApp` access, diagnostics included: GPUI
+        // Renders with **zero** `ZzClawTermApp` access, diagnostics included: GPUI
         // records every entity read during a draw, so one app read here would put
         // this panel back on the app's invalidation path.
         view::page::connections_panel(self, window, cx)

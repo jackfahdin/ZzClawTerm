@@ -9,7 +9,7 @@ use super::super::super::list::{
 };
 use super::ConnectionEditorSectionContext;
 use super::options;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     ConnectionEditorCredentialOverlay, ConnectionEditorField, ConnectionEditorPasswordSource,
     ConnectionEditorSelect, ConnectionKindTab,
@@ -17,7 +17,7 @@ use crate::models::{
 
 pub(super) fn login_identity(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     login_identity_rows(section, true, cx)
 }
@@ -30,7 +30,7 @@ pub(super) fn login_identity(
 /// put two identical "账户" dropdowns in one form.
 pub(super) fn login_identity_without_account(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     login_identity_rows(section, false, cx)
 }
@@ -38,7 +38,7 @@ pub(super) fn login_identity_without_account(
 fn login_identity_rows(
     section: ConnectionEditorSectionContext<'_>,
     show_account: bool,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -215,7 +215,7 @@ fn account_password_prompt(fields: &ConnectionEditorFields, has_password: bool) 
 /// second time below.
 pub(super) fn saved_password_account(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -261,7 +261,7 @@ pub(super) fn saved_password_account(
 
 pub(super) fn password_source(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     password_source_rows(section, true, cx)
 }
@@ -269,7 +269,7 @@ pub(super) fn password_source(
 fn password_source_rows(
     section: ConnectionEditorSectionContext<'_>,
     show_account: bool,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -376,7 +376,7 @@ fn password_source_rows(
 
 pub(super) fn password_authentication(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     password_authentication_with_none_label(section, None, cx)
 }
@@ -385,7 +385,7 @@ pub(super) fn password_authentication(
 /// picker itself, so the password block does not draw a second one.
 pub(super) fn password_authentication_after_account(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     password_authentication_rows(section, None, false, cx)
 }
@@ -393,7 +393,7 @@ pub(super) fn password_authentication_after_account(
 pub(super) fn password_authentication_with_none_label(
     section: ConnectionEditorSectionContext<'_>,
     none_label: Option<&str>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     password_authentication_rows(section, none_label, true, cx)
 }
@@ -402,7 +402,7 @@ fn password_authentication_rows(
     section: ConnectionEditorSectionContext<'_>,
     none_label: Option<&str>,
     show_account: bool,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     let editor = section.editor;
     let protocol_requires_no_auth =

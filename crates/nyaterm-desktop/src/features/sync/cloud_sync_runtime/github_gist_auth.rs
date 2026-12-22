@@ -3,11 +3,11 @@ use rust_i18n::t;
 use futures::StreamExt as _;
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::http::cloud_sync::run_github_gist_device_flow;
 use crate::models::{GithubGistAuthEvent, GithubGistAuthJobEvent};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_github_gist_auth(&mut self, cx: &mut Context<Self>) {
         if !self.cloud_sync_form_enabled() {
             return;

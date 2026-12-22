@@ -81,12 +81,12 @@ fn host_key_prompt_accept_and_reject_restore_terminal_input_focus() {
 
 #[test]
 fn host_key_prompt_overlay_keeps_its_content_height() {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use gpui::{
         Context, Entity, IntoElement, Render, VisualTestContext, Window, div, prelude::*, px,
     };
 
-    struct HostKeyHost(Entity<NyaTermApp>);
+    struct HostKeyHost(Entity<ZzClawTermApp>);
 
     impl Render for HostKeyHost {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -186,7 +186,7 @@ fn pending(name: &str) -> PendingSessionStart {
 }
 
 fn failed_start(
-    app: &mut crate::features::NyaTermApp,
+    app: &mut crate::features::ZzClawTermApp,
     id: &str,
     index: usize,
     config: Option<SessionLaunchConfig>,
@@ -232,7 +232,7 @@ fn ftp_launch_config(host: &str, port: u16, username: &str) -> SessionLaunchConf
 }
 
 fn record_ftp_failure(
-    app: &mut crate::features::NyaTermApp,
+    app: &mut crate::features::ZzClawTermApp,
     id: &str,
     index: usize,
     config: SessionLaunchConfig,
@@ -560,12 +560,12 @@ fn closing_retry_preparation_prevents_stale_callbacks_and_worker_results() {
 }
 
 struct FailureViewHost {
-    app: gpui::Entity<crate::features::NyaTermApp>,
+    app: gpui::Entity<crate::features::ZzClawTermApp>,
     strip: bool,
 }
 
 struct StartupWorkspaceHost {
-    app: gpui::Entity<crate::features::NyaTermApp>,
+    app: gpui::Entity<crate::features::ZzClawTermApp>,
 }
 
 impl gpui::Render for StartupWorkspaceHost {

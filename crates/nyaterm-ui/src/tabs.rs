@@ -20,7 +20,7 @@ type NyaTabSelectHandler = Box<dyn Fn(&usize, &mut Window, &mut App)>;
 const SEGMENTED_BAR_PADDING_X: f32 = 4.;
 const SEGMENTED_TAB_GAP: f32 = 2.;
 const SEGMENTED_LABEL_PADDING_X: f32 = 12.;
-/// Minimum width NyaTerm enforces on an icon-only tab so it stays a usable
+/// Minimum width ZzClawTerm enforces on an icon-only tab so it stays a usable
 /// click target; `gpui-kit` would otherwise collapse it to the 16px glyph.
 const SEGMENTED_ICON_TAB_WIDTH: f32 = 28.;
 /// Medium tabs render labels with `text_sm`.

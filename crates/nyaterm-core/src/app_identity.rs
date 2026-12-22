@@ -22,8 +22,8 @@ impl AppFlavor {
 
     pub fn display_name(self) -> &'static str {
         match self {
-            Self::Stable => "NyaTerm",
-            Self::Preview => "NyaTerm Preview",
+            Self::Stable => "ZzClawTerm",
+            Self::Preview => "ZzClawTerm Preview",
         }
     }
 
@@ -43,8 +43,8 @@ impl AppFlavor {
 
     pub fn macos_bundle_name(self) -> &'static str {
         match self {
-            Self::Stable => "NyaTerm.app",
-            Self::Preview => "NyaTerm Preview.app",
+            Self::Stable => "ZzClawTerm.app",
+            Self::Preview => "ZzClawTerm Preview.app",
         }
     }
 

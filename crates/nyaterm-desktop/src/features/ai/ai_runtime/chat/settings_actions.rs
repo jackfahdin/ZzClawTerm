@@ -1,11 +1,11 @@
 use gpui::{Context, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{AiActionEditorField, AiActionListKind};
 use zzclawterm_core::AiSettings;
 use zzclawterm_store::StoreDomain;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn pending_ai_settings(&self) -> AiSettings {
         self.ai.pending_settings()
     }

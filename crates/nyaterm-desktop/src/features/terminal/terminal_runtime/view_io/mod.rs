@@ -12,12 +12,12 @@ use gpui::{AppContext, Context, Entity, Window};
 use zzclawterm_terminal::TerminalScreen;
 use zzclawterm_terminal::TerminalSnapshot;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_surface_entity::{
     TerminalCursorBlinkBasis, TerminalSurface, TerminalSurfaceFrameSnapshot,
     TerminalSurfacePaintChrome, terminal_snapshot_covers_display_offset,
 };
-use crate::terminal::{NyaTerminalLayoutCache, TerminalBufferMatch, TerminalLineDecorations};
+use crate::terminal::{ZzClawTerminalLayoutCache, TerminalBufferMatch, TerminalLineDecorations};
 
 use super::{
     TERMINAL_INPUT_LATENCY_WINDOW, TERMINAL_USER_SCROLL_ACTIVE_WINDOW, TerminalScrollVisualState,
@@ -556,7 +556,7 @@ fn terminal_input_latency_active(last_input_at: Option<Instant>, now: Instant) -
         .is_some_and(|last| now.saturating_duration_since(last) < TERMINAL_INPUT_LATENCY_WINDOW)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_protocol_state_for_session(
         &self,
         session_id: &str,
@@ -761,7 +761,7 @@ impl NyaTermApp {
             .get(session_id)
             .map(|view| view.render_cache.layout_cache.clone())
             .unwrap_or_else(|| {
-                std::sync::Arc::new(std::sync::Mutex::new(NyaTerminalLayoutCache::default()))
+                std::sync::Arc::new(std::sync::Mutex::new(ZzClawTerminalLayoutCache::default()))
             });
         let session_id_owned = session_id.to_string();
         let app = cx.entity();
@@ -1207,7 +1207,7 @@ impl NyaTermApp {
         let layout_cache = view
             .map(|v| v.render_cache.layout_cache.clone())
             .unwrap_or_else(|| {
-                std::sync::Arc::new(std::sync::Mutex::new(NyaTerminalLayoutCache::default()))
+                std::sync::Arc::new(std::sync::Mutex::new(ZzClawTerminalLayoutCache::default()))
             });
         let render_degraded_view = view.map(|v| v.render_degraded).unwrap_or(false);
         let burst = view.map(|v| v.output_burst_bytes).unwrap_or(0);

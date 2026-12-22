@@ -1,5 +1,5 @@
 use super::app;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::AppContext as _;
 use gpui::TestAppContext;
 
@@ -264,7 +264,7 @@ fn applying_a_draft_persists_word_separators() {
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
-    let stored = |app: &gpui::Entity<NyaTermApp>, cx: &mut TestAppContext| {
+    let stored = |app: &gpui::Entity<ZzClawTermApp>, cx: &mut TestAppContext| {
         cx.update_entity(app, |app, _| {
             app.store_blocking_client()
                 .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {

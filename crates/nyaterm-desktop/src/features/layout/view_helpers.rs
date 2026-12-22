@@ -2,19 +2,19 @@ use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg}
 use zzclawterm_transport::SessionKind;
 use zzclawterm_ui::NyaNumberInputOptions;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// A captioned box hosting one of the security editors' inputs.
 ///
 /// `id` is the stable part of the field's registry key, so an edit finds its
 /// way back to the right draft without the editor tracking a focused field.
 pub(super) fn security_editor_field(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     id: &'static str,
     label: impl Into<SharedString>,
     value: String,
     setup: crate::features::text_inputs::TextInputSetup,
-    cx: &mut gpui::Context<NyaTermApp>,
+    cx: &mut gpui::Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let label: SharedString = label.into();
     let field_id = format!("security.editor.{id}");
@@ -28,12 +28,12 @@ pub(super) fn security_editor_field(
 }
 
 pub(super) fn security_number_editor_field(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     id: &'static str,
     label: impl Into<SharedString>,
     value: String,
     setup: NyaNumberInputOptions,
-    cx: &mut gpui::Context<NyaTermApp>,
+    cx: &mut gpui::Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let label: SharedString = label.into();
     let palette = app.theme_palette();

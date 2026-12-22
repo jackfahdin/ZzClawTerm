@@ -8,13 +8,13 @@ use gpui::{Context, Window};
 use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use zzclawterm_remote_desktop::{RdpDisplayMode, RemoteDesktopViewState};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{HeaderStatusMode, SessionLaunchConfig, WorkspaceTabId};
 
 pub(crate) use policy::SessionToolbarAction;
 use policy::{SessionToolbarContext, ToolbarCapabilities};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Derive from the focused pane, never from the tab root or a cached toolbar owner.
     pub(in crate::features) fn session_toolbar_context(&self) -> SessionToolbarContext {
         let mut context = SessionToolbarContext {

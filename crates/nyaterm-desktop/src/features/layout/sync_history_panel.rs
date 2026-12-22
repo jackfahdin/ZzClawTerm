@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_core::{CloudConflictKind, truncate_preview};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::{
     SyncHistoryTimeFormatter, cloud_sync_status_dot_color, configured_cloud_sync_provider,
     format_cloud_provider,
@@ -13,7 +13,7 @@ use crate::features::view_widgets::{cloud_sync_history_row, dialog_action_button
 use crate::widgets::small_button;
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTabItem, NyaTabs, NyaTabsVariant};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn sync_backup_history_panel(
         &mut self,
         window: &mut gpui::Window,
@@ -504,11 +504,11 @@ mod tests {
     use zzclawterm_ui::{NyaDialogWindowExt, nya_root};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::test_support::{TestConfigDir, spawn_webdav_service_unavailable_server};
 
     struct SidebarHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
 
     impl Render for SidebarHost {
@@ -528,7 +528,7 @@ mod tests {
         }
     }
 
-    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         let store = ConnectionStore::open(root.join("config")).expect("test store");
         store
             .save_master_password(Some("synthetic-password"))
@@ -553,7 +553,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
         app
     }
@@ -606,7 +606,7 @@ mod tests {
 
     fn wait_for_history(
         cx: &mut VisualTestContext,
-        app: &Entity<NyaTermApp>,
+        app: &Entity<ZzClawTermApp>,
         trigger: &str,
     ) -> String {
         let deadline = Instant::now() + Duration::from_secs(60);

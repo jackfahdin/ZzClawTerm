@@ -8,7 +8,7 @@ use gpui::{
 };
 use rust_i18n::t;
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use super::ai::AiFullAccessSetting;
 use super::terminal::{FULL_SHELL_PAINT_COUNT, terminal_surface_paint_count};
 use super::view_widgets::{
@@ -29,7 +29,7 @@ mod layout_tests;
 
 /// Which overlays the root chrome should render this frame.
 ///
-/// Computed from `NyaTermApp` directly. This used to be read back from a
+/// Computed from `ZzClawTermApp` directly. This used to be read back from a
 /// snapshot the same `Render` pass had just published into `OverlayStore`,
 /// with a fallback that recomputed exactly these expressions.
 #[derive(Clone, Copy, Default)]
@@ -162,7 +162,7 @@ impl OverlayFlags {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn copy_text_with_feedback(
         &self,
         key: &'static str,
@@ -1578,7 +1578,7 @@ fn fit_wallpaper_tile_size(viewport: (f32, f32), intrinsic: (f32, f32)) -> (f32,
     tile
 }
 
-impl Render for NyaTermApp {
+impl Render for ZzClawTermApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         zzclawterm_ui::sizing::publish_window_metrics(window, self.effective_ui_metrics(), cx);
         self.reconcile_spice_pointer(window, cx);
@@ -1837,7 +1837,7 @@ mod tests {
     ///
     /// The temp directory is keyed by pid *and* a uuid: a clock-derived name lets
     /// two parallel fixtures share one settings database on Windows.
-    fn modal_predicate_app(cx: &mut TestAppContext) -> gpui::Entity<super::NyaTermApp> {
+    fn modal_predicate_app(cx: &mut TestAppContext) -> gpui::Entity<super::ZzClawTermApp> {
         let root = std::env::temp_dir().join(format!(
             "zzclawterm-modal-predicate-{}-{}",
             std::process::id(),
@@ -1855,7 +1855,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| super::NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| super::ZzClawTermApp::new(runtime, stores, cx))
     }
 
     /// The remaining draft-owning child windows hold the main window back, each
@@ -1959,7 +1959,7 @@ mod tests {
     }
 
     struct RootRenderBenchmarkFixture {
-        app: gpui::Entity<super::NyaTermApp>,
+        app: gpui::Entity<super::ZzClawTermApp>,
     }
 
     impl Render for RootRenderBenchmarkFixture {
@@ -1973,7 +1973,7 @@ mod tests {
     }
 
     fn forced_root_draw(
-        app: &gpui::Entity<super::NyaTermApp>,
+        app: &gpui::Entity<super::ZzClawTermApp>,
         cx: &mut VisualTestContext,
     ) -> Duration {
         cx.run_until_parked();
@@ -1999,7 +1999,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| super::NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| super::ZzClawTermApp::new(runtime, stores, cx));
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);
             let session_ids = (0..100)

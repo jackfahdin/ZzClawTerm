@@ -1,10 +1,10 @@
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use gpui::{Context, PathPromptOptions};
 use zzclawterm_store::{StoreClientError, StoreDomain};
 use std::io::Read;
 use std::path::Path;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn import_macro_file(&mut self, cx: &mut Context<Self>) {
         if self.commands.macros.busy {
             return;

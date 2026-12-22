@@ -1,5 +1,5 @@
 use super::errors::format_rdp_error;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::RdpCertificatePrompt;
 use gpui::Context;
 use zzclawterm_remote_desktop::CertificateDecision;
@@ -14,7 +14,7 @@ use zzclawterm_store::RdpKnownHostCheck;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_store::store_request;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn rdp_certificate_is_current(
         &self,
         session_id: &str,

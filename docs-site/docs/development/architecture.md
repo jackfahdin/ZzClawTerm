@@ -1,6 +1,6 @@
 # 架构说明
 
-NyaTerm 是一个基于 **GPUI** 构建的原生 Rust 桌面应用。应用界面、终端模拟、连接传输和持久化均位于同一个 Cargo workspace 中，不依赖浏览器运行时或 IPC 桥接层。
+ZzClawTerm 是一个基于 **GPUI** 构建的原生 Rust 桌面应用。应用界面、终端模拟、连接传输和持久化均位于同一个 Cargo workspace 中，不依赖浏览器运行时或 IPC 桥接层。
 
 ## 整体分层
 
@@ -8,7 +8,7 @@ NyaTerm 是一个基于 **GPUI** 构建的原生 Rust 桌面应用。应用界�
 zzclawterm-app
   └─ 启动 GPUI、注册资源、创建根窗口
        └─ zzclawterm-desktop
-            ├─ AppShell / NyaTermApp / feature state / views
+            ├─ AppShell / ZzClawTermApp / feature state / views
             ├─ zzclawterm-ui                共享 GPUI 控件和主题
             ├─ zzclawterm-terminal-gpui     终端布局、输入和绘制
             ├─ zzclawterm-terminal          终端状态机、解析和快照
@@ -51,15 +51,15 @@ zzclawterm-app
 2. 向 GPUI 注册嵌入资源和共享组件。
 3. 创建原生根窗口和 `AppShell` Entity。
 4. `AppShell` 启动 `StoreRuntime`，异步加载启动快照。
-5. 数据验证成功后创建 `NyaTermApp`，再恢复窗口布局和会话。
+5. 数据验证成功后创建 `ZzClawTermApp`，再恢复窗口布局和会话。
 
 `AppShell` 还负责加载、恢复、退出前 flush 等应用级生命周期。数据库启动失败时会进入恢复界面，而不是用未验证的数据继续创建主应用状态。
 
 ## 状态所有权
 
-`NyaTermApp` 是 GPUI 组合中心，但主要 UI 域由 focused feature state 管理，例如连接、会话、终端、传输、设置、安全、AI、同步和远程操作。
+`ZzClawTermApp` 是 GPUI 组合中心，但主要 UI 域由 focused feature state 管理，例如连接、会话、终端、传输、设置、安全、AI、同步和远程操作。
 
-每份状态只有一个可写 owner。当前独立 Entity store 只拥有 `NyaTermApp` 不拥有的状态：
+每份状态只有一个可写 owner。当前独立 Entity store 只拥有 `ZzClawTermApp` 不拥有的状态：
 
 - `StartupRestoreStore`：启动恢复队列
 - `OverlayStore`：快速切换 overlay

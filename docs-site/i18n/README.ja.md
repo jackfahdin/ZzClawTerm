@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../static/img/zzclawterm.svg" alt="NyaTerm" width="128" height="128">
+  <img src="../static/img/zzclawterm.svg" alt="ZzClawTerm" width="128" height="128">
 </p>
 
-<h1 align="center">NyaTerm</h1>
+<h1 align="center">ZzClawTerm</h1>
 
 <p align="center">
   <em>/ˈnjaː tɜːrm/</em>
@@ -52,7 +52,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/product-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/product-light.png">
-    <img alt="NyaTerm のメインワークスペース" src="../static/img/home/product-light.png">
+    <img alt="ZzClawTerm のメインワークスペース" src="../static/img/home/product-light.png">
   </picture>
 </p>
 
@@ -61,7 +61,7 @@
 <a name="ai-assistant"></a>
 # AI アシスタント
 
-NyaTerm は、コマンド生成、ターミナル出力の解説、エラー分析、複数の手順にわたるターミナル操作に対応する AI アシスタントパネルを備えています。
+ZzClawTerm は、コマンド生成、ターミナル出力の解説、エラー分析、複数の手順にわたるターミナル操作に対応する AI アシスタントパネルを備えています。
 
 ## 主な機能
 
@@ -78,21 +78,21 @@ NyaTerm は、コマンド生成、ターミナル出力の解説、エラー分
 ---
 
 <a name="what-is-zzclawterm"></a>
-# NyaTerm とは
+# ZzClawTerm とは
 
-**NyaTerm** は、SSH を中心とした運用と多様なターミナル作業に対応する、GPUI 製のネイティブデスクトップクライアントです。Rust ワークスペースに、デスクトップ UI、ターミナル描画、通信プロトコル、永続化、認証、ネットワークツール、AI によるターミナル操作支援、セッションのインポート／エクスポート、診断、暗号化同期／バックアップを統合しています。
+**ZzClawTerm** は、SSH を中心とした運用と多様なターミナル作業に対応する、GPUI 製のネイティブデスクトップクライアントです。Rust ワークスペースに、デスクトップ UI、ターミナル描画、通信プロトコル、永続化、認証、ネットワークツール、AI によるターミナル操作支援、セッションのインポート／エクスポート、診断、暗号化同期／バックアップを統合しています。
 
-- **NyaTerm は**開発者、システム管理者、DevOps エンジニア向けの SSH クライアントです
-- **NyaTerm は**タブ、水平分割、垂直分割を備えたターミナルワークスペースです
-- **NyaTerm は**転送キューと「ローカルで編集してアップロード」するワークフローを備えた SFTP ブラウザーです
-- **NyaTerm は** SSH、ローカルターミナル、Telnet、シリアル、RDP、VNC のセッションに対応しています
+- **ZzClawTerm は**開発者、システム管理者、DevOps エンジニア向けの SSH クライアントです
+- **ZzClawTerm は**タブ、水平分割、垂直分割を備えたターミナルワークスペースです
+- **ZzClawTerm は**転送キューと「ローカルで編集してアップロード」するワークフローを備えた SFTP ブラウザーです
+- **ZzClawTerm は** SSH、ローカルターミナル、Telnet、シリアル、RDP、VNC のセッションに対応しています
 
 ---
 
 <a name="why-zzclawterm"></a>
-# NyaTerm を選ぶ理由
+# ZzClawTerm を選ぶ理由
 
-NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設定ファイルを行き来する方のために作られています。
+ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、設定ファイルを行き来する方のために作られています。
 
 - **ワークスペースを中心に整理**：タブ、分割ペイン、サイドパネル、子ウィンドウで関連するターミナルをまとめて管理
 - **セッション内で遠隔操作**：セッションを離れずに SFTP ファイルの参照、ターミナルパスへの追従、転送、リモートファイルの編集を実施
@@ -168,8 +168,8 @@ NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設
 - 同期、バックアップ、暗号化インポート／エクスポート、定期的な暗号化バックアップにはマスターパスワードが必要
 - 起動時の同期確認、対応するローカル変更をまとめてからの自動プッシュ、詳細な状態更新、定期バックアップの保持管理
 - 手動のテスト／プッシュ／プル／バックアップ、リモートバックアップの復元、スナップショット単位の競合解決
-- Xshell、MobaXterm、WindTerm、NyaTerm の JSON 定義からセッションをインポート
-- アプリ全体の設定を暗号化 `.nya` 形式でインポート／エクスポートし、NyaTerm の設定を持ち運び可能
+- Xshell、MobaXterm、WindTerm、ZzClawTerm の JSON 定義からセッションをインポート
+- アプリ全体の設定を暗号化 `.nya` 形式でインポート／エクスポートし、ZzClawTerm の設定を持ち運び可能
 
 ---
 
@@ -184,7 +184,7 @@ NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/overview-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/overview-light.png">
-    <img alt="NyaTerm のワークスペース概要" src="../static/img/home/overview-light.png">
+    <img alt="ZzClawTerm のワークスペース概要" src="../static/img/home/overview-light.png">
   </picture>
 </p>
 
@@ -196,7 +196,7 @@ NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/cover-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/cover-light.png">
-    <img alt="NyaTerm の背景画像設定" src="../static/img/home/cover-light.png">
+    <img alt="ZzClawTerm の背景画像設定" src="../static/img/home/cover-light.png">
   </picture>
 </p>
 
@@ -208,7 +208,7 @@ NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/terminal-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/terminal-light.png">
-    <img alt="NyaTerm のターミナル機能" src="../static/img/home/terminal-light.png">
+    <img alt="ZzClawTerm のターミナル機能" src="../static/img/home/terminal-light.png">
   </picture>
 </p>
 
@@ -220,7 +220,7 @@ NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/files-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/files-light.png">
-    <img alt="NyaTerm の SFTP ファイル操作" src="../static/img/home/files-light.png">
+    <img alt="ZzClawTerm の SFTP ファイル操作" src="../static/img/home/files-light.png">
   </picture>
 </p>
 
@@ -232,7 +232,7 @@ NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/security-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/security-light.png">
-    <img alt="NyaTerm のセキュリティとネットワークツール" src="../static/img/home/security-light.png">
+    <img alt="ZzClawTerm のセキュリティとネットワークツール" src="../static/img/home/security-light.png">
   </picture>
 </p>
 
@@ -244,7 +244,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/sync-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/sync-light.png">
-    <img alt="NyaTerm の同期とバックアップ" src="../static/img/home/sync-light.png">
+    <img alt="ZzClawTerm の同期とバックアップ" src="../static/img/home/sync-light.png">
   </picture>
 </p>
 
@@ -295,29 +295,29 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 | macOS | `.dmg` |
 | Linux | `.deb`／`.AppImage`／`.rpm` |
 
-Windows ポータブル版は ZIP を展開し、`NyaTerm.exe` を実行してください。データは隣接する `data/` ディレクトリに保存されます。GPUI の**ヘルプ → 更新を確認**は署名付きマニフェストを使用し、対応するインストール形式で更新のダウンロードとインストールを行えます。Linux の deb／rpm 版は、Polkit または sudo の認可を受けてシステムのパッケージマネージャーから署名付き更新をインストールし、その後に再起動を案内します。依存パッケージは事前にインストールしておく必要があります。Homebrew や外部で管理されるビルドは、それぞれのパッケージマネージャーを使用します。
+Windows ポータブル版は ZIP を展開し、`ZzClawTerm.exe` を実行してください。データは隣接する `data/` ディレクトリに保存されます。GPUI の**ヘルプ → 更新を確認**は署名付きマニフェストを使用し、対応するインストール形式で更新のダウンロードとインストールを行えます。Linux の deb／rpm 版は、Polkit または sudo の認可を受けてシステムのパッケージマネージャーから署名付き更新をインストールし、その後に再起動を案内します。依存パッケージは事前にインストールしておく必要があります。Homebrew や外部で管理されるビルドは、それぞれのパッケージマネージャーを使用します。
 
 **1.x からの移行：Windows ポータブル版と旧 MSI 版は手動アップグレードが必要です。**まずアプリを終了し、すべてのデータと鍵をバックアップしてください。ポータブル版は `data/` を残してプログラム一式を置き換えます。MSI 版はバックアップ後に旧版をアンインストールし、NSIS 版をインストールしてください。メインの実行ファイルだけを置き換えても不十分です。すべての旧インストーラーについて自動移行を保証するものではありません。[2.0 移行ガイド](https://zzclawterm.app/en/docs/getting-started/migration-v2)を参照してください。
 
 ### macOS
 
-macOS では Homebrew で NyaTerm をインストールできます：
+macOS では Homebrew で ZzClawTerm をインストールできます：
 
 ```bash
 brew install nyakang/zzclawterm/zzclawterm
 ```
 
-このコマンドは [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap を使い、`zzclawterm` cask をインストールします。[zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) から `.dmg` インストーラーをダウンロードし、NyaTerm を `/Applications` にドラッグすることもできます。
+このコマンドは [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap を使い、`zzclawterm` cask をインストールします。[zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) から `.dmg` インストーラーをダウンロードし、ZzClawTerm を `/Applications` にドラッグすることもできます。
 
-NyaTerm は現在、Apple Developer 証明書で署名されていません。インストール後に macOS がアプリの破損や起動不可を報告した場合は、隔離属性を削除してから再度開いてください：
+ZzClawTerm は現在、Apple Developer 証明書で署名されていません。インストール後に macOS がアプリの破損や起動不可を報告した場合は、隔離属性を削除してから再度開いてください：
 
 ```bash
-sudo xattr -cr /Applications/NyaTerm.app
+sudo xattr -cr /Applications/ZzClawTerm.app
 ```
 
 ### Arch Linux / AUR
 
-Arch Linux では AUR から NyaTerm をインストールできます：
+Arch Linux では AUR から ZzClawTerm をインストールできます：
 
 ```bash
 yay -S zzclawterm-bin
@@ -382,11 +382,11 @@ cargo run -p zzclawterm-app --bin zzclawterm
 <a name="credits"></a>
 # 謝辞
 
-NyaTerm を支える以下のプロジェクトとライブラリに感謝します：
+ZzClawTerm を支える以下のプロジェクトとライブラリに感謝します：
 
-- [WindTerm](https://github.com/kingToolbox/WindTerm) — NyaTerm の設計と機能に着想を提供
+- [WindTerm](https://github.com/kingToolbox/WindTerm) — ZzClawTerm の設計と機能に着想を提供
 - [tabby](https://github.com/Eugeny/tabby) — 多くの設計上の着想を与えてくれた優れたクロスプラットフォームターミナル
-- [Alacritty](https://github.com/alacritty/alacritty) — NyaTerm が使用するターミナルエミュレーションコンポーネント
+- [Alacritty](https://github.com/alacritty/alacritty) — ZzClawTerm が使用するターミナルエミュレーションコンポーネント
 - [russh](https://github.com/warp-tech/russh) — Rust による SSH クライアントとサーバーの実装
 
 ---
@@ -394,7 +394,7 @@ NyaTerm を支える以下のプロジェクトとライブラリに感謝しま
 <a name="sponsor"></a>
 # スポンサー
 
-NyaTerm が日々の開発、運用、リモートターミナル作業に役立っている場合は、[スポンサーページ](./en/docusaurus-plugin-content-docs/current/sponsor.md)から継続的なメンテナンスを支援できます。
+ZzClawTerm が日々の開発、運用、リモートターミナル作業に役立っている場合は、[スポンサーページ](./en/docusaurus-plugin-content-docs/current/sponsor.md)から継続的なメンテナンスを支援できます。
 
 ---
 

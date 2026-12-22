@@ -203,18 +203,18 @@ fn default_serial_backspace_mode() -> String {
     "ctrl_h".to_string()
 }
 
-// NyaTerm JSON (.json)
+// ZzClawTerm JSON (.json)
 
 pub(super) fn parse_zzclawterm_json_content(content: &str) -> AppResult<PreparedSessionImport> {
     let file: ZzClawTermJsonImportFile = serde_json::from_str(content)
-        .map_err(|e| AppError::Config(format!("Invalid NyaTerm JSON: {e}")))?;
+        .map_err(|e| AppError::Config(format!("Invalid ZzClawTerm JSON: {e}")))?;
     prepare_zzclawterm_json_import(file)
 }
 
 fn prepare_zzclawterm_json_import(file: ZzClawTermJsonImportFile) -> AppResult<PreparedSessionImport> {
     if file.version != 1 {
         return Err(AppError::Config(format!(
-            "Unsupported NyaTerm JSON import version: {}",
+            "Unsupported ZzClawTerm JSON import version: {}",
             file.version
         )));
     }

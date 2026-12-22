@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use zzclawterm_core::command_draft::DraftOrigin;
 
-use crate::features::{NyaTermApp, panels::SendCommandPresentationState};
+use crate::features::{ZzClawTermApp, panels::SendCommandPresentationState};
 use crate::send_command::{SendCommandDataType, SendCommandMode, SendCommandTarget};
 
 use super::tabs::display_send_tab_name;
@@ -52,7 +52,7 @@ impl SendCommandDensity {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn send_command_bar_view_state(&self, cx: &gpui::App) -> SendCommandBarViewState {
         let send = self.send_command.view_presentation(cx);
         let palette = self.theme_palette();

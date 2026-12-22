@@ -7,7 +7,7 @@ pub(in crate::features) use state::FileTransferState;
 
 use super::idempotency::Lookup;
 use super::{CapabilityRequest, to_value};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
 use zzclawterm_mcp_protocol::transfers::{SftpDownloadArgs, SftpUploadArgs, TransferJobArgs};
@@ -46,7 +46,7 @@ impl TransferRequest {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn dispatch_mcp_transfer(
         &mut self,
         request: CapabilityRequest,

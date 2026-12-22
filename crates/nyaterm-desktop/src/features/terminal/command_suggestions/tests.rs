@@ -30,7 +30,7 @@ use std::time::Duration;
 use gpui::{AppContext as _, KeyDownEvent, TestAppContext};
 use zzclawterm_core::{TerminalInputState, apply_terminal_input_data};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::command_suggestions::state::{
     CommandSuggestionItem, CommandSuggestionState,
 };
@@ -632,7 +632,7 @@ fn escape_key_event() -> KeyDownEvent {
 
 /// A visible surface makes the popup authoritative for the session, so the
 /// key handler can only bail out for the reason under test.
-pub(super) fn show_surface_for_session(app: &mut NyaTermApp, session_id: &str) {
+pub(super) fn show_surface_for_session(app: &mut ZzClawTermApp, session_id: &str) {
     app.terminal.layout.session_surface_bounds.insert(
         session_id.to_string(),
         gpui::Bounds::new(

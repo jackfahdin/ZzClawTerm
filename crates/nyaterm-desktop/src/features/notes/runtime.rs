@@ -4,11 +4,11 @@ use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _};
 
 use crate::{
-    features::{NyaTermApp, notes::NotesCatalogEvent},
+    features::{ZzClawTermApp, notes::NotesCatalogEvent},
     models::NavItem,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn ensure_visible_notes_loaded(&mut self, cx: &mut Context<Self>) {
         if self.panel_is_rendered(NavItem::Notes) {
             self.load_notes_if_needed(cx);
@@ -442,7 +442,7 @@ mod tests {
     use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::{NyaTermApp, notes::NotesCatalogEvent};
+    use crate::features::{ZzClawTermApp, notes::NotesCatalogEvent};
     use crate::models::NavItem;
 
     fn unique_test_dir() -> PathBuf {
@@ -453,7 +453,7 @@ mod tests {
         ))
     }
 
-    fn test_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn test_app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         let root = unique_test_dir();
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
@@ -467,7 +467,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     struct NotesEventSink {
@@ -476,7 +476,7 @@ mod tests {
     }
 
     impl NotesEventSink {
-        fn new(app: &Entity<NyaTermApp>, cx: &mut Context<Self>) -> Self {
+        fn new(app: &Entity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
             let subscription = cx.subscribe(app, |this, _, event: &NotesCatalogEvent, _| {
                 this.events.push(event.clone());
             });

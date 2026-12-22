@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 use futures::{FutureExt as _, StreamExt as _};
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// How long to collect marks before writing.
 ///
@@ -45,7 +45,7 @@ fn shell_persistence_write_is_allowed(
     !output_pressure && !geometry_busy && !connect_settle
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Write shell persistence on a debounce instead of on the runtime tick.
     ///
     /// Started once at window open. The task parks on the wake when nothing is
@@ -142,7 +142,7 @@ mod tests {
     use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::settings::SettingsPersistenceDomain;
 
     use super::{SHELL_PERSISTENCE_DEBOUNCE, shell_persistence_write_is_allowed};
@@ -158,7 +158,7 @@ mod tests {
         ))
     }
 
-    fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         let root = unique_test_dir();
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
@@ -172,7 +172,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     /// The replacement for the quiet-gate term this flag used to need.

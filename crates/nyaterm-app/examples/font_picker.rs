@@ -6,7 +6,7 @@ use gpui::{
     Styled as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, font, px, rgb, size,
     svg,
 };
-use zzclawterm_app::assets::NyaTermAssets;
+use zzclawterm_app::assets::ZzClawTermAssets;
 use zzclawterm_ui::{
     NyaSelect, NyaSelectOption, NyaSelectState, apply_component_theme, nya_root, theme_palette,
 };
@@ -61,7 +61,7 @@ impl Render for FontPicker {
 
 fn main() {
     gpui_platform::application()
-        .with_assets(NyaTermAssets)
+        .with_assets(ZzClawTermAssets)
         .run(|cx: &mut App| {
             apply_component_theme(
                 theme_palette("github-light"),
@@ -77,7 +77,7 @@ fn main() {
                         cx,
                     ))),
                     titlebar: Some(TitlebarOptions {
-                        title: Some("NyaTerm Font Picker QA".into()),
+                        title: Some("ZzClawTerm Font Picker QA".into()),
                         ..Default::default()
                     }),
                     ..Default::default()

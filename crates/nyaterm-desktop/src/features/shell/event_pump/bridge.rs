@@ -1,6 +1,6 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn sync_session_event_bridge_config(&self) {
         self.session.configure_event_bridge(
             self.settings.summary().interaction_default_encoding.clone(),

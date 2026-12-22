@@ -8,7 +8,7 @@ use crate::action_links::{
     ActionLinkAction, ActionLinkMatch, ActionLinkPlatform, ActionLinkTarget, actions_for_match_on,
     match_at_offset,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_runtime::{
     TERMINAL_INPUT_LATENCY_WINDOW, TERMINAL_USER_SCROLL_ACTIVE_WINDOW,
 };
@@ -40,7 +40,7 @@ fn action_link_hover_should_yield_to_terminal_latency(
 /// Hover dwell before an action-link tooltip appears (Tauri ActionLinkTooltip).
 const ACTION_LINK_TOOLTIP_DELAY: Duration = Duration::from_millis(250);
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn clear_action_link_tooltip(&mut self, cx: &mut Context<Self>) {
         let visible_changed = self.clear_action_link_tooltip_state();
         if visible_changed {
@@ -221,7 +221,7 @@ impl NyaTermApp {
 
     /// Platform whose command spelling applies to an action link.
     ///
-    /// This is about where the command executes, not where NyaTerm runs: a
+    /// This is about where the command executes, not where ZzClawTerm runs: a
     /// Current prompt evidence precedes launch hints: local WSL and nested SSH
     /// commands can execute on a different platform than the application.
     fn action_link_platform_for_session(&self, session_id: Option<&str>) -> ActionLinkPlatform {

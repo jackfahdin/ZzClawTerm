@@ -5,14 +5,14 @@ use zzclawterm_core::ConnectionType;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::TextInputSetup;
 use crate::models::{SessionLaunchConfig, StartupCommandAction};
 
 use super::state::RenameSessionSubmission;
 use crate::features::shell::tab_mouse::TabActionTarget;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_rename_session(
         &mut self,
         session_id: String,

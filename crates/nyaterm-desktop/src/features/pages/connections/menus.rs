@@ -1,5 +1,5 @@
 use super::editor::ordered_connection_groups;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::ConnectionListContextTarget;
 use gpui::{Context, Window};
 use zzclawterm_connections_gpui::panel::menus::{ConnectionMenuAction as A, ConnectionMenus};
@@ -7,7 +7,7 @@ use zzclawterm_core::SavedConnection;
 use zzclawterm_ui::{NyaDialogWindowExt as _, NyaMenuItem};
 use std::rc::Rc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn connection_menu_builder(&self, cx: &mut Context<Self>) -> ConnectionMenus {
         let app = cx.weak_entity();
         ConnectionMenus::new(
@@ -223,7 +223,7 @@ mod tests {
     use zzclawterm_ui::NyaMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
 
     #[test]
@@ -376,7 +376,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         app.update(&mut cx, |app, cx| {
             let connections = ["first", "second", "third"].map(|id| {
                 serde_json::from_value::<SavedConnection>(serde_json::json!({

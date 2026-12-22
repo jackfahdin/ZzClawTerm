@@ -158,7 +158,7 @@ impl ProcessGroup {
 impl Drop for ProcessGroup {
     fn drop(&mut self) {
         // The child was placed in its own group before exec; a negative pid
-        // addresses only that group's processes, never NyaTerm's group.
+        // addresses only that group's processes, never ZzClawTerm's group.
         unsafe {
             libc::kill(-self.0, libc::SIGKILL);
         }

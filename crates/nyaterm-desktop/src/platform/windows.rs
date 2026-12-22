@@ -146,8 +146,8 @@ mod autostart_tests {
     #[test]
     fn startup_command_quotes_paths_with_spaces() {
         assert_eq!(
-            startup_command(Path::new(r"C:\Program Files\NyaTerm\zzclawterm.exe")),
-            r#""C:\Program Files\NyaTerm\zzclawterm.exe""#
+            startup_command(Path::new(r"C:\Program Files\ZzClawTerm\zzclawterm.exe")),
+            r#""C:\Program Files\ZzClawTerm\zzclawterm.exe""#
         );
     }
 
@@ -219,7 +219,7 @@ pub(crate) fn set_system_shutdown_blocked(cx: &gpui::App, blocked: bool) {
     if let Some(status) = cx.try_global::<WindowsShutdown>()
         && status.0.blocked.replace(blocked) != blocked
     {
-        cx.set_system_shutdown_reason(blocked.then_some("NyaTerm has active sessions"));
+        cx.set_system_shutdown_reason(blocked.then_some("ZzClawTerm has active sessions"));
     }
 }
 

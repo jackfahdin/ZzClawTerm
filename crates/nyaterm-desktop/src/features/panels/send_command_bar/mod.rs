@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, div, prelude::*, px};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 mod composer;
 mod controls;
@@ -13,7 +13,7 @@ mod target_picker;
 mod tests;
 mod text_composer;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn bottom_command_send_bar(
         &mut self,
         cx: &mut Context<Self>,

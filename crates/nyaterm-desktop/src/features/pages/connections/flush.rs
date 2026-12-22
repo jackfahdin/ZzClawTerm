@@ -4,12 +4,12 @@ use std::time::{Duration, Instant};
 
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::perf::record_gpui_perf_sample;
 
 use super::panel::{ConnectionChrome, ConnectionListKey, ConnectionListSnapshot};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Queue a snapshot rebuild after the current GPUI entity leases are released.
     ///
     /// Input subscriptions and panel listeners can both mutate connection state while

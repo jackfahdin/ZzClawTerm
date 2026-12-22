@@ -3,11 +3,11 @@ use zzclawterm_core::AiSessionScopeType;
 use zzclawterm_store::StoreDomain;
 use std::sync::atomic::Ordering;
 
-use crate::features::{NyaTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 
 use super::super::super::ai_jobs::{ai_active_profile_drafts, ai_usage_counts};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn toggle_ai_history(
         &mut self,
         window: &mut Window,

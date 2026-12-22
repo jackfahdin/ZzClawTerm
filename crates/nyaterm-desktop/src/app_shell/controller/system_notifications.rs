@@ -47,7 +47,7 @@ impl DesktopController {
         cx: &App,
     ) -> Option<(
         gpui::AnyWindowHandle,
-        gpui::Entity<crate::features::NyaTermApp>,
+        gpui::Entity<crate::features::ZzClawTermApp>,
         String,
     )> {
         let (workspace_id, token) = parse_mcp_approval_notification_tag(&response.tag)?;

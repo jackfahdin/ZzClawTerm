@@ -2,7 +2,7 @@ use gpui::{App, Context, FontWeight, Keystroke, SharedString, Window, div, prelu
 use zzclawterm_ui::{NyaDialogWindowExt, NyaIconButton, NyaSearchInput};
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityAuthTab;
 
 const SEARCH_ID: &str = "security.search";
@@ -22,7 +22,7 @@ fn placeholder(tab: SecurityAuthTab) -> SharedString {
     t!("securityAuth.search", title = title(tab)).into()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn try_focus_security_search(
         &mut self,
         key: &Keystroke,
@@ -222,11 +222,11 @@ mod tests {
     };
     use zzclawterm_core::test_support::TestTempDir;
 
-    use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+    use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
     use crate::models::SecurityAuthTab;
     use crate::test_support::TestAppCleanup;
 
-    struct Panel(Entity<NyaTermApp>);
+    struct Panel(Entity<ZzClawTermApp>);
 
     impl Render for Panel {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

@@ -3,7 +3,7 @@ use super::{
     report, request_count, seed_ancestor_tree_listings, seed_tree_listing, select_tree_row,
     tree_focused, tree_row, with_browser,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     NavItem, TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult,
     TransferJobState, TransferJobStatus,
@@ -14,7 +14,7 @@ use zzclawterm_files::sftp::{RemoteFilePath, SftpFileType};
 use std::path::Path;
 
 fn prepare_tree(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut VisualTestContext,
     root: &Path,
 ) -> (String, String, String) {
@@ -44,7 +44,7 @@ fn prepare_tree(
 }
 
 fn start_navigation(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut VisualTestContext,
     target: &str,
     kind: u8,

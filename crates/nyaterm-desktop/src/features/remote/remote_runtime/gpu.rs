@@ -1,10 +1,10 @@
-use crate::features::{NyaTermApp, runtime_jobs::GpuJobResult, runtime_jobs::NpuJobResult};
+use crate::features::{ZzClawTermApp, runtime_jobs::GpuJobResult, runtime_jobs::NpuJobResult};
 use futures::StreamExt as _;
 use gpui::Context;
 use zzclawterm_remote_ops::ascend_npu::{RemoteNpuOverview, RemoteNpuService};
 use zzclawterm_remote_ops::gpu::{RemoteGpuOverview, RemoteGpuService};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn apply_gpu_search(&mut self, text: String, cx: &mut Context<Self>) {
         self.remote_ops.apply_gpu_search(text);
         cx.notify();

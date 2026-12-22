@@ -1,5 +1,5 @@
 use super::{CapabilityCaller, CapabilityRequest};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_result;
 use gpui::Context;
 use zzclawterm_core::ai::{AppendAiAuditRequest, RiskLevel, sanitize_ai_diagnostic};
@@ -22,7 +22,7 @@ pub(super) struct McpAuditContext {
     pub(super) inserted_to_terminal: bool,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn record_native_control_audit(
         &mut self,
         capability: &str,
@@ -47,7 +47,7 @@ impl NyaTermApp {
                 executed: success,
                 blocked: !success,
                 source: Some("native".into()),
-                client: Some("NyaTerm Native Agent".into()),
+                client: Some("ZzClawTerm Native Agent".into()),
                 capability: Some(capability.into()),
                 session_id: None,
                 permission_mode: Some(permission_mode),

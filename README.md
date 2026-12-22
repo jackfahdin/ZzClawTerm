@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="./docs-site/static/img/zzclawterm.svg" alt="NyaTerm" width="128" height="128">
+  <img src="./docs-site/static/img/zzclawterm.svg" alt="ZzClawTerm" width="128" height="128">
 </p>
 
-<h1 align="center">NyaTerm</h1>
+<h1 align="center">ZzClawTerm</h1>
 
 <p align="center">
   <em>/ˈnjaː tɜːrm/</em>
@@ -52,7 +52,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs-site/static/img/home/product-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs-site/static/img/home/product-light.png">
-    <img alt="NyaTerm main workspace" src="./docs-site/static/img/home/product-light.png">
+    <img alt="ZzClawTerm main workspace" src="./docs-site/static/img/home/product-light.png">
   </picture>
 </p>
 
@@ -61,7 +61,7 @@
 <a name="ai-assistant"></a>
 # AI Assistant
 
-NyaTerm includes an AI Assistant panel for command generation, terminal output explanation, error analysis, and multi-step terminal workflows.
+ZzClawTerm includes an AI Assistant panel for command generation, terminal output explanation, error analysis, and multi-step terminal workflows.
 
 ## What It Can Do
 
@@ -78,21 +78,21 @@ NyaTerm includes an AI Assistant panel for command generation, terminal output e
 ---
 
 <a name="what-is-zzclawterm"></a>
-# What is NyaTerm
+# What is ZzClawTerm
 
-**NyaTerm** is a native GPUI desktop client for SSH-centric operations and mixed terminal workflows. Its Rust workspace combines the desktop interface, terminal rendering, transport protocols, persistence, authentication, network tooling, AI-assisted terminal actions, session import/export, diagnostics, and encrypted sync/backup in one application.
+**ZzClawTerm** is a native GPUI desktop client for SSH-centric operations and mixed terminal workflows. Its Rust workspace combines the desktop interface, terminal rendering, transport protocols, persistence, authentication, network tooling, AI-assisted terminal actions, session import/export, diagnostics, and encrypted sync/backup in one application.
 
-- **NyaTerm is** an SSH client for developers, sysadmins, and DevOps engineers
-- **NyaTerm is** a terminal workspace with tabs, horizontal splits, and vertical splits
-- **NyaTerm is** an SFTP browser with a transfer queue and local-edit-then-upload-back workflow
-- **NyaTerm supports** SSH, Local Terminal, Telnet, Serial, RDP, and VNC sessions
+- **ZzClawTerm is** an SSH client for developers, sysadmins, and DevOps engineers
+- **ZzClawTerm is** a terminal workspace with tabs, horizontal splits, and vertical splits
+- **ZzClawTerm is** an SFTP browser with a transfer queue and local-edit-then-upload-back workflow
+- **ZzClawTerm supports** SSH, Local Terminal, Telnet, Serial, RDP, and VNC sessions
 
 ---
 
 <a name="why-zzclawterm"></a>
-# Why NyaTerm
+# Why ZzClawTerm
 
-NyaTerm is built for people who move between servers, local commands, devices, and configuration files all day.
+ZzClawTerm is built for people who move between servers, local commands, devices, and configuration files all day.
 
 - **Workspace-first** — keep related terminals together with tabs, split panes, side panels, and child windows
 - **Remote operations in context** — browse SFTP files, follow terminal paths, run transfers, and edit remote files without leaving the session
@@ -168,8 +168,8 @@ NyaTerm is built for people who move between servers, local commands, devices, a
 - Master password required before sync, backup, encrypted import/export, or scheduled encrypted backup actions
 - Startup sync checks, debounced auto-push after supported local changes, detailed status updates, and scheduled backup retention
 - Manual test / push / pull / backup actions, remote backup restore, and snapshot-level conflict resolution
-- Session import from Xshell, MobaXterm, WindTerm, and NyaTerm JSON definitions
-- Full-app encrypted `.nya` import/export for portable NyaTerm configuration
+- Session import from Xshell, MobaXterm, WindTerm, and ZzClawTerm JSON definitions
+- Full-app encrypted `.nya` import/export for portable ZzClawTerm configuration
 
 ---
 
@@ -184,7 +184,7 @@ Manage SSH, local shell, Telnet, and Serial sessions inside one tabbed and split
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs-site/static/img/home/overview-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs-site/static/img/home/overview-light.png">
-    <img alt="NyaTerm workspace overview" src="./docs-site/static/img/home/overview-light.png">
+    <img alt="ZzClawTerm workspace overview" src="./docs-site/static/img/home/overview-light.png">
   </picture>
 </p>
 
@@ -196,7 +196,7 @@ Use a local wallpaper behind the main window, tune `Image Sizing`, `Image Opacit
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs-site/static/img/home/cover-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs-site/static/img/home/cover-light.png">
-    <img alt="NyaTerm background image customization" src="./docs-site/static/img/home/cover-light.png">
+    <img alt="ZzClawTerm background image customization" src="./docs-site/static/img/home/cover-light.png">
   </picture>
 </p>
 
@@ -208,7 +208,7 @@ Use command history, search, translation, action links, timestamps, keyword high
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs-site/static/img/home/terminal-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs-site/static/img/home/terminal-light.png">
-    <img alt="NyaTerm terminal features" src="./docs-site/static/img/home/terminal-light.png">
+    <img alt="ZzClawTerm terminal features" src="./docs-site/static/img/home/terminal-light.png">
   </picture>
 </p>
 
@@ -220,7 +220,7 @@ Browse SFTP files beside the terminal, manage transfers, and send local editor c
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs-site/static/img/home/files-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs-site/static/img/home/files-light.png">
-    <img alt="NyaTerm SFTP file workflow" src="./docs-site/static/img/home/files-light.png">
+    <img alt="ZzClawTerm SFTP file workflow" src="./docs-site/static/img/home/files-light.png">
   </picture>
 </p>
 
@@ -232,7 +232,7 @@ Manage credentials, OTP, known hosts, proxies, jump hosts, and SSH tunnels from 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs-site/static/img/home/security-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs-site/static/img/home/security-light.png">
-    <img alt="NyaTerm security and network tools" src="./docs-site/static/img/home/security-light.png">
+    <img alt="ZzClawTerm security and network tools" src="./docs-site/static/img/home/security-light.png">
   </picture>
 </p>
 
@@ -244,7 +244,7 @@ Sync encrypted portable configuration snapshots and restore backups through WebD
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs-site/static/img/home/sync-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./docs-site/static/img/home/sync-light.png">
-    <img alt="NyaTerm sync and backup" src="./docs-site/static/img/home/sync-light.png">
+    <img alt="ZzClawTerm sync and backup" src="./docs-site/static/img/home/sync-light.png">
   </picture>
 </p>
 
@@ -295,29 +295,29 @@ Download the latest build for your platform from [zzclawterm.app](https://zzclaw
 | macOS | `.dmg` |
 | Linux | `.deb` / `.AppImage` / `.rpm` |
 
-For the Windows portable edition, extract the ZIP and run `NyaTerm.exe`; data lives in the adjacent `data/` directory. GPUI **Help → Check Updates** uses signed manifests and supports downloading and installing updates for supported installation types. Linux deb/rpm editions install signed updates through the system package manager with Polkit or sudo authorization, then offer a restart. Dependencies must already be installed. Homebrew and externally managed builds use their package manager.
+For the Windows portable edition, extract the ZIP and run `ZzClawTerm.exe`; data lives in the adjacent `data/` directory. GPUI **Help → Check Updates** uses signed manifests and supports downloading and installing updates for supported installation types. Linux deb/rpm editions install signed updates through the system package manager with Polkit or sudo authorization, then offer a restart. Dependencies must already be installed. Homebrew and externally managed builds use their package manager.
 
 **Migrating from 1.x: Windows portable and old MSI installations require manual upgrades.** Quit and back up all data and keys first. Replace the complete portable program payload while preserving `data/`; for MSI, back up, uninstall the old version, and install NSIS. Replacing only the main executable is insufficient, and automatic migration is not promised for all legacy installers. See the [2.0 migration guide](https://zzclawterm.app/en/docs/getting-started/migration-v2).
 
 ### macOS
 
-macOS users can install NyaTerm with Homebrew:
+macOS users can install ZzClawTerm with Homebrew:
 
 ```bash
 brew install nyakang/zzclawterm/zzclawterm
 ```
 
-This uses the [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap and installs the `zzclawterm` cask. You can also download the `.dmg` installer from [zzclawterm.app](https://zzclawterm.app) or [Releases](https://github.com/nyakang/zzclawterm/releases), then drag NyaTerm into `/Applications`.
+This uses the [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap and installs the `zzclawterm` cask. You can also download the `.dmg` installer from [zzclawterm.app](https://zzclawterm.app) or [Releases](https://github.com/nyakang/zzclawterm/releases), then drag ZzClawTerm into `/Applications`.
 
-NyaTerm is currently not signed with an Apple Developer certificate. If macOS reports that the app is damaged or cannot be opened after installation, remove the quarantine attribute and open it again:
+ZzClawTerm is currently not signed with an Apple Developer certificate. If macOS reports that the app is damaged or cannot be opened after installation, remove the quarantine attribute and open it again:
 
 ```bash
-sudo xattr -cr /Applications/NyaTerm.app
+sudo xattr -cr /Applications/ZzClawTerm.app
 ```
 
 ### Arch Linux / AUR
 
-Arch Linux users can install NyaTerm from the AUR:
+Arch Linux users can install ZzClawTerm from the AUR:
 
 ```bash
 yay -S zzclawterm-bin
@@ -381,10 +381,10 @@ cargo run -p zzclawterm-app --bin zzclawterm
 
 <a name="credits"></a>
 # Credits
-Thanks to the following projects and libraries that make NyaTerm possible:
-- [WindTerm](https://github.com/kingToolbox/WindTerm) - Inspired the design and features of NyaTerm
+Thanks to the following projects and libraries that make ZzClawTerm possible:
+- [WindTerm](https://github.com/kingToolbox/WindTerm) - Inspired the design and features of ZzClawTerm
 - [tabby](https://github.com/Eugeny/tabby) - An excellent cross-platform terminal that provided many design inspirations
-- [Alacritty](https://github.com/alacritty/alacritty) - Terminal emulation components used by NyaTerm
+- [Alacritty](https://github.com/alacritty/alacritty) - Terminal emulation components used by ZzClawTerm
 - [russh](https://github.com/warp-tech/russh) - An SSH client and server implementation in Rust
 
 ---
@@ -392,7 +392,7 @@ Thanks to the following projects and libraries that make NyaTerm possible:
 <a name="sponsor"></a>
 # Sponsor
 
-If NyaTerm helps your daily development, operations, or remote terminal workflow, you can support ongoing maintenance from the [Sponsor page](./docs-site/i18n/en/docusaurus-plugin-content-docs/current/sponsor.md).
+If ZzClawTerm helps your daily development, operations, or remote terminal workflow, you can support ongoing maintenance from the [Sponsor page](./docs-site/i18n/en/docusaurus-plugin-content-docs/current/sponsor.md).
 
 ---
 

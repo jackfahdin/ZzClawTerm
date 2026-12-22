@@ -1,11 +1,11 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
 use zzclawterm_core::character_encoding::CharacterEncoding;
 use zzclawterm_ui::NyaMenuItem;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn terminal_encoding_menu(
         &self,
         id: &str,

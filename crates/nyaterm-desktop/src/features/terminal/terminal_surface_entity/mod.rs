@@ -24,7 +24,7 @@ use retained::{
     TERMINAL_SURFACE_RETAINED_ROW_LIMIT,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_runtime::{
     TerminalScrollVisualState, TerminalScrollWheelStateResult, terminal_display_offset_from_state,
     terminal_local_scroll_delta_lines_from_state, terminal_scroll_needs_text_first_repaint,
@@ -46,7 +46,7 @@ use crate::models::{
     terminal_geometry_diagnostics_enabled,
 };
 use crate::terminal::{
-    NyaTerminalElement, NyaTerminalLayoutCache, TerminalGridSelection,
+    ZzClawTerminalElement, ZzClawTerminalLayoutCache, TerminalGridSelection,
     TerminalKeywordHighlightConfig, TerminalKeywordHighlightSnapshot, TerminalKeywordHighlighter,
     TerminalLineDecorations, compile_terminal_keyword_highlighter, terminal_font_features,
     terminal_keyword_highlight_config_key,
@@ -271,11 +271,11 @@ pub(in crate::features) fn terminal_surface_paint_count() -> u64 {
 /// Per-session GPUI entity that owns terminal grid paint state.
 ///
 /// Output frames notify this entity only; chrome (tabs/sidebars/status) stays
-/// on `NyaTermApp` and is notified only for unread/effects/layout changes.
+/// on `ZzClawTermApp` and is notified only for unread/effects/layout changes.
 pub(in crate::features) struct TerminalSurface {
     session_id: String,
-    /// Parent app for scroll/selection actions that still live on NyaTermApp.
-    app: Option<WeakEntity<NyaTermApp>>,
+    /// Parent app for scroll/selection actions that still live on ZzClawTermApp.
+    app: Option<WeakEntity<ZzClawTermApp>>,
     snapshot: Option<Arc<TerminalSnapshot>>,
     retained: RetainedSnapshotCache,
     history: zzclawterm_terminal::TerminalHistoryState,
@@ -324,7 +324,7 @@ pub(in crate::features) struct TerminalSurface {
     /// half-period can flip the caret without re-running paint preparation.
     cursor_blink_basis: Option<TerminalCursorBlinkBasis>,
     cursor_style: String,
-    layout_cache: Arc<Mutex<NyaTerminalLayoutCache>>,
+    layout_cache: Arc<Mutex<ZzClawTerminalLayoutCache>>,
     show_command_blocks: bool,
     show_line_numbers: bool,
     max_line_number_digits: usize,
@@ -473,7 +473,7 @@ impl TerminalSurface {
             show_cursor: false,
             cursor_blink_basis: None,
             cursor_style: "block".to_string(),
-            layout_cache: Arc::new(Mutex::new(NyaTerminalLayoutCache::default())),
+            layout_cache: Arc::new(Mutex::new(ZzClawTerminalLayoutCache::default())),
             show_command_blocks: true,
             show_line_numbers: false,
             max_line_number_digits: 1,
@@ -666,7 +666,7 @@ impl TerminalSurface {
         cx.notify();
     }
 
-    pub(in crate::features) fn set_app(&mut self, app: Entity<NyaTermApp>, line_roles: bool) {
+    pub(in crate::features) fn set_app(&mut self, app: Entity<ZzClawTermApp>, line_roles: bool) {
         self.app = Some(app.downgrade());
         // Cached here because the highlight path runs inside `app.update`, where
         // reading the app entity again would trip `RefCell already borrowed`.
@@ -1382,7 +1382,7 @@ impl TerminalSurface {
 
     pub(in crate::features) fn set_layout_cache(
         &mut self,
-        layout_cache: Arc<Mutex<NyaTerminalLayoutCache>>,
+        layout_cache: Arc<Mutex<ZzClawTerminalLayoutCache>>,
     ) -> bool {
         if Arc::ptr_eq(&self.layout_cache, &layout_cache) {
             return false;
@@ -1952,7 +1952,7 @@ impl TerminalSurface {
     }
 
     fn defer_surface_repaint(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         session_id: Option<String>,
         cx: &mut Context<Self>,
     ) {
@@ -1964,7 +1964,7 @@ impl TerminalSurface {
     }
 
     fn defer_local_scroll_snapshot_requests(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         session_id: String,
         request_offsets: Vec<usize>,
         cx: &mut Context<Self>,
@@ -2188,7 +2188,7 @@ impl TerminalSurface {
 
     fn apply_scroll_wheel_result(
         &mut self,
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         session_id: String,
         result: TerminalScrollWheelStateResult,
         cx: &mut Context<Self>,
@@ -2320,7 +2320,7 @@ impl TerminalSurface {
 
     fn queue_local_scroll_app_sync(
         &mut self,
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         state: TerminalScrollVisualState,
         generation: u64,
         cx: &mut Context<Self>,
@@ -2354,7 +2354,7 @@ impl TerminalSurface {
         true
     }
 
-    fn flush_local_scroll_app_sync(&mut self, app: Entity<NyaTermApp>, cx: &mut Context<Self>) {
+    fn flush_local_scroll_app_sync(&mut self, app: Entity<ZzClawTermApp>, cx: &mut Context<Self>) {
         self.local_scroll_sync_armed = false;
         let Some(pending) = self.pending_local_scroll_sync.take() else {
             return;
@@ -2753,7 +2753,7 @@ impl Render for TerminalSurface {
             && !self.protocol_state.mouse_reporting;
         let target_line = self.target_line;
         let composition_exclusion = std::rc::Rc::default();
-        let mut grid = NyaTerminalElement::new(
+        let mut grid = ZzClawTerminalElement::new(
             snapshot.clone(),
             empty_terminal_keyword_rules(),
             self.decorations.clone(),

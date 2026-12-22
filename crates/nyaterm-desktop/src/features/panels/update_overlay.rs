@@ -4,7 +4,7 @@ use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, re
 use zzclawterm_core::NativeUpdateInfo;
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaMarkdown, NyaScrollable};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::gpui_code_font_family;
 use crate::features::update::{UpdateFailure, UpdateFailureKind, UpdatePhase};
 use crate::features::view_widgets::dialog_action_button;
@@ -103,7 +103,7 @@ fn format_release_date(raw: &str) -> String {
     format_release_date_for_locale(raw, rust_i18n::locale().as_ref())
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn update_dialog_content(
         &mut self,
         window: &mut gpui::Window,
@@ -300,7 +300,7 @@ fn version_line(
 fn failure_notice(
     palette: ThemePalette,
     failure: UpdateFailure,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> AnyElement {
     let detail = failure.visible_detail().map(str::to_string);
     div()
@@ -357,7 +357,7 @@ fn download_progress(
     palette: ThemePalette,
     received: u64,
     total: Option<u64>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> AnyElement {
     let ratio = total
         .filter(|total| *total > 0)
@@ -416,7 +416,7 @@ fn release_notes(
     notes: String,
     expanded: bool,
     viewport_h: f32,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> AnyElement {
     let max_height = px((viewport_h * 0.42).clamp(120., 320.));
     div()
@@ -528,7 +528,7 @@ fn update_action_flags(
 fn dismiss_button(
     palette: ThemePalette,
     later: bool,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     small_button(
         palette,
@@ -548,7 +548,7 @@ fn update_actions(
     palette: ThemePalette,
     actions: UpdateActionFlags,
     release_url: String,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> AnyElement {
     let secondary_release_url = release_url.clone();
 

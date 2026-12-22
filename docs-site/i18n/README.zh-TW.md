@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../static/img/zzclawterm.svg" alt="NyaTerm" width="128" height="128">
+  <img src="../static/img/zzclawterm.svg" alt="ZzClawTerm" width="128" height="128">
 </p>
 
-<h1 align="center">NyaTerm</h1>
+<h1 align="center">ZzClawTerm</h1>
 
 <p align="center">
   <em>/ˈnjaː tɜːrm/</em>
@@ -52,7 +52,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/product-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/product-light.png">
-    <img alt="NyaTerm 主工作區" src="../static/img/home/product-light.png">
+    <img alt="ZzClawTerm 主工作區" src="../static/img/home/product-light.png">
   </picture>
 </p>
 
@@ -61,7 +61,7 @@
 <a name="ai-assistant"></a>
 # AI 助理
 
-NyaTerm 內建 AI 助理面板，可用於產生命令、解釋終端機輸出、分析錯誤，以及執行多步驟的終端機工作流程。
+ZzClawTerm 內建 AI 助理面板，可用於產生命令、解釋終端機輸出、分析錯誤，以及執行多步驟的終端機工作流程。
 
 ## 功能介紹
 
@@ -78,21 +78,21 @@ NyaTerm 內建 AI 助理面板，可用於產生命令、解釋終端機輸出�
 ---
 
 <a name="what-is-zzclawterm"></a>
-# NyaTerm 是什麼
+# ZzClawTerm 是什麼
 
-**NyaTerm** 是以 SSH 維運與混合終端機工作流程為核心的原生 GPUI 桌面用戶端。它透過 Rust 工作區，將桌面介面、終端機繪製、傳輸協定、資料持久化、驗證、網路工具、AI 輔助終端機操作、工作階段匯入／匯出、診斷及加密同步／備份整合於同一個應用程式。
+**ZzClawTerm** 是以 SSH 維運與混合終端機工作流程為核心的原生 GPUI 桌面用戶端。它透過 Rust 工作區，將桌面介面、終端機繪製、傳輸協定、資料持久化、驗證、網路工具、AI 輔助終端機操作、工作階段匯入／匯出、診斷及加密同步／備份整合於同一個應用程式。
 
-- **NyaTerm 是**面向開發者、系統管理員與 DevOps 工程師的 SSH 用戶端
-- **NyaTerm 是**支援分頁、水平與垂直分割的終端機工作區
-- **NyaTerm 是**提供傳輸佇列與「本機編輯後上傳」流程的 SFTP 檔案瀏覽器
-- **NyaTerm 支援** SSH、本機終端機、Telnet、序列埠、RDP 與 VNC 工作階段
+- **ZzClawTerm 是**面向開發者、系統管理員與 DevOps 工程師的 SSH 用戶端
+- **ZzClawTerm 是**支援分頁、水平與垂直分割的終端機工作區
+- **ZzClawTerm 是**提供傳輸佇列與「本機編輯後上傳」流程的 SFTP 檔案瀏覽器
+- **ZzClawTerm 支援** SSH、本機終端機、Telnet、序列埠、RDP 與 VNC 工作階段
 
 ---
 
 <a name="why-zzclawterm"></a>
-# 為什麼選擇 NyaTerm
+# 為什麼選擇 ZzClawTerm
 
-NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換的使用者。
+ZzClawTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換的使用者。
 
 - **以工作區為核心**：透過分頁、分割面板、側邊面板與子視窗，集中管理相關的終端機
 - **在工作階段中處理遠端操作**：瀏覽 SFTP 檔案、跟隨終端機路徑、執行傳輸及編輯遠端檔案
@@ -168,8 +168,8 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
 - 同步、備份、加密匯入／匯出或排程加密備份前，必須先設定主密碼
 - 啟動時檢查同步、受支援的本機變更經防抖處理後自動推送、詳細狀態更新及排程備份保留
 - 手動測試／推送／拉取／備份操作、還原遠端備份及快照層級的衝突解決
-- 從 Xshell、MobaXterm、WindTerm 與 NyaTerm JSON 定義匯入工作階段
-- 使用加密 `.nya` 格式匯入／匯出整個應用程式設定，讓 NyaTerm 設定可攜
+- 從 Xshell、MobaXterm、WindTerm 與 ZzClawTerm JSON 定義匯入工作階段
+- 使用加密 `.nya` 格式匯入／匯出整個應用程式設定，讓 ZzClawTerm 設定可攜
 
 ---
 
@@ -184,7 +184,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/overview-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/overview-light.png">
-    <img alt="NyaTerm 工作區總覽" src="../static/img/home/overview-light.png">
+    <img alt="ZzClawTerm 工作區總覽" src="../static/img/home/overview-light.png">
   </picture>
 </p>
 
@@ -196,7 +196,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/cover-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/cover-light.png">
-    <img alt="NyaTerm 背景圖片自訂" src="../static/img/home/cover-light.png">
+    <img alt="ZzClawTerm 背景圖片自訂" src="../static/img/home/cover-light.png">
   </picture>
 </p>
 
@@ -208,7 +208,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/terminal-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/terminal-light.png">
-    <img alt="NyaTerm 終端機功能" src="../static/img/home/terminal-light.png">
+    <img alt="ZzClawTerm 終端機功能" src="../static/img/home/terminal-light.png">
   </picture>
 </p>
 
@@ -220,7 +220,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/files-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/files-light.png">
-    <img alt="NyaTerm SFTP 檔案工作流程" src="../static/img/home/files-light.png">
+    <img alt="ZzClawTerm SFTP 檔案工作流程" src="../static/img/home/files-light.png">
   </picture>
 </p>
 
@@ -232,7 +232,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/security-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/security-light.png">
-    <img alt="NyaTerm 安全與網路工具" src="../static/img/home/security-light.png">
+    <img alt="ZzClawTerm 安全與網路工具" src="../static/img/home/security-light.png">
   </picture>
 </p>
 
@@ -244,7 +244,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/sync-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/sync-light.png">
-    <img alt="NyaTerm 同步與備份" src="../static/img/home/sync-light.png">
+    <img alt="ZzClawTerm 同步與備份" src="../static/img/home/sync-light.png">
   </picture>
 </p>
 
@@ -295,29 +295,29 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
 | macOS | `.dmg` |
 | Linux | `.deb`／`.AppImage`／`.rpm` |
 
-Windows 可攜版解壓縮 ZIP 後即可執行 `NyaTerm.exe`，資料儲存在旁邊的 `data/` 目錄。GPUI 的**說明 → 檢查更新**使用已簽署的資訊清單，支援為相容的安裝類型下載並安裝更新。Linux deb／rpm 版本透過系統套件管理員，在 Polkit 或 sudo 授權後安裝已簽署的更新，並提供重新啟動選項；相依套件必須事先安裝。Homebrew 與由外部管理的版本使用各自的套件管理員。
+Windows 可攜版解壓縮 ZIP 後即可執行 `ZzClawTerm.exe`，資料儲存在旁邊的 `data/` 目錄。GPUI 的**說明 → 檢查更新**使用已簽署的資訊清單，支援為相容的安裝類型下載並安裝更新。Linux deb／rpm 版本透過系統套件管理員，在 Polkit 或 sudo 授權後安裝已簽署的更新，並提供重新啟動選項；相依套件必須事先安裝。Homebrew 與由外部管理的版本使用各自的套件管理員。
 
 **從 1.x 移轉：Windows 可攜版與舊 MSI 安裝需要手動升級。**請先結束應用程式並備份所有資料與金鑰。可攜版應保留 `data/`，並替換完整的程式檔案；MSI 安裝則應先備份、解除安裝舊版，再安裝 NSIS 版本。只替換主執行檔並不足夠，也不保證所有舊安裝程式都能自動移轉。請參閱 [2.0 移轉指南](https://zzclawterm.app/en/docs/getting-started/migration-v2)。
 
 ### macOS
 
-macOS 使用者可透過 Homebrew 安裝 NyaTerm：
+macOS 使用者可透過 Homebrew 安裝 ZzClawTerm：
 
 ```bash
 brew install nyakang/zzclawterm/zzclawterm
 ```
 
-此方式使用 [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap，並安裝 `zzclawterm` cask。您也可以從 [zzclawterm.app](https://zzclawterm.app) 或 [Releases](https://github.com/nyakang/zzclawterm/releases) 下載 `.dmg` 安裝程式，再將 NyaTerm 拖曳至 `/Applications`。
+此方式使用 [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap，並安裝 `zzclawterm` cask。您也可以從 [zzclawterm.app](https://zzclawterm.app) 或 [Releases](https://github.com/nyakang/zzclawterm/releases) 下載 `.dmg` 安裝程式，再將 ZzClawTerm 拖曳至 `/Applications`。
 
-NyaTerm 目前尚未使用 Apple 開發者憑證簽署。如果安裝後 macOS 顯示應用程式已損壞或無法開啟，請移除隔離屬性後再開啟：
+ZzClawTerm 目前尚未使用 Apple 開發者憑證簽署。如果安裝後 macOS 顯示應用程式已損壞或無法開啟，請移除隔離屬性後再開啟：
 
 ```bash
-sudo xattr -cr /Applications/NyaTerm.app
+sudo xattr -cr /Applications/ZzClawTerm.app
 ```
 
 ### Arch Linux / AUR
 
-Arch Linux 使用者可從 AUR 安裝 NyaTerm：
+Arch Linux 使用者可從 AUR 安裝 ZzClawTerm：
 
 ```bash
 yay -S zzclawterm-bin
@@ -382,11 +382,11 @@ cargo run -p zzclawterm-app --bin zzclawterm
 <a name="credits"></a>
 # 致謝
 
-感謝以下專案與函式庫，讓 NyaTerm 得以實現：
+感謝以下專案與函式庫，讓 ZzClawTerm 得以實現：
 
-- [WindTerm](https://github.com/kingToolbox/WindTerm) — 啟發了 NyaTerm 的設計與功能
+- [WindTerm](https://github.com/kingToolbox/WindTerm) — 啟發了 ZzClawTerm 的設計與功能
 - [tabby](https://github.com/Eugeny/tabby) — 優秀的跨平台終端機，提供許多設計靈感
-- [Alacritty](https://github.com/alacritty/alacritty) — NyaTerm 使用的終端機模擬元件
+- [Alacritty](https://github.com/alacritty/alacritty) — ZzClawTerm 使用的終端機模擬元件
 - [russh](https://github.com/warp-tech/russh) — 以 Rust 實作的 SSH 用戶端與伺服器
 
 ---
@@ -394,7 +394,7 @@ cargo run -p zzclawterm-app --bin zzclawterm
 <a name="sponsor"></a>
 # 贊助
 
-如果 NyaTerm 對您的日常開發、維運或遠端終端機工作有所幫助，歡迎透過[贊助頁面](./en/docusaurus-plugin-content-docs/current/sponsor.md)支持持續維護。
+如果 ZzClawTerm 對您的日常開發、維運或遠端終端機工作有所幫助，歡迎透過[贊助頁面](./en/docusaurus-plugin-content-docs/current/sponsor.md)支持持續維護。
 
 ---
 

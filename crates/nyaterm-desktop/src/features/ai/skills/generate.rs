@@ -1,6 +1,6 @@
 use crate::{
     app_shell::DesktopControllerGlobal,
-    features::NyaTermApp,
+    features::ZzClawTermApp,
     http::ai::{AiProviderSession, complete_chat},
 };
 use gpui::Context;
@@ -63,7 +63,7 @@ fn request(model: String, language: String, input: String) -> AiChatRequest {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn prepare_skill(&mut self, answer: Option<&str>, cx: &mut Context<Self>) {
         let messages = self.ai.chat_messages().to_vec();
         let Some(end) = messages.iter().rposition(|m| {

@@ -11,7 +11,7 @@ mod view;
 
 use gpui::{App, KeyBinding, actions};
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 
 pub(super) const REMOTE_DESKTOP_KEY_CONTEXT: &str = "RemoteDesktop";
 
@@ -28,7 +28,7 @@ pub(in crate::features) fn init_key_bindings(cx: &mut App) {
     ]);
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn shutdown_remote_desktop_workers(&mut self) {
         keyboard_capture::shutdown_keyboard_capture();
     }

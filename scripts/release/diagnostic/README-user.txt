@@ -1,7 +1,7 @@
-NyaTerm Windows x64 诊断便携版 / Diagnostic portable build
+ZzClawTerm Windows x64 诊断便携版 / Diagnostic portable build
 
 1. 将整个 ZIP 解压到一个新的、可写的目录。保留全部 EXE、PDB 和 conpty 目录。
-2. 双击 NyaTerm.exe。无需安装调试器或设置 RUST_BACKTRACE。
+2. 双击 ZzClawTerm.exe。无需安装调试器或设置 RUST_BACKTRACE。
    测试期间请勿执行在线更新，以免替换诊断 EXE。
 3. 分别测试：新建本地终端资产并保存；双击已经保存的本地终端连接。
    请记录触发步骤、大致时间、Shell 类型，以及是否修改过字体和显示缩放。
@@ -13,7 +13,7 @@ NyaTerm Windows x64 诊断便携版 / Diagnostic portable build
 此包使用独立的 data 目录。不要把它覆盖到日常使用的安装目录，也不要把原来的
 数据库或密钥复制到此目录。无需回传整个 data 目录、数据库、密钥或终端内容。
 
-Extract the complete archive into a fresh writable directory and run NyaTerm.exe.
+Extract the complete archive into a fresh writable directory and run ZzClawTerm.exe.
 Keep the PDB files beside the executables. Reproduce both saving a local terminal
 asset and connecting to an existing asset. Return new data/crashes/panic-*.log,
 the corresponding data/logs/*.jsonl, build-info.json, steps and approximate time.

@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::assist_state::CredentialPromptInstance;
 use crate::features::terminal::credential_autofill::CREDENTIAL_PROMPT_INPUT_TTL_MS;
 use crate::models::{
@@ -21,7 +21,7 @@ pub(super) fn credential_autofill_dwell_elapsed(stable_since_ms: u64, now_ms: u6
         || now_ms.saturating_sub(stable_since_ms) >= CREDENTIAL_AUTOFILL_PROMPT_DWELL_MS
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn credential_prompt_targets(&self) -> Vec<CredentialAutofillTarget> {
         self.security
             .credentials()

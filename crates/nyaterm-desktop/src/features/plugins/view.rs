@@ -1,7 +1,7 @@
 mod details;
 mod list;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::plugins::process::PluginProcess;
 use crate::theme::ThemePalette;
 use gpui::{
@@ -45,7 +45,7 @@ struct PendingOperation {
 }
 
 pub(in crate::features) struct PluginPanel {
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     pub(super) detail_key: Option<zzclawterm_core::plugins::management::PluginKey>,
     pub(super) detail_tab: usize,
     pub(in crate::features) focus: gpui::FocusHandle,
@@ -130,7 +130,7 @@ impl PluginPanel {
         }
     }
     pub fn new(
-        app: WeakEntity<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
         process: Entity<PluginProcess>,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -217,7 +217,7 @@ impl PluginPanel {
         self.error_notifications.push(message.clone());
         let target = cx.active_window();
         let app = self.app.clone();
-        // The panel may be updated from NyaTermApp; release both entity leases
+        // The panel may be updated from ZzClawTermApp; release both entity leases
         // before routing feedback through the application's notification host.
         cx.defer(move |cx| {
             let _ = app.update(cx, |app, cx| {

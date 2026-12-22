@@ -14,7 +14,7 @@ use zzclawterm_transport::networktools::{NetworkToolKind, TransferDirection, Tra
 use zzclawterm_ui::{NyaButton, NyaScrollable, NyaSwitch, NyaTooltip};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;
 use crate::features::view_widgets::mono_icon;
 use crate::theme::ThemePalette;
@@ -28,7 +28,7 @@ pub(super) fn format_bytes(bytes: u64) -> String {
     core_format_bytes(Some(bytes), &AssetDisplayLabels::default())
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn networktools_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let palette = self.theme_palette();
         let rows = NetworkToolKind::ALL

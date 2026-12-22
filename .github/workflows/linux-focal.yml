@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       self_hosted_linux:
-        description: Use the NyaTerm x64 and ARM64 runners for tag releases
+        description: Use the ZzClawTerm x64 and ARM64 runners for tag releases
         required: false
         default: false
         type: boolean
@@ -125,7 +125,7 @@ jobs:
       - name: Upload offline package
         uses: actions/upload-artifact@v4
         with:
-          name: NyaTerm-linux-${{ matrix.arch }}-glibc231
+          name: ZzClawTerm-linux-${{ matrix.arch }}-glibc231
           path: |
             dist/*_glibc231.tar.gz
             dist/*_glibc231.deb

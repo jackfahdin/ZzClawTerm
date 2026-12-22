@@ -849,7 +849,7 @@ fn session_exit_preserves_history_with_settled_or_pending_output_frames() {
 #[test]
 fn terminal_color_queries_follow_theme_preview_and_draft_cancellation_without_visible_panes() {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::test_support::TestConfigDir;
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
@@ -871,7 +871,7 @@ fn terminal_color_queries_follow_theme_preview_and_draft_cancellation_without_vi
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     let pipeline = app.update(&mut cx, |app, _| {
         assert!(app.terminal.view.surfaces.is_empty());
         app.terminal.view.frame_pipeline.clone()

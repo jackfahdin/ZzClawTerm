@@ -15,43 +15,43 @@ import artifact_catalog
 
 
 DOWNLOAD_ARTIFACTS = {
-    "windows-x86_64": "NyaTerm_{version}_windows_x64-setup.exe",
-    "windows-aarch64": "NyaTerm_{version}_windows_arm64-setup.exe",
-    "windows-x86_64-portable": "NyaTerm_{version}_windows_x64_portable.zip",
-    "windows-aarch64-portable": "NyaTerm_{version}_windows_arm64_portable.zip",
-    "linux-x86_64": "NyaTerm_{version}_linux_x64.AppImage",
-    "linux-aarch64": "NyaTerm_{version}_linux_arm64.AppImage",
-    "darwin-x86_64": "NyaTerm_{version}_macos_x64.dmg",
-    "darwin-aarch64": "NyaTerm_{version}_macos_arm64.dmg",
+    "windows-x86_64": "ZzClawTerm_{version}_windows_x64-setup.exe",
+    "windows-aarch64": "ZzClawTerm_{version}_windows_arm64-setup.exe",
+    "windows-x86_64-portable": "ZzClawTerm_{version}_windows_x64_portable.zip",
+    "windows-aarch64-portable": "ZzClawTerm_{version}_windows_arm64_portable.zip",
+    "linux-x86_64": "ZzClawTerm_{version}_linux_x64.AppImage",
+    "linux-aarch64": "ZzClawTerm_{version}_linux_arm64.AppImage",
+    "darwin-x86_64": "ZzClawTerm_{version}_macos_x64.dmg",
+    "darwin-aarch64": "ZzClawTerm_{version}_macos_arm64.dmg",
 }
 
 UPDATER_ARTIFACTS = {
-    "darwin-x86_64": "NyaTerm_{version}_macos_x64.app.tar.gz",
-    "darwin-aarch64": "NyaTerm_{version}_macos_arm64.app.tar.gz",
-    "linux-x86_64": "NyaTerm_{version}_linux_x64.AppImage",
-    "linux-aarch64": "NyaTerm_{version}_linux_arm64.AppImage",
-    "windows-x86_64": "NyaTerm_{version}_windows_x64-setup.exe",
-    "windows-x86_64-nsis": "NyaTerm_{version}_windows_x64-setup.exe",
-    "windows-aarch64": "NyaTerm_{version}_windows_arm64-setup.exe",
-    "windows-aarch64-nsis": "NyaTerm_{version}_windows_arm64-setup.exe",
-    "windows-x86_64-portable": "NyaTerm_{version}_windows_x64_portable.zip",
-    "windows-aarch64-portable": "NyaTerm_{version}_windows_arm64_portable.zip",
+    "darwin-x86_64": "ZzClawTerm_{version}_macos_x64.app.tar.gz",
+    "darwin-aarch64": "ZzClawTerm_{version}_macos_arm64.app.tar.gz",
+    "linux-x86_64": "ZzClawTerm_{version}_linux_x64.AppImage",
+    "linux-aarch64": "ZzClawTerm_{version}_linux_arm64.AppImage",
+    "windows-x86_64": "ZzClawTerm_{version}_windows_x64-setup.exe",
+    "windows-x86_64-nsis": "ZzClawTerm_{version}_windows_x64-setup.exe",
+    "windows-aarch64": "ZzClawTerm_{version}_windows_arm64-setup.exe",
+    "windows-aarch64-nsis": "ZzClawTerm_{version}_windows_arm64-setup.exe",
+    "windows-x86_64-portable": "ZzClawTerm_{version}_windows_x64_portable.zip",
+    "windows-aarch64-portable": "ZzClawTerm_{version}_windows_arm64_portable.zip",
 }
 
 LINUX_PACKAGE_UPDATES = {
-    "linux-x86_64-deb": "NyaTerm_{version}_linux_x64.deb",
-    "linux-aarch64-deb": "NyaTerm_{version}_linux_arm64.deb",
-    "linux-x86_64-rpm": "NyaTerm_{version}_linux_x64.rpm",
-    "linux-aarch64-rpm": "NyaTerm_{version}_linux_arm64.rpm",
+    "linux-x86_64-deb": "ZzClawTerm_{version}_linux_x64.deb",
+    "linux-aarch64-deb": "ZzClawTerm_{version}_linux_arm64.deb",
+    "linux-x86_64-rpm": "ZzClawTerm_{version}_linux_x64.rpm",
+    "linux-aarch64-rpm": "ZzClawTerm_{version}_linux_arm64.rpm",
 }
 FOCAL_PACKAGE_UPDATES = {
-    "linux-x86_64-deb-glibc231": "NyaTerm_{version}_linux_x64_glibc231.deb",
-    "linux-aarch64-deb-glibc231": "NyaTerm_{version}_linux_arm64_glibc231.deb",
+    "linux-x86_64-deb-glibc231": "ZzClawTerm_{version}_linux_x64_glibc231.deb",
+    "linux-aarch64-deb-glibc231": "ZzClawTerm_{version}_linux_arm64_glibc231.deb",
 }
 
 MSI_ARTIFACTS = {
-    "windows-x86_64-msi": "NyaTerm_{version}_windows_x64.msi",
-    "windows-aarch64-msi": "NyaTerm_{version}_windows_arm64.msi",
+    "windows-x86_64-msi": "ZzClawTerm_{version}_windows_x64.msi",
+    "windows-aarch64-msi": "ZzClawTerm_{version}_windows_arm64.msi",
 }
 
 

@@ -1,4 +1,4 @@
-//! GPUI presentation crate for NyaTerm.
+//! GPUI presentation crate for ZzClawTerm.
 
 mod action_links;
 mod ai_runtime;

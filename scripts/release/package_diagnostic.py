@@ -57,7 +57,7 @@ def portable_contract(source: Path) -> dict:
     return json.loads(output([sys.executable, "-c",
         "import sys,json; sys.path.insert(0, 'scripts/release'); import package_native as p; "
         f"t={TARGET!r}; "
-        "print(json.dumps(dict(root='NyaTerm-portable', marker=p.PORTABLE_MARKER, "
+        "print(json.dumps(dict(root='ZzClawTerm-portable', marker=p.PORTABLE_MARKER, "
         "data_placeholder='data/.keep', helper_files=[n+'.exe' for n in p.helper_bins(t)], "
         "conpty_files={t: ['conpty/'+n.as_posix() for n in p.conpty_files(t)]})))"], source))
 
@@ -102,14 +102,14 @@ def verify_symbols(binary: Path, pdb: Path, build: Path, expected_id: str) -> st
         raise FileExistsError(hidden)
     with tempfile.TemporaryDirectory(prefix="relocated-symbol-test-", dir=build) as directory:
         relocated = Path(directory)
-        shutil.copy2(binary, relocated / "NyaTerm.exe")
+        shutil.copy2(binary, relocated / "ZzClawTerm.exe")
         shutil.copy2(pdb, relocated / pdb.name)
         environment = os.environ.copy()
         for name in ["_NT_SYMBOL_PATH", "_NT_ALT_SYMBOL_PATH", "RUST_BACKTRACE", "RUST_LIB_BACKTRACE"]:
             environment.pop(name, None)
         pdb.rename(hidden)
         try:
-            subprocess.run([str(relocated / "NyaTerm.exe"), "--zzclawterm-diagnostic-self-test",
+            subprocess.run([str(relocated / "ZzClawTerm.exe"), "--zzclawterm-diagnostic-self-test",
                             str(relocated / "reports")], cwd=relocated, env=environment,
                            check=True, timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             reports = list((relocated / "reports").glob("panic-*.log"))
@@ -133,7 +133,7 @@ def package(source: Path, build: Path, destination: Path, metadata: dict) -> Pat
     stage = destination / contract["root"]
     stage.mkdir()
     binaries = build / "cargo-target" / TARGET / "release"
-    executables = [("zzclawterm.exe", "NyaTerm.exe"),
+    executables = [("zzclawterm.exe", "ZzClawTerm.exe"),
                    *((name, name) for name in contract["helper_files"])]
     for original, packaged in executables:
         executable = binaries / original
@@ -145,8 +145,8 @@ def package(source: Path, build: Path, destination: Path, metadata: dict) -> Pat
         shutil.copy2(executable, stage / packaged)
         shutil.copy2(symbols, stage / symbols.name)
     verify_native_package.verify_windows_application_binary(
-        (stage / "NyaTerm.exe").read_bytes(), "NyaTerm.exe")
-    verify_native_package.verify_windows_application_version(stage / "NyaTerm.exe", metadata["version"])
+        (stage / "ZzClawTerm.exe").read_bytes(), "ZzClawTerm.exe")
+    verify_native_package.verify_windows_application_version(stage / "ZzClawTerm.exe", metadata["version"])
     run([sys.executable, "scripts/release/prepare_conpty.py"], cwd=source)
     conpty = source / "target/conpty-package/resources/windows/conpty"
     for name in contract["conpty_files"][TARGET]:
@@ -170,7 +170,7 @@ def package(source: Path, build: Path, destination: Path, metadata: dict) -> Pat
         for path in sorted(stage.rglob("*")) if path.is_file()
     }
     (stage / "build-info.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    archive = destination / f'NyaTerm_{metadata["version"]}_windows_x64_diagnostic_{metadata["diagnostic_id"]}.zip'
+    archive = destination / f'ZzClawTerm_{metadata["version"]}_windows_x64_diagnostic_{metadata["diagnostic_id"]}.zip'
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as file:
         for path in sorted(stage.rglob("*")):
             if path.is_file():
@@ -211,7 +211,7 @@ def main() -> None:
                 or hashlib.sha256(patch).hexdigest() != metadata["instrumentation_sha256"]
                 or sha256(cargo_lock) != metadata["cargo_lock_sha256"]):
             raise RuntimeError("prepared diagnostic sources or build inputs changed; use a new ID")
-        if (destination / "NyaTerm-portable").exists():
+        if (destination / "ZzClawTerm-portable").exists():
             raise FileExistsError("packaging already started; use a new ID")
     else:
         build.mkdir(parents=True)

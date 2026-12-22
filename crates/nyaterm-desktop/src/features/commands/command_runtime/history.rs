@@ -3,9 +3,9 @@ use futures::StreamExt as _;
 use gpui::Context;
 use zzclawterm_core::AiCommandCard;
 
-use crate::features::{NyaTermApp, ai::is_agent_command_card};
+use crate::features::{ZzClawTermApp, ai::is_agent_command_card};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn run_ai_command_card(
         &mut self,
         index: usize,

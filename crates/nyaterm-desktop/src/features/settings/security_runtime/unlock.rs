@@ -6,7 +6,7 @@ use gpui::{
 };
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::{SecurityAuthTab, SecurityUnlockAction, SettingsTab};
 
 use super::jobs::{SecurityStoreLocation, load_security_catalog};
@@ -49,7 +49,7 @@ fn unlock_description_key(action: Option<&SecurityUnlockAction>) -> &'static str
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn security_secrets_locked(&self) -> bool {
         self.settings.summary().has_master_password && !self.security.secrets_unlocked()
     }
@@ -427,7 +427,7 @@ mod origin_tests;
 
 #[cfg(test)]
 mod tests {
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{
         AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _, IntoElement,
@@ -458,7 +458,7 @@ mod tests {
         root: &Path,
         has_master: bool,
     ) -> (
-        Entity<NyaTermApp>,
+        Entity<ZzClawTermApp>,
         &'a mut VisualTestContext,
         Rc<Cell<usize>>,
     ) {
@@ -489,7 +489,7 @@ mod tests {
         });
     }
 
-    fn install_key_fixture(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+    fn install_key_fixture(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
         app.update(cx, |app, _| {
             app.security.replace_catalog(
                 vec![zzclawterm_core::SshKey {
@@ -642,7 +642,7 @@ mod tests {
     }
 
     fn original_form(
-        app: &Entity<NyaTermApp>,
+        app: &Entity<ZzClawTermApp>,
         cx: &mut VisualTestContext,
     ) -> Entity<NyaInputState> {
         cx.update(|window, cx| {

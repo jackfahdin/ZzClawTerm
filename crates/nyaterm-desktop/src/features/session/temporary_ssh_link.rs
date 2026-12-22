@@ -12,7 +12,7 @@ use zzclawterm_transport::{
 
 use super::NativeHostKeyVerifier;
 use super::session_runtime::SessionStartFocusTarget;
-use crate::features::{NyaTermApp, session::SavedConnectionStartOptions};
+use crate::features::{ZzClawTermApp, session::SavedConnectionStartOptions};
 use crate::models::SessionLaunchConfig;
 use crate::models::session::{AndroidSessionAccess, AndroidSessionConfig};
 use crate::temporary_ssh_link::{
@@ -21,7 +21,7 @@ use crate::temporary_ssh_link::{
     parse_temporary_telnet_link,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_temporary_ssh_link_dialog(
         &mut self,
         window: &mut Window,

@@ -1,6 +1,6 @@
 use super::operations::FileManagerSelection;
 use super::pane::{PaneEndpoint, PaneId};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::format_permissions_octal;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::{Context, Window};
@@ -26,7 +26,7 @@ enum PropertiesResult {
     Saved,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_file_manager_properties(
         &mut self,
         manager_id: String,

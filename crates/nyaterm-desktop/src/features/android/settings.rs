@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, Entity, IntoElement, Window, div, prelude::*, px};
 use zzclawterm_core::models::android::{
     AndroidScreenSettings, CaptureOrientation, ScreenQualityPreset,
@@ -28,7 +28,7 @@ impl ScreenSettingsDraft {
         settings.validate().ok()?;
         Some(settings)
     }
-    fn preset(&mut self, preset: ScreenQualityPreset, cx: &mut Context<NyaTermApp>) {
+    fn preset(&mut self, preset: ScreenQualityPreset, cx: &mut Context<ZzClawTermApp>) {
         preset.apply(&mut self.settings);
         self.size.update(cx, |input, cx| {
             input.set_content(&self.settings.max_size.to_string(), cx)
@@ -45,7 +45,7 @@ impl ScreenSettingsDraft {
         self.invalid = false;
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn android_screen_select_controls(
         &mut self,
         prefix: &str,
@@ -334,7 +334,7 @@ mod tests {
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, IntoElement as _, ParentElement as _, Styled as _};
     use zzclawterm_ui::NyaDialogWindowExt as _;
-    struct Host(gpui::Entity<crate::features::NyaTermApp>);
+    struct Host(gpui::Entity<crate::features::ZzClawTermApp>);
     impl gpui::Render for Host {
         fn render(
             &mut self,

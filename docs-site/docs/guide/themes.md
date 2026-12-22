@@ -1,6 +1,6 @@
 # 主题与外观
 
-NyaTerm 支持对工作区外观做细粒度调整，包括 UI 主题、终端主题、字体和光标样式。
+ZzClawTerm 支持对工作区外观做细粒度调整，包括 UI 主题、终端主题、字体和光标样式。
 
 ## UI 主题与终端主题
 
@@ -19,9 +19,9 @@ NyaTerm 支持对工作区外观做细粒度调整，包括 UI 主题、终端�
 
 外观设置仍通过 **应用／取消** 保存或撤销。旧配置默认保持手动模式，升级不会改变原有配色。同步和备份保存的是模式及两套主题偏好，各设备根据自己的系统外观选择当前主题；系统自动切换不会产生配置写入或同步操作。
 
-内置的 **WindTerm Dark**（`windterm-dark`）和 **WindTerm Light**（`windterm-light`）分别基于 [WindTerm](https://github.com/kingToolbox/WindTerm) 的 `dige-black` 与 `dige-white` 配色，保留其 ANSI 16 色，并适配 NyaTerm 的界面状态色。两者都可独立用于界面或终端，也支持终端跟随界面。若要查看原始终端配色，请关闭下方的最小对比度增强；浅色主题的部分 ANSI 颜色在白底上对比度较低。
+内置的 **WindTerm Dark**（`windterm-dark`）和 **WindTerm Light**（`windterm-light`）分别基于 [WindTerm](https://github.com/kingToolbox/WindTerm) 的 `dige-black` 与 `dige-white` 配色，保留其 ANSI 16 色，并适配 ZzClawTerm 的界面状态色。两者都可独立用于界面或终端，也支持终端跟随界面。若要查看原始终端配色，请关闭下方的最小对比度增强；浅色主题的部分 ANSI 颜色在白底上对比度较低。
 
-内置的 **Dracula**（`dracula`）和 **Dracula Light**（`dracula-light`）基于 [Dracula 官方规范](https://draculatheme.com/spec)：深色版使用 Dracula Classic 的配色，浅色版使用 Alucard Classic（奶油白底）。官方规范也定义了 Alucard Classic 的 ANSI 16 色；但考虑到官方 ANSI 黑色（`#fffbeb`）在浅色终端背景上几乎不可见，NyaTerm 有意将浅色版的 ANSI 黑色调整为 `#1f1f1f`、ANSI 白色调整为 `#6c664b`。因此浅色版的这两项 ANSI 颜色与官方映射不同。深色版的亮黑（`#6272a4`）较暗，需要更高可读性时可以使用最小对比度增强。
+内置的 **Dracula**（`dracula`）和 **Dracula Light**（`dracula-light`）基于 [Dracula 官方规范](https://draculatheme.com/spec)：深色版使用 Dracula Classic 的配色，浅色版使用 Alucard Classic（奶油白底）。官方规范也定义了 Alucard Classic 的 ANSI 16 色；但考虑到官方 ANSI 黑色（`#fffbeb`）在浅色终端背景上几乎不可见，ZzClawTerm 有意将浅色版的 ANSI 黑色调整为 `#1f1f1f`、ANSI 白色调整为 `#6c664b`。因此浅色版的这两项 ANSI 颜色与官方映射不同。深色版的亮黑（`#6272a4`）较暗，需要更高可读性时可以使用最小对比度增强。
 
 主题列表里有两个高对比度主题，用于无障碍辅助、明亮环境或投屏场景：
 
@@ -77,7 +77,7 @@ NyaTerm 支持对工作区外观做细粒度调整，包括 UI 主题、终端�
 
 默认字体族是 `JetBrains Mono, Noto Sans SC Variable, Inter`：终端默认回退到 `JetBrains Mono`，界面默认回退到 `Inter`。
 
-这些是**字体名，不是随应用打包的字体文件**。NyaTerm 从系统已安装字体中解析它们，本机没装 `JetBrains Mono` 时终端会落到平台默认等宽字体。要用这套字体需要自行安装。
+这些是**字体名，不是随应用打包的字体文件**。ZzClawTerm 从系统已安装字体中解析它们，本机没装 `JetBrains Mono` 时终端会落到平台默认等宽字体。要用这套字体需要自行安装。
 
 字体列表会读取系统已安装字体供你组装回退链路，终端字体下拉只列出实测为等宽的字体族。系统字体是异步发现的，首次展开列表时可能短暂显示 `Loading system fonts...`，此时仍可以先填写字体名。
 
@@ -92,7 +92,7 @@ NyaTerm 支持对工作区外观做细粒度调整，包括 UI 主题、终端�
 
 ## 语言切换
 
-NyaTerm 当前提供：
+ZzClawTerm 当前提供：
 
 - 简体中文
 - English

@@ -11,7 +11,7 @@ use zzclawterm_ui::NyaWindowHandle;
 
 use super::RemoteDesktopFullscreenWindow;
 use super::toolbar::{FullscreenToolbarState, HIDE_DELAY, INITIAL_DISPLAY};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource;
 use crate::features::settings::KeybindingRecordingMode;
 use crate::features::test_support::app_with_visible_local_session;
@@ -50,7 +50,7 @@ fn fixture(
     cx: &mut TestAppContext,
     path: &Path,
 ) -> (
-    Entity<NyaTermApp>,
+    Entity<ZzClawTermApp>,
     Entity<RemoteDesktopFullscreenWindow>,
     NyaWindowHandle,
 ) {
@@ -84,7 +84,7 @@ fn fixture(
     (app, view.unwrap(), host)
 }
 
-fn connect_surface(app: &Entity<NyaTermApp>, host: NyaWindowHandle, cx: &mut TestAppContext) {
+fn connect_surface(app: &Entity<ZzClawTermApp>, host: NyaWindowHandle, cx: &mut TestAppContext) {
     cx.update_window(host.into(), |_, window, cx| {
         app.update(cx, |app, cx| {
             let framebuffer = Framebuffer::new(1, 8, 8, RDP_FRAMEBUFFER_LIMITS).unwrap();

@@ -1,12 +1,12 @@
 use super::TransferPathPart;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserContextTarget, TransferPathPromptKind};
 use gpui::Context;
 use zzclawterm_files::sftp::SftpFileEntry;
 use zzclawterm_ui::NyaMenuItem;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn transfer_context_action_bar(
         &mut self,
         has_target: bool,

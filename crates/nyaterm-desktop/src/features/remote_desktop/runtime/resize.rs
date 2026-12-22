@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Bounds;
 use gpui::Context;
 use gpui::Pixels;
@@ -17,7 +17,7 @@ pub(super) fn panel_is_measurable(bounds: Bounds<Pixels>) -> bool {
         && f32::from(bounds.size.height) >= MIN_PANEL_EDGE_PX
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn update_rdp_viewport(
         &mut self,
         session_id: &str,

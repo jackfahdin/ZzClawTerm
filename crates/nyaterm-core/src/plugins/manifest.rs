@@ -136,7 +136,7 @@ impl PluginManifest {
         if !requirement.matches(&host) {
             return Err(PluginError::new(
                 ErrorCode::Incompatible,
-                "Plugin requires a different NyaTerm version",
+                "Plugin requires a different ZzClawTerm version",
             ));
         }
         let mut capabilities = BTreeSet::new();

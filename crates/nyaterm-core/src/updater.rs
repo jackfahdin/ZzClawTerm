@@ -267,7 +267,7 @@ impl UpdateTarget {
             }
             _ => return Err(UpdaterError::UnsupportedPackageKind),
         };
-        Ok(format!("NyaTerm_{version}_{suffix}"))
+        Ok(format!("ZzClawTerm_{version}_{suffix}"))
     }
 }
 
@@ -413,7 +413,7 @@ mod tests {
     fn artifact_selection_rejects_wrong_target_url_and_missing_signature() {
         let version = Version::parse("2.1.0-preview.1").unwrap();
         let version_text = version.to_string();
-        let expected_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe";
+        let expected_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe";
         let target = UpdateTarget::from_rust_target("windows", "x86_64").unwrap();
         let valid = UpdateManifest::parse(&manifest(
             &version_text,
@@ -476,7 +476,7 @@ mod tests {
             Err(UpdaterError::MissingSignature)
         ));
 
-        let portable_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64_portable.zip";
+        let portable_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64_portable.zip";
         let portable = UpdateManifest::parse(&manifest(
             &version_text,
             "windows-x86_64-portable",
@@ -491,7 +491,7 @@ mod tests {
         assert_eq!(
             selected.fallback_url.as_deref(),
             Some(
-                "https://github.com/nyakang/zzclawterm/releases/download/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64_portable.zip"
+                "https://github.com/nyakang/zzclawterm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64_portable.zip"
             )
         );
     }
@@ -501,9 +501,9 @@ mod tests {
         let version = Version::parse("2.1.0-preview.1").unwrap();
         let target = UpdateTarget::from_rust_target("windows", "x86_64").unwrap();
         for url in [
-            "https://download.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe",
-            "https://downloads.zzclawterm.app/releases/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe",
-            "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe?mirror=1",
+            "https://download.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe",
+            "https://downloads.zzclawterm.app/releases/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe",
+            "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe?mirror=1",
         ] {
             let manifest = UpdateManifest::parse(&manifest(
                 version.to_string().as_str(),
@@ -546,22 +546,22 @@ mod package_update_tests {
             (
                 UpdatePackageKind::Installed,
                 "linux-x86_64",
-                "NyaTerm_2.0.9_linux_x64.AppImage",
+                "ZzClawTerm_2.0.9_linux_x64.AppImage",
             ),
             (
                 UpdatePackageKind::LinuxDeb,
                 "linux-x86_64-deb",
-                "NyaTerm_2.0.9_linux_x64.deb",
+                "ZzClawTerm_2.0.9_linux_x64.deb",
             ),
             (
                 UpdatePackageKind::LinuxRpm,
                 "linux-x86_64-rpm",
-                "NyaTerm_2.0.9_linux_x64.rpm",
+                "ZzClawTerm_2.0.9_linux_x64.rpm",
             ),
             (
                 UpdatePackageKind::LinuxDebGlibc231,
                 "linux-x86_64-deb-glibc231",
-                "NyaTerm_2.0.9_linux_x64_glibc231.deb",
+                "ZzClawTerm_2.0.9_linux_x64_glibc231.deb",
             ),
         ] {
             let json = serde_json::json!({ "version": "2.0.9", "platforms": { key: {
@@ -583,7 +583,7 @@ mod package_update_tests {
             }
         }
         let arm = UpdateTarget::from_rust_target("linux", "aarch64").unwrap();
-        let filename = "NyaTerm_2.0.9_linux_arm64_glibc231.deb";
+        let filename = "ZzClawTerm_2.0.9_linux_arm64_glibc231.deb";
         let json = serde_json::json!({ "version": "2.0.9", "platforms": {
             "linux-aarch64-deb-glibc231": {
                 "url": format!("https://downloads.zzclawterm.app/releases/v2.0.9/{filename}"),
@@ -598,7 +598,7 @@ mod package_update_tests {
         assert_eq!(
             selected.fallback_url.as_deref(),
             Some(
-                "https://github.com/nyakang/zzclawterm/releases/download/v2.0.9/NyaTerm_2.0.9_linux_arm64_glibc231.deb"
+                "https://github.com/nyakang/zzclawterm/releases/download/v2.0.9/ZzClawTerm_2.0.9_linux_arm64_glibc231.deb"
             )
         );
         for (wrong_target, wrong_kind) in [

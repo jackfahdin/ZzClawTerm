@@ -3,7 +3,7 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
-  title: 'NyaTerm',
+  title: 'ZzClawTerm',
   tagline: 'A desktop client for SSH-centric operations and mixed terminal workflows.',
   favicon: 'img/logo.svg',
 
@@ -76,9 +76,9 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: 'NyaTerm',
+      title: 'ZzClawTerm',
       logo: {
-        alt: 'NyaTerm Logo',
+        alt: 'ZzClawTerm Logo',
         src: 'img/logo.svg',
       },
       items: [

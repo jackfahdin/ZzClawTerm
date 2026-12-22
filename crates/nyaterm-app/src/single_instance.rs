@@ -95,7 +95,7 @@ pub(crate) fn acquire_linked(
             }
             Err(std::fs::TryLockError::WouldBlock) => {}
             Err(std::fs::TryLockError::Error(error)) => {
-                return Err(error).context("acquire NyaTerm single-instance lock");
+                return Err(error).context("acquire ZzClawTerm single-instance lock");
             }
         }
 
@@ -106,7 +106,7 @@ pub(crate) fn acquire_linked(
         }
         if started.elapsed() >= CONNECT_DEADLINE {
             bail!(
-                "another NyaTerm instance owns this data directory but did not accept activation"
+                "another ZzClawTerm instance owns this data directory but did not accept activation"
             );
         }
         thread::sleep(RETRY_DELAY);
@@ -137,11 +137,11 @@ pub(crate) fn wait_for_previous_instance(
             }
             Err(std::fs::TryLockError::WouldBlock) => {}
             Err(std::fs::TryLockError::Error(error)) => {
-                return Err(error).context("wait for the previous NyaTerm instance");
+                return Err(error).context("wait for the previous ZzClawTerm instance");
             }
         }
         if started.elapsed() >= deadline {
-            bail!("the previous NyaTerm instance did not exit in time");
+            bail!("the previous ZzClawTerm instance did not exit in time");
         }
         thread::sleep(RETRY_DELAY);
     }
@@ -154,10 +154,10 @@ fn start_owner(
 ) -> anyhow::Result<SingleInstanceOwner> {
     let _ = std::fs::remove_file(&endpoint_path);
     let listener = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0))
-        .context("bind NyaTerm activation listener")?;
+        .context("bind ZzClawTerm activation listener")?;
     listener
         .set_nonblocking(true)
-        .context("configure NyaTerm activation listener")?;
+        .context("configure ZzClawTerm activation listener")?;
     let mut listener = mio::net::TcpListener::from_std(listener);
     let poll = mio::Poll::new()?;
     poll.registry()
@@ -185,7 +185,7 @@ fn start_owner(
                 owns_channel,
             )
         })
-        .context("spawn NyaTerm activation listener")?;
+        .context("spawn ZzClawTerm activation listener")?;
 
     Ok(SingleInstanceOwner {
         lock_file,
@@ -281,7 +281,7 @@ fn forward_activation(
 ) -> anyhow::Result<()> {
     let frame = encode_activation_request(endpoint.auth_token, request)?;
     let mut stream = TcpStream::connect_timeout(&endpoint.address, IO_TIMEOUT)
-        .context("connect to primary NyaTerm instance")?;
+        .context("connect to primary ZzClawTerm instance")?;
     stream.set_read_timeout(Some(IO_TIMEOUT))?;
     stream.set_write_timeout(Some(IO_TIMEOUT))?;
     stream.write_all(&frame)?;
@@ -292,14 +292,14 @@ fn forward_activation(
         .read_to_end(&mut ack)?;
     let ack = decode_activation_ack(&ack)?;
     if ack.request_id != request.request_id {
-        bail!("primary NyaTerm instance returned an unrelated activation ACK");
+        bail!("primary ZzClawTerm instance returned an unrelated activation ACK");
     }
     match ack.status {
         ActivationAckStatus::Accepted => Ok(()),
-        ActivationAckStatus::QueueFull => bail!("primary NyaTerm activation queue is full"),
-        ActivationAckStatus::ShuttingDown => bail!("primary NyaTerm instance is shutting down"),
+        ActivationAckStatus::QueueFull => bail!("primary ZzClawTerm activation queue is full"),
+        ActivationAckStatus::ShuttingDown => bail!("primary ZzClawTerm instance is shutting down"),
         ActivationAckStatus::InvalidRequest => {
-            bail!("primary NyaTerm instance rejected the activation request")
+            bail!("primary ZzClawTerm instance rejected the activation request")
         }
     }
 }
@@ -321,7 +321,7 @@ fn write_endpoint(
     file.sync_all()?;
     std::fs::rename(&temporary_path, endpoint_path).with_context(|| {
         format!(
-            "publish NyaTerm activation endpoint '{}'",
+            "publish ZzClawTerm activation endpoint '{}'",
             endpoint_path.display()
         )
     })
@@ -331,7 +331,7 @@ fn read_endpoint(endpoint_path: &Path) -> anyhow::Result<Option<ActivationEndpoi
     let content = match std::fs::read_to_string(endpoint_path) {
         Ok(content) => content,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(error).context("read NyaTerm activation endpoint"),
+        Err(error) => return Err(error).context("read ZzClawTerm activation endpoint"),
     };
     let mut lines = content.lines();
     if lines.next() != Some("NTSI1") {

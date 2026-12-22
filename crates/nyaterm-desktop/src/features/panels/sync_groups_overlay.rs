@@ -11,7 +11,7 @@ use zzclawterm_ui::{
 
 use crate::features::formatting::session_kind_label;
 use crate::features::sync_input::SyncGroupSessionFilter;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::widgets::{small_button, status_pill};
 
 /// Tint strength for group-list selection and session-list membership rows.
@@ -111,7 +111,7 @@ fn flatten_over(background: u32, fill: u32) -> u32 {
     (mix(16) << 16) | (mix(8) << 8) | mix(0)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn sync_groups_window_view(
         &mut self,
         viewport_width: f32,

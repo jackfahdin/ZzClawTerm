@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::{app_with_visible_local_session, session_focus_test_window};
 use crate::models::security::SecurityPasswordSendRequest;
 use crate::models::{SecurityUnlockAction, SessionLaunchConfig};
@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 
 struct Fixture {
     cx: TestAppContext,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     manager: Arc<SessionManager>,
     ids: Vec<String>,
     streams: Vec<TcpStream>,

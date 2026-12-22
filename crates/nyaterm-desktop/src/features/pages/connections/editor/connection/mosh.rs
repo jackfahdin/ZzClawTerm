@@ -1,6 +1,6 @@
 use super::super::super::list::editor_field;
 use super::ConnectionEditorSectionContext;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::ConnectionEditorField;
 use gpui::{
     Context, IntoElement, div,
@@ -12,7 +12,7 @@ use rust_i18n::t;
 
 pub(super) fn settings(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let mut panel = div().flex().flex_col().gap_3();
     for (key, field) in [
@@ -58,7 +58,7 @@ pub(super) fn settings(
 
 pub(super) fn terminal(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     use super::super::super::list::{
         ConnectionEditorRenderContext, connection_editor_select, editor_switch_row,

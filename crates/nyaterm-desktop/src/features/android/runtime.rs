@@ -2,7 +2,7 @@ use super::labels::AndroidError;
 use super::{AndroidView, DeviceLease, ScreenState};
 use crate::features::file_manager::{FileManagerSeed, FileManagerWorkspace, PaneEndpoint, PaneId};
 use crate::features::{
-    NyaTermApp, runtime_jobs::await_blocking_job, session::SavedConnectionStartOptions,
+    ZzClawTermApp, runtime_jobs::await_blocking_job, session::SavedConnectionStartOptions,
 };
 use crate::models::session::{AndroidSessionAccess, AndroidSessionConfig};
 use crate::models::{NavItem, SessionLaunchConfig, SessionRuntimeMetadata};
@@ -26,7 +26,7 @@ fn android_session(kind: zzclawterm_transport::SessionKind) -> bool {
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn android_screen_button_available(&self, id: &str) -> bool {
         matches!(
             self.session
@@ -392,7 +392,7 @@ impl NyaTermApp {
                 }
                 cx.notify();
             });
-            let _ = NyaTermApp::update_in_main_window(&this, cx, |app, window, cx| {
+            let _ = ZzClawTermApp::update_in_main_window(&this, cx, |app, window, cx| {
                 app.pump_startup_restore_queue_if_ready(window, cx);
             });
         })

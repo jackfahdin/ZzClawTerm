@@ -8,11 +8,11 @@ use zzclawterm_ui::{
 };
 
 use super::super::{send_command_compact_tip, send_command_control_group};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::TextInputSetup;
 use crate::send_command::{SendCommandDataType, SendCommandLineEnding, SendCommandMode};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn send_command_bar_controls(
         &mut self,
         state: &SendCommandBarViewState,

@@ -37,10 +37,10 @@ mod tests {
     #[test]
     fn nsis_receives_an_unquoted_directory_with_spaces() {
         for (directory, expected) in [
-            (r"\\?\C:\应用\NyaTerm Preview", r"C:\应用\NyaTerm Preview"),
-            (r"\\?\UNC\server\share\NyaTerm", r"\\server\share\NyaTerm"),
-            (r"C:\Programs\NyaTerm", r"C:\Programs\NyaTerm"),
-            (r"\\server\share\NyaTerm", r"\\server\share\NyaTerm"),
+            (r"\\?\C:\应用\ZzClawTerm Preview", r"C:\应用\ZzClawTerm Preview"),
+            (r"\\?\UNC\server\share\ZzClawTerm", r"\\server\share\ZzClawTerm"),
+            (r"C:\Programs\ZzClawTerm", r"C:\Programs\ZzClawTerm"),
+            (r"\\server\share\ZzClawTerm", r"\\server\share\ZzClawTerm"),
         ] {
             assert_eq!(
                 directory_argument(Path::new(directory)),
@@ -51,11 +51,11 @@ mod tests {
 
     #[test]
     fn nsis_keeps_paths_requiring_verbatim_semantics() {
-        let long = format!(r"\\?\C:\{}\NyaTerm", "目录".repeat(126));
+        let long = format!(r"\\?\C:\{}\ZzClawTerm", "目录".repeat(126));
         for directory in [
-            r"\\?\Volume{abc}\NyaTerm",
-            r"\\?\C:\dir.\NyaTerm",
-            r"\\?\C:\dir \NyaTerm",
+            r"\\?\Volume{abc}\ZzClawTerm",
+            r"\\?\C:\dir.\ZzClawTerm",
+            r"\\?\C:\dir \ZzClawTerm",
             &long,
         ] {
             assert_eq!(

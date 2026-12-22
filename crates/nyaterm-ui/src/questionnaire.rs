@@ -1,4 +1,4 @@
-//! NyaTerm's questionnaire boundary. The component owns answers and navigation;
+//! ZzClawTerm's questionnaire boundary. The component owns answers and navigation;
 //! callers own request identity and the effects of a validated submission.
 
 use gpui::{

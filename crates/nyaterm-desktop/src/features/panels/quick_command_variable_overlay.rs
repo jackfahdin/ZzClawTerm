@@ -9,7 +9,7 @@ use zzclawterm_ui::{NyaScrollable, NyaSelectOption};
 use crate::features::commands::state::quick_command_variable_input_id;
 use crate::features::view_widgets::dialog_action_button;
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     text_inputs::{TextInputSetup, ordinary_input_box},
 };
 use crate::models::QuickCommandVariablePromptState;
@@ -26,7 +26,7 @@ fn quick_command_variable_first_text_index(
         .position(|variable| variable.options.is_empty())
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_command_variable_prompt_overlay(
         &mut self,
         cx: &mut Context<Self>,

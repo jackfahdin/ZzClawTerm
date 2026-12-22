@@ -34,7 +34,7 @@ impl NativeWebdavRemote {
         }
         let client = zed_reqwest::blocking::Client::builder()
             .timeout(Duration::from_secs(30))
-            .user_agent("NyaTerm")
+            .user_agent("ZzClawTerm")
             // Redirects are followed in `send_with_headers` instead. The default
             // policy rewrites any redirected non-GET/HEAD request into a GET and
             // drops its body, which would silently turn a `PROPFIND` on a

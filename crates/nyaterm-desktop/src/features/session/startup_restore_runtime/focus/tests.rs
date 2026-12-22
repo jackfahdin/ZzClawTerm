@@ -6,7 +6,7 @@ use zzclawterm_core::{InternalEditorDisplay, RestorableOpenTab};
 use zzclawterm_ui::{NyaInput, nya_root};
 
 use crate::entities::startup_restore::StartupRestoreFocusHandoff;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::auth_runtime::CredentialPromptState;
 use crate::features::test_support::{app_with_visible_ssh_session, editor_document};
 use crate::features::text_inputs::TextInputSetup;
@@ -16,7 +16,7 @@ use zzclawterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
 use zzclawterm_transport::{SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason};
 
 struct FocusHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     list_focus: FocusHandle,
 }
 
@@ -56,7 +56,7 @@ impl Render for FocusHost {
 
 fn focus_window<'a>(
     cx: &'a mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
 ) -> (Entity<FocusHost>, &'a mut VisualTestContext) {
     let app = app.clone();
     app.update(cx, |app, cx| app.sync_component_theme(cx));
@@ -77,7 +77,7 @@ fn focus_window<'a>(
     (host.unwrap(), cx)
 }
 
-fn begin_restore(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>) {
+fn begin_restore(app: &mut ZzClawTermApp, cx: &mut Context<ZzClawTermApp>) {
     app.sync_component_theme(cx);
     let mut settings = app.settings.summary().clone();
     settings.startup_mode = zzclawterm_core::models::startup::StartupMode::LastSession;
@@ -94,7 +94,7 @@ fn begin_restore(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>) {
     });
 }
 
-fn finish_restore(app: &mut NyaTermApp, window: &mut Window, cx: &mut Context<NyaTermApp>) {
+fn finish_restore(app: &mut ZzClawTermApp, window: &mut Window, cx: &mut Context<ZzClawTermApp>) {
     assert!(app.pump_startup_restore_queue_if_ready(window, cx));
     app.reconcile_terminal_windows();
     app.ensure_startup_restore_focus_handoff(window, cx);
@@ -107,7 +107,7 @@ fn draw_handoff(cx: &mut VisualTestContext) {
     });
 }
 
-fn handoff_finished(app: &NyaTermApp, cx: &gpui::App) -> bool {
+fn handoff_finished(app: &ZzClawTermApp, cx: &gpui::App) -> bool {
     matches!(
         app.stores.startup_restore.read(cx).focus_handoff(),
         StartupRestoreFocusHandoff::Finished

@@ -18,7 +18,7 @@ use std::time::Duration;
 use gpui::Context;
 use time::OffsetDateTime;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::HeaderStatusMode;
 
 use super::event_pump::PENDING_SESSION_STATUS_INTERVAL;
@@ -33,7 +33,7 @@ fn duration_to_next_minute(unix_timestamp: i64) -> Duration {
     Duration::from_secs((60 - into_minute).clamp(1, 60) as u64)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Keep the header's date/time current, if that is what it is showing.
     ///
     /// Idempotent, and stops itself when the header stops showing a clock, so a
@@ -133,7 +133,7 @@ mod tests {
     use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::HeaderStatusMode;
     use crate::test_support::TestConfigDir;
 
@@ -143,7 +143,7 @@ mod tests {
         cx: &mut TestAppContext,
         root: &Path,
         mode: HeaderStatusMode,
-    ) -> gpui::Entity<NyaTermApp> {
+    ) -> gpui::Entity<ZzClawTermApp> {
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.to_path_buf(),
@@ -156,7 +156,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         cx.update_entity(&app, |app, _| {
             let mut summary = app.settings.summary().clone();
             summary.ui_header_status_visible = true;

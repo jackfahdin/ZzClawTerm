@@ -1,6 +1,6 @@
 # AI Assistant
 
-NyaTerm includes an AI Assistant panel that can start from terminal context, selected text, file operations, or a manual prompt. It supports two working modes: **Ask** and **Agent**.
+ZzClawTerm includes an AI Assistant panel that can start from terminal context, selected text, file operations, or a manual prompt. It supports two working modes: **Ask** and **Agent**.
 
 ## Working modes
 
@@ -65,7 +65,7 @@ AI commands are displayed as structured cards with:
 
 ### How the risk level is decided
 
-The risk level is not the model's call alone. NyaTerm takes the **higher** of the model's self-reported level and the **local rule verdict** as the effective level, so a model that underestimates risk still gets stopped by local rules. The command card shows the effective risk.
+The risk level is not the model's call alone. ZzClawTerm takes the **higher** of the model's self-reported level and the **local rule verdict** as the effective level, so a model that underestimates risk still gets stopped by local rules. The command card shows the effective risk.
 
 Local rules use four tiers, and they classify by command *shape* rather than command name:
 
@@ -161,7 +161,7 @@ When terminal output matches error patterns, AI Assistant can suggest analyzing 
 
 ## MCP execution lifecycle
 
-Public external MCP has separate **Execution mode** and **Terminal result display** settings. Automatic is the default: `terminal_start` uses background `ssh_exec` for saved SSH connections and `inline_pty` for sessions, with an explicit `backend` overriding the default. Inline and Background override the client’s `backend`; background requires SSH. Inline saved connections reuse or open a terminal and return a session job containing the actual `sessionId`. Result display controls summaries in an associated terminal; jobs without a terminal remain available in the task panel. Codex and Claude Code launched inside NyaTerm retain their own execution policies.
+Public external MCP has separate **Execution mode** and **Terminal result display** settings. Automatic is the default: `terminal_start` uses background `ssh_exec` for saved SSH connections and `inline_pty` for sessions, with an explicit `backend` overriding the default. Inline and Background override the client’s `backend`; background requires SSH. Inline saved connections reuse or open a terminal and return a session job containing the actual `sessionId`. Result display controls summaries in an associated terminal; jobs without a terminal remain available in the task panel. Codex and Claude Code launched inside ZzClawTerm retain their own execution policies.
 
 `session_open` creates a new session by default. Set `mode: "reuse_or_create"` to reuse a connected, executable terminal from the same saved connection within the current scope. Names and addresses do not identify a saved connection. An explicit scope is never widened automatically.
 

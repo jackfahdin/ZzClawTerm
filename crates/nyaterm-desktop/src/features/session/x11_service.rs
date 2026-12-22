@@ -1,7 +1,7 @@
 //! Process-wide X11 preparation and UI routing. SSH transports see only the
 //! core provider contract; installing a component never occupies an SSH worker.
 use crate::app_shell::DesktopController;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use futures::StreamExt;
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 use gpui::Context;
@@ -72,7 +72,7 @@ impl X11Service {
                         // Re-evaluate the window while waiting: closing the first
                         // workspace must not strand another workspace's request.
                         let mut shown: Option<(
-                            gpui::WeakEntity<NyaTermApp>,
+                            gpui::WeakEntity<ZzClawTermApp>,
                             zzclawterm_ui::NyaDialogHandle,
                         )> = None;
                         let (choice_tx, choice_rx) = mpsc::channel();
@@ -86,7 +86,7 @@ impl X11Service {
                             let Some(target) = target else { break };
                             if shown.as_ref().is_none_or(|(app, _)| app != &target) {
                                 if let Some((previous, handle)) = shown.take() {
-                                    let _ = NyaTermApp::update_in_main_window(
+                                    let _ = ZzClawTermApp::update_in_main_window(
                                         &previous,
                                         cx,
                                         |_, window, cx| {
@@ -99,7 +99,7 @@ impl X11Service {
                                 let sender = choice_tx.clone();
                                 let valid = context.clone();
                                 let source = target.clone();
-                                let opened = NyaTermApp::update_in_main_window(
+                                let opened = ZzClawTermApp::update_in_main_window(
                                     &target,
                                     cx,
                                     move |app, window, cx| {
@@ -146,7 +146,7 @@ impl X11Service {
                             // ours. Close only our identity when it resurfaces.
                             cx.spawn(async move |cx| {
                                 while handle.is_active() {
-                                    let closed = NyaTermApp::update_in_main_window(
+                                    let closed = ZzClawTermApp::update_in_main_window(
                                         &app,
                                         cx,
                                         |_, window, cx| {

@@ -1,5 +1,5 @@
 use super::{normalized_transfer_browser_path, remote_file_name, remote_parent_path};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserNavigationSnapshot, TransferBrowserSessionCacheState};
 use gpui::{Context, Window};
 use zzclawterm_files::file_browser::navigation::remote_ancestor_selection;
@@ -30,7 +30,7 @@ fn transfer_browser_parent_identity(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::pages::transfers) fn toggle_transfer_browser_view_mode(
         &mut self,
         cx: &mut Context<Self>,
@@ -636,7 +636,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prepare_transfer_browser_navigation(
         &mut self,
     ) -> TransferBrowserNavigationSnapshot {

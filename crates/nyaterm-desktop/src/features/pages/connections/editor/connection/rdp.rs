@@ -9,7 +9,7 @@ use gpui::{
 use zzclawterm_remote_desktop::parse_rdp_drive_letters;
 use zzclawterm_ui::{NyaCheckbox, NyaSwitch};
 
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
     ConnectionEditorField, ConnectionEditorSelect, ConnectionEditorState, local_drive_letters,
 };
@@ -46,7 +46,7 @@ fn rdp_drive_directory_picker(
     fields: &ConnectionEditorFields,
     id: &'static str,
     label: impl Into<SharedString>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let label: SharedString = label.into();
     let configured = editor.rdp_redirection.custom_drive_path.trim();
@@ -103,7 +103,7 @@ fn rdp_drive_picker(
     palette: crate::theme::ThemePalette,
     editor: &ConnectionEditorState,
     fields: &ConnectionEditorFields,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Option<gpui::Div> {
     if !editor.rdp_redirection.drives || editor.uses_mstsc_rdp() {
         // mstscax only exposes an all-or-nothing RedirectDrives switch; no
@@ -227,7 +227,7 @@ fn rdp_drive_picker(
 
 pub(super) fn connection_editor_rdp_section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let content = match section.editor.section {
         ConnectionEditorSection::Basic => div()
@@ -266,7 +266,7 @@ pub(super) fn connection_editor_rdp_section(
 
 fn rdp_basic(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -303,7 +303,7 @@ fn rdp_basic(
 
 fn rdp_authentication(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -341,7 +341,7 @@ fn rdp_authentication(
 
 fn rdp_security(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -403,7 +403,7 @@ fn rdp_security(
 
 fn rdp_network(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette, fields, ..
@@ -439,7 +439,7 @@ fn rdp_network(
 
 fn rdp_display(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -587,7 +587,7 @@ fn rdp_display(
 
 fn rdp_session(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

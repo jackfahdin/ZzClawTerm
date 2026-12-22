@@ -9,12 +9,12 @@ use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use zzclawterm_transport::{SessionEvent, SshSessionConfig, SshSessionProfile, TelnetSessionConfig};
 
 use super::supports_directory_inheritance;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::{app_with_visible_ssh_session, session_focus_test_window};
 use crate::models::session::{SessionLaunchConfig, StartupCommandRequest};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn prepare_source(app: &mut NyaTermApp) {
+fn prepare_source(app: &mut ZzClawTermApp) {
     let mut settings = app.settings.summary().clone();
     settings.terminal_duplicate_inherit_cwd = true;
     settings.interaction_duplicate_session_command_delay_ms = 100;
@@ -188,7 +188,7 @@ fn directory_inheritance_rejects_unusable_paths_and_inactive_sources() {
 /// A real queued transport writer with SSH desktop metadata; no SSH server or
 /// credentials are needed to observe the exact bytes and competing input.
 fn loopback_target(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut TestAppContext,
     confirmed: bool,
 ) -> (String, TcpStream) {

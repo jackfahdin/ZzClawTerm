@@ -7,7 +7,7 @@ use gpui::{
     px, rgb, rgba, svg,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::ActivitySide;
 use crate::features::shell::{ActivityBarDragPayload, ActivityBarDragPreview};
 use crate::features::view_widgets::activity_icon;
@@ -67,7 +67,7 @@ fn activity_bar_submenu_height(row_count: usize, row_height: f32) -> f32 {
     row_count.max(1) as f32 * row_height + 10.
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn hidden_activity_entry_ids_for_target(
         &self,
         target: &ActivityBarContextTarget,
@@ -829,12 +829,12 @@ mod tests {
     use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::{ActivityBarContextTarget, ActivityBarZone, PanelSide};
     use crate::test_support::TestConfigDir;
 
     struct AppHost {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
     }
 
     impl Render for AppHost {
@@ -867,7 +867,7 @@ mod tests {
         }
     }
 
-    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+    fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.to_path_buf(),
@@ -880,10 +880,10 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
-    fn draw(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+    fn draw(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
         cx.run_until_parked();
         cx.update(|window, cx| {
             app.update(cx, |_, cx| cx.notify());

@@ -1,5 +1,5 @@
 use super::TerminalExecutionState;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::CapabilityRequest;
 use crate::features::capability_runtime::session_open::{SessionOpenContext, SessionOpenReply};
 use crate::features::mcp::server::rpc_failure;
@@ -50,7 +50,7 @@ impl TerminalExecutionState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn validate_inline_saved_target(
         &self,
         request: &CapabilityRequest,

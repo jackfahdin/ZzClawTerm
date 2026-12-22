@@ -7,7 +7,7 @@ use gpui::{
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputKind, nya_root};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::connections::MobaImportSlot;
 use crate::features::test_support::app_with_visible_local_session;
 
@@ -24,7 +24,7 @@ impl Render for Workspace {
 fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext, FocusHandle) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext, FocusHandle) {
     // The fixture uses real store and blocking-job threads.
     cx.executor().allow_parking();
     let app = app_with_visible_local_session(cx, root, "windterm-import-fixture");
@@ -49,7 +49,7 @@ fn draw(cx: &mut VisualTestContext) {
     });
 }
 
-fn wait_mobaxterm_job(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn wait_mobaxterm_job(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
         cx.run_until_parked();

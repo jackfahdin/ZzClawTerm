@@ -1,10 +1,10 @@
 use gpui::{Context, Window};
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{BottomPanelMode, NavItem, PanelSide, QuickCommandViewMode};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_commands_is_visible(&self) -> bool {
         match self.commands.quick_view_mode() {
             QuickCommandViewMode::List

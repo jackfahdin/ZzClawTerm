@@ -6,7 +6,7 @@ use crate::theme::ThemePalette;
 use zzclawterm_ui::icons::mono_icon;
 use zzclawterm_ui::{NyaButton, NyaSwitch};
 
-use super::super::NyaTermApp;
+use super::super::ZzClawTermApp;
 
 mod ai;
 mod flush;
@@ -26,7 +26,7 @@ mod workspace;
 const SETTINGS_ROW_CONTROL_WIDTH_PX: f32 =
     zzclawterm_ui::presentation::forms::SETTINGS_CONTROL_WIDTH_PX;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn settings_view(
         &mut self,
         cx: &mut Context<Self>,

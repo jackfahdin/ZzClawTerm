@@ -4,7 +4,7 @@ use gpui::{Context, KeyDownEvent, Window};
 use zzclawterm_core::{QuickCommand, QuickCommandCategory, uuid};
 use zzclawterm_store::StoreDomain;
 
-use crate::features::{NyaTermApp, formatting::non_empty_string};
+use crate::features::{ZzClawTermApp, formatting::non_empty_string};
 use crate::models::QuickCommandEditorField;
 use crate::shortcuts::{
     CommandShortcutTarget, ShortcutBinding, keystroke_to_hotkey_string, validate_command_shortcut,
@@ -12,7 +12,7 @@ use crate::shortcuts::{
 
 use super::helpers::{unix_millis_now, validated_quick_command_text};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn clear_quick_command_category_search_input(&mut self, cx: &mut Context<Self>) {
         if let Some(input) = self.existing_text_input("quick-command.editor.category") {
             input.update(cx, |input, cx| input.set_content_silent("", cx));

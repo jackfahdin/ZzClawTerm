@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise a real openEuler GM SSH peer and NyaTerm's explicit GM profile."""
+"""Exercise a real openEuler GM SSH peer and ZzClawTerm's explicit GM profile."""
 
 import argparse
 import hashlib

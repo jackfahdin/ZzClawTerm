@@ -13,13 +13,13 @@ use serde_json::json;
 
 use super::CompactAiHost;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::panel::texts::TextOwner;
 use crate::test_support::TestConfigDir;
 
 const PROMPT: &str = "分析内存还剩多少";
 
-fn prepare_question(app: &Entity<NyaTermApp>, cx: &mut App) {
+fn prepare_question(app: &Entity<ZzClawTermApp>, cx: &mut App) {
     app.update(cx, |app, cx| {
         let mut settings = app.ai.settings_config_cloned();
         settings.enabled = true;
@@ -58,7 +58,7 @@ fn prepare_question(app: &Entity<NyaTermApp>, cx: &mut App) {
     });
 }
 
-fn fixture_ready(app: &Entity<NyaTermApp>, cx: &mut App) -> bool {
+fn fixture_ready(app: &Entity<ZzClawTermApp>, cx: &mut App) -> bool {
     let panel = app.read(cx).ai_panel.clone();
     let text = {
         let panel = panel.read(cx);
@@ -113,7 +113,7 @@ fn ai_questionnaire_native_probe() {
                 startup_restore: cx.new(|_| StartupRestoreStore::default()),
                 overlays: cx.new(|_| OverlayStore::default()),
             };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             let panel = app.read(cx).ai_panel.clone();
             let window = cx
                 .open_window_sync(

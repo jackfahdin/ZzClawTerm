@@ -52,7 +52,7 @@ pub enum NyaDocumentEditorEvent {
 
 /// Full-size native document editor used by modeless document windows.
 ///
-/// This type is the stable NyaTerm boundary around gpui-kit's editor;
+/// This type is the stable ZzClawTerm boundary around gpui-kit's editor;
 /// desktop features never need to import gpui-kit directly.
 pub struct NyaDocumentEditorState {
     editor: Entity<EditorState>,

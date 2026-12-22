@@ -9,12 +9,12 @@ use std::sync::{Arc, atomic::AtomicBool};
 
 use super::jobs::SecurityStoreLocation;
 use crate::features::{
-    NyaTermApp, runtime_jobs::await_blocking_job, settings::key_tools::KeyTools,
+    ZzClawTermApp, runtime_jobs::await_blocking_job, settings::key_tools::KeyTools,
 };
 use crate::models::SecurityUnlockAction;
 use work::{Failure, Operation, Outcome, Request};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_key_export(
         &mut self,
         id: String,
@@ -200,13 +200,13 @@ impl NyaTermApp {
 }
 
 impl KeyTools {
-    fn set_busy(&mut self, busy: bool, cx: &mut Context<NyaTermApp>) {
+    fn set_busy(&mut self, busy: bool, cx: &mut Context<ZzClawTermApp>) {
         self.busy = busy;
         self.password
             .update(cx, |input, cx| input.set_disabled(busy, cx));
     }
 
-    fn finish(&mut self, result: Result<Outcome, Failure>, cx: &mut Context<NyaTermApp>) {
+    fn finish(&mut self, result: Result<Outcome, Failure>, cx: &mut Context<ZzClawTermApp>) {
         self.set_busy(false, cx);
         let file = result.and_then(|out| out.file);
         self.password

@@ -112,7 +112,7 @@ impl DesktopController {
     pub(crate) fn attach_configuration_test_window(
         &mut self,
         id: zzclawterm_core::WorkspaceId,
-        app: gpui::Entity<crate::features::NyaTermApp>,
+        app: gpui::Entity<crate::features::ZzClawTermApp>,
         cx: &mut Context<Self>,
     ) {
         use gpui::{AppContext as _, px, size};

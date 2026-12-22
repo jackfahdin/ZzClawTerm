@@ -69,7 +69,7 @@ fn catalog_ids_are_unique_and_fallbacks_exist_in_the_same_category() {
     }
 }
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::models::NavItem;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -108,7 +108,7 @@ fn setup<'a>(
     cx: &'a mut TestAppContext,
     dir: &TestConfigDir,
 ) -> (
-    Entity<NyaTermApp>,
+    Entity<ZzClawTermApp>,
     Entity<SearchHost>,
     &'a mut VisualTestContext,
 ) {

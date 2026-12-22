@@ -105,7 +105,7 @@ fn get_named(root: HKEY, path: &str, name: &str) -> std::io::Result<Option<Strin
     Ok(Some(String::from_utf16_lossy(&value[..length])))
 }
 fn register(root: HKEY, scheme: &str, executable: &Path) -> std::io::Result<()> {
-    set(root, scheme, "", "URL:NyaTerm Protocol")?;
+    set(root, scheme, "", "URL:ZzClawTerm Protocol")?;
     set(root, scheme, "URL Protocol", "")?;
     set(
         root,
@@ -209,9 +209,9 @@ pub(crate) fn run_if_requested() -> Option<anyhow::Result<()>> {
             }
         }
         let document = if schemes[0] == "zzclawterm" {
-            "NyaTerm.SpiceConnection"
+            "ZzClawTerm.SpiceConnection"
         } else {
-            "NyaTerm.Preview.SpiceConnection"
+            "ZzClawTerm.Preview.SpiceConnection"
         };
         if install {
             register_document(root.0, document, &executable)?;
@@ -271,15 +271,15 @@ mod tests {
 
     #[test]
     fn startup_repairs_only_existing_handlers_for_this_installation() {
-        let path = format!("Software\\NyaTermProtocolTests\\{}", uuid::Uuid::new_v4());
+        let path = format!("Software\\ZzClawTermProtocolTests\\{}", uuid::Uuid::new_v4());
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
-            let executable = Path::new(r"C:\NyaTerm\NyaTerm.exe");
+            let executable = Path::new(r"C:\ZzClawTerm\ZzClawTerm.exe");
             assert!(!repair_owned_command(root.0, "telnet", executable).unwrap());
             assert!(get(root.0, r"telnet\shell\open\command").unwrap().is_none());
             for value in [
-                r#""C:\Other\NyaTerm.exe" "%1""#,
-                r#""\\?\C:\NyaTerm\NyaTerm.exe" "%1" --local"#,
+                r#""C:\Other\ZzClawTerm.exe" "%1""#,
+                r#""\\?\C:\ZzClawTerm\ZzClawTerm.exe" "%1" --local"#,
             ] {
                 set(root.0, r"telnet\shell\open\command", "", value).unwrap();
                 assert!(!repair_owned_command(root.0, "telnet", executable).unwrap());
@@ -294,7 +294,7 @@ mod tests {
                 root.0,
                 r"telnet\shell\open\command",
                 "",
-                r#""\\?\C:\NyaTerm\NyaTerm.exe" "%1""#,
+                r#""\\?\C:\ZzClawTerm\ZzClawTerm.exe" "%1""#,
             )
             .unwrap();
             assert!(repair_owned_command(root.0, "telnet", executable).unwrap());
@@ -311,11 +311,11 @@ mod tests {
 
     #[test]
     fn registration_repairs_verbatim_paths_and_cleanup_accepts_legacy_commands() {
-        let path = format!("Software\\NyaTermProtocolTests\\{}", uuid::Uuid::new_v4());
+        let path = format!("Software\\ZzClawTermProtocolTests\\{}", uuid::Uuid::new_v4());
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
-            let executable = Path::new(r"\\?\C:\Program Files\NyaTerm\NyaTerm.exe");
-            let normal = Path::new(r"C:\Program Files\NyaTerm\NyaTerm.exe");
+            let executable = Path::new(r"\\?\C:\Program Files\ZzClawTerm\ZzClawTerm.exe");
+            let normal = Path::new(r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe");
             let legacy = format!("\"{}\" \"%1\"", executable.display());
             set(root.0, r"telnet\shell\open\command", "", &legacy).unwrap();
             register(root.0, "telnet", executable).unwrap();
@@ -325,13 +325,13 @@ mod tests {
             );
             assert_eq!(
                 get(root.0, r"telnet\DefaultIcon").unwrap().as_deref(),
-                Some(r#""C:\Program Files\NyaTerm\NyaTerm.exe",0"#),
+                Some(r#""C:\Program Files\ZzClawTerm\ZzClawTerm.exe",0"#),
             );
             set(root.0, r"telnet\shell\open\command", "", &legacy).unwrap();
             unregister(root.0, "telnet", normal).unwrap();
             assert!(get(root.0, r"telnet\shell\open\command").unwrap().is_none());
 
-            let document = "NyaTerm.SpiceConnection";
+            let document = "ZzClawTerm.SpiceConnection";
             register_document(root.0, document, executable).unwrap();
             set(
                 root.0,
@@ -359,10 +359,10 @@ mod tests {
 
     #[test]
     fn uninstall_removes_only_handlers_still_owned_by_this_executable() {
-        let path = format!("Software\\NyaTermProtocolTests\\{}", uuid::Uuid::new_v4());
+        let path = format!("Software\\ZzClawTermProtocolTests\\{}", uuid::Uuid::new_v4());
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
-            let executable = Path::new(r"C:\Program Files\NyaTerm\NyaTerm.exe");
+            let executable = Path::new(r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe");
             register(root.0, "ssh", executable).unwrap();
             assert_eq!(
                 get(root.0, r"ssh\shell\open\command").unwrap().as_deref(),
@@ -385,12 +385,12 @@ mod tests {
 
     #[test]
     fn document_registration_preserves_default_and_other_installations() {
-        let path = format!("Software\\NyaTermDocumentTests\\{}", uuid::Uuid::new_v4());
+        let path = format!("Software\\ZzClawTermDocumentTests\\{}", uuid::Uuid::new_v4());
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
-            let executable = Path::new(r"C:\Program Files\NyaTerm\NyaTerm.exe");
-            let stable = "NyaTerm.SpiceConnection";
-            let preview = "NyaTerm.Preview.SpiceConnection";
+            let executable = Path::new(r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe");
+            let stable = "ZzClawTerm.SpiceConnection";
+            let preview = "ZzClawTerm.Preview.SpiceConnection";
             set(root.0, ".vv", "", "existing-viewer").unwrap();
             set(root.0, r".vv\OpenWithProgids", "existing-viewer", "").unwrap();
             register_document(root.0, stable, executable).unwrap();

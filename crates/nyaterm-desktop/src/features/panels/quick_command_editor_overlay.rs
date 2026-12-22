@@ -13,12 +13,12 @@ use super::{
     quick_command_editor_script_field, quick_command_icon_mark,
 };
 use crate::features::{
-    NyaTermApp, commands::QUICK_COMMAND_COLOR_OPTIONS, commands::state::QuickCommandCategoryChoice,
+    ZzClawTermApp, commands::QUICK_COMMAND_COLOR_OPTIONS, commands::state::QuickCommandCategoryChoice,
     text_inputs::TextInputSetup,
 };
 use crate::models::{QuickCommandEditorField, QuickCommandEditorState};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_command_editor_overlay(
         &mut self,
         cx: &mut Context<Self>,

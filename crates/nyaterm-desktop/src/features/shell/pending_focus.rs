@@ -16,7 +16,7 @@ use std::time::Duration;
 use gpui::{Context, Window};
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// How long to wait before trying a pending focus again.
 ///
@@ -25,7 +25,7 @@ use crate::features::NyaTermApp;
 /// outstanding, which is a span of a frame or two in practice.
 const PENDING_FOCUS_RETRY_INTERVAL: Duration = Duration::from_millis(16);
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Apply pending focus requests until none are left.
     ///
     /// Idempotent, so it can be called from anywhere a request might have been made
@@ -43,7 +43,7 @@ impl NyaTermApp {
             loop {
                 // `update_in`: taking focus needs the window.
                 let Ok(still_pending) =
-                    NyaTermApp::update_in_main_window(&this, cx, |this, window, cx| {
+                    ZzClawTermApp::update_in_main_window(&this, cx, |this, window, cx| {
                         if this.security.screen_locked() {
                             this.shell.set_pending_focus_clock_armed(false);
                             return false;
@@ -124,9 +124,9 @@ mod tests {
     use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
 
-    fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat.
         let root = std::env::temp_dir().join(format!(
@@ -146,7 +146,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     /// No outstanding request means no clock, which is the state the app is in almost

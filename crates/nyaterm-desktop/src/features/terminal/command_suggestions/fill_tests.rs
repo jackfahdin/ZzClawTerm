@@ -17,7 +17,7 @@ use zzclawterm_transport::{SerialSessionConfig, SessionManager, TelnetSessionCon
 
 use super::fill::SuggestionSubmitResult;
 use super::tests::show_surface_for_session;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::command_suggestions::state::{
     CommandSuggestionItem, CommandSuggestionState,
 };
@@ -27,7 +27,7 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct Fixture {
     cx: TestAppContext,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     peer: TcpStream,
     manager: Arc<SessionManager>,
     id: String,
@@ -35,7 +35,7 @@ struct Fixture {
     _dir: TestConfigDir,
 }
 
-struct PopupView(Entity<NyaTermApp>);
+struct PopupView(Entity<ZzClawTermApp>);
 
 #[test]
 fn typing_keeps_popup_painted_while_each_result_moves_it_with_the_cursor() {
@@ -435,7 +435,7 @@ impl Render for PopupView {
 }
 
 #[cfg(target_os = "linux")]
-struct FramedPopupView(Entity<NyaTermApp>);
+struct FramedPopupView(Entity<ZzClawTermApp>);
 
 #[cfg(target_os = "linux")]
 impl Render for FramedPopupView {
@@ -591,7 +591,7 @@ impl Fixture {
 
     fn update<R>(
         &mut self,
-        f: impl FnOnce(&mut NyaTermApp, &mut Context<NyaTermApp>, &str) -> R,
+        f: impl FnOnce(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>, &str) -> R,
     ) -> R {
         let id = self.id.clone();
         self.cx.update_entity(&self.app, |app, cx| f(app, cx, &id))
@@ -650,7 +650,7 @@ impl Fixture {
 
     fn with_window<R>(
         &mut self,
-        action: impl FnOnce(&mut NyaTermApp, &mut Window, &mut Context<NyaTermApp>, &str) -> R,
+        action: impl FnOnce(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>, &str) -> R,
     ) -> R {
         let app = self.app.clone();
         let host = app.clone();
@@ -1057,7 +1057,7 @@ fn key(name: &str) -> KeyDownEvent {
     }
 }
 
-fn echo(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>, id: &str, value: &str) {
+fn echo(app: &mut ZzClawTermApp, cx: &mut Context<ZzClawTermApp>, id: &str, value: &str) {
     // Keep a marked shell's input anchor stable across its fill acknowledgement.
     // A network CLI prompt supplies a mapping without Readline evidence.
     let output = if app
@@ -1074,12 +1074,12 @@ fn echo(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>, id: &str, value: &st
     app.reconcile_shell_editing(id, cx);
 }
 
-fn publish_fixture_frame(app: &mut NyaTermApp, id: &str) {
+fn publish_fixture_frame(app: &mut ZzClawTermApp, id: &str) {
     let view = app.terminal.view.views.get_mut(id).unwrap();
     view.frame_snapshot = Some(Arc::new(view.screen.viewport_snapshot(0)));
 }
 
-fn popup(app: &mut NyaTermApp, id: &str, target: &str) {
+fn popup(app: &mut ZzClawTermApp, id: &str, target: &str) {
     publish_fixture_frame(app, id);
     // These tests install exact rows; snapshot-triggered searches must not replace them.
     app.terminal.assist.commands.refresh_task = None;
@@ -1112,7 +1112,7 @@ fn popup(app: &mut NyaTermApp, id: &str, target: &str) {
     });
 }
 
-fn set_popup_space(app: &mut NyaTermApp, id: &str, width: f32, space_below: f32) {
+fn set_popup_space(app: &mut ZzClawTermApp, id: &str, width: f32, space_below: f32) {
     let bounds = gpui::Bounds::new(
         gpui::point(gpui::px(0.), gpui::px(0.)),
         gpui::size(gpui::px(width), gpui::px(400.)),
@@ -1128,7 +1128,7 @@ fn set_popup_space(app: &mut NyaTermApp, id: &str, width: f32, space_below: f32)
         .set_viewport_size_for_test((width, cursor_bottom + 4. + space_below + 8.));
 }
 
-fn draw_popup(app: &Entity<NyaTermApp>, cx: &mut gpui::VisualTestContext) {
+fn draw_popup(app: &Entity<ZzClawTermApp>, cx: &mut gpui::VisualTestContext) {
     for _ in 0..2 {
         cx.update(|window, cx| {
             app.update(cx, |_, cx| cx.notify());
@@ -2432,8 +2432,8 @@ fn clicking_a_multiline_candidate_opens_review_even_without_shell_editing_capabi
 }
 
 fn make_cmd_session(
-    app: &mut NyaTermApp,
-    cx: &mut Context<NyaTermApp>,
+    app: &mut ZzClawTermApp,
+    cx: &mut Context<ZzClawTermApp>,
     id: &str,
     typed: &str,
     echo: &str,
@@ -2534,7 +2534,7 @@ fn cmd_completion_rewrites_the_line_with_console_backspaces() {
     f.assert_quiet();
 }
 
-fn redraw_console_line(app: &mut NyaTermApp, id: &str, prompt: &str, value: &str) {
+fn redraw_console_line(app: &mut ZzClawTermApp, id: &str, prompt: &str, value: &str) {
     let view = app.terminal.view.views.get_mut(id).unwrap();
     // Preserve the live stream's monotonic row revisions. Recreating a screen
     // for equal-length text would look like the same old frame to the gate.

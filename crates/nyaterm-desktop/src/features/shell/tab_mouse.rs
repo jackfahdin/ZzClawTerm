@@ -10,7 +10,7 @@ use gpui::{
 use zzclawterm_core::{assets::build_group_path, models::Group, truncate_preview};
 use zzclawterm_ui::NyaIconButton;
 
-use crate::features::{NyaTermApp, formatting::short_id, view_widgets::mono_icon};
+use crate::features::{ZzClawTermApp, formatting::short_id, view_widgets::mono_icon};
 use crate::theme::ThemePalette;
 
 /// A start keeps its identity across retries and registration as a formal tab.
@@ -362,7 +362,7 @@ pub(in crate::features) enum TabMouseActionTarget {
     Right,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn session_tab_hover_card(
         &self,
         session_id: &str,

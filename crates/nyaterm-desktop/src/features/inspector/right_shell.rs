@@ -1,11 +1,11 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use std::time::Instant;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::perf::record_gpui_perf_sample;
 use crate::models::{NavItem, PanelSide};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn right_panel(
         &mut self,
         draw_shared_edge: bool,

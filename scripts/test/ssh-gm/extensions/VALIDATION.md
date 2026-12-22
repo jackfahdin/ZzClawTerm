@@ -14,7 +14,7 @@ passphrase exists. The ssh-key revision remains
 | russh library tests and library Clippy | 252 tests passed; Clippy passed |
 | OpenSSL-generated plain, AES-128/256-CBC + PBKDF2-SHA256, and AES-256-CBC + scrypt keys, each as PEM and DER | All eight stored imports, public-key copies and public-key authentications passed |
 | Wrong/missing passphrase and unsupported PKCS#8 encryption | Expected typed failures passed |
-| CBC reference client/server | Passed before testing NyaTerm |
+| CBC reference client/server | Passed before testing ZzClawTerm |
 | CBC bulk exec | 1 MiB with byte validation for each of the eight imported keys passed |
 | Rekey | Three explicit client rekeys passed; server logged 373 received NEWKEYS messages across the live suite |
 | Terminal and shared exec | Passed across rekey |

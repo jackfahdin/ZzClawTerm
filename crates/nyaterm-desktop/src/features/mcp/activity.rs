@@ -7,7 +7,7 @@ use gpui::{Context, Task};
 use zzclawterm_store::StoreDomain;
 
 use self::model::{ActivityFilter, ActivityOutcome, ActivityPage, project_activity};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_result;
 use crate::models::{SettingsTab, WorkspaceTabId};
 
@@ -68,7 +68,7 @@ impl McpActivityState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn mcp_activity_visible(&self) -> bool {
         if !self.mcp.activity.view.open
             || self.security.screen_locked()

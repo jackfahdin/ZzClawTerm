@@ -4,7 +4,7 @@ use zzclawterm_core::terminal_macro::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::commands::automation::AutomationKind;
 use crate::features::commands::terminal_macros::MacroEditor;
 
@@ -130,7 +130,7 @@ fn step_number(step: Option<&MacroStep>) -> String {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn macro_editor_is_dirty(&self) -> bool {
         self.commands
             .macros

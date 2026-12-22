@@ -2,7 +2,7 @@ use gpui::{AppContext as _, Entity, Render, TestAppContext, VisualTestContext, W
 use zzclawterm_android::ipc::{Control, Frame};
 use zzclawterm_android::screen::test_support::ScreenPeer;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::android::ScreenState;
 use crate::features::android::surface::AndroidSurface;
 use crate::features::test_support::app_with_visible_android_session;
@@ -25,7 +25,7 @@ fn frame(sequence: u64, binding_generation: u64) -> Frame {
     }
 }
 
-struct ReadsApp(Entity<NyaTermApp>);
+struct ReadsApp(Entity<ZzClawTermApp>);
 impl Render for ReadsApp {
     fn render(
         &mut self,

@@ -9,12 +9,12 @@ use zzclawterm_core::models::credentials::CredentialAuthSource;
 use zzclawterm_core::validate_prompt_regex;
 use zzclawterm_ui::NyaSelectOption;
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityCredentialEditorState;
 
 use super::super::view_helpers::security_editor_field;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn security_credential_editor_view(
         &mut self,
         editor: SecurityCredentialEditorState,

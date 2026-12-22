@@ -12,7 +12,7 @@ pub(in crate::features) struct CommandRuntimeState {
     store: StoreBlockingClient,
     scheduler: BlockingJobScheduler,
     result_tx: UnboundedSender<CommandPersistenceResult>,
-    /// Taken once by `NyaTermApp::start_command_persistence_event_drain`,
+    /// Taken once by `ZzClawTermApp::start_command_persistence_event_drain`,
     /// which owns delivery from then on. `None` afterwards, so a second start
     /// is a no-op.
     rx: Option<UnboundedReceiver<CommandPersistenceResult>>,

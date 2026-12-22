@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::spice::SpicePointerCapture;
 use gpui::{
     AnyElement, Context, IntoElement, Keystroke, PointerLockEvent, Window, canvas, prelude::Styled,
@@ -9,7 +9,7 @@ use rust_i18n::t;
 #[cfg(test)]
 mod tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::remote_desktop) fn spice_relative_input(&self, id: &str) -> bool {
         self.spice_input_enabled(id)
             && self

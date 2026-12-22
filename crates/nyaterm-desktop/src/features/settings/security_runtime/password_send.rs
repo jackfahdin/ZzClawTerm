@@ -4,13 +4,13 @@ use zzclawterm_core::models::credentials::DecryptedSavedPassword;
 use zzclawterm_transport::SessionKind;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SecurityUnlockAction;
 use crate::models::security::SecurityPasswordSendRequest;
 
 use super::passwords::SecurityPasswordLoadAction;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn password_send_target_available(&self, session_id: &str) -> bool {
         !self.security.screen_locked()
             && !self.active_terminal_input_blocked()

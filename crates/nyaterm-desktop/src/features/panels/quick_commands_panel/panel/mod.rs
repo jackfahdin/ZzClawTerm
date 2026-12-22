@@ -10,7 +10,7 @@ use gpui::{
 
 use super::super::{filtered_quick_commands, quick_command_category_options};
 use crate::features::{
-    NyaTermApp, text_inputs::TextInputSetup, view_widgets::APP_OVERLAY_PRIORITY,
+    ZzClawTermApp, text_inputs::TextInputSetup, view_widgets::APP_OVERLAY_PRIORITY,
 };
 use crate::models::{QuickCommandSortMode, QuickCommandViewMode};
 use crate::widgets::small_button;
@@ -114,7 +114,7 @@ struct QuickCommandAiPopoverConfig {
     generate_label: Cow<'static, str>,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_commands_panel(
         &mut self,
         cx: &mut Context<Self>,
@@ -566,7 +566,7 @@ impl NyaTermApp {
 pub(super) fn quick_command_sort_menu_button_with_id(
     id: &'static str,
     current: QuickCommandSortMode,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let sort_label = t!("quickCommands.sort");
     let created_label = t!("quickCommands.sortByCreated");
@@ -615,7 +615,7 @@ pub(super) fn quick_command_sort_menu_button_with_id(
 
 fn quick_command_sort_menu_button(
     config: QuickCommandSortMenuConfig,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let QuickCommandSortMenuConfig {
         current,
@@ -668,7 +668,7 @@ fn quick_command_sort_menu_button(
 pub(super) fn quick_command_view_menu_button_with_id(
     id: &'static str,
     current: QuickCommandViewMode,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     quick_command_view_menu_button(
         QuickCommandViewMenuConfig {
@@ -688,7 +688,7 @@ pub(super) fn quick_command_view_menu_button_with_id(
 
 fn quick_command_view_menu_button(
     config: QuickCommandViewMenuConfig,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let QuickCommandViewMenuConfig {
         id,
@@ -770,7 +770,7 @@ fn quick_command_view_menu_button(
 fn quick_command_ai_popover_button(
     context: QuickCommandToolbarContext,
     config: QuickCommandAiPopoverConfig,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let QuickCommandToolbarContext {
         palette,

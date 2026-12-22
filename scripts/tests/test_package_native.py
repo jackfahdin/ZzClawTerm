@@ -146,7 +146,7 @@ class PackageNativeTests(unittest.TestCase):
         for target in ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"):
             with self.subTest(target=target), staged_package(target) as (root, binary, info):
                 package_native.create_windows_packages(binary, info, "2.0.1", "2.0.1")
-                path = root / f"dist/NyaTerm_2.0.1_{info.label}_portable.zip"
+                path = root / f"dist/ZzClawTerm_2.0.1_{info.label}_portable.zip"
                 with zipfile.ZipFile(path) as archive:
                     actual = {entry.filename for entry in archive.infolist()
                               if not entry.is_dir()}
@@ -168,7 +168,7 @@ class PackageNativeTests(unittest.TestCase):
             ):
                 package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
             self.assertGreater(
-                (root / "dist/NyaTerm_2.0.0_windows_x64-setup.exe").stat().st_size,
+                (root / "dist/ZzClawTerm_2.0.0_windows_x64-setup.exe").stat().st_size,
                 1024,
             )
 
@@ -181,7 +181,7 @@ class PackageNativeTests(unittest.TestCase):
             script = (root / "work" / "zzclawterm-installer.nsi").read_text()
             init = script[script.index("Function .onInit"):].split("FunctionEnd", 1)[0]
             # Run only the generated initializer, without installing files or changing associations.
-            key = rf"Software\NyaTermTest-{root.name}"
+            key = rf"Software\ZzClawTermTest-{root.name}"
             probe = root / "probe.nsi"
             probe.write_text(
                 rf'''
@@ -198,7 +198,7 @@ class PackageNativeTests(unittest.TestCase):
                 encoding="utf-8",
             )
             subprocess.run(["makensis", str(probe)], cwd=root, check=True)
-            directory = root / "NyaTerm Preview"
+            directory = root / "ZzClawTerm Preview"
             directory.mkdir()
             legacy = "\\\\?\\" + str(directory)
             try:
@@ -234,7 +234,7 @@ class PackageNativeTests(unittest.TestCase):
                 self.assertIn(f'VIAddVersionKey "ProductVersion" "{version}"', script)
                 self.assertIn(f'VIAddVersionKey "FileVersion" "{version}"', script)
                 self.assertIn(f'InstallDir "$LOCALAPPDATA\\Programs\\{identity.display_name}"', script)
-                self.assertIn(r'!define MUI_FINISHPAGE_RUN "$INSTDIR\NyaTerm.exe"', script)
+                self.assertIn(r'!define MUI_FINISHPAGE_RUN "$INSTDIR\ZzClawTerm.exe"', script)
                 self.assertIn(
                     f'!define MUI_FINISHPAGE_RUN_TEXT "Launch {identity.display_name}"',
                     script,
@@ -271,7 +271,7 @@ class PackageNativeTests(unittest.TestCase):
                 self.assertEqual((root / "work" / "dmg" / "Applications").readlink().as_posix(), "/Applications")
                 archive = next((root / "dist").glob("*.tar.gz"))
                 with tarfile.open(archive) as handle:
-                    self.assertIn(f"{identity.macos_bundle_name}/Contents/MacOS/NyaTerm", handle.getnames())
+                    self.assertIn(f"{identity.macos_bundle_name}/Contents/MacOS/ZzClawTerm", handle.getnames())
 
     def test_base_macos_bundle_signs_mcp_without_optional_native_resources(self) -> None:
         for target in ("x86_64-apple-darwin", "aarch64-apple-darwin"):
@@ -283,11 +283,11 @@ class PackageNativeTests(unittest.TestCase):
                 with tarfile.open(next((root / "dist").glob("*.tar.gz"))) as archive:
                     self.assertFalse(any("/spice/" in name or "/adb/" in name or "-helper" in name for name in archive.getnames()))
                     binaries = {
-                        member.name.removeprefix("NyaTerm.app/Contents/MacOS/")
+                        member.name.removeprefix("ZzClawTerm.app/Contents/MacOS/")
                         for member in archive.getmembers()
-                        if member.isfile() and member.name.startswith("NyaTerm.app/Contents/MacOS/")
+                        if member.isfile() and member.name.startswith("ZzClawTerm.app/Contents/MacOS/")
                     }
-                    self.assertEqual(binaries, {"NyaTerm", "zzclawterm-mcp"})
+                    self.assertEqual(binaries, {"ZzClawTerm", "zzclawterm-mcp"})
 
     def test_nsis_base_installer_does_not_own_optional_component_directories(self) -> None:
         with staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
@@ -320,9 +320,9 @@ class PackageNativeTests(unittest.TestCase):
                 spec = (root / "work" / "rpm" / "rpmbuild" / "SPECS" / "zzclawterm.spec").read_text()
                 self.assertIn(f"Name: {identity.desktop_id}\n", spec)
                 self.assertIn(f"/opt/{identity.desktop_id}\n", spec)
-                for payload in (root / "work" / "deb", root / "work" / "rpm" / "payload", root / "work" / "NyaTerm.AppDir"):
+                for payload in (root / "work" / "deb", root / "work" / "rpm" / "payload", root / "work" / "ZzClawTerm.AppDir"):
                     desktop = payload / "usr" / "share" / "applications" / identity.linux_desktop_file
-                    executable = "zzclawterm" if payload.name == "NyaTerm.AppDir" else f"/opt/{identity.desktop_id}/zzclawterm"
+                    executable = "zzclawterm" if payload.name == "ZzClawTerm.AppDir" else f"/opt/{identity.desktop_id}/zzclawterm"
                     verify_native_package.verify_linux_desktop(desktop.read_text(), executable, str(desktop), identity)
                     package_native.spice_associations.verify_linux_mime(
                         (payload / "usr/share/mime/packages" / f"{identity.desktop_id}-spice.xml").read_bytes())
@@ -331,7 +331,7 @@ class PackageNativeTests(unittest.TestCase):
                         self.assertTrue(icon.is_file())
                         if os.name == "posix":
                             self.assertEqual(icon.stat().st_mode & 0o777, 0o644)
-                    app_root = payload / "usr" / "bin" if payload.name == "NyaTerm.AppDir" else payload / "opt" / identity.desktop_id
+                    app_root = payload / "usr" / "bin" if payload.name == "ZzClawTerm.AppDir" else payload / "opt" / identity.desktop_id
                     for name in ("zzclawterm", *package_native.helper_bins("x86_64-unknown-linux-gnu")):
                         self.assertTrue((app_root / name).is_file())
 
@@ -362,40 +362,40 @@ class PackageNativeTests(unittest.TestCase):
                 "x86_64-pc-windows-msvc", "main-snapshot"
             ),
             {
-                "NyaTerm_main-snapshot_windows_x64_portable.zip",
-                "NyaTerm_main-snapshot_windows_x64-setup.exe",
+                "ZzClawTerm_main-snapshot_windows_x64_portable.zip",
+                "ZzClawTerm_main-snapshot_windows_x64-setup.exe",
             },
         )
 
     def test_all_release_targets_have_expected_artifact_names(self) -> None:
         expected = {
             "aarch64-apple-darwin": {
-                "NyaTerm_2.0.0_macos_arm64.dmg",
-                "NyaTerm_2.0.0_macos_arm64.app.tar.gz",
+                "ZzClawTerm_2.0.0_macos_arm64.dmg",
+                "ZzClawTerm_2.0.0_macos_arm64.app.tar.gz",
             },
             "x86_64-apple-darwin": {
-                "NyaTerm_2.0.0_macos_x64.dmg",
-                "NyaTerm_2.0.0_macos_x64.app.tar.gz",
+                "ZzClawTerm_2.0.0_macos_x64.dmg",
+                "ZzClawTerm_2.0.0_macos_x64.app.tar.gz",
             },
             "aarch64-unknown-linux-gnu": {
-                "NyaTerm_2.0.0_linux_arm64.AppImage",
-                "NyaTerm_2.0.0_linux_arm64.deb",
-                "NyaTerm_2.0.0_linux_arm64.rpm",
+                "ZzClawTerm_2.0.0_linux_arm64.AppImage",
+                "ZzClawTerm_2.0.0_linux_arm64.deb",
+                "ZzClawTerm_2.0.0_linux_arm64.rpm",
             },
             "x86_64-unknown-linux-gnu": {
-                "NyaTerm_2.0.0_linux_x64.AppImage",
-                "NyaTerm_2.0.0_linux_x64.deb",
-                "NyaTerm_2.0.0_linux_x64.rpm",
+                "ZzClawTerm_2.0.0_linux_x64.AppImage",
+                "ZzClawTerm_2.0.0_linux_x64.deb",
+                "ZzClawTerm_2.0.0_linux_x64.rpm",
             },
             "aarch64-pc-windows-msvc": {
-                "NyaTerm_2.0.0_windows_arm64_portable.zip",
-                "NyaTerm_2.0.0_windows_arm64-setup.exe",
-                "NyaTerm_2.0.0_windows_arm64.msi",
+                "ZzClawTerm_2.0.0_windows_arm64_portable.zip",
+                "ZzClawTerm_2.0.0_windows_arm64-setup.exe",
+                "ZzClawTerm_2.0.0_windows_arm64.msi",
             },
             "x86_64-pc-windows-msvc": {
-                "NyaTerm_2.0.0_windows_x64_portable.zip",
-                "NyaTerm_2.0.0_windows_x64-setup.exe",
-                "NyaTerm_2.0.0_windows_x64.msi",
+                "ZzClawTerm_2.0.0_windows_x64_portable.zip",
+                "ZzClawTerm_2.0.0_windows_x64-setup.exe",
+                "ZzClawTerm_2.0.0_windows_x64.msi",
             },
         }
         for target, names in expected.items():
@@ -491,7 +491,7 @@ class PackageNativeTests(unittest.TestCase):
                     package_native.WORK_DIR / "zzclawterm-installer.nsi"
                 ).read_text(encoding="utf-8")
                 with zipfile.ZipFile(
-                    package_native.DIST_DIR / "NyaTerm_2.0.0_windows_x64_portable.zip"
+                    package_native.DIST_DIR / "ZzClawTerm_2.0.0_windows_x64_portable.zip"
                 ) as archive:
                     portable_entries = set(archive.namelist())
         for name in package_native.HELPER_BINS:
@@ -501,7 +501,7 @@ class PackageNativeTests(unittest.TestCase):
                 self.assertIn(f'Delete "$INSTDIR\\{filename}"', script)
         self.assertNotIn("zzclawterm-activex-helper", package_native.HELPER_BINS)
         self.assertIn('Delete "$INSTDIR\\zzclawterm-activex-helper.exe"', script)
-        self.assertNotIn("NyaTerm-portable/zzclawterm-activex-helper.exe", portable_entries)
+        self.assertNotIn("ZzClawTerm-portable/zzclawterm-activex-helper.exe", portable_entries)
         for relative in package_native.conpty_files(target):
             self.assertIn(str(relative.name), script)
             self.assertIn(
@@ -509,16 +509,16 @@ class PackageNativeTests(unittest.TestCase):
                 script,
             )
             self.assertIn(
-                f"NyaTerm-portable/conpty/{relative.as_posix()}", portable_entries
+                f"ZzClawTerm-portable/conpty/{relative.as_posix()}", portable_entries
             )
         self.assertIn('Delete "$INSTDIR\\conpty\\LICENSE.txt"', script)
-        self.assertIn("NyaTerm-portable/conpty/LICENSE.txt", portable_entries)
+        self.assertIn("ZzClawTerm-portable/conpty/LICENSE.txt", portable_entries)
         self.assertIn(
             r'WriteRegStr HKCU "Software\Classes\zzclawterm" "URL Protocol" ""',
             script,
         )
         self.assertIn(
-            r'WriteRegStr HKCU "Software\Classes\zzclawterm\shell\open\command" "" "$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\""',
+            r'WriteRegStr HKCU "Software\Classes\zzclawterm\shell\open\command" "" "$\"$INSTDIR\ZzClawTerm.exe$\" $\"%1$\""',
             script,
         )
         self.assertIn(

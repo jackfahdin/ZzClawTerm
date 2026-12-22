@@ -5,9 +5,9 @@ use gpui::{
     prelude::FluentBuilder as _, rgb,
 };
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_command_category_rename_dialog_content(
         &mut self,
         cx: &mut Context<Self>,

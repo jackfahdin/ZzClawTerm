@@ -2,9 +2,9 @@ use gpui::{Context, IntoElement as _, ParentElement as _, Styled as _, Window, d
 use zzclawterm_ui::{NyaButton, NyaDialogWindowExt as _, NyaScrollable as _};
 
 use super::state::ExternalDialog;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn open_external_match_dialog(
         &mut self,
         window: &mut Window,

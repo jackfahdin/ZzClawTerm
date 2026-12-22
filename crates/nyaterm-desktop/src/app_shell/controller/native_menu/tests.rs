@@ -7,7 +7,7 @@ use rust_i18n::t;
 
 use super::{NativeMenuProjection, NativeMenuState, selected_workspace};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::layout::title_bar::definition::{
     TitleMenuCommand, TitleMenuDefinition, TitleMenuKind, UnavailableTitleMenuCommand,
 };
@@ -23,7 +23,7 @@ impl Render for EmptyWindow {
 
 fn fixture() -> (
     TestAppContext,
-    Entity<NyaTermApp>,
+    Entity<ZzClawTermApp>,
     crate::test_support::TestAppCleanup,
 ) {
     let mut cx = TestAppContext::single();
@@ -41,11 +41,11 @@ fn fixture() -> (
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     (cx, app, cleanup)
 }
 
-fn projection(cx: &TestAppContext, app: &Entity<NyaTermApp>) -> NativeMenuProjection {
+fn projection(cx: &TestAppContext, app: &Entity<ZzClawTermApp>) -> NativeMenuProjection {
     cx.read_entity(app, |app, cx| {
         NativeMenuProjection::new(
             Some(WorkspaceId::legacy()),
@@ -134,7 +134,7 @@ fn native_menu_contains_every_window_menu_command_and_existing_extra_commands() 
             .map(|menu| menu.name.as_ref())
             .collect::<Vec<_>>(),
         vec![
-            "NyaTerm",
+            "ZzClawTerm",
             &t!("menu.file"),
             &t!("menu.edit"),
             &t!("menu.view"),
@@ -149,11 +149,11 @@ fn native_menu_contains_every_window_menu_command_and_existing_extra_commands() 
 fn native_preview_menu_uses_preview_identity_and_preserves_os_edit_actions() {
     let (cx, app, _test_app_cleanup) = fixture();
     let menus = projection(&cx, &app).into_menus(AppFlavor::Preview);
-    assert_eq!(menus[0].name.as_ref(), "NyaTerm Preview");
+    assert_eq!(menus[0].name.as_ref(), "ZzClawTerm Preview");
     let MenuItem::Action { name, .. } = &menus[0].items[0] else {
         panic!("about action")
     };
-    assert!(name.ends_with("NyaTerm Preview"));
+    assert!(name.ends_with("ZzClawTerm Preview"));
     let edit = menus[2]
         .items
         .iter()

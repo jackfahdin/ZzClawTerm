@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use gpui::prelude::*;
 use gpui::{App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div, px, rgb};
 
-use crate::features::{NyaTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
 use crate::models::{NetworkTunnelEditorField, NetworkTunnelEditorState};
 use zzclawterm_core::{ConnectionType, Group, SavedConnection};
 use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
@@ -13,8 +13,8 @@ use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
 pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
     palette: crate::theme::ThemePalette,
     editor: NetworkTunnelEditorState,
-    app: &mut NyaTermApp,
-    cx: &mut Context<NyaTermApp>,
+    app: &mut ZzClawTermApp,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let type_options = vec![
         NyaSelectOption::new("local", t!("network.localTunnel")),
@@ -232,12 +232,12 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
 }
 
 pub(in crate::features::pages::tunnels) fn tunnel_editor_input(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     field: NetworkTunnelEditorField,
     caption: impl Into<SharedString>,
     value: String,
     setup: TextInputSetup,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let caption: SharedString = caption.into();
     if matches!(
@@ -288,13 +288,13 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_field_key(
 }
 
 pub(in crate::features::pages::tunnels) fn tunnel_editor_selector<I>(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     palette: crate::theme::ThemePalette,
     id: I,
     label: impl Into<SharedString>,
     options: Vec<NyaSelectOption>,
     selected_value: String,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement
 where
     I: Into<String>,
@@ -304,14 +304,14 @@ where
 
 #[allow(clippy::too_many_arguments)]
 fn tunnel_editor_selector_with_search<I>(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     palette: crate::theme::ThemePalette,
     id: I,
     label: impl Into<SharedString>,
     options: Vec<NyaSelectOption>,
     selected_value: String,
     search_placeholder: Option<SharedString>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement
 where
     I: Into<String>,

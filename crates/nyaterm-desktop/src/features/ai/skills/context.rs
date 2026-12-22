@@ -1,5 +1,5 @@
 use super::{AiSkillsState, files};
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use gpui::Context;
 use zzclawterm_core::ai::{
     AiAgentKind,
@@ -14,7 +14,7 @@ impl AiSkillsState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::ai) fn auto_skills(&self) -> Option<SkillContext> {
         if !self.native_skills_enabled()
             || !self.ai.settings_config().agent_auto_match_skills

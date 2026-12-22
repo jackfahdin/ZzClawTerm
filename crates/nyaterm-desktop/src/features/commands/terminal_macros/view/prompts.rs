@@ -3,9 +3,9 @@ use zzclawterm_ui::{NyaButtonVariant, NyaScrollable as _};
 use rust_i18n::t;
 
 use super::{button, field_label, footer};
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn macro_variables_view(
         &mut self,
         cx: &mut Context<Self>,

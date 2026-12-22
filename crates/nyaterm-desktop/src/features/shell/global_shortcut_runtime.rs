@@ -1,8 +1,8 @@
 use gpui::{Context, KeyDownEvent, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn handle_global_shortcut(
         &mut self,
         event: &KeyDownEvent,

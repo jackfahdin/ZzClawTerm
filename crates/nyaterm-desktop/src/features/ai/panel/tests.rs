@@ -28,10 +28,10 @@ use zzclawterm_core::{
 use zzclawterm_ui::NyaInputEvent;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::{NyaTermApp, runtime_jobs::AiChatJobOutput};
+use crate::features::{ZzClawTermApp, runtime_jobs::AiChatJobOutput};
 use crate::test_support::TestConfigDir;
 
-fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.to_path_buf(),
@@ -44,11 +44,11 @@ fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 struct AppHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for AppHost {
@@ -97,7 +97,7 @@ impl Render for AppHost {
 fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let app = app(cx, root);
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
@@ -122,7 +122,7 @@ fn hosted<'a>(
     (app, vcx)
 }
 
-fn draw(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn draw(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| {
         app.update(cx, |_, cx| cx.notify());
         _ = window.draw(cx);
@@ -130,23 +130,23 @@ fn draw(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn ai_paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+fn ai_paints(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
     app.read(cx).ai_panel.read(cx).paint_count()
 }
 
-fn ai_snapshot_sets(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+fn ai_snapshot_sets(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
     app.read(cx).ai_panel.read(cx).snapshot_set_count()
 }
 
-fn connection_paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+fn connection_paints(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
     app.read(cx).connection_panel.read(cx).paint_count()
 }
 
-fn transfer_paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+fn transfer_paints(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
     app.read(cx).transfer_panel.read(cx).paint_count()
 }
 
-fn settings_paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
+fn settings_paints(app: &Entity<ZzClawTermApp>, cx: &mut gpui::App) -> usize {
     app.read(cx).settings_panel.read(cx).paint_count()
 }
 
@@ -375,7 +375,7 @@ fn ai_header_running_transition_notifies_root() {
             .set_chat_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm);
         let agent = app.ai_header_presentation();
         assert_ne!(ask.mode_label, agent.mode_label);
-        assert!(agent.mode_label.contains("NyaTerm"));
+        assert!(agent.mode_label.contains("ZzClawTerm"));
         assert_eq!(agent.conversation_title, "inspect");
         let before_new = app.ai_header_presentation();
         app.start_new_ai_chat(cx);
@@ -511,7 +511,7 @@ impl Render for CompactAiHost {
     }
 }
 
-fn compact_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+fn compact_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let app = app(cx, root);
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
@@ -538,7 +538,7 @@ fn compact_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
 fn compact_host<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     sized_host(cx, root, 320.)
 }
 
@@ -546,7 +546,7 @@ fn sized_host<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
     width: f32,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let app = compact_app(cx, root);
     let panel = app.read_with(cx, |app, _| app.ai_panel.clone());
     let (_, vcx) = cx.add_window_view(move |_, _| CompactAiHost {
@@ -559,7 +559,7 @@ fn sized_host<'a>(
     (app, vcx)
 }
 
-fn compact_draw(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn compact_draw(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
     for _ in 0..2 {
         vcx.update(|window, cx| {
@@ -575,7 +575,7 @@ fn compact_draw(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
 }
 
 fn edit_panel_snapshot(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     vcx: &mut VisualTestContext,
     edit: impl FnOnce(&mut AiPanelSnapshot),
 ) {

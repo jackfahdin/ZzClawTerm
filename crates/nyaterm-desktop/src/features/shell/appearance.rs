@@ -17,7 +17,7 @@ use crate::features::settings::spacing::TerminalSpacing;
 use crate::features::terminal::{ResolvedAppearanceFont, measure_terminal_font};
 use crate::features::{
     FontAvailability, FontAvailabilityReason, FontCatalogEntry, FontCatalogLoadState,
-    FontCatalogSnapshot, FontResolutionSource, FontResolutionStatus, NyaTermApp,
+    FontCatalogSnapshot, FontResolutionSource, FontResolutionStatus, ZzClawTermApp,
     font_names_fingerprint, normalize_font_family, runtime_jobs::await_blocking_job,
 };
 pub(in crate::features) use crate::theme::{ThemePalette, apply_component_theme};
@@ -25,7 +25,7 @@ pub(in crate::features) use crate::theme::{ThemePalette, apply_component_theme};
 const TERMINAL_FONT_SIZE_MIN: u16 = 8;
 const TERMINAL_FONT_SIZE_MAX: u16 = 72;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn apply_gpui_settings(
         &mut self,
         settings: AppSettingsSummary,

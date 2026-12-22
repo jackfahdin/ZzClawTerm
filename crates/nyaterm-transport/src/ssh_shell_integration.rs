@@ -10,9 +10,9 @@ mod cwd_tests;
 
 use super::{SshClientHandler, SshShellHandle};
 
-const READY_MARKER_PREFIX: &str = "7777;NyaTermReady:";
-const SHELL_MARKER_PREFIX: &str = "7777;NyaTermShell:";
-const COMMAND_MARKER_PREFIX: &str = "7777;NyaTermCommand:";
+const READY_MARKER_PREFIX: &str = "7777;ZzClawTermReady:";
+const SHELL_MARKER_PREFIX: &str = "7777;ZzClawTermShell:";
+const COMMAND_MARKER_PREFIX: &str = "7777;ZzClawTermCommand:";
 const LEGACY_READY_MARKER_PREFIX: &str = "7777;DflyReady:";
 const LEGACY_COMMAND_MARKER_PREFIX: &str = "7777;DflyCommand:";
 const MAX_OSC_BUF: usize = 64 * 1024;
@@ -546,7 +546,7 @@ async fn exec_remote_command(
 }
 
 pub(super) fn build_ssh_ready_marker(session_id: &str) -> String {
-    format!("\x1b]7777;NyaTermReady:{session_id}\x07")
+    format!("\x1b]7777;ZzClawTermReady:{session_id}\x07")
 }
 
 pub(super) fn build_legacy_ssh_ready_marker(ready_marker: &str) -> Option<String> {
@@ -846,7 +846,7 @@ async fn install_remote_shell_integration(
 
 // Precmd/preexec plumbing is adapted from bash-preexec
 // (https://github.com/rcaloras/bash-preexec, MIT), using the vendored subset
-// validated by temp/tty7. NyaTerm-prefixed symbols avoid replacing an existing
+// validated by temp/tty7. ZzClawTerm-prefixed symbols avoid replacing an existing
 // bash-preexec installation.
 const BASH_PERSISTENT_SCRIPT: &str = r#"# zzclawterm shell integration v2
 __zzclawterm_file_seq=0
@@ -857,7 +857,7 @@ __zzclawterm_file_context(){
   home=$(printf '%s' "$HOME" | command base64 | command tr -d '\r\n') || return "$ret"
   cwd=$(printf '%s' "$PWD" | command base64 | command tr -d '\r\n') || return "$ret"
   __zzclawterm_file_seq=$((__zzclawterm_file_seq + 1))
-  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" "$pid" "$EUID" "$__zzclawterm_file_seq" "$home" "$cwd"
+  printf '\033]7777;ZzClawTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" "$pid" "$EUID" "$__zzclawterm_file_seq" "$home" "$cwd"
   return "$ret"
 }
 __zzclawterm_host(){ command hostname 2>/dev/null || printf localhost; }
@@ -867,7 +867,7 @@ __zzclawterm_prune_history(){
   local hline
   hline="$(HISTTIMEFORMAT= history 1 2>/dev/null || true)"
   case "$hline" in
-    (*NYATERM_PRUNE_HISTORY*|*NYATERM_INJ*|*__zzclawterm_install_prompt*|*NyaTermReady*)
+    (*NYATERM_PRUNE_HISTORY*|*NYATERM_INJ*|*__zzclawterm_install_prompt*|*ZzClawTermReady*)
       if [[ "$hline" =~ ^[[:space:]]*([0-9]+) ]]; then
         history -d "${BASH_REMATCH[1]}" 2>/dev/null || true
       fi
@@ -880,7 +880,7 @@ __zzclawterm_emit_command(){
   [ -n "$cmd" ] || return 0
   if command -v base64 >/dev/null 2>&1; then
     local b64; b64="$(printf '%s' "$cmd" | command base64 | command tr -d '\r\n')"
-    [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
+    [ -n "$b64" ] && printf '\033]7777;ZzClawTermCommand:%s\007' "$b64"
   fi
 }
 __zzclawterm_emit_history_command(){
@@ -1148,14 +1148,14 @@ __zzclawterm_file_context(){
   home=$(printf '%s' "$HOME" | command base64 | command tr -d '\r\n') || return "$ret"
   cwd=$(printf '%s' "$PWD" | command base64 | command tr -d '\r\n') || return "$ret"
   __zzclawterm_file_seq=$((__zzclawterm_file_seq + 1))
-  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" "$pid" "$EUID" "$__zzclawterm_file_seq" "$home" "$cwd"
+  printf '\033]7777;ZzClawTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" "$pid" "$EUID" "$__zzclawterm_file_seq" "$home" "$cwd"
   return "$ret"
 }
 __zzclawterm_host(){ command hostname 2>/dev/null || printf localhost; }
 __zzclawterm_emit_command(){
   if [ -n "$1" ] && command -v base64 >/dev/null 2>&1; then
     local b64; b64="$(printf '%s' "$1" | command base64 | command tr -d '\r\n')"
-    [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
+    [ -n "$b64" ] && printf '\033]7777;ZzClawTermCommand:%s\007' "$b64"
   fi
 }
 __zzclawterm_cwd_prompt(){
@@ -1232,13 +1232,13 @@ function __zzclawterm_file_context
   set -l home (printf '%s' "$HOME" | command base64 | command tr -d '\r\n')
   set -l cwd (printf '%s' "$PWD" | command base64 | command tr -d '\r\n')
   set -g __zzclawterm_file_seq (math $__zzclawterm_file_seq + 1)
-  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" $fish_pid (command id -u) $__zzclawterm_file_seq "$home" "$cwd"
+  printf '\033]7777;ZzClawTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" $fish_pid (command id -u) $__zzclawterm_file_seq "$home" "$cwd"
   return $ret
 end
 function __zzclawterm_emit_command
   if test -n "$argv[1]"; and command -sq base64
     set -l b64 (printf '%s' "$argv[1]" | command base64 | command tr -d '\r\n')
-    test -n "$b64"; and printf '\033]7777;NyaTermCommand:%s\007' "$b64"
+    test -n "$b64"; and printf '\033]7777;ZzClawTermCommand:%s\007' "$b64"
   end
 end
 function __zzclawterm_cwd_prompt
@@ -1322,7 +1322,7 @@ __zzclawterm_prune_history(){
   local hline
   hline="$(HISTTIMEFORMAT= history 1 2>/dev/null || true)"
   case "$hline" in
-    (*NYATERM_PRUNE_HISTORY*|*NYATERM_INJ*|*NyaTermReady*)
+    (*NYATERM_PRUNE_HISTORY*|*NYATERM_INJ*|*ZzClawTermReady*)
       if [[ "$hline" =~ ^[[:space:]]*([0-9]+) ]]; then
         history -d "${BASH_REMATCH[1]}" 2>/dev/null || true
       fi
@@ -1333,7 +1333,7 @@ __zzclawterm_emit_command(){
   local cmd="$1"
   [ -n "$cmd" ] && command -v base64 >/dev/null 2>&1 || return 0
   local b64; b64="$(printf '%s' "$cmd" | command base64 | command tr -d '\r\n')"
-  [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
+  [ -n "$b64" ] && printf '\033]7777;ZzClawTermCommand:%s\007' "$b64"
 }
 __zzclawterm_cwd_prompt(){
   local ret=$? histcmd="${HISTCMD-}"
@@ -1379,7 +1379,7 @@ __zzclawterm_host(){ command hostname 2>/dev/null || printf localhost; }
 __zzclawterm_emit_command(){
   [ -n "$1" ] && command -v base64 >/dev/null 2>&1 || return 0
   local b64; b64="$(printf '%s' "$1" | command base64 | command tr -d '\r\n')"
-  [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
+  [ -n "$b64" ] && printf '\033]7777;ZzClawTermCommand:%s\007' "$b64"
 }
 __zzclawterm_cwd_prompt(){
   [ -n "${NYATERM_ZSH_CWD_READY:-}" ] || return 0
@@ -1405,7 +1405,7 @@ const FISH_CWD_ONLY_SCRIPT: &str = r#"# zzclawterm cwd integration v2
 function __zzclawterm_emit_command
   if test -n "$argv[1]"; and command -sq base64
     set -l b64 (printf '%s' "$argv[1]" | command base64 | command tr -d '\r\n')
-    test -n "$b64"; and printf '\033]7777;NyaTermCommand:%s\007' "$b64"
+    test -n "$b64"; and printf '\033]7777;ZzClawTermCommand:%s\007' "$b64"
   end
 end
 function __zzclawterm_cwd_prompt
@@ -1607,7 +1607,7 @@ fn parse_osc7_payload(payload: &[u8]) -> Option<String> {
 
 /// OSC 7 paths are URIs, so `%XX` hex escapes (spaces, non-ASCII) must be
 /// decoded. A `%` not followed by two hex digits is a literal percent sign and
-/// passes through unchanged; NyaTerm's own emitters escape literal `%` as
+/// passes through unchanged; ZzClawTerm's own emitters escape literal `%` as
 /// `%25`, so those round-trip. If decoding produces invalid UTF-8, the original
 /// text is kept as-is.
 fn percent_decode_path(path: &str) -> String {
@@ -1748,7 +1748,7 @@ mod tests {
 
             assert!(uploaded.contains(".zzclawterm_inj_test/script.sh"));
             assert!(uploaded.contains("rm -rf '/tmp/.zzclawterm_inj_test'"));
-            assert!(uploaded.contains("NyaTermReady:history-guard"));
+            assert!(uploaded.contains("ZzClawTermReady:history-guard"));
             match shell {
                 ShellKind::Bash => {
                     assert!(uploaded.starts_with(" if [[ -o history ]]"));
@@ -1784,7 +1784,7 @@ mod tests {
 
         assert!(payload.contains("__zzclawterm_install_prompt"));
         assert!(!payload.contains("set +o history"));
-        assert!(!payload.contains("NyaTermReady:payload-only"));
+        assert!(!payload.contains("ZzClawTermReady:payload-only"));
     }
 
     #[test]
@@ -1797,7 +1797,7 @@ mod tests {
             let script = String::from_utf8(activation.inline_script()).expect("utf8 activation");
 
             assert!(script.contains("__zzclawterm_install_prompt cwd"));
-            assert!(script.contains("NyaTermReady:rc-history-guard"));
+            assert!(script.contains("ZzClawTermReady:rc-history-guard"));
             match shell {
                 ShellKind::Bash => assert!(script.contains("if [[ -o history ]]")),
                 ShellKind::Zsh => {
@@ -1827,7 +1827,7 @@ mod tests {
             );
             assert!(!script.contains("mktemp"));
             assert!(!script.contains(".LOCK"));
-            let ready = script.find("NyaTermReady:zsh-history-lock").unwrap();
+            let ready = script.find("ZzClawTermReady:zsh-history-lock").unwrap();
             let pop = script.find("fc -P 2>/dev/null").unwrap();
             assert!(ready < pop);
             assert!(script.contains("unset NYATERM_INJ_HISTORY_PUSHED NYATERM_INJ; fc -P"));
@@ -1867,7 +1867,7 @@ mod tests {
                 for script in scripts {
                     let marker_line = script
                         .split_inclusive('\n')
-                        .position(|line| line.contains("NyaTermReady:final-marker-line"))
+                        .position(|line| line.contains("ZzClawTermReady:final-marker-line"))
                         .expect("script emits the ready marker");
                     let line_count = script.split_inclusive('\n').count();
                     assert_eq!(
@@ -1933,8 +1933,8 @@ mod tests {
         let output = state.filter_output(
             format!(
                 "old prompt# \x1b]7;file://host/home/user\x07\
-                 \x1b]7777;NyaTermCommand:{command}\x07\
-                 \x1b]7777;NyaTermReady:session-1\x07prompt# "
+                 \x1b]7777;ZzClawTermCommand:{command}\x07\
+                 \x1b]7777;ZzClawTermReady:session-1\x07prompt# "
             )
             .as_bytes(),
         );
@@ -1949,7 +1949,7 @@ mod tests {
     fn osc7_cwd_paths_decode_percent_escapes_and_keep_literal_percent_signs() {
         let mut state = shell_integration_state("session-1");
         mark_injection_sent(&mut state);
-        let ready = "\x1b]7777;NyaTermReady:session-1\x07";
+        let ready = "\x1b]7777;ZzClawTermReady:session-1\x07";
         let osc7 = |path: &str| format!("\x1b]7;file://host{path}\x07").into_bytes();
 
         // A path may arrive before the ready marker; only post-marker output is
@@ -1962,7 +1962,7 @@ mod tests {
         let output = state.filter_output(&osc7("/home/user/%E4%BD%A0%E5%A5%BD"));
         assert_eq!(output.cwd_paths, vec!["/home/user/你好".to_string()]);
 
-        // NyaTerm emitters escape literal `%` as `%25`; it must round-trip.
+        // ZzClawTerm emitters escape literal `%` as `%25`; it must round-trip.
         let output = state.filter_output(&osc7("/tmp/50%25ab"));
         assert_eq!(output.cwd_paths, vec!["/tmp/50%ab".to_string()]);
 
@@ -1990,7 +1990,7 @@ mod tests {
         let stale_prompt = state.filter_output(b"root@host:~# ");
         visible.extend_from_slice(&stale_prompt.visible);
 
-        let ready = state.filter_output(b"\x1b]7777;NyaTermReady:session-1\x07root@host:~# ");
+        let ready = state.filter_output(b"\x1b]7777;ZzClawTermReady:session-1\x07root@host:~# ");
         visible.extend_from_slice(&ready.visible);
 
         assert_eq!(
@@ -2028,7 +2028,7 @@ mod tests {
         assert!(output.accepted_commands.is_empty());
         assert!(state.is_normal());
 
-        let late_marker = state.filter_output(b"\x1b]7777;NyaTermReady:session-1\x07prompt# ");
+        let late_marker = state.filter_output(b"\x1b]7777;ZzClawTermReady:session-1\x07prompt# ");
         assert_eq!(late_marker.visible, b"prompt# ");
     }
 
@@ -2042,7 +2042,7 @@ mod tests {
         let mut state = shell_integration_state("session-1");
         mark_injection_sent(&mut state);
 
-        let first = state.filter_output(b"stale prompt\x1b]7777;NyaTermRe");
+        let first = state.filter_output(b"stale prompt\x1b]7777;ZzClawTermRe");
         let second = state.filter_output(b"ady:session-1\x07prompt# ");
         let after = state.filter_output(b"next output");
 
@@ -2119,7 +2119,7 @@ mod file_context_tests {
             assert_eq!(contexts[0].sequence, 1);
             assert_eq!(contexts[1].sequence, 2);
             assert_eq!(contexts[0].home, "/tmp/zzclawterm-test-home");
-            let mut stripper = OscStripper::new("\x1b]7777;NyaTermReady:test\x07", None);
+            let mut stripper = OscStripper::new("\x1b]7777;ZzClawTermReady:test\x07", None);
             assert_eq!(stripper.push(text.as_bytes()).visible, text.as_bytes());
         }
     }
@@ -2170,7 +2170,7 @@ mod file_context_tests {
                 );
                 let stdout = String::from_utf8_lossy(&output.stdout);
                 assert!(
-                    stdout.contains("\x1b]7777;NyaTermCommand:bHMgLWxh\x07"),
+                    stdout.contains("\x1b]7777;ZzClawTermCommand:bHMgLWxh\x07"),
                     "{program} missing encoded command marker in stdout={stdout:?}"
                 );
             }

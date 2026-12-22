@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::spice::SpiceTransferView;
 use crate::models::SessionLaunchConfig;
 use gpui::{Context, PathPromptOptions};
@@ -6,7 +6,7 @@ use zzclawterm_remote_desktop::spice::display::plan_monitor_resize;
 use zzclawterm_remote_desktop::spice::keyboard::GuestShortcut;
 use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceTransferState};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::remote_desktop) fn send_spice_shortcut(
         &mut self,
         id: &str,

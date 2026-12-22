@@ -8,12 +8,12 @@ use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::{NyaInputState, nya_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::QuickCommandEditorState;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct EditorHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     native: bool,
 }
 
@@ -44,7 +44,7 @@ fn hosted_editor<'a>(
     root: &TestConfigDir,
     native: bool,
     categories: Vec<QuickCommandCategory>,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.path().to_path_buf(),
@@ -57,7 +57,7 @@ fn hosted_editor<'a>(
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);
         app.commands
@@ -96,7 +96,7 @@ fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn open_picker(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> Entity<NyaInputState> {
+fn open_picker(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> Entity<NyaInputState> {
     draw(cx);
     let trigger = cx
         .debug_bounds("quick-command-editor-category-trigger")
@@ -125,14 +125,14 @@ fn search(cx: &mut VisualTestContext, text: &str) {
     draw(cx);
 }
 
-fn stored(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> QuickCommandsConfig {
+fn stored(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> QuickCommandsConfig {
     let store = app.read_with(cx, |app, _| app.store_blocking_client());
     store
         .request_fn(StoreDomain::Commands, |store| store.load_quick_commands())
         .unwrap()
 }
 
-fn assert_picker_closed_without_save(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
+fn assert_picker_closed_without_save(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) {
     draw(cx);
     app.read_with(cx, |app, _| {
         assert!(app.commands.quick_editor().is_some());

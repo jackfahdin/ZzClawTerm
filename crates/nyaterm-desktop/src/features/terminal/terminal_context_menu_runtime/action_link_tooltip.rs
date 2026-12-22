@@ -2,7 +2,7 @@ use gpui::{Context, IntoElement, Rgba, anchored, div, point, prelude::*, px, rgb
 use rust_i18n::t;
 
 use crate::action_links::{ActionLinkAction, ActionLinkTarget};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::mono_icon;
 use crate::models::ActionLinkTooltipState;
 use crate::theme::ThemePalette;
@@ -186,7 +186,7 @@ fn action_link_tooltip_layer(
         )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn action_link_tooltip_overlay(
         &self,
         _cx: &mut Context<Self>,

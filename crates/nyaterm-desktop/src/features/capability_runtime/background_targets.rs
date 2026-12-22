@@ -2,7 +2,7 @@ use super::{CapabilityCaller, CapabilityRequest};
 use crate::app_shell::session_hub::ssh_connections::{
     BackgroundConnectionLease, SshConnectionPool,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::session::SshSessionConfigBuildContext;
 use crate::features::session::remote_files::FileAccessPurpose;
@@ -125,7 +125,7 @@ fn validate_saved_target(connection: &SavedConnection, command: bool) -> anyhow:
     Ok(())
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn authorize_saved_target(
         &self,
         request: &CapabilityRequest,

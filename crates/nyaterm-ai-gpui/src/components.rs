@@ -11,7 +11,7 @@ use zzclawterm_ui::presentation::compact_id;
 /// Product names of the agent runtimes; they are not translated.
 pub fn agent_kind_display_name(kind: &AiAgentKind) -> &'static str {
     match kind {
-        AiAgentKind::ZzClawTerm => "NyaTerm",
+        AiAgentKind::ZzClawTerm => "ZzClawTerm",
         AiAgentKind::Acp(_) => "ACP Agent",
         AiAgentKind::Codex => "Codex",
         AiAgentKind::ClaudeCode => "Claude Code",

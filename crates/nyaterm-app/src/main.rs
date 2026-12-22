@@ -41,7 +41,7 @@ fn main() -> anyhow::Result<()> {
                 single_instance::RESTART_HANDOFF_DEADLINE,
             );
             let _ = std::fs::remove_file(&marker);
-            waited.context("wait for the previous NyaTerm instance to exit")?;
+            waited.context("wait for the previous ZzClawTerm instance to exit")?;
         }
     }
     let mut runtime = AppRuntime::resolve().context("resolve zzclawterm runtime")?;
@@ -148,7 +148,7 @@ fn main() -> anyhow::Result<()> {
         tracing::warn!(%error, "could not initialize native text rendering");
     }
     zzclawterm_desktop::platform::init_native_menu_theme();
-    let application = gpui_platform::application().with_assets(assets::NyaTermAssets);
+    let application = gpui_platform::application().with_assets(assets::ZzClawTermAssets);
     let open_url_tx = activation_tx.clone();
     application.on_open_urls(move |urls| {
         let request = ActivationRequest::from_os_args(
@@ -176,7 +176,7 @@ fn main() -> anyhow::Result<()> {
             .update(cx, |controller, cx| {
                 controller.launch(initial_activation, activation_rx, cx)
             })
-            .expect("failed to open NyaTerm windows");
+            .expect("failed to open ZzClawTerm windows");
 
         cx.activate(true);
     });

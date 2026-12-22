@@ -4,12 +4,12 @@ use zzclawterm_core::ai::{AiChatCompletion, AiMode, AiToolCall};
 use serde_json::json;
 
 use super::{compact_draw, compact_host};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::presentation::AiAgentStepKind;
 use crate::features::runtime_jobs::{AiChatJobOutput, AiChatJobResult, AiChatWorkerEvent};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn finish_decision(app: &mut NyaTermApp, decision: AgentDecision, cx: &mut Context<NyaTermApp>) {
+fn finish_decision(app: &mut ZzClawTermApp, decision: AgentDecision, cx: &mut Context<ZzClawTermApp>) {
     let launch = app
         .ai
         .begin_chat_request("Inspect".into(), AiMode::Agent, None);

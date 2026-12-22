@@ -1,10 +1,10 @@
 use gpui::Context;
 use zzclawterm_core::models::window_decoration::WindowDecoration;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::window_chrome::request_window_decoration_refresh;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     #[cfg_attr(not(any(target_os = "linux", target_os = "freebsd")), allow(dead_code))]
     pub(crate) fn requires_client_decorations(&self, handle: gpui::AnyWindowHandle) -> bool {
         self.transfer.owns_external_sync_window(handle)

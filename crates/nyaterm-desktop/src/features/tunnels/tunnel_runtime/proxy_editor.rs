@@ -5,11 +5,11 @@ use zzclawterm_core::{ProxyConfig, uuid};
 use zzclawterm_store::StoreDomain;
 
 use super::helpers::parse_port;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::dialogs::FormSaveCompletion;
 use crate::models::{NetworkProxyEditorField, NetworkProxyEditorState};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_network_proxy_editor(
         &mut self,
         proxy_id: Option<String>,

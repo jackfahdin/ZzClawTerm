@@ -56,7 +56,7 @@ fn secret_bearing_model_debug_output_is_redacted() {
             DecryptedOtpEntry {
                 id: "otp-1".to_string(),
                 otp_type: "totp".to_string(),
-                issuer: "NyaTerm".to_string(),
+                issuer: "ZzClawTerm".to_string(),
                 username: "tester".to_string(),
                 prompt_regex: None,
                 secret: Some(secret.to_string().into()),

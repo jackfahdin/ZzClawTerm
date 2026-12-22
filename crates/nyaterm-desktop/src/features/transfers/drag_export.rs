@@ -1,4 +1,4 @@
-use crate::{features::NyaTermApp, models::TransferJobResult};
+use crate::{features::ZzClawTermApp, models::TransferJobResult};
 use futures::channel::mpsc::UnboundedSender;
 use gpui::{
     Context, DeferredVirtualFileDragPayload, ExternalDragPayload, FileDragPaths,
@@ -389,7 +389,7 @@ impl VirtualFileStream for RemoteStream {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn capture_transfer_drag(
         &mut self,
         drag: &DraggedSelection,

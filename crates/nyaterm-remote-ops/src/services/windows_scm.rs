@@ -62,7 +62,7 @@ fn last_error(context: &str) -> anyhow::Error {
     // SAFETY: GetLastError has no preconditions.
     let code = unsafe { GetLastError() };
     if code == ERROR_ACCESS_DENIED {
-        return anyhow::anyhow!("Access is denied: run NyaTerm as administrator to {context}");
+        return anyhow::anyhow!("Access is denied: run ZzClawTerm as administrator to {context}");
     }
     anyhow::anyhow!(
         "{context}: {}",

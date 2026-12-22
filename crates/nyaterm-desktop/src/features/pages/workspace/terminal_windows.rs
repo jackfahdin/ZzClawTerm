@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::WorkspaceTabDragPayload;
 use crate::models::{TabDockEdge, TabDockZone, TerminalWindowNode, WorkspaceSplitDirection};
 use crate::theme::ThemePalette;
@@ -8,7 +8,7 @@ use gpui::{
 };
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     // Keep recursion separate from chrome construction: in unoptimized Windows
     // builds a fluent tab builder can otherwise consume hundreds of KiB per level.
     #[inline(never)]
@@ -321,7 +321,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn tab_dock_drop_overlay(&self, zone: TabDockZone, palette: ThemePalette) -> impl IntoElement {
         let label = match zone {
             TabDockZone::Center => t!("tabActions.dockMerge"),

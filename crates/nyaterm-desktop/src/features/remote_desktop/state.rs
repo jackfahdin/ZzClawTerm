@@ -59,7 +59,7 @@ pub(in crate::features) struct RemoteDesktopFeatureState {
     pub(super) focus_subscriptions: Vec<Subscription>,
     pub(super) spice_pointer_capture: Option<spice::SpicePointerCapture>,
     /// Signalled by both session managers after they enqueue. Taken once by
-    /// `NyaTermApp::start_remote_desktop_event_drain`.
+    /// `ZzClawTermApp::start_remote_desktop_event_drain`.
     wake: EventWake,
     wake_rx: Option<UnboundedReceiver<()>>,
     /// True while the periodic-maintenance clock task is alive.

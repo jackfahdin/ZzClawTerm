@@ -7,7 +7,7 @@ use gpui::{Context, FontWeight, IntoElement, SharedString, div, px, rgb, rgba, s
 
 use super::super::common::{NetworkItemMenuConfig, network_item_overflow_menu};
 use super::rows::proxy_network_row;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::NetworkTab;
 use zzclawterm_core::{ProxyConfig, ProxyGroup, truncate_preview};
 
@@ -70,8 +70,8 @@ pub(in crate::features::pages::tunnels) fn proxy_sections(
 pub(in crate::features::pages::tunnels) fn proxy_section(
     palette: crate::theme::ThemePalette,
     section: ProxySection,
-    app: &NyaTermApp,
-    cx: &mut Context<NyaTermApp>,
+    app: &ZzClawTermApp,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let item_count = section.proxies.len();
     let section_key = format!("proxy:{}", section.id);

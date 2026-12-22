@@ -1,8 +1,8 @@
 use zzclawterm_core::SessionsConfig;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// The one place a store reply becomes the visible connection catalog.
     ///
     /// Ten handlers used to reach into `connection_state` and spread the same two

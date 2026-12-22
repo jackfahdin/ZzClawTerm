@@ -9,7 +9,7 @@ use gpui::{
 use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
 
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     view_widgets::{
         ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
         child_window_options, child_window_root, focus_child_window_shell_if_idle,
@@ -17,7 +17,7 @@ use crate::features::{
 };
 
 pub(super) struct TransferExternalSyncWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     prompt_id: String,
     shell_focus: FocusHandle,
     chrome: ChildWindowChrome,
@@ -26,7 +26,7 @@ pub(super) struct TransferExternalSyncWindow {
 
 impl TransferExternalSyncWindow {
     fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         prompt_id: String,
         chrome: ChildWindowChrome,
         cx: &mut Context<Self>,
@@ -105,7 +105,7 @@ impl Render for TransferExternalSyncWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_transfer_external_sync_window(
         &mut self,
         prompt_id: String,
@@ -116,7 +116,7 @@ impl NyaTermApp {
             activate_child_window(
                 &cx.entity(),
                 handle,
-                move |app: &mut NyaTermApp| app.transfer.external_sync_window_slot(&slot_prompt_id),
+                move |app: &mut ZzClawTermApp| app.transfer.external_sync_window_slot(&slot_prompt_id),
                 cx,
             );
             return true;
@@ -140,7 +140,7 @@ impl NyaTermApp {
 }
 
 fn open_transfer_external_sync_window_now_from_app(
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     prompt_id: String,
     cx: &mut App,
 ) {

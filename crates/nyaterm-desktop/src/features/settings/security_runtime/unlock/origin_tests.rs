@@ -8,7 +8,7 @@ use gpui::{
 use zzclawterm_core::{SavedConnection, test_support::TestTempDir};
 use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{ConnectionEditorField, ConnectionPasswordEdit};
 
@@ -18,7 +18,7 @@ type PendingResult = (
     Rc<Cell<Option<bool>>>,
 );
 
-struct ReadsApp(Entity<NyaTermApp>);
+struct ReadsApp(Entity<ZzClawTermApp>);
 
 impl Render for ReadsApp {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -30,7 +30,7 @@ impl Render for ReadsApp {
 fn hosted_editor(
     cx: &mut TestAppContext,
     root: &std::path::Path,
-) -> (Entity<NyaTermApp>, VisualTestContext, AnyWindowHandle) {
+) -> (Entity<ZzClawTermApp>, VisualTestContext, AnyWindowHandle) {
     let app = app_with_visible_local_session(cx, root, "unlock-origin-fixture");
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let host_app = app.clone();
@@ -81,7 +81,7 @@ fn draw(cx: &mut VisualTestContext) {
     });
 }
 
-fn begin_reveal(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> UnlockRequest {
+fn begin_reveal(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> UnlockRequest {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.toggle_connection_password_visibility(window, cx);
@@ -97,7 +97,7 @@ fn begin_reveal(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> UnlockR
 }
 
 fn pending_result(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut TestAppContext,
     (request, generation, origin): UnlockRequest,
 ) -> PendingResult {
@@ -108,7 +108,7 @@ fn pending_result(
         cx.spawn(async move |this, cx| {
             let result = receiver.await.unwrap();
             result_delivered.set(Some(
-                NyaTermApp::dispatch_security_unlock_result(
+                ZzClawTermApp::dispatch_security_unlock_result(
                     &this, cx, request, generation, origin, result,
                 )
                 .is_ok(),
@@ -126,7 +126,7 @@ fn draw_main(main: AnyWindowHandle, cx: &mut TestAppContext) {
     .unwrap();
 }
 
-fn assert_saved_password_unchanged(app: &Entity<NyaTermApp>, cx: &TestAppContext) {
+fn assert_saved_password_unchanged(app: &Entity<ZzClawTermApp>, cx: &TestAppContext) {
     app.read_with(cx, |app, _| {
         let saved = app.connection_state.connection_by_id("saved").unwrap();
         assert_eq!(

@@ -1,6 +1,6 @@
 use super::labels::AndroidError;
 use super::performance::DroppedFrame;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::color_icon;
 use gpui::{
     Bounds, Context, DevicePixels, IntoElement, KeyDownEvent, MouseButton, Pixels, Point, Size,
@@ -12,7 +12,7 @@ use zzclawterm_core::models::android::gesture::ScreenGesture;
 use rust_i18n::t;
 use std::time::{Duration, Instant};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn android_screen_button(
         &self,
         id: String,

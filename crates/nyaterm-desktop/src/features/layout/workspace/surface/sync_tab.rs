@@ -4,7 +4,7 @@ use gpui::{
 use zzclawterm_ui::{NyaContextMenu, NyaIconButton, NyaMenuItem};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::sync_input::tab_state::{TabSyncPane, TabSyncState};
 
 const SYNC_ICON: &str = "icons/session/sync-input.svg";
@@ -33,7 +33,7 @@ fn enabled_label(enabled: bool) -> String {
     .to_string()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn sync_tab_terminal_ids(&self, root: &str) -> Vec<String> {
         self.shell
             .workspace_pane_root(root)
@@ -427,14 +427,14 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::{SyncTabAction, SyncTabTarget};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{WorkspacePaneNode, WorkspaceSplitDirection};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, Context, TestAppContext};
     use rust_i18n::t;
 
-    fn with_split_app(test: impl FnOnce(&mut NyaTermApp, &mut Context<NyaTermApp>)) {
+    fn with_split_app(test: impl FnOnce(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>)) {
         let root = TestConfigDir::new("zzclawterm-sync-tab-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
@@ -459,7 +459,7 @@ mod tests {
         });
     }
 
-    fn target(app: &NyaTermApp, id: &str) -> SyncTabTarget {
+    fn target(app: &ZzClawTermApp, id: &str) -> SyncTabTarget {
         SyncTabTarget {
             root: "root".into(),
             ids: vec![id.into()],

@@ -1,6 +1,6 @@
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 mod action_layouts;
 mod helpers;
@@ -15,7 +15,7 @@ mod terminal_remote;
 
 pub(in crate::features) use general_interaction::SettingsSaveKind;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_external_url_for_ui(
         &mut self,
         url: &str,

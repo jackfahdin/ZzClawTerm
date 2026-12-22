@@ -1,5 +1,5 @@
 //! Import sessions from Xshell (.xts), MobaXterm (.mxtsessions), WindTerm (.sessions),
-//! SecureCRT (.xml), FinalShell conn directories, NyaTerm JSON files, Electerm
+//! SecureCRT (.xml), FinalShell conn directories, ZzClawTerm JSON files, Electerm
 //! bookmarks, and Termius IndexedDB data.
 
 use crate::{AiExecutionProfile, ConnectionAuth, ConnectionType, SavedPassword, SshKey};
@@ -344,7 +344,7 @@ pub fn prepare_session_import_with_options(
         electerm::parse_json_import(file_path)?
     } else {
         return Err(AppError::Config(
-            "Unsupported file format. Please use .xts (Xshell), .mxtsessions or MobaXterm .ini, .sessions (WindTerm), .xml (SecureCRT), .json (NyaTerm JSON or Electerm bookmarks), or a FinalShell conn directory."
+            "Unsupported file format. Please use .xts (Xshell), .mxtsessions or MobaXterm .ini, .sessions (WindTerm), .xml (SecureCRT), .json (ZzClawTerm JSON or Electerm bookmarks), or a FinalShell conn directory."
                 .to_string(),
         ));
     };

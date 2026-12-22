@@ -1,6 +1,6 @@
 //! Connection editor credentials presentation.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{full_window_input_layer, modal_dialog_shell};
 use crate::models::{
     ConnectionEditorCredentialOverlay, ConnectionEditorSelect, ConnectionEditorState,
@@ -11,7 +11,7 @@ use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{NyaCheckbox, NyaScrollArea, NyaScrollable};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::pages::connections::editor) fn connection_editor_credential_manager(
         &mut self,
         overlay: ConnectionEditorCredentialOverlay,
@@ -226,7 +226,7 @@ impl NyaTermApp {
 pub(super) fn connection_editor_agent_identity_picker(
     palette: crate::theme::ThemePalette,
     editor: &ConnectionEditorState,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> AnyElement {
     let login = editor.agent_picker_purpose
         == crate::models::connections::AgentIdentityPickerPurpose::Authentication;

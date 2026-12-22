@@ -1,5 +1,5 @@
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::session_runtime::SessionStartFocusTarget;
 use crate::features::session::session_runtime::start::dispatch::session_start_focus_target;
 use crate::test_support::TestConfigDir;
@@ -10,7 +10,7 @@ use gpui::{
 use zzclawterm_core::{AppRuntime, ConnectionType, RuntimeMode};
 
 struct FocusHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for FocusHost {
@@ -72,7 +72,7 @@ fn user_started_session_focus_handoff_targets_the_requested_surface() {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     let host_app = app.clone();
     let (_, cx) = cx.add_window_view(move |_, _| FocusHost { app: host_app });
 

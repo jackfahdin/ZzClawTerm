@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, Window};
 use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 use zzclawterm_updater::download::download_signed_update;
@@ -13,7 +13,7 @@ pub(crate) enum DownloadState {
 
 fn defer_update_quit(
     controller: gpui::WeakEntity<crate::app_shell::DesktopController>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) {
     // Quit coordination reads each workspace's app, including the caller.
     // Release the button callback's entity lease before visiting those apps.
@@ -22,7 +22,7 @@ fn defer_update_quit(
     });
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn native_update_install_requested(&self, cx: &gpui::App) -> bool {
         let update = self.update.read(cx);
         update.install_requested || matches!(update.phase(), super::UpdatePhase::Applying)
@@ -210,7 +210,7 @@ mod tests {
                 let prepared = PreparedUpdate::WindowsInstalled {
                     helper: root.join("unused-helper.exe"),
                     installer: root.join("unused-installer.exe"),
-                    target: root.join("NyaTerm.exe"),
+                    target: root.join("ZzClawTerm.exe"),
                     work_dir: root.join("update-work"),
                 };
                 #[cfg(not(windows))]
@@ -333,7 +333,7 @@ mod tests {
                 update.download = DownloadState::Ready(PreparedUpdate::WindowsInstalled {
                     helper: root.join("missing-helper.exe"),
                     installer: root.join("missing-installer.exe"),
-                    target: root.join("NyaTerm.exe"),
+                    target: root.join("ZzClawTerm.exe"),
                     work_dir: root.join("update-work"),
                 });
             });
@@ -455,7 +455,7 @@ mod tests {
                 update.download = DownloadState::Ready(PreparedUpdate::WindowsInstalled {
                     helper: root.join("unused-helper.exe"),
                     installer: root.join("unused-installer.exe"),
-                    target: root.join("NyaTerm.exe"),
+                    target: root.join("ZzClawTerm.exe"),
                     work_dir: root.join("update-work"),
                 });
             });

@@ -32,7 +32,7 @@ use zzclawterm_ui::{NyaScrollable, NyaWindowHandle, nya_root};
 
 use crate::features::transfers::RemoteTextEditor;
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     view_widgets::{
         ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
         child_window_options, child_window_root, focus_child_window_shell_if_idle,
@@ -46,7 +46,7 @@ use zzclawterm_preview::delimited::{DelimitedSort, PreviewDelimited};
 mod tests;
 
 pub(super) struct RemoteFilePreviewWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     shell_focus: FocusHandle,
     chrome: ChildWindowChrome,
     /// Read-only selectable text surface, reconciled to the active tab in
@@ -65,7 +65,7 @@ struct MarkdownPreview {
 }
 
 impl RemoteFilePreviewWindow {
-    fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let app_subscription = cx.observe(&app, |this, _, cx| {
             this.sync_markdown_preview(cx);
             cx.notify();
@@ -639,7 +639,7 @@ fn preview_category_label(tab: &TransferPreviewState) -> String {
 }
 
 /// Apply a zoom step, using PDF bounds for PDFs and image bounds otherwise.
-fn apply_preview_zoom(app: &mut NyaTermApp, factor: f32, is_pdf: bool) -> bool {
+fn apply_preview_zoom(app: &mut ZzClawTermApp, factor: f32, is_pdf: bool) -> bool {
     if is_pdf {
         app.transfer
             .preview_zoom_active_tab_bounded(factor, PDF_MIN_ZOOM, PDF_MAX_ZOOM)
@@ -648,7 +648,7 @@ fn apply_preview_zoom(app: &mut NyaTermApp, factor: f32, is_pdf: bool) -> bool {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_remote_file_preview_window(&mut self, cx: &mut Context<Self>) {
         if self.transfer.preview_window_is_open() || self.transfer.begin_preview_window_open() {
             let app = cx.entity();
@@ -657,7 +657,7 @@ impl NyaTermApp {
     }
 }
 
-fn open_remote_file_preview_window_now_from_app(app: Entity<NyaTermApp>, cx: &mut App) {
+fn open_remote_file_preview_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mut App) {
     if let Some(handle) = app.read(cx).transfer.preview_window() {
         if handle
             .update(cx, |_, window, _| window.activate_window())

@@ -435,7 +435,7 @@ mod tests {
             archive.write_all(contents).unwrap();
         }
         if let Some(name) = symlink {
-            archive.add_symlink(name, "NyaTerm.exe", options).unwrap();
+            archive.add_symlink(name, "ZzClawTerm.exe", options).unwrap();
         }
         archive.finish().unwrap();
     }
@@ -505,13 +505,13 @@ mod tests {
                 "conpty/../outside",
                 "/absolute",
                 "C:/drive",
-                "NyaTerm.exe:stream",
+                "ZzClawTerm.exe:stream",
                 "conpty\\x64\\conpty.dll",
                 "conpty/unknown.dll",
                 "NYATERM.EXE",
                 "data/../../outside",
                 "conpty/x86/conpty.dll",
-                "./NyaTerm.exe",
+                "./ZzClawTerm.exe",
             ] {
                 let root = TestTempDir::new("zzclawterm-portable-invalid");
                 let mut entries = entries(architecture);
@@ -661,7 +661,7 @@ mod tests {
             std::fs::write(&legacy, b"obsolete").unwrap();
             let error =
                 commit_portable_files_with(&staged, &target, &work, architecture, |from, to| {
-                    if from == staged.join("NyaTerm.exe") {
+                    if from == staged.join("ZzClawTerm.exe") {
                         Err("injected replacement failure".into())
                     } else {
                         rename(from, to)
@@ -670,10 +670,10 @@ mod tests {
                 .unwrap_err();
             assert!(!error.recovery_required);
             assert_eq!(std::fs::read(&legacy).unwrap(), b"obsolete");
-            assert_eq!(std::fs::read(target.join("NyaTerm.exe")).unwrap(), b"old");
+            assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"old");
             commit_portable_files_with(&staged, &target, &work, architecture, rename).unwrap();
             assert!(!legacy.exists());
-            assert_eq!(std::fs::read(target.join("NyaTerm.exe")).unwrap(), b"new");
+            assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"new");
         }
     }
 
@@ -792,7 +792,7 @@ mod tests {
         })
         .unwrap_err();
         assert!(!error.recovery_required);
-        assert_eq!(std::fs::read(target.join("NyaTerm.exe")).unwrap(), b"old");
+        assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"old");
     }
 
     #[test]
@@ -816,7 +816,7 @@ mod tests {
         assert!(error.message.contains("rollback failed"));
         cleanup_update_work_dir(work.clone());
         assert_eq!(
-            std::fs::read(work.join("portable-backup/NyaTerm.exe")).unwrap(),
+            std::fs::read(work.join("portable-backup/ZzClawTerm.exe")).unwrap(),
             b"old"
         );
         assert!(recovery_pending(&work));
@@ -892,7 +892,7 @@ mod tests {
         // Remove only the junction, never its target.
         std::fs::remove_dir(target.join("conpty")).unwrap();
         assert!(error.message.contains("reparse point"));
-        assert_eq!(std::fs::read(target.join("NyaTerm.exe")).unwrap(), b"old");
+        assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"old");
         assert_eq!(std::fs::read_dir(outside).unwrap().count(), 0);
     }
 

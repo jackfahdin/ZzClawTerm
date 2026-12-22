@@ -450,7 +450,7 @@ impl TerminalFeatureState {
     pub(in crate::features) fn apply_line_role_highlighting(
         &mut self,
         enabled: bool,
-        cx: &mut gpui::Context<crate::features::NyaTermApp>,
+        cx: &mut gpui::Context<crate::features::ZzClawTermApp>,
     ) {
         let surfaces: Vec<_> = self.view.surfaces.values().cloned().collect();
         for surface in surfaces {

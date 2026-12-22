@@ -6,7 +6,7 @@ use super::input::{
 use super::path_source::PathSource;
 use super::state::CommandSuggestionState;
 use super::view::completion_suggestion_item;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::commands::completion_runtime::{
     CompletionQuery, CompletionRuntime, CompletionSearchOutcome,
 };
@@ -53,7 +53,7 @@ pub(super) fn command_suggestion_refresh_input_delay(
     })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn schedule_command_suggestion_refresh(
         &mut self,
         cx: &mut Context<Self>,

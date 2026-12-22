@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
@@ -6,7 +6,7 @@ use gpui::{
 };
 use zzclawterm_core::test_support::TestTempDir;
 
-struct ReconnectFixture(Entity<NyaTermApp>);
+struct ReconnectFixture(Entity<ZzClawTermApp>);
 
 impl Render for ReconnectFixture {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -227,7 +227,7 @@ fn terminal_reconnect_preserves_painted_history_through_retries_and_success() {
 }
 
 fn prepare_android_retry_fixture_if_needed(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     kind: zzclawterm_transport::SessionKind,
 ) {
     if kind != zzclawterm_transport::SessionKind::AdbShell
@@ -251,7 +251,7 @@ fn prepare_android_retry_fixture_if_needed(
     );
 }
 
-fn assert_painted_history(app: &Entity<NyaTermApp>, visual: &mut VisualTestContext, id: &str) {
+fn assert_painted_history(app: &Entity<ZzClawTermApp>, visual: &mut VisualTestContext, id: &str) {
     app.update(visual, |app, cx| {
         app.flush_terminal_frames_for_test(cx);
         app.scroll_terminal_to_top(cx);
@@ -279,7 +279,7 @@ fn assert_painted_history(app: &Entity<NyaTermApp>, visual: &mut VisualTestConte
     });
 }
 
-struct SmallPaneFixture(Entity<NyaTermApp>);
+struct SmallPaneFixture(Entity<ZzClawTermApp>);
 
 impl Render for SmallPaneFixture {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

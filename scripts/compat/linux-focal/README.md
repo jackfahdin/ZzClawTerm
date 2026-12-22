@@ -46,7 +46,7 @@ For Cargo downloads at runtime, mount that bundle read-only and set
 Never disable TLS or package-signature verification. Do not pass secret values
 as image build arguments.
 
-The build writes `dist/NyaTerm_<version>_linux_<arch>_glibc231.tar.gz`, where
+The build writes `dist/ZzClawTerm_<version>_linux_<arch>_glibc231.tar.gz`, where
 `<arch>` is `x64` or `arm64`. Release records both in the unified `SHA256SUMS`;
 there are no per-package checksum files. `NYATERM_FOCAL_VERSION` optionally labels a compatibility packaging revision
 (for example, `2.0.1+compat.2` for tag `compat-glibc231-2.0.1-r2`) while the
@@ -94,7 +94,7 @@ downstream package databases that cannot satisfy ordinary Ubuntu dependencies.
 ## Optional Debian package
 
 Set `NYATERM_FOCAL_DEB=1` on the build container to also generate an installable
-`NyaTerm_<version>_linux_<arch>_glibc231.deb` (`amd64` or `arm64` Debian architecture).
+`ZzClawTerm_<version>_linux_<arch>_glibc231.deb` (`amd64` or `arm64` Debian architecture).
 To package already built
 executables, run the following **inside the focal builder**:
 
@@ -130,7 +130,7 @@ dependency metadata fails packaging. The SONAME audit remains a separate ABI gat
 Review the resulting dependencies against the target's package database before
 choosing the deb; continue using the tarball on customized systems that reject them.
 
-The generated desktop entry uses `StartupWMClass=NyaTerm`, matching the X11
+The generated desktop entry uses `StartupWMClass=ZzClawTerm`, matching the X11
 window class; Wayland keeps its lowercase desktop ID. Packages include the
 repository's original 32, 64, 128, 256 and 512 pixel hicolor PNGs. Package staging
 normalizes directories to 0755 and data/icons to 0644 even with a restrictive
@@ -172,7 +172,7 @@ below before deploying software mode to a new desktop environment.
 
 The already published `compat-glibc231-2.0.1` assets retain their original CPU
 launcher and SHA-256 values. For that existing portable package, `./zzclawterm`
-already uses system drivers. To apply this change in place, close NyaTerm, back up
+already uses system drivers. To apply this change in place, close ZzClawTerm, back up
 and replace only `start-zzclawterm.sh` from this revision (mode 0755), retaining all
 binaries, `opengl/` and `data/`. For an installed package, the corresponding file
 is `/opt/zzclawterm-compat/start-zzclawterm.sh`; a newly built deb additionally provides
@@ -230,7 +230,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -w /src \
 ```
 
 The smoke test extracts the actual archive into a new temporary directory,
-starts its launcher with **--software** under focal's Xvfb, checks a mapped NyaTerm
+starts its launcher with **--software** under focal's Xvfb, checks a mapped ZzClawTerm
 window and captures its pixels. This explicitly validates the CPU fallback using
 the **packaged OpenGL runtime**; it does not certify default hardware rendering.
 Launcher tests separately exercise default environment/argument forwarding and

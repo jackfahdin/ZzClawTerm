@@ -7,13 +7,13 @@ use zzclawterm_transport::{LocalSessionConfig, SessionKind};
 use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use super::{failed_start, pending};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::SessionLaunchConfig;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct FailureKeyboardHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     other_focus: FocusHandle,
 }
 
@@ -105,7 +105,7 @@ fn press_enter(cx: &mut VisualTestContext) {
     cx.simulate_event(KeyUpEvent { keystroke });
 }
 
-fn failed_id(app: &Entity<NyaTermApp>, cx: &VisualTestContext) -> String {
+fn failed_id(app: &Entity<ZzClawTermApp>, cx: &VisualTestContext) -> String {
     app.read_with(cx, |app, _| {
         app.session.active_failed_request_id().unwrap().to_string()
     })

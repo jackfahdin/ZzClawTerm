@@ -1,6 +1,6 @@
 //! Shared persistence and restart lifecycle for independent service windows.
 use super::{common::ids, state::NetworkToolDraft};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 use zzclawterm_core::models::networktools::NetworkToolsSettings;
 use zzclawterm_store::StoreDomain;
@@ -8,7 +8,7 @@ use zzclawterm_transport::networktools::{NetworkToolKind, runtime::RuntimeComman
 use zzclawterm_ui::notification::NyaNotificationKind;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn persist_networktools_config(
         &mut self,
         draft: NetworkToolDraft,

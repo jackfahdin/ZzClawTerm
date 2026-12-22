@@ -14,14 +14,14 @@ use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use zzclawterm_core::{ConnectionType, SavedConnection};
 use zzclawterm_ui::NyaDialogWindowExt as _;
 
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use super::session::{SavedConnectionStartOptions, SessionStartFocusTarget};
 use crate::temporary_ssh_link::{TemporarySshLinkConfig, TemporaryTelnetLinkConfig};
 
 pub(in crate::features) use state::ActivationFeatureState;
 use state::ExternalDialog;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn handle_activation(
         &mut self,
         request: ParsedActivationRequest,

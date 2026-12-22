@@ -5,11 +5,11 @@ use rust_i18n::t;
 use gpui::{Context, Window};
 use zzclawterm_store::StoreDomain;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::dialogs::FormSaveCompletion;
 use crate::models::{NetworkGroupEditorState, NetworkTab};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_network_group_editor(
         &mut self,
         tab: NetworkTab,

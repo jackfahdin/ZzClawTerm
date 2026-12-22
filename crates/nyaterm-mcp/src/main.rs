@@ -6,7 +6,7 @@ mod http_server;
 #[cfg(test)]
 use bridge::BridgeEndpoint;
 use bridge::{EndpointSource, resolve_endpoint_source};
-use handler::NyaTermMcp;
+use handler::ZzClawTermMcp;
 #[cfg(test)]
 use handler::{build_tools, structured_content};
 use rmcp::ServiceExt;
@@ -23,12 +23,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     // A discovery-sourced endpoint is re-resolved on every connection attempt,
-    // so a restarted NyaTerm heals the next bridge connection without
+    // so a restarted ZzClawTerm heals the next bridge connection without
     // restarting the forwarder. Explicit environment endpoints stay fixed.
     let server = match resolve_endpoint_source()? {
-        EndpointSource::Fixed(endpoint) => NyaTermMcp::new(endpoint),
+        EndpointSource::Fixed(endpoint) => ZzClawTermMcp::new(endpoint),
         EndpointSource::Discovery { endpoint, path } => {
-            NyaTermMcp::new(endpoint).with_discovery_path(path)
+            ZzClawTermMcp::new(endpoint).with_discovery_path(path)
         }
     }
     .serve(rmcp::transport::stdio())
@@ -50,12 +50,12 @@ mod tests {
         net::TcpListener,
     };
 
-    use super::{BridgeEndpoint, NyaTermMcp, build_tools, structured_content};
+    use super::{BridgeEndpoint, ZzClawTermMcp, build_tools, structured_content};
 
     #[test]
     fn old_host_omits_new_tools_and_parameters_from_individual_tool_schemas() {
         use rmcp::ServerHandler as _;
-        let server = NyaTermMcp::new(BridgeEndpoint::for_test(1));
+        let server = ZzClawTermMcp::new(BridgeEndpoint::for_test(1));
         assert!(server.get_tool(tool::TERMINAL_START).is_none());
         assert!(server.get_tool(tool::TERMINAL_POLL).is_none());
         assert!(server.get_tool(tool::TERMINAL_STOP).is_none());
@@ -264,7 +264,7 @@ mod tests {
 
         let (server_transport, client_transport) = tokio::io::duplex(64 * 1024);
         let server_task = tokio::spawn(async move {
-            let service = NyaTermMcp::new(BridgeEndpoint::for_test(port))
+            let service = ZzClawTermMcp::new(BridgeEndpoint::for_test(port))
                 .serve(server_transport)
                 .await
                 .unwrap();
@@ -454,7 +454,7 @@ mod tests {
 
             let (server_transport, client_transport) = tokio::io::duplex(64 * 1024);
             let server_task = tokio::spawn(async move {
-                let service = NyaTermMcp::new(BridgeEndpoint::for_test(port))
+                let service = ZzClawTermMcp::new(BridgeEndpoint::for_test(port))
                     .serve(server_transport)
                     .await
                     .unwrap();
@@ -646,7 +646,7 @@ mod tests {
 
         let (server_transport, client_transport) = tokio::io::duplex(64 * 1024);
         let server_task = tokio::spawn(async move {
-            let service = NyaTermMcp::new(BridgeEndpoint::for_test(port))
+            let service = ZzClawTermMcp::new(BridgeEndpoint::for_test(port))
                 .serve(server_transport)
                 .await
                 .unwrap();

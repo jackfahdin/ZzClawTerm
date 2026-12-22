@@ -1,6 +1,6 @@
 use super::pane::PaneId;
 use super::workspace::FileManagerWorkspace;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, Window};
 use zzclawterm_file_browser_gpui::completion::CompletionStatus;
 use std::time::Duration;
@@ -137,7 +137,7 @@ impl FileManagerWorkspace {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn query_file_manager_path(
         &mut self,
         manager: String,

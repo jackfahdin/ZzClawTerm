@@ -4,7 +4,7 @@ use super::{
     CapabilityApprovalOutcome, CapabilityRequest, CapabilityRuntimeState,
     PendingCapabilityApproval, to_value,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
 use zzclawterm_core::capabilities::AgentApprovalDecision;
@@ -237,7 +237,7 @@ impl CapabilityRuntimeState {
         disconnected
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn clear_capability_owner(
         &mut self,
         owner: &str,

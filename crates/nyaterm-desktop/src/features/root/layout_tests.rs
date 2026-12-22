@@ -5,11 +5,11 @@ use gpui::{
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
 use crate::features::layout::title_bar::definition::TitleMenuCommand;
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::models::BottomPanelMode;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-struct LayoutFixture(Entity<NyaTermApp>);
+struct LayoutFixture(Entity<ZzClawTermApp>);
 
 impl Render for LayoutFixture {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

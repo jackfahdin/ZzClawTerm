@@ -12,13 +12,13 @@ use zzclawterm_core::{
 
 use crate::app_shell::{AppShellStartup, DesktopController};
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     shell::{SessionTabDragPreview, WorkspaceTabDragPayload},
     test_support::app_with_visible_local_session,
 };
 
 struct DragFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     controller: Entity<DesktopController>,
     is_target: bool,
     release_seen: Rc<Cell<Option<bool>>>,
@@ -329,11 +329,11 @@ fn tab_drag_target_drop_observes_release_candidate_then_prevents_detach() {
 }
 
 struct WorkspaceDragFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 struct StripDragFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for StripDragFixture {

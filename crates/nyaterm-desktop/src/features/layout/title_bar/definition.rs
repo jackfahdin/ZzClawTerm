@@ -3,7 +3,7 @@ use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 use zzclawterm_ui::NyaMenuItem;
 
 use super::session_toolbar::SessionToolbarAction;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{HeaderStatusMode, SmartSplitMode};
 use crate::shortcuts;
 
@@ -216,7 +216,7 @@ impl TitleMenuDefinition {
         self
     }
 
-    pub(crate) fn into_window_item(self, cx: &mut Context<NyaTermApp>) -> NyaMenuItem {
+    pub(crate) fn into_window_item(self, cx: &mut Context<ZzClawTermApp>) -> NyaMenuItem {
         let mut item = match self.kind {
             TitleMenuKind::Separator => NyaMenuItem::separator(),
             TitleMenuKind::Submenu(children) => NyaMenuItem::submenu(

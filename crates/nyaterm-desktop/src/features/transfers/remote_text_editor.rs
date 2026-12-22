@@ -5,11 +5,11 @@ use gpui::{
 use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
 use zzclawterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferEditorField, TransferEditorState};
 
 pub(in crate::features) struct RemoteTextEditor {
-    app: gpui::WeakEntity<NyaTermApp>,
+    app: gpui::WeakEntity<ZzClawTermApp>,
     tab_id: String,
     document: Entity<NyaDocumentEditorState>,
     synced_content: NyaDocumentSnapshot,
@@ -19,7 +19,7 @@ pub(in crate::features) struct RemoteTextEditor {
 
 impl RemoteTextEditor {
     pub(in crate::features) fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         tab: &TransferEditorState,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -65,7 +65,7 @@ impl RemoteTextEditor {
     }
 
     pub(in crate::features) fn new_read_only(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         id: String,
         path: &str,
         content: String,

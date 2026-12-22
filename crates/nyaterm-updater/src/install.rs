@@ -60,7 +60,7 @@ pub enum PreparedUpdate {
 fn is_valid_installed_executable(path: &Path) -> bool {
     path.file_name()
         .and_then(|name| name.to_str())
-        .is_some_and(|name| name.eq_ignore_ascii_case("NyaTerm.exe"))
+        .is_some_and(|name| name.eq_ignore_ascii_case("ZzClawTerm.exe"))
 }
 
 pub fn prepare_artifact(
@@ -99,7 +99,7 @@ pub fn prepare_artifact(
             .parent()
             .ok_or_else(|| UpdateError::download("update directory unavailable"))?
             .to_path_buf();
-        let helper = work_dir.join("NyaTerm-update-helper.exe");
+        let helper = work_dir.join("ZzClawTerm-update-helper.exe");
         std::fs::copy(&executable, &helper).map_err(UpdateError::download)?;
         Ok(PreparedUpdate::WindowsInstalled {
             helper,
@@ -216,7 +216,7 @@ fn prepare_windows_portable(
         let _ = std::fs::remove_dir_all(&staged_dir);
         return Err(error);
     }
-    let helper = work_dir.join("NyaTerm-update-helper.exe");
+    let helper = work_dir.join("ZzClawTerm-update-helper.exe");
     std::fs::copy(&executable, &helper).map_err(|error| {
         UpdateError::download(format!("failed to prepare portable update helper: {error}"))
     })?;
@@ -348,7 +348,7 @@ pub fn run_update_helper_if_requested(
         let portable = flag == PORTABLE_HELPER_FLAG;
         let target = args.get(4).map(PathBuf::from).map(|path| {
             if portable {
-                path.join("NyaTerm.exe")
+                path.join("ZzClawTerm.exe")
             } else {
                 path
             }
@@ -385,7 +385,7 @@ pub fn run_update_helper_if_requested(
                 }
                 let child = command
                     .spawn()
-                    .map_err(|error| format!("failed to restart NyaTerm: {error}"))?;
+                    .map_err(|error| format!("failed to restart ZzClawTerm: {error}"))?;
                 // Keep the helper's progress window visible while the new GUI initializes.
                 unsafe { WaitForInputIdle(child.as_raw_handle(), 30_000) };
                 Ok(())
@@ -591,16 +591,16 @@ fn wait_for_process_exit(process_id: u32) -> Result<(), String> {
         if error.raw_os_error() == Some(ERROR_INVALID_PARAMETER as i32) {
             return Ok(());
         }
-        return Err(format!("failed to wait for NyaTerm to exit: {error}"));
+        return Err(format!("failed to wait for ZzClawTerm to exit: {error}"));
     }
     let result = unsafe { WaitForSingleObject(process, 120_000) };
     let wait_error = (result == WAIT_FAILED).then(std::io::Error::last_os_error);
     unsafe { CloseHandle(process) };
     match result {
         WAIT_OBJECT_0 => Ok(()),
-        WAIT_TIMEOUT => Err("timed out waiting for NyaTerm to exit".into()),
+        WAIT_TIMEOUT => Err("timed out waiting for ZzClawTerm to exit".into()),
         _ => Err(format!(
-            "failed to wait for NyaTerm to exit ({result}): {wait_error:?}"
+            "failed to wait for ZzClawTerm to exit ({result}): {wait_error:?}"
         )),
     }
 }
@@ -707,7 +707,7 @@ mod tests {
             let bundle = stage.join(flavor.macos_bundle_name());
             let binaries = bundle.join("Contents/MacOS");
             std::fs::create_dir_all(&binaries).unwrap();
-            for name in ["NyaTerm", "zzclawterm-mcp"] {
+            for name in ["ZzClawTerm", "zzclawterm-mcp"] {
                 std::fs::write(binaries.join(name), b"test").unwrap();
             }
             assert_eq!(staged_macos_bundle(&stage, flavor).unwrap(), bundle);
@@ -717,13 +717,13 @@ mod tests {
     #[test]
     fn staged_macos_updates_report_missing_required_files_as_package_errors() {
         for flavor in [AppFlavor::Stable, AppFlavor::Preview] {
-            for missing in ["NyaTerm", "zzclawterm-mcp"] {
+            for missing in ["ZzClawTerm", "zzclawterm-mcp"] {
                 let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-missing");
                 let binaries = stage
                     .join(flavor.macos_bundle_name())
                     .join("Contents/MacOS");
                 std::fs::create_dir_all(&binaries).unwrap();
-                for name in ["NyaTerm", "zzclawterm-mcp"] {
+                for name in ["ZzClawTerm", "zzclawterm-mcp"] {
                     if name != missing {
                         std::fs::write(binaries.join(name), b"test").unwrap();
                     }
@@ -758,7 +758,7 @@ mod tests {
             let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-flavor");
             let binaries = stage.join(other.macos_bundle_name()).join("Contents/MacOS");
             std::fs::create_dir_all(&binaries).unwrap();
-            for name in ["NyaTerm", "zzclawterm-mcp"] {
+            for name in ["ZzClawTerm", "zzclawterm-mcp"] {
                 std::fs::write(binaries.join(name), b"test").unwrap();
             }
             assert!(staged_macos_bundle(&stage, flavor).is_err());
@@ -785,13 +785,13 @@ mod tests {
         use super::is_valid_installed_executable;
         use std::path::Path;
 
-        for name in ["NyaTerm.exe", "zzclawterm.exe", "NYATERM.EXE", "NyAtErM.ExE"] {
+        for name in ["ZzClawTerm.exe", "zzclawterm.exe", "NYATERM.EXE", "NyAtErM.ExE"] {
             assert!(is_valid_installed_executable(Path::new(name)));
         }
 
         for name in [
-            "NyaTerm-old.exe",
-            "NyaTerm.exe.bak",
+            "ZzClawTerm-old.exe",
+            "ZzClawTerm.exe.bak",
             "Uninstall.exe",
             "other.exe",
         ] {

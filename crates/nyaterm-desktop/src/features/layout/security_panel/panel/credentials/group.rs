@@ -4,11 +4,11 @@ use zzclawterm_ui::{NyaButton, NyaIconButton, NyaSwitch};
 use rust_i18n::t;
 
 use super::super::drag::security_drag_handle;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::SecurityAuthTab;
 use crate::theme::ThemePalette;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn security_credential_group_row(
         &mut self,
         entry: &SavedCredential,

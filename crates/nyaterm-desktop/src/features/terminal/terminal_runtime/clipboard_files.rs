@@ -6,7 +6,7 @@ use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::sftp::SftpTransferControl;
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::image_presentation::image_format_extension;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
@@ -111,7 +111,7 @@ fn prepare_files(
     Ok((paths, None))
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     #[cfg(target_os = "linux")]
     pub(super) fn paste_linux_file_offer(
         &mut self,

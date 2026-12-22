@@ -67,7 +67,7 @@ HRESULT admit(NyaRdpHost* host) {
 
 LRESULT CALLBACK child_input(HWND window, UINT message, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR data) {
     auto* host = reinterpret_cast<NyaRdpHost*>(data);
-    // Ctrl+Shift+Alt+F11 is reserved for toggling NyaTerm RDP fullscreen. The
+    // Ctrl+Shift+Alt+F11 is reserved for toggling ZzClawTerm RDP fullscreen. The
     // RDP control owns keyboard focus while connected, so this must be caught
     // on the child HWND before the keystroke is sent to the remote session.
     if ((message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && wp == VK_F11 && GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 && GetKeyState(VK_MENU) < 0) {
@@ -353,7 +353,7 @@ extern "C" int32_t nya_rdp_create(const NyaRdpConfig* config, NyaRdpHost** out, 
             host->ole = true;
             *stage = 2;
             if (!AtlAxWinInit()) return E_FAIL;
-            host->window = CreateWindowExW(0, L"STATIC", L"NyaTerm RDP", WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
+            host->window = CreateWindowExW(0, L"STATIC", L"ZzClawTerm RDP", WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
                 0, 0, 1, 1, parent, nullptr, GetModuleHandleW(nullptr), nullptr);
             if (!host->window) return HRESULT_FROM_WIN32(GetLastError());
             *stage = 3;

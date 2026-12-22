@@ -1,12 +1,12 @@
 use super::{remote_file_name, transfer_dialog_width};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TransferUnknownFileState;
 use gpui::{Context, ParentElement as _, Styled as _, Window, div, rgb};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_transfer_unknown_file_component_dialog(
         &mut self,
         window: &mut Window,

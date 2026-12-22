@@ -9,7 +9,7 @@ use gpui::{
 use zzclawterm_ui::{NyaRoot, NyaWindowHandle, nya_root};
 
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     view_widgets::{
         ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
         child_window_options, child_window_root, focus_child_window_shell_if_idle,
@@ -17,14 +17,14 @@ use crate::features::{
 };
 
 pub(super) struct RemoteFileEditorWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     shell_focus: FocusHandle,
     chrome: ChildWindowChrome,
     _app_subscription: Subscription,
 }
 
 impl RemoteFileEditorWindow {
-    fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let app_subscription = cx.observe(&app, |_, _, cx| cx.notify());
         Self {
             app,
@@ -118,7 +118,7 @@ impl Render for RemoteFileEditorWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_remote_file_editor_window(&mut self, cx: &mut Context<Self>) {
         if self.transfer.editor_window().is_some() {
             let app = cx.entity();
@@ -139,7 +139,7 @@ impl NyaTermApp {
     }
 }
 
-fn open_remote_file_editor_window_now_from_app(app: Entity<NyaTermApp>, cx: &mut App) {
+fn open_remote_file_editor_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mut App) {
     if let Some(handle) = app.read(cx).transfer.editor_window() {
         let activate_result = handle.update(cx, |_, window, _| window.activate_window());
         let cleared = app.update(cx, |app, cx| {

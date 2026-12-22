@@ -7,15 +7,15 @@ use gpui::{Context, IntoElement, SharedString, div, px, rgb};
 
 use super::super::tunnel::tunnel_editor_selector;
 use super::helpers::proxy_protocol_label;
-use crate::features::{NyaTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
 use crate::models::{NetworkProxyEditorField, NetworkProxyEditorState};
 use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
 
 pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
     palette: crate::theme::ThemePalette,
     editor: NetworkProxyEditorState,
-    app: &mut NyaTermApp,
-    cx: &mut Context<NyaTermApp>,
+    app: &mut ZzClawTermApp,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let protocol_options = ["socks5", "http", "proxycommand"]
         .into_iter()
@@ -184,12 +184,12 @@ pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
 }
 
 pub(in crate::features::pages::tunnels) fn proxy_editor_input(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     field: NetworkProxyEditorField,
     caption: impl Into<SharedString>,
     value: String,
     setup: TextInputSetup,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let caption: SharedString = caption.into();
     if field == NetworkProxyEditorField::Port {

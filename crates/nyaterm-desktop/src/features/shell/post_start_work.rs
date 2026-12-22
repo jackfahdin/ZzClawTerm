@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 /// How long to wait before re-checking a closed gate.
 ///
@@ -27,7 +27,7 @@ fn post_start_work_is_allowed(
     !start_pending && !output_pressure && !geometry_busy && !connect_settle
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Run deferred bootstrap work once the app is calm enough for it.
     ///
     /// Idempotent. Armed at window open (the layout restore is outstanding from boot)
@@ -98,10 +98,10 @@ mod tests {
 
     use super::{POST_START_RETRY_INTERVAL, post_start_work_is_allowed};
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::shell::event_pump::CONNECT_SETTLE_HOLD;
 
-    fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat.
         let root = std::env::temp_dir().join(format!(
@@ -121,7 +121,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
     /// A closed gate must mean "come back", not "give up".

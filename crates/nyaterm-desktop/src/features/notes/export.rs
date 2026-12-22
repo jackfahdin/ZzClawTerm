@@ -8,7 +8,7 @@ use zzclawterm_core::note_export::{ExportNames, NoteExportPlan, plan_note_export
 use zzclawterm_store::{StoreDomain, store_request};
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 
 struct NoteExportResult {
     output_path: PathBuf,
@@ -22,7 +22,7 @@ fn reserve_root(destination: &Path) -> io::Result<PathBuf> {
         names.reserve(&entry?.file_name().to_string_lossy());
     }
     loop {
-        let root = destination.join(names.unique("NyaTerm Notes", false));
+        let root = destination.join(names.unique("ZzClawTerm Notes", false));
         match fs::create_dir(&root) {
             Ok(()) => return Ok(root),
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
@@ -74,7 +74,7 @@ fn export_plan(destination: &Path, plan: &NoteExportPlan<'_>) -> Result<NoteExpo
     })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn prompt_export_notes(&mut self, cx: &mut Context<Self>) {
         if self.notes.has_unsaved_editors(cx) {
             self.shell
@@ -215,11 +215,11 @@ mod tests {
     fn exports_verbatim_and_never_overwrites_existing_roots() {
         let temp = TestDirectory::new();
         fs::create_dir(temp.0.join("zzclawterm notes")).expect("existing root");
-        fs::write(temp.0.join("NyaTerm Notes (2)"), "keep").expect("existing file");
+        fs::write(temp.0.join("ZzClawTerm Notes (2)"), "keep").expect("existing file");
         let result = export_snapshot(&temp.0, &snapshot()).expect("export");
         assert_eq!(
             result.output_path.file_name().expect("name"),
-            "NyaTerm Notes (3)"
+            "ZzClawTerm Notes (3)"
         );
         assert_eq!((result.folder_count, result.note_count), (0, 1));
         assert_eq!(
@@ -227,7 +227,7 @@ mod tests {
             b"# test\r\n\0"
         );
         assert_eq!(
-            fs::read(temp.0.join("NyaTerm Notes (2)")).expect("keep"),
+            fs::read(temp.0.join("ZzClawTerm Notes (2)")).expect("keep"),
             b"keep"
         );
     }
@@ -248,7 +248,7 @@ mod tests {
     fn partial_write_failure_cleans_only_this_operations_reserved_root() {
         use zzclawterm_core::note_export::{NoteExportPlan, PlannedNote};
         let temp = TestDirectory::new();
-        let existing = temp.0.join("NyaTerm Notes");
+        let existing = temp.0.join("ZzClawTerm Notes");
         fs::create_dir(&existing).expect("existing root");
         fs::write(existing.join("keep.md"), "keep").expect("existing note");
         let plan = NoteExportPlan {

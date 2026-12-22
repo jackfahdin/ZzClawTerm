@@ -1,5 +1,5 @@
 use super::{Destination, Editor, Review};
-use crate::features::{NyaTermApp, notes::NotesCatalogEvent};
+use crate::features::{ZzClawTermApp, notes::NotesCatalogEvent};
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*};
 use zzclawterm_core::{NoteSummary, ai::skills::Skill};
 use zzclawterm_store::{StoreDomain, store_mutation};
@@ -49,7 +49,7 @@ fn write_summary(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn select_skill_target(&mut self, name: Option<&str>, cx: &mut Context<Self>) {
         let old = name
             .and_then(|name| self.ai.skills.catalog.iter().find(|doc| doc.name == name))

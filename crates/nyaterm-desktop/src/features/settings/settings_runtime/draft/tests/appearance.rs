@@ -93,7 +93,7 @@ fn invalid_draft_does_not_commit_font_smoothing() {
 #[test]
 fn rejected_settings_save_does_not_commit_font_smoothing() {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use zzclawterm_core::{AppRuntime, RuntimeMode};
     use zzclawterm_store::{StoreConfig, StoreRuntime};
 
@@ -117,7 +117,7 @@ fn rejected_settings_save_does_not_commit_font_smoothing() {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
     app.update(&mut cx, |app, cx| {
         app.begin_settings_draft(cx);
         app.toggle_font_smoothing(cx);

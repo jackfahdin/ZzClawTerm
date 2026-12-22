@@ -1,5 +1,5 @@
 use super::{TransferPathPart, transfer_path_part_value};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserContextTarget, TransferBrowserDragSelectionState};
 use gpui::{ClickEvent, Context, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Window};
 use zzclawterm_core::truncate_preview;
@@ -38,7 +38,7 @@ fn browser_operation_target_directory(
         .to_string()
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_browser_operation_target_directory(&self) -> String {
         let backend = self
             .session

@@ -5,10 +5,10 @@ use gpui::{
 };
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDocumentEditor};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::normalize_paste_newlines;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn multi_line_paste_overlay(
         &mut self,
         cx: &mut Context<Self>,

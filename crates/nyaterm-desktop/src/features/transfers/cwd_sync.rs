@@ -1,7 +1,7 @@
 //! Event-driven terminal directory following. Session state owns the CWD; the
 //! transfer browser owns only navigation requests and a deferred editing intent.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::transfer_ui::TransferCwdTracking;
 use crate::models::{SessionLaunchConfig, TransferCwdSyncReason};
 use gpui::Context;
@@ -55,7 +55,7 @@ fn translate_local_browser_cwd(
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_cwd_tracking(
         &self,
         session_id: &str,

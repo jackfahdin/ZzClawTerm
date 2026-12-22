@@ -8,12 +8,12 @@ use zzclawterm_transport::{SshTunnelConfig, SshTunnelMode};
 
 use super::helpers::network_group_label;
 use crate::features::{
-    NyaTermApp, formatting::tunnel_mode, formatting::tunnel_name, runtime_jobs::TunnelEvent,
+    ZzClawTermApp, formatting::tunnel_mode, formatting::tunnel_name, runtime_jobs::TunnelEvent,
     runtime_jobs::TunnelJobOutput,
 };
 use crate::models::NetworkTab;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn move_tunnel_to_group(
         &mut self,
         tunnel_id: String,

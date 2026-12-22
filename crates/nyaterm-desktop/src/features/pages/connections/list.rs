@@ -10,7 +10,7 @@ use gpui::{
 };
 
 use crate::features::{
-    NyaTermApp, text_inputs::ORDINARY_INPUT_SHELL_PADDING_X_PX,
+    ZzClawTermApp, text_inputs::ORDINARY_INPUT_SHELL_PADDING_X_PX,
     text_inputs::ordinary_input_focus_ring, text_inputs::ordinary_input_shell_border_color,
 };
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
@@ -24,7 +24,7 @@ pub(in crate::features) use zzclawterm_connections_gpui::editor_options::Connect
 pub(in crate::features) struct ConnectionEditorRenderContext<'a, 'cx> {
     pub palette: crate::theme::ThemePalette,
     pub fields: &'a ConnectionEditorFields,
-    pub cx: &'a mut Context<'cx, NyaTermApp>,
+    pub cx: &'a mut Context<'cx, ZzClawTermApp>,
 }
 
 pub(in crate::features) fn connection_editor_select(
@@ -143,7 +143,7 @@ pub(in crate::features) fn editor_field(
     label: impl Into<FieldLabel>,
     field: ConnectionEditorField,
     fields: &ConnectionEditorFields,
-    cx: &Context<NyaTermApp>,
+    cx: &Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     editor_field_body(palette, label.into(), field, fields, cx)
 }
@@ -155,7 +155,7 @@ fn editor_field_body(
     label: FieldLabel,
     field: ConnectionEditorField,
     fields: &ConnectionEditorFields,
-    cx: &Context<NyaTermApp>,
+    cx: &Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     div()
         .id(SharedString::from(format!(
@@ -272,7 +272,7 @@ pub(in crate::features) fn editor_field_box(
     palette: crate::theme::ThemePalette,
     field: ConnectionEditorField,
     fields: &ConnectionEditorFields,
-    cx: &Context<NyaTermApp>,
+    cx: &Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let entity = fields.get(&field);
     if field == ConnectionEditorField::PostLoginCommand {

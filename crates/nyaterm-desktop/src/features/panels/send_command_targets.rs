@@ -6,7 +6,7 @@ use zzclawterm_core::workspace_layout::location::{LayoutSide, pane_paths, tab_gr
 use zzclawterm_transport::SessionKind;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::BottomPanelMode;
 use crate::send_command::SendCommandTarget;
 
@@ -151,7 +151,7 @@ fn path_label(path: &[LayoutSide]) -> String {
         .join(" › ")
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn resolve_send_command_targets(&self) -> SendTargetResolution {
         let groups = self
             .shell

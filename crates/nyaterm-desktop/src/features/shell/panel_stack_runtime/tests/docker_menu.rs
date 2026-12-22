@@ -3,13 +3,13 @@ use gpui::{
     prelude::*, px,
 };
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::NavItem;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct DockerHeaderFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     background_presses: usize,
 }
 

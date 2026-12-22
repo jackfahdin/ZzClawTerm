@@ -369,7 +369,7 @@ fn write_headers(
     let mut head = format!("HTTP/1.1 {status} {}\r\n", status_text(status));
     head.push_str("Date: ");
     head.push_str(&date::format(SystemTime::now()));
-    head.push_str("\r\nServer: NyaTerm\r\n");
+    head.push_str("\r\nServer: ZzClawTerm\r\n");
     if let Some(length) = content_length {
         head.push_str(&format!("Content-Length: {length}\r\n"));
     }

@@ -6,12 +6,12 @@ use zzclawterm_core::{AppRuntime, RuntimeMode, translation::TranslationSettings}
 use zzclawterm_store::StoreDomain;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::translation::state::settings::{TranslationProvider, TranslationTestStatus};
 use crate::models::{NavItem, SettingsTab, TranslateInputField};
 use crate::test_support::TestConfigDir;
 
-fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.to_path_buf(),
@@ -24,7 +24,7 @@ fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);
         app.open_page(NavItem::Settings, cx);
@@ -33,7 +33,7 @@ fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
     app
 }
 
-fn settle(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) {
+fn settle(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
         cx.run_until_parked();
@@ -48,7 +48,7 @@ fn settle(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) {
     }
 }
 
-fn stored_settings(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> TranslationSettings {
+fn stored_settings(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> TranslationSettings {
     app.read_with(cx, |app, _| {
         app.store_blocking_client()
             .request_fn(StoreDomain::Settings, |store| {

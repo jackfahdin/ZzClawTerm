@@ -18,7 +18,7 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::target_error_message;
 use crate::features::view_widgets::{
     ChildWindowChrome, ChildWindowCloseHandler, child_window_header, child_window_options,
@@ -87,7 +87,7 @@ struct PingDrawer {
 }
 
 pub struct PingWindow {
-    pub app: Entity<NyaTermApp>,
+    pub app: Entity<ZzClawTermApp>,
     pub focus: FocusHandle,
     chrome: ChildWindowChrome,
     /// Built once on first open and kept for the window's lifetime, so reopening
@@ -109,7 +109,7 @@ pub struct PingWindow {
 }
 
 impl PingWindow {
-    pub fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    pub fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let app_subscription = cx.observe(&app, |this, _, cx| {
             this.sync_locale(cx);
             cx.notify();
@@ -757,10 +757,10 @@ impl Render for PingWindow {
 // open_ping_window_now — deferred entry point
 // ============================================================================
 
-pub fn open_ping_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
+pub fn open_ping_window_now(app: Entity<ZzClawTermApp>, cx: &mut App) {
     if app.read(cx).networktools.ping.is_open() {
         if let Some(handle) = app.read(cx).networktools.ping.window.handle() {
-            let slot: fn(&mut NyaTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
+            let slot: fn(&mut ZzClawTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
                 |a| Some(&mut a.networktools.ping.window);
             activate_child_window(&app, handle, slot, cx);
         }

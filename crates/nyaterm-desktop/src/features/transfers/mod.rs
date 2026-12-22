@@ -28,7 +28,7 @@ mod transfer_paths;
 mod transfer_widgets;
 mod tree_runtime;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::remote_files::FileAccessPurpose;
 use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::remote_file::{
@@ -96,7 +96,7 @@ impl RemoteFileBackendPreferenceStore for ConnectionStoreBackendPreferences {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn submit_bulk_transfer_job(
         &mut self,
         name: &'static str,

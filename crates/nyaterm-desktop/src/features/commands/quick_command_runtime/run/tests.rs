@@ -1,5 +1,5 @@
 use super::{quick_command_delivery_status, quick_command_executes};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::file_manager::{FileManagerSeed, PaneEndpoint};
 use crate::features::panels::SendCommandTabId;
 use crate::features::test_support::{app_with_visible_local_session, editor_document};
@@ -137,7 +137,7 @@ fn segmented_plan_preserves_unicode_and_interprets_script_pauses_by_character() 
 
 struct WireFixture {
     cx: TestAppContext,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     manager: Arc<SessionManager>,
     ids: Vec<String>,
     streams: Vec<TcpStream>,

@@ -750,7 +750,7 @@ pub struct AppSettingsSummary {
     /// When true, minimize hides the main window to the system tray (platform-dependent).
     #[serde(default)]
     pub minimize_to_tray: bool,
-    /// When true, register NyaTerm to launch after the current Windows user logs in.
+    /// When true, register ZzClawTerm to launch after the current Windows user logs in.
     /// This is a device-local preference and is ignored on platforms without a
     /// native per-user login registration mechanism.
     #[serde(default)]

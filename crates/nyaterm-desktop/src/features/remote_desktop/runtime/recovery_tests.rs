@@ -9,12 +9,12 @@ use zzclawterm_remote_desktop::{
 use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use super::lifecycle::RemoteDesktopRecovery;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::SessionLaunchConfig;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-struct RecoveryView(Entity<NyaTermApp>);
+struct RecoveryView(Entity<ZzClawTermApp>);
 
 impl Render for RecoveryView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -43,7 +43,7 @@ fn saved(backend: &str, auth: &str) -> SavedConnection {
     .unwrap()
 }
 
-fn install(app: &mut NyaTermApp, connection: SavedConnection, error: &str) {
+fn install(app: &mut ZzClawTermApp, connection: SavedConnection, error: &str) {
     let config = app
         .saved_remote_desktop_launch_config(&connection, None)
         .unwrap();
@@ -59,7 +59,7 @@ fn install(app: &mut NyaTermApp, connection: SavedConnection, error: &str) {
     );
 }
 
-fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<NyaTermApp>) -> &'a mut VisualTestContext {
+fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut VisualTestContext {
     let fixture_app = app.clone();
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let (_, cx) = cx.add_window_view(move |window, cx| {
@@ -554,7 +554,7 @@ fn close_button_on_a_failed_session_returns_to_the_workspace() {
     });
 }
 
-struct WorkspaceViewHost(Entity<NyaTermApp>);
+struct WorkspaceViewHost(Entity<ZzClawTermApp>);
 
 impl Render for WorkspaceViewHost {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -565,7 +565,7 @@ impl Render for WorkspaceViewHost {
 
 fn workspace_window<'a>(
     cx: &'a mut TestAppContext,
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
 ) -> &'a mut VisualTestContext {
     let fixture_app = app.clone();
     app.update(cx, |app, cx| app.sync_component_theme(cx));

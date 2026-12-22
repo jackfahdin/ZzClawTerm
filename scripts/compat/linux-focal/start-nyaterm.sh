@@ -18,7 +18,7 @@ case "$renderer" in
     runtime="$app_dir/opengl"
     for required in lib/libEGL.so.1 lib/libEGL_zzclawterm.so.1 share/glvnd/egl_vendor.d/50_mesa.json; do
       if [[ ! -r "$runtime/$required" ]]; then
-        printf 'NyaTerm: software renderer is incomplete: %s\n' "$runtime/$required" >&2
+        printf 'ZzClawTerm: software renderer is incomplete: %s\n' "$runtime/$required" >&2
         exit 78
       fi
     done
@@ -29,7 +29,7 @@ case "$renderer" in
     export VK_DRIVER_FILES=/dev/null VK_ICD_FILENAMES=/dev/null
     ;;
   *)
-    printf 'NyaTerm: NYATERM_RENDERER must be gpu or software (got %s).\n' "$renderer" >&2
+    printf 'ZzClawTerm: NYATERM_RENDERER must be gpu or software (got %s).\n' "$renderer" >&2
     exit 64
     ;;
 esac

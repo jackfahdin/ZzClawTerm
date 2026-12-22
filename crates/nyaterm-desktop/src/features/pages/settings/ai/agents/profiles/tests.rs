@@ -1,6 +1,6 @@
 //! Optional native rendering fixture; no adapter processes or credentials are used.
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::agent_management::{AcpProfileProblem, AcpProfileStatus};
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::models::{NavItem, SettingsTab};
@@ -63,7 +63,7 @@ fn agent_settings_native_probe() {
                 startup_restore: cx.new(|_| StartupRestoreStore::default()),
                 overlays: cx.new(|_| OverlayStore::default()),
             };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             app.update(cx, |app, cx| {
                 app.settings.set_appearance_theme(theme);
                 app.settings.set_language("zh-CN");

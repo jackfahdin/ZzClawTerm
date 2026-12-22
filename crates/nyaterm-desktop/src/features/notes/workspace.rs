@@ -8,7 +8,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use super::editor::{NoteCloseBlock, NoteEditor};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{ChildWindowSpec, child_window_options};
 use crate::models::{NavItem, WorkspaceTabId};
 
@@ -22,7 +22,7 @@ impl super::state::NotesFeatureState {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn close_note_hosts_for_shutdown(&mut self, cx: &mut Context<Self>) {
         self.notes.shutting_down = true;
         for view in self.notes.editor_views.values() {
@@ -192,7 +192,7 @@ impl NyaTermApp {
     }
 }
 
-fn create_editor(app: Entity<NyaTermApp>, note: NoteDocument, detached: bool, cx: &mut App) {
+fn create_editor(app: Entity<ZzClawTermApp>, note: NoteDocument, detached: bool, cx: &mut App) {
     if app.read(cx).notes.shutting_down {
         return;
     }
@@ -224,7 +224,7 @@ fn create_editor(app: Entity<NyaTermApp>, note: NoteDocument, detached: bool, cx
 }
 
 pub(super) fn mount_editor(
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     editor: Entity<NoteEditor>,
     detached: bool,
     cx: &mut App,
@@ -339,7 +339,7 @@ impl super::state::NotesFeatureState {
             .map(|id| WorkspaceTabId::Note(id.clone()).layout_key())
             .collect()
     }
-    pub(in crate::features) fn reset_close_approvals(&self, cx: &mut Context<NyaTermApp>) {
+    pub(in crate::features) fn reset_close_approvals(&self, cx: &mut Context<ZzClawTermApp>) {
         let views = self.editor_views.values().cloned().collect::<Vec<_>>();
         cx.defer(move |cx| {
             for view in views {
@@ -348,7 +348,7 @@ impl super::state::NotesFeatureState {
         });
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn prepare_note_batch_close(
         &mut self,
         id: &str,

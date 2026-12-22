@@ -5,11 +5,11 @@ use gpui::{
 use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
 use zzclawterm_transport::LocalSessionConfig;
 
-use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TabDockEdge, TabDockZone};
 
 struct DockingFixture {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for DockingFixture {
@@ -29,7 +29,7 @@ fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn setup(cx: &mut TestAppContext, root: &TestTempDir, edge: TabDockEdge) -> Entity<NyaTermApp> {
+fn setup(cx: &mut TestAppContext, root: &TestTempDir, edge: TabDockEdge) -> Entity<ZzClawTermApp> {
     let app = app_with_visible_local_session(cx, root.path(), "a");
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);
@@ -64,7 +64,7 @@ fn setup(cx: &mut TestAppContext, root: &TestTempDir, edge: TabDockEdge) -> Enti
 }
 
 fn content_bounds(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     session: &str,
     cx: &VisualTestContext,
 ) -> Bounds<Pixels> {
@@ -91,7 +91,7 @@ fn start_drag(cx: &mut VisualTestContext) {
 }
 
 fn hover(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     session: &str,
     position: Point<Pixels>,
     zone: TabDockZone,

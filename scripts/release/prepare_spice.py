@@ -297,7 +297,7 @@ def prepare_windows(target: str) -> Path:
         (staging / "openssl.cnf").write_text(
             "# Use only OpenSSL's builtin default provider.\n", encoding="utf-8")
         (staging / "NOTICE.txt").write_text(
-            "NyaTerm SPICE native runtime\n\n"
+            "ZzClawTerm SPICE native runtime\n\n"
             "Libraries are dynamically loaded from this directory and can be replaced\n"
             "with ABI-compatible builds. SOURCE.json records archive hashes, licenses,\n"
             "upstream projects and MSYS2 build recipes. License texts are in licenses/.\n"

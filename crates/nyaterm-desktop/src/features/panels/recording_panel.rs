@@ -1,7 +1,7 @@
 use crate::features::formatting::{session_kind_label, short_id};
 use crate::features::perf::record_gpui_perf_sample;
 use crate::features::recording::state::RecordingPanelRowLayout;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, SharedString,
     Window, div, list, prelude::*, px, rgb, rgba, svg,
@@ -32,7 +32,7 @@ impl RecordingSessionsPanelModel {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn recording_sessions_panel_model(
         &self,
     ) -> RecordingSessionsPanelModel {

@@ -83,7 +83,7 @@ fn passive_cwd_observation_does_not_enable_command_tracking() {
     let mut integration = LocalShellIntegration::passive("test");
     assert!(!integration.command_events);
     let output = integration
-        .filter(b"banner\x1b]9;9;D:\\folder\x07\x1b]7777;NyaTermCommand:ZWNobyBoaQ==\x07prompt");
+        .filter(b"banner\x1b]9;9;D:\\folder\x07\x1b]7777;ZzClawTermCommand:ZWNobyBoaQ==\x07prompt");
     assert_eq!(output.cwd_paths, [r"D:\folder"]);
     assert_eq!(output.visible, b"bannerprompt");
     assert!(output.accepted_commands.is_empty());

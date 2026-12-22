@@ -49,7 +49,7 @@ function HomepageHeader() {
             </Heading>
             <p className={styles.heroDescription}>
               <Translate>
-                NyaTerm 将终端会话、远程文件、认证信息、端口转发和配置备份放在同一个桌面应用中，适合日常开发、服务器维护和设备调试。
+                ZzClawTerm 将终端会话、远程文件、认证信息、端口转发和配置备份放在同一个桌面应用中，适合日常开发、服务器维护和设备调试。
               </Translate>
             </p>
 
@@ -75,7 +75,7 @@ function HomepageHeader() {
           <div className={styles.heroPreview}>
             <ThemedImage
               sources={{light: productLight, dark: productDark}}
-              alt={translate({message: 'NyaTerm 产品截图'})}
+              alt={translate({message: 'ZzClawTerm 产品截图'})}
               width={1920}
               height={1032}
               loading="lazy"
@@ -250,7 +250,7 @@ function FaqSection() {
       question: translate({message: 'RDP、VNC 这些功能需要另外安装吗？'}),
       answer: (
         <Translate>
-          内置 RDP、VNC、SPICE、Android 和 X11 Server 等功能由独立的原生组件提供。第一次用到时 NyaTerm 会询问是否下载，也可以提前在应用的“插件”中安装，或者下载离线包后从文件导入。
+          内置 RDP、VNC、SPICE、Android 和 X11 Server 等功能由独立的原生组件提供。第一次用到时 ZzClawTerm 会询问是否下载，也可以提前在应用的“插件”中安装，或者下载离线包后从文件导入。
         </Translate>
       ),
       link: {to: '/plugins', label: translate({message: '查看插件与组件'})},
@@ -386,7 +386,7 @@ export default function Home(): React.ReactElement {
       id: 'sync',
       label: translate({message: '同步与备份'}),
       title: translate({message: '同步和恢复可移植配置'}),
-      description: translate({message: 'NyaTerm 可将连接、凭据配置和常用设置打包为加密快照，用于备份、迁移或在多台设备之间同步。'}),
+      description: translate({message: 'ZzClawTerm 可将连接、凭据配置和常用设置打包为加密快照，用于备份、迁移或在多台设备之间同步。'}),
       bullets: [
         translate({message: '支持 WebDAV 和 S3 兼容存储'}),
         translate({message: '使用主密码保护同步和备份数据'}),

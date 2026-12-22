@@ -93,5 +93,5 @@ pub(super) struct TransferBrowserEntryRowPresentation<'a> {
     pub rename_input: Option<AnyElement>,
     pub local_backend: bool,
     pub virtual_drag_supported: bool,
-    pub app_handle: gpui::WeakEntity<crate::features::NyaTermApp>,
+    pub app_handle: gpui::WeakEntity<crate::features::ZzClawTermApp>,
 }

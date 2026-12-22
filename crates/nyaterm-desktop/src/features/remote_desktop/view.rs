@@ -15,7 +15,7 @@ use zzclawterm_remote_desktop::{
 };
 use zzclawterm_ui::NyaSelectableText;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::widgets::small_button;
 
 use super::runtime::errors::rdp_error_standard_security_selected;
@@ -30,7 +30,7 @@ use zzclawterm_ui::chat::NyaDisclosure;
 #[cfg(test)]
 mod keyboard_tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn remote_desktop_view(
         &mut self,
         session_id: String,
@@ -1058,7 +1058,7 @@ impl NyaTermApp {
 fn rdp_viewport_probe(
     session_id: String,
     content: impl IntoElement,
-    app: gpui::Entity<NyaTermApp>,
+    app: gpui::Entity<ZzClawTermApp>,
 ) -> impl IntoElement {
     div()
         .size_full()

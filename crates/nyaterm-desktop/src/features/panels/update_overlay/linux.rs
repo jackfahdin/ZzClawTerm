@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::update::UpdatePhase;
 use crate::features::view_widgets::dialog_action_button;
 use crate::widgets::small_button;
@@ -10,7 +10,7 @@ use zzclawterm_ui::{NyaInput, NyaInputKind, NyaInputState, NyaScrollable};
 use zzclawterm_updater::linux::Authorization;
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn package_update_content(
         &mut self,
         window: &mut gpui::Window,

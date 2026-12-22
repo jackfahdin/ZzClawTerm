@@ -4,10 +4,10 @@ use zzclawterm_core::models::workspace_layout::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::settings::{SettingsWorkspaceLayoutDraft, WorkspaceLayoutPreferenceDraft};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn live_workspace_layout_preferences(
         &self,
     ) -> SettingsWorkspaceLayoutDraft {

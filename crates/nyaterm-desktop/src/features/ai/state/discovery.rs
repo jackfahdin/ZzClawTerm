@@ -10,7 +10,7 @@ use rust_i18n::t;
 pub(super) struct AiDiscoveryState {
     #[cfg(test)]
     pub(super) tx: UnboundedSender<AiDiscoveryJobResult>,
-    /// Taken once by `NyaTermApp::start_ai_discovery_event_drain`, which owns
+    /// Taken once by `ZzClawTermApp::start_ai_discovery_event_drain`, which owns
     /// delivery from then on. `None` afterwards, so a second start is a no-op.
     pub(super) rx: Option<UnboundedReceiver<AiDiscoveryJobResult>>,
     pub(super) pending: bool,

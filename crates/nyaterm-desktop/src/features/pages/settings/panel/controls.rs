@@ -261,7 +261,7 @@ impl SettingsPanel {
 
     /// An existing field, without creating one.
     ///
-    /// The panel only ever looks inputs up: the entities are owned by `NyaTermApp`'s
+    /// The panel only ever looks inputs up: the entities are owned by `ZzClawTermApp`'s
     /// registry and arrive here through the snapshot, so the boundary that reveals a
     /// field is the boundary that builds it.
     pub(in crate::features) fn existing_text_input(
@@ -354,7 +354,7 @@ impl SettingsPanel {
     /// The number input for `id`, looked up rather than built.
     ///
     /// Its range and disabled flag were frozen when the ensure boundary created it:
-    /// `NyaTermApp::number_input` returns early for an id it already has.
+    /// `ZzClawTermApp::number_input` returns early for an id it already has.
     pub(in crate::features) fn existing_number_input_box(
         &self,
         id: impl Into<SharedString>,

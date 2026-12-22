@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use super::{compact_app, compact_draw, compact_host};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::panel::AiPanel;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
@@ -146,7 +146,7 @@ fn model_search_indexes_only_models_and_does_not_filter_reasoning() {
     });
 }
 
-fn click_control(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, id: &'static str) {
+fn click_control(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, id: &'static str) {
     let control = vcx
         .debug_bounds(id)
         .unwrap_or_else(|| panic!("missing {id}"));
@@ -154,7 +154,7 @@ fn click_control(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, id: &'st
     compact_draw(app, vcx);
 }
 
-fn open_reasoning(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn open_reasoning(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     assert!(vcx.debug_bounds("ai-reasoning-control").is_none());
     click_control(app, vcx, "ai-model-control");
     super::assert_inside(
@@ -370,7 +370,7 @@ fn models_with_no_configurable_effort_hide_the_reasoning_control() {
     assert!(vcx.debug_bounds("ai-reasoning-control").is_none());
 }
 
-fn focus_prompt(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, text: &str) {
+fn focus_prompt(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, text: &str) {
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
             // Avoid refreshing the fixture catalog from disk when seeding the prompt.

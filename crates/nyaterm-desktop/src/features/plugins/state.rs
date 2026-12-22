@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::plugins::process::PluginProcess;
 use crate::features::plugins::view::PluginPanel;
 use futures::StreamExt;
@@ -19,9 +19,9 @@ pub(in crate::features) struct PluginFeatureState {
 
 impl PluginFeatureState {
     pub fn new(
-        app: WeakEntity<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
         process: Entity<PluginProcess>,
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) -> Self {
         let host_task = process.read(cx).service().map(|service| {
             let mut requests = service.desktop.register();
@@ -49,7 +49,7 @@ impl PluginFeatureState {
         }
     }
 
-    pub fn shutdown(&mut self, cx: &mut Context<NyaTermApp>) {
+    pub fn shutdown(&mut self, cx: &mut Context<ZzClawTermApp>) {
         self.host_task.take();
         for detail in self.details.values() {
             detail.update(cx, |detail, cx| detail.cancel(cx));

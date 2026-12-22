@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Entity, IntoElement, prelude::*};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -8,7 +8,7 @@ pub(in crate::features) struct TerminalScrollbarDragState {
 }
 
 pub(in crate::features) fn terminal_scrollbar_track_bounds_tracker(
-    entity: Entity<NyaTermApp>,
+    entity: Entity<ZzClawTermApp>,
     session_id: Option<String>,
 ) -> impl IntoElement {
     let tracked_entity = entity.clone();

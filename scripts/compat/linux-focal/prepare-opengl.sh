@@ -38,7 +38,7 @@ if [[ -d "$runtime/conda-meta" && -f "$stamp" && "$(<"$stamp")" == "$runtime_has
   runtime_ready=true
 elif [[ -e "$runtime" ]]; then
   # In particular, never delete or silently trust an externally supplied prefix.
-  printf 'NyaTerm: incomplete or mismatched OpenGL cache: %s; select a fresh NYATERM_OPENGL_RUNTIME or remove this build cache.\n' "$runtime" >&2
+  printf 'ZzClawTerm: incomplete or mismatched OpenGL cache: %s; select a fresh NYATERM_OPENGL_RUNTIME or remove this build cache.\n' "$runtime" >&2
   exit 1
 fi
 if [[ "$runtime_ready" != true || ! -x "$patchelf_bin" ]]; then
@@ -69,7 +69,7 @@ if [[ "$runtime_ready" != true || ! -x "$patchelf_bin" ]]; then
   fi
   if [[ ! -x "$patchelf_bin" ]]; then
     if [[ -n "${NYATERM_PATCHELF:-}" ]]; then
-      printf 'NyaTerm: NYATERM_PATCHELF is not executable: %s\n' "$patchelf_bin" >&2
+      printf 'ZzClawTerm: NYATERM_PATCHELF is not executable: %s\n' "$patchelf_bin" >&2
       exit 1
     fi
     "$mamba" create -y -p "$elf_tools" --platform "$conda_platform" --ssl-verify "$ca" \

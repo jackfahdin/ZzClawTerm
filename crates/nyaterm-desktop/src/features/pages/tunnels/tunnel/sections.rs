@@ -8,7 +8,7 @@ use gpui::{Context, FontWeight, IntoElement, SharedString, div, px, rgb, rgba, s
 use super::super::common::{NetworkItemMenuConfig, network_move_menu_items};
 use super::row::{TunnelNetworkRow, tunnel_network_row};
 use crate::features::tunnels::TunnelBatchAction;
-use crate::features::{NyaTermApp, formatting::tunnel_name};
+use crate::features::{ZzClawTermApp, formatting::tunnel_name};
 use crate::models::NetworkTab;
 use zzclawterm_core::{TunnelConfig, TunnelGroup, truncate_preview};
 use zzclawterm_transport::{SshTunnelInfo, SshTunnelStatus};
@@ -74,8 +74,8 @@ pub(in crate::features::pages::tunnels) fn tunnel_section(
     palette: crate::theme::ThemePalette,
     section: TunnelSection,
     tunnel_snapshots: &HashMap<String, (SshTunnelInfo, SshTunnelStatus)>,
-    app: &NyaTermApp,
-    cx: &mut Context<NyaTermApp>,
+    app: &ZzClawTermApp,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let item_count = section.tunnels.len();
     let section_key = format!("tunnel:{}", section.id);
@@ -285,7 +285,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_section(
 
 fn tunnel_group_overflow_menu(
     group: TunnelGroup,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let menu_app = cx.entity();
     NyaDropdownMenu::new(format!("tunnel-group-actions-{}", group.id))

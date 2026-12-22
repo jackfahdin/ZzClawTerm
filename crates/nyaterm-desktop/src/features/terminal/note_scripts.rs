@@ -6,7 +6,7 @@ use zzclawterm_core::terminal::script::{ScriptEnvironment, normalize_script};
 use zzclawterm_transport::SessionKind;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 #[derive(Clone, PartialEq, Eq)]
 pub(in crate::features) struct NoteTerminalTarget {
@@ -42,7 +42,7 @@ pub(in crate::features) struct NoteTerminalInput {
     pub bracketed: bool,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn note_terminal_targets(&self) -> Vec<NoteTerminalTarget> {
         let mut targets: Vec<_> = self
             .session

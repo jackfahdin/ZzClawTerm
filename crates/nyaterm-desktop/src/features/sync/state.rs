@@ -70,7 +70,7 @@ pub(in crate::features) struct CloudSyncFeatureState {
 struct GithubGistAuthFeatureState {
     auth: GithubGistAuthState,
     tx: UnboundedSender<GithubGistAuthJobEvent>,
-    /// Taken once by `NyaTermApp::start_github_gist_auth_event_drain`, which
+    /// Taken once by `ZzClawTermApp::start_github_gist_auth_event_drain`, which
     /// owns delivery from then on. `None` afterwards, so a second start is a
     /// no-op.
     rx: Option<UnboundedReceiver<GithubGistAuthJobEvent>>,
@@ -240,7 +240,7 @@ impl CloudSyncFeatureState {
     }
 
     /// Arm the device flow through the real `begin_github_auth` path without the
-    /// worker thread `NyaTermApp::start_github_gist_auth` spawns alongside it.
+    /// worker thread `ZzClawTermApp::start_github_gist_auth` spawns alongside it.
     #[cfg(test)]
     pub(in crate::features) fn begin_github_auth_for_test(
         &mut self,

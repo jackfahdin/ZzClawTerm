@@ -14,7 +14,7 @@ use super::helpers::{
     build_default_session_settings, build_saved_connection_from_editor,
     connection_editor_from_saved, default_session_settings_kind_id, validate_editor_account,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     ConnectionEditorCredentialOverlay, ConnectionEditorField, ConnectionEditorForwardingTab,
     ConnectionEditorPasswordSource, ConnectionEditorSelect, ConnectionEditorSshAlgorithmTab,
@@ -81,7 +81,7 @@ fn save_editor_connection(
 #[cfg(test)]
 mod tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn connection_editor_validation_message(
         &self,
         error: &ConnectionEditorValidationError,
@@ -1721,7 +1721,7 @@ impl NyaTermApp {
                     t!("dialog.sshAgentAllowAllConfirmMessage").to_string(),
                     t!("dialog.sshAgentAllowAllConfirmAction").to_string(),
                     true,
-                    |this: &mut NyaTermApp, window, cx| {
+                    |this: &mut ZzClawTermApp, window, cx| {
                         this.connection_state.confirm_editor_agent_allow_all();
                         this.save_connection_editor(window, cx);
                         true

@@ -455,7 +455,7 @@ mod probe_window {
         let instance = unsafe { GetModuleHandleW(None) }.map_err(|error| {
             NativeRdpProbeError::new(format!("GetModuleHandle failed: {error}"))
         })?;
-        let title = HSTRING::from("NyaTerm RDP probe");
+        let title = HSTRING::from("ZzClawTerm RDP probe");
         let window = unsafe {
             CreateWindowExW(
                 WINDOW_EX_STYLE(0),

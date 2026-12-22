@@ -14,13 +14,13 @@ use zzclawterm_terminal::selection::{
 
 use super::terminal_selected_text_for_view;
 use super::tests::{click_terminal_cell, seed_click_selection_fixture};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::TerminalViewState;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 struct BlockCanvasHost {
-    app: gpui::Entity<NyaTermApp>,
+    app: gpui::Entity<ZzClawTermApp>,
 }
 
 impl gpui::Render for BlockCanvasHost {
@@ -176,10 +176,10 @@ fn block_canvas_click_bubbles_release_and_keeps_stationary_alt_link_menu(cx: &mu
 }
 
 fn block_pointer(
-    app: &NyaTermApp,
+    app: &ZzClawTermApp,
     row: f32,
     col: f32,
-    cx: &Context<NyaTermApp>,
+    cx: &Context<ZzClawTermApp>,
 ) -> Point<gpui::Pixels> {
     let geometry = app
         .terminal_hit_test_geometry_for_session(Some("s1"), cx)
@@ -193,9 +193,9 @@ fn block_pointer(
 }
 
 fn start_block_gesture(
-    app: &mut NyaTermApp,
+    app: &mut ZzClawTermApp,
     position: Point<gpui::Pixels>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) {
     app.start_terminal_selection_for_session(
         Some("s1"),

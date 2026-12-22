@@ -11,7 +11,7 @@ use zzclawterm_terminal::selection::{
 use zzclawterm_terminal::{ShellInputLineKind, TerminalScreen, TerminalSnapshot};
 
 use super::{
-    NyaTerminalElement, NyaTerminalLayoutCache, TERMINAL_LAYOUT_CACHE_ROW_CAP,
+    ZzClawTerminalElement, ZzClawTerminalLayoutCache, TERMINAL_LAYOUT_CACHE_ROW_CAP,
     TERMINAL_LAYOUT_CACHE_ROW_ORDER_MIN_COMPACT, TerminalGridSelection, TerminalKeywordLayoutState,
     TerminalLineDecorations, TerminalRowBackgroundRange, TerminalRowDecorationRange,
     TerminalRowTextDecorations, append_padded_wide_cells, append_terminal_glyph_span,
@@ -304,7 +304,7 @@ fn underline_ranges_as_tuples(ranges: &[TerminalRowDecorationRange]) -> Vec<(u32
 
 #[test]
 fn layout_cache_stats_report_local_deltas_without_resetting_cache() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     let before = cache.stats();
 
     let _ = cache.shaped_line(0, 42, || {
@@ -314,7 +314,7 @@ fn layout_cache_stats_report_local_deltas_without_resetting_cache() {
 
     assert_eq!(
         shaped.delta_since(before),
-        super::NyaTerminalLayoutCacheStats {
+        super::ZzClawTerminalLayoutCacheStats {
             hits: 0,
             misses: 1,
             shape_calls: 1,
@@ -329,7 +329,7 @@ fn layout_cache_stats_report_local_deltas_without_resetting_cache() {
 
 #[test]
 fn shaped_line_cache_reuses_matching_row_key() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
 
     let _ = cache.shaped_line(0, 42, || {
         (Arc::new(ShapedLine::default()), std::time::Duration::ZERO)
@@ -344,7 +344,7 @@ fn shaped_line_cache_reuses_matching_row_key() {
 
 #[test]
 fn clear_resets_shaped_line_cache() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     let _ = cache.shaped_line(0, 42, || {
         (Arc::new(ShapedLine::default()), std::time::Duration::ZERO)
     });
@@ -362,7 +362,7 @@ fn clear_resets_shaped_line_cache() {
 
 #[test]
 fn cursor_glyph_cache_reuses_matching_layout() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
 
     let (first, did_shape, _) = cache.cursor_glyph(42, || {
         (Arc::new(ShapedLine::default()), std::time::Duration::ZERO)
@@ -381,7 +381,7 @@ fn cursor_glyph_cache_reuses_matching_layout() {
 
 #[test]
 fn keyword_rules_key_reuses_equal_rule_sets() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     let first = Arc::new(vec![ResolvedKeywordHighlightRule {
         id: "error".to_string(),
         name: "Error".to_string(),
@@ -419,7 +419,7 @@ fn keyword_rules_key_reuses_equal_rule_sets() {
 
 #[test]
 fn shaped_line_cache_misses_on_style_key_change() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
 
     let _ = cache.shaped_line(0, 42, || {
         (Arc::new(ShapedLine::default()), std::time::Duration::ZERO)
@@ -434,7 +434,7 @@ fn shaped_line_cache_misses_on_style_key_change() {
 
 #[test]
 fn row_cache_evicts_incrementally_when_full() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     for key in 0..=TERMINAL_LAYOUT_CACHE_ROW_CAP as u64 {
         let _ = cache.paint_row(0, key, || {
             (
@@ -515,7 +515,7 @@ fn row_layout_key_uses_authoritative_row_revision() {
     let mut second_snapshot = first_snapshot.clone();
     edit_snapshot_row(&mut second_snapshot, 0, |row| row.revision = 8);
     let make_element = |snapshot| {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             Arc::new(snapshot),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -544,7 +544,7 @@ fn row_layout_key_uses_authoritative_row_revision() {
 fn row_layout_key_uses_revision_instead_of_hashing_display_text() {
     let mut snapshot = TerminalScreen::default().snapshot();
     edit_snapshot_row(&mut snapshot, 0, |row| row.revision = 7);
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -579,7 +579,7 @@ fn row_layout_key_tracks_cell_width() {
         row.signature = 7;
     });
     let make_element = |cell_width| {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             Arc::new(snapshot.clone()),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -611,7 +611,7 @@ fn row_layout_key_ignores_dynamic_overlay_decorations() {
         row.text = "same".to_string();
         row.signature = 7;
     });
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -650,7 +650,7 @@ fn zebra_state_does_not_invalidate_row_shaping() {
         row.inferred_input = true;
     });
     let make_element = |snapshot| {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             Arc::new(snapshot),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -674,7 +674,7 @@ fn zebra_state_does_not_invalidate_row_shaping() {
     let striped_key = striped.row_layout_key(0, "same", None, &decorations);
     assert_eq!(plain_key, striped_key);
 
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     let (_, did_shape, _) = cache.paint_row(0, plain_key, || {
         (
             Arc::new(ShapedLine::default()),
@@ -789,7 +789,7 @@ fn row_layout_key_tracks_active_search_glyph_decorations() {
         row.text = "same".to_string();
         row.signature = 7;
     });
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -817,7 +817,7 @@ fn row_layout_key_tracks_active_search_glyph_decorations() {
 
 #[test]
 fn paint_row_cache_reuses_full_row_payload() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     let mut build_calls = 0usize;
 
     let (row, did_shape, duration) = cache.paint_row(0, 42, || {
@@ -953,7 +953,7 @@ fn reverse_backgrounds_cover_spaces_wide_spacers_and_adjacent_color_ranges() {
 fn reverse_button_updates_invalidate_snapshot_and_layout_cache() {
     let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(16, 2);
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     let mut previous: Option<TerminalSnapshot> = None;
     let decorations = TerminalLineDecorations::default();
     for reverse in [false, true, false, true, false] {
@@ -1077,7 +1077,7 @@ fn hidden_custom_glyphs_do_not_paint_over_selection() {
 
 #[test]
 fn paint_row_cache_promotes_equivalent_keyword_result() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
 
     let (pending, did_shape, _) = cache.paint_row(0, 41, || {
         (
@@ -1106,7 +1106,7 @@ fn paint_row_cache_promotes_equivalent_keyword_result() {
 
 #[test]
 fn paint_row_cache_promotion_does_not_accumulate_stale_order_keys() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     cache.paint_row(0, 1, || {
         (
             Arc::new(ShapedLine::default()),
@@ -1230,7 +1230,7 @@ fn only_an_explicit_keyword_background_paints_a_block() {
 
 #[test]
 fn cached_keyword_rows_reuse_without_surface_background() {
-    let mut cache = NyaTerminalLayoutCache::default();
+    let mut cache = ZzClawTerminalLayoutCache::default();
     let span = highlight_span("ERROR", Some(0xff2244), None, true);
     let background_ranges = terminal_background_ranges_for_spans(std::slice::from_ref(&span));
 
@@ -1469,7 +1469,7 @@ fn row_layout_key_ignores_dynamic_link_underlines() {
         row.text = "same".to_string();
         row.signature = 7;
     });
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -1516,7 +1516,7 @@ fn row_layout_key_ignores_link_ranges_when_keyword_rules_can_paint() {
     };
     let keyword_rules = Arc::new(vec![keyword_rule]);
     let make_element = |decorations: Vec<TerminalLineDecorations>| {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             Arc::new(snapshot.clone()),
             keyword_rules.clone(),
             decorations,
@@ -1570,7 +1570,7 @@ fn row_layout_key_tracks_precomputed_keyword_presence() {
         use_regex: true,
         scope: KeywordHighlightScope::Global,
     };
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -1650,7 +1650,7 @@ fn precomputed_keyword_match_does_not_reuse_plain_pending_row() {
         palette,
         None,
     ));
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -1720,7 +1720,7 @@ fn stale_keyword_prefix_is_painted_and_not_reused_as_the_final_parse() {
         Some(&old),
     ));
     let make_element = || {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             changed.clone(),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -1741,7 +1741,7 @@ fn stale_keyword_prefix_is_painted_and_not_reused_as_the_final_parse() {
     let keyword_key = parsed.paint_style_key(current.rules_key());
     let empty_key = parsed.paint_style_key(0);
     let reuse_key = terminal_keyword_row_reuse_keys(&changed)[0];
-    let keys = |element: &NyaTerminalElement| {
+    let keys = |element: &ZzClawTerminalElement| {
         element.row_layout_cache_keys(0, keyword_key, empty_key, reuse_key)
     };
     assert_ne!(keys(&plain).0, keys(&stale).0);
@@ -1795,7 +1795,7 @@ fn folded_paint_reuses_ready_highlights_from_before_the_fold() {
     // The scheduler correctly considers the existing row results ready, so
     // painting must accept them without requiring a new worker/frame identity.
     assert!(highlights.matches_snapshot_ranges(&folded, palette, &visible));
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         folded,
         Arc::new(Vec::new()),
         Vec::new(),
@@ -1849,7 +1849,7 @@ fn folded_paint_batches_wrapped_groups_and_skips_hidden_output() {
             crate::unwrapped::TerminalUnwrappedLayout::new(&snapshot, 0, 64, 0.0).unwrap(),
         );
         assert!(layout.segments.len() <= 64);
-        let mut element = NyaTerminalElement::new(
+        let mut element = ZzClawTerminalElement::new(
             snapshot.clone(),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -1981,7 +1981,7 @@ fn no_wrap_does_not_reuse_output_colors_after_its_wrapped_context_changes() {
         original.row(0).unwrap().revision,
         snapshot.row(0).unwrap().revision
     );
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         snapshot,
         Arc::new(Vec::new()),
         Vec::new(),
@@ -2032,7 +2032,7 @@ fn row_layout_key_ignores_keyword_rules_for_known_empty_keyword_rows() {
         row.text = "plain".to_string();
         row.signature = 7;
     });
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -2081,7 +2081,7 @@ fn row_layout_key_keeps_keyword_rules_for_pending_keyword_rows() {
         row.text = "plain".to_string();
         row.signature = 7;
     });
-    let element = NyaTerminalElement::new(
+    let element = ZzClawTerminalElement::new(
         Arc::new(snapshot),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -2773,7 +2773,7 @@ fn wrapped_layout_keys_skip_unused_scans_and_batch_visible_and_prefetch_rows() {
     let snapshot = Arc::new(screen.viewport_snapshot_with_window(0, 240, 0));
     assert_eq!(snapshot.row_count(), 280);
     let palette = zzclawterm_ui::theme_palette("github-dark");
-    let mut element = NyaTerminalElement::new(
+    let mut element = ZzClawTerminalElement::new(
         snapshot.clone(),
         Arc::new(Vec::new()),
         Vec::new(),
@@ -2788,7 +2788,7 @@ fn wrapped_layout_keys_skip_unused_scans_and_batch_visible_and_prefetch_rows() {
         700.0,
     );
     let window = terminal_layout_window(120..160, snapshot.row_count());
-    let keys_and_scans = |element: &NyaTerminalElement| {
+    let keys_and_scans = |element: &ZzClawTerminalElement| {
         crate::keywords::count_keyword_group_scans(|| {
             element.keyword_row_reuse_keys(window.clone())
         })
@@ -2898,7 +2898,7 @@ fn contrast_selection_changes_only_the_affected_row_keys_and_off_mode_reuses_row
     screen.advance(b"first row\r\nsecond row");
     let snapshot = Arc::new(screen.snapshot());
     let make = |ratio| {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             snapshot.clone(),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -2914,7 +2914,7 @@ fn contrast_selection_changes_only_the_affected_row_keys_and_off_mode_reuses_row
         )
         .with_minimum_contrast_ratio(ratio)
     };
-    let key = |element: &NyaTerminalElement, row| {
+    let key = |element: &ZzClawTerminalElement, row| {
         let snapshot_row = snapshot.row(row).unwrap();
         element.row_layout_key(
             row,
@@ -2946,7 +2946,7 @@ fn contrast_and_layout_cache_follow_the_trimmed_selection_background() {
     edit_snapshot_row(&mut wrapped, 0, |row| row.wraps_to_next = true);
     let palette = zzclawterm_ui::theme_palette("github-dark");
     let make = |snapshot: TerminalSnapshot, ratio| {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             Arc::new(snapshot),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -2989,7 +2989,7 @@ fn contrast_and_layout_cache_follow_the_trimmed_selection_background() {
         &mut backgrounds,
     );
     assert_eq!(backgrounds[0].bounds.size.width, px(8.));
-    let key = |element: &NyaTerminalElement| {
+    let key = |element: &ZzClawTerminalElement| {
         let row = element.snapshot.row(0).unwrap();
         element.row_layout_key(0, &row.text, Some(&row.styled_spans), &decorations)
     };
@@ -3001,7 +3001,7 @@ fn contrast_and_layout_cache_follow_the_trimmed_selection_background() {
 fn blank_multiline_selection_has_no_contrast_overlay_or_cache_invalidation() {
     let snapshot = Arc::new(TerminalScreen::new(8, 3).snapshot());
     let make = || {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             Arc::clone(&snapshot),
             Arc::new(Vec::new()),
             Vec::new(),
@@ -3024,7 +3024,7 @@ fn blank_multiline_selection_has_no_contrast_overlay_or_cache_invalidation() {
     )));
     let single = make().with_selection(Some(TerminalGridSelection::new(1, 1, 1, 6, false)));
     let multi = make().with_selection(Some(TerminalGridSelection::new(0, 0, 2, 6, false)));
-    let key = |element: &NyaTerminalElement, row| {
+    let key = |element: &ZzClawTerminalElement, row| {
         let source = snapshot.row(row).unwrap();
         element.row_layout_key(row, &source.text, Some(&source.styled_spans), &decorations)
     };
@@ -3045,7 +3045,7 @@ fn blank_multiline_selection_has_no_contrast_overlay_or_cache_invalidation() {
 fn contrast_search_and_occurrence_ranges_invalidate_only_enabled_row_layouts() {
     let snapshot = Arc::new(TerminalScreen::new(30, 3).snapshot());
     let make = |ratio| {
-        NyaTerminalElement::new(
+        ZzClawTerminalElement::new(
             snapshot.clone(),
             Arc::new(Vec::new()),
             Vec::new(),

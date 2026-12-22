@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::{non_empty_string, parse_telnet_enter_mode};
 use crate::features::session::SavedConnectionStartOptions;
 use crate::features::session::session_runtime::SessionStartFocusTarget;
@@ -18,7 +18,7 @@ use zzclawterm_transport::{
 use rust_i18n::t;
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_local_session(
         &mut self,
         window: &mut Window,
@@ -960,7 +960,7 @@ pub(in crate::features::session::session_runtime::start) fn session_start_focus_
 }
 pub(in crate::features::session::session_runtime::start) fn resolve_effective_connection_encoding(
     value: &str,
-    app: &NyaTermApp,
+    app: &ZzClawTermApp,
 ) -> String {
     if value.trim().is_empty() || value.trim().eq_ignore_ascii_case("global") {
         app.settings.summary().interaction_default_encoding.clone()

@@ -18,7 +18,7 @@ pub(super) struct AiChatState {
     pub(super) response_metadata: HashMap<String, zzclawterm_core::ai::completion::AiResponseMetadata>,
     pub(super) provider_session: Option<Arc<crate::http::ai::AiProviderSession>>,
     pub(super) tx: UnboundedSender<AiChatWorkerEvent>,
-    /// Taken once by `NyaTermApp::start_ai_chat_event_drain`, which owns
+    /// Taken once by `ZzClawTermApp::start_ai_chat_event_drain`, which owns
     /// delivery from then on. `None` afterwards, so a second start is a no-op.
     pub(super) rx: Option<UnboundedReceiver<AiChatWorkerEvent>>,
     pub(super) pending: bool,
@@ -249,7 +249,7 @@ impl AiFeatureState {
     }
 
     /// The agent runtime to restore when switching from Ask to Agent, falling
-    /// back to NyaTerm when the remembered external runtime was disabled.
+    /// back to ZzClawTerm when the remembered external runtime was disabled.
     pub(in crate::features) fn last_agent_kind(&self) -> AiAgentKind {
         if zzclawterm_core::ai::external_agents::is_enabled(
             &self.settings.config,

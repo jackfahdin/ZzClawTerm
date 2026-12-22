@@ -23,7 +23,7 @@ use zzclawterm_ui::{
 use rust_i18n::t;
 
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     notes::NotesCatalogEvent,
     view_widgets::{
         ChildWindowChrome, ChildWindowCloseHandler, child_window_header, child_window_root,
@@ -106,7 +106,7 @@ pub(super) struct NoteEditor {
     run: runbook::NoteRunState,
     toolbar_layout: ToolbarLayout,
     has_executable_code: bool,
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     pub(super) note: NoteDocument,
     editor: Entity<NyaDocumentEditorState>,
     title: Entity<NyaInputState>,
@@ -219,7 +219,7 @@ impl NoteEditor {
     }
 
     pub(super) fn new(
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         note: NoteDocument,
         chrome: ChildWindowChrome,
         window: &mut Window,

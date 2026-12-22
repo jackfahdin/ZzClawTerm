@@ -7,17 +7,17 @@ use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field,
 };
 use super::ConnectionEditorSectionContext;
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{ConnectionEditorField, ConnectionEditorSection, ConnectionEditorSelect};
 
 pub(super) fn section(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     let palette = section.palette;
     let fields = section.fields;
     let settings = &section.editor.spice.settings;
-    let field = |label: SharedString, key, cx: &Context<NyaTermApp>| {
+    let field = |label: SharedString, key, cx: &Context<ZzClawTermApp>| {
         editor_field(palette, label, key, fields, cx).into_any_element()
     };
     let mut content = div()
@@ -215,7 +215,7 @@ fn switch(
     label: SharedString,
     checked: bool,
     flag: ConnectionEditorToggle,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> Div {
     div()
         .flex()

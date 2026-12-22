@@ -4,7 +4,7 @@ use std::sync::Arc;
 use gpui::Context;
 use zzclawterm_remote_desktop::{RdpSessionManager, RemoteDesktopError, VncSessionManager};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::models::SessionLaunchConfig;
 
@@ -68,7 +68,7 @@ impl Drop for HelperStartResult {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn spawn_remote_desktop_helper(
         &mut self,
         session_id: &str,

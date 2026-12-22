@@ -9,7 +9,7 @@ use zzclawterm_ui::{NyaDocumentEditor, NyaDocumentEditorState, NyaWindowHandle, 
 use rust_i18n::t;
 
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     view_widgets::{
         ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
         child_window_options, child_window_root, focus_child_window_shell_if_idle,
@@ -17,7 +17,7 @@ use crate::features::{
 };
 
 struct RunSourceWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     source: Entity<NyaDocumentEditorState>,
     title: String,
     focus: FocusHandle,
@@ -66,7 +66,7 @@ impl Render for RunSourceWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn open_script_run_source(
         &mut self,
         run: u64,
@@ -161,7 +161,7 @@ struct SourceReturnFocus {
     focus: Option<FocusHandle>,
 }
 
-fn forget_window(app: &Entity<NyaTermApp>, window: &Window, cx: &mut App) -> bool {
+fn forget_window(app: &Entity<ZzClawTermApp>, window: &Window, cx: &mut App) -> bool {
     let id = window.window_handle().window_id();
     app.update(cx, |app, _| {
         if app
@@ -178,7 +178,7 @@ fn forget_window(app: &Entity<NyaTermApp>, window: &Window, cx: &mut App) -> boo
     })
 }
 
-fn restore_focus(app: &Entity<NyaTermApp>, target: &SourceReturnFocus, cx: &mut App) {
+fn restore_focus(app: &Entity<ZzClawTermApp>, target: &SourceReturnFocus, cx: &mut App) {
     let app = app.downgrade();
     let target = target.clone();
     cx.defer(move |cx| {
@@ -205,7 +205,7 @@ fn restore_focus(app: &Entity<NyaTermApp>, target: &SourceReturnFocus, cx: &mut 
 }
 
 fn close_window(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     target: &SourceReturnFocus,
     window: &mut Window,
     cx: &mut App,

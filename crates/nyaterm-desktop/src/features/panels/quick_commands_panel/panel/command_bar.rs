@@ -28,7 +28,7 @@ use super::{
     quick_command_view_menu_button_with_id,
 };
 use crate::features::{
-    NyaTermApp,
+    ZzClawTermApp,
     commands::{QuickCommandDropPosition, QuickCommandDropTarget},
     text_inputs::TextInputSetup,
     view_widgets::APP_OVERLAY_PRIORITY,
@@ -143,7 +143,7 @@ fn command_execution_badge_mode(command: &QuickCommand) -> QuickCommandCardExecu
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn quick_command_bar_view(
         &mut self,
         cx: &mut Context<Self>,

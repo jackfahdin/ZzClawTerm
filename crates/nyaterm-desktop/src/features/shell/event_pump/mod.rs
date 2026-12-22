@@ -16,7 +16,7 @@ use crate::features::shell::event_pump::helpers::{
     window_geometry_churn_active,
 };
 use crate::features::{
-    NyaTermApp, session::credential_prompt_target, session::keyboard_interactive_prompt_target,
+    ZzClawTermApp, session::credential_prompt_target, session::keyboard_interactive_prompt_target,
 };
 use crate::models::HeaderStatusMode;
 
@@ -31,7 +31,7 @@ mod helpers;
 pub(in crate::features::shell) use helpers::CONNECT_SETTLE_HOLD;
 
 pub(in crate::features) fn terminal_performance_pressure(
-    app: &NyaTermApp,
+    app: &ZzClawTermApp,
     now: std::time::Instant,
 ) -> bool {
     let output_pressure = app.runtime_output_pressure_active()
@@ -55,7 +55,7 @@ const TERMINAL_INPUT_WAKE_INTERVALS: [Duration; 3] = [
     Duration::from_millis(12),
 ];
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Deliver session events and terminal frames as they are produced.
     ///
     /// Started once at window open, replacing the runtime tick's data plane. Before
@@ -601,7 +601,7 @@ mod tests {
     use zzclawterm_transport::{LocalSessionConfig, SessionEvent};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::{
         GithubGistAuthEvent, GithubGistAuthJobEvent, SessionLaunchConfig, SessionRuntimeMetadata,
     };
@@ -616,7 +616,7 @@ mod tests {
     }
 
     impl RootNotifyObserver {
-        fn new(app: gpui::Entity<NyaTermApp>, cx: &mut Context<Self>) -> Self {
+        fn new(app: gpui::Entity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
             let subscription = cx.observe(&app, |observer, _, _| {
                 observer.count += 1;
             });
@@ -639,7 +639,7 @@ mod tests {
     }
 
     /// A workspace with one visible local session and nothing outstanding.
-    fn quiet_app_with_visible_session(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn quiet_app_with_visible_session(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         let root = unique_test_dir();
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
@@ -653,7 +653,7 @@ mod tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         cx.update_entity(&app, |app, _| {
             app.session.register_session_metadata(
                 SESSION_ID,
@@ -684,7 +684,7 @@ mod tests {
     }
 
     fn observe_root_notifies(
-        app: gpui::Entity<NyaTermApp>,
+        app: gpui::Entity<ZzClawTermApp>,
         cx: &mut TestAppContext,
     ) -> gpui::Entity<RootNotifyObserver> {
         cx.new(|cx| RootNotifyObserver::new(app, cx))
@@ -885,7 +885,7 @@ mod tests {
                 });
         });
         cx.run_until_parked();
-        let remaining = |app: &NyaTermApp| {
+        let remaining = |app: &ZzClawTermApp| {
             app.session.pending_event_count() + app.session.event_bridge_queued_event_count()
         };
         let mut queued = cx.update_entity(&app, |app, _| {

@@ -1,6 +1,6 @@
 use crate::features::shell::status::ShellStatus;
 use crate::features::{
-    NyaTermApp, formatting::short_id, view_widgets::horizontal_resize_handle_visual,
+    ZzClawTermApp, formatting::short_id, view_widgets::horizontal_resize_handle_visual,
     view_widgets::vertical_resize_handle_visual,
 };
 use crate::models::{
@@ -13,7 +13,7 @@ use gpui::{
 use zzclawterm_store::{StoreDomain, store_request};
 use std::collections::HashSet;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn live_session_ids(&self) -> HashSet<String> {
         self.session
             .metadata_entries()
@@ -635,7 +635,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod restore_activation_tests {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::models::{
         SessionLaunchConfig, SessionRuntimeMetadata, WorkspacePaneNode, WorkspaceSplitDirection,
     };
@@ -644,7 +644,7 @@ mod restore_activation_tests {
     use zzclawterm_remote_ops::stats::RemoteStats;
     use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
 
-    fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+    fn app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
@@ -665,10 +665,10 @@ mod restore_activation_tests {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+        cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
-    fn register_ssh_session(app: &mut NyaTermApp, session_id: &str) {
+    fn register_ssh_session(app: &mut ZzClawTermApp, session_id: &str) {
         app.session.register_session_metadata(
             session_id,
             SessionRuntimeMetadata {

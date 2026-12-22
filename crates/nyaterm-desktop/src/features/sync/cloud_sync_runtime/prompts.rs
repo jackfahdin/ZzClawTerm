@@ -1,8 +1,8 @@
 use gpui::{Context, Window};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(crate) fn cloud_sync_session_restore_blocked(&self) -> bool {
         cloud_sync_restore_is_blocked(
             self.session.has_live_remote_sessions()

@@ -20,7 +20,7 @@ const BRAZILIAN_PORTUGUESE_LOCALE: &str = "pt-BR";
 /// Map a stored UI language onto a catalog id rust-i18n can resolve.
 ///
 /// rust-i18n only de-specialises by stripping subtags, so `zh-Hans` would walk to
-/// `zh` and then to English because no `zh` catalog exists. NyaTerm has persisted
+/// `zh` and then to English because no `zh` catalog exists. ZzClawTerm has persisted
 /// `zh`, `zh_CN`, and `zh-Hans` since the Tauri builds, and now ships several more
 /// languages, so region and script aliases have to be folded onto their canonical
 /// catalog here or existing installs silently switch to English.
@@ -79,7 +79,7 @@ fn canonical_locale(language: &str) -> Option<Cow<'static, str>> {
 /// Detect the operating system's preferred locale and map it to a shipped catalog.
 ///
 /// Returns `en` when the platform does not expose a locale or the locale is not
-/// one NyaTerm ships. Callers should only use this when the user has never
+/// one ZzClawTerm ships. Callers should only use this when the user has never
 /// chosen a language, so an explicit `en` setting is not overwritten.
 pub fn detect_system_locale() -> String {
     #[cfg(target_os = "linux")]
@@ -132,7 +132,7 @@ pub fn apply_locale(language: &str) {
     rust_i18n::set_locale(&normalize_locale(language));
 }
 
-/// The locales NyaTerm ships a catalog for, in a stable, authoritative order.
+/// The locales ZzClawTerm ships a catalog for, in a stable, authoritative order.
 ///
 /// Order is fixed by the shared catalog registry rather than by
 /// `rust_i18n::available_locales!()`, whose ordering is unspecified. Only ids

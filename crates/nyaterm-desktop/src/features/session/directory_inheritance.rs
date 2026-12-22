@@ -2,7 +2,7 @@ use zzclawterm_core::completion::types::ShellDialect;
 use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use zzclawterm_transport::SshSessionConfig;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::session::{SessionLaunchConfig, StartupCommandOrigin, StartupCommandRequest};
 
 fn supports_directory_inheritance(config: &SshSessionConfig, dialect: ShellDialect) -> bool {
@@ -19,7 +19,7 @@ fn supports_directory_inheritance(config: &SshSessionConfig, dialect: ShellDiale
         )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn session_supports_directory_inheritance(
         &self,
         session_id: &str,

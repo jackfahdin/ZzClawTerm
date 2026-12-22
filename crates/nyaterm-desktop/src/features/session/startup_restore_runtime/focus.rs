@@ -1,8 +1,8 @@
 use crate::entities::startup_restore::{StartupRestoreFocusHandoff, StartupRestoreFocusSnapshot};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{Context, Window};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn observe_startup_restore_focus_activation(
         &mut self,
         window: &mut Window,

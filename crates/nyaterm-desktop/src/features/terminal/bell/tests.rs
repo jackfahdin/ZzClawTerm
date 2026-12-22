@@ -6,7 +6,7 @@ use zzclawterm_terminal::TerminalEffects;
 use zzclawterm_ui::NyaWindowHandle;
 
 use super::{BELL_INTERVAL, TerminalBellState};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 
 #[test]
@@ -34,7 +34,7 @@ fn suppressed_bells_are_discarded_without_delaying_the_next_allowed_bell() {
     assert!(bell.finish(now, true));
 }
 
-fn attach_window(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> NyaWindowHandle {
+fn attach_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> NyaWindowHandle {
     let window = cx.add_window(|window, cx| {
         let content = cx.new(|_| EmptyView);
         zzclawterm_ui::nya_root(content, window, cx)
@@ -55,7 +55,7 @@ impl gpui::Render for EmptyView {
     }
 }
 
-fn emit_bell(app: &mut NyaTermApp, cx: &mut gpui::Context<NyaTermApp>) {
+fn emit_bell(app: &mut ZzClawTermApp, cx: &mut gpui::Context<ZzClawTermApp>) {
     app.apply_terminal_effects(
         "bell-session",
         TerminalEffects {

@@ -2,7 +2,7 @@
 
 use super::clipboard_copy::file_operation_output;
 use super::transfer_jobs::TransferProgressEventSender;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobResult, TransferJobState, TransferJobStatus,
 };
@@ -136,7 +136,7 @@ impl FileOperationContext {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn submit_file_transfer(
         &mut self,
         _origin: String,

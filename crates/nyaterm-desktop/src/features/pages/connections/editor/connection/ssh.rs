@@ -15,7 +15,7 @@ use zzclawterm_core::truncate_preview;
 use zzclawterm_transport::{SshAlgorithmOption, SshAlgorithmRisk};
 use zzclawterm_ui::{NyaCheckbox, NyaScrollable, NyaSelect, NyaTabItem, NyaTabs, NyaTooltip};
 
-use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
+use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
     ConnectionEditorCredentialOverlay, ConnectionEditorField, ConnectionEditorForwardingTab,
     ConnectionEditorSelect, ConnectionEditorSshAlgorithmTab,
@@ -116,7 +116,7 @@ pub(super) fn ssh_algorithm_list(
     tab: ConnectionEditorSshAlgorithmTab,
     options: &[SshAlgorithmOption],
     selected_values: &[String],
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let selected = selected_values.iter().cloned().collect::<HashSet<_>>();
     let option_by_id = options
@@ -273,7 +273,7 @@ pub(super) fn connection_editor_ssh_section(
     section: ConnectionEditorSectionContext<'_>,
     labels: SshConnectionSectionLabels,
     options: SshConnectionSectionOptions,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let content = match section.editor.section {
         ConnectionEditorSection::Basic => div()
@@ -318,7 +318,7 @@ pub(super) fn connection_editor_ssh_section(
 
 fn ssh_basic(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -360,7 +360,7 @@ fn ssh_authentication(
     section: ConnectionEditorSectionContext<'_>,
     otp_label: String,
     auth_options: Vec<ConnectionEditorChoice>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -610,7 +610,7 @@ fn ssh_network(
     section: ConnectionEditorSectionContext<'_>,
     proxy_label: String,
     jump_label: String,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -666,7 +666,7 @@ fn ssh_network(
 
 fn ssh_forwarding(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -1127,7 +1127,7 @@ fn ssh_forwarding(
 
 fn ssh_post_login(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -1191,7 +1191,7 @@ fn ssh_post_login(
 
 fn ssh_terminal(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -1330,7 +1330,7 @@ fn ssh_terminal(
 
 fn ssh_sftp(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,
@@ -1417,7 +1417,7 @@ fn ssh_sftp(
 
 fn ssh_algorithms(
     section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<NyaTermApp>,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
         palette,

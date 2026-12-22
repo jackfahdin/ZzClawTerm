@@ -9,14 +9,14 @@ use super::super::common::{
     NetworkItemMenuConfig, network_item_overflow_menu, network_move_menu_items,
 };
 use super::helpers::proxy_protocol_label;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::NetworkTab;
 use zzclawterm_core::{ProxyConfig, truncate_preview};
 
 pub(in crate::features::pages::tunnels) fn proxy_network_row(
     proxy: &ProxyConfig,
-    app: &NyaTermApp,
-    cx: &mut Context<NyaTermApp>,
+    app: &ZzClawTermApp,
+    cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let palette = app.theme_palette();
     let is_command = proxy.protocol == "proxycommand";

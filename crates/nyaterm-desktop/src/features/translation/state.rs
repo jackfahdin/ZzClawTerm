@@ -53,7 +53,7 @@ impl TranslateJobRequest {
 pub(in crate::features) struct TranslationFeatureState {
     dialog: Option<TranslationDialogState>,
     tx: UnboundedSender<TranslateJobResult>,
-    /// Taken once by `NyaTermApp::start_translation_event_drain`, which owns
+    /// Taken once by `ZzClawTermApp::start_translation_event_drain`, which owns
     /// delivery from then on. `None` afterwards, so a second start is a no-op.
     rx: Option<UnboundedReceiver<TranslateJobResult>>,
     provider: String,

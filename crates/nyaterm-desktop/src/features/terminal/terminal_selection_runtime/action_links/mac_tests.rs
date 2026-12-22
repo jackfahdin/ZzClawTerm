@@ -12,7 +12,7 @@ use zzclawterm_transport::TelnetSessionConfig;
 use zzclawterm_ui::nya_root;
 
 use crate::action_links::{ActionLinkPlatform, ActionLinkTarget, actions_for_match_on};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::{app_with_visible_local_session, session_focus_test_window};
 use crate::models::{
     ActionLinkMenuAction, ActionLinkMenuState, SessionLaunchConfig, TerminalFrameEvent,
@@ -276,7 +276,7 @@ fn mac_copy_never_touches_the_wire_and_the_default_keeps_the_source_spelling(
 }
 
 struct MenuHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
 }
 
 impl Render for MenuHost {

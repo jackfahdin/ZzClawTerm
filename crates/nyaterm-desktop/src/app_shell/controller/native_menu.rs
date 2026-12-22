@@ -64,7 +64,7 @@ impl NativeMenuProjection {
         ready: bool,
         locked: bool,
         keymap_revision: u64,
-        app: Option<&crate::features::NyaTermApp>,
+        app: Option<&crate::features::ZzClawTermApp>,
         cx: &App,
     ) -> Self {
         let menus = [
@@ -429,7 +429,7 @@ impl DesktopController {
         cx: &mut Context<Self>,
     ) -> Option<(
         gpui::AnyWindowHandle,
-        gpui::Entity<crate::features::NyaTermApp>,
+        gpui::Entity<crate::features::ZzClawTermApp>,
     )> {
         let projection = self.native_menu_projection(cx);
         if !projection.command_enabled(command) {

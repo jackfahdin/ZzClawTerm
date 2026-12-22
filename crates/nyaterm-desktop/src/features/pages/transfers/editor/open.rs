@@ -1,7 +1,7 @@
 use super::super::helpers::remote_file_name;
 use super::helpers::{RemoteFileTextKind, open_local_path_with_editor, remote_file_text_kind};
 use super::workspace::{ExternalEditWorkspace, prepare_external_edit_workspace};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferEditorField, TransferEditorState, TransferJobEvent, TransferJobKind, TransferJobOutput,
     TransferJobResult, TransferJobState, TransferJobStatus, TransferUnknownFileState,
@@ -14,7 +14,7 @@ use zzclawterm_files::sftp::{
 };
 use std::path::Path;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn enabled_transfer_file_ai_actions_for_entry(
         &self,
         entry: &SftpFileEntry,

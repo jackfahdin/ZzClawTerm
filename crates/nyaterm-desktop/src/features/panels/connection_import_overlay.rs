@@ -9,11 +9,11 @@ use gpui::{
 use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaInputShell};
 
 use crate::features::connections::MobaImportSlot;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup, view_widgets::zzclawterm_app_icon};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup, view_widgets::zzclawterm_app_icon};
 use crate::models::ConnectionImportSource;
 use crate::theme::ThemePalette;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_mobaxterm_password_dialog(
         &mut self,
         window: &mut Window,
@@ -431,7 +431,7 @@ impl NyaTermApp {
                                             .text_xs()
                                             .font_weight(FontWeight(600.))
                                             .text_color(rgb(palette.text))
-                                            .child("NyaTerm (.nya)"),
+                                            .child("ZzClawTerm (.nya)"),
                                     )
                                     .child(
                                         div()

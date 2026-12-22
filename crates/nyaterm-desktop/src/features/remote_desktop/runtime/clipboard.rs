@@ -1,5 +1,5 @@
 mod worker;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::TransferJobKind;
 use crate::models::TransferJobStatus;
 use gpui::Context;
@@ -11,7 +11,7 @@ pub(in crate::features::remote_desktop) use worker::ClipboardWorker;
 
 pub(super) const CLIPBOARD_POLL_INTERVAL: Duration = Duration::from_millis(250);
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn revoke_rdp_clipboard(
         &mut self,
         session_id: Option<&str>,

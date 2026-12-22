@@ -8,14 +8,14 @@ use zzclawterm_transport::SessionInfo;
 use rust_i18n::t;
 
 use crate::features::{
-    NyaTermApp, formatting::compact_id, formatting::recent_terminal_output,
+    ZzClawTermApp, formatting::compact_id, formatting::recent_terminal_output,
     formatting::session_kind_label, runtime_jobs::AiChatJobResult, runtime_jobs::AiChatWorkerEvent,
 };
 use crate::models::SessionLaunchConfig;
 
 use super::super::super::ai_jobs::{AiJobRunOptions, run_ai_ask_job};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn cancel_ai_chat(&mut self, cx: &mut Context<Self>) {
         let before = self.ai_header_presentation();
         if self

@@ -3,13 +3,13 @@ use rust_i18n::t;
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, relative, rgb};
 use zzclawterm_ui::NyaButton;
 
-use super::super::super::NyaTermApp;
+use super::super::super::ZzClawTermApp;
 use crate::features::formatting::short_id;
 use crate::features::view_widgets::connection_failure::FailedConnectionTarget;
 use crate::features::view_widgets::connection_spinner;
 use crate::models::{WorkspacePaneNode, WorkspaceSplitDirection};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn workspace_reconnect_pending_state(&self, session_id: &str) -> impl IntoElement {
         let palette = self.theme_palette();
         let name = self
@@ -347,7 +347,7 @@ mod tests {
     };
     use zzclawterm_core::test_support::TestTempDir;
 
-    use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
+    use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 
     #[derive(Clone, Copy, Debug)]
     enum Stage {
@@ -360,7 +360,7 @@ mod tests {
     }
 
     struct WorkspaceBackgroundFixture {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         stage: Stage,
     }
 

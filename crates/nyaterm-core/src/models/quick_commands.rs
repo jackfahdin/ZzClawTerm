@@ -49,7 +49,7 @@ impl Default for QuickCommandSegmentedSend {
 impl QuickCommandSegmentedSend {
     pub fn validate(&self) -> Result<(), String> {
         if self.unsupported.is_some() || self.version != 1 {
-            return Err("Unsupported or invalid segmented-send configuration; update NyaTerm before using it".into());
+            return Err("Unsupported or invalid segmented-send configuration; update ZzClawTerm before using it".into());
         }
         Ok(())
     }

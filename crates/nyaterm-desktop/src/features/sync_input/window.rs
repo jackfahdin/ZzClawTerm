@@ -7,20 +7,20 @@ use gpui::{
 use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{
     ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
     child_window_options, child_window_root, focus_child_window_shell_if_idle,
 };
 
 struct SyncGroupsWindow {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     chrome: ChildWindowChrome,
     _app_subscription: Subscription,
 }
 
 impl SyncGroupsWindow {
-    fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let subscription = cx.observe(&app, |_, _, cx| cx.notify());
         Self {
             app,
@@ -94,7 +94,7 @@ impl Render for SyncGroupsWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn open_sync_groups(
         &mut self,
         window: &mut Window,
@@ -104,7 +104,7 @@ impl NyaTermApp {
             activate_child_window(
                 &cx.entity(),
                 handle,
-                |app: &mut NyaTermApp| Some(&mut app.sync_input.window),
+                |app: &mut ZzClawTermApp| Some(&mut app.sync_input.window),
                 cx,
             );
             return;
@@ -133,7 +133,7 @@ impl NyaTermApp {
     }
 }
 
-fn close_sync_groups_window(app: &Entity<NyaTermApp>, window: &Window, cx: &mut App) {
+fn close_sync_groups_window(app: &Entity<ZzClawTermApp>, window: &Window, cx: &mut App) {
     // A delayed close callback must never clear a replacement window's slot.
     let id = window.window_handle().window_id();
     app.update(cx, |app, cx| {
@@ -148,7 +148,7 @@ fn close_sync_groups_window(app: &Entity<NyaTermApp>, window: &Window, cx: &mut 
     });
 }
 
-fn open_sync_groups_window(app: Entity<NyaTermApp>, cx: &mut App) {
+fn open_sync_groups_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
     let spec = ChildWindowSpec::modal_editor(t!("syncGroup.title").to_string(), 960., 640.)
         .min_size(760., 480.);
     let chrome = spec.chrome();

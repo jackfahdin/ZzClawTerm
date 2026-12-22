@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::prelude::{FluentBuilder, ParentElement, Styled};
 use gpui::{Context, Div, div, px, rgb};
 use zzclawterm_remote_desktop::spice::keyboard::GuestShortcut;
@@ -6,7 +6,7 @@ use zzclawterm_remote_desktop::spice::protocol::SpiceTransferState;
 use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn spice_toolbar(&self, id: &str, cx: &mut Context<Self>) -> Option<Div> {
         let spice = self.remote_desktop.sessions.get(id)?.spice.as_ref()?;
         let palette = self.theme_palette();

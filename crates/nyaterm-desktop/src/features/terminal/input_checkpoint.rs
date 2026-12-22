@@ -1,6 +1,6 @@
 //! Live shell evidence shared by completion and history fill.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 use zzclawterm_core::terminal::editing::EditPhase;
 use zzclawterm_terminal::{TerminalSnapshot, editing::resolve_input};
@@ -12,7 +12,7 @@ pub(super) struct HistoryPasteContext {
     input_version: Option<u64>,
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn history_paste_context(
         &mut self,
         session_id: &str,

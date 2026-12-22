@@ -1,7 +1,7 @@
 //! Host scan child window.
 //!
 //! The window owns presentation only: it reads the row snapshot the state
-//! publishes, and every mutation goes through `NyaTermApp` (start/stop, open
+//! publishes, and every mutation goes through `ZzClawTermApp` (start/stop, open
 //! port scan, create connection). Nothing here touches the network stack.
 
 use std::net::Ipv4Addr;
@@ -22,7 +22,7 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::target_error_message;
 use crate::features::networktools::ping::view::{LocalIpOption, usable_local_ipv4};
 use crate::features::view_widgets::{
@@ -59,7 +59,7 @@ struct HostScanDrawer {
 }
 
 pub struct HostScanWindow {
-    pub app: Entity<NyaTermApp>,
+    pub app: Entity<ZzClawTermApp>,
     pub focus: FocusHandle,
     chrome: ChildWindowChrome,
     /// Built once on first open and kept for the window's lifetime, so reopening
@@ -83,7 +83,7 @@ pub struct HostScanWindow {
 }
 
 impl HostScanWindow {
-    pub fn new(app: Entity<NyaTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    pub fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
         let app_subscription = cx.observe(&app, |this, app, cx| {
             this.sync_locale(cx);
             this.apply_target_request(&app, cx);
@@ -140,7 +140,7 @@ impl HostScanWindow {
     /// Put a target chosen in another tool (the ping sweep) into the drawer
     /// draft. The generation keeps a repeated app notification from overwriting
     /// targets the user typed afterwards.
-    fn apply_target_request(&mut self, app: &Entity<NyaTermApp>, cx: &mut Context<Self>) {
+    fn apply_target_request(&mut self, app: &Entity<ZzClawTermApp>, cx: &mut Context<Self>) {
         let request = app.read(cx).networktools.host_scan.target_request.clone();
         let Some((id, ip)) = request else {
             return;
@@ -789,11 +789,11 @@ impl Render for HostScanWindow {
 // open_host_scan_window_now — deferred entry point
 // ============================================================================
 
-pub fn open_host_scan_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
+pub fn open_host_scan_window_now(app: Entity<ZzClawTermApp>, cx: &mut App) {
     let state = app.read(cx).networktools.host_scan.is_open();
     if state {
         if let Some(handle) = app.read(cx).networktools.host_scan.window.handle() {
-            let slot: fn(&mut NyaTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
+            let slot: fn(&mut ZzClawTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
                 |a| Some(&mut a.networktools.host_scan.window);
             activate_child_window(&app, handle, slot, cx);
         }

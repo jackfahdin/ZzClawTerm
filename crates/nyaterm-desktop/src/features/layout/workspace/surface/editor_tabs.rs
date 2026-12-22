@@ -6,11 +6,11 @@ use zzclawterm_ui::tab_close::NyaTabCloseButton;
 use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaTooltip};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::{SessionTabDragPreview, WorkspaceTabDragPayload};
 use crate::models::WorkspaceTabId;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn editor_strip_tab(
         &mut self,
         id: String,

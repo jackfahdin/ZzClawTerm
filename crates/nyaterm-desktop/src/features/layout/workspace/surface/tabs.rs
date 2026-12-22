@@ -11,7 +11,7 @@ use gpui::{
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{NyaHoverCard, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::{
     NewSessionMenuAnchor, SessionTabDragPreview, WorkspaceTabDragPayload,
 };
@@ -68,7 +68,7 @@ fn tab_strip_overflows(
 /// A view boundary keeps animation frames inside the strip. The application
 /// remains the owner of sessions; this view only adapts its presentation.
 struct SessionTabStrip {
-    app: gpui::WeakEntity<NyaTermApp>,
+    app: gpui::WeakEntity<ZzClawTermApp>,
     group: Option<String>,
 }
 
@@ -83,7 +83,7 @@ impl gpui::Render for SessionTabStrip {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn pending_session_tab(
         &mut self,
         request_id: String,
@@ -585,7 +585,7 @@ impl NyaTermApp {
         } else {
             self.shell_surface_color(palette.hover)
         };
-        // Match the Zed tab affordance through NyaTerm's theme projection:
+        // Match the Zed tab affordance through ZzClawTerm's theme projection:
         // the whole target uses the theme hover surface and the insertion
         // edge uses the focus/drag border color.
         let drag_target_bg = self.shell_surface_color(palette.hover);
@@ -1431,7 +1431,7 @@ mod tests {
 
     #[test]
     fn sync_button_keeps_focus_isolates_mouse_actions_and_preserves_geometry() {
-        use crate::features::NyaTermApp;
+        use crate::features::ZzClawTermApp;
         use crate::features::test_support::app_with_visible_local_session;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{
@@ -1439,7 +1439,7 @@ mod tests {
             MouseMoveEvent, MouseUpEvent, Render, TestAppContext, div, point, prelude::*, px, size,
         };
 
-        struct Host(Entity<NyaTermApp>);
+        struct Host(Entity<ZzClawTermApp>);
         impl Render for Host {
             fn render(
                 &mut self,

@@ -50,7 +50,7 @@ __zzclawterm_install_prompt full || true
 __zzclawterm_local_cwd() {
     local ret=$?
     if [ -n "${NYATERM_BASH_HOOKS_READY:-}" ] && [ -n "${NYATERM_LOCAL_IDENTITY:-}" ]; then
-        printf '\033]7777;NyaTermShell:%s\007' "$NYATERM_LOCAL_IDENTITY"
+        printf '\033]7777;ZzClawTermShell:%s\007' "$NYATERM_LOCAL_IDENTITY"
         unset NYATERM_LOCAL_IDENTITY
     fi
     local path=$PWD
@@ -86,7 +86,7 @@ cat > "$zzclawterm_dir/fish" <<'NYATERM_FISH_EOF' || exec "$zzclawterm_shell" "$
 __NYATERM_FISH_FULL__
 function __zzclawterm_local_cwd --on-event fish_prompt
     if set -q NYATERM_FISH_HOOKS_READY; and set -q NYATERM_LOCAL_IDENTITY
-        printf '\033]7777;NyaTermShell:%s\007' "$NYATERM_LOCAL_IDENTITY"
+        printf '\033]7777;ZzClawTermShell:%s\007' "$NYATERM_LOCAL_IDENTITY"
         set -e NYATERM_LOCAL_IDENTITY
     end
     printf '\033]7;file://localhost%s\007' (string replace -a -- '%' '%25' $PWD)
@@ -141,7 +141,7 @@ __NYATERM_ZSH_FULL__
 __zzclawterm_install_prompt full || true
 __zzclawterm_local_cwd() {
     if [[ -n ${NYATERM_ZSH_HOOKS_READY:-} && -n ${NYATERM_LOCAL_IDENTITY:-} ]]; then
-        printf '\033]7777;NyaTermShell:%s\007' "$NYATERM_LOCAL_IDENTITY"
+        printf '\033]7777;ZzClawTermShell:%s\007' "$NYATERM_LOCAL_IDENTITY"
         unset NYATERM_LOCAL_IDENTITY
     fi
     printf '\033]7;file://localhost%s\007' "${PWD//%/%25}"

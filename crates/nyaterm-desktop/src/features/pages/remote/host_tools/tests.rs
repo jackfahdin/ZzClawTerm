@@ -1,6 +1,6 @@
 use super::{HostToolKind, HostToolsPanel};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote::remote_runtime::host_tools::host_tool_nav_item;
 use gpui::{AppContext as _, Entity, TestAppContext};
 use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 fn setup(
     cx: &mut TestAppContext,
     executor: Arc<ControlledExecutor>,
-) -> (Entity<NyaTermApp>, Entity<HostToolsPanel>) {
+) -> (Entity<ZzClawTermApp>, Entity<HostToolsPanel>) {
     // The production scheduler uses real workers; permit their oneshot wakeups.
     cx.executor().allow_parking();
     let root = std::env::temp_dir().join(format!("zzclawterm-host-tools-regression-{}", uuid()));
@@ -29,7 +29,7 @@ fn setup(
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     let panel = cx.update_entity(&app, |app, cx| {
         let panel = app.host_tool_panels.entity(HostToolKind::Ports).clone();
         panel.update(cx, |panel, cx| {
@@ -57,7 +57,7 @@ fn wait_for(
     }
 }
 
-fn register_host_session(app: &mut NyaTermApp, id: &str, ssh: bool) {
+fn register_host_session(app: &mut ZzClawTermApp, id: &str, ssh: bool) {
     app.session.register_session_metadata(
         id,
         crate::models::SessionRuntimeMetadata {

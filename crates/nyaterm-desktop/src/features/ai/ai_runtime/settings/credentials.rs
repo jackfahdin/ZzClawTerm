@@ -1,8 +1,8 @@
 use gpui::Context;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Apply an edit from one of a credential's inputs.
     ///
     /// `rest` is what follows `ai.credential.` in the field id: the credential

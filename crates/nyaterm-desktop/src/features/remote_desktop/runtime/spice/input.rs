@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::runtime::input::{display_transform, logical_point};
 use crate::models::SessionLaunchConfig;
 use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput, SpiceMouseMode};
@@ -7,7 +7,7 @@ use zzclawterm_remote_desktop::{
     RemoteWheelAxis,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::remote_desktop) fn is_spice_session(&self, id: &str) -> bool {
         self.session
             .metadata(id)

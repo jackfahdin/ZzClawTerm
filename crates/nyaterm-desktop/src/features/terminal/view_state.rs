@@ -569,7 +569,7 @@ impl TerminalFeatureState {
     }
 }
 
-impl crate::features::NyaTermApp {
+impl crate::features::ZzClawTermApp {
     /// Reconcile after layout, settings, transfer and main-window activation changes.
     pub(in crate::features) fn sync_terminal_attention(
         &mut self,

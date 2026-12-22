@@ -92,7 +92,7 @@ class DeliveryTests(unittest.TestCase):
         hashes = release_channel.checksums(self.dist)
         self.assertEqual(
             {name for name in hashes if "_glibc231" in name},
-            {f"NyaTerm_{self.version}_linux_{arch}_glibc231{suffix}"
+            {f"ZzClawTerm_{self.version}_linux_{arch}_glibc231{suffix}"
              for arch in ("x64", "arm64") for suffix in (".tar.gz", ".deb")},
         )
         manifest = json.loads((self.dist / "downloads.json").read_text())
@@ -435,7 +435,7 @@ class SnapshotTests(unittest.TestCase):
                 self.info["isDraft"] = False
             self.events.append("notes")
         elif operation == "create":
-            self.info = {"name": "NyaTerm Main Snapshot", "body": "Uploading", "isDraft": True, "isPrerelease": True}
+            self.info = {"name": "ZzClawTerm Main Snapshot", "body": "Uploading", "isDraft": True, "isPrerelease": True}
         elif operation == "delete":
             self.info = None
             self.assets = {}

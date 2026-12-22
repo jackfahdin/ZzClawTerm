@@ -9,7 +9,7 @@ use gpui::{App, Bounds, Context, FontWeight, Pixels, Point, px};
 
 use zzclawterm_core::TerminalViewportInsets;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::shell::configured_appearance_font_stack;
 use crate::features::terminal::state::TerminalFontMetricsCache;
 use crate::features::terminal::terminal_surface_entity::{
@@ -73,7 +73,7 @@ fn spaced_cell_size(
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_cell_size(&self) -> (f32, f32) {
         let (cell_w, cell_h) = self
             .terminal
@@ -587,7 +587,7 @@ impl NyaTermApp {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn terminal_line_number_digits_for_session(
         &self,
         session_id: Option<&str>,

@@ -9,13 +9,13 @@ use zzclawterm_core::temporary_connection::parse_temporary_adb_link;
 use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::android::labels::device_status_label;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::temporary_ssh_link::{
     TemporaryLinkProtocol, build_temporary_serial_link, parse_temporary_ssh_link,
     parse_temporary_telnet_link,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn temporary_ssh_link_dialog_content(
         &mut self,
         cx: &mut Context<Self>,
@@ -197,7 +197,7 @@ impl NyaTermApp {
 }
 
 fn temporary_link_error_key(
-    app: &NyaTermApp,
+    app: &ZzClawTermApp,
     protocol: TemporaryLinkProtocol,
     draft: &str,
     serial_port: &str,

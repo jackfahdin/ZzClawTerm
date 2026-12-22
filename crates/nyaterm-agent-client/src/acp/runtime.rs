@@ -616,7 +616,7 @@ async fn exchange(
             "attachment history exceeds ACP message limit; start a new conversation",
         ));
     }
-    let server = server.ok_or(AgentError::Configuration("NyaTerm MCP is required"))?;
+    let server = server.ok_or(AgentError::Configuration("ZzClawTerm MCP is required"))?;
     // Private-protocol histories have no evidence of strict launch policy. Preserve them
     // as readable transcripts and require an explicit new conversation from their text.
     if legacy_session_id.is_some() {

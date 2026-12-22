@@ -1,9 +1,9 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::{ClipboardItem, Context};
 use zzclawterm_core::terminal::dynamic_title::sanitize_dynamic_title;
 use zzclawterm_terminal::{TerminalClipboardLoad, TerminalEffects};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn write_terminal_pty_responses(
         &mut self,
         session_id: &str,

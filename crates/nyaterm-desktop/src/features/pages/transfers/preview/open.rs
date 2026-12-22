@@ -5,7 +5,7 @@
 //! worker sends the finished [`PreviewContent`] back as a `TransferJobResult`,
 //! and the event drain applies it under the tab's generation guard.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::transfers::preview::decode::{decode_binary_content, decode_text_content};
 use crate::models::{
     PreviewContent, PreviewViewport, TransferJobEvent, TransferJobKind, TransferJobOutput,
@@ -17,7 +17,7 @@ use zzclawterm_files::remote_file::RemoteTextGeneration;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use rust_i18n::t;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Whether the entry menu should offer a Preview action for `entry`.
     ///
     /// Every non-directory file gets a Preview action, matching the Tauri

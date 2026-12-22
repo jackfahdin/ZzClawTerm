@@ -316,7 +316,7 @@ where
                 "application/vnd.github+json".to_string(),
             ),
             ("X-GitHub-Api-Version".to_string(), "2022-11-28".to_string()),
-            ("User-Agent".to_string(), "NyaTerm".to_string()),
+            ("User-Agent".to_string(), "ZzClawTerm".to_string()),
         ])
     }
 }

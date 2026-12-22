@@ -23,7 +23,7 @@ use super::{
     DeferredDelivery, OutputDelivery, PendingKind, PendingSession, ScriptLease, ScriptTarget,
     ScriptWriteError,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::CredentialAutofillTarget;
 
 pub(super) enum ScriptMessage {
@@ -140,7 +140,7 @@ impl Host for DesktopScriptHost {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn admit_script_request(
         &mut self,
         run: u64,

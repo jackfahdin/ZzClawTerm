@@ -5,11 +5,11 @@ use zzclawterm_core::uuid;
 use zzclawterm_transport::SessionKind;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::{SavedConnectionStartOptions, SessionStartEventRequest};
 use crate::models::SessionLaunchConfig;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn retry_failed_session_start(
         &mut self,
         request_id: String,

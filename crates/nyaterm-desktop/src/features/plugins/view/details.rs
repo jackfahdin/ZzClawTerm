@@ -172,7 +172,7 @@ impl PluginPanel {
                         palette,
                     ))
                     .child(detail_field(
-                        "NyaTerm".into(),
+                        "ZzClawTerm".into(),
                         manifest.host_version.clone(),
                         palette,
                     ));

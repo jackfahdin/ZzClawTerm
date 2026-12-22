@@ -14,7 +14,7 @@ use gpui::{
 use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
 use zzclawterm_ui::{NyaContextMenu, NyaCopy, NyaPaste, NyaSelectAll};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_runtime::TerminalMouseReportRequest;
 use crate::features::terminal::terminal_selection_runtime::{
     terminal_bounds_tracker, terminal_gutter_metrics,
@@ -24,7 +24,7 @@ use crate::models::{
     SessionLaunchConfig, TerminalPerformanceMode, TerminalPerformanceOverlay,
     terminal_action_link_matcher_key, terminal_expensive_interactions_enabled,
 };
-use crate::terminal::{NyaTerminalElement, TerminalGridSelection, TerminalLineDecorations};
+use crate::terminal::{ZzClawTerminalElement, TerminalGridSelection, TerminalLineDecorations};
 use crate::widgets::small_button;
 
 use super::decorations::terminal_action_links_for_paint_snapshot;
@@ -55,7 +55,7 @@ fn terminal_shell_placeholder_snapshot() -> std::sync::Arc<TerminalSnapshot> {
     )
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features::terminal) fn terminal_tab_key_event(
         &mut self,
         shift: bool,
@@ -637,7 +637,7 @@ impl NyaTermApp {
                 )
         } else if let Some(gutter) = gutter {
             // Fallback empty session: keep a local element path.
-            let mut grid = NyaTerminalElement::new(
+            let mut grid = ZzClawTerminalElement::new(
                 snapshot,
                 keyword_rules,
                 line_decorations,
@@ -666,7 +666,7 @@ impl NyaTermApp {
                 .child(gutter)
                 .child(div().flex_1().min_h_0().child(grid.with_fill_height(true)))
         } else {
-            let mut grid = NyaTerminalElement::new(
+            let mut grid = ZzClawTerminalElement::new(
                 snapshot,
                 keyword_rules,
                 line_decorations,
@@ -1850,13 +1850,13 @@ mod tests {
         use zzclawterm_transport::TelnetSessionConfig;
         use zzclawterm_ui::{NyaInput, NyaInputState};
 
-        use crate::features::NyaTermApp;
+        use crate::features::ZzClawTermApp;
         use crate::features::test_support::app_with_visible_local_session;
         use crate::shortcuts::{WORKSPACE_KEY_CONTEXT, rebuild_keymap};
         use crate::test_support::{TestAppCleanup, TestConfigDir};
 
         struct TerminalKeyDispatchView {
-            app: Entity<NyaTermApp>,
+            app: Entity<ZzClawTermApp>,
             input: Option<Entity<NyaInputState>>,
         }
 
@@ -1878,12 +1878,12 @@ mod tests {
                         .key_context(super::TERMINAL_KEY_CONTEXT)
                         .track_focus(&focus)
                         .on_key_down(cx.listener(
-                            |app: &mut NyaTermApp, event: &gpui::KeyDownEvent, window, cx| {
+                            |app: &mut ZzClawTermApp, event: &gpui::KeyDownEvent, window, cx| {
                                 app.handle_terminal_surface_key_down(event, window, cx);
                             },
                         ))
                         .on_key_up(cx.listener(
-                            |app: &mut NyaTermApp, event: &gpui::KeyUpEvent, window, cx| {
+                            |app: &mut ZzClawTermApp, event: &gpui::KeyUpEvent, window, cx| {
                                 if app.terminal.input.focus.is_focused(window) {
                                     app.send_terminal_key_release_event(
                                         event,
@@ -2099,7 +2099,7 @@ mod tests {
                 }
             }
             TestShortcutEffect::Navigation => {
-                let target = |app: &mut NyaTermApp, cx: &mut gpui::Context<NyaTermApp>| {
+                let target = |app: &mut ZzClawTermApp, cx: &mut gpui::Context<ZzClawTermApp>| {
                     app.terminal.view.frame_pipeline.flush_for_test();
                     app.drain_terminal_frame_events(cx);
                     app.terminal

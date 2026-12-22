@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::{app_with_visible_ssh_session, session_focus_test_window};
 use crate::models::{TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -27,7 +27,7 @@ fn directory(path: &str) -> SftpFileEntry {
     }
 }
 
-fn request(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> (String, RemoteFilePath) {
+fn request(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> (String, RemoteFilePath) {
     cx.update(|_, cx| {
         app.update(cx, |app, _| {
             app.transfer
@@ -40,7 +40,7 @@ fn request(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> (String, Rem
 }
 
 fn finish(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     cx: &mut VisualTestContext,
     id: &str,
     result: Result<Vec<SftpFileEntry>, &str>,
@@ -62,7 +62,7 @@ fn finish(
     cx.run_until_parked();
 }
 
-fn navigate(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, path: &str) -> String {
+fn navigate(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, path: &str) -> String {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_transfer_browser_directory(path.into(), window, cx);
@@ -71,7 +71,7 @@ fn navigate(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, path: &str) ->
     request(app, cx).0
 }
 
-fn with_browser(test: impl FnOnce(&Entity<NyaTermApp>, &mut VisualTestContext)) {
+fn with_browser(test: impl FnOnce(&Entity<ZzClawTermApp>, &mut VisualTestContext)) {
     let root = TestConfigDir::new("zzclawterm-browser-navigation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
@@ -101,7 +101,7 @@ fn with_browser(test: impl FnOnce(&Entity<NyaTermApp>, &mut VisualTestContext)) 
     test(&app, vcx);
 }
 
-fn assert_revealed(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, entry: &SftpFileEntry) {
+fn assert_revealed(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, entry: &SftpFileEntry) {
     cx.update(|_, cx| {
         let app = app.read(cx);
         let browser = app.transfer.browser_view();

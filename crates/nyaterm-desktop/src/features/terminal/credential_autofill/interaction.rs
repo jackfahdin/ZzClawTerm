@@ -1,9 +1,9 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{CredentialAutofillTarget, CredentialSuggestionState};
 use gpui::{Context, KeyDownEvent};
 use zzclawterm_core::CredentialPromptKind;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn dismiss_credential_suggestions(&mut self, cx: &mut Context<Self>) {
         let had_panel = self.terminal.assist.dismiss_credential_suggestions();
         if had_panel {

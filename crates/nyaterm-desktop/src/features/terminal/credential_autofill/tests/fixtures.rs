@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::credential_autofill::detection::CredentialAutofillRuntimeBacklog;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{CredentialAutofillTarget, SessionLaunchConfig};
@@ -81,7 +81,7 @@ pub(super) fn app_with_account_backed_session(
     root: &TestConfigDir,
     connection: SavedConnection,
     login_username: &str,
-) -> gpui::Entity<NyaTermApp> {
+) -> gpui::Entity<ZzClawTermApp> {
     let app = app_with_visible_local_session(cx, root.path(), SESSION_ID);
     cx.update_entity(&app, |app, _| {
         let mut metadata = app

@@ -36,7 +36,7 @@ struct PopupFocusRegistry(HashMap<WindowId, Vec<(WeakEntity<PopupMenu>, FocusHan
 
 impl Global for PopupFocusRegistry {}
 
-/// Whether a NyaTerm popup currently owns focus in this window. Entries only
+/// Whether a ZzClawTerm popup currently owns focus in this window. Entries only
 /// retain weak entities; dismissing/rebuilding controls needs no paired flags.
 pub fn nya_popup_is_active(window: &Window, cx: &mut App) -> bool {
     nya_popup_menu_is_active(window, cx) || crate::selection::select_popup_is_active(window, cx)

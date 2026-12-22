@@ -1,7 +1,7 @@
 //! Terminal fill authorization, writes, failures and echo confirmation.
 use super::paste::SuggestionPasteContext;
 use super::state::command_suggestion_item_for_selection;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::editing_payload::shell_edit_payload_with_backend;
 use crate::features::terminal::editing_state::{SnapshotEvidence, SuggestionFillRequest};
 use gpui::Context;
@@ -36,7 +36,7 @@ pub(super) fn suggestion_fill_rejection_message(reason: SuggestionFillRejection)
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn apply_selected_command_suggestion(
         &mut self,
         execute: bool,

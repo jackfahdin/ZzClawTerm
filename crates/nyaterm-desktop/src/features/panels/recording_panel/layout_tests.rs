@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::SessionLaunchConfig;
 use gpui::{
@@ -9,7 +9,7 @@ use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
 
 struct RecordingPanelHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     width: f32,
 }
 

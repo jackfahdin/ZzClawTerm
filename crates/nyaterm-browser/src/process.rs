@@ -498,7 +498,7 @@ fn terminate_job(job: &std::os::windows::io::OwnedHandle) {
     }
 }
 
-/// Puts the helper in a job object that kills it when NyaTerm dies.
+/// Puts the helper in a job object that kills it when ZzClawTerm dies.
 ///
 /// Closing stdin already covers a clean exit; the job covers the crash case,
 /// where nothing runs to close anything. Assignment is required: a process

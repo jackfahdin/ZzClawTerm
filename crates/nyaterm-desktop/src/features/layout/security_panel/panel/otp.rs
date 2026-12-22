@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
 use zzclawterm_core::truncate_preview;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::compact_id;
 use crate::theme::ThemePalette;
 use crate::widgets::empty_panel;
@@ -11,7 +11,7 @@ use crate::widgets::empty_panel;
 use super::super::super::view_helpers::format_otp_code_display;
 use super::security_auth_body_base;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn security_otp_body(
         &mut self,
         palette: ThemePalette,

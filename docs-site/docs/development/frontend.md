@@ -1,10 +1,10 @@
 # GPUI 桌面开发
 
-NyaTerm 的原生界面位于 `crates/zzclawterm-desktop`，共享控件位于 `crates/zzclawterm-ui`。这里的“桌面层”同时包含 GPUI 状态、视图、窗口交互、平台适配和后台任务结果的接入。
+ZzClawTerm 的原生界面位于 `crates/zzclawterm-desktop`，共享控件位于 `crates/zzclawterm-ui`。这里的“桌面层”同时包含 GPUI 状态、视图、窗口交互、平台适配和后台任务结果的接入。
 
 ## 入口与窗口
 
-`zzclawterm-app` 创建根窗口和 `AppShell`。存储启动完成后，`AppShell` 创建 `NyaTermApp` Entity 并启动工作区恢复。
+`zzclawterm-app` 创建根窗口和 `AppShell`。存储启动完成后，`AppShell` 创建 `ZzClawTermApp` Entity 并启动工作区恢复。
 
 设置、连接编辑、快捷命令、远程文本编辑等独立窗口通过 GPUI `open_window` 创建。窗口之间传递 Entity、typed state 或明确的回调，不使用 URL 路由或消息桥。
 
@@ -25,18 +25,18 @@ crates/zzclawterm-desktop/src/
 
 ## 状态管理
 
-`NyaTermApp` 组合各个 focused feature state。只操作一个领域的方法优先放到对应 state 上；需要通知 GPUI、访问窗口或协调多个领域时，再由 `NyaTermApp` 提供薄适配。
+`ZzClawTermApp` 组合各个 focused feature state。只操作一个领域的方法优先放到对应 state 上；需要通知 GPUI、访问窗口或协调多个领域时，再由 `ZzClawTermApp` 提供薄适配。
 
 遵守以下所有权规则：
 
 - 每份可变状态只有一个权威 owner。
-- 不在 `NyaTermApp`/feature state 和 Entity store 中维护双写镜像。
+- 不在 `ZzClawTermApp`/feature state 和 Entity store 中维护双写镜像。
 - 由视图直接读取当前状态，不在 render 中发布再读回快照。
 - 跨线程结果通过 typed event 或 typed task result 进入 GPUI update。
 
 ## 视图与控件
 
-构造 GPUI element 的 helper 留在 view 或桌面 feature 中，不要为减少 `impl NyaTermApp` 数量而把视图构造移动到纯状态模型。
+构造 GPUI element 的 helper 留在 view 或桌面 feature 中，不要为减少 `impl ZzClawTermApp` 数量而把视图构造移动到纯状态模型。
 
 普通输入、选择、菜单、开关和对话框使用 `zzclawterm-ui` 暴露的稳定组件 API。桌面 feature 不直接依赖 `gpui-kit`。普通文本字段使用 `NyaInput`/`NyaInputState` 或 `features/text_inputs.rs` 的 id registry，并为输入框提供明确尺寸。
 

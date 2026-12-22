@@ -4,10 +4,10 @@ use super::super::terminal_action_prompt_text;
 use super::{
     CompactTabActionsMenuState, TabActionPolicy, TabActionPolicyInput, TabSessionCapability,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::formatting::recent_terminal_output;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn tab_action_session_capability(&self, session_id: &str) -> Option<TabSessionCapability> {
         self.session
             .metadata(session_id)

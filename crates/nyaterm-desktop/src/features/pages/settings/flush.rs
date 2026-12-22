@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use gpui::Context;
 
-use crate::features::{FontCatalogPresentation, NyaTermApp};
+use crate::features::{FontCatalogPresentation, ZzClawTermApp};
 use crate::models::SettingsTab;
 
 use super::panel::{
@@ -11,7 +11,7 @@ use super::panel::{
     TransferSettingsPresentation,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn request_settings_panel_refresh(&mut self, cx: &mut Context<Self>) {
         if !self.settings.request_panel_refresh() {
             return;

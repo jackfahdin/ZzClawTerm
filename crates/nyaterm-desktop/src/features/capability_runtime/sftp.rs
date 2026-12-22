@@ -1,6 +1,6 @@
 use super::CapabilityRequest;
 use super::rpc::to_value_string;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -15,7 +15,7 @@ use zzclawterm_mcp_protocol::{
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn dispatch_mcp_sftp_read(
         &mut self,
         request: CapabilityRequest,

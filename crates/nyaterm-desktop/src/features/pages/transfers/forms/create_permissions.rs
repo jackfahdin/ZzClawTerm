@@ -4,13 +4,13 @@ use gpui::{
 use zzclawterm_ui::NyaCheckbox;
 use rust_i18n::t;
 
-use crate::features::{NyaTermApp, shell::gpui_code_font_family};
+use crate::features::{ZzClawTermApp, shell::gpui_code_font_family};
 use crate::models::TransferPermissionTarget;
 use crate::theme::ThemePalette;
 
 use super::{create_option_section, format_permissions_octal};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn transfer_create_permissions(
         &self,
         palette: ThemePalette,

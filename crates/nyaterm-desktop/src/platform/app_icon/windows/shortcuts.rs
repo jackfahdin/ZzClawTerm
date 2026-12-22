@@ -71,7 +71,7 @@ pub(super) fn refresh(resource: &Path) -> Result<()> {
         if path.symlink_metadata().is_ok_and(|m| m.is_file())
             && update(&path, &exe, resource).is_err()
         {
-            tracing::warn!("could not refresh NyaTerm shortcut icon");
+            tracing::warn!("could not refresh ZzClawTerm shortcut icon");
         }
     }
     Ok(())
@@ -161,7 +161,7 @@ fn taskbar_icon_shortcut_refresh_preserves_arguments_custom_art_and_other_target
     .into_iter()
     .enumerate()
     {
-        let path = dir.path().join(format!("NyaTerm {i}.lnk"));
+        let path = dir.path().join(format!("ZzClawTerm {i}.lnk"));
         let file = HSTRING::from(path.as_path());
         unsafe {
             let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;

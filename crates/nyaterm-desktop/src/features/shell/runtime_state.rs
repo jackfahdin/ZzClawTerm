@@ -58,7 +58,7 @@ pub(super) struct ShellRuntimeState {
     pub(super) terminal_input_wake_armed: bool,
     /// Incremented on every user input write so an armed wake can extend itself.
     pub(super) terminal_input_wake_generation: u64,
-    /// Full NyaTermApp shell paints (chrome + workspace structure).
+    /// Full ZzClawTermApp shell paints (chrome + workspace structure).
     pub(super) full_shell_paint_count: u64,
     /// Output frames that notified only a TerminalSurface.
     pub(super) terminal_surface_frame_notify_count: u64,
@@ -318,7 +318,7 @@ impl ShellFeatureState {
         changed
     }
 
-    /// Taken once by `NyaTermApp::start_shell_persistence_debounce`.
+    /// Taken once by `ZzClawTermApp::start_shell_persistence_debounce`.
     pub(in crate::features) fn take_persist_wake_receiver(
         &mut self,
     ) -> Option<UnboundedReceiver<()>> {

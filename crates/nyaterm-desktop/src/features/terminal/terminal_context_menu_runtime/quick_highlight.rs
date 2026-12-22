@@ -1,7 +1,7 @@
 //! One-click session highlighting: pick a swatch to color the current
 //! selection without opening the full keyword-highlight editor.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::Context;
 use zzclawterm_core::{
     KEYWORD_HIGHLIGHT_QUICK_COLORS, KeywordHighlightRule, keyword_highlight_content_key,
@@ -149,7 +149,7 @@ pub(super) fn rule_from_selection(
     })
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Which swatch (if any) currently colors exactly this selection, based on
     /// the session-level rules of the given terminal session.
     pub(in crate::features) fn selected_quick_highlight_color(

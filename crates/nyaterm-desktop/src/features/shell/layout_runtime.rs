@@ -7,14 +7,14 @@ use zzclawterm_core::models::workspace_layout::{
 use zzclawterm_ui::sizing::{UiDensity, UiMetrics};
 
 use super::state::layout::SuspendedPanelPresentation;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::ActivitySide;
 use crate::features::settings::UiLayoutSettingsUpdate;
 use crate::models::{
     ActivityBarLayoutState, BottomPanelMode, NavItem, PanelOpenMode, PanelSide, RightFocus,
 };
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn apply_imported_workspace_layout(
         &mut self,
         ui: &zzclawterm_core::WorkspaceUiState,

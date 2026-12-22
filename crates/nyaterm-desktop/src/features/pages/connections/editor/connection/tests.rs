@@ -9,7 +9,7 @@ use zzclawterm_core::{AppRuntime, Group, RuntimeMode, models::sessions::Connecti
 
 use super::groups::{connection_editor_group_menu_options, ordered_connection_groups};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::selects::PENDING_CONNECTION_GROUP_VALUE;
 use crate::models::{
     ConnectionEditorCredentialOverlay, ConnectionEditorField, ConnectionEditorForwardingTab,
@@ -18,7 +18,7 @@ use crate::models::{
 use crate::test_support::TestConfigDir;
 
 struct EditorHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     width: f32,
     height: f32,
     font_size: f32,
@@ -26,7 +26,7 @@ struct EditorHost {
 }
 
 struct AlgorithmListHost {
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     tab: crate::models::ConnectionEditorSshAlgorithmTab,
 }
 
@@ -88,7 +88,7 @@ impl Render for EditorHost {
     }
 }
 
-fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
+fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.to_path_buf(),
@@ -101,7 +101,7 @@ fn test_app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 fn hosted_editor<'a>(
@@ -110,7 +110,7 @@ fn hosted_editor<'a>(
     width: f32,
     height: f32,
     font_size: f32,
-) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
+) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext) {
     let app = test_app(cx, root);
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
@@ -133,7 +133,7 @@ fn hosted_editor<'a>(
     (app, vcx)
 }
 
-fn draw_editor(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
+fn draw_editor(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| {
         app.update(cx, |_, cx| cx.notify());
         _ = window.draw(cx);
@@ -604,7 +604,7 @@ fn connection_editor_group_menu_options_select_existing_group_without_pending_gr
 }
 
 fn visible_password_eye(
-    app: &Entity<NyaTermApp>,
+    app: &Entity<ZzClawTermApp>,
     vcx: &mut VisualTestContext,
 ) -> gpui::Bounds<gpui::Pixels> {
     app.read_with(vcx, |app, _| app.connection_state.editor_scroll())
@@ -3236,7 +3236,7 @@ fn browser_editor_native_probe() {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+        let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
         app.update(cx, |app, cx| {
             app.sync_component_theme(cx);
             let mut draft = editor(None, None);

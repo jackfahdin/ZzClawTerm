@@ -76,7 +76,7 @@ impl Transport {
                 // connection reset on the next object request.
                 .pool_idle_timeout(Duration::from_secs(15))
                 .redirect_policy(zed_reqwest::redirect::Policy::none())
-                .user_agent("NyaTerm")
+                .user_agent("ZzClawTerm")
                 .build()
                 .map_err(transport_error)?,
             webdav: webdav

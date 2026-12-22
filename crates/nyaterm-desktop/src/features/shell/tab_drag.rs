@@ -5,12 +5,12 @@ use gpui::{
 
 use super::tab_mouse::WorkspaceTabDragPayload;
 use crate::app_shell::tab_drag::{TabDragSource, release_at, screen_bounds};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 
 #[cfg(test)]
 mod tests;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn drop_session_tab_on_strip(
         &mut self,
         payload: &WorkspaceTabDragPayload,

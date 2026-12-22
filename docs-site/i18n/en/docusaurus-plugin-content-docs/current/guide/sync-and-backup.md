@@ -12,7 +12,7 @@ Apply and publication retain the existing workflow: business changes commit atom
 
 The sections below describe snapshot mode and provider setup.
 
-NyaTerm's **Cloud Sync** synchronizes encrypted application configuration across devices.
+ZzClawTerm's **Cloud Sync** synchronizes encrypted application configuration across devices.
 
 Remote storage uses immutable snapshots and independent device commits:
 
@@ -25,7 +25,7 @@ Simultaneous device uploads preserve both commits. A subsequent check detects co
 
 Local `.nya` export / import remains the backup and migration path. Maintenance retains referenced device snapshots, unresolved branches, and staged uploads while collecting eligible older snapshots. It does not delete existing `backups/` objects. Retained sync snapshots do not replace independent backups.
 
-NyaTerm currently supports these remote storage provider types:
+ZzClawTerm currently supports these remote storage provider types:
 
 - **WebDAV**
 - **S3-compatible** storage
@@ -41,7 +41,7 @@ Before using **Settings → Cloud Sync**, you must first set a **Master Password
 
 New encrypted snapshots use Argon2id with a random salt and AES-256-GCM. The version header, KDF parameters, salt, and nonce are authenticated along with the payload.
 
-Existing NyaTerm and Dragonfly ciphertext remains readable. The next actual upload or explicit overwrite writes the new envelope; an unchanged-content check does not rewrite old ciphertext. Upgrade every participating device before publishing new-format snapshots: older clients cannot decrypt them or participate in the new concurrency protocol. Keep a local `.nya` backup before upgrading.
+Existing ZzClawTerm and Dragonfly ciphertext remains readable. The next actual upload or explicit overwrite writes the new envelope; an unchanged-content check does not rewrite old ciphertext. Upgrade every participating device before publishing new-format snapshots: older clients cannot decrypt them or participate in the new concurrency protocol. Keep a local `.nya` backup before upgrading.
 
 An old sync baseline cannot prove that all entities are unchanged. The first check after upgrade can therefore require explicit conflict resolution, protecting VNC trust records and extension data omitted by the historical change hash.
 
@@ -84,7 +84,7 @@ No matter which provider you use, start by checking these fields:
 These have specific meanings:
 
 - **Device Name** is written into snapshot metadata so you can tell which device uploaded it
-- **Remote Namespace** is the top-level path prefix NyaTerm uses for the cloud sync snapshot inside the selected provider
+- **Remote Namespace** is the top-level path prefix ZzClawTerm uses for the cloud sync snapshot inside the selected provider
 
 ### WebDAV
 
@@ -95,7 +95,7 @@ When the provider is **WebDAV**, you will typically configure:
 - **Username**
 - **Password**
 
-WebDAV authentication supports both **Basic** and **Digest** auth. NyaTerm switches to Digest when the server requires it, improving compatibility with NAS / gateways that mandate Digest.
+WebDAV authentication supports both **Basic** and **Digest** auth. ZzClawTerm switches to Digest when the server requires it, improving compatibility with NAS / gateways that mandate Digest.
 
 ### S3-compatible storage
 
@@ -112,7 +112,7 @@ When the provider is **S3-compatible**, you will typically configure:
 
 ### Gitee Snippet
 
-When the provider is **Gitee Snippet**, NyaTerm stores encrypted cloud sync objects in a Gitee code snippet.
+When the provider is **Gitee Snippet**, ZzClawTerm stores encrypted cloud sync objects in a Gitee code snippet.
 
 Gitee's file-count limit includes snapshots, device commits, and pending markers. Many devices or unresolved branches may require a new snippet or another provider; synchronization never deletes unresolved branches to make room.
 
@@ -123,7 +123,7 @@ You will typically configure:
 
 ### GitHub Gist
 
-When the provider is **GitHub Gist**, NyaTerm authorizes GitHub with device flow and stores encrypted cloud sync objects in a private Gist.
+When the provider is **GitHub Gist**, ZzClawTerm authorizes GitHub with device flow and stores encrypted cloud sync objects in a private Gist.
 
 You will typically:
 
@@ -131,11 +131,11 @@ You will typically:
 - enter the device code on the GitHub authorization page
 - grant the `gist` scope
 
-During the GitHub device-flow authorization, NyaTerm creates and fills in a private Gist when no Gist ID is configured. When a Gist ID already exists, it validates and reuses that Gist.
+During the GitHub device-flow authorization, ZzClawTerm creates and fills in a private Gist when no Gist ID is configured. When a Gist ID already exists, it validates and reuses that Gist.
 
 ### Google Drive / OneDrive / AliyunDrive
 
-When the provider is **Google Drive**, **OneDrive**, or **AliyunDrive**, NyaTerm uses native desktop HTTP adapters to access the selected drive service.
+When the provider is **Google Drive**, **OneDrive**, or **AliyunDrive**, ZzClawTerm uses native desktop HTTP adapters to access the selected drive service.
 
 The current implementation expects OAuth credentials to be entered manually:
 
@@ -163,7 +163,7 @@ A good habit is to run **Test Connection** before enabling any automatic strateg
 
 ### Check on startup
 
-When enabled, NyaTerm checks the remote provider during startup to see whether a newer sync snapshot already exists.
+When enabled, ZzClawTerm checks the remote provider during startup to see whether a newer sync snapshot already exists.
 
 Typical outcomes include:
 
@@ -176,13 +176,13 @@ All providers, including GitHub Gist, also check every 15 minutes and when a win
 
 ### Auto-pull remote changes
 
-When **Auto Pull Remote Changes** is enabled, if startup check or sync check finds that only the remote side changed, NyaTerm automatically pulls and applies the current remote snapshot.
+When **Auto Pull Remote Changes** is enabled, if startup check or sync check finds that only the remote side changed, ZzClawTerm automatically pulls and applies the current remote snapshot.
 
-This only handles cases with no unsynchronized local changes. Active sessions and unsaved settings drafts defer application until it is safe. If both local and remote changed, NyaTerm still enters conflict state instead of choosing one side automatically.
+This only handles cases with no unsynchronized local changes. Active sessions and unsaved settings drafts defer application until it is safe. If both local and remote changed, ZzClawTerm still enters conflict state instead of choosing one side automatically.
 
 ### Auto-push after local changes
 
-When enabled, NyaTerm automatically pushes a snapshot after supported local configuration changes are saved, using a debounce window.
+When enabled, ZzClawTerm automatically pushes a snapshot after supported local configuration changes are saved, using a debounce window.
 
 You can control:
 
@@ -224,7 +224,7 @@ A typical example looks like this:
 - Device B already pushed a newer sync snapshot to the cloud
 - Device A then tries to push or performs a startup check and discovers both sides changed
 
-When this happens, NyaTerm can show conflict details such as:
+When this happens, ZzClawTerm can show conflict details such as:
 
 - local snapshot hash
 - remote revision

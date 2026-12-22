@@ -1,14 +1,14 @@
 use super::effects::{
     ExternalUploadStart, ExternalWatchStart, TransferEventContext, TransferEventEffects,
 };
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::{
     TransferExternalSyncPromptState, TransferJobEvent, TransferJobKind, TransferJobOutput,
     TransferJobState, TransferJobStatus,
 };
 use gpui::{Context, Window};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn apply_transfer_external_edit_event(
         &mut self,
         event: TransferJobEvent,

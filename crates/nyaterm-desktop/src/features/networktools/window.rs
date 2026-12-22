@@ -17,7 +17,7 @@ use zzclawterm_ui::notification::NyaNotificationKind;
 use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;
 use crate::features::view_widgets::{
     ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_header,
@@ -26,7 +26,7 @@ use crate::features::view_widgets::{
 
 pub(in crate::features) struct NetworkToolsConfigWindow {
     kind: NetworkToolKind,
-    app: Entity<NyaTermApp>,
+    app: Entity<ZzClawTermApp>,
     shell_focus: FocusHandle,
     chrome: ChildWindowChrome,
     _app_subscription: Subscription,
@@ -35,7 +35,7 @@ pub(in crate::features) struct NetworkToolsConfigWindow {
 impl NetworkToolsConfigWindow {
     fn new(
         kind: NetworkToolKind,
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         chrome: ChildWindowChrome,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -100,7 +100,7 @@ impl Render for NetworkToolsConfigWindow {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn activate_networktools_config_window(
         &mut self,
         kind: NetworkToolKind,
@@ -112,7 +112,7 @@ impl NyaTermApp {
         activate_child_window(
             &cx.entity(),
             handle,
-            move |app: &mut NyaTermApp| app.networktools.config_window_slot(kind),
+            move |app: &mut ZzClawTermApp| app.networktools.config_window_slot(kind),
             cx,
         );
         true
@@ -227,7 +227,7 @@ impl NyaTermApp {
     }
 }
 
-fn open_networktools_config_now(app: Entity<NyaTermApp>, kind: NetworkToolKind, cx: &mut App) {
+fn open_networktools_config_now(app: Entity<ZzClawTermApp>, kind: NetworkToolKind, cx: &mut App) {
     let (pending, open) = {
         let state = &app.read(cx).networktools;
         (

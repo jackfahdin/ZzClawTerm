@@ -13,10 +13,10 @@ use zzclawterm_ui::{
 use rust_i18n::t;
 
 use super::{AiPanel, AiPanelSnapshot};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::TextInputSetup;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn toggle_ai_model_picker(
         &mut self,
         window: &mut gpui::Window,

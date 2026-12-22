@@ -1,9 +1,9 @@
 {
-  "root": "NyaTerm-portable",
+  "root": "ZzClawTerm-portable",
   "marker": "zzclawterm-portable",
   "data_placeholder": "data/.keep",
   "program_files": [
-    "NyaTerm.exe",
+    "ZzClawTerm.exe",
     "LICENSE",
     "VERSION"
   ],

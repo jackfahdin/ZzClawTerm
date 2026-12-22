@@ -3,7 +3,7 @@ mod state;
 
 pub(in crate::features) use state::FtpFeatureState;
 
-impl crate::features::NyaTermApp {
+impl crate::features::ZzClawTermApp {
     pub(in crate::features) fn register_ftp_service(
         &mut self,
         id: String,

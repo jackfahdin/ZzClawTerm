@@ -13,7 +13,7 @@ use gpui::{
 };
 use zzclawterm_core::truncate_preview;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::remote::HostToolKind;
 use crate::models::{
     ActivityBarZone, NavItem, NetworkTab, PanelOpenMode, PanelSide, RightFocus, SecurityAuthTab,
@@ -46,7 +46,7 @@ fn side_panel_stack_render_mode(overlay: Option<NavItem>) -> SidePanelStackRende
         .unwrap_or(SidePanelStackRenderMode::Stack)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_browser_is_visible(&self) -> bool {
         [PanelSide::Left, PanelSide::Right].into_iter().any(|side| {
             if self.shell.panel_is_floating() {
@@ -1745,7 +1745,7 @@ mod tests {
         point, px,
     };
 
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{NavItem, PanelOpenMode, PanelSide, SettingsTab};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -1753,7 +1753,7 @@ mod tests {
     use super::{SidePanelStackRenderMode, side_panel_stack_render_mode};
 
     struct FloatingPanelFixture {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         width: f32,
         side: PanelSide,
     }
@@ -1775,12 +1775,12 @@ mod tests {
     }
 
     struct PanelStackFixture {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         side: PanelSide,
         height: f32,
     }
 
-    struct StatsHeaderFixture(Entity<NyaTermApp>);
+    struct StatsHeaderFixture(Entity<ZzClawTermApp>);
 
     impl Render for StatsHeaderFixture {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -1822,7 +1822,7 @@ mod tests {
     }
 
     struct AiPanelHeaderFixture {
-        app: Entity<NyaTermApp>,
+        app: Entity<ZzClawTermApp>,
         side: PanelSide,
         width: f32,
     }

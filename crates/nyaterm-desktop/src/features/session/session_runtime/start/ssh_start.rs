@@ -1,4 +1,4 @@
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::{SessionStartSuccess, submit_session_start_job};
 use crate::features::session::SavedConnectionStartOptions;
 use crate::features::session::session_runtime::PendingSessionStartRegistration;
@@ -13,7 +13,7 @@ use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid}
 use zzclawterm_transport::{SessionKind, SshAgentStoredKeyProvider, open_ssh_multiplex_handle};
 use std::sync::Arc;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn begin_background_saved_ssh_start(
         &mut self,
         connection: SavedConnection,

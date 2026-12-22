@@ -12,7 +12,7 @@ use zzclawterm_core::models::connection::SerialConnectPrompt;
 use zzclawterm_ui::NyaDialogWindowExt as _;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::SessionStartFocusTarget;
 use crate::features::session::state::SerialConnectContinuation;
 use crate::features::session::{
@@ -28,7 +28,7 @@ const SERIAL_PROMPT_TEXT_PREFIX: &str = "serial-prompt.";
 /// port name. It only reveals the free-text field and is never used as a device.
 pub(in crate::features) const SERIAL_PROMPT_CUSTOM_PORT: &str = "__custom_port__";
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Ask for the deferred serial parameters before starting `connection`.
     ///
     /// Returns `false` when the start is deferred, which is what keeps callers
@@ -123,7 +123,7 @@ impl NyaTermApp {
     ) {
         let app = cx.weak_entity();
         cx.defer(move |cx| {
-            let _ = NyaTermApp::update_in_main_window(&app, cx, |app, window, cx| {
+            let _ = ZzClawTermApp::update_in_main_window(&app, cx, |app, window, cx| {
                 if app.session.active_id() == Some(session_id.as_str())
                     && app.session.start_reconnect_failure(&session_id).is_some()
                     && !window.has_active_nya_dialog(cx)
@@ -199,7 +199,7 @@ impl NyaTermApp {
         self.request_connection_serial_ports_refresh(cx);
         let app = cx.weak_entity();
         cx.defer(move |cx| {
-            let _ = NyaTermApp::update_in_main_window(&app, cx, |app, window, cx| {
+            let _ = ZzClawTermApp::update_in_main_window(&app, cx, |app, window, cx| {
                 app.show_serial_connect_prompt(window, cx)
             });
         });

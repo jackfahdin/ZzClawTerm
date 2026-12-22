@@ -6,7 +6,7 @@ impl QuickCommandImportPathPromptKind {
     /// which owns `tr`.
     fn prompt_label_key(self) -> &'static str {
         match self {
-            Self::ZzClawTermJson => "quickCommands.importPromptNyaTermJson",
+            Self::ZzClawTermJson => "quickCommands.importPromptZzClawTermJson",
             Self::WindTermQuickbar => "quickCommands.importPromptWindTerm",
             Self::XshellXts => "quickCommands.importPromptXshell",
         }

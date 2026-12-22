@@ -1,5 +1,5 @@
 //! Flag and timing diagnostics; never log input text or candidate contents.
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use std::time::{Duration, Instant};
 const COMMAND_SUGGESTION_INPUT_SLOW_THRESHOLD: Duration = Duration::from_millis(4);
 const COMMAND_SUGGESTION_REFRESH_SLOW_THRESHOLD: Duration = Duration::from_millis(8);
@@ -59,7 +59,7 @@ impl CommandSuggestionRefreshTiming {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(super) fn log_command_suggestion_input_diagnostic(
         &mut self,
         started_at: Instant,

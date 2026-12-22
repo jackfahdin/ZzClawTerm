@@ -1493,7 +1493,7 @@ fn digits_only(text: &str) -> String {
 
 /// Panel transitions that only rearrange security UI state.
 ///
-/// These live on the state rather than on `NyaTermApp` so closing an editor or
+/// These live on the state rather than on `ZzClawTermApp` so closing an editor or
 /// locking secrets cannot reach any other app state. Callers own the redraw.
 impl SecurityFeatureState {
     pub(in crate::features) fn close_key_editor(&mut self) {

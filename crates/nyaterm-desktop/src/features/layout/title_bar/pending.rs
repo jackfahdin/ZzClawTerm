@@ -2,11 +2,11 @@ use gpui::{AnyElement, Context, IntoElement, Window, div, px};
 use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::AiPendingScope;
 use crate::models::NavItem;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn workspace_pending_ai_scopes(&self) -> Vec<AiPendingScope> {
         self.ai
             .pending_scope_candidates()

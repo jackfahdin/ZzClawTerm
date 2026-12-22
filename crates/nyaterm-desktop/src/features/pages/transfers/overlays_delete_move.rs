@@ -2,10 +2,10 @@ use rust_i18n::t;
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, div};
 
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::TransferMoveState;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn transfer_move_dialog_content(
         &mut self,
         cx: &mut Context<Self>,

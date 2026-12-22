@@ -5,7 +5,7 @@ use zzclawterm_ui::{NyaDocumentEditorEvent, nya_root};
 
 use super::NoteEditor;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::{NyaTermApp, view_widgets::ChildWindowSpec};
+use crate::features::{ZzClawTermApp, view_widgets::ChildWindowSpec};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 #[test]
@@ -27,7 +27,7 @@ fn markdown_preview_follows_edits_and_survives_note_view_mode_changes() {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+    let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let note = NoteDocument {
         id: "preview-note".into(),

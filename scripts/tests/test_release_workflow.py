@@ -38,7 +38,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         ).group(1)
         self.assertIn("if: runner.os == 'macOS'", validation)
         self.assertIn('export NYATERM_TEST_MACOS_ARCHIVE=', validation)
-        self.assertIn('NyaTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz', validation)
+        self.assertIn('ZzClawTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz', validation)
         self.assertIn(
             "cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored",
             validation,
@@ -97,7 +97,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         preparation = jobs()["prepare_release"]
         self.assertIn('if [[ "${PRERELEASE}" == \'false\' ]]; then', preparation)
         for architecture in ("x64", "arm64"):
-            self.assertIn(f'"dist-release/NyaTerm_${{VERSION}}_windows_{architecture}.msi"', preparation)
+            self.assertIn(f'"dist-release/ZzClawTerm_${{VERSION}}_windows_{architecture}.msi"', preparation)
         self.assertIn('".msi": "application/x-msi"', (WORKFLOW.parents[2] / "scripts/release/release_io.py").read_text(encoding="utf-8"))
         installer = WORKFLOW.parents[2] / "scripts/ci/install-wix.ps1"
         self.assertIn("$version = '6.0.2'", installer.read_text(encoding="utf-8"))
@@ -174,10 +174,10 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("ubuntu-24.04-arm", focal)
         self.assertIn('"ARM64", "zzclawterm-arm64"', focal)
         self.assertIn('--target "$TARGET" --variant glibc231', focal)
-        for prefix in ("NyaTerm-linux-", "provenance-linux-"):
+        for prefix in ("ZzClawTerm-linux-", "provenance-linux-"):
             self.assertIn(prefix + "${{ matrix.arch }}-glibc231", focal)
         for arch in ("x64", "arm64"):
-            self.assertIn('"dist-release/NyaTerm_${VERSION}_linux_' + arch + '_glibc231.deb"', jobs()["prepare_release"])
+            self.assertIn('"dist-release/ZzClawTerm_${VERSION}_linux_' + arch + '_glibc231.deb"', jobs()["prepare_release"])
 
     def test_signing_job_has_no_publication_commands(self) -> None:
         preparation = jobs()["prepare_release"]

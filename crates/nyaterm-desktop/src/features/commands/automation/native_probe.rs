@@ -20,7 +20,7 @@ use zzclawterm_ui::nya_root;
 
 use super::AutomationPage;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::init_child_window_key_bindings;
 use crate::test_support::{ProbeAssets, TestConfigDir};
 
@@ -33,7 +33,7 @@ impl Render for CaptureParent {
             .bg(rgb(0x10151b))
             .p_6()
             .text_color(rgb(0x9da7b1))
-            .child("NyaTerm · synthetic automation visual fixture")
+            .child("ZzClawTerm · synthetic automation visual fixture")
     }
 }
 
@@ -140,7 +140,7 @@ fn capture_documents(
 fn seed_capture_store(path: &Path, documents: &[TerminalMacro]) {
     // Seed before GPUI starts: both the first frame and every asynchronous
     // bootstrap/refresh must observe the same locale, categories and documents.
-    // The store is dropped before NyaTermApp opens its own worker connection.
+    // The store is dropped before ZzClawTermApp opens its own worker connection.
     let store = ConnectionStore::open(path.join("config")).expect("open isolated fixture store");
     let settings = capture_settings();
     store
@@ -200,7 +200,7 @@ fn automation_native_probe() {
                 startup_restore: cx.new(|_| StartupRestoreStore::default()),
                 overlays: cx.new(|_| OverlayStore::default()),
             };
-            let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
+            let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
             app.update(cx, |app, cx| {
                 app.settings.replace_summary(capture_settings());
                 rust_i18n::set_locale("zh-CN");

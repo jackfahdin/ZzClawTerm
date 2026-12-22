@@ -8,7 +8,7 @@
 
 use crate::app_shell::session_hub::ssh_connections::SshConnectionLease;
 use crate::blocking_jobs::BlockingJobScheduler;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::pages::remote::{HostContext, HostResolution, HostToolKind, HostToolsPanel};
 use gpui::{AppContext as _, Context, Entity, WeakEntity};
 use zzclawterm_host_tools_gpui::{HostToolConfirmationHandler, HostToolsAppearance};
@@ -54,11 +54,11 @@ impl HostToolPanels {
         [HostToolKind::Ports, HostToolKind::Services];
 
     pub(in crate::features) fn new(
-        app: WeakEntity<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
         scheduler: BlockingJobScheduler,
-        cx: &mut Context<NyaTermApp>,
+        cx: &mut Context<ZzClawTermApp>,
     ) -> Self {
-        let make = |kind: HostToolKind, cx: &mut Context<NyaTermApp>| {
+        let make = |kind: HostToolKind, cx: &mut Context<ZzClawTermApp>| {
             let (app, scheduler) = (app.clone(), scheduler.clone());
             let confirmation: HostToolConfirmationHandler = Rc::new(move |request, window, cx| {
                 let _ = app.update(cx, |app, cx| {
@@ -95,7 +95,7 @@ impl HostToolPanels {
     }
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn host_interaction_identity(
         &self,
         cx: &gpui::App,

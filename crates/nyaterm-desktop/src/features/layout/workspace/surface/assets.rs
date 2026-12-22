@@ -17,7 +17,7 @@ use zzclawterm_ui::{
 };
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::assets::{
     ASSET_CARD_ROW_HEIGHT, ASSET_SELECT_COLUMN_WIDTH, ASSET_TABLE_ACTIONS_WIDTH,
     ASSET_TABLE_ROW_HEIGHT, AssetColumn,
@@ -34,7 +34,7 @@ const ASSET_SCROLLBAR_TRACK_WIDTH: f32 = 12.;
 
 struct AssetRowActionsDecoration {
     records: Arc<[AssetRecord]>,
-    app: WeakEntity<NyaTermApp>,
+    app: WeakEntity<ZzClawTermApp>,
     horizontal_scroll: ScrollHandle,
     /// The row fill for each parity. The pinned action column must repeat the
     /// trim of the row it covers or a color seam shows at the column boundary.
@@ -45,7 +45,7 @@ struct AssetRowActionsDecoration {
 impl AssetRowActionsDecoration {
     fn new(
         records: Arc<[AssetRecord]>,
-        app: WeakEntity<NyaTermApp>,
+        app: WeakEntity<ZzClawTermApp>,
         horizontal_scroll: ScrollHandle,
         row_backgrounds: [Rgba; 2],
         border: u32,
@@ -344,7 +344,7 @@ fn responsive_asset_card_columns(viewport_width: f32) -> usize {
         .clamp(1, 3)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn asset_item(
         &self,
         connection_id: &str,

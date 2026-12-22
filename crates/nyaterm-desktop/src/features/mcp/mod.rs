@@ -7,7 +7,7 @@ pub(in crate::features) mod server;
 pub(in crate::features) mod tasks;
 
 use self::server::{McpHostEvent, McpHostRuntime, rpc_failure};
-use super::NyaTermApp;
+use super::ZzClawTermApp;
 use super::ai::{McpHelperStatus, mcp_helper_status};
 use futures::StreamExt;
 use gpui::Context;
@@ -300,7 +300,7 @@ impl McpHostFeatureState {
         Ok(())
     }
 }
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn start_mcp_host_request_drain(&mut self, cx: &mut Context<Self>) {
         let Some(mut receiver) = self.mcp.take_request_receiver() else {
             return;

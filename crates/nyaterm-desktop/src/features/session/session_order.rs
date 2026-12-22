@@ -1,10 +1,10 @@
 use zzclawterm_transport::SessionInfo;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::session::SessionStartTabPlacement;
 use crate::models::SessionRuntimeMetadata;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn register_session(
         &mut self,
         session_id: &str,

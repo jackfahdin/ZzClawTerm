@@ -10,7 +10,7 @@ use zzclawterm_core::models::networktools::{DEFAULT_FTP_BIND_ADDRESS, FtpSetting
 use zzclawterm_transport::networktools::NetworkToolKind;
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;
 use crate::features::networktools::state::NetworkToolDraft;
 
@@ -22,7 +22,7 @@ pub(super) fn config_input_id(field: &str) -> String {
     ids::config_input(KIND, field)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     fn prompt_ftp_root_dir(&mut self, cx: &mut Context<Self>) {
         if !self.networktools.is_config_open(KIND) {
             return;
@@ -232,10 +232,10 @@ mod tests {
     use zzclawterm_transport::networktools::NetworkToolEvent;
 
     use super::KIND;
-    use crate::features::NyaTermApp;
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
 
-    fn wait_for_operation(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) {
+    fn wait_for_operation(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) {
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
             cx.run_until_parked();
@@ -254,7 +254,7 @@ mod tests {
         }
     }
 
-    fn start(cx: &mut TestAppContext, dir: &TestTempDir) -> Entity<NyaTermApp> {
+    fn start(cx: &mut TestAppContext, dir: &TestTempDir) -> Entity<ZzClawTermApp> {
         let app = app_with_visible_local_session(cx, dir.path(), "networktools-ftp-save");
         let port = std::net::TcpListener::bind("127.0.0.1:0")
             .unwrap()
@@ -282,7 +282,7 @@ mod tests {
         app
     }
 
-    fn complete_save(cx: &mut TestAppContext, app: &Entity<NyaTermApp>, draft: FtpSettings) {
+    fn complete_save(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>, draft: FtpSettings) {
         let (task, revision) = cx.update_entity(app, |app, _| {
             let revision = app.networktools.config_revision(KIND);
             assert!(app.networktools.begin_operation(KIND));
@@ -306,7 +306,7 @@ mod tests {
         });
     }
 
-    fn shutdown(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) {
+    fn shutdown(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) {
         let cleanup = cx.update_entity(app, |app, cx| app.shutdown_blocking_jobs(cx));
         cleanup.detach();
         cx.run_until_parked();

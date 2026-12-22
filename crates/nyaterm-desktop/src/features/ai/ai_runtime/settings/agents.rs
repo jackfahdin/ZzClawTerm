@@ -1,10 +1,10 @@
 use futures::StreamExt as _;
 use gpui::{Context, PathPromptOptions};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::ai::agent_management::AgentCommand;
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     pub(in crate::features) fn edit_acp_profile(
         &mut self,
         id: &str,
@@ -185,7 +185,7 @@ impl NyaTermApp {
                 .mcp_helper_path
                 .as_ref()
                 .ok_or_else(|| {
-                    "NyaTerm MCP helper is unavailable; refresh agent status".to_string()
+                    "ZzClawTerm MCP helper is unavailable; refresh agent status".to_string()
                 })
                 .and_then(|path| {
                     zzclawterm_core::ai::mcp_client::client_config(

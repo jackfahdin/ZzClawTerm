@@ -100,7 +100,7 @@ fn result() -> TerminalExecuteResult {
 }
 
 fn start_execution_recording(
-    app: &crate::features::NyaTermApp,
+    app: &crate::features::ZzClawTermApp,
     session_id: &str,
     path: &std::path::Path,
     mode: zzclawterm_recording::recording::RecordingMode,
@@ -479,14 +479,14 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
     });
     let mut credentials = Vec::new();
     for (source, background) in [
-        ("NyaTerm Agent", false),
+        ("ZzClawTerm Agent", false),
         ("Codex", false),
         ("Claude Code", true),
         ("external MCP", false),
     ] {
         let mut receiver = cx.update_entity(&app, |app, cx| {
             let policy = TerminalExecutionPolicy { background, max_lines: 2 };
-            let native = source == "NyaTerm Agent";
+            let native = source == "ZzClawTerm Agent";
             let integrated = matches!(source, "Codex" | "Claude Code");
             let mut settings = app.ai.settings_config_cloned();
             settings.agent_background_execution_enabled = background;
@@ -933,7 +933,7 @@ fn retired_markers_remain_hidden_after_cancellation_and_a_new_task() {
 #[test]
 fn all_callers_share_target_occupancy_and_other_targets_can_run_in_parallel() {
     let mut state = TerminalExecutionState::default();
-    let (native, _native_reply) = execution_request("native", "NyaTerm", "a", false);
+    let (native, _native_reply) = execution_request("native", "ZzClawTerm", "a", false);
     let (codex, _codex_reply) = execution_request("codex", "Codex", "a", true);
     let (claude, _claude_reply) = execution_request("claude", "Claude Code", "b", false);
     assert!(state.insert(native, None).is_ok());

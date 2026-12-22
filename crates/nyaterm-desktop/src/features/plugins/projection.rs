@@ -121,7 +121,7 @@ pub(super) fn entries(process: &PluginProcess) -> Vec<PluginEntry> {
             key: PluginKey::Native(id),
             name: native_display_name(id),
             description: native_description(id),
-            publisher: "NyaTerm".into(),
+            publisher: "ZzClawTerm".into(),
             installed: native.installed_version.is_some(),
             enabled: native.enabled,
             compatible: id.supported(),

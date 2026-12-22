@@ -13,13 +13,13 @@ use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::{NyaInputEvent, NyaInputState};
 use rust_i18n::t;
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::browser::credentials::{
     BrowserCredentials, browser_login_username, credentials_without_vault,
 };
 use crate::models::{NavItem, WorkspaceTabId};
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Hands a helper to the blocking pool for teardown.
     ///
     /// `BrowserHelper::shutdown` waits for the webview's controller to close and
@@ -210,7 +210,7 @@ impl NyaTermApp {
                 match result {
                     Ok(Ok(())) => {
                         app.close_browser_tab(&id, cx);
-                        let message = "Embedded browser is unavailable on this system; opened in the system browser. NyaTerm certificate settings do not apply.".to_string();
+                        let message = "Embedded browser is unavailable on this system; opened in the system browser. ZzClawTerm certificate settings do not apply.".to_string();
                         app.shell.set_status(message.clone());
                         app.notify_operation("browser-connection", zzclawterm_ui::notification::NyaNotificationKind::Warning, message, cx);
                     }

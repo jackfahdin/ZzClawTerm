@@ -4,13 +4,13 @@ use gpui::{AppContext as _, ClipboardItem, TestAppContext};
 use zzclawterm_core::ActionLinksMatcherSettings;
 use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelection};
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::features::terminal::state::TerminalSelectionTextStatus;
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{TerminalFrameEvent, TerminalSelectionTextError};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-fn seed_cross_screen_selection(app: &mut NyaTermApp) {
+fn seed_cross_screen_selection(app: &mut ZzClawTermApp) {
     let output = (0..600)
         .map(|i| format!("line {i:04}"))
         .collect::<Vec<_>>()

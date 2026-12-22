@@ -411,11 +411,11 @@ fn io_error(action: &'static str, path: &Path, source: std::io::Error) -> DataDi
     }
 }
 
-/// Turns a directory picked by the user into NyaTerm's data directory.
+/// Turns a directory picked by the user into ZzClawTerm's data directory.
 ///
 /// Users pick a parent folder; the data lives in the flavor's `.zzclawterm`
 /// child. A picked folder that already is that directory, or that already
-/// holds NyaTerm data files, is used as-is so it never nests twice.
+/// holds ZzClawTerm data files, is used as-is so it never nests twice.
 pub fn resolve_picked_data_dir(picked: &Path, flavor: AppFlavor) -> PathBuf {
     let dir_name = flavor.config_directory_name();
     let already_named = picked
@@ -476,7 +476,7 @@ pub fn prepare_switch(
             }
             SwitchMode::Adopt
         }
-        // `zzclawterm.redb` only ever comes from NyaTerm, and the installation
+        // `zzclawterm.redb` only ever comes from ZzClawTerm, and the installation
         // directory or a resolved `.zzclawterm` child is ours by name, so existing
         // data there is adopted as-is instead of being overwritten or rejected.
         None if target.join(DATABASE_FILE_NAME).exists() => SwitchMode::Adopt,

@@ -1,7 +1,7 @@
 use crate::entities::OverlayStore;
 use crate::entities::StartupRestoreStore;
 use crate::entities::UiStoreHandles;
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use gpui::AppContext as _;
 use gpui::TestAppContext;
 use zzclawterm_core::AppRuntime;
@@ -17,7 +17,7 @@ mod terminal;
 mod workspace_layout;
 
 /// A real store runtime, because these tests are about what reaches disk.
-pub(super) fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
+pub(super) fn app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
     // A uuid rather than a clock reading: these tests run in parallel and
     // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
     // which would share one config dir and so one settings database.
@@ -38,11 +38,11 @@ pub(super) fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
         startup_restore: cx.new(|_| StartupRestoreStore::default()),
         overlays: cx.new(|_| OverlayStore::default()),
     };
-    cx.new(|cx| NyaTermApp::new(runtime, stores, cx))
+    cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
 }
 
 pub(super) fn stored_header_status(
-    app: &gpui::Entity<NyaTermApp>,
+    app: &gpui::Entity<ZzClawTermApp>,
     cx: &mut TestAppContext,
 ) -> (String, bool) {
     let summary = cx
@@ -59,7 +59,7 @@ pub(super) fn stored_header_status(
     )
 }
 
-pub(super) fn finish_theme_jobs(app: &gpui::Entity<NyaTermApp>, cx: &mut TestAppContext) {
+pub(super) fn finish_theme_jobs(app: &gpui::Entity<ZzClawTermApp>, cx: &mut TestAppContext) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     loop {
         cx.run_until_parked();
@@ -75,7 +75,7 @@ pub(super) fn finish_theme_jobs(app: &gpui::Entity<NyaTermApp>, cx: &mut TestApp
     cx.run_until_parked();
 }
 
-pub(super) fn stage_invalid_cloud_draft(app: &mut NyaTermApp, cx: &mut gpui::Context<NyaTermApp>) {
+pub(super) fn stage_invalid_cloud_draft(app: &mut ZzClawTermApp, cx: &mut gpui::Context<ZzClawTermApp>) {
     app.settings
         .toggle_master_password(false)
         .expect("stage master password");
@@ -94,7 +94,7 @@ pub(super) fn stage_invalid_cloud_draft(app: &mut NyaTermApp, cx: &mut gpui::Con
 }
 
 pub(super) fn stored_settings_and_cloud(
-    app: &gpui::Entity<NyaTermApp>,
+    app: &gpui::Entity<ZzClawTermApp>,
     cx: &mut TestAppContext,
 ) -> (
     zzclawterm_core::AppSettingsSummary,
@@ -112,7 +112,7 @@ pub(super) fn stored_settings_and_cloud(
     })
 }
 
-pub(super) fn finish_settings_apply(app: &gpui::Entity<NyaTermApp>, cx: &mut TestAppContext) {
+pub(super) fn finish_settings_apply(app: &gpui::Entity<ZzClawTermApp>, cx: &mut TestAppContext) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     loop {
         cx.run_until_parked();
@@ -131,7 +131,7 @@ pub(super) fn finish_settings_apply(app: &gpui::Entity<NyaTermApp>, cx: &mut Tes
 
 /// Write settings straight into the store, the way a cloud pull does.
 pub(super) fn pull_terminal_scrollback_into_store(
-    app: &gpui::Entity<NyaTermApp>,
+    app: &gpui::Entity<ZzClawTermApp>,
     cx: &mut TestAppContext,
 ) {
     cx.update_entity(app, |app, _| {
@@ -148,7 +148,7 @@ pub(super) fn pull_terminal_scrollback_into_store(
 /// Store replies are delivered from another thread, so `run_until_parked`
 /// alone does not wait for them (`applying_a_draft_persists_the_header_status_mode`).
 pub(super) fn wait_for_the_pulled_settings(
-    app: &gpui::Entity<NyaTermApp>,
+    app: &gpui::Entity<ZzClawTermApp>,
     cx: &mut TestAppContext,
 ) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);

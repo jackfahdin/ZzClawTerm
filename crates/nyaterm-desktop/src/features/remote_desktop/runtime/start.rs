@@ -1,6 +1,6 @@
 //! Issuing the RDP connect with the desktop the hosting panel will actually show.
 
-use crate::features::NyaTermApp;
+use crate::features::ZzClawTermApp;
 use crate::models::session::RdpLaunchConfig;
 use gpui::Context;
 #[cfg(windows)]
@@ -52,7 +52,7 @@ pub(in crate::features::remote_desktop) fn plan_rdp_start(
     RdpStartPlan::Connect(display)
 }
 
-impl NyaTermApp {
+impl ZzClawTermApp {
     /// Open an RDP session and return the id its tab is registered under.
     ///
     /// `defer_helper` registers the session without launching the helper. The

@@ -48,7 +48,7 @@ class FocalAbiTests(unittest.TestCase):
                 deb = focal.create_deb(stage, output, "2.0.1", machine=machine)
                 self.assertEqual([p.name for p in scan.call_args.args[0]], list(focal.BINARIES))
             arch = focal.focal_arch.architecture(machine)
-            self.assertEqual(deb.name, "NyaTerm_2.0.1_linux_{}_glibc231.deb".format(arch.artifact))
+            self.assertEqual(deb.name, "ZzClawTerm_2.0.1_linux_{}_glibc231.deb".format(arch.artifact))
             self.assertEqual(subprocess.check_output(["dpkg-deb", "-f", str(deb), "Architecture"], text=True).strip(), arch.deb)
             depends = subprocess.check_output(["dpkg-deb", "-f", str(deb), "Depends"], text=True)
             self.assertIn("libudev1", depends)
@@ -58,7 +58,7 @@ class FocalAbiTests(unittest.TestCase):
             self.assertFalse((extracted / "opt/zzclawterm-compat/zzclawterm-portable").exists())
             self.assertIn("/opt/zzclawterm-compat/start-zzclawterm.sh", (extracted / "usr/bin/zzclawterm-compat").read_text())
             desktop = (extracted / "usr/share/applications/zzclawterm-compat.desktop").read_text()
-            self.assertIn("StartupWMClass=NyaTerm\n", desktop)
+            self.assertIn("StartupWMClass=ZzClawTerm\n", desktop)
             self.assertIn("Exec=/usr/bin/zzclawterm-compat %U\n", desktop)
             self.assertIn("MimeType=application/x-virt-viewer;", desktop)
             focal.spice_associations.verify_linux_mime(
@@ -268,7 +268,7 @@ print(count.value)
                     os.umask(previous_umask)
             with tarfile.open(archive) as handle:
                 arch = focal.focal_arch.architecture(machine)
-                prefix = "NyaTerm_2.0.0_linux_{}_glibc231/".format(arch.artifact)
+                prefix = "ZzClawTerm_2.0.0_linux_{}_glibc231/".format(arch.artifact)
                 for member in handle.getmembers():
                     self.assertEqual((member.uid, member.gid, member.uname, member.gname),
                                      (0, 0, "root", "root"))
