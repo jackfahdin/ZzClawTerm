@@ -53,16 +53,7 @@ const config: Config = {
     ],
   ],
 
-  plugins: [
-    './src/plugins/changelog/index.ts',
-    [
-      "./src/plugins/umami/index.ts",
-      {
-        websiteID: "ba8f55f2-ab09-4cf8-9266-645c4304d58f",
-        dataHostURL: "https://umami.coderkang.top",
-      },
-    ],
-  ],
+  plugins: ['./src/plugins/changelog/index.ts'],
 
   themes: [
     [
