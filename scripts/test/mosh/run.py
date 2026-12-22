@@ -34,8 +34,8 @@ def main():
                     time.sleep(0.1)
             else:
                 raise RuntimeError("SSH fixture did not become ready")
-            env = dict(os.environ, NYATERM_MOSH_TEST_HOST=host,
-                       NYATERM_MOSH_TEST_KEY=str(key), NYATERM_MOSH_TEST_CONTAINER=name)
+            env = dict(os.environ, ZZCLAWTERM_MOSH_TEST_HOST=host,
+                       ZZCLAWTERM_MOSH_TEST_KEY=str(key), ZZCLAWTERM_MOSH_TEST_CONTAINER=name)
             run("cargo", "test", "-p", "zzclawterm-transport", "--test", "mosh_live", "--",
                 "--ignored", cwd=ROOT, env=env)
         finally:

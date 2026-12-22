@@ -95,7 +95,7 @@ def main():
             labels = ["baseline", "pipeline"] if round_index % 2 == 0 else ["pipeline", "baseline"]
             for label in labels:
                 probe, helper = binaries[label]
-                env = dict(os.environ, NYATERM_VNC_HELPER=str(helper))
+                env = dict(os.environ, ZZCLAWTERM_VNC_HELPER=str(helper))
                 command = [str(probe), str(count), str(interval)] + (["pipeline"] if label == "pipeline" else [])
                 record = dict(json.loads(run(command, env=env, timeout=190)), variant=label, round=round_index)
                 records.append(record)

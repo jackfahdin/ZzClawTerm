@@ -191,22 +191,22 @@ def main():
         report["checks"]["reference_sftp"] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
 
         environment = os.environ.copy()
-        environment.pop("NYATERM_TEST_SFTP_GM", None)
+        environment.pop("ZZCLAWTERM_TEST_SFTP_GM", None)
         environment.update({
-            "NYATERM_GM_PASSWORD": password,
-            "NYATERM_GM_HOST_KEY": docker_exec(["cat", "/lab/host_sm2.pub"]).stdout.decode().split()[1],
-            "NYATERM_GM_PRIVATE_KEY": docker_exec(["cat", "/lab/client_sm2"]).stdout.decode(),
-            "NYATERM_GM_ENCRYPTED_KEY": docker_exec(["cat", "/lab/client_sm2_encrypted"]).stdout.decode(),
-            "NYATERM_GM_KEY_PASSPHRASE": password,
-            "NYATERM_GM_BASELINE_KEY": public,
-            "NYATERM_GM_BASELINE_PORT": ports["2222/tcp"][0]["HostPort"],
-            "NYATERM_GM_PORT": ports["2223/tcp"][0]["HostPort"],
-            "NYATERM_TEST_SFTP_KEY": public,
-            "NYATERM_TEST_SFTP_HOST": "127.0.0.1",
-            "NYATERM_TEST_SFTP_PORT": ports["2222/tcp"][0]["HostPort"],
-            "NYATERM_TEST_SFTP_USERNAME": "fixture",
-            "NYATERM_TEST_SFTP_PASSWORD": password,
-            "NYATERM_TEST_SFTP_ROOT": "/home/fixture",
+            "ZZCLAWTERM_GM_PASSWORD": password,
+            "ZZCLAWTERM_GM_HOST_KEY": docker_exec(["cat", "/lab/host_sm2.pub"]).stdout.decode().split()[1],
+            "ZZCLAWTERM_GM_PRIVATE_KEY": docker_exec(["cat", "/lab/client_sm2"]).stdout.decode(),
+            "ZZCLAWTERM_GM_ENCRYPTED_KEY": docker_exec(["cat", "/lab/client_sm2_encrypted"]).stdout.decode(),
+            "ZZCLAWTERM_GM_KEY_PASSPHRASE": password,
+            "ZZCLAWTERM_GM_BASELINE_KEY": public,
+            "ZZCLAWTERM_GM_BASELINE_PORT": ports["2222/tcp"][0]["HostPort"],
+            "ZZCLAWTERM_GM_PORT": ports["2223/tcp"][0]["HostPort"],
+            "ZZCLAWTERM_TEST_SFTP_KEY": public,
+            "ZZCLAWTERM_TEST_SFTP_HOST": "127.0.0.1",
+            "ZZCLAWTERM_TEST_SFTP_PORT": ports["2222/tcp"][0]["HostPort"],
+            "ZZCLAWTERM_TEST_SFTP_USERNAME": "fixture",
+            "ZZCLAWTERM_TEST_SFTP_PASSWORD": password,
+            "ZZCLAWTERM_TEST_SFTP_ROOT": "/home/fixture",
         })
         report["checks"]["zzclawterm_transport"] = cargo([
             "test", "-p", "zzclawterm-transport", "--test", "ssh_gm_live", "--locked",
@@ -216,9 +216,9 @@ def main():
             "test", "-p", "zzclawterm-files", "--test", "sftp_service_e2e", "--locked",
             "sftp_service_round_trips_file_manager_operations", "--", "--ignored", "--exact",
         ], environment, "sftp")
-        environment["NYATERM_TEST_SFTP_PORT"] = ports["2223/tcp"][0]["HostPort"]
-        environment["NYATERM_TEST_SFTP_GM"] = "1"
-        environment["NYATERM_TEST_SFTP_KEY"] = environment["NYATERM_GM_HOST_KEY"]
+        environment["ZZCLAWTERM_TEST_SFTP_PORT"] = ports["2223/tcp"][0]["HostPort"]
+        environment["ZZCLAWTERM_TEST_SFTP_GM"] = "1"
+        environment["ZZCLAWTERM_TEST_SFTP_KEY"] = environment["ZZCLAWTERM_GM_HOST_KEY"]
         report["checks"]["zzclawterm_gm_sftp"] = cargo([
             "test", "-p", "zzclawterm-files", "--test", "sftp_service_e2e", "--locked",
             "sftp_service_round_trips_file_manager_operations", "--", "--ignored", "--exact",

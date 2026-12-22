@@ -513,7 +513,7 @@ fn retry_rejects_changed_source_or_published_inventory() {
 
 #[test]
 fn migration_lock_excludes_redb_in_another_process() {
-    const CHILD_PATH: &str = "NYATERM_TEST_MIGRATION_LOCK_PATH";
+    const CHILD_PATH: &str = "ZZCLAWTERM_TEST_MIGRATION_LOCK_PATH";
     if let Some(path) = std::env::var_os(CHILD_PATH) {
         assert!(matches!(
             redb::Database::open(path),

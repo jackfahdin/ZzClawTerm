@@ -117,7 +117,7 @@ What that boundary means:
 - A decoder crash cannot take the application down. Both helpers must translate a decoder panic into a fatal IPC error rather than dying silently
 - `zzclawterm-remote-desktop` owns no decoder. It handles session management, framebuffer and input models, certificate policy, and clipboard state
 - The VNC server-facing policy gates (`view_only`, `shared`, clipboard enablement) must stay enforced in the helper, not only in the application
-- The application resolves helper paths beside its own executable; `NYATERM_RDP_HELPER` / `NYATERM_VNC_HELPER` override that
+- The application resolves helper paths beside its own executable; `ZZCLAWTERM_RDP_HELPER` / `ZZCLAWTERM_VNC_HELPER` override that
 
 Both helper crates carry a `tests/lifecycle.rs` covering the handshake, an ordinary disconnect, and crash/hang reaping. Keep both in step when the IPC contract changes.
 

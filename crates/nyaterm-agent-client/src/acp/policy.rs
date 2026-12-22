@@ -99,7 +99,7 @@ pub fn configure(command: &mut Command, profile: &ExternalAgentProfile) -> Resul
     for variable in &profile.environment {
         let name = variable.name.to_ascii_uppercase();
         // Policy, executable injection, and inherited MCP credentials are host-owned.
-        if name.starts_with("NYATERM_")
+        if name.starts_with("ZZCLAWTERM_")
             || name.starts_with("CODEX_")
             || name.starts_with("CLAUDE_")
             || name.starts_with("NODE_")

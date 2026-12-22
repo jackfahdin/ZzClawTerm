@@ -13,7 +13,7 @@ use zzclawterm_remote_desktop::{
 
 fn helper_command() -> Command {
     Command::new(
-        std::env::var("NYATERM_RDP_HELPER").expect("set the independent helper executable"),
+        std::env::var("ZZCLAWTERM_RDP_HELPER").expect("set the independent helper executable"),
     )
 }
 
@@ -434,13 +434,13 @@ fn every_session_scoped_message_with_a_foreign_id_fails_closed() {
 #[ignore = "requires independently built native helper"]
 fn helper_crash_and_hang_processes_can_always_be_reaped() {
     let crash = helper_command()
-        .env("NYATERM_RDP_HELPER_TEST_MODE", "crash")
+        .env("ZZCLAWTERM_RDP_HELPER_TEST_MODE", "crash")
         .status()
         .unwrap();
     assert_eq!(crash.code(), Some(91));
 
     let mut hung = helper_command()
-        .env("NYATERM_RDP_HELPER_TEST_MODE", "hang")
+        .env("ZZCLAWTERM_RDP_HELPER_TEST_MODE", "hang")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

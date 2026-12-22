@@ -449,7 +449,7 @@ mod tests {
                 UpdatePackageProblem::UnexpectedFile,
                 true,
             ),
-            ("NYATERM.EXE", UpdatePackageProblem::Duplicate, true),
+            ("ZZCLAWTERM.EXE", UpdatePackageProblem::Duplicate, true),
             ("../outside", UpdatePackageProblem::UnsafePath, false),
         ] {
             let root = TestTempDir::new("zzclawterm-portable-typed-error");
@@ -508,7 +508,7 @@ mod tests {
                 "ZzClawTerm.exe:stream",
                 "conpty\\x64\\conpty.dll",
                 "conpty/unknown.dll",
-                "NYATERM.EXE",
+                "ZZCLAWTERM.EXE",
                 "data/../../outside",
                 "conpty/x86/conpty.dll",
                 "./ZzClawTerm.exe",
@@ -946,12 +946,12 @@ mod tests {
 
     /// Release CI supplies the ZIP just produced by the actual packaging script.
     #[test]
-    #[ignore = "requires NYATERM_TEST_PORTABLE_ARCHIVE and NYATERM_TEST_PORTABLE_ARCH"]
+    #[ignore = "requires ZZCLAWTERM_TEST_PORTABLE_ARCHIVE and ZZCLAWTERM_TEST_PORTABLE_ARCH"]
     fn portable_release_archive_round_trip() {
         let archive =
-            std::env::var_os("NYATERM_TEST_PORTABLE_ARCHIVE").expect("archive path required");
+            std::env::var_os("ZZCLAWTERM_TEST_PORTABLE_ARCHIVE").expect("archive path required");
         let arch =
-            std::env::var("NYATERM_TEST_PORTABLE_ARCH").expect("archive architecture required");
+            std::env::var("ZZCLAWTERM_TEST_PORTABLE_ARCH").expect("archive architecture required");
         let architecture = UpdateTarget::from_rust_target("windows", &arch)
             .unwrap()
             .architecture;

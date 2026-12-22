@@ -6,15 +6,15 @@ pub fn write_metadata(writer: &mut impl Write) -> fmt::Result {
     writeln!(
         writer,
         "Diagnostic-Build: {}",
-        env!("NYATERM_DIAGNOSTIC_ID")
+        env!("ZZCLAWTERM_DIAGNOSTIC_ID")
     )?;
-    writeln!(writer, "Source-SHA: {}", env!("NYATERM_DIAGNOSTIC_SOURCE"))?;
+    writeln!(writer, "Source-SHA: {}", env!("ZZCLAWTERM_DIAGNOSTIC_SOURCE"))?;
     writeln!(
         writer,
         "Instrumentation-SHA256: {}",
-        env!("NYATERM_DIAGNOSTIC_PATCH")
+        env!("ZZCLAWTERM_DIAGNOSTIC_PATCH")
     )?;
-    writeln!(writer, "Compiler: {}", env!("NYATERM_DIAGNOSTIC_RUSTC"))?;
+    writeln!(writer, "Compiler: {}", env!("ZZCLAWTERM_DIAGNOSTIC_RUSTC"))?;
     writeln!(
         writer,
         "Build-Profile: release; debuginfo=2; strip=none; panic=unwind"

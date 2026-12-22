@@ -263,7 +263,7 @@ the missing path. Release and snapshot jobs validate their actual `.app.tar.gz`
 through the Rust bundle validator before upload. To repeat this check locally:
 
 ```sh
-NYATERM_TEST_MACOS_ARCHIVE="$PWD/dist/ZzClawTerm_2.1.0_macos_arm64.app.tar.gz" \
+ZZCLAWTERM_TEST_MACOS_ARCHIVE="$PWD/dist/ZzClawTerm_2.1.0_macos_arm64.app.tar.gz" \
   cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
 ```
 
@@ -289,8 +289,8 @@ ZIPs through the Rust extraction and replacement code before uploading them.
 To repeat this check locally in PowerShell:
 
 ```powershell
-$env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/ZzClawTerm_2.0.1_windows_x64_portable.zip').Path
-$env:NYATERM_TEST_PORTABLE_ARCH = 'x86_64' # 'aarch64' for the ARM64 ZIP
+$env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/ZzClawTerm_2.0.1_windows_x64_portable.zip').Path
+$env:ZZCLAWTERM_TEST_PORTABLE_ARCH = 'x86_64' # 'aarch64' for the ARM64 ZIP
 cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
 ```
 

@@ -1,7 +1,7 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-const MCP_HELPER_OVERRIDE: &str = "NYATERM_MCP_HELPER";
+const MCP_HELPER_OVERRIDE: &str = "ZZCLAWTERM_MCP_HELPER";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::features) enum McpHelperStatus {

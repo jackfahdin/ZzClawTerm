@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use thiserror::Error;
 
 /// Environment override used by tests and unattended deployments.
-pub const DATA_DIR_ENV: &str = "NYATERM_DATA_DIR";
+pub const DATA_DIR_ENV: &str = "ZZCLAWTERM_DATA_DIR";
 /// Bootstrap pointer kept in the fixed local directory.
 pub const LOCATION_FILE_NAME: &str = "location.json";
 /// Marker written inside a data directory to identify its owner flavor.

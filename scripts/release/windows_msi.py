@@ -59,8 +59,8 @@ def write_source(staging: Path, output: Path, version: str, architecture: str) -
     upgrade = element(package, "Upgrade", Id=UPGRADE_CODE)
     element(upgrade, "UpgradeVersion", Minimum=version, Maximum=version,
             IncludeMinimum="yes", IncludeMaximum="yes", OnlyDetect="yes",
-            Property="NYATERM_SAME_VERSION_DETECTED")
-    element(package, "Launch", Condition="Installed OR NOT NYATERM_SAME_VERSION_DETECTED",
+            Property="ZZCLAWTERM_SAME_VERSION_DETECTED")
+    element(package, "Launch", Condition="Installed OR NOT ZZCLAWTERM_SAME_VERSION_DETECTED",
             Message="This version of ZzClawTerm is already installed.")
     element(package, "MediaTemplate", EmbedCab="yes")
     element(package, "Icon", Id="ZzClawTermIcon", SourceFile=str((staging / "icon.ico").resolve()))
@@ -137,8 +137,8 @@ def read_database(path: Path) -> dict:
     script = r"""
 $ErrorActionPreference = 'Stop'
 $installer = New-Object -ComObject WindowsInstaller.Installer
-$database = $installer.OpenDatabase($env:NYATERM_VERIFY_MSI, 0)
-$columns = $env:NYATERM_MSI_COLUMNS | ConvertFrom-Json
+$database = $installer.OpenDatabase($env:ZZCLAWTERM_VERIFY_MSI, 0)
+$columns = $env:ZZCLAWTERM_MSI_COLUMNS | ConvertFrom-Json
 $tables = @{}
 $tableView = $database.OpenView('SELECT `Name` FROM `_Tables`')
 $tableView.Execute()
@@ -167,6 +167,6 @@ foreach ($entry in $columns.PSObject.Properties) {
 """
     return json.loads(subprocess.check_output(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
-        text=True, env={**os.environ, "NYATERM_VERIFY_MSI": str(path.resolve()),
-                        "NYATERM_MSI_COLUMNS": json.dumps(TABLE_COLUMNS)},
+        text=True, env={**os.environ, "ZZCLAWTERM_VERIFY_MSI": str(path.resolve()),
+                        "ZZCLAWTERM_MSI_COLUMNS": json.dumps(TABLE_COLUMNS)},
     ))

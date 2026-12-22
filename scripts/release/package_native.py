@@ -275,7 +275,7 @@ def build_binary(package: str, name: str, target: str) -> Path:
         "--release", "--target", target, "--locked",
     ]
     environment = os.environ.copy()
-    environment["NYATERM_COMPONENT_TARGET"] = target
+    environment["ZZCLAWTERM_COMPONENT_TARGET"] = target
     if target.endswith("-windows-msvc"):
         # Keep Rust and every C/C++ dependency on the same static CRT. The ATL
         # shim must not make portable packages require a VC++ redistributable.
@@ -318,7 +318,7 @@ def copy_helpers(destination: Path, target: str) -> list[Path]:
 @lru_cache(maxsize=6)
 def spice_runtime(target: str) -> Path:
     import prepare_spice
-    override = os.environ.get("NYATERM_SPICE_RUNTIME")
+    override = os.environ.get("ZZCLAWTERM_SPICE_RUNTIME")
     runtime = Path(override).resolve(strict=True) if override else prepare_spice.prepare(target)
     prepare_spice.verify_runtime(runtime, target)
     return runtime
@@ -1002,10 +1002,10 @@ def main() -> None:
     info = target_info(sys.argv[1])
     expected_version = workspace_version()
     version = validate_version(
-        os.environ.get("NYATERM_VERSION", expected_version), expected_version
+        os.environ.get("ZZCLAWTERM_VERSION", expected_version), expected_version
     )
     artifact_version = validate_artifact_version(
-        os.environ.get("NYATERM_ARTIFACT_VERSION", version)
+        os.environ.get("ZZCLAWTERM_ARTIFACT_VERSION", version)
     )
     if info.os_name == "windows" and includes_windows_msi(artifact_version):
         windows_msi_version(version)

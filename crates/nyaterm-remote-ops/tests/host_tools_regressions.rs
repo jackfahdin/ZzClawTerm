@@ -31,7 +31,7 @@ fn fixture(mode: &str) {
     let directory = tempfile::tempdir().unwrap();
     symlink("/bin/sh", directory.path().join("sh")).unwrap();
     let read = r#"
-case "$NYATERM_READ_FIXTURE_MODE" in
+case "$ZZCLAWTERM_READ_FIXTURE_MODE" in
   command-error) printf 'PRIVATE output\n'; printf 'tool: permission denied\nsecond line\n' >&2; exit 2;;
   empty) exit 0;;
 esac
@@ -50,7 +50,7 @@ esac
         directory.path(),
         "sudo",
         r#"
-case "$NYATERM_READ_FIXTURE_MODE" in
+case "$ZZCLAWTERM_READ_FIXTURE_MODE" in
   required) printf 'sudo: a password is required\nsecond line\n' >&2; exit 1;;
   password) printf 'sudo: incorrect password\nsecond line\n' >&2; exit 1;;
 esac
@@ -65,23 +65,23 @@ exit 2
         directory.path(),
         "service",
         r#"
-(attempt=0; while [ ! -e "$NYATERM_READ_FIXTURE_RELEASE" ]; do
+(attempt=0; while [ ! -e "$ZZCLAWTERM_READ_FIXTURE_RELEASE" ]; do
   [ $attempt -lt 300 ] || exit 1
   attempt=$((attempt+1))
   /bin/sleep 0.01
-done; printf completed > "$NYATERM_READ_FIXTURE_MARKER") </dev/null >/dev/null 2>&1 &
+done; printf completed > "$ZZCLAWTERM_READ_FIXTURE_MARKER") </dev/null >/dev/null 2>&1 &
 "#,
     );
     let output = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "native_host_tools_fixture", "--nocapture"])
         .env("PATH", directory.path())
-        .env("NYATERM_READ_FIXTURE_MODE", mode)
+        .env("ZZCLAWTERM_READ_FIXTURE_MODE", mode)
         .env(
-            "NYATERM_READ_FIXTURE_RELEASE",
+            "ZZCLAWTERM_READ_FIXTURE_RELEASE",
             directory.path().join("release"),
         )
         .env(
-            "NYATERM_READ_FIXTURE_MARKER",
+            "ZZCLAWTERM_READ_FIXTURE_MARKER",
             directory.path().join("completed"),
         )
         .output()
@@ -112,7 +112,7 @@ fn successful_sysv_start_preserves_the_background_service() {
 
 #[test]
 fn native_host_tools_fixture() {
-    let Ok(mode) = std::env::var("NYATERM_READ_FIXTURE_MODE") else {
+    let Ok(mode) = std::env::var("ZZCLAWTERM_READ_FIXTURE_MODE") else {
         return;
     };
     if mode == "service-start" {
@@ -126,12 +126,12 @@ fn native_host_tools_fixture() {
         )
         .unwrap();
         std::fs::write(
-            std::env::var_os("NYATERM_READ_FIXTURE_RELEASE").unwrap(),
+            std::env::var_os("ZZCLAWTERM_READ_FIXTURE_RELEASE").unwrap(),
             b"released",
         )
         .unwrap();
         let marker =
-            std::path::PathBuf::from(std::env::var_os("NYATERM_READ_FIXTURE_MARKER").unwrap());
+            std::path::PathBuf::from(std::env::var_os("ZZCLAWTERM_READ_FIXTURE_MARKER").unwrap());
         let deadline = Instant::now() + Duration::from_secs(3);
         while !marker.exists() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(10));

@@ -91,10 +91,10 @@ fn fixture_ready(app: &Entity<ZzClawTermApp>, cx: &mut App) -> bool {
 }
 
 #[test]
-#[ignore = "native questionnaire fixture; run alone with NYATERM_AI_QUESTIONNAIRE_PROBE_DIR"]
+#[ignore = "native questionnaire fixture; run alone with ZZCLAWTERM_AI_QUESTIONNAIRE_PROBE_DIR"]
 fn ai_questionnaire_native_probe() {
     crate::preload_i18n().unwrap();
-    let output = PathBuf::from(std::env::var("NYATERM_AI_QUESTIONNAIRE_PROBE_DIR").unwrap());
+    let output = PathBuf::from(std::env::var("ZZCLAWTERM_AI_QUESTIONNAIRE_PROBE_DIR").unwrap());
     std::fs::create_dir_all(&output).unwrap();
     let root = TestConfigDir::new("zzclawterm-ai-questionnaire-probe");
     let path = root.path().to_path_buf();

@@ -180,7 +180,7 @@ async fn agent_signs_once_and_dismisses_its_prompt_before_additional_password_re
             let environment = ShellEnvironmentCache::with_values_for_test(
                 root.path().join("unused-shell"),
                 [(
-                    "NYATERM_AUTH_TEST_AGENT".into(),
+                    "ZZCLAWTERM_AUTH_TEST_AGENT".into(),
                     crate::EnvironmentValue::new(path),
                 )]
                 .into_iter()
@@ -188,7 +188,7 @@ async fn agent_signs_once_and_dismisses_its_prompt_before_additional_password_re
             );
             (
                 SshAgentEndpoint::Environment {
-                    variable: "NYATERM_AUTH_TEST_AGENT".into(),
+                    variable: "ZZCLAWTERM_AUTH_TEST_AGENT".into(),
                 },
                 environment,
                 agent,
@@ -303,7 +303,7 @@ impl IdentityAgent {
             let environment = ShellEnvironmentCache::with_values_for_test(
                 root.path().join("unused-shell"),
                 [(
-                    "NYATERM_AUTH_TEST_AGENT".into(),
+                    "ZZCLAWTERM_AUTH_TEST_AGENT".into(),
                     crate::EnvironmentValue::new(path),
                 )]
                 .into_iter()
@@ -311,7 +311,7 @@ impl IdentityAgent {
             );
             (
                 SshAgentEndpoint::Environment {
-                    variable: "NYATERM_AUTH_TEST_AGENT".into(),
+                    variable: "ZZCLAWTERM_AUTH_TEST_AGENT".into(),
                 },
                 environment,
                 task,

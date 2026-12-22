@@ -20,7 +20,7 @@ import tempfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-STAGING = Path(os.environ.get("NYATERM_SPICE_DEPS_DIR", ROOT / "target/spice-deps")).resolve()
+STAGING = Path(os.environ.get("ZZCLAWTERM_SPICE_DEPS_DIR", ROOT / "target/spice-deps")).resolve()
 LOCK_PATH = Path(__file__).with_name("spice-windows-lock.json")
 SOURCES_PATH = Path(__file__).with_name("spice-sources.json")
 WINDOWS_TARGETS = {
@@ -270,7 +270,7 @@ def prepare_windows(target: str) -> Path:
         manifest = verify_runtime(output, target)
         if manifest.get("lock_sha256") == sha256(LOCK_PATH.read_bytes()):
             return output
-        raise ValueError("SPICE runtime cache uses another lock; use a fresh NYATERM_SPICE_DEPS_DIR")
+        raise ValueError("SPICE runtime cache uses another lock; use a fresh ZZCLAWTERM_SPICE_DEPS_DIR")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".prepare-", dir=output.parent) as temporary:
         staging = Path(temporary) / "spice"
@@ -341,7 +341,7 @@ def main() -> None:
             data["helper_files"].append("zzclawterm-spice-helper.exe")
         contract.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     else:
-        print("NYATERM_SPICE_RUNTIME=" + str(prepare(args.target)))
+        print("ZZCLAWTERM_SPICE_RUNTIME=" + str(prepare(args.target)))
 
 
 def prepare(target: str) -> Path:

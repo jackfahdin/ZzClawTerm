@@ -2,7 +2,7 @@
 
 Current source policy after the published 2.0.1 build: prefer the system GPU
 renderer by default; select the bundled CPU path with `--software` or
-`NYATERM_RENDERER=software`. The dated sections below retain the original CPU
+`ZZCLAWTERM_RENDERER=software`. The dated sections below retain the original CPU
 default's historical results. See the final GPU-default section for the new
 launcher's tests and hardware-validation boundary. The latest upstream sync and
 release validation is recorded in the 2026-11-04 section. The 2026-11-05 review
@@ -250,7 +250,7 @@ Linux 环境运行；新上游基线的依赖升级也不属于本轮已测范�
 默认 `./start-zzclawterm.sh` 和新 deb 的 `zzclawterm-compat` 使用系统图形栈，不添加私有
 Mesa 路径、不强制 llvmpipe，也不禁用 Vulkan。锁定 GPUI 的适配器排序在用户／显示服务
 显式选择之后优先硬件设备，再比较图形后端；保留用户自定义的驱动环境变量。
-`--software` 或 `NYATERM_RENDERER=software` 显式选择原有私有 Mesa／llvmpipe CPU
+`--software` 或 `ZZCLAWTERM_RENDERER=software` 显式选择原有私有 Mesa／llvmpipe CPU
 路径；首个 `--gpu`／`--software` 参数覆盖环境变量，首个 `--` 用于转发同名应用参数。
 新 deb 增加“使用 CPU 软件渲染启动”桌面动作。应用参数与退出码保留，不因普通错误码
 自动重新启动应用。无效模式或不完整软件运行库在启动应用前明确报错。
@@ -299,7 +299,7 @@ SHA-256 已重新读取，保持不变。本轮只提交本地源码，不推送
 
 上游 workspace 仍为 2.0.1，因此使用新 tag `compat-glibc231-2.0.1-r2` 和独立打包版本
 `2.0.1+compat.2`，不覆盖旧 2.0.1。`19a48f8f2db83147c1358cc40928e7b0a498f16c`
-添加 `NYATERM_FOCAL_VERSION`，将兼容修订版本传给现有打包器；Debian 版本为
+添加 `ZZCLAWTERM_FOCAL_VERSION`，将兼容修订版本传给现有打包器；Debian 版本为
 `2.0.1+compat.2-1+glibc231`，`dpkg --compare-versions` 确认高于旧版。
 优化制品首先由该提交生成；最终文档提交后再执行相同正式构建命令并比对四个 ELF，
 确认最终源码与已实际测试制品对应，文档提交没有改变构建输入。
@@ -373,7 +373,7 @@ Checks after the upstream merge:
 | Focal ABI, packaging, cache and launcher suites; native package and verifier suites | 73 tests run, 72 passed, 1 skipped (NSIS unavailable), WSL Linux / Python 3.12 |
 | Real dependency scanner regression | A compiled C++ helper contributes `libstdc++6` even when the application fixture does not need it |
 | Default installed/portable runtime paths | 5 passed, Windows / Rust 1.99.0, `cargo test -p zzclawterm-core --lib runtime::tests --offline` |
-| Compatibility installed/portable paths | Same 5 passed with `NYATERM_LINUX_COMPAT=glibc231` and the compatibility `NYATERM_PACKAGE_MANAGER` value |
+| Compatibility installed/portable paths | Same 5 passed with `ZZCLAWTERM_LINUX_COMPAT=glibc231` and the compatibility `ZZCLAWTERM_PACKAGE_MANAGER` value |
 | Packaging policy normalization; MCP discovery | 1 + 1 passed with the compatibility build variables, package-specific offline tests |
 | Formatting / architecture | `cargo fmt --all -- --check` and `python scripts/ci/check_architecture.py` passed; one upstream zmodem expression was reformatted |
 | Shell / Python baseline / whitespace | Focal shell scripts passed `bash -n`; `package.py` passed Python 3.8 syntax parsing; `git diff --check` passed |

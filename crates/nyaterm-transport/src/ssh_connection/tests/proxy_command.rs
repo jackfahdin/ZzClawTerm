@@ -16,7 +16,7 @@ fn proxy_config(port: u16, pid_path: &std::path::Path) -> SshProxyConfig {
         host: String::new(),
         port: 0,
         command: Some(format!(
-            "exec env NYATERM_TEST_PROXY_PORT={port} NYATERM_TEST_PROXY_PID={} {} --quiet --ignored --exact {PEER_TEST} --nocapture",
+            "exec env ZZCLAWTERM_TEST_PROXY_PORT={port} ZZCLAWTERM_TEST_PROXY_PID={} {} --quiet --ignored --exact {PEER_TEST} --nocapture",
             local_shell_quote(pid_path.to_str().unwrap()),
             local_shell_quote(std::env::current_exe().unwrap().to_str().unwrap()),
         )),
@@ -30,11 +30,11 @@ fn proxy_config(port: u16, pid_path: &std::path::Path) -> SshProxyConfig {
 #[test]
 #[ignore = "ProxyCommand subprocess fixture"]
 fn proxy_command_peer_process() {
-    let port: u16 = std::env::var("NYATERM_TEST_PROXY_PORT")
+    let port: u16 = std::env::var("ZZCLAWTERM_TEST_PROXY_PORT")
         .unwrap()
         .parse()
         .unwrap();
-    let pid_path = std::env::var_os("NYATERM_TEST_PROXY_PID").unwrap();
+    let pid_path = std::env::var_os("ZZCLAWTERM_TEST_PROXY_PID").unwrap();
     std::fs::write(pid_path, std::process::id().to_string()).unwrap();
     // This invalid version must never enter the SSH stdout stream.
     eprintln!("SSH-9.0-stderr-must-not-be-parsed");

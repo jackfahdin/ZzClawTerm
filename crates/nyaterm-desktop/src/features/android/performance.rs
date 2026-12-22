@@ -28,7 +28,7 @@ impl Default for PresentationMetrics {
         static ENABLED: OnceLock<bool> = OnceLock::new();
         Self(
             ENABLED
-                .get_or_init(|| std::env::var("NYATERM_REMOTE_PERF").is_ok_and(|v| v == "1"))
+                .get_or_init(|| std::env::var("ZZCLAWTERM_REMOTE_PERF").is_ok_and(|v| v == "1"))
                 .then(Totals::default),
         )
     }

@@ -68,7 +68,7 @@ fn expected_executable(kind: UpdatePackageKind) -> PathBuf {
 }
 
 pub fn detect_package(executable: &Path) -> Option<UpdatePackageKind> {
-    let kinds: &[UpdatePackageKind] = if option_env!("NYATERM_LINUX_COMPAT") == Some("glibc231") {
+    let kinds: &[UpdatePackageKind] = if option_env!("ZZCLAWTERM_LINUX_COMPAT") == Some("glibc231") {
         &[UpdatePackageKind::LinuxDebGlibc231]
     } else {
         &[UpdatePackageKind::LinuxDeb, UpdatePackageKind::LinuxRpm]

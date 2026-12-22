@@ -31,8 +31,8 @@ else
 fi
 echo '== Desktop and graphics =='
 printf 'DISPLAY=%s\n' "${DISPLAY:-<unset>}"
-printf 'NYATERM_RENDERER=%s\nLIBGL_ALWAYS_SOFTWARE=%s\nGALLIUM_DRIVER=%s\n' \
-  "${NYATERM_RENDERER:-gpu}" "${LIBGL_ALWAYS_SOFTWARE:-<unset>}" "${GALLIUM_DRIVER:-<unset>}"
+printf 'ZZCLAWTERM_RENDERER=%s\nLIBGL_ALWAYS_SOFTWARE=%s\nGALLIUM_DRIVER=%s\n' \
+  "${ZZCLAWTERM_RENDERER:-gpu}" "${LIBGL_ALWAYS_SOFTWARE:-<unset>}" "${GALLIUM_DRIVER:-<unset>}"
 if [[ -z "${DISPLAY:-}" ]]; then echo 'ERROR: run from the target X11 desktop session.'; failed=1; fi
 for tool in nvidia-smi glxinfo vulkaninfo; do
   if command -v "$tool" >/dev/null; then
@@ -46,6 +46,6 @@ for tool in nvidia-smi glxinfo vulkaninfo; do
   fi
 done
 echo 'Start with ./start-zzclawterm.sh to prefer the system GPU driver.'
-echo 'CPU fallback: ./start-zzclawterm.sh --software (or NYATERM_RENDERER=software).'
+echo 'CPU fallback: ./start-zzclawterm.sh --software (or ZZCLAWTERM_RENDERER=software).'
 echo 'ABI checks do not certify every application feature on the target machine.'
 exit "$failed"

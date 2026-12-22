@@ -27,9 +27,9 @@ const FRAME_QUEUE_BYTE_LIMIT: usize = FRAME_PAYLOAD_LIMIT;
 const CONTROL_QUEUE_LIMIT: usize = 256;
 const CONTROL_QUEUE_BYTE_LIMIT: usize = 4 * 1024 * 1024;
 const HELPER_PACKAGE: &str = "zzclawterm-vnc-helper";
-const HELPER_ENV_VAR: &str = "NYATERM_VNC_HELPER";
+const HELPER_ENV_VAR: &str = "ZZCLAWTERM_VNC_HELPER";
 
-/// Locate the VNC helper beside the executable (or via `NYATERM_VNC_HELPER`).
+/// Locate the VNC helper beside the executable (or via `ZZCLAWTERM_VNC_HELPER`).
 /// Packaged builds install it as a native component instead.
 pub fn resolve_vnc_helper_path() -> Result<PathBuf, VncError> {
     helper_process::resolve_helper(HELPER_PACKAGE, HELPER_ENV_VAR)

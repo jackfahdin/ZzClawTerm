@@ -164,7 +164,7 @@ mod tests {
     #[test]
     #[ignore = "child-process fixture"]
     fn screen_descendant_fixture() {
-        if std::env::var_os("NYATERM_SCREEN_PROCESS_FIXTURE").is_none() {
+        if std::env::var_os("ZZCLAWTERM_SCREEN_PROCESS_FIXTURE").is_none() {
             return;
         }
         let mut child = Command::new("powershell.exe")
@@ -189,7 +189,7 @@ mod tests {
                 "--ignored",
                 "--nocapture",
             ])
-            .env("NYATERM_SCREEN_PROCESS_FIXTURE", "1")
+            .env("ZZCLAWTERM_SCREEN_PROCESS_FIXTURE", "1")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());

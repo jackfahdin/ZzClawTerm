@@ -233,7 +233,7 @@ async fn query_shell_environment(
     timeout: Duration,
     variables: &[String],
 ) -> Result<HashMap<String, EnvironmentValue>, ShellEnvironmentError> {
-    let marker = format!("__NYATERM_ENV_{}__", uuid::Uuid::new_v4().simple());
+    let marker = format!("__ZZCLAWTERM_ENV_{}__", uuid::Uuid::new_v4().simple());
     #[cfg(unix)]
     let script = build_unix_shell_script(shell_path, &marker, variables);
     #[cfg(windows)]
@@ -253,7 +253,7 @@ async fn query_complete_shell_environment(
     shell_path: &Path,
     timeout: Duration,
 ) -> Result<HashMap<String, EnvironmentValue>, ShellEnvironmentError> {
-    let marker = format!("__NYATERM_ENV_{}__", uuid::Uuid::new_v4().simple());
+    let marker = format!("__ZZCLAWTERM_ENV_{}__", uuid::Uuid::new_v4().simple());
     #[cfg(unix)]
     let script = build_complete_unix_shell_script(shell_path, &marker);
     #[cfg(windows)]
@@ -401,11 +401,11 @@ r#"{{
 /^typeset -x [A-Za-z_][A-Za-z0-9_]*=/ {{ name = $3; sub(/=.*/, "", name); print name }}
 /^export -T [A-Za-z_][A-Za-z0-9_]* / {{ print $3 }}
 /^typeset -T [A-Za-z_][A-Za-z0-9_]* / {{ print $3 }}
-END {{ print "__NYATERM_EXPORT_DONE__" }}
+END {{ print "__ZZCLAWTERM_EXPORT_DONE__" }}
 ' ) || exit 1
   found=0
   for variable in $variables; do
-  if [ "$variable" = "__NYATERM_EXPORT_DONE__" ]; then
+  if [ "$variable" = "__ZZCLAWTERM_EXPORT_DONE__" ]; then
     found=1
     break
   fi

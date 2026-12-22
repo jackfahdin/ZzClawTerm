@@ -40,8 +40,8 @@ fn wait_for(manager: &SessionManager, screen: &mut TerminalScreen, text: &str) {
 #[test]
 #[ignore = "requires disposable Docker SSH/ET fixture"]
 fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
-    let host = std::env::var("NYATERM_ET_TEST_HOST").expect("fixture host");
-    let key_path = std::env::var("NYATERM_ET_TEST_KEY").expect("fixture private key path");
+    let host = std::env::var("ZZCLAWTERM_ET_TEST_HOST").expect("fixture host");
+    let key_path = std::env::var("ZZCLAWTERM_ET_TEST_KEY").expect("fixture private key path");
     let ssh = SshSessionConfig {
         host,
         username: "root".into(),
@@ -75,7 +75,7 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     manager
         .write(
             &info.id,
-            b"NYATERM_ET_COUNT=0; printf '\\116\\131\\101-READY\\n'\r",
+            b"ZZCLAWTERM_ET_COUNT=0; printf '\\116\\131\\101-READY\\n'\r",
         )
         .unwrap();
     wait_for(&manager, &mut screen, "NYA-READY");
@@ -105,7 +105,7 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
         .write(&info.id, b"printf '\\116\\131\\101-IDLE\\n'\r")
         .unwrap();
     wait_for(&manager, &mut screen, "NYA-IDLE");
-    if let Ok(container) = std::env::var("NYATERM_ET_TEST_CONTAINER") {
+    if let Ok(container) = std::env::var("ZZCLAWTERM_ET_TEST_CONTAINER") {
         struct RestoreNetwork(String);
         impl Drop for RestoreNetwork {
             fn drop(&mut self) {
@@ -124,7 +124,7 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
         assert!(status.success());
         let restore = RestoreNetwork(container);
         manager
-            .write(&info.id, b"NYATERM_ET_COUNT=$((NYATERM_ET_COUNT+1)); printf '\\116\\131\\101-RECOVERED\\n'\r")
+            .write(&info.id, b"ZZCLAWTERM_ET_COUNT=$((ZZCLAWTERM_ET_COUNT+1)); printf '\\116\\131\\101-RECOVERED\\n'\r")
             .unwrap();
         std::thread::sleep(Duration::from_secs(12));
         drop(restore);
@@ -132,7 +132,7 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
         manager
             .write(
                 &info.id,
-                b"printf '\\116\\131\\101-COUNT-%s\\n' \"$NYATERM_ET_COUNT\"\r",
+                b"printf '\\116\\131\\101-COUNT-%s\\n' \"$ZZCLAWTERM_ET_COUNT\"\r",
             )
             .unwrap();
         wait_for(&manager, &mut screen, "NYA-COUNT-1");

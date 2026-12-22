@@ -51,8 +51,8 @@ fn external_local_directory_with_chinese_and_spaces_is_used_without_a_startup_co
 #[ignore = "requires a working Windows ConPTY and CMD"]
 fn conpty_long_output_retains_soft_wraps_and_hard_newlines_for_logical_display() {
     let directory = tempfile::tempdir().unwrap();
-    let long_line = format!("NYATERM_WRAP_BEGIN_{}_END", "0123456789".repeat(20));
-    let hard_line = "NYATERM_HARD_BREAK";
+    let long_line = format!("ZZCLAWTERM_WRAP_BEGIN_{}_END", "0123456789".repeat(20));
+    let hard_line = "ZZCLAWTERM_HARD_BREAK";
     let manager = SessionManager::new();
     let session = manager
         .create_local_session(LocalSessionConfig {
@@ -133,13 +133,13 @@ fn observe(args: &[&str], input: Option<&[u8]>) -> (bool, bool) {
         marker_seen |= terminal
             .lines()
             .iter()
-            .any(|line| line.contains("NYATERM_INPUT_OK"));
+            .any(|line| line.contains("ZZCLAWTERM_INPUT_OK"));
         // The child's read prompt is visible before any input is supplied.
         if !sent_input
             && terminal
                 .lines()
                 .iter()
-                .any(|line| line.contains("NYATERM_WAITING"))
+                .any(|line| line.contains("ZZCLAWTERM_WAITING"))
             && let Some(input) = input
         {
             std::thread::sleep(Duration::from_millis(700));
@@ -169,7 +169,7 @@ fn explicit_interactive_shells_report_cwd_without_stdin_injection() {
 #[test]
 #[ignore = "requires WSL; does not read user rc files"]
 fn noninteractive_commands_preserve_output_and_receive_only_user_input() {
-    let script = "printf 'NYATERM_WAITING\\n'; IFS= read -r value; if [ \"$value\" = user-input ]; then printf 'NYATERM_INPUT_OK\\n'; fi; sleep 1";
+    let script = "printf 'ZZCLAWTERM_WAITING\\n'; IFS= read -r value; if [ \"$value\" = user-input ]; then printf 'ZZCLAWTERM_INPUT_OK\\n'; fi; sleep 1";
     assert!(observe(&["--exec", "sh", "-c", script], Some(b"user-input\r")).1);
     assert!(
         observe(
@@ -177,7 +177,7 @@ fn noninteractive_commands_preserve_output_and_receive_only_user_input() {
                 "--exec",
                 "sh",
                 "-c",
-                "printf 'NYATERM_INPUT_OK\\n'; sleep 1"
+                "printf 'ZZCLAWTERM_INPUT_OK\\n'; sleep 1"
             ],
             None
         )

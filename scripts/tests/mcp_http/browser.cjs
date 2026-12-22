@@ -1,11 +1,11 @@
-// Run: NYATERM_PLAYWRIGHT_MODULE=/path/to/playwright node browser.cjs /path/to/zzclawterm-mcp
+// Run: ZZCLAWTERM_PLAYWRIGHT_MODULE=/path/to/playwright node browser.cjs /path/to/zzclawterm-mcp
 // Uses fixture credentials only. Never prints tokens or client payloads.
 const assert = require('node:assert/strict');
 const net = require('node:net');
 const http = require('node:http');
 const {spawn} = require('node:child_process');
 const {once} = require('node:events');
-const {chromium, firefox} = require(process.env.NYATERM_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium, firefox} = require(process.env.ZZCLAWTERM_PLAYWRIGHT_MODULE || 'playwright');
 async function listen(server) { server.listen(0, '127.0.0.1'); await once(server, 'listening'); return server.address().port; }
 (async () => {
   const sockets = new Set(); let owners = 0; let child;

@@ -684,7 +684,7 @@ mod tests {
         });
         let generation = credential
             .environment()
-            .remove("NYATERM_MCP_GENERATION")
+            .remove("ZZCLAWTERM_MCP_GENERATION")
             .unwrap();
         for (index, prompt) in [
             json!({"port": true}),
@@ -744,7 +744,7 @@ mod tests {
         });
         let generation = credential
             .environment()
-            .remove("NYATERM_MCP_GENERATION")
+            .remove("ZZCLAWTERM_MCP_GENERATION")
             .unwrap();
         for (index, owner, mode, source, expected) in [
             (0, "owner-a", Some("reuse_or_create"), "saved", true),

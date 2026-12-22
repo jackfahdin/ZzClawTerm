@@ -27,7 +27,7 @@ class FocalLauncherTests(unittest.TestCase):
             # The launcher deliberately clears/replaces LD_LIBRARY_PATH. A
             # setup-python interpreter may need it to load libpython, so record
             # the child's environment using only Bash builtins instead.
-            keys = (*GRAPHICS_ENV, "NYATERM_RENDERER")
+            keys = (*GRAPHICS_ENV, "ZZCLAWTERM_RENDERER")
             probe.write_text("#!/usr/bin/env bash\n" +
                              "printf '%s\\0' \"$#\"\n" +
                              "if (( $# )); then printf '%s\\0' \"$@\"; fi\n" +
@@ -44,7 +44,7 @@ class FocalLauncherTests(unittest.TestCase):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(b"fixture")
             environment = {k: v for k, v in os.environ.items()
-                           if k not in (*GRAPHICS_ENV, "NYATERM_RENDERER", "PROBE_EXIT")}
+                           if k not in (*GRAPHICS_ENV, "ZZCLAWTERM_RENDERER", "PROBE_EXIT")}
             environment.update(settings or {})
             result = subprocess.run([str(app / LAUNCHER.name), *args], env=environment,
                                     text=True, capture_output=True)
@@ -60,25 +60,25 @@ class FocalLauncherTests(unittest.TestCase):
             return result, output, app
 
     def test_default_and_empty_setting_use_system_gpu_without_private_runtime(self):
-        for settings in ({}, {"NYATERM_RENDERER": ""}):
+        for settings in ({}, {"ZZCLAWTERM_RENDERER": ""}):
             with self.subTest(settings=settings):
                 result, output, _ = self.launch(["a file with spaces", "ssh://test"], settings, runtime=False)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(output["args"], ["a file with spaces", "ssh://test"])
-                self.assertEqual(output["env"]["NYATERM_RENDERER"], "gpu")
+                self.assertEqual(output["env"]["ZZCLAWTERM_RENDERER"], "gpu")
                 self.assertTrue(all(output["env"][key] is None for key in GRAPHICS_ENV))
 
     def test_gpu_preserves_explicit_system_driver_settings(self):
         settings = {key: "user-setting-" + key for key in GRAPHICS_ENV if key != "LD_LIBRARY_PATH"}
         settings["LD_LIBRARY_PATH"] = "/opt/custom/lib"
-        settings["NYATERM_RENDERER"] = "gpu"
+        settings["ZZCLAWTERM_RENDERER"] = "gpu"
         result, output, _ = self.launch(settings=settings, runtime=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(output["env"], settings)
 
     def test_software_flag_and_environment_use_bundled_runtime(self):
         for args, settings in ((["--software", "ssh://test"], {}),
-                               (["ssh://test"], {"NYATERM_RENDERER": "software"})):
+                               (["ssh://test"], {"ZZCLAWTERM_RENDERER": "software"})):
             for existing in (None, "", "/opt/custom/lib"):
                 with self.subTest(args=args, existing=existing):
                     environment = dict(settings, LIBGL_ALWAYS_SOFTWARE="0", GALLIUM_DRIVER="iris",
@@ -89,7 +89,7 @@ class FocalLauncherTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(output["args"], ["ssh://test"])
                     selected = output["env"]
-                    self.assertEqual(selected["NYATERM_RENDERER"], "software")
+                    self.assertEqual(selected["ZZCLAWTERM_RENDERER"], "software")
                     self.assertEqual(selected["LD_LIBRARY_PATH"], str(app / "opengl/lib") +
                                      (":" + existing if existing else ""))
                     self.assertEqual(selected["__EGL_VENDOR_LIBRARY_FILENAMES"],
@@ -101,20 +101,20 @@ class FocalLauncherTests(unittest.TestCase):
                     self.assertEqual(selected["VK_ICD_FILENAMES"], "/dev/null")
 
     def test_explicit_gpu_flag_overrides_the_environment(self):
-        result, output, _ = self.launch(["--gpu", "ssh://test"], {"NYATERM_RENDERER": "software"}, runtime=False)
+        result, output, _ = self.launch(["--gpu", "ssh://test"], {"ZZCLAWTERM_RENDERER": "software"}, runtime=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(output["env"]["NYATERM_RENDERER"], "gpu")
+        self.assertEqual(output["env"]["ZZCLAWTERM_RENDERER"], "gpu")
         self.assertEqual(output["args"], ["ssh://test"])
 
     def test_separator_forwards_a_literal_launcher_option(self):
         result, output, _ = self.launch(["--", "--software", "two words"], runtime=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(output["env"]["NYATERM_RENDERER"], "gpu")
+        self.assertEqual(output["env"]["ZZCLAWTERM_RENDERER"], "gpu")
         self.assertEqual(output["args"], ["--software", "two words"])
 
     def test_bad_mode_or_missing_software_runtime_never_starts_the_app(self):
         for args, settings, code, message in (
-            ([], {"NYATERM_RENDERER": "invalid"}, 64, "must be gpu or software"),
+            ([], {"ZZCLAWTERM_RENDERER": "invalid"}, 64, "must be gpu or software"),
             (["--software"], {}, 78, "software renderer is incomplete"),
         ):
             with self.subTest(args=args):

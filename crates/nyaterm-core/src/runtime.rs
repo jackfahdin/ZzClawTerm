@@ -18,12 +18,12 @@ use crate::data_directory;
 /// switch: the migration copies the redb file, which has to be closed first,
 /// and acquiring the new instance lock early would make the successor forward
 /// its activation to the old process and exit.
-pub const RELAUNCH_HANDOFF_ENV: &str = "NYATERM_RELAUNCH_INSTANCE_DIR";
+pub const RELAUNCH_HANDOFF_ENV: &str = "ZZCLAWTERM_RELAUNCH_INSTANCE_DIR";
 
 // Fixed at build time so direct launches and MCP agree with the application.
 // Ordinary builds retain their existing directories and portable mode wins.
 fn linux_compatibility_build() -> bool {
-    option_env!("NYATERM_LINUX_COMPAT") == Some("glibc231")
+    option_env!("ZZCLAWTERM_LINUX_COMPAT") == Some("glibc231")
 }
 
 #[derive(Debug, Error)]
@@ -375,7 +375,7 @@ mod tests {
 
     #[test]
     fn installed_discovery_path_uses_the_compiled_package_namespace() {
-        let expected = if option_env!("NYATERM_LINUX_COMPAT") == Some("glibc231") {
+        let expected = if option_env!("ZZCLAWTERM_LINUX_COMPAT") == Some("glibc231") {
             [".zzclawterm-compat", ".zzclawterm-compat-preview"]
         } else {
             [".zzclawterm", ".zzclawterm-preview"]

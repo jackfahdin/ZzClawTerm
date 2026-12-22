@@ -7,7 +7,7 @@ use zzclawterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_com
 use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::time::Duration;
 
-pub const PROCESS_LIST_UNSUPPORTED_MARKER: &str = "NYATERM_PROCESS_UNSUPPORTED";
+pub const PROCESS_LIST_UNSUPPORTED_MARKER: &str = "ZZCLAWTERM_PROCESS_UNSUPPORTED";
 pub const PROCESS_LIST_UNSUPPORTED_ERROR: &str =
     "Process listing is unsupported on this remote host";
 pub(crate) const PROCESS_TIMEOUT: Duration = Duration::from_secs(10);
@@ -31,12 +31,12 @@ pub struct SshProcessService {
     target: HostTarget,
 }
 
-pub const PROCESS_LIST_SCRIPT: &str = r#"sh -s <<'NYATERM_PROCESS_SCRIPT'
+pub const PROCESS_LIST_SCRIPT: &str = r#"sh -s <<'ZZCLAWTERM_PROCESS_SCRIPT'
 LC_ALL=C
 export LC_ALL
 
 unsupported() {
-  echo "NYATERM_PROCESS_UNSUPPORTED"
+  echo "ZZCLAWTERM_PROCESS_UNSUPPORTED"
   exit 42
 }
 
@@ -185,7 +185,7 @@ if emit_proc; then
 fi
 
 unsupported
-NYATERM_PROCESS_SCRIPT
+ZZCLAWTERM_PROCESS_SCRIPT
 "#;
 impl SshProcessService {
     pub fn new(config: SshSessionConfig) -> Self {

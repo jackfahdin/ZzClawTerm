@@ -41,8 +41,8 @@ fn wait_for(manager: &SessionManager, screen: &mut TerminalScreen, text: &str) {
 #[test]
 #[ignore = "requires disposable Docker SSH/Mosh fixture"]
 fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
-    let host = std::env::var("NYATERM_MOSH_TEST_HOST").expect("fixture host");
-    let key_path = std::env::var("NYATERM_MOSH_TEST_KEY").expect("fixture private key path");
+    let host = std::env::var("ZZCLAWTERM_MOSH_TEST_HOST").expect("fixture host");
+    let key_path = std::env::var("ZZCLAWTERM_MOSH_TEST_KEY").expect("fixture private key path");
     let ssh = SshSessionConfig {
         host,
         username: "root".into(),
@@ -98,7 +98,7 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     let auxiliary =
         open_ssh_multiplex_handle(ssh).expect("auxiliary SSH can reconnect independently");
     auxiliary.disconnect().unwrap();
-    if let Ok(container) = std::env::var("NYATERM_MOSH_TEST_CONTAINER") {
+    if let Ok(container) = std::env::var("ZZCLAWTERM_MOSH_TEST_CONTAINER") {
         struct RestoreNetwork(String);
         impl Drop for RestoreNetwork {
             fn drop(&mut self) {

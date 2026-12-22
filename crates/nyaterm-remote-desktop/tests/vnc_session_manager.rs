@@ -16,7 +16,7 @@ use zzclawterm_remote_desktop::{
 fn use_built_helper() {
     assert!(
         std::path::Path::new(
-            &std::env::var("NYATERM_VNC_HELPER").expect("set the independent helper executable")
+            &std::env::var("ZZCLAWTERM_VNC_HELPER").expect("set the independent helper executable")
         )
         .is_file()
     );

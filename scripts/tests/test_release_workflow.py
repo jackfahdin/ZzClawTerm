@@ -37,7 +37,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
             package, re.S,
         ).group(1)
         self.assertIn("if: runner.os == 'macOS'", validation)
-        self.assertIn('export NYATERM_TEST_MACOS_ARCHIVE=', validation)
+        self.assertIn('export ZZCLAWTERM_TEST_MACOS_ARCHIVE=', validation)
         self.assertIn('ZzClawTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz', validation)
         self.assertIn(
             "cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored",
@@ -51,8 +51,8 @@ class ReleaseWorkflowTests(unittest.TestCase):
             package, re.S,
         ).group(1)
         self.assertIn("if: runner.os == 'Windows'", validation)
-        self.assertIn("NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path", validation)
-        self.assertIn("NYATERM_TEST_PORTABLE_ARCH =", validation)
+        self.assertIn("ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path", validation)
+        self.assertIn("ZZCLAWTERM_TEST_PORTABLE_ARCH =", validation)
         self.assertIn(
             "cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored",
             validation,

@@ -138,11 +138,11 @@ def windows_version_info(path: Path) -> dict[str, object]:
     return json.loads(subprocess.check_output([
         "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
         "$ErrorActionPreference = 'Stop'; "
-        "$v = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:NYATERM_VERIFY_EXE); "
+        "$v = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:ZZCLAWTERM_VERIFY_EXE); "
         "$v | Select-Object ProductName,FileDescription,ProductVersion,FileVersion,"
         "FileMajorPart,FileMinorPart,FileBuildPart,FilePrivatePart,"
         "ProductMajorPart,ProductMinorPart,ProductBuildPart,ProductPrivatePart | ConvertTo-Json -Compress",
-    ], text=True, env={**os.environ, "NYATERM_VERIFY_EXE": str(path.resolve())}))
+    ], text=True, env={**os.environ, "ZZCLAWTERM_VERIFY_EXE": str(path.resolve())}))
 
 
 def verify_windows_application_version(path: Path, version: str) -> None:
@@ -612,7 +612,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
     upgrade_ranges = {
         "WIX_UPGRADE_DETECTED": ("", numeric, "1"),
         "WIX_DOWNGRADE_DETECTED": (numeric, "", "2"),
-        "NYATERM_SAME_VERSION_DETECTED": (numeric, numeric, "770"),
+        "ZZCLAWTERM_SAME_VERSION_DETECTED": (numeric, numeric, "770"),
     }
     if len(tables["Upgrade"]) != len(upgrade_ranges) or set(upgrades) != set(upgrade_ranges):
         raise RuntimeError("MSI has an invalid major upgrade policy")
@@ -622,7 +622,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
                 (row["VersionMin"], row["VersionMax"], row["Attributes"]) != limits):
             raise RuntimeError("MSI has an invalid major upgrade version range")
     conditions = {row["Condition"] for row in tables["LaunchCondition"]}
-    if not {"NOT WIX_DOWNGRADE_DETECTED", "Installed OR NOT NYATERM_SAME_VERSION_DETECTED"} <= conditions:
+    if not {"NOT WIX_DOWNGRADE_DETECTED", "Installed OR NOT ZZCLAWTERM_SAME_VERSION_DETECTED"} <= conditions:
         raise RuntimeError("MSI must block downgrades and same-version upgrades")
     sequence = {row["Action"]: int(row["Sequence"]) for row in tables["InstallExecuteSequence"]}
     required_actions = ("FindRelatedProducts", "LaunchConditions", "InstallInitialize",

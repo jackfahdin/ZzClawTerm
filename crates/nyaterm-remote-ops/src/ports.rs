@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 const PORTS_TIMEOUT: Duration = Duration::from_secs(15);
-pub const PORTS_UNSUPPORTED_MARKER: &str = "NYATERM_PORTS_UNSUPPORTED";
+pub const PORTS_UNSUPPORTED_MARKER: &str = "ZZCLAWTERM_PORTS_UNSUPPORTED";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum PortProtocol {
@@ -86,7 +86,7 @@ pub struct PortsSnapshot {
 
 /// Prints `@@FORMAT <name>` and the tool output of the best available backend.
 pub const PORTS_SCRIPT: &str = r#"
-unsupported() { echo "NYATERM_PORTS_UNSUPPORTED"; exit 42; }
+unsupported() { echo "ZZCLAWTERM_PORTS_UNSUPPORTED"; exit 42; }
 if [ "$(uname -s 2>/dev/null)" = "Darwin" ]; then
   echo "@@FORMAT macos"
   tcp=$(netstat -anv -p tcp 2>/dev/null)

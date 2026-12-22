@@ -499,7 +499,7 @@ impl RemoteDesktopFeatureState {
             drain_cursor: 0,
             last_clipboard_poll: None,
             clipboard_worker: None,
-            metrics_enabled: std::env::var("NYATERM_RDP_METRICS").as_deref() == Ok("1"),
+            metrics_enabled: std::env::var("ZZCLAWTERM_RDP_METRICS").as_deref() == Ok("1"),
             metrics_last_report: Instant::now(),
             metrics_control_events: 0,
             metrics_frame_updates: 0,

@@ -134,8 +134,8 @@ mod tests {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
-            .env("NYATERM_MOCK_CODEX_ACCOUNT_SERVER", "1")
-            .env("NYATERM_MOCK_CODEX_KEEP_OPEN", "1");
+            .env("ZZCLAWTERM_MOCK_CODEX_ACCOUNT_SERVER", "1")
+            .env("ZZCLAWTERM_MOCK_CODEX_KEEP_OPEN", "1");
         let mut child = ExternalAgentChild::spawn(&mut command).unwrap();
         let stdout = child.take_stdout().unwrap();
         let stderr = child.take_stderr().unwrap();

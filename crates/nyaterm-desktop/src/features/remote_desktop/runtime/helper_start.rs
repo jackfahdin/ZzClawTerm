@@ -288,9 +288,9 @@ fn development_helper_override(
     use zzclawterm_core::plugins::native::NativeComponentId;
 
     let variable = match component {
-        NativeComponentId::Rdp => "NYATERM_RDP_HELPER",
-        NativeComponentId::Vnc => "NYATERM_VNC_HELPER",
-        NativeComponentId::Spice => "NYATERM_SPICE_HELPER",
+        NativeComponentId::Rdp => "ZZCLAWTERM_RDP_HELPER",
+        NativeComponentId::Vnc => "ZZCLAWTERM_VNC_HELPER",
+        NativeComponentId::Spice => "ZZCLAWTERM_SPICE_HELPER",
         _ => return None,
     };
     let executable = std::env::var_os(variable).filter(|value| !value.is_empty())?;

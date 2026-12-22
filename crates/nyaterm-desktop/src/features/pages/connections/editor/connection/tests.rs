@@ -3214,13 +3214,13 @@ fn et_editor_displays_distinct_ssh_and_et_endpoints(cx: &mut TestAppContext) {
 /// Renders the browser connection editor to PNGs so the new form can be looked
 /// at directly. Ignored by default: it opens real windows.
 #[test]
-#[ignore = "native browser editor visual fixture; run alone with NYATERM_EDITOR_PROBE_OUTPUT"]
+#[ignore = "native browser editor visual fixture; run alone with ZZCLAWTERM_EDITOR_PROBE_OUTPUT"]
 fn browser_editor_native_probe() {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use std::time::Duration;
 
     crate::preload_i18n().unwrap();
-    let output = std::env::var("NYATERM_EDITOR_PROBE_OUTPUT").expect("probe output directory");
+    let output = std::env::var("ZZCLAWTERM_EDITOR_PROBE_OUTPUT").expect("probe output directory");
     let root = TestConfigDir::new("zzclawterm-browser-editor-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application().run(move |cx: &mut gpui::App| {

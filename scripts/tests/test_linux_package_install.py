@@ -1,6 +1,6 @@
 """Opt-in package-manager smoke tests in disposable containers.
 
-NYATERM_PACKAGE_CONTAINER_TESTS=1 python3 -m unittest scripts.tests.test_linux_package_install -v
+ZZCLAWTERM_PACKAGE_CONTAINER_TESTS=1 python3 -m unittest scripts.tests.test_linux_package_install -v
 Images must already exist locally. Only the containers' package databases change.
 These tests exercise the external commands, not the GPUI dialog or Polkit agent.
 """
@@ -76,8 +76,8 @@ if result.returncode:
 '''
 
 
-@unittest.skipUnless(os.environ.get('NYATERM_PACKAGE_CONTAINER_TESTS') == '1',
-                     'set NYATERM_PACKAGE_CONTAINER_TESTS=1 to run isolated package installation')
+@unittest.skipUnless(os.environ.get('ZZCLAWTERM_PACKAGE_CONTAINER_TESTS') == '1',
+                     'set ZZCLAWTERM_PACKAGE_CONTAINER_TESTS=1 to run isolated package installation')
 class LinuxPackageInstallTests(unittest.TestCase):
     def smoke(self, image: str, kind: str, setup: str) -> None:
         script = f"set -eu\n{setup}\npython3 - {kind} <<'PY'\n{FIXTURE}\nPY\n"

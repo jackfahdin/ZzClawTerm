@@ -75,7 +75,7 @@ cargo build -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper
 
 A bare `cargo build` builds the application and both helpers because they are the workspace `default-members`. `cargo check` checks all three too, but does not produce helper executables that the application can launch. If you use a custom `CARGO_TARGET_DIR`, `--target`, or profile, keep the helpers in the same directory as the application.
 
-`NYATERM_RDP_HELPER` and `NYATERM_VNC_HELPER` override the lookup with an explicit path, which is handy for pointing at binaries in another target directory.
+`ZZCLAWTERM_RDP_HELPER` and `ZZCLAWTERM_VNC_HELPER` override the lookup with an explicit path, which is handy for pointing at binaries in another target directory.
 
 ## Common checks
 
@@ -139,13 +139,13 @@ python scripts/release/verify_native_package.py --target "${TARGET}" --version "
 
 Before publication, `scripts/ci/check_release_assets.py` also rejects missing or extra artifacts in the combined six-target asset set.
 
-`NYATERM_ARTIFACT_VERSION` changes only the version segment in artifact names;
+`ZZCLAWTERM_ARTIFACT_VERSION` changes only the version segment in artifact names;
 package metadata still uses the workspace SemVer. This interface is reserved
 for manual snapshot builds, and packaging and verification must receive the
 same value:
 
 ```bash
-NYATERM_ARTIFACT_VERSION=main-snapshot \
+ZZCLAWTERM_ARTIFACT_VERSION=main-snapshot \
   python scripts/release/package_native.py "${TARGET}"
 python scripts/release/verify_native_package.py \
   --target "${TARGET}" --version "${VERSION}" \
@@ -155,10 +155,10 @@ python scripts/release/verify_native_package.py \
 ### External package manager builds
 
 Packagers that build from source (nixpkgs and similar) can declare that they own
-the update channel by setting `NYATERM_PACKAGE_MANAGER` at build time:
+the update channel by setting `ZZCLAWTERM_PACKAGE_MANAGER` at build time:
 
 ```bash
-NYATERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
+ZZCLAWTERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
 ```
 
 The value is baked into the binary at compile time: the application skips the
@@ -174,7 +174,7 @@ owns their updates and they must not set it.
 
 After validation, a version tag publishes GitHub Release and versioned R2 assets, then triggers Gitee and Nix. The website reads `downloads.json`; signed `latest.json` exists only to migrate installed Tauri releases to GPUI. Stable releases update the root R2 manifests; prereleases update `channels/preview/`. Every Release and full signing rehearsal also builds and verifies glibc 2.31 compatibility packages, uploaded as separate GitHub and R2 assets and upgraded manually. A manual `Main Snapshot` run overwrites the `main-snapshot` prerelease without publishing to downstream channels.
 
-The Release workflow requires `NYATERM_GITHUB_GIST_CLIENT_ID`, the Gitee/R2 repository variables, and the updater, R2, Gitee, and Nix secrets named in the workflows. Missing configuration fails the relevant release step instead of producing an incomplete official release.
+The Release workflow requires `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID`, the Gitee/R2 repository variables, and the updater, R2, Gitee, and Nix secrets named in the workflows. Missing configuration fails the relevant release step instead of producing an incomplete official release.
 
 ### Native tools and the manual-acceptance boundary
 
@@ -231,7 +231,7 @@ Note that the script compares heading counts, not translated wording.
 
 The third-party dependencies ZzClawTerm patches are **not vendored into this repository**. Each is a patch series on a fork under [github.com/nyakang](https://github.com/nyakang) on branch `zzclawterm`, consumed from a revision pinned in the root `Cargo.toml`: `alacritty`, `gpui-kit`, `IronRDP`, `russh`, `russh-sftp`, `sspi-rs`, `vnc-rs`, `zed` (`gpui`), and `zmodem2`.
 
-The workflow is: commit to the fork branch, push, then bump the pinned revision in the root `Cargo.toml`. Keep the patch series split by concern rather than squashed, and record the reason and the validation performed on the patch commit and in that branch's `NYATERM.md`. Prefer rebasing an existing series onto a newer upstream revision over accumulating snapshots.
+The workflow is: commit to the fork branch, push, then bump the pinned revision in the root `Cargo.toml`. Keep the patch series split by concern rather than squashed, and record the reason and the validation performed on the patch commit and in that branch's `ZZCLAWTERM.md`. Prefer rebasing an existing series onto a newer upstream revision over accumulating snapshots.
 
 `temp/vendor/` holds read-only local copies of those sources, kept only so they can be read locally. **Nothing there is compiled — editing it has no effect on the build and produces no error.**
 
@@ -251,6 +251,6 @@ The candidate version `2.0.0` does not mean it has been published. Maintainers r
 
 ## Native component development and releases
 
-Release packages use a slim layout. The Plugins panel installs helpers and private runtime libraries for SPICE, RDP Builtin, VNC, and Android on demand. Debug builds also support helpers beside the application executable and explicit paths through `NYATERM_SPICE_HELPER`, `NYATERM_RDP_HELPER`, `NYATERM_VNC_HELPER`, and `NYATERM_ANDROID_HELPER`. Build each helper together with its adjacent runtime libraries.
+Release packages use a slim layout. The Plugins panel installs helpers and private runtime libraries for SPICE, RDP Builtin, VNC, and Android on demand. Debug builds also support helpers beside the application executable and explicit paths through `ZZCLAWTERM_SPICE_HELPER`, `ZZCLAWTERM_RDP_HELPER`, `ZZCLAWTERM_VNC_HELPER`, and `ZZCLAWTERM_ANDROID_HELPER`. Build each helper together with its adjacent runtime libraries.
 
 Components must support the application's version and target platform. Android, RDP, VNC, and SPICE helpers are built, tested, and released in the independent `nyakang/zzclawterm-plugins` repository. This repository shares the IPC contract through `zzclawterm-native-protocol`, pinned to an exact revision in the root `Cargo.toml`. Component releases use that repository's protected signing pipeline and signed `native/v1/index.json`. Component updates are manual, and compatible installed versions survive application upgrades.

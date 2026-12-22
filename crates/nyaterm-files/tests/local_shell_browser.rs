@@ -4,9 +4,9 @@ use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
 use std::time::{Duration, Instant};
 
 #[test]
-#[ignore = "set NYATERM_TEST_POSIX_SHELL to the Git Bash executable"]
+#[ignore = "set ZZCLAWTERM_TEST_POSIX_SHELL to the Git Bash executable"]
 fn git_bash_reports_cwd_through_conpty() {
-    let shell = std::env::var("NYATERM_TEST_POSIX_SHELL").expect("Git Bash executable");
+    let shell = std::env::var("ZZCLAWTERM_TEST_POSIX_SHELL").expect("Git Bash executable");
     let directory = tempfile::tempdir().unwrap();
     let manager = SessionManager::new();
     let session = manager

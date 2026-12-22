@@ -45,7 +45,7 @@ fn run_integrated_zsh(home: &Path, args: &[&str]) -> (String, String, String) {
         .stdin
         .take()
         .unwrap()
-        .write_all(b"print -r -- \"NYATERM_HISTFILE=${HISTFILE-}\"\nprint -r -- \"NYATERM_ZDOTDIR=${ZDOTDIR-}\"\nexit\n")
+        .write_all(b"print -r -- \"ZZCLAWTERM_HISTFILE=${HISTFILE-}\"\nprint -r -- \"ZZCLAWTERM_ZDOTDIR=${ZDOTDIR-}\"\nexit\n")
         .unwrap();
     let output = child.wait_with_output().unwrap();
     assert!(
@@ -63,8 +63,8 @@ fn run_integrated_zsh(home: &Path, args: &[&str]) -> (String, String, String) {
             .unwrap_or_else(|| panic!("missing {key} in zsh output: {stdout:?}"))
     };
     (
-        value("NYATERM_HISTFILE="),
-        value("NYATERM_ZDOTDIR="),
+        value("ZZCLAWTERM_HISTFILE="),
+        value("ZZCLAWTERM_ZDOTDIR="),
         stdout,
     )
 }
@@ -87,9 +87,9 @@ fn zsh_default_history_follows_user_zdotdir_for_login_and_non_login_shells() {
         };
         std::fs::create_dir_all(&config_dir).unwrap();
         let zshenv = if custom_zdotdir {
-            "print -r -- zshenv >> \"$HOME/rc-order\"\nHISTFILE=\"$NYATERM_LOCAL_DIR/.zsh_history\"\nZDOTDIR=\"$HOME/zsh-config\"\n"
+            "print -r -- zshenv >> \"$HOME/rc-order\"\nHISTFILE=\"$ZZCLAWTERM_LOCAL_DIR/.zsh_history\"\nZDOTDIR=\"$HOME/zsh-config\"\n"
         } else {
-            "print -r -- zshenv >> \"$HOME/rc-order\"\nHISTFILE=\"$NYATERM_LOCAL_DIR/.zsh_history\"\n"
+            "print -r -- zshenv >> \"$HOME/rc-order\"\nHISTFILE=\"$ZZCLAWTERM_LOCAL_DIR/.zsh_history\"\n"
         };
         std::fs::write(home.join(".zshenv"), zshenv).unwrap();
         for rc in ["zprofile", "zshrc", "zlogin"] {
@@ -115,7 +115,7 @@ fn zsh_default_history_follows_user_zdotdir_for_login_and_non_login_shells() {
             assert!(
                 std::fs::read_to_string(history_file)
                     .unwrap()
-                    .contains("NYATERM_HISTFILE="),
+                    .contains("ZZCLAWTERM_HISTFILE="),
                 "command history must be saved outside the temporary startup directory"
             );
             assert_eq!(
@@ -164,7 +164,7 @@ fn zsh_preserves_explicit_history_paths_and_user_rc_overrides() {
 
     std::fs::write(
         home.join(".zshenv"),
-        "HISTFILE=\"$NYATERM_LOCAL_DIR/.zsh_history\"\n",
+        "HISTFILE=\"$ZZCLAWTERM_LOCAL_DIR/.zsh_history\"\n",
     )
     .unwrap();
     std::fs::write(home.join(".zshrc"), "HISTFILE=\"$HOME/rc-history\"\n").unwrap();

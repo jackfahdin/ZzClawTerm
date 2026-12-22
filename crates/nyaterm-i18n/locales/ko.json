@@ -4352,7 +4352,7 @@
     "githubGistAuth": "GitHub 인증",
     "githubGistAuthDesc": "디바이스 흐름으로 GitHub에 연결합니다. Gist ID를 제공하지 않으면 ZzClawTerm이 비공개 Gist를 생성합니다.",
     "githubGistAuthFailed": "GitHub 인증에 실패했습니다.",
-    "githubGistClientIdMissing": "이 빌드에는 GitHub OAuth 클라이언트 ID가 없습니다. NYATERM_GITHUB_GIST_CLIENT_ID를 설정하여 ZzClawTerm을 다시 빌드하세요.",
+    "githubGistClientIdMissing": "이 빌드에는 GitHub OAuth 클라이언트 ID가 없습니다. ZZCLAWTERM_GITHUB_GIST_CLIENT_ID를 설정하여 ZzClawTerm을 다시 빌드하세요.",
     "githubGistConnect": "GitHub 연결",
     "githubGistConnected": "GitHub Gist가 연결되었습니다.",
     "githubGistConnectedAs": "%{login}(으)로 연결됨.",

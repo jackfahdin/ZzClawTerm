@@ -50,12 +50,12 @@ SPICE 所需解码器、认证和视频模块随独立 SPICE 组件安装，无�
 ```sh
 ./start-zzclawterm.sh --software
 # 或
-NYATERM_RENDERER=software ./start-zzclawterm.sh
+ZZCLAWTERM_RENDERER=software ./start-zzclawterm.sh
 ```
 
 安装 deb 后，普通入口 `zzclawterm-compat` 默认走 GPU／系统驱动路径；CPU 回退使用
 `zzclawterm-compat --software`，或桌面入口右键菜单中的“使用 CPU 软件渲染启动”。
-`NYATERM_RENDERER=gpu` 或首个参数 `--gpu` 可显式选择系统路径；首个命令行选择优先于环境变量。
+`ZZCLAWTERM_RENDERER=gpu` 或首个参数 `--gpu` 可显式选择系统路径；首个命令行选择优先于环境变量。
 程序报错后如需 CPU 回退，请用上述入口重新启动，不会因普通退出码自动重启应用。
 
 只有软件模式会加载包内 Mesa／llvmpipe，强制 CPU OpenGL 并禁用 Vulkan，无需 NVIDIA

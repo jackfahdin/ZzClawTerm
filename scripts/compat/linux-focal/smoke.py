@@ -24,7 +24,7 @@ def spice_probe(application):
     root = application.parent
     scripts = Path(__file__).resolve().parents[2]
     environment = dict(os.environ)
-    for name in ("LD_LIBRARY_PATH", "NYATERM_SPICE_RUNTIME", "NYATERM_TEST_SPICE_RUNTIME"):
+    for name in ("LD_LIBRARY_PATH", "ZZCLAWTERM_SPICE_RUNTIME", "ZZCLAWTERM_TEST_SPICE_RUNTIME"):
         environment.pop(name, None)
     subprocess.run([sys.executable, str(scripts / "ci/probe_spice_runtime.py"), str(root / "spice")],
                    check=True, timeout=60, env=environment)

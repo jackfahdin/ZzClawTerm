@@ -146,17 +146,17 @@ jobs:
           ./configure --prefix="$RUNNER_TEMP/tmux-install"
           make -j2
           make install
-          echo "NYATERM_TEST_TMUX=$RUNNER_TEMP/tmux-install/bin/tmux" >> "$GITHUB_ENV"
+          echo "ZZCLAWTERM_TEST_TMUX=$RUNNER_TEMP/tmux-install/bin/tmux" >> "$GITHUB_ENV"
       - name: Locate macOS tmux
         if: runner.os == 'macOS'
         shell: bash
         run: |
           command -v tmux || brew install tmux
-          echo "NYATERM_TEST_TMUX=$(command -v tmux)" >> "$GITHUB_ENV"
+          echo "ZZCLAWTERM_TEST_TMUX=$(command -v tmux)" >> "$GITHUB_ENV"
       - name: Test real Control Mode over SSH
         shell: bash
         run: |
-          "$NYATERM_TEST_TMUX" -V
+          "$ZZCLAWTERM_TEST_TMUX" -V
           cargo test -p zzclawterm-transport --lib real_tmux --locked -- --ignored
 
   plugin-sdk:

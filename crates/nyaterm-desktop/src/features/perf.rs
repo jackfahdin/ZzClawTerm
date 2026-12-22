@@ -27,7 +27,7 @@ static GPUI_PERF_ENABLED: OnceLock<bool> = OnceLock::new();
 static GPUI_PERF: OnceLock<Mutex<HashMap<&'static str, PerfBucket>>> = OnceLock::new();
 
 pub(in crate::features) fn gpui_perf_enabled() -> bool {
-    *GPUI_PERF_ENABLED.get_or_init(|| std::env::var("NYATERM_GPUI_PERF").as_deref() == Ok("1"))
+    *GPUI_PERF_ENABLED.get_or_init(|| std::env::var("ZZCLAWTERM_GPUI_PERF").as_deref() == Ok("1"))
 }
 
 pub(in crate::features) fn record_gpui_perf_sample(

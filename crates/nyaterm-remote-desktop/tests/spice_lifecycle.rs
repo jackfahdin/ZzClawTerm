@@ -21,11 +21,11 @@ struct Helper {
 impl Helper {
     fn spawn(native: bool) -> Self {
         let mut command = Command::new(
-            std::env::var("NYATERM_SPICE_HELPER").expect("set the independent helper executable"),
+            std::env::var("ZZCLAWTERM_SPICE_HELPER").expect("set the independent helper executable"),
         );
         if !native {
             command.env(
-                "NYATERM_SPICE_RUNTIME",
+                "ZZCLAWTERM_SPICE_RUNTIME",
                 std::env::temp_dir().join("zzclawterm-missing-spice-runtime"),
             );
         }
@@ -277,7 +277,7 @@ fn session_creation_rolls_back_every_worker_start_failure() {
                 .create_session_with_helper(
                     config(5900),
                     std::path::Path::new(
-                        &std::env::var("NYATERM_SPICE_HELPER")
+                        &std::env::var("ZZCLAWTERM_SPICE_HELPER")
                             .expect("set the independent helper executable")
                     )
                 )
@@ -297,7 +297,7 @@ fn spice_shutdown_waits_for_detached_helpers_and_rejects_new_generations() {
     use zzclawterm_remote_desktop::spice::session::SpiceSessionManager;
     let manager = SpiceSessionManager::with_presentation_pipeline();
     let helper = std::path::PathBuf::from(
-        std::env::var("NYATERM_SPICE_FIXTURE").expect("set the independent fixture executable"),
+        std::env::var("ZZCLAWTERM_SPICE_FIXTURE").expect("set the independent fixture executable"),
     );
     manager
         .create_session_with_helper(config(5900), &helper)
@@ -329,7 +329,7 @@ fn manager_reports_a_helper_failure_and_reaps_on_shutdown() {
         .create_session_with_helper(
             config(port),
             std::path::Path::new(
-                &std::env::var("NYATERM_SPICE_HELPER")
+                &std::env::var("ZZCLAWTERM_SPICE_HELPER")
                     .expect("set the independent helper executable"),
             ),
         )
@@ -372,7 +372,7 @@ fn supervisor_reports_crash_and_kills_a_hung_helper() {
         };
         let helper = directory.join(filename);
         std::fs::copy(
-            std::env::var("NYATERM_SPICE_FIXTURE").expect("set the independent fixture executable"),
+            std::env::var("ZZCLAWTERM_SPICE_FIXTURE").expect("set the independent fixture executable"),
             &helper,
         )
         .unwrap();

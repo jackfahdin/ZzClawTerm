@@ -9,7 +9,7 @@ use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_plugin_host::native::{NativeAction, NativeService};
 
 fn component() -> NativeComponentId {
-    let name = std::env::var("NYATERM_TEST_NATIVE_COMPONENT").unwrap_or_else(|_| "vnc".into());
+    let name = std::env::var("ZZCLAWTERM_TEST_NATIVE_COMPONENT").unwrap_or_else(|_| "vnc".into());
     let id = NativeComponentId::ALL
         .into_iter()
         .find(|id| id.slug() == name)
@@ -62,13 +62,13 @@ fn public_release_installs_and_reopens_in_isolated_registry() {
 }
 
 #[test]
-#[ignore = "requires two different compatible signed ZIPs in NYATERM_NATIVE_TEST_OLD/NEW"]
+#[ignore = "requires two different compatible signed ZIPs in ZZCLAWTERM_NATIVE_TEST_OLD/NEW"]
 fn signed_import_update_rollback_and_failed_install_preserve_selection() {
     let root = TestTempDir::new("zzclawterm-native-update-acceptance");
     let id = component();
     let installer = service(&root);
-    let old = PathBuf::from(std::env::var_os("NYATERM_NATIVE_TEST_OLD").expect("old signed ZIP"));
-    let new = PathBuf::from(std::env::var_os("NYATERM_NATIVE_TEST_NEW").expect("new signed ZIP"));
+    let old = PathBuf::from(std::env::var_os("ZZCLAWTERM_NATIVE_TEST_OLD").expect("old signed ZIP"));
+    let new = PathBuf::from(std::env::var_os("ZZCLAWTERM_NATIVE_TEST_NEW").expect("new signed ZIP"));
     run(&installer, id, NativeAction::Import(old));
     let old_launch = block_on(installer.acquire(id).unwrap()).unwrap().unwrap();
     run(&installer, id, NativeAction::Import(new));

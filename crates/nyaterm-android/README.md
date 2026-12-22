@@ -114,7 +114,7 @@ official macOS ADB is universal.
 
 Run `python3 scripts/release/prepare_android.py` from the repository root and
 export its reported `FFMPEG_DIR` before Cargo commands. Build
-`zzclawterm-android-helper` beside `zzclawterm`. `NYATERM_ANDROID_HELPER` overrides the
+`zzclawterm-android-helper` beside `zzclawterm`. `ZZCLAWTERM_ANDROID_HELPER` overrides the
 helper path. The independent repository native/scripts/release/components.py prepares and packages these dependencies.
 FFmpeg builds require a C compiler, make, pkg-config and libclang; Windows uses
 MSVC and MSYS2 sh/make. Linux ARM64 additionally uses cmake, Ninja and the libraries
@@ -276,7 +276,7 @@ component documents, so older installations can still read their own state.
 
 For development, build `zzclawterm-mtp-helper` in the independent
 [zzclawterm-plugins](https://github.com/nyakang/zzclawterm-plugins/tree/feat/android-mtp/native/crates/zzclawterm-mtp-helper)
-repository and set `NYATERM_MTP_HELPER` to its executable. Official component
+repository and set `ZZCLAWTERM_MTP_HELPER` to its executable. Official component
 installation requires the separately signed MTP release; the application change
 alone does not publish one. Host tests use the default-off `test-support` feature
 and a deterministic Python peer, with no attached device required.

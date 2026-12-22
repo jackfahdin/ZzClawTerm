@@ -177,7 +177,7 @@ fn public_settings_override_clients_and_remain_frozen_while_approval_is_pending(
         let (next, _) = self::request(&generation, request.arguments.clone());
         assert_eq!(app.resolve_public_mcp_terminal_plan(&next).unwrap().backend, TerminalBackend::SshExec);
         let credential = app.create_ephemeral_mcp_credential(vec!["existing".into()], Some("existing".into()), AiPermissionMode::FullAccess, TerminalExecutionPolicy { background: false, max_lines: 3 }).unwrap();
-        let internal_generation = credential.environment().remove("NYATERM_MCP_GENERATION").unwrap();
+        let internal_generation = credential.environment().remove("ZZCLAWTERM_MCP_GENERATION").unwrap();
         let (mut internal, _) = self::request(&internal_generation, json!({"sessionId":"existing","command":"pwd"}));
         internal.tool = tool::TERMINAL_EXECUTE.into();
         assert!(app.resolve_public_mcp_terminal_plan(&internal).is_none());

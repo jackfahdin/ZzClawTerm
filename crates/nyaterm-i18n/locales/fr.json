@@ -4352,7 +4352,7 @@
     "githubGistAuth": "Autorisation GitHub",
     "githubGistAuthDesc": "Connecter GitHub avec le flux d'appareil. ZzClawTerm créera un gist privé si aucun ID de gist n'est fourni.",
     "githubGistAuthFailed": "Échec de l'autorisation GitHub.",
-    "githubGistClientIdMissing": "Cette version ne contient pas l'ID client OAuth GitHub. Recompilez ZzClawTerm avec NYATERM_GITHUB_GIST_CLIENT_ID configuré.",
+    "githubGistClientIdMissing": "Cette version ne contient pas l'ID client OAuth GitHub. Recompilez ZzClawTerm avec ZZCLAWTERM_GITHUB_GIST_CLIENT_ID configuré.",
     "githubGistConnect": "Connecter GitHub",
     "githubGistConnected": "GitHub Gist connecté.",
     "githubGistConnectedAs": "Connecté en tant que %{login}.",

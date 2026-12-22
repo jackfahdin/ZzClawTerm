@@ -12,7 +12,7 @@ use zzclawterm_remote_desktop::{
 
 fn helper_command() -> Command {
     Command::new(
-        std::env::var("NYATERM_VNC_HELPER").expect("set the independent helper executable"),
+        std::env::var("ZZCLAWTERM_VNC_HELPER").expect("set the independent helper executable"),
     )
 }
 
@@ -429,13 +429,13 @@ fn a_second_connect_is_rejected_without_replacing_the_session() {
 #[ignore = "requires independently built native helper"]
 fn helper_crash_and_hang_processes_can_always_be_reaped() {
     let crash = helper_command()
-        .env("NYATERM_VNC_HELPER_TEST_MODE", "crash")
+        .env("ZZCLAWTERM_VNC_HELPER_TEST_MODE", "crash")
         .status()
         .unwrap();
     assert_eq!(crash.code(), Some(91));
 
     let mut hung = helper_command()
-        .env("NYATERM_VNC_HELPER_TEST_MODE", "hang")
+        .env("ZZCLAWTERM_VNC_HELPER_TEST_MODE", "hang")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

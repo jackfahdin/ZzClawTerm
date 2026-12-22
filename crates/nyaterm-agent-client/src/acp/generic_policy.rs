@@ -6,7 +6,7 @@ use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 use crate::acp::AgentError;
 
 fn reserved(name: &str) -> bool {
-    ["NYATERM_", "MCP_", "NODE_", "BUN_", "LD_", "DYLD_"]
+    ["ZZCLAWTERM_", "MCP_", "NODE_", "BUN_", "LD_", "DYLD_"]
         .iter()
         .any(|prefix| name.starts_with(prefix))
         || matches!(name, "BASH_ENV" | "ENV")
@@ -54,7 +54,7 @@ mod tests {
         });
         assert!(policy::configure(&mut Command::new("fixture"), &profile).is_ok());
         for name in [
-            "NYATERM_MCP_TOKEN",
+            "ZZCLAWTERM_MCP_TOKEN",
             "MCP_TOKEN",
             "NODE_OPTIONS",
             "LD_PRELOAD",

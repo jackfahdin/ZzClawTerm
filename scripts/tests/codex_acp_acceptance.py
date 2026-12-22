@@ -39,12 +39,12 @@ class Handler(BaseHTTPRequestHandler):
         names = set(tool_ids)
         seen["tools"].update(names)
         for round_id in ["first", "second"]:
-            if "NYATERM_MCP_ACCEPTANCE_OK:" + round_id in text:
+            if "ZZCLAWTERM_MCP_ACCEPTANCE_OK:" + round_id in text:
                 seen["rounds"].add(round_id)
         for item in body.get("input", []):
-            if item.get("type") == "function_call_output" and "NYATERM_MCP_ACCEPTANCE_OK" not in str(item.get("output")):
+            if item.get("type") == "function_call_output" and "ZZCLAWTERM_MCP_ACCEPTANCE_OK" not in str(item.get("output")):
                 seen["rejected"] = True
-        round_id = "second" if "NYATERM_ACCEPTANCE_SECOND" in text else "first"
+        round_id = "second" if "ZZCLAWTERM_ACCEPTANCE_SECOND" in text else "first"
         call = round_id not in seen["called"]
         name = next((n for n in names if n.endswith("acceptance_ping")), None)
         if call and name:

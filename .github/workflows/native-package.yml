@@ -33,7 +33,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: '0'
-  NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
+  ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
 
 jobs:
   package:
@@ -136,17 +136,17 @@ jobs:
         shell: bash
         env:
           APPIMAGE_EXTRACT_AND_RUN: ${{ runner.os == 'Linux' && '1' || '' }}
-          NYATERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
-          NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
-          NYATERM_VERSION: ${{ inputs.version }}
+          ZZCLAWTERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
+          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
+          ZZCLAWTERM_VERSION: ${{ inputs.version }}
         run: python scripts/release/package_native.py "${TARGET}"
       - name: Package native application (Windows MSVC)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          NYATERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
-          NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
-          NYATERM_VERSION: ${{ inputs.version }}
+          ZZCLAWTERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
+          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
+          ZZCLAWTERM_VERSION: ${{ inputs.version }}
         run: |
           # Git Bash prepends Git's /usr/bin/link.exe, shadowing MSVC's linker.
           # Preserve the PATH configured by ilammy/msvc-dev-cmd for Rust builds.
@@ -174,7 +174,7 @@ jobs:
         run: |
           arch=x64
           if [[ "${TARGET}" == 'aarch64-apple-darwin' ]]; then arch=arm64; fi
-          export NYATERM_TEST_MACOS_ARCHIVE="${PWD}/dist/ZzClawTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz"
+          export ZZCLAWTERM_TEST_MACOS_ARCHIVE="${PWD}/dist/ZzClawTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz"
           cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
       # Run host tests even when the package contains ARM64 executables.
       - name: Configure MSVC for host tests
@@ -190,8 +190,8 @@ jobs:
           ARTIFACT_VERSION: ${{ inputs.artifact_version }}
         run: |
           $arch = if ($env:TARGET -eq 'aarch64-pc-windows-msvc') { 'arm64' } else { 'x64' }
-          $env:NYATERM_TEST_PORTABLE_ARCH = if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' }
-          $env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/ZzClawTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
+          $env:ZZCLAWTERM_TEST_PORTABLE_ARCH = if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' }
+          $env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/ZzClawTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
           cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
       - name: Record package provenance
         shell: bash

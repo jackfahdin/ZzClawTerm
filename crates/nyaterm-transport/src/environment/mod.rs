@@ -37,9 +37,9 @@ const MAX_CACHED_ENVIRONMENT_VALUE_BYTES: usize = 8 * 1024 * 1024;
 const MAX_NEGATIVE_CACHE_ENTRIES: usize = 4096;
 // Used only by the query shell to identify its purpose; never expose it in a
 // complete snapshot or local terminal.
-pub(super) const SHELL_ENV_READER_VARIABLE: &str = "NYATERM_SHELL_ENV_READER";
+pub(super) const SHELL_ENV_READER_VARIABLE: &str = "ZZCLAWTERM_SHELL_ENV_READER";
 #[cfg(any(unix, windows))]
-pub(super) const COMPLETE_SNAPSHOT_SENTINEL_VARIABLE: &str = "__NYATERM_ENV_COMPLETE_SENTINEL__";
+pub(super) const COMPLETE_SNAPSHOT_SENTINEL_VARIABLE: &str = "__ZZCLAWTERM_ENV_COMPLETE_SENTINEL__";
 
 /// A variable value returned by a shell environment query.
 ///

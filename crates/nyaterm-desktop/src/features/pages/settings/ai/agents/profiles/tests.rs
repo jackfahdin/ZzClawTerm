@@ -37,15 +37,15 @@ impl Render for AgentSectionHost {
 }
 
 #[test]
-#[ignore = "native Agent visual fixture; run alone with NYATERM_AGENT_PROBE_OUTPUT"]
+#[ignore = "native Agent visual fixture; run alone with ZZCLAWTERM_AGENT_PROBE_OUTPUT"]
 fn agent_settings_native_probe() {
     crate::preload_i18n().unwrap();
-    let output = std::env::var("NYATERM_AGENT_PROBE_OUTPUT").unwrap();
-    let width = std::env::var("NYATERM_AGENT_PROBE_WIDTH")
+    let output = std::env::var("ZZCLAWTERM_AGENT_PROBE_OUTPUT").unwrap();
+    let width = std::env::var("ZZCLAWTERM_AGENT_PROBE_WIDTH")
         .ok()
         .and_then(|value| value.parse::<f32>().ok())
         .unwrap_or(900.);
-    let theme = std::env::var("NYATERM_AGENT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
+    let theme = std::env::var("ZZCLAWTERM_AGENT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
     let root = TestConfigDir::new("zzclawterm-settings-agent-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
@@ -69,7 +69,7 @@ fn agent_settings_native_probe() {
                 app.settings.set_language("zh-CN");
                 app.open_page(NavItem::Settings, cx);
                 app.focus_settings_tab(SettingsTab::AiAgents, cx);
-                if std::env::var_os("NYATERM_AGENT_PROBE_GENERIC").is_some() {
+                if std::env::var_os("ZZCLAWTERM_AGENT_PROBE_GENERIC").is_some() {
                     for strategy in ["gemini", "antigravity", "opencode", "custom_acp"] {
                         app.edit_acp_profile("", "add", strategy.into(), cx);
                     }
@@ -87,7 +87,7 @@ fn agent_settings_native_probe() {
                 } else {
                     app.edit_acp_profile("builtin-codex", "expanded", String::new(), cx);
                 }
-                if std::env::var_os("NYATERM_AGENT_PROBE_GENERIC").is_none() {
+                if std::env::var_os("ZZCLAWTERM_AGENT_PROBE_GENERIC").is_none() {
                     app.edit_acp_profile("builtin-codex", "installation-help", String::new(), cx);
                 }
                 app.flush_settings_panel_snapshots(cx);

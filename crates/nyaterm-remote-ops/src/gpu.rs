@@ -47,7 +47,7 @@ pub struct RemoteGpuService {
     target: HostTarget,
 }
 
-pub const GPU_OVERVIEW_SCRIPT: &str = r#"sh -s <<'NYATERM_GPU_SCRIPT'
+pub const GPU_OVERVIEW_SCRIPT: &str = r#"sh -s <<'ZZCLAWTERM_GPU_SCRIPT'
 LC_ALL=C
 export LC_ALL
 
@@ -82,7 +82,7 @@ if [ -n "$process_csv" ]; then
   printf "%s\n" "$process_csv"
 fi
 printf "GPU_PROCESS_CSV_END\n"
-NYATERM_GPU_SCRIPT
+ZZCLAWTERM_GPU_SCRIPT
 "#;
 
 impl RemoteGpuService {

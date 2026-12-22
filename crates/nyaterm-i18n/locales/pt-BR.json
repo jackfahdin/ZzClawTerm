@@ -4352,7 +4352,7 @@
     "githubGistAuth": "Autorização GitHub",
     "githubGistAuthDesc": "Conecte o GitHub ao fluxo do dispositivo. O ZzClawTerm criará uma essência privada quando nenhum ID da essência for fornecido.",
     "githubGistAuthFailed": "Falha na autorização do GitHub.",
-    "githubGistClientIdMissing": "Esta compilação não possui o ID do cliente GitHub OAuth. Reconstrua o ZzClawTerm com NYATERM_GITHUB_GIST_CLIENT_ID configurado.",
+    "githubGistClientIdMissing": "Esta compilação não possui o ID do cliente GitHub OAuth. Reconstrua o ZzClawTerm com ZZCLAWTERM_GITHUB_GIST_CLIENT_ID configurado.",
     "githubGistConnect": "Conecte o GitHub",
     "githubGistConnected": "GitHub Gist conectado.",
     "githubGistConnectedAs": "Conectado como %{login}.",

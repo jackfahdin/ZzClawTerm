@@ -588,13 +588,13 @@ pub enum EndpointSource {
 }
 
 pub fn resolve_endpoint_source() -> Result<EndpointSource, Box<dyn std::error::Error>> {
-    let ephemeral = std::env::var("NYATERM_MCP_EPHEMERAL").as_deref() == Ok("1");
-    let host = std::env::var("NYATERM_MCP_HOST").ok();
-    let port = std::env::var("NYATERM_MCP_PORT")
+    let ephemeral = std::env::var("ZZCLAWTERM_MCP_EPHEMERAL").as_deref() == Ok("1");
+    let host = std::env::var("ZZCLAWTERM_MCP_HOST").ok();
+    let port = std::env::var("ZZCLAWTERM_MCP_PORT")
         .ok()
         .and_then(|value| value.parse().ok());
-    let token = std::env::var("NYATERM_MCP_TOKEN").ok();
-    let generation = std::env::var("NYATERM_MCP_GENERATION").ok();
+    let token = std::env::var("ZZCLAWTERM_MCP_TOKEN").ok();
+    let generation = std::env::var("ZZCLAWTERM_MCP_GENERATION").ok();
     if let (Some(host), Some(port), Some(token), Some(generation)) = (host, port, token, generation)
     {
         if host != "127.0.0.1" {
@@ -635,7 +635,7 @@ fn read_discovery_endpoint(
 }
 
 fn discovery_path() -> Result<PathBuf, Box<dyn std::error::Error>> {
-    if let Some(path) = std::env::var_os("NYATERM_MCP_DISCOVERY") {
+    if let Some(path) = std::env::var_os("ZZCLAWTERM_MCP_DISCOVERY") {
         return Ok(path.into());
     }
     discovery_path_from(

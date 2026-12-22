@@ -175,10 +175,10 @@ fn fixture_texts_ready(panel: &Entity<AiPanel>, expected: &AiPanelSnapshot, cx: 
 }
 
 #[test]
-#[ignore = "native AI visual fixture; run alone with NYATERM_AI_PROCESS_PROBE_DIR"]
+#[ignore = "native AI visual fixture; run alone with ZZCLAWTERM_AI_PROCESS_PROBE_DIR"]
 fn ai_process_native_probe() {
     crate::preload_i18n().unwrap();
-    let output = PathBuf::from(std::env::var("NYATERM_AI_PROCESS_PROBE_DIR").unwrap());
+    let output = PathBuf::from(std::env::var("ZZCLAWTERM_AI_PROCESS_PROBE_DIR").unwrap());
     std::fs::create_dir_all(&output).unwrap();
     let root = TestConfigDir::new("zzclawterm-ai-process-probe");
     let path = root.path().to_path_buf();

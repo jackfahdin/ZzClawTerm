@@ -590,10 +590,10 @@ mod tests {
     #[test]
     #[ignore]
     fn live_prompt_dialog() {
-        let host = std::env::var("NYATERM_RDP_PROBE_HOST").expect("NYATERM_RDP_PROBE_HOST");
-        let user = std::env::var("NYATERM_RDP_PROBE_USER").expect("NYATERM_RDP_PROBE_USER");
+        let host = std::env::var("ZZCLAWTERM_RDP_PROBE_HOST").expect("ZZCLAWTERM_RDP_PROBE_HOST");
+        let user = std::env::var("ZZCLAWTERM_RDP_PROBE_USER").expect("ZZCLAWTERM_RDP_PROBE_USER");
         let password =
-            std::env::var("NYATERM_RDP_PROBE_PASSWORD").expect("NYATERM_RDP_PROBE_PASSWORD");
+            std::env::var("ZZCLAWTERM_RDP_PROBE_PASSWORD").expect("ZZCLAWTERM_RDP_PROBE_PASSWORD");
         let mut live = config("windows");
         live.host = host;
         live.username = user;
@@ -609,26 +609,26 @@ mod tests {
         );
     }
 
-    /// Manual probe against a real server. Provide `NYATERM_RDP_PROBE_HOST`,
-    /// `NYATERM_RDP_PROBE_USER` and `NYATERM_RDP_PROBE_PASSWORD`, then run
+    /// Manual probe against a real server. Provide `ZZCLAWTERM_RDP_PROBE_HOST`,
+    /// `ZZCLAWTERM_RDP_PROBE_USER` and `ZZCLAWTERM_RDP_PROBE_PASSWORD`, then run
     /// `cargo test -p zzclawterm-windows-rdp --lib live_probe -- --ignored --nocapture`.
-    /// `NYATERM_RDP_PROBE_CERT` selects insecure (default), prompt or strict;
-    /// `NYATERM_RDP_PROBE_EXPECT` selects ok (default) or error.
+    /// `ZZCLAWTERM_RDP_PROBE_CERT` selects insecure (default), prompt or strict;
+    /// `ZZCLAWTERM_RDP_PROBE_EXPECT` selects ok (default) or error.
     #[test]
     #[ignore]
     fn live_probe() {
-        let host = std::env::var("NYATERM_RDP_PROBE_HOST").expect("NYATERM_RDP_PROBE_HOST");
-        let user = std::env::var("NYATERM_RDP_PROBE_USER").expect("NYATERM_RDP_PROBE_USER");
+        let host = std::env::var("ZZCLAWTERM_RDP_PROBE_HOST").expect("ZZCLAWTERM_RDP_PROBE_HOST");
+        let user = std::env::var("ZZCLAWTERM_RDP_PROBE_USER").expect("ZZCLAWTERM_RDP_PROBE_USER");
         let password =
-            std::env::var("NYATERM_RDP_PROBE_PASSWORD").expect("NYATERM_RDP_PROBE_PASSWORD");
+            std::env::var("ZZCLAWTERM_RDP_PROBE_PASSWORD").expect("ZZCLAWTERM_RDP_PROBE_PASSWORD");
         let mut live = config("windows");
         live.host = host;
         live.username = user;
         live.password = Some(password.into());
-        live.use_nla = std::env::var("NYATERM_RDP_PROBE_NLA")
+        live.use_nla = std::env::var("ZZCLAWTERM_RDP_PROBE_NLA")
             .map(|value| value != "0")
             .unwrap_or(true);
-        live.certificate_policy = match std::env::var("NYATERM_RDP_PROBE_CERT")
+        live.certificate_policy = match std::env::var("ZZCLAWTERM_RDP_PROBE_CERT")
             .unwrap_or_else(|_| "insecure".into())
             .as_str()
         {
@@ -638,7 +638,7 @@ mod tests {
         };
         let result = probe_native_rdp(&live, Duration::from_secs(45), || false);
         println!("live probe {:?}: {result:?}", live.certificate_policy);
-        if std::env::var("NYATERM_RDP_PROBE_EXPECT").as_deref() == Ok("error") {
+        if std::env::var("ZZCLAWTERM_RDP_PROBE_EXPECT").as_deref() == Ok("error") {
             assert!(result.is_err(), "{result:?}");
         } else {
             assert!(result.is_ok(), "{result:?}");

@@ -68,21 +68,21 @@ impl Render for HighlightPanesProbe {
 #[ignore = "manual native GPU benchmark; run one test per process with --nocapture"]
 fn keyword_highlight_native_probe() {
     crate::preload_i18n().expect("preload fixture UI");
-    let case = std::env::var("NYATERM_HIGHLIGHT_PROBE_CASE").unwrap_or_else(|_| "typing".into());
+    let case = std::env::var("ZZCLAWTERM_HIGHLIGHT_PROBE_CASE").unwrap_or_else(|_| "typing".into());
     assert!(matches!(case.as_str(), "typing" | "output" | "scroll"));
-    let rule_count = std::env::var("NYATERM_HIGHLIGHT_PROBE_RULES")
+    let rule_count = std::env::var("ZZCLAWTERM_HIGHLIGHT_PROBE_RULES")
         .ok()
         .map(|v| v.parse::<usize>().expect("rule count"))
         .unwrap_or(0);
-    let panes = std::env::var("NYATERM_HIGHLIGHT_PROBE_PANES")
+    let panes = std::env::var("ZZCLAWTERM_HIGHLIGHT_PROBE_PANES")
         .ok()
         .map(|v| v.parse::<usize>().expect("pane count"))
         .unwrap_or(1);
     assert!(matches!(panes, 1 | 4));
-    let roles = std::env::var("NYATERM_HIGHLIGHT_PROBE_ROLES").is_ok_and(|value| value == "1");
+    let roles = std::env::var("ZZCLAWTERM_HIGHLIGHT_PROBE_ROLES").is_ok_and(|value| value == "1");
     let theme =
-        std::env::var("NYATERM_HIGHLIGHT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
-    let screenshot = std::env::var("NYATERM_HIGHLIGHT_PROBE_SCREENSHOT").ok();
+        std::env::var("ZZCLAWTERM_HIGHLIGHT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
+    let screenshot = std::env::var("ZZCLAWTERM_HIGHLIGHT_PROBE_SCREENSHOT").ok();
     let palette = zzclawterm_ui::theme_palette(&theme);
     set_trace_enabled(true);
     gpui_platform::application().run(move |cx: &mut App| {
@@ -209,11 +209,11 @@ fn command_blocks_native_probe() {
     crate::preload_i18n().expect("preload fixture UI");
     rust_i18n::set_locale("zh-CN");
     let theme =
-        std::env::var("NYATERM_COMMAND_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
+        std::env::var("ZZCLAWTERM_COMMAND_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
     let output =
-        std::env::var("NYATERM_COMMAND_PROBE_OUTPUT").expect("screenshot output directory");
-    let large = std::env::var("NYATERM_COMMAND_PROBE_LARGE").is_ok();
-    let inferred = std::env::var("NYATERM_COMMAND_PROBE_INFERRED").is_ok();
+        std::env::var("ZZCLAWTERM_COMMAND_PROBE_OUTPUT").expect("screenshot output directory");
+    let large = std::env::var("ZZCLAWTERM_COMMAND_PROBE_LARGE").is_ok();
+    let inferred = std::env::var("ZZCLAWTERM_COMMAND_PROBE_INFERRED").is_ok();
     let palette = zzclawterm_ui::theme_palette(&theme);
     gpui_platform::application().run(move |cx: &mut App| {
         zzclawterm_ui::apply_component_theme(palette, font("Consolas"), px(14.), cx);

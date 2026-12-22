@@ -306,12 +306,12 @@ mod tests {
 
     #[test]
     fn logging_child() {
-        let Some(root) = std::env::var_os("NYATERM_LOGGING_TEST_DIR") else {
+        let Some(root) = std::env::var_os("ZZCLAWTERM_LOGGING_TEST_DIR") else {
             return;
         };
         let root = PathBuf::from(root);
         let log_dir = root.join("logs");
-        let fallback = std::env::var_os("NYATERM_LOGGING_TEST_FALLBACK").is_some();
+        let fallback = std::env::var_os("ZZCLAWTERM_LOGGING_TEST_FALLBACK").is_some();
         if fallback {
             std::fs::write(&log_dir, b"blocked").unwrap();
         }
@@ -366,13 +366,13 @@ mod tests {
             let mut command = Command::new(std::env::current_exe().unwrap());
             command
                 .args(["--exact", "tests::logging_child", "--nocapture"])
-                .env("NYATERM_LOGGING_TEST_DIR", &root)
+                .env("ZZCLAWTERM_LOGGING_TEST_DIR", &root)
                 .env(
                     "RUST_LOG",
                     format!("{filter},genai=trace,reqwest=trace,suppaftp=trace"),
                 );
             if fallback {
-                command.env("NYATERM_LOGGING_TEST_FALLBACK", "1");
+                command.env("ZZCLAWTERM_LOGGING_TEST_FALLBACK", "1");
             }
             let output = command.output().unwrap();
             assert!(

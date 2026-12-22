@@ -122,9 +122,9 @@ OS/architecture, CPU/GPU, display scale, font, build profile, workload, sample
 count, and raw output before comparing runs.
 
 The ignored SFTP end-to-end test requires
-`NYATERM_TEST_SFTP_HOST`, `NYATERM_TEST_SFTP_PORT`,
-`NYATERM_TEST_SFTP_USERNAME`, `NYATERM_TEST_SFTP_PASSWORD`, and
-`NYATERM_TEST_SFTP_ROOT`. The root must already exist, be writable, and be safe
+`ZZCLAWTERM_TEST_SFTP_HOST`, `ZZCLAWTERM_TEST_SFTP_PORT`,
+`ZZCLAWTERM_TEST_SFTP_USERNAME`, `ZZCLAWTERM_TEST_SFTP_PASSWORD`, and
+`ZZCLAWTERM_TEST_SFTP_ROOT`. The root must already exist, be writable, and be safe
 for the test to create and remove children. Use only an isolated test server and
 disposable root, keep credentials out of command lines and logs, then run:
 
@@ -153,12 +153,12 @@ metadata, helper presence, and binary architecture. They do not replace manual
 installation, launch, upgrade/uninstall, URL-handler, platform trust/signing,
 GUI, PTY, GPU/IME, or real RDP/VNC acceptance on the target OS.
 
-`NYATERM_ARTIFACT_VERSION` changes only the version segment in artifact names;
+`ZZCLAWTERM_ARTIFACT_VERSION` changes only the version segment in artifact names;
 package metadata still uses the workspace SemVer. This is reserved for the
 manual snapshot workflow and must be passed to both packaging and verification:
 
 ```bash
-NYATERM_ARTIFACT_VERSION=main-snapshot \
+ZZCLAWTERM_ARTIFACT_VERSION=main-snapshot \
   python scripts/release/package_native.py "${TARGET}"
 python scripts/release/verify_native_package.py \
   --target "${TARGET}" --version "${VERSION}" \

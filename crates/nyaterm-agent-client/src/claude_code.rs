@@ -374,11 +374,11 @@ mod tests {
 
     fn fixture_mcp_environment() -> std::collections::HashMap<String, String> {
         std::collections::HashMap::from([
-            ("NYATERM_MCP_EPHEMERAL".into(), "1".into()),
-            ("NYATERM_MCP_HOST".into(), "127.0.0.1".into()),
-            ("NYATERM_MCP_PORT".into(), "1".into()),
-            ("NYATERM_MCP_TOKEN".into(), "fixture-token".into()),
-            ("NYATERM_MCP_GENERATION".into(), "fixture-generation".into()),
+            ("ZZCLAWTERM_MCP_EPHEMERAL".into(), "1".into()),
+            ("ZZCLAWTERM_MCP_HOST".into(), "127.0.0.1".into()),
+            ("ZZCLAWTERM_MCP_PORT".into(), "1".into()),
+            ("ZZCLAWTERM_MCP_TOKEN".into(), "fixture-token".into()),
+            ("ZZCLAWTERM_MCP_GENERATION".into(), "fixture-generation".into()),
         ])
     }
 

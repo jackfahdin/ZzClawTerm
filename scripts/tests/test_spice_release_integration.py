@@ -127,9 +127,9 @@ class SpiceReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "requires macOS 14"):
             spice_release.verify_resources(entries.__getitem__, target)
 
-    @unittest.skipUnless(os.environ.get("NYATERM_TEST_SPICE_RUNTIME"), "requires a prepared native runtime")
+    @unittest.skipUnless(os.environ.get("ZZCLAWTERM_TEST_SPICE_RUNTIME"), "requires a prepared native runtime")
     def test_actual_runtime_stages_and_verifies_without_changing_library_bytes(self):
-        runtime = Path(os.environ["NYATERM_TEST_SPICE_RUNTIME"])
+        runtime = Path(os.environ["ZZCLAWTERM_TEST_SPICE_RUNTIME"])
         manifest = json.loads((runtime / "SOURCE.json").read_text(encoding="utf-8"))
         target = manifest["target"]
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(package_native, "spice_runtime", return_value=runtime):
@@ -140,11 +140,11 @@ class SpiceReleaseTests(unittest.TestCase):
                 relative = path.relative_to(root / "spice")
                 self.assertEqual(path.read_bytes(), (runtime / relative).read_bytes())
 
-    @unittest.skipUnless(os.environ.get("NYATERM_TEST_SPICE_RUNTIME") and sys.platform == "linux"
+    @unittest.skipUnless(os.environ.get("ZZCLAWTERM_TEST_SPICE_RUNTIME") and sys.platform == "linux"
                          and all(shutil.which(tool) for tool in ("cc", "rpmbuild", "rpm2cpio", "dpkg-deb")),
                          "requires a prepared Linux runtime and native package tools")
     def test_actual_runtime_preserves_its_bytes_in_real_rpm_and_deb_packages(self):
-        runtime = Path(os.environ["NYATERM_TEST_SPICE_RUNTIME"])
+        runtime = Path(os.environ["ZZCLAWTERM_TEST_SPICE_RUNTIME"])
         manifest = json.loads((runtime / "SOURCE.json").read_bytes())
         target = manifest["target"]
         expected = "aarch64" if platform.machine() in ("aarch64", "arm64") else "x86_64"

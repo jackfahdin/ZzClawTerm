@@ -15,7 +15,7 @@ pub struct RemoteNpuService {
     target: HostTarget,
 }
 
-pub const ASCEND_NPU_OVERVIEW_SCRIPT: &str = r#"sh -s <<'NYATERM_ASCEND_NPU_SCRIPT'
+pub const ASCEND_NPU_OVERVIEW_SCRIPT: &str = r#"sh -s <<'ZZCLAWTERM_ASCEND_NPU_SCRIPT'
 LC_ALL=C
 export LC_ALL
 
@@ -95,7 +95,7 @@ printf 'NPU_CANN_VERSION\t%s\n' "$cann_version"
 printf 'NPU_SMI_BEGIN\n'
 printf '%s\n' "$npu_output"
 printf 'NPU_SMI_END\n'
-NYATERM_ASCEND_NPU_SCRIPT
+ZZCLAWTERM_ASCEND_NPU_SCRIPT
 "#;
 
 impl RemoteNpuService {

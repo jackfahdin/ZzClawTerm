@@ -135,7 +135,7 @@ def build(directory, macos):
     search = [str(prefix / "lib/pkgconfig"), str(prefix / "share/pkgconfig")]
     search.append(env.get("PKG_CONFIG_PATH", ""))
     env["PKG_CONFIG_PATH"] = os.pathsep.join(filter(None, search))
-    source_runtime = macos or os.environ.get("NYATERM_SPICE_SOURCE_RUNTIME") == "1"
+    source_runtime = macos or os.environ.get("ZZCLAWTERM_SPICE_SOURCE_RUNTIME") == "1"
     if source_runtime:
         from spice_source_runtime import build as build_sources
         env = build_sources(directory, prefix, macos=macos)
@@ -389,7 +389,7 @@ def prepare(target):
                 run(["codesign", "--force", "--sign", "-", "--timestamp=none", staging / name])
         packages = distribution_notices(staging, origins, prefix, macos)
         required_sources = ["spice-gtk", "spice-protocol", "ca-certificates"]
-        if macos or os.environ.get("NYATERM_SPICE_SOURCE_RUNTIME") == "1":
+        if macos or os.environ.get("ZZCLAWTERM_SPICE_SOURCE_RUNTIME") == "1":
             from spice_source_runtime import RUNTIME_SOURCES
             required_sources.extend(RUNTIME_SOURCES)
         else:

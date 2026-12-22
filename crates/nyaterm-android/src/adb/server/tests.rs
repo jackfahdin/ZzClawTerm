@@ -28,8 +28,8 @@ fn spawn_fixture(client: &AdbClient, mode: &str) -> Child {
             "adb::server::tests::foreground_server_fixture",
             "--ignored",
         ])
-        .env("NYATERM_TEST_ADB_ADDRESS", client.server.to_string())
-        .env("NYATERM_TEST_ADB_MODE", mode)
+        .env("ZZCLAWTERM_TEST_ADB_ADDRESS", client.server.to_string())
+        .env("ZZCLAWTERM_TEST_ADB_MODE", mode)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -82,10 +82,10 @@ fn stop_fixture(server: SocketAddr) {
 #[test]
 #[ignore = "subprocess fixture, invoked only with an isolated test address"]
 fn foreground_server_fixture() {
-    let Some(address) = std::env::var_os("NYATERM_TEST_ADB_ADDRESS") else {
+    let Some(address) = std::env::var_os("ZZCLAWTERM_TEST_ADB_ADDRESS") else {
         return;
     };
-    let mode = std::env::var("NYATERM_TEST_ADB_MODE").unwrap();
+    let mode = std::env::var("ZZCLAWTERM_TEST_ADB_MODE").unwrap();
     if mode == "exit" {
         return;
     }

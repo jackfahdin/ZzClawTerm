@@ -782,7 +782,7 @@ pub fn resolve_helper() -> AdbResult<PathBuf> {
     } else {
         "zzclawterm-android-helper"
     };
-    let path = if let Some(path) = std::env::var_os("NYATERM_ANDROID_HELPER") {
+    let path = if let Some(path) = std::env::var_os("ZZCLAWTERM_ANDROID_HELPER") {
         PathBuf::from(path)
     } else {
         std::env::current_exe()?

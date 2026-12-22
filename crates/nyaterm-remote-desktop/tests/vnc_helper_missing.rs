@@ -1,4 +1,4 @@
-//! The missing-helper path needs `NYATERM_VNC_HELPER` unset, so it gets its own
+//! The missing-helper path needs `ZZCLAWTERM_VNC_HELPER` unset, so it gets its own
 //! test binary rather than racing the tests that need it pointed at a real build.
 
 use zzclawterm_remote_desktop::{
@@ -8,7 +8,7 @@ use zzclawterm_remote_desktop::{
 
 #[test]
 fn a_missing_helper_binary_names_the_command_to_build_it() {
-    const CHILD: &str = "NYATERM_VNC_MISSING_HELPER_CHILD";
+    const CHILD: &str = "ZZCLAWTERM_VNC_MISSING_HELPER_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
@@ -16,7 +16,7 @@ fn a_missing_helper_binary_names_the_command_to_build_it() {
                 "a_missing_helper_binary_names_the_command_to_build_it",
                 "--nocapture",
             ])
-            .env_remove("NYATERM_VNC_HELPER")
+            .env_remove("ZZCLAWTERM_VNC_HELPER")
             .env(CHILD, "1")
             .output()
             .unwrap();

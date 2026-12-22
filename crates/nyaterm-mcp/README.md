@@ -259,7 +259,7 @@ For browser regression testing, install Playwright and its Chromium/Firefox
 browsers outside the repository, build `zzclawterm-mcp`, and run:
 
 ```sh
-NYATERM_PLAYWRIGHT_MODULE=/path/to/playwright node scripts/tests/mcp_http/browser.cjs /path/to/zzclawterm-mcp
+ZZCLAWTERM_PLAYWRIGHT_MODULE=/path/to/playwright node scripts/tests/mcp_http/browser.cjs /path/to/zzclawterm-mcp
 ```
 
 The test runs an isolated mock bridge and temporary local browser origin; it does

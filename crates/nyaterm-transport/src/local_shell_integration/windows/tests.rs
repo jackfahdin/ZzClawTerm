@@ -93,9 +93,9 @@ fn passive_cwd_observation_does_not_enable_command_tracking() {
 }
 
 #[test]
-#[ignore = "requires PowerShell; set NYATERM_TEST_PWSH or run on Windows"]
+#[ignore = "requires PowerShell; set ZZCLAWTERM_TEST_PWSH or run on Windows"]
 fn powershell_script_preserves_custom_prompt_status_and_error_collection() {
-    let program = std::env::var("NYATERM_TEST_PWSH").unwrap_or_else(|_| "pwsh".into());
+    let program = std::env::var("ZZCLAWTERM_TEST_PWSH").unwrap_or_else(|_| "pwsh".into());
     let script = include_str!("../windows.ps1");
     let fixture = format!(
         r#"
@@ -171,11 +171,11 @@ prompt
 }
 
 #[test]
-#[ignore = "requires Nushell; set NYATERM_TEST_NU or run on Windows"]
+#[ignore = "requires Nushell; set ZZCLAWTERM_TEST_NU or run on Windows"]
 fn nushell_script_composes_existing_hooks_and_quotes_literal_arguments() {
     use crate::directory_command::{DirectoryShell, quote_path_for_shell};
 
-    let program = std::env::var("NYATERM_TEST_NU").unwrap_or_else(|_| "nu".into());
+    let program = std::env::var("ZZCLAWTERM_TEST_NU").unwrap_or_else(|_| "nu".into());
     let paths = [
         r"D:\中文 空格;100% !",
         r#"O'Brien "quoted" $env.HOME (exit 9) \ end"#,

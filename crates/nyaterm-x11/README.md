@@ -66,7 +66,7 @@ also uses a separate directory, outside old clients' recovery traversal.
 
 The helper/build/release implementation is in `nyakang/zzclawterm-plugins`, branch
 `feat/x11-runtime`. VcXsrv patches live in `nyakang/vcxsrv`, branch `zzclawterm`, with
-individual patch rationale and validation in `NYATERM.md`. Runtime packages
+individual patch rationale and validation in `ZZCLAWTERM.md`. Runtime packages
 include licenses and an exact corresponding-source reference. This application
 change does not itself publish a signed component.
 

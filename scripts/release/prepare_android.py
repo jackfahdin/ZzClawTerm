@@ -20,7 +20,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 METADATA_PATH = Path(__file__).with_name("android-package.json")
 METADATA = json.loads(METADATA_PATH.read_text())
-STAGING = Path(os.environ.get("NYATERM_ANDROID_DEPS_DIR", ROOT / "target" / "android-deps")).resolve()
+STAGING = Path(os.environ.get("ZZCLAWTERM_ANDROID_DEPS_DIR", ROOT / "target" / "android-deps")).resolve()
 WINDOWS_FFMPEG_LIBRARIES = {"avcodec": 62, "avformat": 62, "avutil": 60, "swscale": 9}
 
 

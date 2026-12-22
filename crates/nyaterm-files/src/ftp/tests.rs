@@ -689,7 +689,7 @@ fn download_and_upload_copy_bytes_through_the_file_copy_contract() {
         commands.iter().any(|command| {
             command
                 .to_ascii_uppercase()
-                .starts_with("STOR /UPLOAD.TXT.NYATERM-PART-")
+                .starts_with("STOR /UPLOAD.TXT.ZZCLAWTERM-PART-")
         }),
         "uploads must write a temporary sibling first: {commands:?}"
     );

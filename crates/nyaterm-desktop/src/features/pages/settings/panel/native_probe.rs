@@ -47,10 +47,10 @@ impl Render for KeywordSectionHost {
 
 /// Render every settings category plus narrow, light and high-contrast layouts.
 #[test]
-#[ignore = "native settings visual fixture; run alone with NYATERM_SETTINGS_PROBE_OUTPUT"]
+#[ignore = "native settings visual fixture; run alone with ZZCLAWTERM_SETTINGS_PROBE_OUTPUT"]
 fn settings_layout_native_probe() {
     crate::preload_i18n().unwrap();
-    let output = std::env::var("NYATERM_SETTINGS_PROBE_OUTPUT").unwrap();
+    let output = std::env::var("ZZCLAWTERM_SETTINGS_PROBE_OUTPUT").unwrap();
     let root = TestConfigDir::new("zzclawterm-settings-layout-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
@@ -333,12 +333,12 @@ fn settings_layout_native_probe() {
 }
 
 #[test]
-#[ignore = "native settings visual fixture; run alone with NYATERM_SETTINGS_PROBE_OUTPUT"]
+#[ignore = "native settings visual fixture; run alone with ZZCLAWTERM_SETTINGS_PROBE_OUTPUT"]
 fn keyword_highlight_settings_native_probe() {
     crate::preload_i18n().unwrap();
-    let output = std::env::var("NYATERM_SETTINGS_PROBE_OUTPUT").unwrap();
+    let output = std::env::var("ZZCLAWTERM_SETTINGS_PROBE_OUTPUT").unwrap();
     let locale =
-        std::env::var("NYATERM_SETTINGS_PROBE_LOCALE").unwrap_or_else(|_| "en".to_string());
+        std::env::var("ZZCLAWTERM_SETTINGS_PROBE_LOCALE").unwrap_or_else(|_| "en".to_string());
     let root = TestConfigDir::new("zzclawterm-settings-keyword-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()

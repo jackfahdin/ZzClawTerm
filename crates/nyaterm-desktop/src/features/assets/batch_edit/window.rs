@@ -228,10 +228,10 @@ mod native_probe {
     use std::time::Duration;
 
     #[test]
-    #[ignore = "native batch editor visual fixture; run alone with NYATERM_EDITOR_PROBE_OUTPUT"]
+    #[ignore = "native batch editor visual fixture; run alone with ZZCLAWTERM_EDITOR_PROBE_OUTPUT"]
     fn batch_editor_native_probe() {
         crate::preload_i18n().unwrap();
-        let output = std::env::var("NYATERM_EDITOR_PROBE_OUTPUT").unwrap();
+        let output = std::env::var("ZZCLAWTERM_EDITOR_PROBE_OUTPUT").unwrap();
         let root = TestConfigDir::new("zzclawterm-batch-ui-probe");
         let path = root.path().to_path_buf();
         gpui_platform::application().run(move |cx: &mut App| {

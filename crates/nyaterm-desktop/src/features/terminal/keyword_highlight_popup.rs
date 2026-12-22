@@ -2938,14 +2938,14 @@ mod native_probe {
     /// Render the keyword highlight editor into PNGs so the two rule groups,
     /// the per-rule draft marker and the footer can be inspected.
     #[test]
-    #[ignore = "native popup visual fixture; run alone with NYATERM_KEYWORD_PROBE_OUTPUT"]
+    #[ignore = "native popup visual fixture; run alone with ZZCLAWTERM_KEYWORD_PROBE_OUTPUT"]
     fn keyword_highlight_popup_native_probe() {
         crate::preload_i18n().unwrap();
-        let output = std::env::var("NYATERM_KEYWORD_PROBE_OUTPUT").unwrap();
+        let output = std::env::var("ZZCLAWTERM_KEYWORD_PROBE_OUTPUT").unwrap();
         // The catalog language can be chosen to check how the footer hint
         // wraps in a wider language.
         let locale =
-            std::env::var("NYATERM_KEYWORD_PROBE_LOCALE").unwrap_or_else(|_| "en".to_string());
+            std::env::var("ZZCLAWTERM_KEYWORD_PROBE_LOCALE").unwrap_or_else(|_| "en".to_string());
         let root = TestConfigDir::new("zzclawterm-keyword-popup-probe");
         let path = root.path().to_path_buf();
         gpui_platform::application()

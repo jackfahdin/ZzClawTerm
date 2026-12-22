@@ -11,9 +11,9 @@ use zzclawterm_transport::local_shell::LocalShellPathStyle;
 use std::process::Command;
 
 #[test]
-#[ignore = "requires WSL; defaults to Ubuntu, override with NYATERM_TEST_WSL_DISTRO"]
+#[ignore = "requires WSL; defaults to Ubuntu, override with ZZCLAWTERM_TEST_WSL_DISTRO"]
 fn wsl_unc_browser_operates_on_case_distinct_guest_directories() {
-    let distro = std::env::var("NYATERM_TEST_WSL_DISTRO").unwrap_or_else(|_| "Ubuntu".into());
+    let distro = std::env::var("ZZCLAWTERM_TEST_WSL_DISTRO").unwrap_or_else(|_| "Ubuntu".into());
     let mapped = |path: &str| {
         local_shell_cwd_to_browser_path_with_distro(LocalShellPathStyle::Wsl, path, Some(&distro))
             .expect("representable WSL path")

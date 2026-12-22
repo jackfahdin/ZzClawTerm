@@ -85,14 +85,14 @@ def main():
             cargo('zzclawterm-transport','ssh_gm_extensions','sm4_cbc','live.log')
             host = (keys/'host.pub').read_text().split()[1]
             environment.update({
-                'NYATERM_GM_PORT':environment['GM_EXT_PORT'], 'NYATERM_GM_HOST_KEY':host,
-                'NYATERM_GM_PASSWORD':(keys/'password').read_text(), 'NYATERM_GM_CIPHER':'sm4-cbc',
-                'NYATERM_TEST_SFTP_HOST':'127.0.0.1', 'NYATERM_TEST_SFTP_PORT':environment['GM_EXT_PORT'],
-                'NYATERM_TEST_SFTP_USERNAME':'fixture', 'NYATERM_TEST_SFTP_PASSWORD':(keys/'password').read_text(),
-                'NYATERM_TEST_SFTP_KEY':host, 'NYATERM_TEST_SFTP_GM':'1', 'NYATERM_TEST_SFTP_GM_CIPHER':'sm4-cbc',
-                'NYATERM_TEST_SFTP_ROOT':'/home/fixture',
-                'NYATERM_TEST_SFTP_PRIVATE_KEY_FILE':str(keys/'imported/aes256-sha256.der'),
-                'NYATERM_TEST_SFTP_KEY_PASSWORD_FILE':str(keys/'password'),
+                'ZZCLAWTERM_GM_PORT':environment['GM_EXT_PORT'], 'ZZCLAWTERM_GM_HOST_KEY':host,
+                'ZZCLAWTERM_GM_PASSWORD':(keys/'password').read_text(), 'ZZCLAWTERM_GM_CIPHER':'sm4-cbc',
+                'ZZCLAWTERM_TEST_SFTP_HOST':'127.0.0.1', 'ZZCLAWTERM_TEST_SFTP_PORT':environment['GM_EXT_PORT'],
+                'ZZCLAWTERM_TEST_SFTP_USERNAME':'fixture', 'ZZCLAWTERM_TEST_SFTP_PASSWORD':(keys/'password').read_text(),
+                'ZZCLAWTERM_TEST_SFTP_KEY':host, 'ZZCLAWTERM_TEST_SFTP_GM':'1', 'ZZCLAWTERM_TEST_SFTP_GM_CIPHER':'sm4-cbc',
+                'ZZCLAWTERM_TEST_SFTP_ROOT':'/home/fixture',
+                'ZZCLAWTERM_TEST_SFTP_PRIVATE_KEY_FILE':str(keys/'imported/aes256-sha256.der'),
+                'ZZCLAWTERM_TEST_SFTP_KEY_PASSWORD_FILE':str(keys/'password'),
             })
             cargo('zzclawterm-transport','ssh_gm_live','gm_terminal_and_exec','terminal.log')
             cargo('zzclawterm-files','sftp_service_e2e','sftp_service_round_trips_file_manager_operations','sftp.log')

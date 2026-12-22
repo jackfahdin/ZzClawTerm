@@ -249,12 +249,12 @@ mod tests {
     use std::time::Duration;
     #[test]
     fn mock_codex_app_server() {
-        if std::env::var_os("NYATERM_MOCK_CODEX_ACCOUNT_SERVER").is_none() {
+        if std::env::var_os("ZZCLAWTERM_MOCK_CODEX_ACCOUNT_SERVER").is_none() {
             return;
         }
         let stdin = std::io::stdin();
         let mut stdout = std::io::stdout().lock();
-        if std::env::var_os("NYATERM_MOCK_CODEX_KEEP_OPEN").is_some() {
+        if std::env::var_os("ZZCLAWTERM_MOCK_CODEX_KEEP_OPEN").is_some() {
             writeln!(stdout, "{}", json!({"fixturePid": std::process::id()})).unwrap();
             stdout.flush().unwrap();
             std::thread::sleep(Duration::from_secs(30));
@@ -323,7 +323,7 @@ mod tests {
                 "account::tests::mock_codex_app_server",
                 "--nocapture",
             ])
-            .env("NYATERM_MOCK_CODEX_ACCOUNT_SERVER", "1");
+            .env("ZZCLAWTERM_MOCK_CODEX_ACCOUNT_SERVER", "1");
         let mut client =
             CodexAccountClient::start_with_command(path, command, Arc::new(AtomicBool::new(false)))
                 .expect("start mock app-server");
@@ -375,7 +375,7 @@ mod tests {
                 "account::tests::mock_codex_app_server",
                 "--nocapture",
             ])
-            .env("NYATERM_MOCK_CODEX_ACCOUNT_SERVER", "1");
+            .env("ZZCLAWTERM_MOCK_CODEX_ACCOUNT_SERVER", "1");
         let stopping = Arc::new(AtomicBool::new(false));
         let mut client =
             CodexAccountClient::start_with_command(path, command, Arc::clone(&stopping))

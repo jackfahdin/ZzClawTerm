@@ -365,7 +365,7 @@ fn assert_transfer_approval(cx: &mut gpui::TestAppContext, tool_name: &str) {
             .unwrap();
         let generation = credential
             .environment()
-            .remove("NYATERM_MCP_GENERATION")
+            .remove("ZZCLAWTERM_MCP_GENERATION")
             .unwrap();
         let (embedded_reply, mut embedded_result) = tokio::sync::oneshot::channel();
         let original_reply = std::mem::replace(&mut approved.reply, embedded_reply);

@@ -111,7 +111,7 @@ RDP 和 VNC 的协议解码器解析的是**服务器控制的字节流**，因�
 - 解码器崩溃不会带走应用。两个 helper 都必须把解码器 panic 转换成一个致命 IPC 错误上报，而不是静默退出
 - `zzclawterm-remote-desktop` 自己不含任何解码器。它只负责会话管理、framebuffer 与输入模型、证书策略和剪贴板状态
 - VNC 的服务端策略门控（`view_only`、`shared`、剪贴板启用）必须在 helper 里强制执行，而不是只在应用侧判断
-- 应用在自己的可执行文件旁边解析 helper 路径，`NYATERM_RDP_HELPER` / `NYATERM_VNC_HELPER` 可覆盖
+- 应用在自己的可执行文件旁边解析 helper 路径，`ZZCLAWTERM_RDP_HELPER` / `ZZCLAWTERM_VNC_HELPER` 可覆盖
 
 两个 helper crate 各自带一个 `tests/lifecycle.rs`，覆盖握手、正常断开和崩溃 / 挂起回收。IPC 合约变更时必须同步更新两边。
 

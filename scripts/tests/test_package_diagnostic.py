@@ -161,8 +161,8 @@ class DiagnosticRuntimeTests(unittest.TestCase):
                 "fn main() { assert!(diagnostic_build::run_self_test_if_requested().unwrap()); }\n",
                 encoding="utf-8")
             environment = {**os.environ, "CARGO_PKG_VERSION": "2.0.1",
-                           "NYATERM_DIAGNOSTIC_ID": "test-1065", "NYATERM_DIAGNOSTIC_SOURCE": "source",
-                           "NYATERM_DIAGNOSTIC_PATCH": "patch", "NYATERM_DIAGNOSTIC_RUSTC": "test-rustc"}
+                           "ZZCLAWTERM_DIAGNOSTIC_ID": "test-1065", "ZZCLAWTERM_DIAGNOSTIC_SOURCE": "source",
+                           "ZZCLAWTERM_DIAGNOSTIC_PATCH": "patch", "ZZCLAWTERM_DIAGNOSTIC_RUSTC": "test-rustc"}
             executable = source / ("probe.exe" if sys.platform == "win32" else "probe")
             subprocess.run(["rustc", "--edition=2024", "--crate-name", "zzclawterm_app", "main.rs",
                             "-C", "debuginfo=2", "-o", str(executable)],

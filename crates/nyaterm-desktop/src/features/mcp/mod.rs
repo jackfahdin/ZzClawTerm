@@ -60,12 +60,12 @@ impl McpEphemeralCredential {
     pub(in crate::features) fn environment(&self) -> HashMap<String, String> {
         let endpoint = self.runtime.endpoint();
         HashMap::from([
-            ("NYATERM_MCP_EPHEMERAL".to_string(), "1".to_string()),
-            ("NYATERM_MCP_HOST".to_string(), "127.0.0.1".to_string()),
-            ("NYATERM_MCP_PORT".to_string(), endpoint.port.to_string()),
-            ("NYATERM_MCP_TOKEN".to_string(), endpoint.token.clone()),
+            ("ZZCLAWTERM_MCP_EPHEMERAL".to_string(), "1".to_string()),
+            ("ZZCLAWTERM_MCP_HOST".to_string(), "127.0.0.1".to_string()),
+            ("ZZCLAWTERM_MCP_PORT".to_string(), endpoint.port.to_string()),
+            ("ZZCLAWTERM_MCP_TOKEN".to_string(), endpoint.token.clone()),
             (
-                "NYATERM_MCP_GENERATION".to_string(),
+                "ZZCLAWTERM_MCP_GENERATION".to_string(),
                 endpoint.generation.clone(),
             ),
         ])
@@ -521,11 +521,11 @@ mod tests {
             .unwrap();
         let codex_generation = codex
             .environment()
-            .remove("NYATERM_MCP_GENERATION")
+            .remove("ZZCLAWTERM_MCP_GENERATION")
             .unwrap();
         let claude_generation = claude
             .environment()
-            .remove("NYATERM_MCP_GENERATION")
+            .remove("ZZCLAWTERM_MCP_GENERATION")
             .unwrap();
         assert_eq!(state.terminal_policy(&codex_generation), Some(foreground));
         assert_eq!(state.terminal_policy(&claude_generation), Some(background));
@@ -558,7 +558,7 @@ mod tests {
                 .unwrap();
             let generation = credential
                 .environment()
-                .remove("NYATERM_MCP_GENERATION")
+                .remove("ZZCLAWTERM_MCP_GENERATION")
                 .unwrap();
             assert!(state.generation_matches(&generation));
             let mut settings = zzclawterm_core::AiSettings::default();

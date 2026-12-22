@@ -13,13 +13,13 @@ fn command(mode: &str) -> Command {
     let mut command = Command::new(std::env::current_exe().unwrap());
     command
         .args(["--exact", CHILD_TEST, "--nocapture"])
-        .env("NYATERM_HOST_EXEC_TEST_MODE", mode);
+        .env("ZZCLAWTERM_HOST_EXEC_TEST_MODE", mode);
     command
 }
 
 #[test]
 fn controlled_child() {
-    let Ok(mode) = std::env::var("NYATERM_HOST_EXEC_TEST_MODE") else {
+    let Ok(mode) = std::env::var("ZZCLAWTERM_HOST_EXEC_TEST_MODE") else {
         return;
     };
     match mode.as_str() {
@@ -52,7 +52,7 @@ fn controlled_child() {
         }
         "detached-marker" => {
             let release = std::path::PathBuf::from(
-                std::env::var_os("NYATERM_HOST_EXEC_TEST_RELEASE").unwrap(),
+                std::env::var_os("ZZCLAWTERM_HOST_EXEC_TEST_RELEASE").unwrap(),
             );
             let deadline = Instant::now() + Duration::from_secs(10);
             while !release.exists() && Instant::now() < deadline {
@@ -60,7 +60,7 @@ fn controlled_child() {
             }
             assert!(release.exists());
             std::fs::write(
-                std::env::var_os("NYATERM_HOST_EXEC_TEST_MARKER").unwrap(),
+                std::env::var_os("ZZCLAWTERM_HOST_EXEC_TEST_MARKER").unwrap(),
                 b"completed",
             )
             .unwrap();
@@ -72,7 +72,7 @@ fn controlled_child() {
             let child = descendant.spawn().unwrap();
             if mode == "panic-waits" {
                 std::fs::write(
-                    std::env::var_os("NYATERM_HOST_EXEC_TEST_READY").unwrap(),
+                    std::env::var_os("ZZCLAWTERM_HOST_EXEC_TEST_READY").unwrap(),
                     b"ready",
                 )
                 .unwrap();
@@ -86,7 +86,7 @@ fn controlled_child() {
         "marker" => {
             std::thread::sleep(Duration::from_millis(1200));
             std::fs::write(
-                std::env::var_os("NYATERM_HOST_EXEC_TEST_MARKER").unwrap(),
+                std::env::var_os("ZZCLAWTERM_HOST_EXEC_TEST_MARKER").unwrap(),
                 b"survived",
             )
             .unwrap();
@@ -125,8 +125,8 @@ fn windows_panic_reaps_the_job_before_joining_a_blocked_writer() {
     let ready = directory.path().join("ready");
     let mut controlled = command("panic-waits");
     controlled
-        .env("NYATERM_HOST_EXEC_TEST_MARKER", &marker)
-        .env("NYATERM_HOST_EXEC_TEST_READY", &ready)
+        .env("ZZCLAWTERM_HOST_EXEC_TEST_MARKER", &marker)
+        .env("ZZCLAWTERM_HOST_EXEC_TEST_READY", &ready)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -164,8 +164,8 @@ fn windows_completed_job_preserves_background_work_with_redirected_pipes() {
         let release = directory.path().join("release");
         let mut command = command(mode);
         command
-            .env("NYATERM_HOST_EXEC_TEST_MARKER", &marker)
-            .env("NYATERM_HOST_EXEC_TEST_RELEASE", &release);
+            .env("ZZCLAWTERM_HOST_EXEC_TEST_MARKER", &marker)
+            .env("ZZCLAWTERM_HOST_EXEC_TEST_RELEASE", &release);
         let output = run_local(&mut command, None, Duration::from_secs(5)).unwrap();
         assert_eq!(output.exit_status, Some(code));
         std::fs::write(release, b"released").unwrap();
@@ -183,7 +183,7 @@ fn windows_job_deadline_covers_inherited_pipes_and_reaps_parent_and_descendants(
         let directory = tempfile::tempdir().unwrap();
         let marker = directory.path().join("survived");
         let mut command = command(mode);
-        command.env("NYATERM_HOST_EXEC_TEST_MARKER", &marker);
+        command.env("ZZCLAWTERM_HOST_EXEC_TEST_MARKER", &marker);
         let started = Instant::now();
         let error = run_local(
             &mut command,

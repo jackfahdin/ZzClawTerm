@@ -472,8 +472,8 @@ mod real {
             let mut command = tokio::process::Command::new("wsl.exe");
             command.args([
                 "-d",
-                &std::env::var("NYATERM_TEST_TMUX_WSL")
-                    .expect("set NYATERM_TEST_TMUX_WSL to a WSL distribution"),
+                &std::env::var("ZZCLAWTERM_TEST_TMUX_WSL")
+                    .expect("set ZZCLAWTERM_TEST_TMUX_WSL to a WSL distribution"),
                 "--exec",
                 name,
             ]);
@@ -486,11 +486,11 @@ mod real {
     }
 
     fn command() -> tokio::process::Command {
-        binary(&std::env::var("NYATERM_TEST_TMUX").unwrap_or_else(|_| "tmux".into()))
+        binary(&std::env::var("ZZCLAWTERM_TEST_TMUX").unwrap_or_else(|_| "tmux".into()))
     }
 
     fn control_command(socket: &str, attach: bool, flag: &str) -> tokio::process::Command {
-        let tmux = std::env::var("NYATERM_TEST_TMUX").unwrap_or_else(|_| "tmux".into());
+        let tmux = std::env::var("ZZCLAWTERM_TEST_TMUX").unwrap_or_else(|_| "tmux".into());
         let mut command = binary("script");
         // -CC needs a real remote tty. script supplies one on both Unix hosts
         // and WSL, while its pipes are carried over an actual russh connection.

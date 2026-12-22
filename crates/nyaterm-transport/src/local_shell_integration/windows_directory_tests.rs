@@ -154,6 +154,6 @@ fn cmd_reports_literal_paths_with_delayed_expansion_on_and_off() {
 #[test]
 #[ignore = "real ConPTY and Nushell; run in the Windows native-directory CI step"]
 fn nushell_reports_initial_and_changed_directories() {
-    let program = std::env::var("NYATERM_TEST_NU").unwrap_or_else(|_| "nu.exe".into());
+    let program = std::env::var("ZZCLAWTERM_TEST_NU").unwrap_or_else(|_| "nu.exe".into());
     directory_round_trip(&program, &["--no-config-file"], DirectoryShell::Nushell);
 }

@@ -20,10 +20,10 @@ fn quote(value: &str) -> String {
 pub(super) fn command(config: &MoshSessionConfig) -> String {
     // Prefer an installed UTF-8 locale instead of assuming C.UTF-8 exists on every host.
     format!(
-        "printf 'NYATERM_MOSH_ADDRESS %s\\n' \"$SSH_CONNECTION\"; \
+        "printf 'ZZCLAWTERM_MOSH_ADDRESS %s\\n' \"$SSH_CONNECTION\"; \
          if [ \"$(locale charmap 2>/dev/null)\" != UTF-8 ]; then \
          nya_locale=$(locale -a 2>/dev/null | LC_ALL=C grep -i -m1 -E 'utf-?8$'); \
-         [ -n \"$nya_locale\" ] || {{ printf 'NYATERM_MOSH_NO_UTF8\\n'; exit 78; }}; \
+         [ -n \"$nya_locale\" ] || {{ printf 'ZZCLAWTERM_MOSH_NO_UTF8\\n'; exit 78; }}; \
          export LC_ALL=\"$nya_locale\"; fi; exec {} new -s -p {}:{}",
         quote(&config.settings.server_path),
         config.settings.udp_port_start,
@@ -40,14 +40,14 @@ fn parse(output: &[u8]) -> Result<Option<Bootstrap>, String> {
             continue;
         };
         let line = line.trim();
-        if let Some(value) = line.strip_prefix("NYATERM_MOSH_ADDRESS ") {
+        if let Some(value) = line.strip_prefix("ZZCLAWTERM_MOSH_ADDRESS ") {
             address = value
                 .split_whitespace()
                 .nth(2)
                 .filter(|host| host.parse::<std::net::IpAddr>().is_ok())
                 .map(str::to_owned);
         }
-        if line == "NYATERM_MOSH_NO_UTF8" {
+        if line == "ZZCLAWTERM_MOSH_NO_UTF8" {
             return Err("Mosh requires a UTF-8 locale on the server".into());
         }
         if let Some(value) = line.strip_prefix("MOSH CONNECT ") {
@@ -170,7 +170,7 @@ mod tests {
 
     #[test]
     fn response_accepts_banner_and_extracts_authenticated_ssh_target() {
-        let response = b"banner\r\nNYATERM_MOSH_ADDRESS 192.0.2.1 4567 192.0.2.2 22\r\nMOSH CONNECT 60001 AAAAAAAAAAAAAAAAAAAAAA\r\n";
+        let response = b"banner\r\nZZCLAWTERM_MOSH_ADDRESS 192.0.2.1 4567 192.0.2.2 22\r\nMOSH CONNECT 60001 AAAAAAAAAAAAAAAAAAAAAA\r\n";
         let result = parse(response).unwrap().unwrap();
         assert_eq!(result.port, 60001);
         assert_eq!(result.address.as_deref(), Some("192.0.2.2"));

@@ -254,7 +254,7 @@ print(count.value)
             runtime.mkdir()
             stage_android_fixture(root, "x86_64-unknown-linux-gnu")
             stage_spice_fixture(root, "x86_64-unknown-linux-gnu")
-            with mock.patch.dict(os.environ, {"NYATERM_COMPONENT_BUILD_ID": "a" * 40}), \
+            with mock.patch.dict(os.environ, {"ZZCLAWTERM_COMPONENT_BUILD_ID": "a" * 40}), \
                     mock.patch.object(focal.os, "confstr", return_value="glibc 2.31"), \
                     mock.patch.object(focal, "audit", side_effect=lambda p, **kwargs: {"name": p.name}), \
                     mock.patch.object(focal.subprocess, "run"), \
@@ -384,7 +384,7 @@ class FocalOpenGLCacheTests(unittest.TestCase):
         self.log = self.root / "creates.log"
         self.env = dict(os.environ, PATH=str(fake_bin) + os.pathsep + os.environ["PATH"],
                         CREATE_LOG=str(self.log))
-        for key in ("NYATERM_OPENGL_RUNTIME", "NYATERM_PATCHELF"):
+        for key in ("ZZCLAWTERM_OPENGL_RUNTIME", "ZZCLAWTERM_PATCHELF"):
             self.env.pop(key, None)
 
     def prepare(self, **settings):
@@ -418,7 +418,7 @@ class FocalOpenGLCacheTests(unittest.TestCase):
         (external / "conda-meta").mkdir(parents=True)
         sentinel = external / "keep"
         sentinel.write_text("untouched")
-        result = self.prepare(NYATERM_OPENGL_RUNTIME=str(external))
+        result = self.prepare(ZZCLAWTERM_OPENGL_RUNTIME=str(external))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("mismatched OpenGL cache", result.stderr)
         self.assertEqual(sentinel.read_text(), "untouched")

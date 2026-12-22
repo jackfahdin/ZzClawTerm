@@ -1,7 +1,7 @@
 //! Build-time packaging identity.
 //!
 //! Packagers that own the update channel of a source build (nixpkgs and similar)
-//! declare themselves through `NYATERM_PACKAGE_MANAGER`. The value is baked in
+//! declare themselves through `ZZCLAWTERM_PACKAGE_MANAGER`. The value is baked in
 //! when this crate is compiled, so an ordinary developer build - no variable set
 //! - keeps the in-app updater exactly as before.
 //!
@@ -9,7 +9,7 @@
 //! Cargo rebuild this crate when the variable changes, so no build script is
 //! needed to invalidate the cached constant.
 
-const PACKAGE_MANAGER: Option<&str> = option_env!("NYATERM_PACKAGE_MANAGER");
+const PACKAGE_MANAGER: Option<&str> = option_env!("ZZCLAWTERM_PACKAGE_MANAGER");
 
 pub mod macos;
 pub mod portable;
@@ -17,7 +17,7 @@ pub mod portable;
 /// Name of the external package manager that owns updates for this build.
 ///
 /// Surrounding whitespace is ignored and an empty value counts as unset, so
-/// `NYATERM_PACKAGE_MANAGER=` cannot produce a blank label.
+/// `ZZCLAWTERM_PACKAGE_MANAGER=` cannot produce a blank label.
 pub fn external_package_manager() -> Option<&'static str> {
     normalize(PACKAGE_MANAGER)
 }

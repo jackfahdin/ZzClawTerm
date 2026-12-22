@@ -140,7 +140,7 @@ class PackageNativeTests(unittest.TestCase):
                         self.assertEqual(environment["CARGO_ENCODED_RUSTFLAGS"],
                                          "-C\x1fdebuginfo=1\x1f-C\x1ftarget-feature=+crt-static")
                     else:
-                        self.assertEqual(environment["NYATERM_COMPONENT_TARGET"], target)
+                        self.assertEqual(environment["ZZCLAWTERM_COMPONENT_TARGET"], target)
 
     def test_portable_packages_match_shared_contract_for_both_architectures(self) -> None:
         for target in ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"):

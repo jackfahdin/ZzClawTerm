@@ -45,7 +45,7 @@ Manifest 声明能力不等于外部资源授权。未授权的操作被拒绝�
 
 本地/开发包授权绑定 manifest 和组件内容摘要，改动代码需要重新授权。商店安装检查完整 ZIP 的 SHA-256、大小、Minisign 签名以及 ID、publisher、version、API、host requirement、capabilities。保存签名 ZIP 收据，创建实例时重新核验。相同 key/publisher/id 的验证更新保留既有资源授权，新能力或新资源仍需授权。
 
-商店公钥由编译环境 `NYATERM_EXTENSION_PUBLIC_KEY` 注入，默认空值会拒绝商店安装。官方原生组件使用独立应用信任链。商店下载在后台执行，有大小和时间限制、取消检查及关闭等待。商店删除条目不会自动禁用已安装扩展；签名 key 轮换需要客户端更新和重新授权。
+商店公钥由编译环境 `ZZCLAWTERM_EXTENSION_PUBLIC_KEY` 注入，默认空值会拒绝商店安装。官方原生组件使用独立应用信任链。商店下载在后台执行，有大小和时间限制、取消检查及关闭等待。商店删除条目不会自动禁用已安装扩展；签名 key 轮换需要客户端更新和重新授权。
 
 ## UI 与示例
 
@@ -64,9 +64,9 @@ Manifest 声明能力不等于外部资源授权。未授权的操作被拒绝�
 
 `zzclawterm-plugin-tool inspect <directory-or.zip>` 输出协议版本 2 和已验证 manifest；`catalog <json>` 使用应用实际解析器验证目录。这两个命令不运行 guest。
 
-商店 `tooling/v2`、`public/v2/plugins.json` 为权威入口，旧 v1 工具不再由 npm 脚本调用。`npm run validate -- --packages` 需要 `NYATERM_PLUGIN_CLI` 和 Minisign，检查目录、下载签名包并比较真实 manifest。Node 测试设置 `NYATERM_PLUGIN_CLI` 后执行 Rust 交叉验证；`NYATERM_TEST_CATALOG_OUTPUT` 可导出非空测试目录。
+商店 `tooling/v2`、`public/v2/plugins.json` 为权威入口，旧 v1 工具不再由 npm 脚本调用。`npm run validate -- --packages` 需要 `ZZCLAWTERM_PLUGIN_CLI` 和 Minisign，检查目录、下载签名包并比较真实 manifest。Node 测试设置 `ZZCLAWTERM_PLUGIN_CLI` 后执行 Rust 交叉验证；`ZZCLAWTERM_TEST_CATALOG_OUTPUT` 可导出非空测试目录。
 
-发布需配置受保护的 `plugin-signing` 环境、审核后的 40 位 `NYATERM_VALIDATOR_REF` 和签名公钥。工作流签署已审核的 ZIP 原始字节，上传不可覆盖的资产，再创建目录 PR；不会构建或运行候选插件代码。本次没有执行线上发布。当前公开目录为空，不能据此宣称线上包下载已经验收。
+发布需配置受保护的 `plugin-signing` 环境、审核后的 40 位 `ZZCLAWTERM_VALIDATOR_REF` 和签名公钥。工作流签署已审核的 ZIP 原始字节，上传不可覆盖的资产，再创建目录 PR；不会构建或运行候选插件代码。本次没有执行线上发布。当前公开目录为空，不能据此宣称线上包下载已经验收。
 
 ## 验证（2026-11-25，Windows x64）
 

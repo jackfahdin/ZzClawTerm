@@ -1587,7 +1587,7 @@ mod tests {
         // Callsite interest is process-global. Other tests exercise this same
         // callsite without a subscriber, so count events in an isolated test
         // process rather than depending on parallel test registration order.
-        const ISOLATED: &str = "NYATERM_TMUX_LOG_TEST_ISOLATED";
+        const ISOLATED: &str = "ZZCLAWTERM_TMUX_LOG_TEST_ISOLATED";
         if std::env::var_os(ISOLATED).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args([

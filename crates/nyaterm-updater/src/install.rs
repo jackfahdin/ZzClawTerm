@@ -33,7 +33,7 @@ pub type HelperOperation =
 
 const PORTABLE_HELPER_FLAG: &str = "--zzclawterm-portable-update-helper";
 const INSTALLED_HELPER_FLAG: &str = "--zzclawterm-installed-update-helper";
-const UPDATE_CLEANUP_ENV: &str = "NYATERM_UPDATE_CLEANUP";
+const UPDATE_CLEANUP_ENV: &str = "ZZCLAWTERM_UPDATE_CLEANUP";
 #[derive(Clone, Debug)]
 pub enum PreparedUpdate {
     #[cfg(target_os = "linux")]
@@ -767,10 +767,10 @@ mod tests {
 
     /// Release CI supplies the tarball produced by the actual macOS packager.
     #[test]
-    #[ignore = "requires NYATERM_TEST_MACOS_ARCHIVE"]
+    #[ignore = "requires ZZCLAWTERM_TEST_MACOS_ARCHIVE"]
     fn macos_release_archive_validation() {
         let archive =
-            std::env::var_os("NYATERM_TEST_MACOS_ARCHIVE").expect("archive path required");
+            std::env::var_os("ZZCLAWTERM_TEST_MACOS_ARCHIVE").expect("archive path required");
         let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-release");
         let file = std::fs::File::open(archive).unwrap();
         tar::Archive::new(flate2::read::GzDecoder::new(file))
@@ -785,7 +785,7 @@ mod tests {
         use super::is_valid_installed_executable;
         use std::path::Path;
 
-        for name in ["ZzClawTerm.exe", "zzclawterm.exe", "NYATERM.EXE", "NyAtErM.ExE"] {
+        for name in ["ZzClawTerm.exe", "zzclawterm.exe", "ZZCLAWTERM.EXE", "NyAtErM.ExE"] {
             assert!(is_valid_installed_executable(Path::new(name)));
         }
 

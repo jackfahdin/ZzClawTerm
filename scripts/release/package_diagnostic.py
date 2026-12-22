@@ -86,10 +86,10 @@ def build_environment(build: Path, metadata: dict) -> dict[str, str]:
             "-C", "target-feature=+crt-static", "-C", "debuginfo=2",
             "-C", "strip=none", "-C", "link-arg=/PDBALTPATH:%_PDB%",
         ]),
-        "NYATERM_DIAGNOSTIC_ID": metadata["diagnostic_id"],
-        "NYATERM_DIAGNOSTIC_SOURCE": metadata["source_sha"],
-        "NYATERM_DIAGNOSTIC_PATCH": metadata["instrumentation_sha256"],
-        "NYATERM_DIAGNOSTIC_RUSTC": metadata["rustc"].splitlines()[0],
+        "ZZCLAWTERM_DIAGNOSTIC_ID": metadata["diagnostic_id"],
+        "ZZCLAWTERM_DIAGNOSTIC_SOURCE": metadata["source_sha"],
+        "ZZCLAWTERM_DIAGNOSTIC_PATCH": metadata["instrumentation_sha256"],
+        "ZZCLAWTERM_DIAGNOSTIC_RUSTC": metadata["rustc"].splitlines()[0],
     })
     return environment
 

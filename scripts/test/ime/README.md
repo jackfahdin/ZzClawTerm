@@ -115,5 +115,5 @@ acceptance on KDE/GNOME, the reporters' exact input-method versions/schemas, or
 physical multi-monitor setups. Before release, also exercise the actual ZzClawTerm
 terminal and quick-command search: cold start, switching between fields and apps,
 moving/resizing/minimizing the window, and input-method restart. Use an isolated
-`NYATERM_DATA_DIR`. Check scale changes and negative monitor coordinates, then
+`ZZCLAWTERM_DATA_DIR`. Check scale changes and negative monitor coordinates, then
 smoke-test native Wayland, Windows, and macOS input paths.

@@ -9830,12 +9830,12 @@ fn failed_maintenance_compaction_keeps_the_store_usable_and_can_be_retried() {
 }
 
 #[test]
-#[ignore = "manual large-database benchmark; set NYATERM_MAINTENANCE_BENCH_MIB to change fixture size"]
+#[ignore = "manual large-database benchmark; set ZZCLAWTERM_MAINTENANCE_BENCH_MIB to change fixture size"]
 fn large_database_bootstrap_and_maintenance_benchmark() {
     use redb::{ReadableTableMetadata, TableDefinition};
     use std::time::Instant;
     let dir = unique_temp_dir("maintenance-benchmark");
-    let mib = std::env::var("NYATERM_MAINTENANCE_BENCH_MIB")
+    let mib = std::env::var("ZZCLAWTERM_MAINTENANCE_BENCH_MIB")
         .ok()
         .and_then(|value| value.parse::<usize>().ok())
         .unwrap_or(128)

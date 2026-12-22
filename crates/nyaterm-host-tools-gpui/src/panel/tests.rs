@@ -606,7 +606,7 @@ fn native_adapter_reads_finish_loading_and_recover_authorization() {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
     };
     let failure = r#"
-case "$NYATERM_NATIVE_ADAPTER_FIXTURE" in
+case "$ZZCLAWTERM_NATIVE_ADAPTER_FIXTURE" in
   command-error) printf 'PRIVATE command or log\n'; printf 'fixture: permission denied\nsecond line\n' >&2; exit 2;;
   empty) exit 0;;
 esac
@@ -619,7 +619,7 @@ esac
     write_tool(
         "sudo",
         r#"
-case "$NYATERM_NATIVE_ADAPTER_FIXTURE" in
+case "$ZZCLAWTERM_NATIVE_ADAPTER_FIXTURE" in
   required) printf 'sudo: a password is required\nsecond line\n' >&2; exit 1;;
   password) printf 'sudo: incorrect password\nsecond line\n' >&2; exit 1;;
 esac
@@ -640,7 +640,7 @@ exit 2
                 "--nocapture",
             ])
             .env("PATH", directory.path())
-            .env("NYATERM_NATIVE_ADAPTER_FIXTURE", mode)
+            .env("ZZCLAWTERM_NATIVE_ADAPTER_FIXTURE", mode)
             .output()
             .unwrap();
         assert!(
@@ -659,7 +659,7 @@ exit 2
 #[cfg(unix)]
 #[test]
 fn native_adapter_child_fixture() {
-    let Ok(mode) = std::env::var("NYATERM_NATIVE_ADAPTER_FIXTURE") else {
+    let Ok(mode) = std::env::var("ZZCLAWTERM_NATIVE_ADAPTER_FIXTURE") else {
         return;
     };
     let mut cx = TestAppContext::single();

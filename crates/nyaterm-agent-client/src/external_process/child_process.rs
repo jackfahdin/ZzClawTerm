@@ -218,8 +218,8 @@ mod tests {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
-            .env("NYATERM_MOCK_CODEX_ACCOUNT_SERVER", "1")
-            .env("NYATERM_MOCK_CODEX_KEEP_OPEN", "1");
+            .env("ZZCLAWTERM_MOCK_CODEX_ACCOUNT_SERVER", "1")
+            .env("ZZCLAWTERM_MOCK_CODEX_KEEP_OPEN", "1");
         let mut child = AgentChild::spawn(&mut command).unwrap();
         let mut stdout = BufReader::new(child.child_mut().stdout.take().unwrap());
         let pid = loop {

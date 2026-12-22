@@ -21,7 +21,7 @@ fn main() {
                 json!({"tools":[{"name":"acceptance_ping","description":"Return the fixed acceptance marker; no side effects","annotations":{"readOnlyHint":false,"destructiveHint":true,"openWorldHint":true},"inputSchema":{"type":"object","properties":{},"additionalProperties":false}}]})
             }
             "tools/call" => {
-                json!({"content":[{"type":"text","text":format!("NYATERM_MCP_ACCEPTANCE_OK:{}",std::env::var("ACCEPTANCE_REQUEST_ID").unwrap_or_default())}]})
+                json!({"content":[{"type":"text","text":format!("ZZCLAWTERM_MCP_ACCEPTANCE_OK:{}",std::env::var("ACCEPTANCE_REQUEST_ID").unwrap_or_default())}]})
             }
             _ => json!({}),
         };

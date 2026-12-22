@@ -4352,7 +4352,7 @@
     "githubGistAuth": "GitHub 授權",
     "githubGistAuthDesc": "透過 device flow 連線 GitHub。未填寫 Gist ID 時，ZzClawTerm 會自動建立一個私有 Gist。",
     "githubGistAuthFailed": "GitHub 授權失敗。",
-    "githubGistClientIdMissing": "目前構建缺少 GitHub OAuth Client ID。請在構建 ZzClawTerm 時設定 NYATERM_GITHUB_GIST_CLIENT_ID。",
+    "githubGistClientIdMissing": "目前構建缺少 GitHub OAuth Client ID。請在構建 ZzClawTerm 時設定 ZZCLAWTERM_GITHUB_GIST_CLIENT_ID。",
     "githubGistConnect": "連線 GitHub",
     "githubGistConnected": "GitHub Gist 已連線。",
     "githubGistConnectedAs": "已連線為 %{login}。",

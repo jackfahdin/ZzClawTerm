@@ -142,10 +142,10 @@ impl SpiceSessionManager {
     }
 
     /// Locate the SPICE helper beside the executable (or via
-    /// `NYATERM_SPICE_HELPER`). Packaged builds install it as a native
+    /// `ZZCLAWTERM_SPICE_HELPER`). Packaged builds install it as a native
     /// component instead.
     pub fn resolve_spice_helper_path() -> Result<std::path::PathBuf, SpiceErrorKind> {
-        helper_process::resolve_helper("zzclawterm-spice-helper", "NYATERM_SPICE_HELPER")
+        helper_process::resolve_helper("zzclawterm-spice-helper", "ZZCLAWTERM_SPICE_HELPER")
             .map_err(|_| SpiceErrorKind::RuntimeMissing)
     }
 

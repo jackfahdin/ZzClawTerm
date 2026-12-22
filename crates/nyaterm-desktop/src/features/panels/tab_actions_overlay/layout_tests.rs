@@ -33,7 +33,7 @@ fn with_menu(
 ) {
     // The overlay uses the process-wide locale. Isolate each rendering fixture
     // in its own test process rather than changing the parallel suite's locale.
-    const CHILD_LOCALE: &str = "NYATERM_SESSION_TAB_LAYOUT_TEST_LOCALE";
+    const CHILD_LOCALE: &str = "ZZCLAWTERM_SESSION_TAB_LAYOUT_TEST_LOCALE";
     if std::env::var(CHILD_LOCALE).as_deref() != Ok(locale) {
         let (_, module) = module_path!().split_once("::").unwrap();
         let output = Command::new(std::env::current_exe().unwrap())

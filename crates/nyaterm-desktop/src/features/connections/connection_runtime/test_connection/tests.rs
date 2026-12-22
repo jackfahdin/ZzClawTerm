@@ -515,10 +515,10 @@ fn ssh_test_uses_the_selected_agent() {
         } else {
             (
                 zzclawterm_core::SshAgentEndpoint::Environment {
-                    variable: "NYATERM_TEST_AGENT".into(),
+                    variable: "ZZCLAWTERM_TEST_AGENT".into(),
                 },
                 zzclawterm_transport::SshAgentEndpoint::Environment {
-                    variable: "NYATERM_TEST_AGENT".into(),
+                    variable: "ZZCLAWTERM_TEST_AGENT".into(),
                 },
             )
         };

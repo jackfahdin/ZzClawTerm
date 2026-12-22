@@ -205,7 +205,7 @@ must include explicit conversion logic and tests.
   (`RustCrypto/SSH`), `sspi-rs`,
   `picky-rs` (Picky and its ASN.1 crates),
   `suppaftp`, `vnc-rs`, `gpui` (`gpui`, `gpui_platform`), and `zmodem2`. Each branch carries
-  a `NYATERM.md` recording its base revision, its patches, and how they were
+  a `ZZCLAWTERM.md` recording its base revision, its patches, and how they were
   validated.
 * `temp/vendor/`: untracked, read-only copies of those sources, kept only so
   they can be read locally. Reference copies under `temp/vendor/` are not compiled.
@@ -386,7 +386,7 @@ buffers where practical.
 Patching a third-party dependency means committing to its fork branch, pushing,
 and bumping the pinned revision in the root `Cargo.toml`. Do not edit `temp/`.
 Record the reason for the change and the validation performed on the patch
-commit and in that branch's `NYATERM.md`, and keep the patch series split by
+commit and in that branch's `ZZCLAWTERM.md`, and keep the patch series split by
 concern rather than squashed. Prefer rebasing the series onto a newer upstream
 revision over accumulating snapshots.
 
@@ -404,8 +404,8 @@ explicit in-process MSVC/ATL system-component exception.
 
 `cargo run -p zzclawterm-app --bin zzclawterm` and the workspace default build compile
 only application-owned crates. Install native components from Plugins or build
-in `temp/zzclawterm-plugins/native` and set `NYATERM_RDP_HELPER`,
-`NYATERM_VNC_HELPER`, `NYATERM_SPICE_HELPER` or `NYATERM_ANDROID_HELPER`.
+in `temp/zzclawterm-plugins/native` and set `ZZCLAWTERM_RDP_HELPER`,
+`ZZCLAWTERM_VNC_HELPER`, `ZZCLAWTERM_SPICE_HELPER` or `ZZCLAWTERM_ANDROID_HELPER`.
 Debug builds also look beside the application executable. Android requires its
 ADB/FFmpeg resources; use the independent repository's packaging instructions.
 

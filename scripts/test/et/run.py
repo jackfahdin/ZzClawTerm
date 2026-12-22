@@ -41,8 +41,8 @@ def main():
                     time.sleep(0.1)
             else:
                 raise RuntimeError("SSH fixture did not become ready")
-            env = dict(os.environ, NYATERM_ET_TEST_HOST=host,
-                       NYATERM_ET_TEST_KEY=str(key), NYATERM_ET_TEST_CONTAINER=name)
+            env = dict(os.environ, ZZCLAWTERM_ET_TEST_HOST=host,
+                       ZZCLAWTERM_ET_TEST_KEY=str(key), ZZCLAWTERM_ET_TEST_CONTAINER=name)
             if args.test_binary:
                 run(str(args.test_binary.resolve()), "--ignored", cwd=ROOT, env=env)
             else:

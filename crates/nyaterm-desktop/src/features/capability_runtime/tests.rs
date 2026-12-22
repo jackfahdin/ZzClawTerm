@@ -162,7 +162,7 @@ fn approval_rechecks_live_scope_and_execution_disabled_before_dispatch(
             .unwrap();
         let generation = credential
             .environment()
-            .remove("NYATERM_MCP_GENERATION")
+            .remove("ZZCLAWTERM_MCP_GENERATION")
             .unwrap();
         let (reply, receiver) = tokio::sync::oneshot::channel();
         let mut invocation = request("external", CapabilityCaller::Mcp, "echo private-command");

@@ -46,7 +46,7 @@ jobs:
         env:
           DIAGNOSTIC_SOURCE_REF: ${{ inputs.source_ref }}
           DIAGNOSTIC_TOOLCHAIN: ${{ inputs.toolchain }}
-          NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
+          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
         run: >-
           python scripts/release/package_diagnostic.py
           --source-ref $env:DIAGNOSTIC_SOURCE_REF

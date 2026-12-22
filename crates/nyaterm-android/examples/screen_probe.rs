@@ -30,7 +30,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("visibility probe needs at least three seconds".into());
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/debug");
-    let adb = std::env::var_os("NYATERM_PROBE_ADB")
+    let adb = std::env::var_os("ZZCLAWTERM_PROBE_ADB")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| root.join(format!("adb/adb{}", std::env::consts::EXE_SUFFIX)));
     let client = AdbClient::local(Some(&adb))?;

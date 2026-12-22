@@ -1299,7 +1299,7 @@ mod tests {
         use std::path::PathBuf;
         use std::process::Command;
 
-        std::env::var_os("NYATERM_TEST_SH")
+        std::env::var_os("ZZCLAWTERM_TEST_SH")
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 if cfg!(windows) {
@@ -1329,48 +1329,48 @@ mod tests {
         // The fixture runs the inner command directly, without the outer sh -c.
         let probe = probe
             .replace(r#"'"'"'"#, "'")
-            .replace("/usr/trim", "\"$NYATERM_TEST_ROOT/usr/trim\"")
-            .replace("/etc/rpi-issue", "\"$NYATERM_TEST_ROOT/etc/rpi-issue\"")
+            .replace("/usr/trim", "\"$ZZCLAWTERM_TEST_ROOT/usr/trim\"")
+            .replace("/etc/rpi-issue", "\"$ZZCLAWTERM_TEST_ROOT/etc/rpi-issue\"")
             .replace(
                 "/etc/zimaos-release",
-                "\"$NYATERM_TEST_ROOT/etc/zimaos-release\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/etc/zimaos-release\"",
             )
-            .replace("/etc/version", "\"$NYATERM_TEST_ROOT/etc/version\"")
+            .replace("/etc/version", "\"$ZZCLAWTERM_TEST_ROOT/etc/version\"")
             .replace(
                 "/etc/casaos/casaos.conf",
-                "\"$NYATERM_TEST_ROOT/etc/casaos/casaos.conf\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/etc/casaos/casaos.conf\"",
             )
-            .replace("/etc/casaos.conf", "\"$NYATERM_TEST_ROOT/etc/casaos.conf\"")
+            .replace("/etc/casaos.conf", "\"$ZZCLAWTERM_TEST_ROOT/etc/casaos.conf\"")
             .replace(
                 "/etc/unraid-version",
-                "\"$NYATERM_TEST_ROOT/etc/unraid-version\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/etc/unraid-version\"",
             )
             .replace(
                 "/etc.defaults/VERSION",
-                "\"$NYATERM_TEST_ROOT/etc.defaults/VERSION\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/etc.defaults/VERSION\"",
             )
-            .replace("/usr/bin/midclt", "\"$NYATERM_TEST_ROOT/usr/bin/midclt\"")
+            .replace("/usr/bin/midclt", "\"$ZZCLAWTERM_TEST_ROOT/usr/bin/midclt\"")
             .replace(
                 "/usr/bin/pveversion",
-                "\"$NYATERM_TEST_ROOT/usr/bin/pveversion\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/usr/bin/pveversion\"",
             )
             .replace(
                 "/usr/bin/dpkg-query",
-                "\"$NYATERM_TEST_ROOT/usr/bin/dpkg-query\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/usr/bin/dpkg-query\"",
             )
             .replace(
                 "/etc/config/uLinux.conf",
-                "\"$NYATERM_TEST_ROOT/etc/config/uLinux.conf\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/etc/config/uLinux.conf\"",
             )
             .replace(
                 "/usr/sbin/omv-confdbadm",
-                "\"$NYATERM_TEST_ROOT/usr/sbin/omv-confdbadm\"",
+                "\"$ZZCLAWTERM_TEST_ROOT/usr/sbin/omv-confdbadm\"",
             )
-            .replace("/etc/os-release", "\"$NYATERM_TEST_ROOT/etc/os-release\"");
+            .replace("/etc/os-release", "\"$ZZCLAWTERM_TEST_ROOT/etc/os-release\"");
         format!(
             r#"
-hostf="$NYATERM_TEST_ROOT/sysinfo-test.$$.host"
-pvef="$NYATERM_TEST_ROOT/sysinfo-test.$$.pve"
+hostf="$ZZCLAWTERM_TEST_ROOT/sysinfo-test.$$.host"
+pvef="$ZZCLAWTERM_TEST_ROOT/sysinfo-test.$$.pve"
 run_limited() {{
   run_out=$1
   shift 2
@@ -1485,7 +1485,7 @@ printf "%s\n" "$os"
             let output = Command::new(&shell)
                 .args(["-c", &command])
                 .env(
-                    "NYATERM_TEST_ROOT",
+                    "ZZCLAWTERM_TEST_ROOT",
                     root.to_string_lossy().replace('\\', "/"),
                 )
                 // Missing release fields must not inherit the caller environment.
@@ -1532,7 +1532,7 @@ printf "%s\n" "$os"
             let output = Command::new(&shell)
                 .args(["-c", &command])
                 .env(
-                    "NYATERM_TEST_ROOT",
+                    "ZZCLAWTERM_TEST_ROOT",
                     root.to_string_lossy().replace('\\', "/"),
                 )
                 .env("VERSION", "stale")
@@ -1771,7 +1771,7 @@ printf "%s\n" "$os"
             let output = Command::new(&shell)
                 .args(["-c", &command])
                 .env(
-                    "NYATERM_TEST_ROOT",
+                    "ZZCLAWTERM_TEST_ROOT",
                     root.to_string_lossy().replace('\\', "/"),
                 )
                 .env("VERSION", "stale")
@@ -2062,7 +2062,7 @@ printf "%s\n" "$os"
         use std::process::{Command, Stdio};
 
         let awk = if cfg!(windows) {
-            let shell = std::env::var_os("NYATERM_TEST_SH")
+            let shell = std::env::var_os("ZZCLAWTERM_TEST_SH")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| {
                     let output = Command::new("git").arg("--exec-path").output().unwrap();
@@ -2465,7 +2465,7 @@ printf "%s\n" "$os"
             if let Some(body) = body {
                 script(
                     &who,
-                    &format!("printf called >\"$NYATERM_WHO_CALLS\"\n{body}"),
+                    &format!("printf called >\"$ZZCLAWTERM_WHO_CALLS\"\n{body}"),
                 );
             }
             let (command, script) = RemoteStatsOptions {
@@ -2479,7 +2479,7 @@ printf "%s\n" "$os"
                 .args(["-c", command])
                 .env("PATH", &bin)
                 .env("TMPDIR", dir.path())
-                .env("NYATERM_WHO_CALLS", &marker)
+                .env("ZZCLAWTERM_WHO_CALLS", &marker)
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())

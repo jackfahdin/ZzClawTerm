@@ -844,7 +844,7 @@ mod tests {
 
     #[test]
     fn client_dial_recv_and_command_against_fake_server() {
-        let marker = "NYATERM_MOSH_UNIT_OK";
+        let marker = "ZZCLAWTERM_MOSH_UNIT_OK";
         let (port, key, handle) = spawn_echo_server(marker);
 
         let mut client = Client::dial("127.0.0.1", port, &key).expect("dial");

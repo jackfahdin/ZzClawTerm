@@ -25,8 +25,8 @@ permissions:
   contents: read
 
 env:
-  NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
-  NYATERM_EXTENSION_PUBLIC_KEY: ${{ vars.NYATERM_EXTENSION_PUBLIC_KEY }}
+  ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
+  ZZCLAWTERM_EXTENSION_PUBLIC_KEY: ${{ vars.ZZCLAWTERM_EXTENSION_PUBLIC_KEY }}
 
 jobs:
   build:
@@ -88,16 +88,16 @@ jobs:
           -t zzclawterm-focal scripts/compat/linux-focal
       - name: Build, audit and test all runtime executables
         env:
-          NYATERM_FOCAL_DEB: '1'
-          NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
+          ZZCLAWTERM_FOCAL_DEB: '1'
+          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
         # Pass values explicitly: sudo filters the Docker client's environment.
         # Expand UID/GID before sudo so build outputs remain owned by the runner.
         run: >-
           sudo -n docker run --rm --user "$(id -u):$(id -g)"
           -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" -e "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
-          -e "NYATERM_FOCAL_DEB=$NYATERM_FOCAL_DEB"
-          -e "NYATERM_GITHUB_GIST_CLIENT_ID=$NYATERM_GITHUB_GIST_CLIENT_ID"
-          -e "NYATERM_EXTENSION_PUBLIC_KEY=$NYATERM_EXTENSION_PUBLIC_KEY"
+          -e "ZZCLAWTERM_FOCAL_DEB=$ZZCLAWTERM_FOCAL_DEB"
+          -e "ZZCLAWTERM_GITHUB_GIST_CLIENT_ID=$ZZCLAWTERM_GITHUB_GIST_CLIENT_ID"
+          -e "ZZCLAWTERM_EXTENSION_PUBLIC_KEY=$ZZCLAWTERM_EXTENSION_PUBLIC_KEY"
           -v "$PWD:/src" -w /src zzclawterm-focal
       - name: Verify CPU fallback without Vulkan or NVIDIA
         run: >-

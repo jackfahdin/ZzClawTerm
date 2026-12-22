@@ -735,7 +735,7 @@ mod tests {
 
     #[test]
     fn stderr_child_fixture() {
-        let Some(mode) = std::env::var_os("NYATERM_TEST_STDERR_MODE") else {
+        let Some(mode) = std::env::var_os("ZZCLAWTERM_TEST_STDERR_MODE") else {
             return;
         };
         use std::io::Write as _;
@@ -764,7 +764,7 @@ mod tests {
                 "helper_process::tests::stderr_child_fixture",
                 "--nocapture",
             ])
-            .env("NYATERM_TEST_STDERR_MODE", mode);
+            .env("ZZCLAWTERM_TEST_STDERR_MODE", mode);
         super::configure_child(&mut command);
         command
     }
@@ -814,7 +814,7 @@ mod tests {
     #[test]
     fn env_override_must_name_an_existing_file() {
         let variable = format!(
-            "NYATERM_TEST_HELPER_OVERRIDE_MISSING_{}",
+            "ZZCLAWTERM_TEST_HELPER_OVERRIDE_MISSING_{}",
             uuid::Uuid::new_v4().simple()
         );
         let previous = std::env::var_os(&variable);
@@ -836,7 +836,7 @@ mod tests {
 
     #[test]
     fn env_override_pointing_at_a_directory_is_rejected() {
-        let variable = "NYATERM_TEST_HELPER_OVERRIDE_DIR";
+        let variable = "ZZCLAWTERM_TEST_HELPER_OVERRIDE_DIR";
         // SAFETY-adjacent: this test owns a uniquely named variable, so it does
         // not race other tests in the same process.
         unsafe { std::env::set_var(variable, env!("CARGO_MANIFEST_DIR")) };

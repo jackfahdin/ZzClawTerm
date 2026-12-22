@@ -16,10 +16,10 @@ enum CloseAt {
 }
 
 fn git_bash() -> PathBuf {
-    std::env::var_os("NYATERM_TEST_POSIX_SHELL")
+    std::env::var_os("ZZCLAWTERM_TEST_POSIX_SHELL")
         .map(PathBuf::from)
         .filter(|path| path.is_file())
-        .expect("set NYATERM_TEST_POSIX_SHELL to Git Bash")
+        .expect("set ZZCLAWTERM_TEST_POSIX_SHELL to Git Bash")
 }
 
 fn drain(manager: &SessionManager, id: &str) -> bool {

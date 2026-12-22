@@ -323,7 +323,7 @@ fn render_runbook_note_in_full_workspace_and_window() {
 
 #[test]
 fn runbook_note_renders_in_full_workspace_with_limited_stack() {
-    const CHILD: &str = "NYATERM_NOTE_STACK_CHILD";
+    const CHILD: &str = "ZZCLAWTERM_NOTE_STACK_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let mut child = std::process::Command::new(std::env::current_exe().unwrap())
             .args([

@@ -284,7 +284,7 @@ class VerifyNativePackageTests(unittest.TestCase):
             )
 
     def test_windows_portable_rejects_unknown_duplicate_and_symlink_entries(self) -> None:
-        for name in ("unknown.exe", "NYATERM.EXE", "conpty/unknown.dll", "unknown/", "link"):
+        for name in ("unknown.exe", "ZZCLAWTERM.EXE", "conpty/unknown.dll", "unknown/", "link"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "portable.zip"
                 write_portable(path, 0x8664, helper_machine=0x8664)

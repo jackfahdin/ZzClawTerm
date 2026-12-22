@@ -6,7 +6,7 @@ use zzclawterm_i18n::detect_system_locale;
 
 #[test]
 fn linux_locale_environment_precedence() {
-    const EXPECTED: &str = "NYATERM_TEST_EXPECTED_SYSTEM_LOCALE";
+    const EXPECTED: &str = "ZZCLAWTERM_TEST_EXPECTED_SYSTEM_LOCALE";
     if let Ok(expected) = std::env::var(EXPECTED) {
         assert_eq!(detect_system_locale(), expected);
         return;

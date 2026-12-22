@@ -13,10 +13,10 @@ use crate::test_support::{ProbeAssets, TestConfigDir};
 const DOCUMENT: &str = "# Docker 运维手册\n\n记录常用操作，执行前先选择目标会话。支持 **加粗**、*强调* 和 [文内跳转](#检查服务)。\n\n## 检查服务\n\n查看容器状态和最近日志。\n\n```bash\ndocker ps --format 'table {{.Names}}\\t{{.Status}}'\ndocker logs --tail 50 nginx\n```\n\n## 发布前检查\n\n- [x] 确认目标环境\n- [ ] 备份配置文件\n- [ ] 检查健康状态\n\n> 分别运行命令时，每次使用独立子 Shell。\n\n| 检查项 | 预期结果 |\n| --- | --- |\n| HTTP 状态 | 200 OK |\n| 剩余空间 | 大于 20% |\n\n## Python 示例\n\n```python\nfrom pathlib import Path\nprint(Path.cwd())\n```\n\n## 回滚步骤\n\n保留上一版本镜像，并记录发布时使用的配置。\n";
 
 #[test]
-#[ignore = "native notes fixture; run alone with NYATERM_NOTES_PROBE_DIR"]
+#[ignore = "native notes fixture; run alone with ZZCLAWTERM_NOTES_PROBE_DIR"]
 fn notes_editor_native_probe() {
     crate::preload_i18n().unwrap();
-    let output = PathBuf::from(std::env::var("NYATERM_NOTES_PROBE_DIR").unwrap());
+    let output = PathBuf::from(std::env::var("ZZCLAWTERM_NOTES_PROBE_DIR").unwrap());
     std::fs::create_dir_all(&output).unwrap();
     let root = TestConfigDir::new("zzclawterm-notes-native-probe");
     let path = root.path().to_path_buf();

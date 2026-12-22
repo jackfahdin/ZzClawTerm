@@ -168,10 +168,10 @@ fn seed_capture_store(path: &Path, documents: &[TerminalMacro]) {
 }
 
 #[test]
-#[ignore = "native automation visual fixture; run alone with NYATERM_AUTOMATION_CAPTURE_DIR"]
+#[ignore = "native automation visual fixture; run alone with ZZCLAWTERM_AUTOMATION_CAPTURE_DIR"]
 fn automation_native_probe() {
-    let Some(output) = std::env::var_os("NYATERM_AUTOMATION_CAPTURE_DIR") else {
-        eprintln!("Set NYATERM_AUTOMATION_CAPTURE_DIR to capture the native automation window.");
+    let Some(output) = std::env::var_os("ZZCLAWTERM_AUTOMATION_CAPTURE_DIR") else {
+        eprintln!("Set ZZCLAWTERM_AUTOMATION_CAPTURE_DIR to capture the native automation window.");
         return;
     };
     let output = PathBuf::from(output);

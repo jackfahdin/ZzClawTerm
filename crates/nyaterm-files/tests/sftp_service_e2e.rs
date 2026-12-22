@@ -27,7 +27,7 @@ impl SftpDuplicateResolver for OverwriteRootDirectory {
 
 impl SshHostKeyVerifier for AcceptEphemeralHostKey {
     fn verify(&self, host_key: &SshHostKey) -> Result<SshHostKeyDecision, String> {
-        if let Ok(expected) = env::var("NYATERM_TEST_SFTP_KEY")
+        if let Ok(expected) = env::var("ZZCLAWTERM_TEST_SFTP_KEY")
             && host_key.key_base64 != expected
         {
             return Ok(SshHostKeyDecision::Reject("unexpected fixture key".into()));
@@ -46,19 +46,19 @@ fn test_config() -> SshSessionConfig {
         attempt: Default::default(),
         post_login: None,
         name: "SFTP E2E".to_string(),
-        host: required_env("NYATERM_TEST_SFTP_HOST"),
-        port: required_env("NYATERM_TEST_SFTP_PORT")
+        host: required_env("ZZCLAWTERM_TEST_SFTP_HOST"),
+        port: required_env("ZZCLAWTERM_TEST_SFTP_PORT")
             .parse()
-            .expect("NYATERM_TEST_SFTP_PORT must be a valid port"),
+            .expect("ZZCLAWTERM_TEST_SFTP_PORT must be a valid port"),
         host_key_alias: None,
-        username: required_env("NYATERM_TEST_SFTP_USERNAME"),
-        password: env::var_os("NYATERM_TEST_SFTP_PRIVATE_KEY_FILE")
+        username: required_env("ZZCLAWTERM_TEST_SFTP_USERNAME"),
+        password: env::var_os("ZZCLAWTERM_TEST_SFTP_PRIVATE_KEY_FILE")
             .is_none()
-            .then(|| required_env("NYATERM_TEST_SFTP_PASSWORD").into()),
-        key_auth: env::var_os("NYATERM_TEST_SFTP_PRIVATE_KEY_FILE").map(|path| {
+            .then(|| required_env("ZZCLAWTERM_TEST_SFTP_PASSWORD").into()),
+        key_auth: env::var_os("ZZCLAWTERM_TEST_SFTP_PRIVATE_KEY_FILE").map(|path| {
             zzclawterm_transport::SshKeyAuthConfig {
                 key_data: fs::read_to_string(path).unwrap().into(),
-                passphrase: env::var_os("NYATERM_TEST_SFTP_KEY_PASSWORD_FILE")
+                passphrase: env::var_os("ZZCLAWTERM_TEST_SFTP_KEY_PASSWORD_FILE")
                     .map(|path| fs::read_to_string(path).unwrap().into()),
                 cert_data: None,
             }
@@ -84,12 +84,12 @@ fn test_config() -> SshSessionConfig {
         x11_provider: None,
         x11_connection: None,
         encoding: "UTF-8".to_string(),
-        ssh_algorithms: env::var_os("NYATERM_TEST_SFTP_GM").map(|_| {
+        ssh_algorithms: env::var_os("ZZCLAWTERM_TEST_SFTP_GM").map(|_| {
             let gm = &zzclawterm_transport::supported_ssh_algorithms().gm;
             zzclawterm_transport::SshAlgorithmPreferences {
                 mode: zzclawterm_transport::SshAlgorithmMode::Custom,
                 kex: gm.kex.clone(),
-                ciphers: env::var("NYATERM_TEST_SFTP_GM_CIPHER")
+                ciphers: env::var("ZZCLAWTERM_TEST_SFTP_GM_CIPHER")
                     .map(|cipher| vec![cipher])
                     .unwrap_or_else(|_| gm.ciphers.clone()),
                 macs: gm.macs.clone(),
@@ -114,10 +114,10 @@ fn test_config() -> SshSessionConfig {
 }
 
 #[test]
-#[ignore = "requires NYATERM_TEST_SFTP_* variables and a disposable SFTP directory"]
+#[ignore = "requires ZZCLAWTERM_TEST_SFTP_* variables and a disposable SFTP directory"]
 fn sftp_service_round_trips_file_manager_operations() -> anyhow::Result<()> {
     let service = SftpService::new(test_config());
-    let root = required_env("NYATERM_TEST_SFTP_ROOT")
+    let root = required_env("ZZCLAWTERM_TEST_SFTP_ROOT")
         .trim_end_matches('/')
         .to_string();
     let unique = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
@@ -226,7 +226,7 @@ fn sftp_service_round_trips_file_manager_operations() -> anyhow::Result<()> {
     Ok(())
 }
 #[test]
-#[ignore = "requires NYATERM_TEST_SFTP_* variables and a disposable SFTP directory"]
+#[ignore = "requires ZZCLAWTERM_TEST_SFTP_* variables and a disposable SFTP directory"]
 fn shared_copy_engine_preserves_raw_targets_across_source_combinations() -> anyhow::Result<()> {
     use zzclawterm_files::file_browser::FileBrowserService;
     use zzclawterm_files::remote_file::{FileCopyRequest, RemoteFileService};
@@ -234,7 +234,7 @@ fn shared_copy_engine_preserves_raw_targets_across_source_combinations() -> anyh
     let config = test_config();
     let origin = FileBrowserService::remote(RemoteFileService::new(config.clone()));
     let other_session = FileBrowserService::remote(RemoteFileService::new(config));
-    let root = required_env("NYATERM_TEST_SFTP_ROOT")
+    let root = required_env("ZZCLAWTERM_TEST_SFTP_ROOT")
         .trim_end_matches('/')
         .to_string();
     let remote_root = RemoteFilePath::new(format!(
@@ -341,15 +341,15 @@ fn shared_copy_engine_preserves_raw_targets_across_source_combinations() -> anyh
 
 /// Read-only remote fixtures; every sample downloads into a fresh local directory.
 #[test]
-#[ignore = "requires SFTP credentials, NYATERM_BENCH_LOCAL_ROOT and three prepared remote fixtures"]
+#[ignore = "requires SFTP credentials, ZZCLAWTERM_BENCH_LOCAL_ROOT and three prepared remote fixtures"]
 fn sftp_download_release_benchmark_five_samples() -> anyhow::Result<()> {
     use std::time::Instant;
     let service = SftpService::new(test_config());
-    let local_root = required_env("NYATERM_BENCH_LOCAL_ROOT");
+    let local_root = required_env("ZZCLAWTERM_BENCH_LOCAL_ROOT");
     let fixtures = [
-        required_env("NYATERM_BENCH_FILE"),
-        required_env("NYATERM_BENCH_SMALL_DIR"),
-        required_env("NYATERM_BENCH_MIXED_DIR"),
+        required_env("ZZCLAWTERM_BENCH_FILE"),
+        required_env("ZZCLAWTERM_BENCH_SMALL_DIR"),
+        required_env("ZZCLAWTERM_BENCH_MIXED_DIR"),
     ];
     for (index, fixture) in fixtures.iter().enumerate() {
         let mut samples = Vec::new();

@@ -53,7 +53,7 @@ fn process_parser_preserves_command_lines_containing_tabs() {
 #[test]
 fn process_parser_detects_unsupported_marker() {
     assert!(is_process_list_unsupported(
-        "warning\nNYATERM_PROCESS_UNSUPPORTED\n"
+        "warning\nZZCLAWTERM_PROCESS_UNSUPPORTED\n"
     ));
     assert!(!is_process_list_unsupported(
         "PROCESS\t1\t0\troot\tS\t0\t0\t0\t0\t-\tsh\tsh\n"

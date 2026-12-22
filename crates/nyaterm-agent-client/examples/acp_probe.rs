@@ -62,7 +62,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             AgentOperation::Prompt {
                 history: Vec::new(),
                 attachments: Vec::new(),
-                text: "NYATERM_ACCEPTANCE_SECOND: Call acceptance_ping again, then reply OK."
+                text: "ZZCLAWTERM_ACCEPTANCE_SECOND: Call acceptance_ping again, then reply OK."
                     .into(),
                 model: None,
                 binding: first.binding.map(Box::new),

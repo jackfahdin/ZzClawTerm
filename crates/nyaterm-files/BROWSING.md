@@ -51,7 +51,7 @@ invalidate the corresponding context. These caches are memory-only.
 ## Protocol benchmark
 
 The pinned `nyakang/russh-sftp` revision is
-`3ed2a36c5e501e2c9bb3107cb1d25a24528e735a`. Its `NYATERM.md` records the cursor
+`3ed2a36c5e501e2c9bb3107cb1d25a24528e735a`. Its `ZZCLAWTERM.md` records the cursor
 implementation, cleanup/reply-order tests, and full synthetic latency matrix.
 Reproduce it in the fork with:
 

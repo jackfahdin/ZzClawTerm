@@ -278,7 +278,7 @@ mod tests {
         fs::write(
             &shell,
             format!(
-                "#!/bin/sh\nexport SSH_AUTH_SOCK='{}'\nexport NYATERM_TEST_AGENT_SOCKET='{}'\nexec /bin/sh \"$@\"\n",
+                "#!/bin/sh\nexport SSH_AUTH_SOCK='{}'\nexport ZZCLAWTERM_TEST_AGENT_SOCKET='{}'\nexec /bin/sh \"$@\"\n",
                 socket.display(),
                 socket.display()
             ),
@@ -316,7 +316,7 @@ mod tests {
     #[tokio::test]
     async fn custom_endpoint_reads_variable_from_shell_environment() {
         assert_shell_environment_endpoint_connects(SshAgentEndpoint::Environment {
-            variable: "NYATERM_TEST_AGENT_SOCKET".to_string(),
+            variable: "ZZCLAWTERM_TEST_AGENT_SOCKET".to_string(),
         })
         .await;
     }

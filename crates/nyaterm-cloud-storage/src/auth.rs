@@ -65,7 +65,7 @@ impl std::fmt::Debug for GithubGistAuthEvent {
     }
 }
 
-const GITHUB_GIST_CLIENT_ID: Option<&str> = option_env!("NYATERM_GITHUB_GIST_CLIENT_ID");
+const GITHUB_GIST_CLIENT_ID: Option<&str> = option_env!("ZZCLAWTERM_GITHUB_GIST_CLIENT_ID");
 const GITHUB_DEVICE_CODE_URL: &str = "https://github.com/login/device/code";
 const GITHUB_ACCESS_TOKEN_URL: &str = "https://github.com/login/oauth/access_token";
 const GITHUB_API_ENDPOINT: &str = "https://api.github.com";

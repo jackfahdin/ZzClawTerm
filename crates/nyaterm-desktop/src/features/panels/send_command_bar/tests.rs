@@ -419,16 +419,16 @@ fn command_send_target_picker_native_preview() {
     }
     crate::preload_i18n().unwrap();
     rust_i18n::set_locale("zh-CN");
-    let output = std::env::var("NYATERM_TARGET_PREVIEW_OUTPUT").expect("PNG output path");
-    let width = std::env::var("NYATERM_TARGET_PREVIEW_WIDTH")
+    let output = std::env::var("ZZCLAWTERM_TARGET_PREVIEW_OUTPUT").expect("PNG output path");
+    let width = std::env::var("ZZCLAWTERM_TARGET_PREVIEW_WIDTH")
         .ok()
         .and_then(|value| value.parse::<f32>().ok())
         .unwrap_or(640.);
-    let send_tabs = std::env::var("NYATERM_SEND_TABS_PREVIEW_COUNT")
+    let send_tabs = std::env::var("ZZCLAWTERM_SEND_TABS_PREVIEW_COUNT")
         .ok()
         .and_then(|value| value.parse::<usize>().ok());
     let theme =
-        std::env::var("NYATERM_SEND_TABS_PREVIEW_THEME").unwrap_or_else(|_| "github-dark".into());
+        std::env::var("ZZCLAWTERM_SEND_TABS_PREVIEW_THEME").unwrap_or_else(|_| "github-dark".into());
     let root = TestTempDir::new("zzclawterm-target-preview");
     struct PreviewAssets;
     impl gpui::AssetSource for PreviewAssets {
@@ -523,7 +523,7 @@ fn command_send_target_picker_native_preview() {
                     }
                     app.send_command
                         .apply_draft("docker ps -a\ndocker images".into());
-                    if std::env::var_os("NYATERM_SEND_TABS_PREVIEW_RUNNING").is_some() {
+                    if std::env::var_os("ZZCLAWTERM_SEND_TABS_PREVIEW_RUNNING").is_some() {
                         let labels = app.send_command.tab_labels();
                         for (index, (id, _)) in labels.iter().enumerate() {
                             if index != 0 && index != labels.len() - 1 {

@@ -373,14 +373,14 @@ mod tests {
     fn thread_params_are_read_only_and_use_ephemeral_mcp_environment() {
         let mcp = CodexMcpConfig {
             command: "zzclawterm-mcp".into(),
-            env: HashMap::from([("NYATERM_MCP_EPHEMERAL".into(), "1".into())]),
+            env: HashMap::from([("ZZCLAWTERM_MCP_EPHEMERAL".into(), "1".into())]),
         };
         let request = codex_thread_start_request(2, Some("gpt-5-codex"), false, &mcp);
         let params = &request["params"];
         assert_eq!(params["sandbox"], "read-only");
         assert_eq!(params["config"]["mcp_servers"]["zzclawterm"]["required"], true);
         assert_eq!(
-            params["config"]["mcp_servers"]["zzclawterm"]["env"]["NYATERM_MCP_EPHEMERAL"],
+            params["config"]["mcp_servers"]["zzclawterm"]["env"]["ZZCLAWTERM_MCP_EPHEMERAL"],
             "1"
         );
     }
@@ -457,7 +457,7 @@ mod tests {
         use super::codex_thread_resume_request_with_mcp;
         let mcp = CodexMcpConfig {
             command: "zzclawterm-mcp".into(),
-            env: HashMap::from([("NYATERM_MCP_TOKEN".into(), "new-fixture-token".into())]),
+            env: HashMap::from([("ZZCLAWTERM_MCP_TOKEN".into(), "new-fixture-token".into())]),
         };
         let resumed = codex_thread_resume_request_with_mcp(2, "saved", None, &mcp, "en");
         assert_eq!(resumed["method"], "thread/resume");
@@ -467,7 +467,7 @@ mod tests {
             true
         );
         assert_eq!(
-            resumed["params"]["config"]["mcp_servers"]["zzclawterm"]["env"]["NYATERM_MCP_TOKEN"],
+            resumed["params"]["config"]["mcp_servers"]["zzclawterm"]["env"]["ZZCLAWTERM_MCP_TOKEN"],
             "new-fixture-token"
         );
     }

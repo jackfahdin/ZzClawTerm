@@ -333,7 +333,7 @@ echo '{"id":1,"result":{}}'
 read -r notification
 read -r request
 case "$request" in *'"mcp_elicitations":true'*) ;; *) exit 1;; esac
-case "$request" in *'"NYATERM_MCP_TOKEN":"fixture-token"'*) ;; *) exit 1;; esac
+case "$request" in *'"ZZCLAWTERM_MCP_TOKEN":"fixture-token"'*) ;; *) exit 1;; esac
 echo '{"id":2,"result":{"thread":{"id":"thread-fixture"}}}'
 read -r request
 echo '{"id":41,"method":"mcpServer/elicitation/request","params":{"threadId":"thread-fixture","turnId":"turn-fixture","serverName":"zzclawterm","mode":"form","_meta":{"codex_approval_kind":"mcp_tool_call"},"requestedSchema":{"type":"object","properties":{}}}}'
@@ -481,11 +481,11 @@ echo '{"method":"turn/completed","params":{"turn":{"id":"turn-fixture","status":
 
     fn fixture_mcp_environment() -> std::collections::HashMap<String, String> {
         std::collections::HashMap::from([
-            ("NYATERM_MCP_EPHEMERAL".into(), "1".into()),
-            ("NYATERM_MCP_HOST".into(), "127.0.0.1".into()),
-            ("NYATERM_MCP_PORT".into(), "1".into()),
-            ("NYATERM_MCP_TOKEN".into(), "fixture-token".into()),
-            ("NYATERM_MCP_GENERATION".into(), "fixture-generation".into()),
+            ("ZZCLAWTERM_MCP_EPHEMERAL".into(), "1".into()),
+            ("ZZCLAWTERM_MCP_HOST".into(), "127.0.0.1".into()),
+            ("ZZCLAWTERM_MCP_PORT".into(), "1".into()),
+            ("ZZCLAWTERM_MCP_TOKEN".into(), "fixture-token".into()),
+            ("ZZCLAWTERM_MCP_GENERATION".into(), "fixture-generation".into()),
         ])
     }
 

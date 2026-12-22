@@ -59,23 +59,23 @@ macro_rules! register_plugin {
         #[cfg(target_arch = "wasm32")]
         #[used]
         #[unsafe(link_section = "zzclawterm:plugin-api")]
-        static NYATERM_PLUGIN_API_VERSION: [u8; $crate::abi::API_VERSION_BYTES.len()] =
+        static ZZCLAWTERM_PLUGIN_API_VERSION: [u8; $crate::abi::API_VERSION_BYTES.len()] =
             $crate::abi::API_VERSION_BYTES;
 
         struct ZzClawTermGuest;
         std::thread_local! {
-            static NYATERM_PLUGIN: std::cell::RefCell<$plugin> = std::cell::RefCell::new(<$plugin as Default>::default());
+            static ZZCLAWTERM_PLUGIN: std::cell::RefCell<$plugin> = std::cell::RefCell::new(<$plugin as Default>::default());
         }
         impl $crate::bindings::Guest for ZzClawTermGuest {
             fn api_version() -> $crate::Version { $crate::API_VERSION }
             fn initialize(identity: $crate::Identity) -> Result<(), $crate::PluginError> {
-                NYATERM_PLUGIN.with(|p| $crate::Plugin::initialize(&mut *p.borrow_mut(), identity))
+                ZZCLAWTERM_PLUGIN.with(|p| $crate::Plugin::initialize(&mut *p.borrow_mut(), identity))
             }
             fn invoke(input: $crate::ActionInput) -> Result<$crate::ActionResult, $crate::PluginError> {
-                NYATERM_PLUGIN.with(|p| $crate::Plugin::invoke(&mut *p.borrow_mut(), input))
+                ZZCLAWTERM_PLUGIN.with(|p| $crate::Plugin::invoke(&mut *p.borrow_mut(), input))
             }
-            fn shutdown() { NYATERM_PLUGIN.with(|p| $crate::Plugin::shutdown(&mut *p.borrow_mut())); }
-            fn task_ready(task: u64) { NYATERM_PLUGIN.with(|p| $crate::Plugin::task_ready(&mut *p.borrow_mut(), task)); }
+            fn shutdown() { ZZCLAWTERM_PLUGIN.with(|p| $crate::Plugin::shutdown(&mut *p.borrow_mut())); }
+            fn task_ready(task: u64) { ZZCLAWTERM_PLUGIN.with(|p| $crate::Plugin::task_ready(&mut *p.borrow_mut(), task)); }
         }
         $crate::bindings::export!(ZzClawTermGuest with_types_in $crate::bindings);
     };

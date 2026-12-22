@@ -4352,7 +4352,7 @@
     "githubGistAuth": "GitHub 認可",
     "githubGistAuthDesc": "デバイスフローで GitHub に接続します。gist ID が指定されていない場合、ZzClawTerm はプライベート gist を作成します。",
     "githubGistAuthFailed": "GitHub の認可に失敗しました。",
-    "githubGistClientIdMissing": "このビルドには GitHub OAuth クライアント ID がありません。NYATERM_GITHUB_GIST_CLIENT_ID を設定して ZzClawTerm を再ビルドしてください。",
+    "githubGistClientIdMissing": "このビルドには GitHub OAuth クライアント ID がありません。ZZCLAWTERM_GITHUB_GIST_CLIENT_ID を設定して ZzClawTerm を再ビルドしてください。",
     "githubGistConnect": "GitHub に接続",
     "githubGistConnected": "GitHub Gist を接続しました。",
     "githubGistConnectedAs": "%{login} として接続しました。",

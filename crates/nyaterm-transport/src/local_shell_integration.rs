@@ -425,15 +425,15 @@ fn startup_script() -> String {
     include_str!("local_shell_integration/startup.sh")
         .replace("\r\n", "\n")
         .replace(
-            "__NYATERM_BASH_FULL__",
-            r#". "$NYATERM_LOCAL_DIR/full.bash""#,
+            "__ZZCLAWTERM_BASH_FULL__",
+            r#". "$ZZCLAWTERM_LOCAL_DIR/full.bash""#,
         )
         .replace(
-            "__NYATERM_ZSH_FULL__",
-            r#"source "$NYATERM_LOCAL_DIR/full.zsh""#,
+            "__ZZCLAWTERM_ZSH_FULL__",
+            r#"source "$ZZCLAWTERM_LOCAL_DIR/full.zsh""#,
         )
         .replace(
-            "__NYATERM_FISH_FULL__",
-            r#"source "$NYATERM_LOCAL_DIR/full.fish""#,
+            "__ZZCLAWTERM_FISH_FULL__",
+            r#"source "$ZZCLAWTERM_LOCAL_DIR/full.fish""#,
         )
 }

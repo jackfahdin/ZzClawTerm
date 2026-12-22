@@ -21,16 +21,16 @@ impl SshHostKeyVerifier for PinnedFixtureKey {
 }
 
 fn config(port_variable: &str) -> SshSessionConfig {
-    let (key_type, key_variable) = if port_variable == "NYATERM_GM_PORT" {
-        ("sm2", "NYATERM_GM_HOST_KEY")
+    let (key_type, key_variable) = if port_variable == "ZZCLAWTERM_GM_PORT" {
+        ("sm2", "ZZCLAWTERM_GM_HOST_KEY")
     } else {
-        ("ssh-ed25519", "NYATERM_GM_BASELINE_KEY")
+        ("ssh-ed25519", "ZZCLAWTERM_GM_BASELINE_KEY")
     };
     SshSessionConfig {
         host: "127.0.0.1".into(),
         port: std::env::var(port_variable).unwrap().parse().unwrap(),
         username: "fixture".into(),
-        password: Some(std::env::var("NYATERM_GM_PASSWORD").unwrap().into()),
+        password: Some(std::env::var("ZZCLAWTERM_GM_PASSWORD").unwrap().into()),
         host_key_verifier: Some(Arc::new(PinnedFixtureKey(
             key_type.into(),
             std::env::var(key_variable).unwrap(),
@@ -43,7 +43,7 @@ fn config(port_variable: &str) -> SshSessionConfig {
 #[ignore = "requires disposable openEuler SSH fixture; use scripts/test/ssh-gm/run.py"]
 async fn openeuler_explicit_gm_password_and_sm2_keys() {
     for mode in [SshAlgorithmMode::Compatible, SshAlgorithmMode::Secure] {
-        let mut standard = config("NYATERM_GM_BASELINE_PORT");
+        let mut standard = config("ZZCLAWTERM_GM_BASELINE_PORT");
         standard.ssh_algorithms = Some(SshAlgorithmPreferences {
             mode,
             ..Default::default()
@@ -58,7 +58,7 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
         assert_eq!(output.exit_status, Some(0));
         assert_eq!(output.stdout, "zzclawterm-standard-ok");
 
-        let mut gm = config("NYATERM_GM_PORT");
+        let mut gm = config("ZZCLAWTERM_GM_PORT");
         gm.ssh_algorithms = Some(SshAlgorithmPreferences {
             mode,
             ..Default::default()
@@ -75,15 +75,15 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
     }
 
     let preset = &supported_ssh_algorithms().gm;
-    let mut gm = config("NYATERM_GM_PORT");
+    let mut gm = config("ZZCLAWTERM_GM_PORT");
     gm.host_key_verifier = Some(Arc::new(PinnedFixtureKey(
         "sm2".into(),
-        std::env::var("NYATERM_GM_HOST_KEY").unwrap(),
+        std::env::var("ZZCLAWTERM_GM_HOST_KEY").unwrap(),
     )));
     gm.ssh_algorithms = Some(SshAlgorithmPreferences {
         mode: SshAlgorithmMode::Custom,
         kex: preset.kex.clone(),
-        ciphers: std::env::var("NYATERM_GM_CIPHER")
+        ciphers: std::env::var("ZZCLAWTERM_GM_CIPHER")
             .map(|cipher| vec![cipher])
             .unwrap_or_else(|_| preset.ciphers.clone()),
         macs: preset.macs.clone(),
@@ -95,9 +95,9 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
         if auth != "password" {
             connection.password = None;
             let variable = if auth == "plain" {
-                "NYATERM_GM_PRIVATE_KEY"
+                "ZZCLAWTERM_GM_PRIVATE_KEY"
             } else {
-                "NYATERM_GM_ENCRYPTED_KEY"
+                "ZZCLAWTERM_GM_ENCRYPTED_KEY"
             };
             let public = zzclawterm_core::ssh_keys::derive_public_key_for_copy(
                 &std::env::var(variable).unwrap(),
@@ -107,7 +107,7 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
             connection.key_auth = Some(SshKeyAuthConfig {
                 key_data: std::env::var(variable).unwrap().into(),
                 passphrase: (auth == "encrypted")
-                    .then(|| std::env::var("NYATERM_GM_KEY_PASSPHRASE").unwrap().into()),
+                    .then(|| std::env::var("ZZCLAWTERM_GM_KEY_PASSPHRASE").unwrap().into()),
                 cert_data: None,
             });
         }
@@ -155,16 +155,16 @@ fn gm_terminal_and_exec_share_a_connection_across_rekey() {
     use zzclawterm_transport::ssh_execution::SshExecService;
     use zzclawterm_transport::{SessionEvent, SessionManager, open_ssh_multiplex_handle};
     use std::time::Instant;
-    let mut gm = config("NYATERM_GM_PORT");
+    let mut gm = config("ZZCLAWTERM_GM_PORT");
     gm.host_key_verifier = Some(Arc::new(PinnedFixtureKey(
         "sm2".into(),
-        std::env::var("NYATERM_GM_HOST_KEY").unwrap(),
+        std::env::var("ZZCLAWTERM_GM_HOST_KEY").unwrap(),
     )));
     let preset = &supported_ssh_algorithms().gm;
     gm.ssh_algorithms = Some(SshAlgorithmPreferences {
         mode: SshAlgorithmMode::Custom,
         kex: preset.kex.clone(),
-        ciphers: std::env::var("NYATERM_GM_CIPHER")
+        ciphers: std::env::var("ZZCLAWTERM_GM_CIPHER")
             .map(|cipher| vec![cipher])
             .unwrap_or_else(|_| preset.ciphers.clone()),
         macs: preset.macs.clone(),

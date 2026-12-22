@@ -30,7 +30,7 @@ flags and target cache are not used. Four build jobs are the default; set
 GB of disk; at least 16 GiB RAM is recommended for the optimized desktop build.
 The default command also runs the remote-desktop and Android crate tests.
 
-`build.sh` sets `NYATERM_LINUX_COMPAT=glibc231` at compile time for all
+`build.sh` sets `ZZCLAWTERM_LINUX_COMPAT=glibc231` at compile time for all
 executables, preserving installed-data isolation even for direct binary launches.
 The installed `zzclawterm-compat` deb can download the signed
 `linux-x86_64-deb-glibc231` or `linux-aarch64-deb-glibc231` update for its own
@@ -48,10 +48,10 @@ as image build arguments.
 
 The build writes `dist/ZzClawTerm_<version>_linux_<arch>_glibc231.tar.gz`, where
 `<arch>` is `x64` or `arm64`. Release records both in the unified `SHA256SUMS`;
-there are no per-package checksum files. `NYATERM_FOCAL_VERSION` optionally labels a compatibility packaging revision
+there are no per-package checksum files. `ZZCLAWTERM_FOCAL_VERSION` optionally labels a compatibility packaging revision
 (for example, `2.0.1+compat.2` for tag `compat-glibc231-2.0.1-r2`) while the
 application keeps its upstream version. Pass this variable into the container;
-use an independent `NYATERM_FOCAL_DIST` so existing release assets remain intact.
+use an independent `ZZCLAWTERM_FOCAL_DIST` so existing release assets remain intact.
 The application and MCP must pass the following **before** archive creation:
 
 - Little-endian ELF64 for the builder's architecture, with the system
@@ -93,7 +93,7 @@ downstream package databases that cannot satisfy ordinary Ubuntu dependencies.
 
 ## Optional Debian package
 
-Set `NYATERM_FOCAL_DEB=1` on the build container to also generate an installable
+Set `ZZCLAWTERM_FOCAL_DEB=1` on the build container to also generate an installable
 `ZzClawTerm_<version>_linux_<arch>_glibc231.deb` (`amd64` or `arm64` Debian architecture).
 To package already built
 executables, run the following **inside the focal builder**:
@@ -139,7 +139,7 @@ build argument, not a Debian control field. The generated `postinst configure`
 repairs only the package's explicit regular icon files and refreshes the icon
 cache when the tool is available. It tolerates missing sizes and repeated calls.
 
-`NYATERM_FOCAL_DIST` and `NYATERM_FOCAL_SMOKE_OUTPUT` select independent build and
+`ZZCLAWTERM_FOCAL_DIST` and `ZZCLAWTERM_FOCAL_SMOKE_OUTPUT` select independent build and
 smoke-evidence directories, so verification need not overwrite an earlier
 artifact. Nothing here publishes or rewrites an existing Release.
 
@@ -155,9 +155,9 @@ and any environment overrides supplied by the user.
 | --- | --- | --- |
 | Default system/GPU path | `./start-zzclawterm.sh` | `zzclawterm-compat` or the normal desktop entry |
 | Explicit CPU fallback | `./start-zzclawterm.sh --software` | `zzclawterm-compat --software` or the desktop entry's **Start with CPU software rendering** action |
-| Environment selection | `NYATERM_RENDERER=software ./start-zzclawterm.sh` | `NYATERM_RENDERER=software zzclawterm-compat` |
+| Environment selection | `ZZCLAWTERM_RENDERER=software ./start-zzclawterm.sh` | `ZZCLAWTERM_RENDERER=software zzclawterm-compat` |
 
-`NYATERM_RENDERER=gpu` selects the system path. A leading `--gpu` or `--software`
+`ZZCLAWTERM_RENDERER=gpu` selects the system path. A leading `--gpu` or `--software`
 overrides that variable; use a leading `--` to pass a literal launcher option to
 the application. Other application arguments and the exit status are preserved.
 There is no application restart on an error: if graphics initialization fails,
@@ -193,9 +193,9 @@ Micromamba, compilers or Python. These libraries are not installed system-wide.
 Build tools are cached by host architecture. Runtime and patchelf caches use separate prefixes containing the SHA-256 of their
 respective lock files. Changing either lock creates a new environment for that
 component. A successful runtime creation writes `.zzclawterm-lock.sha256`; an
-incomplete or mismatched prefix is rejected. `NYATERM_OPENGL_RUNTIME` may select
+incomplete or mismatched prefix is rejected. `ZZCLAWTERM_OPENGL_RUNTIME` may select
 a fresh prefix; an existing custom prefix must have the matching stamp. Old
-unmarked caches must be removed or replaced explicitly. `NYATERM_PATCHELF` is
+unmarked caches must be removed or replaced explicitly. `ZZCLAWTERM_PATCHELF` is
 an explicit external-tool override and must name an executable.
 
 The target's GCC 10 C++ runtime is insufficient for modern Mesa/LLVM, so the

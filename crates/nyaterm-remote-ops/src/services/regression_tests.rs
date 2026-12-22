@@ -28,7 +28,7 @@ fn launchd_listing_keeps_the_invoking_users_domain_under_sudo() {
     executable(
         directory.path(),
         "id",
-        "printf '%s\\n' \"$NYATERM_TEST_EFFECTIVE_UID\"",
+        "printf '%s\\n' \"$ZZCLAWTERM_TEST_EFFECTIVE_UID\"",
     );
     executable(
         directory.path(),
@@ -50,7 +50,7 @@ fi
         command
             .args(["-c", SERVICES_SCRIPT])
             .env("PATH", directory.path())
-            .env("NYATERM_TEST_EFFECTIVE_UID", effective)
+            .env("ZZCLAWTERM_TEST_EFFECTIVE_UID", effective)
             .env_remove("SUDO_UID");
         if let Some(sudo) = sudo {
             command.env("SUDO_UID", sudo);

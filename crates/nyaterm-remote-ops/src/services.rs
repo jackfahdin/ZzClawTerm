@@ -19,7 +19,7 @@ use std::time::Duration;
 
 const SERVICES_TIMEOUT: Duration = Duration::from_secs(25);
 const ACTION_TIMEOUT: Duration = Duration::from_secs(45);
-pub const SERVICES_UNSUPPORTED_MARKER: &str = "NYATERM_SERVICES_UNSUPPORTED";
+pub const SERVICES_UNSUPPORTED_MARKER: &str = "ZZCLAWTERM_SERVICES_UNSUPPORTED";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ServiceBackend {
@@ -161,7 +161,7 @@ elif command -v service >/dev/null 2>&1; then
   echo "@@FORMAT sysv"
   service --status-all 2>&1
 else
-  echo "NYATERM_SERVICES_UNSUPPORTED"
+  echo "ZZCLAWTERM_SERVICES_UNSUPPORTED"
   exit 42
 fi
 "#;
@@ -786,8 +786,8 @@ if [ "$#" -eq 0 ]; then
   printf 'service log files are unavailable\n' >&2
   exit 1
 fi
-NYATERM_LOG_FILTER={name} awk -v limit={lines} '
-BEGIN {{ needle = tolower(ENVIRON["NYATERM_LOG_FILTER"]) }}
+ZZCLAWTERM_LOG_FILTER={name} awk -v limit={lines} '
+BEGIN {{ needle = tolower(ENVIRON["ZZCLAWTERM_LOG_FILTER"]) }}
 index(tolower($0), needle) {{ records[count % limit] = $0; count++ }}
 END {{
   start = count > limit ? count - limit : 0

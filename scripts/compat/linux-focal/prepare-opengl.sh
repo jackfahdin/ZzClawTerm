@@ -29,16 +29,16 @@ tools_hash="$(sha256sum "$tools_lock")"
 tools_hash="${tools_hash%% *}"
 # A lock change selects a fresh prefix; old build caches are never used for a
 # new lock and are left intact for other checkouts/builds that may use them.
-runtime="${NYATERM_OPENGL_RUNTIME:-$work/opengl-env-$runtime_hash}"
+runtime="${ZZCLAWTERM_OPENGL_RUNTIME:-$work/opengl-env-$runtime_hash}"
 elf_tools="$tools/elf-$tools_hash"
-patchelf_bin="${NYATERM_PATCHELF:-$elf_tools/bin/patchelf}"
+patchelf_bin="${ZZCLAWTERM_PATCHELF:-$elf_tools/bin/patchelf}"
 stamp="$runtime/.zzclawterm-lock.sha256"
 runtime_ready=false
 if [[ -d "$runtime/conda-meta" && -f "$stamp" && "$(<"$stamp")" == "$runtime_hash" ]]; then
   runtime_ready=true
 elif [[ -e "$runtime" ]]; then
   # In particular, never delete or silently trust an externally supplied prefix.
-  printf 'ZzClawTerm: incomplete or mismatched OpenGL cache: %s; select a fresh NYATERM_OPENGL_RUNTIME or remove this build cache.\n' "$runtime" >&2
+  printf 'ZzClawTerm: incomplete or mismatched OpenGL cache: %s; select a fresh ZZCLAWTERM_OPENGL_RUNTIME or remove this build cache.\n' "$runtime" >&2
   exit 1
 fi
 if [[ "$runtime_ready" != true || ! -x "$patchelf_bin" ]]; then
@@ -68,8 +68,8 @@ if [[ "$runtime_ready" != true || ! -x "$patchelf_bin" ]]; then
     printf '%s\n' "$runtime_hash" > "$stamp"
   fi
   if [[ ! -x "$patchelf_bin" ]]; then
-    if [[ -n "${NYATERM_PATCHELF:-}" ]]; then
-      printf 'ZzClawTerm: NYATERM_PATCHELF is not executable: %s\n' "$patchelf_bin" >&2
+    if [[ -n "${ZZCLAWTERM_PATCHELF:-}" ]]; then
+      printf 'ZzClawTerm: ZZCLAWTERM_PATCHELF is not executable: %s\n' "$patchelf_bin" >&2
       exit 1
     fi
     "$mamba" create -y -p "$elf_tools" --platform "$conda_platform" --ssl-verify "$ca" \

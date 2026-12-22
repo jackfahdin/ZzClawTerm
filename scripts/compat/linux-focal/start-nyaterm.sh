@@ -2,13 +2,13 @@
 # Prefer system GPU drivers; keep the private CPU OpenGL path as an opt-in.
 set -euo pipefail
 app_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
-renderer="${NYATERM_RENDERER:-gpu}"
+renderer="${ZZCLAWTERM_RENDERER:-gpu}"
 case "${1:-}" in
   --gpu) renderer=gpu; shift ;;
   --software) renderer=software; shift ;;
   --) shift ;;
 esac
-export NYATERM_RENDERER="$renderer"
+export ZZCLAWTERM_RENDERER="$renderer"
 case "$renderer" in
   gpu)
     # GPUI prefers available hardware. Preserve explicit system-driver settings;
@@ -29,7 +29,7 @@ case "$renderer" in
     export VK_DRIVER_FILES=/dev/null VK_ICD_FILENAMES=/dev/null
     ;;
   *)
-    printf 'ZzClawTerm: NYATERM_RENDERER must be gpu or software (got %s).\n' "$renderer" >&2
+    printf 'ZzClawTerm: ZZCLAWTERM_RENDERER must be gpu or software (got %s).\n' "$renderer" >&2
     exit 64
     ;;
 esac

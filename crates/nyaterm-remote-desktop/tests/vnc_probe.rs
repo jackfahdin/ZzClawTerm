@@ -1,4 +1,4 @@
-//! Run against the independent helper with NYATERM_VNC_HELPER set.
+//! Run against the independent helper with ZZCLAWTERM_VNC_HELPER set.
 //! These fixtures speak only to a loopback server and need no saved credentials.
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -31,8 +31,8 @@ fn config(port: u16, mode: VncSecurityMode, password: &str) -> VncSessionConfig 
 }
 
 fn launch() -> NativeLaunch {
-    let executable = std::env::var_os("NYATERM_VNC_HELPER")
-        .expect("set NYATERM_VNC_HELPER")
+    let executable = std::env::var_os("ZZCLAWTERM_VNC_HELPER")
+        .expect("set ZZCLAWTERM_VNC_HELPER")
         .into();
     NativeLaunch {
         executable,
@@ -93,7 +93,7 @@ fn serve(mut stream: TcpStream, security: u8, minor: u8) -> std::io::Result<()> 
 }
 
 #[test]
-#[ignore = "requires the independently installed NYATERM_VNC_HELPER"]
+#[ignore = "requires the independently installed ZZCLAWTERM_VNC_HELPER"]
 fn helper_probe_enforces_security_modes_and_authentication() {
     for minor in [3, 7, 8] {
         for (mode, security, password, expected) in [
@@ -177,7 +177,7 @@ fn missing_helper_cannot_report_reachability_success() {
 }
 
 #[test]
-#[ignore = "requires the independently installed NYATERM_VNC_HELPER"]
+#[ignore = "requires the independently installed ZZCLAWTERM_VNC_HELPER"]
 fn stalled_helper_probe_honours_deadline_and_cancellation() {
     for cancelled in [false, true] {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();

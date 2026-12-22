@@ -6,17 +6,17 @@ use std::io::Write;
 use std::path::PathBuf;
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=NYATERM_COMPONENT_TARGET");
+    println!("cargo:rerun-if-env-changed=ZZCLAWTERM_COMPONENT_TARGET");
     let component_target =
-        env::var("NYATERM_COMPONENT_TARGET").unwrap_or_else(|_| env::var("TARGET").unwrap());
+        env::var("ZZCLAWTERM_COMPONENT_TARGET").unwrap_or_else(|_| env::var("TARGET").unwrap());
     assert!(
         component_target
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
     );
-    println!("cargo:rustc-env=NYATERM_COMPONENT_TARGET={component_target}");
-    println!("cargo:rerun-if-env-changed=NYATERM_COMPONENT_RUNTIME");
-    let runtime = env::var("NYATERM_COMPONENT_RUNTIME").unwrap_or_else(|_| {
+    println!("cargo:rustc-env=ZZCLAWTERM_COMPONENT_TARGET={component_target}");
+    println!("cargo:rerun-if-env-changed=ZZCLAWTERM_COMPONENT_RUNTIME");
+    let runtime = env::var("ZZCLAWTERM_COMPONENT_RUNTIME").unwrap_or_else(|_| {
         if component_target.contains("windows") {
             "windows-msvc"
         } else if component_target.contains("apple") {
@@ -32,7 +32,7 @@ fn main() {
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.')
     );
-    println!("cargo:rustc-env=NYATERM_COMPONENT_RUNTIME={runtime}");
+    println!("cargo:rustc-env=ZZCLAWTERM_COMPONENT_RUNTIME={runtime}");
     println!("cargo:rerun-if-changed=assets/completion/catalog.json");
 
     let manifest_dir =

@@ -68,5 +68,5 @@ def build_config_digest(variant: str, root: Path = ROOT) -> str:
     paths.add(root / "scripts/compat/linux-focal/Dockerfile")
     value = {path.relative_to(root).as_posix(): text_sha256(path) for path in sorted(paths)}
     payload = {"variant": variant, "files": value, "profile": "release", "locked": True,
-               "gist_client_sha256": hashlib.sha256(os.environ.get("NYATERM_GITHUB_GIST_CLIENT_ID", "").encode()).hexdigest()}
+               "gist_client_sha256": hashlib.sha256(os.environ.get("ZZCLAWTERM_GITHUB_GIST_CLIENT_ID", "").encode()).hexdigest()}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

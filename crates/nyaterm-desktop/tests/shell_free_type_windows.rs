@@ -169,7 +169,7 @@ fn powershell_confirms_a_plain_suffix_without_executing_the_command() {
             .is_some_and(|line| line.trim() == "NYA>")
     });
     let initial = "Write-Out";
-    let target = "Write-Output 'NYATERM_SUFFIX_TEST'";
+    let target = "Write-Output 'ZZCLAWTERM_SUFFIX_TEST'";
     shell.manager.write(&shell.id, initial.as_bytes()).unwrap();
     shell.wait_for(|screen| resolve_input(&screen.snapshot(), initial, initial.len()).is_some());
     // The desktop TCP tests validate this is the only emitted payload. This

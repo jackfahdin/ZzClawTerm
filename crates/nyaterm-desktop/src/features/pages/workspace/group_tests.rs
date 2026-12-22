@@ -185,7 +185,7 @@ fn render_groups_and_invoke_menu() {
 
 #[test]
 fn smart_tile_menu_renders_on_a_one_mib_stack_in_a_separate_process() {
-    const CHILD: &str = "NYATERM_GROUP_STACK_CHILD";
+    const CHILD: &str = "ZZCLAWTERM_GROUP_STACK_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let mut child = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "features::pages::workspace::group_tests::smart_tile_menu_renders_on_a_one_mib_stack_in_a_separate_process", "--nocapture"])

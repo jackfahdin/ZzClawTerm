@@ -900,7 +900,7 @@ mod tests {
         );
         assert_eq!(
             parse_deep_link(
-                "NYATERM://CONNECT/LOCAL?cwd=C%3A%5C%E4%B8%AD%E6%96%87%20%E7%9B%AE%E5%BD%95"
+                "ZZCLAWTERM://CONNECT/LOCAL?cwd=C%3A%5C%E4%B8%AD%E6%96%87%20%E7%9B%AE%E5%BD%95"
             ),
             Ok(expected)
         );
@@ -1125,7 +1125,7 @@ mod tests {
                 stable
             );
         }
-        assert!(parse_deep_link("NYATERM-PREVIEW://connect/ssh?host=a").is_ok());
+        assert!(parse_deep_link("ZZCLAWTERM-PREVIEW://connect/ssh?host=a").is_ok());
     }
 
     #[test]

@@ -49,7 +49,7 @@ def build(repo: Path, label: str, output: Path, target: Path, profile: str) -> P
     packages = json.loads(command(["cargo", "metadata", "--no-deps", "--format-version", "1"], repo))["packages"]
     # Clean only workspace packages to prevent same-version worktree artifacts
     # being reused; third-party dependencies keep their normal Cargo cache.
-    if os.environ.get("NYATERM_BENCH_RESUME") != label:
+    if os.environ.get("ZZCLAWTERM_BENCH_RESUME") != label:
         subprocess.run(["cargo", "clean", "--profile", profile, "--target-dir", str(target), *[flag for package in packages for flag in ("-p", package["name"])]], cwd=repo, check=True)
     build_result = subprocess.run(["cargo", "test", "--profile", profile, "--jobs", "2", "-p", "zzclawterm-desktop", "--lib", "--no-run", "--message-format=json", "--target-dir", str(target)], cwd=repo, text=True, encoding="utf-8", stdout=subprocess.PIPE)
     build_output = build_result.stdout
@@ -77,10 +77,10 @@ def cpu_time(process) -> float | None:
 
 
 def probe(binary, case, roles, theme, screenshot=None, *, rules=0, panes=1):
-    env = dict(os.environ, NYATERM_HIGHLIGHT_PROBE_CASE=case, NYATERM_HIGHLIGHT_PROBE_ROLES=str(int(roles)), NYATERM_HIGHLIGHT_PROBE_THEME=theme)
-    env.update(NYATERM_HIGHLIGHT_PROBE_RULES=str(rules), NYATERM_HIGHLIGHT_PROBE_PANES=str(panes))
+    env = dict(os.environ, ZZCLAWTERM_HIGHLIGHT_PROBE_CASE=case, ZZCLAWTERM_HIGHLIGHT_PROBE_ROLES=str(int(roles)), ZZCLAWTERM_HIGHLIGHT_PROBE_THEME=theme)
+    env.update(ZZCLAWTERM_HIGHLIGHT_PROBE_RULES=str(rules), ZZCLAWTERM_HIGHLIGHT_PROBE_PANES=str(panes))
     if screenshot:
-        env["NYATERM_HIGHLIGHT_PROBE_SCREENSHOT"] = str(screenshot)
+        env["ZZCLAWTERM_HIGHLIGHT_PROBE_SCREENSHOT"] = str(screenshot)
     started = time.monotonic()
     process = subprocess.Popen([str(binary), "keyword_highlight_native_probe", "--ignored", "--nocapture", "--test-threads=1"], cwd=ROOT, env=env, text=True, encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     peak = 0

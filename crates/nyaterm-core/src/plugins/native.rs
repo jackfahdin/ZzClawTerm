@@ -10,12 +10,12 @@ use crate::plugins::{ErrorCode, PluginError, PluginResult, validate_resource_pat
 pub mod catalog;
 pub const SCHEMA: u32 = 1;
 pub const PACKAGE_SCHEMA: u32 = 2;
-pub const RUNTIME: &str = env!("NYATERM_COMPONENT_RUNTIME");
+pub const RUNTIME: &str = env!("ZZCLAWTERM_COMPONENT_RUNTIME");
 pub const MAX_ARCHIVE_BYTES: u64 = 256 * 1024 * 1024;
 pub const MAX_PAYLOAD_BYTES: u64 = 1024 * 1024 * 1024;
 pub const MAX_FILES: usize = 4096;
 pub const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
-pub const TARGET: &str = env!("NYATERM_COMPONENT_TARGET");
+pub const TARGET: &str = env!("ZZCLAWTERM_COMPONENT_TARGET");
 pub const PUBLIC_KEY: &str = "RWSZPSpWBhqvgoiKJDtMwSvT1VUNZFVd4bU6qiNFGMYMAcM91M5b1bSb";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -101,13 +101,13 @@ impl NativeComponentId {
     }
     pub fn override_variable(self) -> &'static str {
         match self {
-            Self::Spice => "NYATERM_SPICE_HELPER",
-            Self::Rdp => "NYATERM_RDP_HELPER",
-            Self::Vnc => "NYATERM_VNC_HELPER",
-            Self::Android => "NYATERM_ANDROID_HELPER",
-            Self::X11 => "NYATERM_X11_HELPER",
-            Self::Mtp => "NYATERM_MTP_HELPER",
-            Self::Browser => "NYATERM_BROWSER_HELPER",
+            Self::Spice => "ZZCLAWTERM_SPICE_HELPER",
+            Self::Rdp => "ZZCLAWTERM_RDP_HELPER",
+            Self::Vnc => "ZZCLAWTERM_VNC_HELPER",
+            Self::Android => "ZZCLAWTERM_ANDROID_HELPER",
+            Self::X11 => "ZZCLAWTERM_X11_HELPER",
+            Self::Mtp => "ZZCLAWTERM_MTP_HELPER",
+            Self::Browser => "ZZCLAWTERM_BROWSER_HELPER",
         }
     }
 }

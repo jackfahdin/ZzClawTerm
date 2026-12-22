@@ -134,31 +134,31 @@ fn variable_name_validation_rejects_shell_code() {
 
 #[test]
 fn parser_ignores_shell_noise_and_reads_marked_values() {
-    let output = b"welcome\n__NYATERM_ENV_test__:START\n__NYATERM_ENV_test__:VALUE:PATH:L3RtcA==\nhook-noise\nhook-after-value\n__NYATERM_ENV_test__:VALUE_END:PATH\n__NYATERM_ENV_test__:END\n";
+    let output = b"welcome\n__ZZCLAWTERM_ENV_test__:START\n__ZZCLAWTERM_ENV_test__:VALUE:PATH:L3RtcA==\nhook-noise\nhook-after-value\n__ZZCLAWTERM_ENV_test__:VALUE_END:PATH\n__ZZCLAWTERM_ENV_test__:END\n";
     let variables = vec!["PATH".to_string()];
-    let values = parse_base64_shell_output("__NYATERM_ENV_test__", output, &variables).unwrap();
+    let values = parse_base64_shell_output("__ZZCLAWTERM_ENV_test__", output, &variables).unwrap();
     assert_eq!(values.get("PATH").map(|value| value.as_str()), Some("/tmp"));
 }
 
 #[test]
 fn parser_rejects_invalid_utf8_without_accepting_corrupted_value() {
-    let output = b"__NYATERM_ENV_test__:START\n__NYATERM_ENV_test__:VALUE:SECRET:_w==\n__NYATERM_ENV_test__:VALUE_END:SECRET\n__NYATERM_ENV_test__:END\n";
+    let output = b"__ZZCLAWTERM_ENV_test__:START\n__ZZCLAWTERM_ENV_test__:VALUE:SECRET:_w==\n__ZZCLAWTERM_ENV_test__:VALUE_END:SECRET\n__ZZCLAWTERM_ENV_test__:END\n";
     let variables = vec!["SECRET".to_string()];
 
-    let error = parse_base64_shell_output("__NYATERM_ENV_test__", output, &variables).unwrap_err();
+    let error = parse_base64_shell_output("__ZZCLAWTERM_ENV_test__", output, &variables).unwrap_err();
 
     assert!(matches!(error, ShellEnvironmentError::ValueEncoding));
 }
 
 #[test]
 fn targeted_parser_distinguishes_empty_from_missing_values() {
-    let marker = "__NYATERM_ENV_test__";
+    let marker = "__ZZCLAWTERM_ENV_test__";
     let output = concat!(
-        "__NYATERM_ENV_test__:START\n",
-        "__NYATERM_ENV_test__:VALUE:EMPTY:\n",
-        "__NYATERM_ENV_test__:VALUE_END:EMPTY\n",
-        "__NYATERM_ENV_test__:VALUE_END:MISSING\n",
-        "__NYATERM_ENV_test__:END\n",
+        "__ZZCLAWTERM_ENV_test__:START\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE:EMPTY:\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE_END:EMPTY\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE_END:MISSING\n",
+        "__ZZCLAWTERM_ENV_test__:END\n",
     );
     let variables = vec!["EMPTY".to_string(), "MISSING".to_string()];
 
@@ -172,19 +172,19 @@ fn targeted_parser_distinguishes_empty_from_missing_values() {
 fn complete_parser_keeps_empty_values_and_ignores_noise() {
     let output = concat!(
         "startup noise\n",
-        "__NYATERM_ENV_test__:START\n",
-        "__NYATERM_ENV_test__:VALUE:PATH:L3RtcA==\n",
-        "__NYATERM_ENV_test__:VALUE_END:PATH\n",
-        "__NYATERM_ENV_test__:VALUE:EMPTY:\n",
-        "__NYATERM_ENV_test__:VALUE_END:EMPTY\n",
-        "__NYATERM_ENV_test__:VALUE:NOT-A-VARIABLE:not-base64!!!\n",
-        "__NYATERM_ENV_test__:VALUE_END:NOT-A-VARIABLE\n",
-        "__NYATERM_ENV_test__:END\n",
+        "__ZZCLAWTERM_ENV_test__:START\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE:PATH:L3RtcA==\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE_END:PATH\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE:EMPTY:\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE_END:EMPTY\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE:NOT-A-VARIABLE:not-base64!!!\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE_END:NOT-A-VARIABLE\n",
+        "__ZZCLAWTERM_ENV_test__:END\n",
         "trailing noise\n",
     );
 
     let values =
-        parse_complete_base64_shell_output("__NYATERM_ENV_test__", output.as_bytes()).unwrap();
+        parse_complete_base64_shell_output("__ZZCLAWTERM_ENV_test__", output.as_bytes()).unwrap();
 
     assert_eq!(
         values.get("PATH").map(EnvironmentValue::as_str),
@@ -196,12 +196,12 @@ fn complete_parser_keeps_empty_values_and_ignores_noise() {
 
 #[test]
 fn complete_parser_accepts_unicode_identifier_names() {
-    let marker = "__NYATERM_ENV_test__";
+    let marker = "__ZZCLAWTERM_ENV_test__";
     let output = concat!(
-        "__NYATERM_ENV_test__:START\n",
-        "__NYATERM_ENV_test__:VALUE:变量:5Lit5paH\n",
-        "__NYATERM_ENV_test__:VALUE_END:变量\n",
-        "__NYATERM_ENV_test__:END\n",
+        "__ZZCLAWTERM_ENV_test__:START\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE:变量:5Lit5paH\n",
+        "__ZZCLAWTERM_ENV_test__:VALUE_END:变量\n",
+        "__ZZCLAWTERM_ENV_test__:END\n",
     );
 
     let values = parse_complete_base64_shell_output(marker, output.as_bytes()).unwrap();
@@ -214,7 +214,7 @@ fn complete_parser_accepts_unicode_identifier_names() {
 
 #[test]
 fn complete_blob_parser_preserves_empty_and_multiline_values() {
-    let marker = "__NYATERM_ENV_test__";
+    let marker = "__ZZCLAWTERM_ENV_test__";
     let blob = b"PATH\0/tmp\0EMPTY\0\0ProgramFiles(x86)\0C:\\Program Files (x86)\0MULTILINE\0first\nsecond\0";
     let encoded = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, blob);
     let output = format!("noise\n{marker}:START\n{marker}:BLOB:{encoded}\n{marker}:END\n");
@@ -240,7 +240,7 @@ fn complete_blob_parser_preserves_empty_and_multiline_values() {
 
 #[test]
 fn complete_export_blob_parser_preserves_fish_path_serialization() {
-    let marker = "__NYATERM_ENV_test__";
+    let marker = "__ZZCLAWTERM_ENV_test__";
     let sentinel = super::COMPLETE_SNAPSHOT_SENTINEL_VARIABLE;
     let blob = format!(
         "PATH=/custom/bin:/usr/bin\0EMPTY=\0MULTILINE=first\nsecond\0EQUAL=a=b\0{sentinel}={marker}\0"
@@ -269,7 +269,7 @@ fn complete_export_blob_parser_preserves_fish_path_serialization() {
 
 #[test]
 fn complete_export_blob_parser_rejects_an_incomplete_stream() {
-    let marker = "__NYATERM_ENV_test__";
+    let marker = "__ZZCLAWTERM_ENV_test__";
     let blob = b"PATH=/custom/bin:/usr/bin\0";
     let encoded =
         base64::Engine::encode(&base64::engine::general_purpose::STANDARD, blob.as_slice());
@@ -283,7 +283,7 @@ fn complete_export_blob_parser_rejects_an_incomplete_stream() {
 #[cfg(unix)]
 #[test]
 fn complete_fish_script_uses_the_exported_nul_stream() {
-    let marker = "__NYATERM_ENV_test__";
+    let marker = "__ZZCLAWTERM_ENV_test__";
     let script = build_complete_fish_shell_script(marker);
 
     assert!(script.contains("command env -0"));
@@ -305,7 +305,7 @@ fn variable_name_validation_rejects_names_longer_than_runtime_limit() {
 
 #[tokio::test]
 async fn batch_lookup_rejects_an_unbounded_request() {
-    let variables = (0..=256).map(|index| format!("NYATERM_BATCH_{index}"));
+    let variables = (0..=256).map(|index| format!("ZZCLAWTERM_BATCH_{index}"));
     let variables: Vec<_> = variables.collect();
     let cache = ShellEnvironmentCache::new();
 
@@ -422,7 +422,7 @@ async fn initialize_retries_after_an_inherited_fallback_was_installed() {
 #[tokio::test]
 async fn missing_variable_is_cached_until_refresh() {
     let cache = ShellEnvironmentCache::new();
-    let variable = format!("NYATERM_TEST_MISSING_{}", uuid::Uuid::new_v4().simple());
+    let variable = format!("ZZCLAWTERM_TEST_MISSING_{}", uuid::Uuid::new_v4().simple());
     assert!(cache.resolve(&variable).await.unwrap().is_none());
     assert!(cache.is_missing_cached(&variable).unwrap());
     assert!(cache.resolve(&variable).await.unwrap().is_none());
@@ -452,11 +452,11 @@ fn auto_refresh_marks_all_waiting_variables_missing() {
 #[cfg(windows)]
 #[test]
 fn powershell_shell_loader_uses_powershell_protocol() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let variables = vec!["SSH_AUTH_SOCK".to_string()];
     let script = build_windows_shell_script(Path::new("powershell.exe"), marker, &variables);
 
-    assert!(script.contains("Write-Output '__NYATERM_ENV_TEST__:START'"));
+    assert!(script.contains("Write-Output '__ZZCLAWTERM_ENV_TEST__:START'"));
     assert!(script.contains("[Environment]::GetEnvironmentVariable('SSH_AUTH_SOCK', 'Process')"));
     assert!(!script.contains("@echo off"));
     assert!(!script.contains("set SSH_AUTH_SOCK"));
@@ -476,7 +476,7 @@ fn powershell_shell_loader_uses_powershell_protocol() {
 #[cfg(windows)]
 #[test]
 fn cmd_shell_loader_uses_cmd_protocol() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let variables = vec!["SSH_AUTH_SOCK".to_string()];
     let script = build_windows_shell_script(Path::new("cmd.exe"), marker, &variables);
 
@@ -524,7 +524,7 @@ fn cmd_utf16_output_decodes_empty_and_multilingual_environment_values() {
 
 #[test]
 fn cmd_utf16_output_rejects_odd_lengths_before_or_after_valid_text() {
-    for prefix in ["", "NYATERM_SYNTHETIC=valid中文🦀"] {
+    for prefix in ["", "ZZCLAWTERM_SYNTHETIC=valid中文🦀"] {
         let mut bytes: Vec<u8> = prefix
             .encode_utf16()
             .flat_map(|unit| unit.to_le_bytes())
@@ -539,7 +539,7 @@ fn cmd_utf16_output_rejects_odd_lengths_before_or_after_valid_text() {
 
 #[test]
 fn cmd_utf16_output_rejects_unpaired_surrogates_before_or_after_valid_text() {
-    for prefix in ["", "NYATERM_SYNTHETIC=valid中文🦀"] {
+    for prefix in ["", "ZZCLAWTERM_SYNTHETIC=valid中文🦀"] {
         for invalid in [
             &[0xd800_u16][..],
             &[0xdc00],
@@ -561,7 +561,7 @@ fn cmd_utf16_output_rejects_unpaired_surrogates_before_or_after_valid_text() {
 
 #[test]
 fn cmd_shell_parser_reads_utf16_decoded_values_in_multiple_languages() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     for value in [
         "C:\\Tools\\bin",
         "C:\\Développement\\outils",
@@ -587,9 +587,9 @@ fn cmd_shell_parser_reads_utf16_decoded_values_in_multiple_languages() {
 
 #[test]
 fn complete_cmd_shell_parser_reads_utf16_decoded_unicode_values() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let value = "C:\\工具\\🦀\\𠮷=stable  \t";
-    let text = format!("{marker}:START\r\nNYATERM_TEST_VALUE={value}\r\n{marker}:END\r\n");
+    let text = format!("{marker}:START\r\nZZCLAWTERM_TEST_VALUE={value}\r\n{marker}:END\r\n");
     let bytes = text
         .encode_utf16()
         .flat_map(|unit| unit.to_le_bytes())
@@ -599,7 +599,7 @@ fn complete_cmd_shell_parser_reads_utf16_decoded_unicode_values() {
 
     assert_eq!(
         values
-            .get("NYATERM_TEST_VALUE")
+            .get("ZZCLAWTERM_TEST_VALUE")
             .map(EnvironmentValue::as_str),
         Some(value)
     );
@@ -608,7 +608,7 @@ fn complete_cmd_shell_parser_reads_utf16_decoded_unicode_values() {
 #[cfg(windows)]
 #[test]
 fn complete_powershell_loader_uses_environment_enumerator() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let script = build_complete_windows_shell_script(Path::new("powershell.exe"), marker);
 
     assert!(script.contains("GetEnvironmentVariables('Process')"));
@@ -619,12 +619,12 @@ fn complete_powershell_loader_uses_environment_enumerator() {
 #[cfg(windows)]
 #[test]
 fn complete_cmd_loader_lists_all_environment_variables() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let script = build_complete_windows_shell_script(Path::new("cmd.exe"), marker);
 
     assert_eq!(
         script,
-        "@echo off&chcp 65001 >nul&echo __NYATERM_ENV_TEST__:START&set&echo __NYATERM_ENV_TEST__:END"
+        "@echo off&chcp 65001 >nul&echo __ZZCLAWTERM_ENV_TEST__:START&set&echo __ZZCLAWTERM_ENV_TEST__:END"
     );
 }
 
@@ -701,17 +701,17 @@ async fn powershell_shell_loader_reads_requested_value_when_available() {
 
 #[test]
 fn cmd_shell_output_parser_reads_only_requested_values() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let output = concat!(
-        "__NYATERM_ENV_TEST__:START \r\n",
-        "__NYATERM_ENV_TEST__:VARIABLE_START:PATH \r\n",
+        "__ZZCLAWTERM_ENV_TEST__:START \r\n",
+        "__ZZCLAWTERM_ENV_TEST__:VARIABLE_START:PATH \r\n",
         "PATH=C:\\Windows\\System32;C:\\Tools=stable\r\n",
         "PATH_EXTRA=must-not-leak\r\n",
-        "__NYATERM_ENV_TEST__:VARIABLE_END:PATH \r\n",
-        "__NYATERM_ENV_TEST__:VARIABLE_START:MISSING \r\n",
+        "__ZZCLAWTERM_ENV_TEST__:VARIABLE_END:PATH \r\n",
+        "__ZZCLAWTERM_ENV_TEST__:VARIABLE_START:MISSING \r\n",
         "Environment variable MISSING is not defined.\r\n",
-        "__NYATERM_ENV_TEST__:VARIABLE_END:MISSING \r\n",
-        "__NYATERM_ENV_TEST__:END \r\n",
+        "__ZZCLAWTERM_ENV_TEST__:VARIABLE_END:MISSING \r\n",
+        "__ZZCLAWTERM_ENV_TEST__:END \r\n",
     );
     let variables = vec!["PATH".to_string(), "MISSING".to_string()];
     let values = parse_cmd_shell_output(marker, output.as_bytes(), &variables).unwrap();
@@ -725,7 +725,7 @@ fn cmd_shell_output_parser_reads_only_requested_values() {
 
 #[test]
 fn cmd_shell_output_parser_rejects_invalid_utf8_in_requested_value() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let output = [
         marker.as_bytes(),
         b":START\r\n",
@@ -748,15 +748,15 @@ fn cmd_shell_output_parser_rejects_invalid_utf8_in_requested_value() {
 
 #[test]
 fn complete_cmd_shell_output_parser_reads_all_values() {
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let output = concat!(
         "noise\r\n",
-        "__NYATERM_ENV_TEST__:START\r\n",
+        "__ZZCLAWTERM_ENV_TEST__:START\r\n",
         "PATH=C:\\Windows\\System32  \r\n",
         "EMPTY=\r\n",
         "ProgramFiles(x86)=C:\\Program Files (x86)\r\n",
         "=C:=C:\\work\r\n",
-        "__NYATERM_ENV_TEST__:END\r\n",
+        "__ZZCLAWTERM_ENV_TEST__:END\r\n",
     );
 
     let values = parse_complete_cmd_shell_output(marker, output.as_bytes()).unwrap();
@@ -787,9 +787,9 @@ async fn cmd_shell_loader_reads_a_requested_environment_value() {
 
 #[cfg(windows)]
 const CMD_UNICODE_ENVIRONMENT_FIXTURE: [(&str, &str); 3] = [
-    ("NYATERM_TEST_CHINESE", "C:\\工具\\中文目录\\dll"),
-    ("NYATERM_TEST_NON_BMP", "C:\\工具\\🦀\\𠮷"),
-    ("NYATERM_TEST_WHITESPACE", "préfixe=значение  \t"),
+    ("ZZCLAWTERM_TEST_CHINESE", "C:\\工具\\中文目录\\dll"),
+    ("ZZCLAWTERM_TEST_NON_BMP", "C:\\工具\\🦀\\𠮷"),
+    ("ZZCLAWTERM_TEST_WHITESPACE", "préfixe=значение  \t"),
 ];
 
 #[cfg(windows)]
@@ -811,7 +811,7 @@ fn cmd_unicode_environment_fixture(script: &str) -> tokio::process::Command {
 #[tokio::test]
 async fn cmd_shell_probe_preserves_injected_unicode_values() {
     let shell = Path::new("cmd.exe");
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let variables = CMD_UNICODE_ENVIRONMENT_FIXTURE
         .iter()
         .map(|(name, _)| (*name).to_string())
@@ -838,7 +838,7 @@ async fn cmd_shell_probe_preserves_injected_unicode_values() {
 #[tokio::test]
 async fn complete_cmd_shell_probe_preserves_injected_unicode_values() {
     let shell = Path::new("cmd.exe");
-    let marker = "__NYATERM_ENV_TEST__";
+    let marker = "__ZZCLAWTERM_ENV_TEST__";
     let script = build_complete_windows_shell_script(shell, marker);
     let stdout = run_shell_command(
         cmd_unicode_environment_fixture(&script),
@@ -861,7 +861,7 @@ async fn complete_cmd_shell_probe_preserves_injected_unicode_values() {
 #[tokio::test]
 async fn cmd_shell_loader_caches_a_missing_variable() {
     let cache = ShellEnvironmentCache::with_shell_path_for_test(PathBuf::from("cmd.exe"));
-    let variable = format!("NYATERM_CMD_MISSING_{}", uuid::Uuid::new_v4().simple());
+    let variable = format!("ZZCLAWTERM_CMD_MISSING_{}", uuid::Uuid::new_v4().simple());
 
     assert!(cache.refresh(&variable).await.unwrap().is_none());
     assert!(cache.is_missing_cached(&variable).unwrap());
@@ -940,7 +940,7 @@ async fn shell_loader_reads_a_custom_exported_value() {
     let shell = root.join("shell");
     fs::write(
             &shell,
-            "#!/bin/sh\nexport NYATERM_TEST_CUSTOM_AGENT=/tmp/zzclawterm-agent.sock\nexec /bin/sh \"$@\"\n",
+            "#!/bin/sh\nexport ZZCLAWTERM_TEST_CUSTOM_AGENT=/tmp/zzclawterm-agent.sock\nexec /bin/sh \"$@\"\n",
         )
         .expect("write shell test wrapper");
     let mut permissions = fs::metadata(&shell)
@@ -950,7 +950,7 @@ async fn shell_loader_reads_a_custom_exported_value() {
     fs::set_permissions(&shell, permissions).expect("make shell test wrapper executable");
 
     let cache = ShellEnvironmentCache::with_shell_path_for_test(PathBuf::from(&shell));
-    let value = run_script_fixture(|| cache.refresh("NYATERM_TEST_CUSTOM_AGENT"))
+    let value = run_script_fixture(|| cache.refresh("ZZCLAWTERM_TEST_CUSTOM_AGENT"))
         .await
         .expect("load custom exported value")
         .expect("custom exported value is present");
@@ -966,7 +966,7 @@ async fn targeted_shell_lookup_preserves_empty_and_unset_values() {
     let shell = root.join("shell");
     fs::write(
         &shell,
-        "#!/bin/sh\nexport NYATERM_TEST_TARGETED_EMPTY=\nunset HOME\nexec /bin/sh \"$@\"\n",
+        "#!/bin/sh\nexport ZZCLAWTERM_TEST_TARGETED_EMPTY=\nunset HOME\nexec /bin/sh \"$@\"\n",
     )
     .expect("write targeted shell test wrapper");
     let mut permissions = fs::metadata(&shell)
@@ -977,7 +977,7 @@ async fn targeted_shell_lookup_preserves_empty_and_unset_values() {
 
     let cache = ShellEnvironmentCache::with_shell_path_for_test(shell);
     let variables = [
-        "NYATERM_TEST_TARGETED_EMPTY".to_string(),
+        "ZZCLAWTERM_TEST_TARGETED_EMPTY".to_string(),
         "HOME".to_string(),
     ];
     run_script_fixture(|| cache.refresh_many(&variables))
@@ -986,7 +986,7 @@ async fn targeted_shell_lookup_preserves_empty_and_unset_values() {
 
     assert_eq!(
         cache
-            .cached("NYATERM_TEST_TARGETED_EMPTY")
+            .cached("ZZCLAWTERM_TEST_TARGETED_EMPTY")
             .unwrap()
             .as_ref()
             .map(EnvironmentValue::as_str),
@@ -1004,7 +1004,7 @@ async fn initialize_reads_the_complete_custom_shell_environment() {
     let shell = root.join("shell");
     fs::write(
             &shell,
-            "#!/bin/sh\nexport NYATERM_TEST_COMPLETE_ALPHA=alpha\nexport NYATERM_TEST_COMPLETE_EMPTY=\nexport NYATERM_TEST_COMPLETE_MULTILINE='first\nNYATERM_TEST_COMPLETE_FAKE=not-a-variable'\nexec /bin/sh \"$@\"\n",
+            "#!/bin/sh\nexport ZZCLAWTERM_TEST_COMPLETE_ALPHA=alpha\nexport ZZCLAWTERM_TEST_COMPLETE_EMPTY=\nexport ZZCLAWTERM_TEST_COMPLETE_MULTILINE='first\nZZCLAWTERM_TEST_COMPLETE_FAKE=not-a-variable'\nexec /bin/sh \"$@\"\n",
         )
         .expect("write complete shell test wrapper");
     let mut permissions = fs::metadata(&shell)
@@ -1021,26 +1021,26 @@ async fn initialize_reads_the_complete_custom_shell_environment() {
 
     assert_eq!(
         snapshot
-            .get("NYATERM_TEST_COMPLETE_ALPHA")
+            .get("ZZCLAWTERM_TEST_COMPLETE_ALPHA")
             .as_ref()
             .map(EnvironmentValue::as_str),
         Some("alpha")
     );
     assert_eq!(
         snapshot
-            .get("NYATERM_TEST_COMPLETE_EMPTY")
+            .get("ZZCLAWTERM_TEST_COMPLETE_EMPTY")
             .as_ref()
             .map(EnvironmentValue::as_str),
         Some("")
     );
     assert_eq!(
         snapshot
-            .get("NYATERM_TEST_COMPLETE_MULTILINE")
+            .get("ZZCLAWTERM_TEST_COMPLETE_MULTILINE")
             .as_ref()
             .map(EnvironmentValue::as_str),
-        Some("first\nNYATERM_TEST_COMPLETE_FAKE=not-a-variable")
+        Some("first\nZZCLAWTERM_TEST_COMPLETE_FAKE=not-a-variable")
     );
-    assert!(snapshot.get("NYATERM_TEST_COMPLETE_FAKE").is_none());
+    assert!(snapshot.get("ZZCLAWTERM_TEST_COMPLETE_FAKE").is_none());
 }
 
 #[cfg(unix)]
@@ -1054,7 +1054,7 @@ async fn resolve_refreshes_the_complete_snapshot_once_for_a_new_variable() {
     fs::write(
             &shell,
             format!(
-                "#!/bin/sh\nif [ -e '{state_path}' ]; then export NYATERM_TEST_LATE_VALUE=ready; else : > '{state_path}'; fi\nexec /bin/sh \"$@\"\n"
+                "#!/bin/sh\nif [ -e '{state_path}' ]; then export ZZCLAWTERM_TEST_LATE_VALUE=ready; else : > '{state_path}'; fi\nexec /bin/sh \"$@\"\n"
             ),
         )
         .expect("write refresh shell test wrapper");
@@ -1068,10 +1068,10 @@ async fn resolve_refreshes_the_complete_snapshot_once_for_a_new_variable() {
     run_script_fixture(|| cache.initialize())
         .await
         .expect("load initial shell snapshot");
-    assert!(cache.cached("NYATERM_TEST_LATE_VALUE").unwrap().is_none());
+    assert!(cache.cached("ZZCLAWTERM_TEST_LATE_VALUE").unwrap().is_none());
 
     let value = cache
-        .resolve("NYATERM_TEST_LATE_VALUE")
+        .resolve("ZZCLAWTERM_TEST_LATE_VALUE")
         .await
         .expect("refresh missing shell variable")
         .expect("late shell variable is present after refresh");
@@ -1086,7 +1086,7 @@ async fn cancelled_auto_refresh_does_not_leave_the_cache_stuck() {
     let state_file = root.join("loaded");
     let slow_file = root.join("slow");
     let variable = format!(
-        "NYATERM_TEST_CANCELLED_REFRESH_{}",
+        "ZZCLAWTERM_TEST_CANCELLED_REFRESH_{}",
         uuid::Uuid::new_v4().simple()
     );
     let shell = root.join("shell");
@@ -1168,19 +1168,19 @@ fn environment_value_debug_output_is_redacted() {
 fn shell_reader_marker_is_not_retained_in_environment_snapshots() {
     let values = super::canonicalize_environment_values(std::collections::HashMap::from([
         (
-            "NYATERM_SHELL_ENV_READER".to_string(),
+            "ZZCLAWTERM_SHELL_ENV_READER".to_string(),
             EnvironmentValue::new("1".to_string()),
         ),
         (
-            "NYATERM_TEST_VISIBLE".to_string(),
+            "ZZCLAWTERM_TEST_VISIBLE".to_string(),
             EnvironmentValue::new("ok".to_string()),
         ),
     ]));
 
-    assert!(!values.contains_key("NYATERM_SHELL_ENV_READER"));
+    assert!(!values.contains_key("ZZCLAWTERM_SHELL_ENV_READER"));
     assert_eq!(
         values
-            .get("NYATERM_TEST_VISIBLE")
+            .get("ZZCLAWTERM_TEST_VISIBLE")
             .map(EnvironmentValue::as_str),
         Some("ok")
     );

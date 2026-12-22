@@ -75,7 +75,7 @@ cargo build -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper
 
 不带 `-p` 的 `cargo build` 会构建应用和两个 helper，因为它们是 workspace 的 `default-members`。`cargo check` 也会检查三者，但不会生成可供应用启动的 helper 可执行文件。若使用自定义 `CARGO_TARGET_DIR`、`--target` 或 profile，请确保 helper 与应用位于同一目录。
 
-`NYATERM_RDP_HELPER` 和 `NYATERM_VNC_HELPER` 可以用显式路径覆盖查找结果，便于指向另一个 target 目录里的构建产物。
+`ZZCLAWTERM_RDP_HELPER` 和 `ZZCLAWTERM_VNC_HELPER` 可以用显式路径覆盖查找结果，便于指向另一个 target 目录里的构建产物。
 
 ## 常用检查
 
@@ -139,10 +139,10 @@ python scripts/release/verify_native_package.py --target "${TARGET}" --version "
 
 发布前还会对六目标合并后的资产集合执行 `scripts/ci/check_release_assets.py`，拒绝缺失或多余的产物。
 
-`NYATERM_ARTIFACT_VERSION` 只改变产物文件名中的版本段，包内元数据仍使用 workspace 的 SemVer。该接口仅供手动快照构建使用，打包和验包必须传入同一个值：
+`ZZCLAWTERM_ARTIFACT_VERSION` 只改变产物文件名中的版本段，包内元数据仍使用 workspace 的 SemVer。该接口仅供手动快照构建使用，打包和验包必须传入同一个值：
 
 ```bash
-NYATERM_ARTIFACT_VERSION=main-snapshot \
+ZZCLAWTERM_ARTIFACT_VERSION=main-snapshot \
   python scripts/release/package_native.py "${TARGET}"
 python scripts/release/verify_native_package.py \
   --target "${TARGET}" --version "${VERSION}" \
@@ -151,10 +151,10 @@ python scripts/release/verify_native_package.py \
 
 ### 外部包管理器构建
 
-源码构建型打包者（例如 nixpkgs）可以在构建时设置 `NYATERM_PACKAGE_MANAGER`，声明更新由外部包管理器负责：
+源码构建型打包者（例如 nixpkgs）可以在构建时设置 `ZZCLAWTERM_PACKAGE_MANAGER`，声明更新由外部包管理器负责：
 
 ```bash
-NYATERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
+ZZCLAWTERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
 ```
 
 该值在编译期写入二进制：应用跳过启动静默更新检查，隐藏标题栏与托盘中的应用内更新入口，并在“关于”窗口的支持信息里显示包管理器名称。未设置时行为与普通构建完全一致，开发构建应保持未设置；Cargo 会随该变量的变化重编相关 crate，不需要额外的 build script。
@@ -163,7 +163,7 @@ NYATERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
 
 正式标签在验包后发布 GitHub Release 和 R2 版本目录，再触发 Gitee、AUR 与 Homebrew。官网读取 `downloads.json`；签名的 `latest.json` 只用于让已安装的旧 Tauri 版本迁移到 GPUI。稳定版更新 R2 根目录清单；预发布更新 `channels/preview/` 清单。所有 Release 和完整签名演练还会构建并验证 glibc 2.31 兼容包，作为独立附件上传 GitHub 和 R2；它们继续采用手动升级策略。手动运行 `Main Snapshot` 会覆盖 `main-snapshot` prerelease，不发布到外部分发渠道。
 
-Release workflow 需要 `NYATERM_GITHUB_GIST_CLIENT_ID`、Gitee/R2 Variables，以及 Tauri updater、R2、Gitee、AUR、Homebrew 对应的 Secrets。相关发布步骤缺少配置时会失败，不会生成缺功能或只发布一部分渠道的正式包。
+Release workflow 需要 `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID`、Gitee/R2 Variables，以及 Tauri updater、R2、Gitee、AUR、Homebrew 对应的 Secrets。相关发布步骤缺少配置时会失败，不会生成缺功能或只发布一部分渠道的正式包。
 
 ### 原生工具与手工验收边界
 
@@ -220,7 +220,7 @@ pnpm --dir docs-site build
 
 ZzClawTerm 打了补丁的第三方依赖**没有 vendor 到仓库里**。每个都是 [github.com/nyakang](https://github.com/nyakang) 下 fork 的 `zzclawterm` 分支上的一条补丁序列，由根 `Cargo.toml` 固定 revision 消费：`alacritty`、`gpui-kit`、`IronRDP`、`russh`、`russh-sftp`、`sspi-rs`、`vnc-rs`、`zed`（`gpui`）和 `zmodem2`。
 
-改动流程是：提交到 fork 分支 → 推送 → 在根 `Cargo.toml` 里 bump revision。补丁按关注点拆分而不是压成一个提交，并在提交信息和该分支的 `NYATERM.md` 里记录原因与验证方式。已有序列优先 rebase 到更新的上游 revision，而不是不断累积快照。
+改动流程是：提交到 fork 分支 → 推送 → 在根 `Cargo.toml` 里 bump revision。补丁按关注点拆分而不是压成一个提交，并在提交信息和该分支的 `ZZCLAWTERM.md` 里记录原因与验证方式。已有序列优先 rebase 到更新的上游 revision，而不是不断累积快照。
 
 `temp/vendor/` 下是这些源码的只读本地副本，仅供阅读。**它不参与编译，改动那里既不会生效也不会报错。**
 
@@ -240,6 +240,6 @@ GPUI 切换候选以 `cutover/gpui` 提交 PR 到 `main`；`migration/gpui` 在�
 
 ## 原生组件开发与发布
 
-正式安装包采用精简布局，SPICE、RDP Builtin、VNC 和 Android 的 helper 及私有运行库由插件面板按需安装。调试构建仍支持同目录 helper，以及 `NYATERM_SPICE_HELPER`、`NYATERM_RDP_HELPER`、`NYATERM_VNC_HELPER`、`NYATERM_ANDROID_HELPER` 显式路径。构建 helper 后需同时准备其相邻运行库。
+正式安装包采用精简布局，SPICE、RDP Builtin、VNC 和 Android 的 helper 及私有运行库由插件面板按需安装。调试构建仍支持同目录 helper，以及 `ZZCLAWTERM_SPICE_HELPER`、`ZZCLAWTERM_RDP_HELPER`、`ZZCLAWTERM_VNC_HELPER`、`ZZCLAWTERM_ANDROID_HELPER` 显式路径。构建 helper 后需同时准备其相邻运行库。
 
 组件必须兼容应用版本和目标平台。Android、RDP、VNC 和 SPICE helper 在独立的 `nyakang/zzclawterm-plugins` 仓库中构建、测试和发布；本仓库通过根 `Cargo.toml` 中固定 revision 的 `zzclawterm-native-protocol` 共享 IPC 契约。组件发布使用独立仓库的受保护签名流水线和签名的 `native/v1/index.json`。组件更新由用户手动执行，兼容的已安装版本会在应用升级后保留。
