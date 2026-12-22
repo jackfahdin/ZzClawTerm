@@ -79,9 +79,9 @@ CBC dialect.
 The image digest, OpenSSH 9.3p2-11.oe2403 source RPM hash and rekey defect are
 recorded in [the parent fixture](../README.md). Source:
 [openEuler SMx patch](https://gitee.com/src-openeuler/openssh/blob/openEuler-24.03-LTS/feature-add-SMx-support.patch).
-The application uses `nyakang/russh`, branch `zzclawterm`, with separate SM4-CBC and
+The application uses `jackfahdinfork/russh`, branch `zzclawterm`, with separate SM4-CBC and
 SM2 PKCS#8 patches; the exact revision is pinned in the root Cargo manifest.
 SM2 certificates, other vendor wire profiles and cryptographic certification
 are outside this change. Windows/macOS require native platform verification.
 
-Related issue: [#1387](https://github.com/nyakang/zzclawterm/issues/1387).
+Related issue: [#1387](https://github.com/nyakang/nyaterm/issues/1387).

@@ -7,7 +7,7 @@ security issues in public issues or pull requests.
 ## Reporting
 
 Use GitHub's private security advisory form for
-[`nyakang/zzclawterm`](https://github.com/nyakang/zzclawterm/security/advisories/new)
+[`jackfahdin/ZzClawTerm`](https://github.com/jackfahdin/ZzClawTerm/security/advisories/new)
 when it is available. If private advisories are unavailable, contact the
 maintainers through the private contact method listed in the repository owner's
 profile and include `ZzClawTerm security report` in the subject. Do not attach real

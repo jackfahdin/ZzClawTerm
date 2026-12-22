@@ -243,7 +243,7 @@ visibility/restore without retaining device frames.
 
 ## Android USB file transfer (MTP)
 
-Issue [#1423](https://github.com/nyakang/zzclawterm/issues/1423) reuses the Android
+Issue [#1423](https://github.com/nyakang/nyaterm/issues/1423) reuses the Android
 connection and Android Files session. Enable **USB file transfer (MTP)** in the
 Android connection editor, unlock the phone, choose File transfer in its USB
 notification, refresh devices, select the phone, and connect. USB debugging and
@@ -275,7 +275,7 @@ MTP component preferences and its signed catalog are separate from legacy native
 component documents, so older installations can still read their own state.
 
 For development, build `zzclawterm-mtp-helper` in the independent
-[zzclawterm-plugins](https://github.com/nyakang/zzclawterm-plugins/tree/feat/android-mtp/native/crates/zzclawterm-mtp-helper)
+[zzclawterm-plugins](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native/crates/zzclawterm-mtp-helper)
 repository and set `ZZCLAWTERM_MTP_HELPER` to its executable. Official component
 installation requires the separately signed MTP release; the application change
 alone does not publish one. Host tests use the default-off `test-support` feature

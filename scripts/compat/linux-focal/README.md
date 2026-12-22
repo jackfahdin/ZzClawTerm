@@ -285,7 +285,7 @@ shipped; default system-driver mode still needs a working graphics driver.
 
 The application archive contains the application, MCP and the private OpenGL
 runtime. RDP, VNC, SPICE and Android helpers are released independently from
-`nyakang/zzclawterm-plugins`. The application requests its own Rust target
+`jackfahdinfork/zzclawterm-plugins`. The application requests its own Rust target
 (`x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`) and the `glibc-2.31`
 runtime. Helper availability depends on that repository publishing a matching
 signed component; this workflow does not build or publish those components.

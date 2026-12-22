@@ -6,7 +6,7 @@ Thank you for your interest in contributing to ZzClawTerm.
 
 1. Read `AGENTS.md` and `CONTRIBUTING.md` at the repository root.
 2. Follow [Development Setup](./setup) to configure Rust and platform dependencies.
-3. Check [Issues](https://github.com/nyakang/zzclawterm/issues) for the expected behavior and current work.
+3. Check [Issues](https://github.com/jackfahdin/ZzClawTerm/issues) for the expected behavior and current work.
 
 ## Choose the owning crate
 
@@ -94,7 +94,7 @@ pnpm --dir docs-site build
 
 ## Changing third-party dependencies
 
-The third-party dependencies ZzClawTerm patches are not in this repository. Each is a patch series on a fork under [github.com/nyakang](https://github.com/nyakang) on branch `zzclawterm`. The workflow is documented in [Development Setup → Changing third-party dependencies](./setup#changing-third-party-dependencies).
+The third-party dependencies ZzClawTerm patches are not in this repository. Each is a patch series on a fork under [github.com/jackfahdinfork](https://github.com/jackfahdinfork) on branch `zzclawterm`. The workflow is documented in [Development Setup → Changing third-party dependencies](./setup#changing-third-party-dependencies).
 
 In short: commit to the fork branch and push, then bump the pinned revision in the root `Cargo.toml`; keep the patch series split by concern; record the reason and the validation performed on the patch commit and in that branch's `ZZCLAWTERM.md`. Note the fork branch and revision in your PR description.
 
@@ -106,4 +106,4 @@ Never commit or log passwords, private keys, OTP values, API secrets, or unredac
 
 ## License
 
-Contributions are licensed under the project's [Apache License 2.0](https://github.com/nyakang/zzclawterm/blob/main/LICENSE).
+Contributions are licensed under the project's [Apache License 2.0](https://github.com/jackfahdin/ZzClawTerm/blob/master/LICENSE).

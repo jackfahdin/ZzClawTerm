@@ -1,8 +1,8 @@
 # Linux X11 IME regression checks
 
-Related reports: [#1073](https://github.com/nyakang/zzclawterm/issues/1073),
-[#1017](https://github.com/nyakang/zzclawterm/issues/1017), and
-[#1156](https://github.com/nyakang/zzclawterm/issues/1156).
+Related reports: [#1073](https://github.com/nyakang/nyaterm/issues/1073),
+[#1017](https://github.com/nyakang/nyaterm/issues/1017), and
+[#1156](https://github.com/nyakang/nyaterm/issues/1156).
 
 #1073 and #1156 explicitly concern X11 input-method integration, but do not
 establish one identical failure. #1073 includes both permanent connection loss and
@@ -27,9 +27,9 @@ The repair lives in the `zzclawterm` branches of these forks:
 
 | Fork | Pinned revision | Responsibility |
 | --- | --- | --- |
-| [zed](https://github.com/nyakang/zed) | `d5564651cf235261b2e55e82067a7cd6ab6c9c42` | Retry, handshake deadlines, per-window contexts, balanced focus, preedit replies, style negotiation, and caret reporting |
-| [xim-rs](https://github.com/nyakang/xim-rs) | `d422786a20d3da13e610ca8faec6b518dc008f5f` | Private X11 communication-window cleanup, server-loss detection, and test transport access |
-| [gpui-kit](https://github.com/nyakang/gpui-kit) | `28560dc7ea4a461362d83a46aa5b6fa1665fdca1` | Align GPUI and transitive XIM pins; no component source changes |
+| [zed](https://github.com/jackfahdinfork/gpui) | `1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6` | Retry, handshake deadlines, per-window contexts, balanced focus, preedit replies, style negotiation, and caret reporting |
+| [xim-rs](https://github.com/jackfahdinfork/xim-rs) | `b2eebcf9a7615570f14a7152ad755e8a6eb020a1` | Private X11 communication-window cleanup, server-loss detection, and test transport access |
+| [gpui-kit](https://github.com/jackfahdinfork/gpui-kit) | `051ee6e8928240ef57c335197c720c2a35ff52b9` | Align GPUI and transitive XIM pins; no component source changes |
 
 ZzClawTerm additionally reports changes to the terminal's composition/cursor bounds,
 viewport, active session, focus, and scale through GPUI's coordinate invalidation

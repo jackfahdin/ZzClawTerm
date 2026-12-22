@@ -64,9 +64,9 @@ X11 uses `native/v1/x11/index.json` and `preferences.x11.v1`, leaving the legacy
 four-component index and preference document readable by older clients. Staging
 also uses a separate directory, outside old clients' recovery traversal.
 
-The helper/build/release implementation is in `nyakang/zzclawterm-plugins`, branch
-`feat/x11-runtime`. VcXsrv patches live in `nyakang/vcxsrv`, branch `zzclawterm`, with
-individual patch rationale and validation in `ZZCLAWTERM.md`. Runtime packages
+The helper/build/release implementation is in `jackfahdinfork/zzclawterm-plugins`, branch
+`zzclawterm`. VcXsrv patches live in `nyakang/vcxsrv`, branch `nyaterm`, with
+individual patch rationale and validation in `NYATERM.md`. Runtime packages
 include licenses and an exact corresponding-source reference. This application
 change does not itself publish a signed component.
 
@@ -83,7 +83,7 @@ The independent Windows CI builds the actual VcXsrv source and tests staged
 helper authentication, loopback listeners, per-session isolation and process
 reaping using `native/scripts/release/verify_x11.py`.
 
-[Windows runtime validation run 45980001210](https://github.com/nyakang/zzclawterm-plugins/actions/runs/45980001210)
+[Windows runtime validation run 45980001210](https://github.com/nyakang/nyaterm-plugins/actions/runs/45980001210)
 passed on 2026-11-27 using plugin commit `1ebe2ed` and VcXsrv source revision
 `d31ed5c652303c2be21d5b7db4a50e055a021edc`. Its unsigned Windows x64 component
 archive is available as the workflow artifact. Correct cookies were accepted;

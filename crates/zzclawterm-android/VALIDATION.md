@@ -17,11 +17,11 @@ switches, cached-frame refresh and session ownership.
 
 Published fork revisions:
 
-- Zed/GPUI `nyakang/zed`, branch `zzclawterm`,
-  `2302414991d9495c2b0c6a1b5534689a58da06c4` (common API, Windows, Metal, wgpu
+- Zed/GPUI `jackfahdinfork/gpui`, branch `zzclawterm`,
+  `1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6` (common API, Windows, Metal, wgpu
   commits remain separate).
-- GPUI kit `nyakang/gpui-kit`, branch `zzclawterm`,
-  `7119d8193f559bd5a692ee6c8ee01f6365e4e499` (aligned GPUI dependency).
+- GPUI kit `jackfahdinfork/gpui-kit`, branch `zzclawterm`,
+  `051ee6e8928240ef57c335197c720c2a35ff52b9` (aligned GPUI dependency).
 
 Windows DirectX native GPU readback passed (limited/full-range black and white,
 BT.709 red, opacity, clipping and texture removal). Both HLSL entrypoints compile.

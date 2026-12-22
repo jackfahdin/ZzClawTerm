@@ -1,6 +1,6 @@
 # File-browser path completion
 
-Implements [#1345](https://github.com/nyakang/zzclawterm/issues/1345) in both panes
+Implements [#1345](https://github.com/nyakang/nyaterm/issues/1345) in both panes
 of the independent file manager and in the session file-browser sidebar.
 
 ## Interaction

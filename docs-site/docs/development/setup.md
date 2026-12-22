@@ -51,8 +51,8 @@ sudo apt install build-essential clang pkg-config cmake \
 ## 获取源码
 
 ```bash
-git clone https://github.com/nyakang/zzclawterm.git
-cd zzclawterm
+git clone https://github.com/jackfahdin/ZzClawTerm.git
+cd ZzClawTerm
 ```
 
 应用依赖全部由 Cargo 管理。仓库里的 Node.js 依赖只属于 `docs-site`。
@@ -70,10 +70,11 @@ cargo run -p zzclawterm-app --bin zzclawterm
 RDP 和 VNC 各自运行在独立的 helper 进程里，应用在自己的可执行文件旁边查找它们。上面的 `cargo run -p zzclawterm-app` **只构建应用**，因此两个协议都会以 `HelperMissing` 失败。先构建 helper：
 
 ```bash
-cargo build -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper
+git clone -b zzclawterm https://github.com/jackfahdinfork/zzclawterm-plugins.git ../zzclawterm-plugins
+cargo build --locked --manifest-path ../zzclawterm-plugins/native/Cargo.toml -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper
 ```
 
-不带 `-p` 的 `cargo build` 会构建应用和两个 helper，因为它们是 workspace 的 `default-members`。`cargo check` 也会检查三者，但不会生成可供应用启动的 helper 可执行文件。若使用自定义 `CARGO_TARGET_DIR`、`--target` 或 profile，请确保 helper 与应用位于同一目录。
+构建前在插件仓检出主仓 Cargo.toml 锁定的提交。将 `../zzclawterm-plugins/native/target/debug` 中的助手程序复制到应用旁边，或使用下方环境变量。
 
 `ZZCLAWTERM_RDP_HELPER` 和 `ZZCLAWTERM_VNC_HELPER` 可以用显式路径覆盖查找结果，便于指向另一个 target 目录里的构建产物。
 
@@ -103,8 +104,8 @@ python -m unittest scripts.tests.test_check_release_assets scripts.tests.test_pa
 RDP/VNC helper 的非 ignored lifecycle 集成测试已经由 workspace tests 自动覆盖，包括握手、正常退出和 crash/hang 回收；也可定向运行：
 
 ```bash
-cargo test -p zzclawterm-rdp-helper --test lifecycle --locked
-cargo test -p zzclawterm-vnc-helper --test lifecycle --locked
+cargo test --manifest-path ../zzclawterm-plugins/native/Cargo.toml -p zzclawterm-rdp-helper --test lifecycle --locked
+cargo test --manifest-path ../zzclawterm-plugins/native/Cargo.toml -p zzclawterm-vnc-helper --test lifecycle --locked
 ```
 
 这些 lifecycle 测试会启动真实 helper 可执行文件，但不连接真实 RDP/VNC 服务器，因此不能替代协议互操作、帧缓冲、剪贴板和输入链路的手工验收。`cargo fmt --all` 会写回格式化结果，仅在准备应用格式变更时运行。
@@ -185,7 +186,7 @@ Rust 和 Docs 工作流先运行轻量的 `orchestrate`，验证筛选规则：P
 
 普通 CI 与发布共用根目录 `rust-toolchain.toml` 固定的 Rust 1.99.1。Python 脚本测试通过 `python scripts/ci/test_scripts.py` 自动发现；Windows 资源、WiX 和诊断原生测试分别通过 `--suite windows-resources`、`--suite windows-msi`、`--suite diagnostic` 执行，指定套件缺少必需工具会失败。每个平台的跳过数量写入 Job Summary。
 
-Release 和 Snapshot 共用六平台打包流程，来源记录绑定实际源码、target/variant、编译器、锁文件、构建配置与文件哈希。旧来源记录可用 `release_provenance.py verify --legacy` 验证；正式发布要求完整版本 2 记录及全部兼容包，信息不完整时重建全部产物。发布后的结构化回执供 Gitee、AUR 和 Homebrew 共用；渠道失败可单独重试。恢复步骤见 [Release 工具说明](https://github.com/nyakang/zzclawterm/blob/main/scripts/release/README.md)。
+Release 和 Snapshot 共用六平台打包流程，来源记录绑定实际源码、target/variant、编译器、锁文件、构建配置与文件哈希。旧来源记录可用 `release_provenance.py verify --legacy` 验证；正式发布要求完整版本 2 记录及全部兼容包，信息不完整时重建全部产物。发布后的结构化回执供 Gitee 和 Nix 共用；渠道失败可单独重试。恢复步骤见 [Release 工具说明](https://github.com/jackfahdin/ZzClawTerm/blob/master/scripts/release/README.md)。
 
 稳定版、预发布版和 `verify_release=true` 签名演练均包含 glibc 2.31；普通 Linux 安装包保持 glibc 2.35 基线。在对应 GitHub Release 附件或 R2 的 `releases/v<版本>/` 目录获取 `_linux_x64_glibc231.tar.gz` 或 `.deb`，并核对 `SHA256SUMS`。兼容包继续手动升级，不更改现有自动更新渠道。Snapshot 默认只构建六平台原生包，保留 `main-snapshot` 固定下载链接；稳定版生成 Windows MSI，预发布版与 Snapshot 不生成 MSI。
 
@@ -218,7 +219,7 @@ pnpm --dir docs-site build
 
 ## 修改第三方依赖
 
-ZzClawTerm 打了补丁的第三方依赖**没有 vendor 到仓库里**。每个都是 [github.com/nyakang](https://github.com/nyakang) 下 fork 的 `zzclawterm` 分支上的一条补丁序列，由根 `Cargo.toml` 固定 revision 消费：`alacritty`、`gpui-kit`、`IronRDP`、`russh`、`russh-sftp`、`sspi-rs`、`vnc-rs`、`zed`（`gpui`）和 `zmodem2`。
+补丁维护在 [jackfahdinfork](https://github.com/jackfahdinfork) 的 `zzclawterm` 分支。主仓固定 `alacritty`, `gpui`, `gpui-kit`, `portable-pty`, `russh`, `russh-sftp`, `SSH`, `suppaftp`, `zmodem2`, `zzclawterm-plugins`。GPUI 固定 `xim-rs`，原生组件工作区固定 `IronRDP`, `picky-rs`, `sspi-rs`, `vnc-rs`.
 
 改动流程是：提交到 fork 分支 → 推送 → 在根 `Cargo.toml` 里 bump revision。补丁按关注点拆分而不是压成一个提交，并在提交信息和该分支的 `ZZCLAWTERM.md` 里记录原因与验证方式。已有序列优先 rebase 到更新的上游 revision，而不是不断累积快照。
 
@@ -242,4 +243,4 @@ GPUI 切换候选以 `cutover/gpui` 提交 PR 到 `main`；`migration/gpui` 在�
 
 正式安装包采用精简布局，SPICE、RDP Builtin、VNC 和 Android 的 helper 及私有运行库由插件面板按需安装。调试构建仍支持同目录 helper，以及 `ZZCLAWTERM_SPICE_HELPER`、`ZZCLAWTERM_RDP_HELPER`、`ZZCLAWTERM_VNC_HELPER`、`ZZCLAWTERM_ANDROID_HELPER` 显式路径。构建 helper 后需同时准备其相邻运行库。
 
-组件必须兼容应用版本和目标平台。Android、RDP、VNC 和 SPICE helper 在独立的 `nyakang/zzclawterm-plugins` 仓库中构建、测试和发布；本仓库通过根 `Cargo.toml` 中固定 revision 的 `zzclawterm-native-protocol` 共享 IPC 契约。组件发布使用独立仓库的受保护签名流水线和签名的 `native/v1/index.json`。组件更新由用户手动执行，兼容的已安装版本会在应用升级后保留。
+组件必须兼容应用版本和目标平台。Android、RDP、VNC 和 SPICE helper 在独立的 `jackfahdinfork/zzclawterm-plugins` 仓库中构建、测试和发布；本仓库通过根 `Cargo.toml` 中固定 revision 的 `zzclawterm-native-protocol` 共享 IPC 契约。组件发布使用独立仓库的受保护签名流水线和签名的 `native/v1/index.json`。组件更新由用户手动执行，兼容的已安装版本会在应用升级后保留。

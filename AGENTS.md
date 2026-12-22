@@ -177,7 +177,7 @@ must include explicit conversion logic and tests.
   screen process supervision. It may depend on core, but not GPUI, desktop,
   store, transport, files, or decoder libraries.
 * Android, RDP, VNC and SPICE helpers live in the independent
-  `nyakang/zzclawterm-plugins` repository under `native/crates/`. The application
+  `jackfahdinfork/zzclawterm-plugins` repository under `native/crates/`. The application
   consumes `zzclawterm-native-protocol` at an exact Git revision. Decoder dependencies,
   scrcpy resources, helper versions and native component releases belong there.
   The VNC helper must continue enforcing view-only/shared/clipboard policy.
@@ -198,20 +198,18 @@ must include explicit conversion logic and tests.
   `mono_icon()`; full-color assets use `img()` or `color_icon()`. Preserve the
   rendering distinction when adding assets.
 * Third-party dependencies that ZzClawTerm patches are not vendored. Each is a
-  patch series on a fork under <https://github.com/nyakang> on branch
-  `zzclawterm`, consumed from a revision pinned in the root `Cargo.toml`:
-  `alacritty` (`alacritty_terminal`), `gpui-kit`, `IronRDP`
-  (`ironrdp-client`, `ironrdp-connector`), `russh`, `russh-sftp`, `ssh-key`
-  (`RustCrypto/SSH`), `sspi-rs`,
-  `picky-rs` (Picky and its ASN.1 crates),
-  `suppaftp`, `vnc-rs`, `gpui` (`gpui`, `gpui_platform`), and `zmodem2`. Each branch carries
+  patch series on a fork under <https://github.com/jackfahdinfork> on branch
+  `zzclawterm`. Pin exact revisions in the consuming workspace. The host pins
+  `alacritty`, `gpui`, `gpui-kit`, `portable-pty`, `russh`, `russh-sftp`,
+  `SSH` (ssh-key), `suppaftp`, `zmodem2`, and `zzclawterm-plugins`. GPUI pins
+  `xim-rs`. The native workspace pins `IronRDP`, `picky-rs`, `sspi-rs` and
+  `vnc-rs`. Each branch carries
   a `ZZCLAWTERM.md` recording its base revision, its patches, and how they were
   validated.
 * `temp/vendor/`: untracked, read-only copies of those sources, kept only so
   they can be read locally. Reference copies under `temp/vendor/` are not compiled.
-  `temp/zzclawterm-plugins` is a separate Git checkout with its own build. **Editing
-  anything there has no effect on the build and produces no error** — change
-  the fork branch instead.
+  Build native helpers in the separate `../zzclawterm-plugins/native` checkout.
+  The host consumes only the pinned Git revision of the protocol.
 
 ## Application Architecture
 
@@ -357,6 +355,9 @@ Before changing these areas:
 * Preserve table names, keys, serialized field names, document keys,
   encryption prefixes, master-key wrapping, backup formats, and fallback
   decryption behavior unless the change explicitly updates the data contract.
+* Treat the WIT package `zzclawterm:plugin`, Wasm section `zzclawterm:plugin-api`,
+  raster magic `ZZCT`, eight-byte snapshot magic `ZZCTSNAP`, and sync prefixes
+  `ZZCTSYNC4` and `ZZCTSYNC5` as explicit contracts.
 * Test both new-data round trips and loading representative data written by
   supported ZzClawTerm versions.
 * Do not silently discard unknown or unsupported fields.
@@ -404,7 +405,7 @@ explicit in-process MSVC/ATL system-component exception.
 
 `cargo run -p zzclawterm-app --bin zzclawterm` and the workspace default build compile
 only application-owned crates. Install native components from Plugins or build
-in `temp/zzclawterm-plugins/native` and set `ZZCLAWTERM_RDP_HELPER`,
+in `../zzclawterm-plugins/native` and set `ZZCLAWTERM_RDP_HELPER`,
 `ZZCLAWTERM_VNC_HELPER`, `ZZCLAWTERM_SPICE_HELPER` or `ZZCLAWTERM_ANDROID_HELPER`.
 Debug builds also look beside the application executable. Android requires its
 ADB/FFmpeg resources; use the independent repository's packaging instructions.

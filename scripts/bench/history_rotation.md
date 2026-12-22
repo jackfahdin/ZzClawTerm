@@ -1,6 +1,6 @@
 # History eviction regression and CPU benchmark
 
-Issue: <https://github.com/nyakang/zzclawterm/issues/1043>.
+Issue: <https://github.com/nyakang/nyaterm/issues/1043>.
 
 The ignored `full_history_surface_update_benchmark` uses 80 columns, 24 viewport
 rows, 48 prefetched rows on each side, and the existing surface cache limits.

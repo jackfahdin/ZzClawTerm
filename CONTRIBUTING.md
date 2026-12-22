@@ -188,8 +188,8 @@ generated metadata out of the change.
 
 Keep pull requests focused and explain compatibility-sensitive decisions in the
 description. Patched third-party dependencies are not vendored: each is a patch
-series on a fork under <https://github.com/nyakang> on branch `zzclawterm`, pinned
-by revision in the root `Cargo.toml`. Change one by committing to its fork
+series on a fork under <https://github.com/jackfahdinfork> on branch `zzclawterm`, pinned
+by revision in the consuming workspace’s `Cargo.toml`. Change one by committing to its fork
 branch and bumping that revision, and identify the upstream project/version or
 commit, the reason for the modification, and the validation performed. `temp/vendor/`
 holds untracked read-only copies for reading only; nothing there is compiled.
