@@ -95,7 +95,7 @@ mod tests {
         Context, FocusHandle, IntoElement, Render, TestAppContext, Window, div, prelude::*, px,
     };
 
-    use crate::{ZzClawDropdownMenu, ZzClawMenuItem, nya_popup_menu_is_active};
+    use crate::{ZzClawDropdownMenu, ZzClawMenuItem, zzclaw_popup_menu_is_active};
 
     struct Fixture {
         open: bool,
@@ -158,14 +158,14 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(nya_popup_menu_is_active(window, cx));
+            assert!(zzclaw_popup_menu_is_active(window, cx));
         });
         cx.simulate_keystrokes("escape");
         cx.run_until_parked();
         assert!(!root.read_with(cx, |this, _| this.open));
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(!nya_popup_menu_is_active(window, cx));
+            assert!(!zzclaw_popup_menu_is_active(window, cx));
             assert!(root.read(cx).focus.is_focused(window));
         });
         root.update(cx, |this, cx| {
@@ -182,7 +182,7 @@ mod tests {
         assert!(!root.read_with(cx, |this, _| this.open));
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(!nya_popup_menu_is_active(window, cx));
+            assert!(!zzclaw_popup_menu_is_active(window, cx));
             assert!(root.read(cx).content_focus.is_focused(window));
         });
         // The same controlled trigger remains usable with the mouse after dismissal.

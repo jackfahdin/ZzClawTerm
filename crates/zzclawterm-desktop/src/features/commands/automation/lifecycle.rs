@@ -53,7 +53,7 @@ impl ZzClawTermApp {
             if let Some(parent) = app.read(cx).shell.main_window() {
                 let mut blocked = false;
                 let _ = cx.update_window(parent.into(), |_, window, cx| {
-                    blocked = window.has_active_nya_dialog(cx);
+                    blocked = window.has_active_zzclaw_dialog(cx);
                     let focus = window.focused(cx);
                     app.update(cx, |app, _| app.commands.automation.restore_focus = focus);
                 });
@@ -238,7 +238,7 @@ impl ZzClawTermApp {
         let app = cx.weak_entity();
         cx.defer(move |cx| {
             let show = |window: &mut Window, cx: &mut gpui::App| {
-                if window.has_active_nya_dialog(cx) {
+                if window.has_active_zzclaw_dialog(cx) {
                     return;
                 }
                 let _ = app.update(cx, |app, cx| {

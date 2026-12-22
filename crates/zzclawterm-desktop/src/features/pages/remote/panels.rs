@@ -1402,7 +1402,7 @@ mod tests {
         });
         let app_for_view = app.clone();
         let (_, vcx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(app_for_view, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(app_for_view, window, cx));
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.handle_native_overlay_outside_mouse_down(

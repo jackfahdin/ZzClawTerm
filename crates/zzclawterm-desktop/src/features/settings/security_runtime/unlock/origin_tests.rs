@@ -6,7 +6,7 @@ use gpui::{
     VisualTestContext, Window, div,
 };
 use zzclawterm_core::{SavedConnection, test_support::TestTempDir};
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -37,7 +37,7 @@ fn hosted_editor(
     let main: AnyWindowHandle = cx
         .add_window(move |window, cx| {
             let host = cx.new(|_| ReadsApp(host_app));
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         })
         .into();
     let saved: SavedConnection = serde_json::from_value(serde_json::json!({
@@ -61,7 +61,7 @@ fn hosted_editor(
             app.connection_state.replace_loaded(vec![saved], Vec::new());
             app.open_connection_editor(Some("saved".into()), None, false, window, cx);
         });
-        window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Main window dialog"));
+        window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Main window dialog"));
     })
     .unwrap();
     cx.run_until_parked();
@@ -192,7 +192,7 @@ fn security_unlock_child_window_failure_then_success_reveals_the_original_passwo
     sender.send(Ok(true)).unwrap();
     draw(&mut editor);
     editor.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         let app = app.read(cx);
         assert!(app.security.secrets_unlocked());
         assert!(!app.security.unlock_prompt_open());
@@ -204,7 +204,7 @@ fn security_unlock_child_window_failure_then_success_reveals_the_original_passwo
     duplicate.send(Ok(true)).unwrap();
     draw(&mut editor);
     main.update(cx, |_, window, cx| {
-        assert!(window.has_active_nya_dialog(cx))
+        assert!(window.has_active_zzclaw_dialog(cx))
     })
     .unwrap();
     assert_saved_password_unchanged(&app, cx);
@@ -259,7 +259,7 @@ fn security_unlock_child_window_retries_in_its_origin_after_a_covering_dialog_cl
     let request = begin_reveal(&app, &mut editor);
     draw(&mut editor);
     editor.update(|window, cx| {
-        window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Covering dialog"));
+        window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Covering dialog"));
     });
     let (sender, delivered) = pending_result(&app, cx, request);
     sender.send(Ok(true)).unwrap();
@@ -275,7 +275,7 @@ fn security_unlock_child_window_retries_in_its_origin_after_a_covering_dialog_cl
         assert!(app.security.unlock_busy());
         assert!(app.security_secrets_locked());
     });
-    editor.update(|window, cx| window.close_nya_dialog(cx));
+    editor.update(|window, cx| window.close_zzclaw_dialog(cx));
     draw_main(main, cx);
     cx.executor().advance_clock(Duration::from_millis(50));
     draw(&mut editor);
@@ -289,7 +289,7 @@ fn security_unlock_child_window_retries_in_its_origin_after_a_covering_dialog_cl
         );
     });
     main.update(cx, |_, window, cx| {
-        assert!(window.has_active_nya_dialog(cx))
+        assert!(window.has_active_zzclaw_dialog(cx))
     })
     .unwrap();
     assert_saved_password_unchanged(&app, cx);
@@ -334,15 +334,15 @@ fn security_unlock_child_window_ignores_a_result_after_its_dialog_is_replaced(
     draw(&mut editor);
     let (sender, _) = pending_result(&app, cx, request);
     editor.update(|window, cx| {
-        window.close_nya_dialog(cx);
-        window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Replacement"));
+        window.close_zzclaw_dialog(cx);
+        window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Replacement"));
     });
     draw_main(main, cx);
     sender.send(Ok(true)).unwrap();
     draw(&mut editor);
     assert!(app.read_with(cx, |app, _| app.security_secrets_locked()));
     assert!(!app.read_with(cx, |app, _| app.security.unlock_prompt_open()));
-    editor.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    editor.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     assert_saved_password_unchanged(&app, cx);
 }
 
@@ -367,7 +367,7 @@ fn security_unlock_child_window_drops_a_result_when_the_origin_window_is_closed(
         assert!(!app.security.unlock_busy());
     });
     main.update(cx, |_, window, cx| {
-        assert!(window.has_active_nya_dialog(cx))
+        assert!(window.has_active_zzclaw_dialog(cx))
     })
     .unwrap();
     assert_saved_password_unchanged(&app, cx);

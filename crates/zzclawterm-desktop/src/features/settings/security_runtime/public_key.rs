@@ -156,7 +156,7 @@ impl ZzClawTermApp {
                 self.security.finish_public_key_request(request_id, &key_id);
                 self.security.invalidate_public_key_copy();
                 if close {
-                    window.close_nya_dialog(cx);
+                    window.close_zzclaw_dialog(cx);
                 }
                 match result {
                     Ok((_, Ok(public))) => {

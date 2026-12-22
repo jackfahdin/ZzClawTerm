@@ -213,7 +213,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.translation.close_dialog() {
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
             cx.notify();
         }
     }

@@ -100,7 +100,7 @@ impl ZzClawTermApp {
         let app = cx.entity();
         let cancel_label = t!("common.cancel").to_string();
         let save_label = t!("common.save").to_string();
-        window.open_tracked_nya_dialog(cx, move |dialog, window, _| {
+        window.open_tracked_zzclaw_dialog(cx, move |dialog, window, _| {
             let submit_app = app.clone();
             let cancel_app = app.clone();
             let dialog_width = (f32::from(window.viewport_size().width) - 24.).clamp(1., 620.);
@@ -344,7 +344,7 @@ impl ZzClawTermApp {
         match keystroke.key.as_str() {
             "escape" => self.dismiss_security_key_editor(window, cx),
             "enter" if self.submit_security_key_editor(window, cx) => {
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
             }
             _ => {}
         }
@@ -494,7 +494,7 @@ impl ZzClawTermApp {
             });
             if close {
                 let _ = cx.update(|window, cx| {
-                    window.close_nya_dialog(cx);
+                    window.close_zzclaw_dialog(cx);
                     let _ = this.update(cx, |this, cx| {
                         if is_new
                             && origin.is_some()
@@ -1029,7 +1029,7 @@ mod tests {
 
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window, div};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorCredentialOverlay, SecurityKeySourceMode};
@@ -1051,7 +1051,7 @@ mod tests {
         app.update(cx, |app, cx| app.sync_component_theme(cx));
         let (_, cx) = cx.add_window_view(|window, cx| {
             let workspace = cx.new(|_| Workspace);
-            nya_root(workspace, window, cx)
+            zzclaw_root(workspace, window, cx)
         });
         cx.update(|window, cx| {
             app.update(cx, |app, cx| app.open_security_key_editor(None, window, cx));
@@ -1100,7 +1100,7 @@ mod tests {
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let (_, cx) = cx.add_window_view(|window, cx| {
             let workspace = cx.new(|_| Workspace);
-            nya_root(workspace, window, cx)
+            zzclaw_root(workspace, window, cx)
         });
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -1129,7 +1129,7 @@ mod tests {
             let _ = window.draw(cx);
             app.update(cx, |app, cx| {
                 // Dialog remains open on the generated summary step so the user can copy the public key.
-                assert!(window.has_active_nya_dialog(cx));
+                assert!(window.has_active_zzclaw_dialog(cx));
                 let editor = app
                     .security
                     .key_editor()
@@ -1152,7 +1152,7 @@ mod tests {
 
                 // Completing the summary dialog closes both the dialog and the credential overlay.
                 assert!(app.submit_security_key_editor(window, cx));
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
                 assert!(app.security.key_editor().is_none());
                 assert_eq!(app.connection_state.editor_credential_overlay(), None);
             });

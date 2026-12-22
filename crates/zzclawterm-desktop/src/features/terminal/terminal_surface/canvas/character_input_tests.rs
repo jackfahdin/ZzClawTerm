@@ -111,7 +111,7 @@ fn with_character_input_host(
     cx.update(|cx| rebuild_keymap(&HashMap::new(), cx));
     let (_, vcx) = cx.add_window_view(|window, cx| {
         let host = cx.new(|_| CharacterInputHost(app.clone()));
-        zzclawterm_ui::nya_root(host, window, cx)
+        zzclawterm_ui::zzclaw_root(host, window, cx)
     });
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {

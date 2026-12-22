@@ -1102,7 +1102,7 @@ mod tests {
 
     #[gpui::test]
     fn popup_query_tracks_select_close_rebuild_and_window_isolation(cx: &mut TestAppContext) {
-        use crate::menu::nya_popup_is_active;
+        use crate::menu::zzclaw_popup_is_active;
         use gpui::{point, px};
         cx.update(gpui_kit::init);
         let (select, first) = cx.add_window_view(|_, cx| {
@@ -1111,46 +1111,46 @@ mod tests {
         first.run_until_parked();
         first.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(!nya_popup_is_active(window, cx));
+            assert!(!zzclaw_popup_is_active(window, cx));
         });
         first.simulate_click(point(px(10.), px(10.)), Default::default());
         first.run_until_parked();
         first.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(nya_popup_is_active(window, cx));
+            assert!(zzclaw_popup_is_active(window, cx));
         });
         // The same global registry is queried from another window.
         let handle = first.add_window(|_, _| gpui::EmptyView);
         let mut second = gpui::VisualTestContext::from_window(handle.into(), first);
-        second.update(|window, cx| assert!(!nya_popup_is_active(window, cx)));
+        second.update(|window, cx| assert!(!zzclaw_popup_is_active(window, cx)));
         first.simulate_keystrokes("escape");
         first.run_until_parked();
         first.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(!nya_popup_is_active(window, cx));
+            assert!(!zzclaw_popup_is_active(window, cx));
         });
         first.simulate_click(point(px(10.), px(10.)), Default::default());
         first.run_until_parked();
         first.update(|window, cx| {
-            assert!(nya_popup_is_active(window, cx));
+            assert!(zzclaw_popup_is_active(window, cx));
             select.update(cx, |select, cx| select.dismiss_menu(cx));
-            assert!(!nya_popup_is_active(window, cx));
+            assert!(!zzclaw_popup_is_active(window, cx));
             _ = window.draw(cx);
             assert!(
-                !nya_popup_is_active(window, cx),
+                !zzclaw_popup_is_active(window, cx),
                 "rebuilt component is closed"
             );
         });
         first.simulate_click(point(px(10.), px(10.)), Default::default());
         first.run_until_parked();
-        first.update(|window, cx| assert!(nya_popup_is_active(window, cx)));
+        first.update(|window, cx| assert!(zzclaw_popup_is_active(window, cx)));
         let weak = select.downgrade();
         drop(select);
         first.update(|window, _| window.remove_window());
         first.run_until_parked();
         second.update(|window, cx| {
             assert!(weak.upgrade().is_none());
-            assert!(!nya_popup_is_active(window, cx));
+            assert!(!zzclaw_popup_is_active(window, cx));
         });
     }
 

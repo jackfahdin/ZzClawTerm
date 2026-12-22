@@ -40,7 +40,7 @@ fn macro_input_waits_for_inner_dialog_and_cancel_returns_to_the_previous_page(
     app.update(cx, |app, cx| app.show_automation_library(cx));
     let mut visual = child_window(cx, &app);
     visual.update(|window, cx| {
-        window.open_nya_dialog(cx, |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, |dialog, _, _| {
             dialog
                 .title("Existing confirmation")
                 .content(div().child("Finish this first"))
@@ -56,7 +56,7 @@ fn macro_input_waits_for_inner_dialog_and_cancel_returns_to_the_previous_page(
         assert!(app.commands.automation.input.is_none());
         assert!(app.commands.automation.page == AutomationPage::Library);
     });
-    visual.update(|window, cx| window.close_nya_dialog(cx));
+    visual.update(|window, cx| window.close_zzclaw_dialog(cx));
     app.update(cx, |app, cx| app.reconcile_automation_input(cx));
     draw(&mut visual);
     let identity = app.read_with(cx, |app, _| app.macro_prompt_identity().unwrap());

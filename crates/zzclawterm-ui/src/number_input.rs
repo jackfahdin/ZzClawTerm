@@ -9,7 +9,7 @@ use gpui_kit::component::input::{
     InputEvent, InputState, MaskPattern, NumberInput, NumberInputEvent, NumberStep, StepAction,
 };
 
-use crate::input_focus::{preserve_nya_input_focus_on_pointer_down, register_nya_input_focus};
+use crate::input_focus::{preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus};
 use crate::sizing::form_control_size;
 use crate::theme_bridge::input_surface_color;
 
@@ -263,7 +263,7 @@ impl ZzClawNumberInputState {
             }
             state
         });
-        register_nya_input_focus(&state.read(cx).focus_handle(cx), cx);
+        register_zzclaw_input_focus(&state.read(cx).focus_handle(cx), cx);
         self.subscriptions = vec![
             cx.subscribe_in(
                 &state,
@@ -420,7 +420,7 @@ impl RenderOnce for ZzClawNumberInput {
         div()
             .size_full()
             .capture_any_mouse_down(|_, _, cx| {
-                preserve_nya_input_focus_on_pointer_down(cx);
+                preserve_zzclaw_input_focus_on_pointer_down(cx);
             })
             .child(
                 NumberInput::new(&state)

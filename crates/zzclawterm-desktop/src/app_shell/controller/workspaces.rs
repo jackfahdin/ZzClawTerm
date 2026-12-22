@@ -21,7 +21,7 @@ use zzclawterm_core::OpenWorkspaceRequest;
 use zzclawterm_core::WorkspaceId;
 use zzclawterm_core::WorkspaceUiState;
 use zzclawterm_core::activation::ParsedActivationRequest;
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -201,7 +201,7 @@ impl DesktopController {
                     false
                 });
                 shell.update(cx, |shell, cx| shell.start_after_window_open(window, cx));
-                cx.new(|cx| nya_root(shell, window, cx))
+                cx.new(|cx| zzclaw_root(shell, window, cx))
             },
         )?;
         let shell = shell_slot

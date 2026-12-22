@@ -2,7 +2,7 @@
 use gpui::{App, AppContext as _, Context, Entity, IntoElement, Window, div, prelude::*};
 use zzclawterm_core::{NoteDocument, NoteNodeKind};
 use zzclawterm_store::{StoreDomain, store_request};
-use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt, ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt, ZzClawWindowHandle, zzclaw_root};
 use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -269,7 +269,7 @@ pub(super) fn mount_editor(
                     });
                     true
                 });
-                cx.new(|cx| nya_root(view, window, cx))
+                cx.new(|cx| zzclaw_root(view, window, cx))
             });
         match result {
             Ok(handle) => {
@@ -450,7 +450,7 @@ impl ZzClawTermApp {
             return;
         };
         let handled = Rc::new(Cell::new(false));
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let cancel_editor = editor.clone();
             let cancel_handled = handled.clone();
             let discard_editor = editor.clone();
@@ -470,7 +470,7 @@ impl ZzClawTermApp {
                     ZzClawButton::new("note-close-cancel", t!("common.cancel").to_string()).on_click(
                         move |_, window, cx| {
                             cancel_handled.set(true);
-                            window.close_nya_dialog(cx);
+                            window.close_zzclaw_dialog(cx);
                             cancel_editor.update(cx, |editor, cx| {
                                 editor.release_close_prompt();
                                 editor.cancel_close(cx);
@@ -485,7 +485,7 @@ impl ZzClawTermApp {
                     )
                     .on_click(move |_, window, cx| {
                         discard_handled.set(true);
-                        window.close_nya_dialog(cx);
+                        window.close_zzclaw_dialog(cx);
                         discard_editor.update(cx, |editor, cx| {
                             editor.release_close_prompt();
                             editor.discard_and_close(window, cx);
@@ -498,7 +498,7 @@ impl ZzClawTermApp {
                     ZzClawButton::new("note-close-save-copy", t!("notes.saveCopy").to_string())
                         .on_click(move |_, window, cx| {
                             primary_handled.set(true);
-                            window.close_nya_dialog(cx);
+                            window.close_zzclaw_dialog(cx);
                             primary_editor.update(cx, |editor, cx| {
                                 editor.release_close_prompt();
                                 editor.save_copy(cx);
@@ -510,7 +510,7 @@ impl ZzClawTermApp {
                         ZzClawButton::new("note-close-overwrite", t!("notes.overwrite").to_string())
                             .on_click(move |_, window, cx| {
                                 primary_handled.set(true);
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                                 primary_editor.update(cx, |editor, cx| {
                                     editor.release_close_prompt();
                                     editor.save_now(true, cx);
@@ -521,7 +521,7 @@ impl ZzClawTermApp {
                         ZzClawButton::new("note-close-save-copy", t!("notes.saveCopy").to_string())
                             .on_click(move |_, window, cx| {
                                 secondary_handled.set(true);
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                                 secondary_editor.update(cx, |editor, cx| {
                                     editor.release_close_prompt();
                                     editor.save_copy(cx);
@@ -532,7 +532,7 @@ impl ZzClawTermApp {
                     ZzClawButton::new("note-close-retry", t!("notes.retry").to_string()).on_click(
                         move |_, window, cx| {
                             primary_handled.set(true);
-                            window.close_nya_dialog(cx);
+                            window.close_zzclaw_dialog(cx);
                             primary_editor.update(cx, |editor, cx| {
                                 editor.release_close_prompt();
                                 editor.save_now(false, cx);

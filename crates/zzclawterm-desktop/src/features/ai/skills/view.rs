@@ -21,7 +21,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if window.has_active_nya_dialog(cx) {
+        if window.has_active_zzclaw_dialog(cx) {
             return;
         }
         self.ai.close_transient_menus();
@@ -37,7 +37,7 @@ impl ZzClawTermApp {
         let body = self.reactive_dialog_content(|app, _, cx| app.skills_body(cx), cx);
         let footer = self.reactive_dialog_content(|app, _, cx| app.skills_footer(cx), cx);
         let app = cx.entity();
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let app = app.clone();
             dialog
                 .title(t!("skills.library"))
@@ -130,7 +130,7 @@ impl ZzClawTermApp {
                     .disabled(busy)
                     .on_click(cx.listener(|app, _, window, cx| {
                         if app.leave_skills(cx) {
-                            window.close_nya_dialog(cx);
+                            window.close_zzclaw_dialog(cx);
                         }
                     })),
                 )
@@ -300,7 +300,7 @@ impl ZzClawTermApp {
                 ZzClawButton::new("open-summary", t!("skills.openNote")).on_click(cx.listener(
                     move |app, _, window, cx| {
                         if app.leave_skills(cx) {
-                            window.close_nya_dialog(cx);
+                            window.close_zzclaw_dialog(cx);
                             app.open_note_editor(id.clone(), cx);
                         }
                     },
@@ -360,7 +360,7 @@ impl ZzClawTermApp {
                                         if !app.leave_skills(cx) {
                                             return;
                                         }
-                                        window.close_nya_dialog(cx);
+                                        window.close_zzclaw_dialog(cx);
                                         let args =
                                             match zzclawterm_core::ai::skills::invocation(&draft) {
                                                 Some(old)

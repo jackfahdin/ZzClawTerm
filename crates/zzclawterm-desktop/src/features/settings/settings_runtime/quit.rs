@@ -106,7 +106,7 @@ mod tests {
             });
             let (_, cx) = cx.add_window_view(|window, cx| {
                 let view = cx.new(|_| EmptyView);
-                zzclawterm_ui::nya_root(view, window, cx)
+                zzclawterm_ui::zzclaw_root(view, window, cx)
             });
             // No settings UI is rendered in this window: the exit gate must
             // inspect the authoritative draft, not the active tab.
@@ -185,7 +185,7 @@ mod tests {
                         .iter()
                         .any(|event| matches!(event, AppLifecycleEvent::ShutdownRequested))
                 );
-                cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+                cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
             }
         }
     }
@@ -234,7 +234,7 @@ mod tests {
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| EmptyView);
-            zzclawterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::zzclaw_root(view, window, cx)
         });
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -262,7 +262,7 @@ mod tests {
         });
         cx.run_until_parked();
         cx.update(|window, cx| {
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             app.update(cx, |app, _| {
                 assert_eq!(app.settings.take_quit_confirmation(), Some(1));
                 assert!(!app.session.dialog_should_quit_after_close_all());
@@ -299,7 +299,7 @@ mod tests {
         let first_handle =
             cx.open_window(gpui::size(gpui::px(800.), gpui::px(600.)), |window, cx| {
                 let view = cx.new(|_| EmptyView);
-                zzclawterm_ui::nya_root(view, window, cx)
+                zzclawterm_ui::zzclaw_root(view, window, cx)
             });
         let first_shell = controller.update(&mut cx, |controller, cx| {
             controller.register_tab_drag_test_workspace(
@@ -311,7 +311,7 @@ mod tests {
         });
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| EmptyView);
-            zzclawterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::zzclaw_root(view, window, cx)
         });
         let second_shell = cx.update(|window, cx| {
             controller.update(cx, |controller, cx| {

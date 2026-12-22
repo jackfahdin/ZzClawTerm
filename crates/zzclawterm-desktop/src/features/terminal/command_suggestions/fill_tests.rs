@@ -468,7 +468,7 @@ fn suggestions_in_decorated_windows_stay_at_cursor_and_inside_visible_frame() {
     let id = f.id.clone();
     let (_, cx) = f.cx.add_window_view(|window, cx| {
         let content = cx.new(|_| FramedPopupView(app.clone()));
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     cx.simulate_resize(size(px(800.), px(600.)));
     let handle = cx.update(|window, _| window.window_handle());

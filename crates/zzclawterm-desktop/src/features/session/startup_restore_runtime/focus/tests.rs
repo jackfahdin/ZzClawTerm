@@ -3,7 +3,7 @@ use gpui::{
     TestAppContext, VisualTestContext, Window, div, prelude::*, px,
 };
 use zzclawterm_core::{InternalEditorDisplay, RestorableOpenTab};
-use zzclawterm_ui::{ZzClawInput, nya_root};
+use zzclawterm_ui::{ZzClawInput, zzclaw_root};
 
 use crate::entities::startup_restore::StartupRestoreFocusHandoff;
 use crate::features::ZzClawTermApp;
@@ -70,7 +70,7 @@ fn focus_window<'a>(
             }
         });
         host = Some(view.clone());
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     cx.update(|window, _| window.activate_window());
     cx.run_until_parked();

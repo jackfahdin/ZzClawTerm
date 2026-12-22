@@ -5,7 +5,7 @@ use gpui::{
 use zzclawterm_core::ActionLinksMatcherSettings;
 use zzclawterm_core::action_links::find_action_links;
 use zzclawterm_core::mac_address::MacAddressCase;
-use zzclawterm_ui::{init_components, nya_root};
+use zzclawterm_ui::{init_components, zzclaw_root};
 
 use crate::action_links::{
     ActionLinkAction, ActionLinkPlatform, ActionLinkTarget, actions_for_match_on,
@@ -255,7 +255,7 @@ fn tooltip_wraps_within_window_edges_and_passes_modifier_clicks_through(cx: &mut
     let (_, cx) = cx.add_window_view(move |window, cx| {
         let focus = hosted.read(cx).focus.clone();
         window.focus(&focus, cx);
-        nya_root(hosted, window, cx)
+        zzclaw_root(hosted, window, cx)
     });
     let mut wide_height = px(0.);
     let mut narrow_height = px(0.);

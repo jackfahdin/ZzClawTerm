@@ -101,7 +101,7 @@ fn external_queue_waits_for_restoration_unlock_and_dialogs_and_cancel_keeps_the_
     });
     let fixture = cx.new(|_| DialogHost);
     let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             assert!(app.pump_external_activation(window, cx));
@@ -114,10 +114,10 @@ fn external_queue_waits_for_restoration_unlock_and_dialogs_and_cancel_keeps_the_
             assert!(app.pump_external_activation(window, cx));
             assert_eq!(app.activation.pending.len(), 2);
             app.security.deactivate_screen_lock();
-            window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Other operation"));
+            window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Other operation"));
             assert!(app.pump_external_activation(window, cx));
             assert_eq!(app.activation.pending.len(), 2);
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
             assert!(app.pump_external_activation(window, cx));
             assert!(matches!(
                 app.activation.dialog,
@@ -125,7 +125,7 @@ fn external_queue_waits_for_restoration_unlock_and_dialogs_and_cancel_keeps_the_
             ));
             assert_eq!(app.activation.pending.len(), 1);
             app.pump_external_activation(window, cx);
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
         })
     });
     cx.update(|window, cx| {
@@ -135,7 +135,7 @@ fn external_queue_waits_for_restoration_unlock_and_dialogs_and_cancel_keeps_the_
     cx.run_until_parked();
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(app.activation.dialog.is_none());
             assert_eq!(app.activation.pending.len(), 1);
             // A completed/failed start leaves no busy reservation. The next item
@@ -175,7 +175,7 @@ fn activation_clock_pumps_requests_without_leasing_the_component_root() {
         app.shell.complete_terminal_windows_restore();
     });
     let fixture = cx.new(|_| DialogHost);
-    let handle = cx.add_window(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+    let handle = cx.add_window(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     app.update(&mut cx, |app, _| app.shell.remember_main_window(handle));
     app.update(&mut cx, |app, cx| {
         let request = ActivationRequest::from_os_args(
@@ -202,7 +202,7 @@ fn activation_clock_pumps_requests_without_leasing_the_component_root() {
     cx.run_until_parked();
     app.update(&mut cx, |_, cx| {
         cx.update_window(handle.into(), |_, window, cx| {
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
         })
         .unwrap();
     });

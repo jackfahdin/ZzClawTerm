@@ -5,7 +5,7 @@ use gpui::{
     TestAppContext, VisualTestContext, Window, div, prelude::*, px,
 };
 use zzclawterm_core::{AppRuntime, RuntimeMode, StartWorkspaceMode, test_support::TestTempDir};
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -72,7 +72,7 @@ fn window<'a>(
             app: fixture_app,
             welcome,
         });
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     let handle = cx.update(|window, _| window.window_handle().downcast().unwrap());
     app.update(cx, |app, cx| {

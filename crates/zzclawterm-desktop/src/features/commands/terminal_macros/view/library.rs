@@ -524,7 +524,7 @@ impl ZzClawTermApp {
     ) {
         let app = cx.weak_entity();
         let message = t!("automation.deleteConfirm", name = document.name).into_owned();
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let app = app.clone();
             let document = document.clone();
             ZzClawConfirmDialog::new(

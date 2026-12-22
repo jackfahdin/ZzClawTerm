@@ -589,7 +589,7 @@ mod tests {
     ) -> &mut VisualTestContext {
         let window = cx.open_window(
             size(px(window_width), px(window_height)),
-            move |window, cx| zzclawterm_ui::nya_root(app, window, cx),
+            move |window, cx| zzclawterm_ui::zzclaw_root(app, window, cx),
         );
         let _ = window.root(cx).expect("test window root");
         VisualTestContext::from_window(*std::ops::Deref::deref(&window), cx).into_mut()

@@ -4,7 +4,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, IntoElement, KeyDownEvent, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, activate_child_window, zzclaw_root};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -65,7 +65,7 @@ impl Render for SyncGroupsWindow {
             .font(font)
             .text_size(px(font_size))
             .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                if window.has_active_nya_dialog(cx) {
+                if window.has_active_zzclaw_dialog(cx) {
                     return;
                 }
                 keyboard_app.update(cx, |app, cx| {
@@ -168,7 +168,7 @@ fn open_sync_groups_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
             let focus = view_app.read(cx).sync_input.focus().clone();
             window.focus(&focus, cx);
             let view = cx.new(|cx| SyncGroupsWindow::new(view_app, chrome, cx));
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
     app.update(cx, |app, cx| {
         match result {

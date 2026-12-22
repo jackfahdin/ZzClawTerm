@@ -6,7 +6,7 @@ use gpui::{
     App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window, div,
     prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawRoot, ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawRoot, ZzClawWindowHandle, zzclaw_root};
 
 use crate::features::{
     ZzClawTermApp,
@@ -188,7 +188,7 @@ fn open_remote_file_editor_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &
                 })
             });
             let view = cx.new(|cx| RemoteFileEditorWindow::new(view_app, chrome, cx));
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
 
     app.update(cx, |app, cx| match result {

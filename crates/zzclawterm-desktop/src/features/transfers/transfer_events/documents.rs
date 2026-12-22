@@ -94,7 +94,7 @@ impl ZzClawTermApp {
                     properties,
                 ) {
                     effects.forget_properties_inputs = true;
-                    window.close_nya_dialog(cx);
+                    window.close_zzclaw_dialog(cx);
                 }
                 self.shell.set_status(format!(
                     "remote properties updated in {parent_path}: {remote_path}"

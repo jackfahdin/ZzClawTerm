@@ -76,12 +76,12 @@ impl ZzClawTermApp {
                         match event.keystroke.key.as_str() {
                             "enter" => {
                                 if app.submit_mobaxterm_password(window, cx) {
-                                    window.close_nya_dialog(cx);
+                                    window.close_zzclaw_dialog(cx);
                                 }
                             }
                             "escape" => {
                                 app.cancel_mobaxterm_password(cx);
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                             }
                             _ => return,
                         }
@@ -160,12 +160,12 @@ impl ZzClawTermApp {
                         match event.keystroke.key.as_str() {
                             "enter" => {
                                 if app.submit_windterm_password(window, cx) {
-                                    window.close_nya_dialog(cx);
+                                    window.close_zzclaw_dialog(cx);
                                 }
                             }
                             "escape" => {
                                 app.cancel_windterm_password(cx);
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                             }
                             _ => return,
                         }

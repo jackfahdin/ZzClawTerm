@@ -30,7 +30,7 @@ fn fixture<'a>(
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     (app, workspace, cx)
 }
@@ -180,7 +180,7 @@ fn delete_then_enter_confirms_the_selected_file_and_shift_tab_can_cancel(cx: &mu
         draw_file_manager(cx);
         cx.simulate_keystrokes("delete");
         draw_file_manager(cx);
-        cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
         assert!(
             file.exists(),
             "opening confirmation must not delete the target"
@@ -197,7 +197,7 @@ fn delete_then_enter_confirms_the_selected_file_and_shift_tab_can_cancel(cx: &mu
         });
         cx.simulate_event(KeyUpEvent { keystroke });
         draw_file_manager(cx);
-        cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
         if cancel {
             assert!(
                 file.exists(),

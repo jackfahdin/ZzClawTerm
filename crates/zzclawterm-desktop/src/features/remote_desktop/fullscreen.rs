@@ -22,7 +22,7 @@ use gpui::{
     WeakEntity, Window, div, prelude::*, rgb,
 };
 use zzclawterm_ui::child_window::shell::{CHILD_WINDOW_KEY_CONTEXT, ChildWindowCloseHandler};
-use zzclawterm_ui::{ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawWindowHandle, zzclaw_root};
 
 mod toolbar;
 
@@ -464,7 +464,7 @@ fn open_fullscreen_window_now(app: Entity<ZzClawTermApp>, session_id: String, cx
             });
             let view =
                 cx.new(|cx| RemoteDesktopFullscreenWindow::new(view_app, view_session, window, cx));
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
 
     app.update(cx, |app, cx| match result {

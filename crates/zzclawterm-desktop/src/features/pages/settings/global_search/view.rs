@@ -440,7 +440,7 @@ impl ZzClawTermApp {
             || key.modifiers.alt
             || self.active_workspace_tab().as_deref()
                 != Some(crate::models::WorkspaceTabId::settings_key().as_str())
-            || window.has_active_nya_dialog(cx)
+            || window.has_active_zzclaw_dialog(cx)
             || self.settings.theme_designer().open
             || self.settings.keybinding_recording().is_some()
         {

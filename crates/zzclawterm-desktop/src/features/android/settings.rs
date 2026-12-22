@@ -366,7 +366,7 @@ mod tests {
         });
         let host = cx.new(|_| Host(app.clone()));
         let (_, vcx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(host.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host.clone(), window, cx));
         vcx.update(|window, cx| {
             window.activate_window();
             let _ = window.draw(cx);
@@ -401,7 +401,7 @@ mod tests {
         vcx.run_until_parked();
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
-                assert!(!window.has_active_nya_dialog(cx));
+                assert!(!window.has_active_zzclaw_dialog(cx));
                 let screen = &app.android.screens["fixture"];
                 assert!(screen.settings_draft.is_none());
                 assert_eq!(screen.settings.max_fps, 30);

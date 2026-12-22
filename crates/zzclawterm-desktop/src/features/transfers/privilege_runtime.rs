@@ -257,7 +257,7 @@ impl ZzClawTermApp {
                 cx.defer(move |cx| {
                     let _ = origin.update(cx, |_, window, cx| {
                         if dialog.is_top(window, cx) {
-                            window.close_nya_dialog(cx);
+                            window.close_zzclaw_dialog(cx);
                         }
                     });
                 });
@@ -394,7 +394,7 @@ impl ZzClawTermApp {
             .finish_file_sudo(&session, generation, result.ok());
         if !accepted {
             self.cancel_file_sudo_prompt(cx);
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
             return;
         }
         if let Some(error) = error {
@@ -408,7 +408,7 @@ impl ZzClawTermApp {
         } else {
             self.transfer.sudo_prompt = None;
             self.forget_text_inputs(PASSWORD_INPUT);
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
         }
         self.refresh_file_privilege_views(&session, cx);
         cx.notify();

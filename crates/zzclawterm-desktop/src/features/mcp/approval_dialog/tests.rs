@@ -9,7 +9,7 @@ use gpui::{
 };
 use zzclawterm_core::{AiPermissionMode, CapabilityScope};
 use zzclawterm_mcp_protocol::{RpcError, tool};
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, zzclaw_root};
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
@@ -71,7 +71,7 @@ fn host<'a>(
             lower_presses,
             _subscription: cx.observe(&host_app, |_, _, cx| cx.notify()),
         });
-        nya_root(content, window, cx)
+        zzclaw_root(content, window, cx)
     });
     vcx.update(|window, cx| {
         let focus = app.read(cx).terminal.input_focus().clone();
@@ -435,7 +435,7 @@ fn mcp_approval_expiration_under_another_dialog_does_not_close_that_dialog() {
     let _reply = queue(&app, vcx, "one", "echo fixture", true);
     draw(vcx);
     let other = vcx.update(|window, cx| {
-        window.open_tracked_nya_dialog(cx, |dialog, _, _| dialog.title("Other"))
+        window.open_tracked_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Other"))
     });
     draw(vcx);
     vcx.update(|window, cx| {
@@ -461,10 +461,10 @@ fn mcp_approval_expiration_under_another_dialog_does_not_close_that_dialog() {
     draw(vcx);
     assert!(vcx.update(|window, cx| other.is_top(window, cx)));
     assert!(vcx.update(|_, cx| app.read(cx).mcp.capabilities.session_grants.is_empty()));
-    vcx.update(|window, cx| window.close_nya_dialog(cx));
+    vcx.update(|window, cx| window.close_zzclaw_dialog(cx));
     settle(vcx);
     assert!(current_id(&app, vcx).is_none());
-    assert!(!vcx.update(|window, cx| window.has_active_nya_dialog(cx)));
+    assert!(!vcx.update(|window, cx| window.has_active_zzclaw_dialog(cx)));
 }
 
 #[test]
@@ -473,11 +473,11 @@ fn mcp_approval_waits_for_other_dialogs_and_survives_lock_without_a_decision() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
-    vcx.update(|window, cx| window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Existing")));
+    vcx.update(|window, cx| window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Existing")));
     let mut reply = queue(&app, vcx, "one", "echo fixture", true);
     draw(vcx);
     assert!(current_id(&app, vcx).is_none());
-    vcx.update(|window, cx| window.close_nya_dialog(cx));
+    vcx.update(|window, cx| window.close_zzclaw_dialog(cx));
     settle(vcx);
     assert_eq!(current_id(&app, vcx).as_deref(), Some("one"));
     vcx.update(|window, cx| {
@@ -485,7 +485,7 @@ fn mcp_approval_waits_for_other_dialogs_and_survives_lock_without_a_decision() {
     });
     settle(vcx);
     assert!(current_id(&app, vcx).is_none());
-    assert!(!vcx.update(|window, cx| window.has_active_nya_dialog(cx)));
+    assert!(!vcx.update(|window, cx| window.has_active_zzclaw_dialog(cx)));
     assert!(matches!(
         reply.try_recv(),
         Err(oneshot::error::TryRecvError::Empty)

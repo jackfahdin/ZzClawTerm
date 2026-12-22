@@ -62,7 +62,7 @@ fn receive_schedules_before_render_and_hidden_owner_releases_credit_without_draw
             .insert("screen".into(), surface.clone());
     });
     let surface_clone = surface.clone();
-    let owner = cx.add_window(move |window, cx| zzclawterm_ui::nya_root(surface_clone, window, cx));
+    let owner = cx.add_window(move |window, cx| zzclawterm_ui::zzclaw_root(surface_clone, window, cx));
     VisualTestContext::from_window(owner.into(), &cx).update(|window, cx| {
         window.draw(cx).clear(cx);
     });
@@ -74,7 +74,7 @@ fn receive_schedules_before_render_and_hidden_owner_releases_credit_without_draw
     let child_app = app.clone();
     let child = cx.add_window(move |window, cx| {
         let view = cx.new(|_| ReadsApp(child_app));
-        zzclawterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::zzclaw_root(view, window, cx)
     });
     VisualTestContext::from_window(child.into(), &cx).update(|window, cx| {
         window.draw(cx).clear(cx);

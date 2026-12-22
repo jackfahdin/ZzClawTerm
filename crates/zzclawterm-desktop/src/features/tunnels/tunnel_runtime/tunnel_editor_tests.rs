@@ -7,7 +7,7 @@ use zzclawterm_core::models::network::TunnelConfig;
 use zzclawterm_store::{
     StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime, store_mutation, store_request,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -77,7 +77,7 @@ fn tunnel_copy_dialog_cancels_reseeds_and_saves_independent_closed_profiles() {
         })).unwrap()], Vec::new());
     });
     let host = cx.new(|_| Host);
-    let (_, cx) = cx.add_window_view(move |window, cx| nya_root(host, window, cx));
+    let (_, cx) = cx.add_window_view(move |window, cx| zzclaw_root(host, window, cx));
     let mut copy_ids = Vec::new();
     for (iteration, save) in [false, true, true].into_iter().enumerate() {
         cx.update(|window, cx| {
@@ -119,7 +119,7 @@ fn tunnel_copy_dialog_cancels_reseeds_and_saves_independent_closed_profiles() {
         let deadline = Instant::now() + Duration::from_secs(10);
         loop {
             draw(cx);
-            if cx.update(|window, cx| !window.has_active_nya_dialog(cx)) {
+            if cx.update(|window, cx| !window.has_active_zzclaw_dialog(cx)) {
                 break;
             }
             assert!(Instant::now() < deadline, "tunnel dialog did not close");
@@ -163,7 +163,7 @@ fn tunnel_copy_dialog_cancels_reseeds_and_saves_independent_closed_profiles() {
             );
         })
     });
-    assert!(!cx.update(|window, cx| window.has_active_nya_dialog(cx)));
+    assert!(!cx.update(|window, cx| window.has_active_zzclaw_dialog(cx)));
 }
 
 #[test]

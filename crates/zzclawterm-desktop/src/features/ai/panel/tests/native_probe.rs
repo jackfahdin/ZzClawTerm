@@ -217,7 +217,7 @@ fn ai_process_native_probe() {
                             width: 320.,
                             height: 1100.,
                         });
-                        cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
+                        cx.new(|cx| zzclawterm_ui::zzclaw_root(host, window, cx))
                     },
                 )
                 .unwrap();

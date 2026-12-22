@@ -6,7 +6,7 @@ use gpui::{App, Font, Global, Hsla, Pixels, font, hsla, px, rgb, transparent_bla
 use gpui_kit::component::scroll::ScrollbarMode;
 use gpui_kit::component::{Theme, ThemeMode, ThemeTokens};
 
-use crate::root::refresh_nya_root_fonts;
+use crate::root::refresh_zzclaw_root_fonts;
 use crate::theme::ThemePalette;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -269,7 +269,7 @@ pub fn apply_component_theme(
         }
     }
     gpui_base::Theme::global_mut(cx).tokens.shadow = shadows;
-    refresh_nya_root_fonts(ui_font, cx);
+    refresh_zzclaw_root_fonts(ui_font, cx);
     // The assignments above changed the component colors but requested no
     // repaint: `Theme::change` runs only on a light/dark flip, so a same-mode
     // theme switch (dark -> dark) left already-rendered windows on the old

@@ -165,7 +165,7 @@ fn mstsc_start_keeps_the_current_input_focus_even_when_launch_validation_fails()
     });
     let (_, cx) = cx.add_window_view(move |window, cx| {
         let view = cx.new(|_| FocusHost(focus));
-        zzclawterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::zzclaw_root(view, window, cx)
     });
     cx.update(|window, cx| {
         let _ = window.draw(cx);

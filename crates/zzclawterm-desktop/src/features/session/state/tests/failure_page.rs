@@ -4,7 +4,7 @@ use gpui::{
 };
 use zzclawterm_remote_desktop::{RdpErrorKind, RemoteDesktopViewState};
 use zzclawterm_transport::{LocalSessionConfig, SessionKind};
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
 use super::{failed_start, pending};
 use crate::features::ZzClawTermApp;
@@ -280,9 +280,9 @@ fn failure_page_does_not_take_enter_from_a_modal_dialog() {
             other_focus: cx.focus_handle(),
         }
     });
-    let (_, cx) = cx.add_window_view(move |window, cx| nya_root(fixture.clone(), window, cx));
+    let (_, cx) = cx.add_window_view(move |window, cx| zzclaw_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
-        window.open_nya_dialog(cx, |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, |dialog, _, _| {
             dialog.title("Test modal").content("Keep dialog focus")
         });
     });
@@ -290,7 +290,7 @@ fn failure_page_does_not_take_enter_from_a_modal_dialog() {
     press_enter(cx);
     assert_eq!(failed_id(&app, cx), "failure");
     cx.update(|window, cx| {
-        window.close_all_nya_dialogs(cx);
+        window.close_all_zzclaw_dialogs(cx);
         app.update(cx, |app, cx| {
             window.focus(app.terminal.input_focus(), cx);
             cx.notify();

@@ -16,7 +16,7 @@ use zzclawterm_core::{
     themes::appearance::ThemeMode,
 };
 use zzclawterm_store::ConnectionStore;
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 
 use super::AutomationPage;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -220,7 +220,7 @@ fn automation_native_probe() {
                     },
                     |window, cx| {
                         let view = cx.new(|_| CaptureParent);
-                        cx.new(|cx| nya_root(view, window, cx))
+                        cx.new(|cx| zzclaw_root(view, window, cx))
                     },
                 )
                 .expect("open capture owner window");

@@ -5,7 +5,7 @@ use gpui::{
 
 use crate::ZzClawScrollable as _;
 use crate::markdown::{ZzClawMarkdown, ZzClawMarkdownImagePolicy};
-use crate::root::nya_root;
+use crate::root::zzclaw_root;
 use crate::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
 use crate::theme::theme_palette;
 
@@ -99,7 +99,7 @@ impl Render for PreviewFixture {
 fn document_preview_renders_mixed_markdown_and_copies_readable_content(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| PreviewFixture::new(DOCUMENT, cx));
-    let (_, vcx) = cx.add_window_view(|window, cx| nya_root(fixture.clone(), window, cx));
+    let (_, vcx) = cx.add_window_view(|window, cx| zzclaw_root(fixture.clone(), window, cx));
     vcx.run_until_parked();
     vcx.update(|window, cx| {
         let _ = window.draw(cx);
@@ -136,7 +136,7 @@ fn document_preview_renders_mixed_markdown_and_copies_readable_content(cx: &mut 
 fn preview_unmount_and_remount_keep_state_without_reparsing(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| PreviewFixture::new(DOCUMENT, cx));
-    let (_, vcx) = cx.add_window_view(|window, cx| nya_root(fixture.clone(), window, cx));
+    let (_, vcx) = cx.add_window_view(|window, cx| zzclaw_root(fixture.clone(), window, cx));
     vcx.run_until_parked();
     let commits = fixture.read_with(vcx, |view, _| view.commits);
     for visible in [false, true, false, true] {

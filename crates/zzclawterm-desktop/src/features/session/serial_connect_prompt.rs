@@ -126,7 +126,7 @@ impl ZzClawTermApp {
             let _ = ZzClawTermApp::update_in_main_window(&app, cx, |app, window, cx| {
                 if app.session.active_id() == Some(session_id.as_str())
                     && app.session.start_reconnect_failure(&session_id).is_some()
-                    && !window.has_active_nya_dialog(cx)
+                    && !window.has_active_zzclaw_dialog(cx)
                 {
                     app.open_serial_reconnect_prompt(session_id, cx);
                 }

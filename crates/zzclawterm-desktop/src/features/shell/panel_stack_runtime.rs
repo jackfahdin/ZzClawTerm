@@ -24,7 +24,7 @@ use zzclawterm_ui::presentation::{
     conversation_panel_header_with_actions_with_metrics, panel_header_with_actions_with_metrics,
 };
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawTooltip, nya_popup_is_active,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawTooltip, zzclaw_popup_is_active,
 };
 
 use super::state::{FloatingPressSource, PANEL_STACK_MIN_HEIGHT};
@@ -311,8 +311,8 @@ impl ZzClawTermApp {
         cx: &mut App,
     ) -> bool {
         window.has_active_prompt()
-            || window.has_active_nya_dialog(cx)
-            || nya_popup_is_active(window, cx)
+            || window.has_active_zzclaw_dialog(cx)
+            || zzclaw_popup_is_active(window, cx)
             || self.ai.transient_menus_are_open()
             || self.remote_ops.docker_menus_open()
             || self.shell.open_tabs_menu_is_open()
@@ -404,8 +404,8 @@ impl ZzClawTermApp {
         if !self.shell.panel_is_floating()
             || !self.ai.transient_menus_are_open()
             || window.has_active_prompt()
-            || window.has_active_nya_dialog(cx)
-            || nya_popup_is_active(window, cx)
+            || window.has_active_zzclaw_dialog(cx)
+            || zzclaw_popup_is_active(window, cx)
         {
             return;
         }

@@ -39,7 +39,7 @@ impl ZzClawTermApp {
     ) {
         if self.security.screen_locked()
             || self.settings.config_path_prompt_active()
-            || window.has_active_nya_dialog(cx)
+            || window.has_active_zzclaw_dialog(cx)
         {
             self.shell.set_status(t!("settings.backupOrSyncPromptOpen"));
             cx.notify();
@@ -55,7 +55,7 @@ impl ZzClawTermApp {
     ) {
         if self.security.screen_locked()
             || self.settings.config_path_prompt_active()
-            || window.has_active_nya_dialog(cx)
+            || window.has_active_zzclaw_dialog(cx)
         {
             self.shell.set_status(t!("settings.backupOrSyncPromptOpen"));
             cx.notify();
@@ -249,7 +249,7 @@ impl ZzClawTermApp {
                             match result {
                                 Ok(prepared) => {
                                     app.settings.end_snapshot_dialog();
-                                    window.close_nya_dialog(cx);
+                                    window.close_zzclaw_dialog(cx);
                                     app.open_portable_import_confirm(prepared, window, cx);
                                 }
                                 Err(error) => {
@@ -342,12 +342,12 @@ impl ZzClawTermApp {
         match keystroke.key.as_str() {
             "enter" => {
                 if self.submit_snapshot_password_prompt(window, cx) {
-                    window.close_nya_dialog(cx);
+                    window.close_zzclaw_dialog(cx);
                 }
             }
             "escape" => {
                 self.cancel_snapshot_password_prompt(cx);
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
             }
             _ => return false,
         }
@@ -482,7 +482,7 @@ impl ZzClawTermApp {
                     match selection {
                         Ok(path)
                             if !app.security.screen_locked()
-                                && !window.has_active_nya_dialog(cx) =>
+                                && !window.has_active_zzclaw_dialog(cx) =>
                         {
                             app.open_snapshot_password_dialog(
                                 SnapshotPasswordPromptKind::Import,
@@ -1037,7 +1037,7 @@ mod tests {
         cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
 
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -1082,7 +1082,7 @@ mod tests {
         cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.prompt_encrypted_portable_snapshot_import(window, cx);
@@ -1099,7 +1099,7 @@ mod tests {
                 if before_selection {
                     assert!(app.security.screen_locked());
                     assert!(
-                        !window.has_active_nya_dialog(cx),
+                        !window.has_active_zzclaw_dialog(cx),
                         "picker opened dialog while locked"
                     );
                     return;
@@ -1107,7 +1107,7 @@ mod tests {
                 assert!(app.settings.snapshot_password_prompt_active());
                 app.apply_shared_screen_lock(true, window, cx);
                 app.apply_shared_screen_lock(false, window, cx);
-                assert!(!window.has_active_nya_dialog(cx));
+                assert!(!window.has_active_zzclaw_dialog(cx));
                 app.prompt_encrypted_portable_snapshot_import(window, cx);
                 assert!(!app.settings.snapshot_password_prompt_active());
                 assert!(app.settings.pending_portable_import_path().is_none());
@@ -1137,7 +1137,7 @@ mod tests {
         cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture, window, cx));
         let path =
             (kind == SnapshotPasswordPromptKind::Import).then(|| dir.path().join("backup.nya"));
         cx.update(|window, cx| {
@@ -1161,7 +1161,7 @@ mod tests {
         let check_error = |cx: &mut gpui::VisualTestContext| {
             cx.run_until_parked();
             cx.update(|window, cx| {
-                assert!(window.has_active_nya_dialog(cx));
+                assert!(window.has_active_zzclaw_dialog(cx));
                 let app = app.read(cx);
                 assert!(app.settings.snapshot_password_prompt_active());
                 assert!(!app.settings.snapshot_validating());
@@ -1212,7 +1212,7 @@ mod tests {
         cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
         let path = dir.path().join("backup.nya");
         let mut snapshot = zzclawterm_core::RawPortableSnapshot::backup("test", "1");
         snapshot.recalculate_hash().unwrap();
@@ -1245,7 +1245,7 @@ mod tests {
                 cx.run_until_parked();
             }
             cx.update(|window, cx| {
-                assert!(window.has_active_nya_dialog(cx));
+                assert!(window.has_active_zzclaw_dialog(cx));
                 let settings = &app.read(cx).settings;
                 if password == "wrong" {
                     assert!(settings.snapshot_validation_error().is_some());

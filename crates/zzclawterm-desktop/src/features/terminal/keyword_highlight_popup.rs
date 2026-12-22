@@ -29,7 +29,7 @@ use zzclawterm_ui::{
     ChildWindowSlot, ColorSelect, IconName, ZzClawButton, ZzClawButtonVariant, ZzClawColorPickerEvent,
     ZzClawColorPickerState, ZzClawIcon, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState, ZzClawList,
     ZzClawListState as ListState, ZzClawScrollable, ZzClawTooltip, ZzClawWindowHandle, activate_child_window,
-    nya_root,
+    zzclaw_root,
 };
 use rust_i18n::t;
 use std::collections::{HashMap, HashSet};
@@ -303,7 +303,7 @@ fn open_editor(app: Entity<ZzClawTermApp>, session_id: String, prefill: String, 
                 weak.update(cx, |editor, cx| editor.request_close(cx))
                     .unwrap_or(true)
             });
-            cx.new(|cx| nya_root(editor, window, cx))
+            cx.new(|cx| zzclaw_root(editor, window, cx))
         });
     app.update(cx, |app, _| match result {
         Ok(handle) => app.terminal.keyword_popup.window.finish_open(handle),
@@ -3057,7 +3057,7 @@ mod native_probe {
                                     )
                                 });
                                 *slot.borrow_mut() = Some(editor.clone());
-                                cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
+                                cx.new(|cx| zzclawterm_ui::zzclaw_root(editor, window, cx))
                             },
                         )
                         .unwrap()

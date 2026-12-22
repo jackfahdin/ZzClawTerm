@@ -57,7 +57,7 @@ pub fn init_key_bindings(cx: &mut App) {
 /// binds its own dismissal; closing the whole window out from under it would
 /// lose whatever the dialog was asking about.
 pub fn child_window_close_is_blocked(window: &mut Window, cx: &mut App) -> bool {
-    window.has_active_nya_dialog(cx)
+    window.has_active_zzclaw_dialog(cx)
 }
 
 /// What a child window does when asked to close, from the header or the keyboard.

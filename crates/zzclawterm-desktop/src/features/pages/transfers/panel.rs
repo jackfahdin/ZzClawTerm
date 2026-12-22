@@ -459,7 +459,7 @@ mod tests {
         let host_app = app.clone();
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| AppHost { app: host_app });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         let vcx: &mut VisualTestContext = vcx;
         vcx.update(|window, _| window.activate_window());
@@ -3161,7 +3161,7 @@ mod tests {
         use zzclawterm_files::sftp_transfer_types::{
             SftpDuplicateDecision, SftpDuplicateRequest, SftpTransferDirection,
         };
-        use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+        use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
         let test_dir = TestConfigDir::new("zzclawterm-transfer-duplicate");
         let mut cx = TestAppContext::single();
@@ -3174,7 +3174,7 @@ mod tests {
         let host_app = app.clone();
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| AppHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         let vcx: &mut VisualTestContext = vcx;
         vcx.update(|window, cx| {
@@ -3209,7 +3209,7 @@ mod tests {
 
         vcx.update(|window, cx| {
             assert!(
-                window.has_active_nya_dialog(cx),
+                window.has_active_zzclaw_dialog(cx),
                 "冲突必须主动打开全局对话框"
             );
             assert!(
@@ -3255,7 +3255,7 @@ mod tests {
         press_enter(vcx);
         vcx.run_until_parked();
         vcx.update(|window, cx| {
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             assert_eq!(
                 app.read(cx)
                     .session
@@ -3280,7 +3280,7 @@ mod tests {
             SftpDuplicateDecision::Overwrite
         );
         vcx.update(|window, cx| {
-            assert!(window.has_active_nya_dialog(cx), "第二个冲突应自动接续");
+            assert!(window.has_active_zzclaw_dialog(cx), "第二个冲突应自动接续");
             assert_eq!(
                 app.read(cx)
                     .session
@@ -3295,7 +3295,7 @@ mod tests {
         vcx.run_until_parked();
         // 其它后台流程可能直接关闭窗口级对话框，gpui-kit 此时不会调用
         // `on_close`；生命周期兜底仍需释放第二个阻塞中的 resolver。
-        vcx.update(|window, cx| window.close_nya_dialog(cx));
+        vcx.update(|window, cx| window.close_zzclaw_dialog(cx));
         vcx.run_until_parked();
         vcx.update(|window, cx| {
             _ = window.draw(cx);
@@ -3309,7 +3309,7 @@ mod tests {
             SftpDuplicateDecision::Skip
         );
         vcx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(app.read(cx).session.prompt_active_duplicate().is_none());
         });
     }
@@ -3320,7 +3320,7 @@ mod tests {
         use zzclawterm_files::sftp_transfer_types::{
             SftpDuplicateDecision, SftpDuplicateRequest, SftpTransferDirection,
         };
-        use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+        use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
         let test_dir = TestConfigDir::new("zzclawterm-transfer-duplicate-batch");
         let mut cx = TestAppContext::single();
@@ -3330,7 +3330,7 @@ mod tests {
         let host_app = app.clone();
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| AppHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         let vcx: &mut VisualTestContext = vcx;
         vcx.update(|window, cx| {
@@ -3379,7 +3379,7 @@ mod tests {
             SftpDuplicateDecision::Overwrite
         );
         vcx.update(|window, cx| {
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             assert_eq!(
                 app.read(cx)
                     .session
@@ -3407,7 +3407,7 @@ mod tests {
             SftpDuplicateDecision::Skip
         );
         vcx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(app.read(cx).session.prompt_active_duplicate().is_none());
         });
     }

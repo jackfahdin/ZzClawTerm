@@ -2,7 +2,7 @@ use gpui::{
     AppContext as _, Context, FocusHandle, InteractiveElement as _, IntoElement, Render,
     Styled as _, TestAppContext, VisualTestContext, Window, div, px,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, zzclaw_root};
 
 use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -51,7 +51,7 @@ fn creation_dialogs_focus_names_once_restore_focus_and_reopen_empty() {
             focus: cx.focus_handle(),
         });
         let previous_focus = cx.update(|cx| host.read(cx).focus.clone());
-        let (_, cx) = cx.add_window_view(move |window, cx| nya_root(host, window, cx));
+        let (_, cx) = cx.add_window_view(move |window, cx| zzclaw_root(host, window, cx));
         let input_id = if folder {
             "transfer.new-folder.name"
         } else {
@@ -94,7 +94,7 @@ fn creation_dialogs_focus_names_once_restore_focus_and_reopen_empty() {
         cx.simulate_keystrokes("escape");
         draw(cx);
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(previous_focus.is_focused(window));
             assert!(app.read(cx).existing_text_input(input_id).is_none());
             app.update(cx, |app, cx| open_creation_dialog(app, folder, window, cx));
@@ -108,7 +108,7 @@ fn creation_dialogs_focus_names_once_restore_focus_and_reopen_empty() {
         // An empty name must leave the dialog open rather than starting a job.
         cx.simulate_keystrokes("enter");
         draw(cx);
-        cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     }
 }
 
@@ -124,7 +124,7 @@ fn creation_dialogs_keep_permission_bits_independent_and_use_full_width_names() 
         let host = cx.new(|cx| Host {
             focus: cx.focus_handle(),
         });
-        let (_, cx) = cx.add_window_view(move |window, cx| nya_root(host, window, cx));
+        let (_, cx) = cx.add_window_view(move |window, cx| zzclaw_root(host, window, cx));
         cx.update(|window, cx| {
             app.update(cx, |app, cx| open_creation_dialog(app, folder, window, cx))
         });

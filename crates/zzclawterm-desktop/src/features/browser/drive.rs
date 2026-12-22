@@ -122,7 +122,7 @@ impl ZzClawTermApp {
             active.as_deref() == Some(WorkspaceTabId::Browser(id.clone()).layout_key().as_str())
         });
         let dialog =
-            window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
+            window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
         let obscured = self.browser_surface_obscured(dialog, cx);
         let context = SurfaceContext {
             active,
@@ -160,7 +160,7 @@ impl ZzClawTermApp {
         // Re-read overlay and tab state: a queued layout must never show a tab
         // that was closed, switched away from, or covered in the meantime.
         let dialog =
-            window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
+            window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
         let obscured = self.browser_surface_obscured(dialog, cx);
         if self.drive_browser_tabs(window, obscured, cx) {
             cx.notify();
@@ -568,8 +568,8 @@ impl ZzClawTermApp {
                 || obscured
                 || !shortcut_source_is_active(&id, self.active_workspace_tab().as_deref())
                 || revision != crate::shortcuts::keymap_revision(cx)
-                || window.has_active_nya_dialog(cx)
-                || zzclawterm_ui::nya_popup_is_active(window, cx)
+                || window.has_active_zzclaw_dialog(cx)
+                || zzclawterm_ui::zzclaw_popup_is_active(window, cx)
                 || self.root_overlay_visibility(cx).blocks_workspace_focus()
             {
                 continue;
@@ -594,8 +594,8 @@ impl ZzClawTermApp {
                 // An in-place command (zoom, layout, etc.) leaves typing in
                 // the page. Release only when the action actually takes focus.
                 if !shortcut_source_is_active(&id, self.active_workspace_tab().as_deref())
-                    || window.has_active_nya_dialog(cx)
-                    || zzclawterm_ui::nya_popup_is_active(window, cx)
+                    || window.has_active_zzclaw_dialog(cx)
+                    || zzclawterm_ui::zzclaw_popup_is_active(window, cx)
                     || self.root_overlay_visibility(cx).blocks_workspace_focus()
                 {
                     let active = self.active_workspace_tab();

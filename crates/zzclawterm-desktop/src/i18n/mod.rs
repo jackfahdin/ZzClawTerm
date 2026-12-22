@@ -3,7 +3,7 @@ pub(crate) use zzclawterm_i18n::{
     apply_locale, available_locales, detect_system_locale, locale_display_name, normalize_locale,
 };
 pub(crate) fn configure_input_labels(cx: &mut gpui::App) {
-    zzclawterm_ui::set_nya_input_label_provider(
+    zzclawterm_ui::set_zzclaw_input_label_provider(
         || {
             zzclawterm_ui::ZzClawInputLabels::new(
                 rust_i18n::t!("input.showSecret"),

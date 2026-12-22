@@ -8,7 +8,7 @@ use gpui::{
 };
 use zzclawterm_app::assets::ZzClawTermAssets;
 use zzclawterm_ui::{
-    ZzClawSelect, ZzClawSelectOption, ZzClawSelectState, apply_component_theme, nya_root, theme_palette,
+    ZzClawSelect, ZzClawSelectOption, ZzClawSelectState, apply_component_theme, zzclaw_root, theme_palette,
 };
 
 struct FontPicker {
@@ -103,7 +103,7 @@ fn main() {
                             .searchable(true)
                         }),
                     });
-                    cx.new(|cx| nya_root(view, window, cx))
+                    cx.new(|cx| zzclaw_root(view, window, cx))
                 },
             )
             .expect("open font picker QA window");

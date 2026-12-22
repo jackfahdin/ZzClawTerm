@@ -72,7 +72,7 @@ impl ZzClawTermApp {
         else {
             return;
         };
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
         if let Some(connection) = index.and_then(|index| connections.get(index)).cloned() {
             let mode = match &request {
                 zzclawterm_core::activation::ExternalConnectionRequest::Ssh {

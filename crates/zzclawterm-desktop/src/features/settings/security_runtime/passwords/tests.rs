@@ -7,7 +7,7 @@ use gpui::{
 };
 use zzclawterm_core::models::credentials::PasswordUpdate;
 use zzclawterm_store::{ConnectionStore, StoreDomain};
-use zzclawterm_ui::{ZzClawInputState, nya_root};
+use zzclawterm_ui::{ZzClawInputState, zzclaw_root};
 
 use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -47,7 +47,7 @@ fn hosted_app(cx: &mut TestAppContext, root: &Path) -> (Entity<ZzClawTermApp>, V
     });
     let window = cx.add_window(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     (app, VisualTestContext::from_window(window.into(), cx))
 }

@@ -865,7 +865,7 @@ impl NoteEditor {
         let original_content = content.clone();
         let original_range = start..end;
         let original_reversed = self.editor.read(cx).selection_reversed(cx);
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let confirm_label = label.clone();
             let confirm_url = url.clone();
             let confirm_editor = editor.clone();

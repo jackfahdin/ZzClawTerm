@@ -5,7 +5,7 @@ use gpui::{
 };
 use zzclawterm_core::NoteDocument;
 use zzclawterm_notes_gpui::editor::NoteViewMode;
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 
 use super::NoteEditor;
 use super::navigation::{NoteSurface, map_scroll};
@@ -75,7 +75,7 @@ fn with_note(
             editor.set_view_mode(mode, cx);
         });
         editor = Some(view.clone());
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     vcx.simulate_resize(size(px(width), px(600.)));
     draw(vcx);

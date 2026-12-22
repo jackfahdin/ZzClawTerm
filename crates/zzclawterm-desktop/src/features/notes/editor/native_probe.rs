@@ -89,7 +89,7 @@ fn notes_editor_native_probe() {
                                     editor.set_view_mode(mode, cx);
                                     editor.layout.outline_visible = outline;
                                 });
-                                cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
+                                cx.new(|cx| zzclawterm_ui::zzclaw_root(editor, window, cx))
                             },
                         )
                         .unwrap()

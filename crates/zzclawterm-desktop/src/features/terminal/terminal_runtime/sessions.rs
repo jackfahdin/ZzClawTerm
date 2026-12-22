@@ -811,7 +811,7 @@ mod tests {
                 },
                 |window, cx| {
                     let content = cx.new(|_| EmptyView);
-                    cx.new(|cx| zzclawterm_ui::nya_root(content, window, cx))
+                    cx.new(|cx| zzclawterm_ui::zzclaw_root(content, window, cx))
                 },
             )
             .unwrap()

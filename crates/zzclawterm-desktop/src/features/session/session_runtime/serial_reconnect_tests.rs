@@ -128,7 +128,7 @@ fn serial_reconnect_failure_does_not_open_a_picker_for_an_inactive_or_closed_ses
         });
         cx.run_until_parked();
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             app.read_with(cx, |app, _| {
                 assert!(app.session.dialogs.serial_connect_prompt().is_none());
                 assert_eq!(app.session.start.pending_count(), 0);

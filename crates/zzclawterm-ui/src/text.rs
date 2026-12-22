@@ -263,7 +263,7 @@ impl ZzClawTextState {
             })
             .on_mouse_down_out(move |event, window, cx| {
                 if event.button == gpui::MouseButton::Left
-                    && !crate::menu::nya_popup_is_active(window, cx)
+                    && !crate::menu::zzclaw_popup_is_active(window, cx)
                 {
                     outside_state.clear_retained_selection(cx);
                 }
@@ -640,7 +640,7 @@ impl ZzClawTextScope {
             .child(retention::SelectionRetention::new(self.clone(), element))
             .on_mouse_down_out(move |event, window, cx| {
                 if event.button == gpui::MouseButton::Left
-                    && !crate::menu::nya_popup_is_active(window, cx)
+                    && !crate::menu::zzclaw_popup_is_active(window, cx)
                 {
                     for state in outside_scope.0.borrow().iter() {
                         state.clear_retained_selection(cx);

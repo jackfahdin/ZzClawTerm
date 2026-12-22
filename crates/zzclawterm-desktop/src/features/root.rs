@@ -1543,7 +1543,7 @@ fn floating_panel_layer(present_above_native: bool, panel: AnyElement) -> AnyEle
     // Keep that priority: this panel paints after them, its nested resize handle
     // paints after the panel, and app overlays at priority 1 remain above both.
     let panel = if present_above_native {
-        zzclawterm_ui::nya_region_overlay(panel).into_any_element()
+        zzclawterm_ui::zzclaw_region_overlay(panel).into_any_element()
     } else {
         panel
     };

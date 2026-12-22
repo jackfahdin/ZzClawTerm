@@ -40,7 +40,7 @@ impl ZzClawTermApp {
             || key.modifiers.alt
             || !self.security.panel_focus.contains_focused(window, cx)
             || self.security.screen_locked()
-            || window.has_active_nya_dialog(cx)
+            || window.has_active_zzclaw_dialog(cx)
             || self.settings.keybinding_recording().is_some()
         {
             return false;
@@ -264,7 +264,7 @@ mod tests {
         });
         let fixture = cx.new(|_| Panel(app.clone()));
         let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture, window, cx));
         draw(cx);
         cx.update(|window, cx| window.focus(&app.read(cx).security.panel_focus.clone(), cx));
         draw(cx);

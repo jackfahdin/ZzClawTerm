@@ -117,14 +117,14 @@ impl ZzClawTermApp {
                 if !current.handle.is_top(window, cx) {
                     return;
                 }
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
             }
             if let Some(current) = self.mcp.approval_dialog.current.take() {
                 current.text.invalidate_selection(cx);
             }
             cx.notify();
         }
-        if blocked || window.has_active_nya_dialog(cx) {
+        if blocked || window.has_active_zzclaw_dialog(cx) {
             return;
         }
         let Some(request) = self.mcp_pending_approval_requests().into_iter().next() else {
@@ -149,7 +149,7 @@ impl ZzClawTermApp {
             cx.new(|cx| ApprovalPart::new(app.clone(), request.request_id.clone(), false, cx));
         let footer =
             cx.new(|cx| ApprovalPart::new(app.clone(), request.request_id.clone(), true, cx));
-        let handle = window.open_tracked_nya_dialog(cx, move |dialog, _, _| {
+        let handle = window.open_tracked_zzclaw_dialog(cx, move |dialog, _, _| {
             dialog
                 .title(t!("ai.mcp.approvalTitle"))
                 .width(720.)
@@ -198,7 +198,7 @@ impl ZzClawTermApp {
             return;
         }
         self.respond_to_mcp_approval(request_id, decision, cx);
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
         if let Some(current) = self.mcp.approval_dialog.current.take() {
             current.text.invalidate_selection(cx);
         }

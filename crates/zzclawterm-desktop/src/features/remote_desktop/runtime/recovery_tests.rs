@@ -6,7 +6,7 @@ use zzclawterm_core::SavedConnection;
 use zzclawterm_remote_desktop::{
     RdpBackend, RdpError, RdpErrorKind, RdpRuntimeEvent, RemoteDesktopViewState,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
 use super::lifecycle::RemoteDesktopRecovery;
 use crate::features::ZzClawTermApp;
@@ -64,7 +64,7 @@ fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mu
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let (_, cx) = cx.add_window_view(move |window, cx| {
         let view = cx.new(|_| RecoveryView(fixture_app));
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     cx.update(|window, cx| {
         app.update(cx, |app, _| {
@@ -91,7 +91,7 @@ fn failure_button_replaces_rejected_password_only_for_the_prepared_launch() {
     cx.simulate_click(button.center(), Modifiers::default());
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         assert!(app.read(cx).remote_desktop.helper_launches.is_empty());
         let _ = window.draw(cx);
     });
@@ -100,7 +100,7 @@ fn failure_button_replaces_rejected_password_only_for_the_prepared_launch() {
     cx.simulate_click(confirm.center(), Modifiers::default());
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         let app = app.read(cx);
         let session = &app.remote_desktop.sessions["rdp"];
         let (config, _) = session
@@ -138,7 +138,7 @@ fn passwordless_network_failure_button_retries_without_a_password_dialog() {
     cx.simulate_click(button.center(), Modifiers::default());
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         let app = app.read(cx);
         let (config, _) = app.remote_desktop.sessions["rdp"]
             .deferred_start
@@ -193,7 +193,7 @@ fn native_backend_button_preserves_system_authentication_without_a_password_prom
     cx.simulate_click(button.center(), Modifiers::default());
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         let app = app.read(cx);
         let (config, _) = app.remote_desktop.sessions["rdp"]
             .deferred_start
@@ -310,7 +310,7 @@ fn logon_failure_never_automatically_retries_or_prompts() {
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         let app = app.read(cx);
         let session = &app.remote_desktop.sessions["rdp"];
         assert_eq!(session.state, RemoteDesktopViewState::Failed);
@@ -349,7 +349,7 @@ fn forced_password_recovery_rejects_a_lost_route_before_prompting() {
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         let app = app.read(cx);
         let session = &app.remote_desktop.sessions["rdp"];
         assert_eq!(session.state, RemoteDesktopViewState::Failed);
@@ -391,7 +391,7 @@ fn no_auth_nla_suppression_applies_only_to_builtin_configuration() {
 fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() {
     use gpui::{AppContext as _, Context, IntoElement, Modifiers, Render, Window};
     use zzclawterm_remote_desktop::RemoteDesktopViewState;
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
     struct EmptyView;
     impl Render for EmptyView {
@@ -408,7 +408,7 @@ fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() 
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| EmptyView);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let id = cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -432,7 +432,7 @@ fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() 
         });
         cx.run_until_parked();
         cx.update(|window, cx| {
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             let _ = window.draw(cx);
         });
         if outcome == "cancel" {
@@ -451,7 +451,7 @@ fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() 
         }
         cx.run_until_parked();
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             let app = app.read(cx);
             assert!(app.remote_desktop.helper_launches.is_empty());
             match outcome {
@@ -572,7 +572,7 @@ fn workspace_window<'a>(
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
         let host = cx.new(|_| WorkspaceViewHost(fixture_app.clone()));
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     let handle = cx.update(|window, _| window.window_handle().downcast().unwrap());
     app.update(cx, |app, _| {

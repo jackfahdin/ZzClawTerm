@@ -5,7 +5,7 @@ use gpui::{
 };
 use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
 use zzclawterm_transport::LocalSessionConfig;
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, zzclaw_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -27,7 +27,7 @@ fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> ZzClaw
     let handle = cx.add_window(move |window, cx| {
         window.focus(&focus, cx);
         let host = cx.new(|_| ParentHost(focus));
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     app.update(cx, |app, _| app.shell.remember_main_window(handle));
     handle
@@ -237,10 +237,10 @@ fn escape_dismisses_delete_confirmation_before_closing_groups_window(cx: &mut Te
         });
     });
     draw(&mut visual);
-    visual.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    visual.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     visual.simulate_keystrokes("escape");
     draw(&mut visual);
-    visual.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+    visual.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
     assert!(app.read_with(cx, |app, _| app.sync_input.window_is_open_or_pending()));
     assert_eq!(app.read_with(cx, |app, _| app.sync_input.groups().len()), 1);
     visual.update(|window, cx| {

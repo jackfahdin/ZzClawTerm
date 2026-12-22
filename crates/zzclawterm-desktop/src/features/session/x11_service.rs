@@ -91,7 +91,7 @@ impl X11Service {
                                         cx,
                                         |_, window, cx| {
                                             if handle.is_top(window, cx) {
-                                                window.close_nya_dialog(cx);
+                                                window.close_zzclaw_dialog(cx);
                                             }
                                         },
                                     );
@@ -103,7 +103,7 @@ impl X11Service {
                                     &target,
                                     cx,
                                     move |app, window, cx| {
-                                        if window.has_active_nya_dialog(cx) {
+                                        if window.has_active_zzclaw_dialog(cx) {
                                             return None;
                                         }
                                         Some(app.open_x11_install_dialog(
@@ -151,7 +151,7 @@ impl X11Service {
                                         cx,
                                         |_, window, cx| {
                                             if handle.is_top(window, cx) {
-                                                window.close_nya_dialog(cx);
+                                                window.close_zzclaw_dialog(cx);
                                                 true
                                             } else {
                                                 false

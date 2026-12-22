@@ -18,7 +18,7 @@ impl Render for EmptyView {
 fn host_window(cx: &mut TestAppContext) -> ZzClawWindowHandle {
     cx.add_window(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        zzclawterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::zzclaw_root(view, window, cx)
     })
 }
 

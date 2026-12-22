@@ -240,7 +240,7 @@ impl ZzClawTermApp {
                             .variant(ZzClawButtonVariant::Secondary)
                             .disabled(x_files.len() != 1)
                             .on_click(cx.listener(move |this, _, window, cx| {
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                                 this.start_serial_upload(
                                     session_x.clone(),
                                     XymodemProtocol::Xmodem,
@@ -254,7 +254,7 @@ impl ZzClawTermApp {
                             .icon("icons/fe/upload.svg")
                             .variant(ZzClawButtonVariant::Secondary)
                             .on_click(cx.listener(move |this, _, window, cx| {
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                                 this.start_serial_upload(
                                     session_y.clone(),
                                     XymodemProtocol::Ymodem,
@@ -268,7 +268,7 @@ impl ZzClawTermApp {
                             .icon("icons/fe/upload.svg")
                             .variant(ZzClawButtonVariant::Secondary)
                             .on_click(cx.listener(move |this, _, window, cx| {
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                                 this.start_zmodem_upload(
                                     session_z.clone(),
                                     click_z_files.clone(),

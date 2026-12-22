@@ -5,7 +5,7 @@ use gpui::{
 };
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_transport::ssh_keys::PublicKeyCopyError;
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
 struct Workspace;
 impl Render for Workspace {
@@ -25,7 +25,7 @@ fn hosted<'a>(
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         let workspace = cx.new(|_| Workspace);
-        nya_root(workspace, window, cx)
+        zzclaw_root(workspace, window, cx)
     });
     cx.update(|_, cx| cx.write_to_clipboard(ClipboardItem::new_string("unchanged".into())));
     (app, cx)
@@ -101,7 +101,7 @@ fn cancelled_locked_or_superseded_copy_cannot_change_clipboard(cx: &mut TestAppC
         })
     });
     cx.run_until_parked();
-    cx.update(|window, cx| window.close_nya_dialog(cx));
+    cx.update(|window, cx| window.close_zzclaw_dialog(cx));
     cx.run_until_parked();
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {

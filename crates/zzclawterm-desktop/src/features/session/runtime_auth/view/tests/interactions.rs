@@ -95,7 +95,7 @@ fn key_editor_above_authentication_owns_pointer_keyboard_and_cancel() {
     install_key(&app, cx);
     click(cx, "ssh-auth-manage-action");
     draw(&app, cx);
-    cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
 
     click(cx, "nya-dialog-action-button");
     draw(&app, cx);
@@ -153,7 +153,7 @@ fn key_editor_above_authentication_owns_pointer_keyboard_and_cancel() {
     draw(&app, cx);
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(app.security.key_editor().is_none());
             assert!(app.drive_pending_focus(window, cx));
             assert!(app.select_is_focused("ssh-auth-key", window, cx));
@@ -192,7 +192,7 @@ fn key_editor_save_failure_keeps_draft_and_success_refreshes_authentication_choi
         assert_eq!(editor.name, "New key");
         assert!(editor.error.is_some());
     });
-    cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
 
     cx.simulate_click(
         point(mode.left() + px(20.), mode.center().y),
@@ -206,7 +206,7 @@ fn key_editor_save_failure_keeps_draft_and_success_refreshes_authentication_choi
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             assert!(app.security.key_editor().is_none());
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert_eq!(app.security.ssh_keys().len(), 1);
             assert_eq!(app.security.ssh_keys()[0].name, "New key");
             let form = app
@@ -307,7 +307,7 @@ fn unlock_above_authentication_resumes_editing_without_restoring_an_expired_prom
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             assert!(app.security.key_editor().is_none());
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(!app.session.prompt_credential_focus_is_pending());
             assert!(!app.drive_pending_focus(window, cx));
         })

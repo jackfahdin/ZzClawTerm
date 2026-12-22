@@ -227,7 +227,7 @@ impl ZzClawTermApp {
         let dialog_session = session.clone();
         let dialog_id = id.clone();
         let return_focus = window.focused(cx);
-        window.open_nya_dialog(cx, move |dialog, _, cx| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, cx| {
             let text = app
                 .upgrade()
                 .and_then(|app| app.read(cx).ai.attachment_preview_text().cloned());

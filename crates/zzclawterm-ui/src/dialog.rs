@@ -140,7 +140,7 @@ impl ZzClawDialog {
         self.inner = self
             .inner
             .button_props(DialogButtonProps::default().ok_text(action_label.clone()))
-            .footer(nya_dialog_action_footer(
+            .footer(zzclaw_dialog_action_footer(
                 action_label,
                 ButtonVariant::Primary,
             ));
@@ -377,7 +377,7 @@ impl RenderOnce for DialogActionButton {
     }
 }
 
-fn nya_dialog_action_footer(
+fn zzclaw_dialog_action_footer(
     action_label: SharedString,
     action_variant: ButtonVariant,
 ) -> DialogFooter {
@@ -391,28 +391,28 @@ fn nya_dialog_action_footer(
 }
 
 pub trait ZzClawDialogWindowExt {
-    fn open_nya_dialog<F>(&mut self, cx: &mut App, build: F)
+    fn open_zzclaw_dialog<F>(&mut self, cx: &mut App, build: F)
     where
         F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static;
 
-    fn open_tracked_nya_dialog<F>(&mut self, cx: &mut App, build: F) -> ZzClawDialogHandle
+    fn open_tracked_zzclaw_dialog<F>(&mut self, cx: &mut App, build: F) -> ZzClawDialogHandle
     where
         F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static;
 
-    fn has_active_nya_dialog(&mut self, cx: &mut App) -> bool;
-    fn close_nya_dialog(&mut self, cx: &mut App);
-    fn close_all_nya_dialogs(&mut self, cx: &mut App);
+    fn has_active_zzclaw_dialog(&mut self, cx: &mut App) -> bool;
+    fn close_zzclaw_dialog(&mut self, cx: &mut App);
+    fn close_all_zzclaw_dialogs(&mut self, cx: &mut App);
 }
 
 impl ZzClawDialogWindowExt for Window {
-    fn open_nya_dialog<F>(&mut self, cx: &mut App, build: F)
+    fn open_zzclaw_dialog<F>(&mut self, cx: &mut App, build: F)
     where
         F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static,
     {
-        self.open_tracked_nya_dialog(cx, build);
+        self.open_tracked_zzclaw_dialog(cx, build);
     }
 
-    fn open_tracked_nya_dialog<F>(&mut self, cx: &mut App, build: F) -> ZzClawDialogHandle
+    fn open_tracked_zzclaw_dialog<F>(&mut self, cx: &mut App, build: F) -> ZzClawDialogHandle
     where
         F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static,
     {
@@ -443,9 +443,9 @@ impl ZzClawDialogWindowExt for Window {
         handle
     }
 
-    fn has_active_nya_dialog(&mut self, cx: &mut App) -> bool {
+    fn has_active_zzclaw_dialog(&mut self, cx: &mut App) -> bool {
         // `gpui-kit` reads its `Root` with an `expect`, so asking a window
-        // that was not built with `nya_root` panics rather than answering. A
+        // that was not built with `zzclaw_root` panics rather than answering. A
         // window with no component root has no dialog, which is the answer every
         // caller wants.
         if self.root::<crate::root::ZzClawRoot>().flatten().is_none() {
@@ -454,11 +454,11 @@ impl ZzClawDialogWindowExt for Window {
         self.has_active_dialog(cx)
     }
 
-    fn close_nya_dialog(&mut self, cx: &mut App) {
+    fn close_zzclaw_dialog(&mut self, cx: &mut App) {
         self.close_dialog(cx);
     }
 
-    fn close_all_nya_dialogs(&mut self, cx: &mut App) {
+    fn close_all_zzclaw_dialogs(&mut self, cx: &mut App) {
         self.close_all_dialogs(cx);
     }
 }

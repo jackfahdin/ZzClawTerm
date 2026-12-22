@@ -5,7 +5,7 @@ use gpui::{
     Window, div,
 };
 use zzclawterm_core::models::credentials::{CredentialAuthSource, SavedPassword};
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 
 struct Host;
 impl Render for Host {
@@ -37,7 +37,7 @@ fn hosted_app(
     });
     let window = cx.add_window(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     (app, VisualTestContext::from_window(window.into(), cx))
 }

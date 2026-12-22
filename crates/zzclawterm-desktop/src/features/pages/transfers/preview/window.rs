@@ -28,7 +28,7 @@ use gpui::{
     uniform_list,
 };
 use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState};
-use zzclawterm_ui::{ZzClawScrollable, ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawWindowHandle, zzclaw_root};
 
 use crate::features::transfers::RemoteTextEditor;
 use crate::features::{
@@ -708,7 +708,7 @@ fn open_remote_file_preview_window_now_from_app(app: Entity<ZzClawTermApp>, cx: 
                 })
             });
             let view = cx.new(|cx| RemoteFilePreviewWindow::new(view_app, chrome, cx));
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
 
     app.update(cx, |app, cx| match result {

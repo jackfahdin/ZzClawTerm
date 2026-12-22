@@ -110,7 +110,7 @@ fn agent_settings_native_probe() {
                         move |window, cx| {
                             let panel = app.read(cx).settings_panel.clone();
                             let host = cx.new(|_| AgentSectionHost { panel, width });
-                            cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
+                            cx.new(|cx| zzclawterm_ui::zzclaw_root(host, window, cx))
                         },
                     )
                     .unwrap()

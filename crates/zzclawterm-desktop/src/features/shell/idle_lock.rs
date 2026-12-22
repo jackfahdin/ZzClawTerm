@@ -63,7 +63,7 @@ mod tests {
         let workspace = WorkspaceId::new();
         let window = cx.open_window(size(px(300.), px(200.)), |window, cx| {
             let content = cx.new(|_| EmptyView);
-            zzclawterm_ui::nya_root(content, window, cx)
+            zzclawterm_ui::zzclaw_root(content, window, cx)
         });
         let shell = controller.update(&mut cx, |controller, cx| {
             controller.set_decoration_test_process_state(state);

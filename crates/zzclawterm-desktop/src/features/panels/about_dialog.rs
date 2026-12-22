@@ -41,7 +41,7 @@ fn conpty_display() -> String {
 
 impl ZzClawTermApp {
     pub(in crate::features) fn open_about(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if window.has_active_nya_dialog(cx) {
+        if window.has_active_zzclaw_dialog(cx) {
             return;
         }
         self.open_content_dialog(

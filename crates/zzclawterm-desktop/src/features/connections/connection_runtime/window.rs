@@ -8,7 +8,7 @@ use gpui::{
     App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window, div,
     prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, zzclaw_root};
 
 use crate::features::{
     ZzClawTermApp,
@@ -246,7 +246,7 @@ fn open_connection_editor_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &m
             let editor_focus = view_app.read(cx).connection_state.editor_focus_handle();
             window.focus(&editor_focus, cx);
             let view = cx.new(|cx| ConnectionEditorWindow::new(view_app, chrome, cx));
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
 
     app.update(cx, |app, cx| match result {

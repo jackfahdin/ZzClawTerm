@@ -31,7 +31,7 @@ impl Render for DockerDetailsView {
             if let Some(handle) = self.handle.clone() {
                 window.defer(cx, move |window, cx| {
                     if handle.is_top(window, cx) {
-                        window.close_nya_dialog(cx);
+                        window.close_zzclaw_dialog(cx);
                     }
                 });
             }
@@ -109,7 +109,7 @@ impl ZzClawTermApp {
             handle: None,
         });
         let content = view.clone();
-        let handle = window.open_tracked_nya_dialog(cx, move |dialog, window, _| {
+        let handle = window.open_tracked_zzclaw_dialog(cx, move |dialog, window, _| {
             let app = app.clone();
             let container_id = container_id.clone();
             let session_id = session_id.clone();
@@ -621,7 +621,7 @@ mod tests {
         let app = app(&mut cx, &dir);
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| Host { app });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         for scale in [1., 1.5, 2.] {
             vcx.simulate_scale_factor_change(scale);
@@ -649,7 +649,7 @@ mod tests {
         let host_app = app.clone();
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| Host { app: host_app });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         draw(vcx);
         let focus = vcx.update(|window, cx| {
@@ -668,7 +668,7 @@ mod tests {
                 })
             });
             draw(vcx);
-            assert!(vcx.update(|window, cx| window.has_active_nya_dialog(cx)));
+            assert!(vcx.update(|window, cx| window.has_active_zzclaw_dialog(cx)));
             if reason == "escape" {
                 vcx.simulate_keystrokes("escape");
             } else {
@@ -685,7 +685,7 @@ mod tests {
             }
             draw(vcx);
             assert!(
-                !vcx.update(|window, cx| window.has_active_nya_dialog(cx)),
+                !vcx.update(|window, cx| window.has_active_zzclaw_dialog(cx)),
                 "{reason}"
             );
             assert!(

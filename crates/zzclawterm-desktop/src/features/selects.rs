@@ -24,10 +24,10 @@ use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use zzclawterm_ui::{ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState};
 use std::collections::HashMap;
 
-pub(in crate::features) const FOLLOW_UI_THEME_VALUE: &str = "__nya_follow_ui_theme__";
-pub(in crate::features) const NO_SELECTION_VALUE: &str = "__nya_no_selection__";
+pub(in crate::features) const FOLLOW_UI_THEME_VALUE: &str = "__zzclaw_follow_ui_theme__";
+pub(in crate::features) const NO_SELECTION_VALUE: &str = "__zzclaw_no_selection__";
 pub(in crate::features) const PENDING_CONNECTION_GROUP_VALUE: &str =
-    "__nya_pending_connection_group__";
+    "__zzclaw_pending_connection_group__";
 
 fn ai_permission_mode(value: &str) -> Option<AiPermissionMode> {
     match value {

@@ -15,7 +15,7 @@ use gpui_kit::component::{
 
 use crate::ZzClawMenuItem;
 use crate::ZzClawScrollable;
-use crate::menu::style_nya_popup_menu;
+use crate::menu::style_zzclaw_popup_menu;
 use crate::typography::UI_COMPACT_REMS;
 
 const KEY_CONTEXT: &str = "ZzClawAppMenuBar";
@@ -357,7 +357,7 @@ impl ZzClawAppMenuEntry {
         let index = self.index;
         let min_width = self.menu.min_width;
         let popup = PopupMenu::build(window, cx, |menu, window, cx| {
-            let menu = style_nya_popup_menu(menu, min_width, None, window, cx);
+            let menu = style_zzclaw_popup_menu(menu, min_width, None, window, cx);
             items
                 .iter()
                 .fold(menu, |menu, item| item.append_to(menu, window, cx))
@@ -688,7 +688,7 @@ mod tests {
         let second = bar.read_with(cx, |bar, _| bar.menus[1].clone());
 
         first.update_in(cx, |entry, window, cx| entry.toggle(window, cx));
-        cx.update(|window, cx| assert!(crate::nya_popup_menu_is_active(window, cx)));
+        cx.update(|window, cx| assert!(crate::zzclaw_popup_menu_is_active(window, cx)));
         assert_eq!(bar.read_with(cx, |bar, _| bar.selected_index), Some(0));
         assert_eq!(first_builds.get(), 1);
         assert_eq!(second_builds.get(), 0);
@@ -703,7 +703,7 @@ mod tests {
 
         second.update_in(cx, |entry, window, cx| entry.toggle(window, cx));
         assert_eq!(bar.read_with(cx, |bar, _| bar.selected_index), None);
-        cx.update(|window, cx| assert!(!crate::nya_popup_menu_is_active(window, cx)));
+        cx.update(|window, cx| assert!(!crate::zzclaw_popup_menu_is_active(window, cx)));
         second.update_in(cx, |entry, window, cx| entry.toggle(window, cx));
         assert_eq!(second_builds.get(), 2);
     }
@@ -1017,7 +1017,7 @@ mod tests {
                             |_| "Help".into(),
                             move |_, _| {
                                 vec![ZzClawMenuItem::action("About").on_click(|_, window, cx| {
-                                    window.open_nya_dialog(cx, |dialog, _, _| {
+                                    window.open_zzclaw_dialog(cx, |dialog, _, _| {
                                         dialog.title("About").content(
                                             div().debug_selector(|| "about-body".to_string()),
                                         )
@@ -1031,7 +1031,7 @@ mod tests {
                 }
             });
             *capture.borrow_mut() = Some(content.clone());
-            crate::nya_root(content, window, cx)
+            crate::zzclaw_root(content, window, cx)
         });
 
         let content = captured.borrow().clone().expect("fixture should be built");
@@ -1050,7 +1050,7 @@ mod tests {
         assert_eq!(bar.read_with(cx, |bar, _| bar.selected_index), None);
         cx.update(|window, cx| {
             assert!(
-                window.has_active_nya_dialog(cx),
+                window.has_active_zzclaw_dialog(cx),
                 "the item should have opened the dialog"
             );
             assert_ne!(

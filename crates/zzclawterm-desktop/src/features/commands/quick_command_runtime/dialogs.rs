@@ -242,7 +242,7 @@ impl ZzClawTermApp {
         let app = cx.weak_entity();
         let command_id = command.id.clone();
         let command_label = command.label.clone();
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let confirm_app = app.clone();
             let command_id = command_id.clone();
             let command_label = command_label.clone();

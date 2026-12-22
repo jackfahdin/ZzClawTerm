@@ -9,7 +9,7 @@ use gpui::{
 };
 use zzclawterm_core::{ActionLinksMatcherSettings, mac_address::MacAddressCase};
 use zzclawterm_transport::TelnetSessionConfig;
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 
 use crate::action_links::{ActionLinkPlatform, ActionLinkTarget, actions_for_match_on};
 use crate::features::ZzClawTermApp;
@@ -335,7 +335,7 @@ fn mac_menu_rows_share_one_sample_width_plus_one_lowercase_chip(cx: &mut TestApp
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&host_app, |_, _, cx| cx.notify()).detach();
         let host = cx.new(|_| MenuHost { app: host_app });
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     draw(cx);
     let bounds = cx.debug_bounds("action-link-menu").unwrap();
@@ -457,7 +457,7 @@ fn mac_menu_keeps_samples_and_copy_chips_visible_at_largest_ui_font_size(cx: &mu
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&app, |_, _, cx| cx.notify()).detach();
         let host = cx.new(|_| MenuHost { app });
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     draw(cx);
     let bounds = cx.debug_bounds("action-link-menu").unwrap();

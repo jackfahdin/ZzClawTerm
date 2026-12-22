@@ -435,7 +435,7 @@ mod tests {
             let app = app.clone();
             move |window, cx| {
                 let host = cx.new(|_| Host { app });
-                zzclawterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::zzclaw_root(host, window, cx)
             }
         });
         vcx.update(|window, cx| {

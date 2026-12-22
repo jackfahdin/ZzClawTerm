@@ -481,7 +481,7 @@ impl ZzClawTermApp {
         };
         let app = cx.weak_entity();
         let handled = std::rc::Rc::new(std::cell::Cell::new(false));
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let save_app = app.clone();
             let discard_app = app.clone();
             let cancel_app = app.clone();
@@ -513,7 +513,7 @@ impl ZzClawTermApp {
                                     .on_click(
                                         move |_, window, cx| {
                                             cancelled.set(true);
-                                            window.close_nya_dialog(cx);
+                                            window.close_zzclaw_dialog(cx);
                                             let _ = cancel_app.update(cx, |app, cx| {
                                                 app.cancel_workspace_tabs_close(cx)
                                             });
@@ -529,7 +529,7 @@ impl ZzClawTermApp {
                                     .on_click(
                                         move |_, window, cx| {
                                             discarded.set(true);
-                                            window.close_nya_dialog(cx);
+                                            window.close_zzclaw_dialog(cx);
                                             let _ = discard_app.update(cx, |app, cx| {
                                                 if let Some(close) =
                                                     app.shell.workspace.editor_close.as_mut()
@@ -550,7 +550,7 @@ impl ZzClawTermApp {
                                     .on_click(
                                         move |_, window, cx| {
                                             saved.set(true);
-                                            window.close_nya_dialog(cx);
+                                            window.close_zzclaw_dialog(cx);
                                             let _ = save_app.update(cx, |app, cx| {
                                                 if let Some(close) =
                                                     app.shell.workspace.editor_close.as_mut()
@@ -773,7 +773,7 @@ mod tests {
                         display,
                     }
                 });
-                zzclawterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::zzclaw_root(host, window, cx)
             });
             let handle = cx.update(|window, _| window.window_handle().downcast().unwrap());
             app.update(cx, |app, _| app.shell.remember_main_window(handle));
@@ -792,7 +792,7 @@ mod tests {
             cx.run_until_parked();
             cx.update(|window, cx| {
                 let _ = window.draw(cx);
-                assert!(window.has_active_nya_dialog(cx));
+                assert!(window.has_active_zzclaw_dialog(cx));
             });
             app.read_with(cx, |app, _| {
                 assert!(app.shell.workspace.editor_close.is_some());
@@ -800,7 +800,7 @@ mod tests {
             });
             cx.simulate_keystrokes("escape");
             cx.run_until_parked();
-            cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+            cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
             app.read_with(cx, |app, _| {
                 assert!(app.shell.workspace.editor_close.is_none());
                 let document = app.transfer.editor_tab_snapshot(&id).unwrap();

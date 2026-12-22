@@ -233,7 +233,7 @@ mod tests {
 
         let (_, window_cx) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| EmptyView);
-            zzclawterm_ui::nya_root(content, window, cx)
+            zzclawterm_ui::zzclaw_root(content, window, cx)
         });
         window_cx.update(|window, cx| {
             app.update(cx, |app, cx| app.request_native_update_install(window, cx));

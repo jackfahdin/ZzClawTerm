@@ -105,7 +105,7 @@ impl ZzClawTermApp {
             || !self.session.restore_is_complete()
             || !self.shell.terminal_windows_restore_is_complete()
             || self.session.external_start_is_busy()
-            || window.has_active_nya_dialog(cx)
+            || window.has_active_zzclaw_dialog(cx)
             || self.activation.spice_loading.is_some()
         {
             return true;

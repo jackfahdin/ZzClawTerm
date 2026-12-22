@@ -53,7 +53,7 @@ impl ZzClawTermApp {
             .size_full(),
         );
         if connecting {
-            view = view.child(zzclawterm_ui::nya_passive_overlay(
+            view = view.child(zzclawterm_ui::zzclaw_passive_overlay(
                 div()
                     .absolute()
                     .inset_0()

@@ -16,7 +16,7 @@ use zzclawterm_transport::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
     SshKeyboardInteractivePrompt, SshKeyboardInteractiveRequest,
 };
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 use serde_json::json;
 
 use crate::features::ZzClawTermApp;
@@ -119,7 +119,7 @@ fn hosted<'a>(
             _app_subscription: cx.observe(&host_app, |_, _, cx| cx.notify()),
             app: host_app,
         });
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     cx.simulate_resize(size(px(dimensions.0), px(dimensions.1)));
     draw(&app, cx);

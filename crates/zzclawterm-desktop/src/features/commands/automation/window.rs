@@ -4,7 +4,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, zzclaw_root};
 use rust_i18n::t;
 
 use super::AutomationPage;
@@ -90,7 +90,7 @@ impl Render for AutomationWindow {
         }
         let close_app = self.app.clone();
         let on_close: ChildWindowCloseHandler = Rc::new(move |window, cx| {
-            if !window.has_active_nya_dialog(cx) {
+            if !window.has_active_zzclaw_dialog(cx) {
                 close_window(&close_app, window, cx);
                 window.remove_window();
             }
@@ -156,7 +156,7 @@ pub(super) fn open_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             window.on_window_should_close(cx, move |window, cx| {
-                if window.has_active_nya_dialog(cx) {
+                if window.has_active_zzclaw_dialog(cx) {
                     return false;
                 }
                 close_window(&close_app, window, cx);
@@ -174,7 +174,7 @@ pub(super) fn open_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
                     _subscription: subscription,
                 }
             });
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
     app.update(cx, |app, cx| {
         match result {

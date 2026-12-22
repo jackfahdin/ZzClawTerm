@@ -186,7 +186,7 @@ impl ZzClawTermApp {
         self.connection_state.clear_editor_secrets(cx);
         self.forget_text_inputs("security.unlock.password");
         self.dismiss_snapshot_prompts(cx);
-        window.close_all_nya_dialogs(cx);
+        window.close_all_zzclaw_dialogs(cx);
         cx.notify();
     }
 
@@ -283,7 +283,7 @@ impl ZzClawTermApp {
             Ok(true) => {
                 let pending_action = self.security.complete_unlock();
                 self.forget_text_inputs("security.unlock.password");
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
                 if let Some(action) = pending_action {
                     self.execute_security_unlock_action(action, window, cx);
                 }
@@ -394,7 +394,7 @@ impl ZzClawTermApp {
         self.close_security_search(window, cx);
         self.security.set_auth_tab(tab);
         self.dismiss_snapshot_prompts(cx);
-        window.close_all_nya_dialogs(cx);
+        window.close_all_zzclaw_dialogs(cx);
         if tab == SecurityAuthTab::KnownHosts {
             self.refresh_security_known_hosts(cx);
         }
@@ -434,7 +434,7 @@ mod tests {
         Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px, size,
     };
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, zzclaw_root};
     use std::{cell::Cell, path::Path, rc::Rc};
 
     struct Workspace {
@@ -477,7 +477,7 @@ mod tests {
                 focus: cx.focus_handle(),
                 clicks: captured,
             });
-            nya_root(workspace, window, cx)
+            zzclaw_root(workspace, window, cx)
         });
         (app, cx, clicks)
     }
@@ -693,7 +693,7 @@ mod tests {
         assert!(content.origin.x + content.size.width <= px(240.));
         cx.simulate_keystrokes("escape");
         draw(cx);
-        cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
         assert!(!app.read_with(cx, |app, _| app.security.unlock_prompt_open()));
     }
 
@@ -721,11 +721,11 @@ mod tests {
         cx.simulate_keystrokes("escape");
         draw(cx);
         cx.update(|window, cx| {
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             app.update(cx, |app, cx| {
                 app.finish_security_unlock(request, generation, origin, Ok(true), window, cx)
             });
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             assert_eq!(original.read(cx).value(cx), "unsaved draft");
             assert!(
                 original
@@ -795,10 +795,10 @@ mod tests {
                 app.finish_security_unlock(request, generation, origin, Ok(true), window, cx);
                 assert!(app.security.secrets_unlocked());
                 assert!(!app.security.unlock_prompt_open());
-                assert!(window.has_active_nya_dialog(cx), "original editor remains");
+                assert!(window.has_active_zzclaw_dialog(cx), "original editor remains");
                 app.finish_security_unlock(request, generation, origin, Ok(true), window, cx);
                 assert!(
-                    window.has_active_nya_dialog(cx),
+                    window.has_active_zzclaw_dialog(cx),
                     "duplicate completion cannot close the editor"
                 );
                 assert_eq!(original.read(cx).value(cx), "unsaved draft");
@@ -814,7 +814,7 @@ mod tests {
             app.update(cx, |app, cx| app.open_security_unlock_prompt(window, cx))
         });
         draw(cx);
-        cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
         assert!(app.read_with(cx, |app, _| app.security.master_required_prompt_open()));
         cx.simulate_keystrokes("escape");
         draw(cx);
@@ -835,7 +835,7 @@ mod tests {
                         .is_none(),
                     "lock drops the password input"
                 );
-                assert!(!window.has_active_nya_dialog(cx));
+                assert!(!window.has_active_zzclaw_dialog(cx));
             })
         });
     }
@@ -883,8 +883,8 @@ mod tests {
                     app.security.unlock_dialog_generation(),
                 )
             });
-            window.close_nya_dialog(cx);
-            window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Replacement"));
+            window.close_zzclaw_dialog(cx);
+            window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Replacement"));
             app.update(cx, |app, cx| {
                 app.finish_security_unlock(
                     request,
@@ -897,7 +897,7 @@ mod tests {
                 assert!(!app.security.unlock_prompt_open());
                 assert!(!app.security.secrets_unlocked());
             });
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
         });
         draw(cx);
         assert!(!app.read_with(cx, |app, _| app.security.unlock_prompt_open()));
@@ -915,7 +915,7 @@ mod tests {
         });
         draw(cx);
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Background notification"));
+            window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Background notification"));
             app.update(cx, |app, cx| {
                 let request = app.security.begin_unlock_request().unwrap().0;
                 let generation = app.security.unlock_dialog_generation();
@@ -930,7 +930,7 @@ mod tests {
                 assert!(app.security.unlock_busy());
                 assert!(!app.security.secrets_unlocked());
             });
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
         });
         cx.run_until_parked();
         cx.executor()
@@ -938,7 +938,7 @@ mod tests {
         draw(cx);
         cx.update(|window, cx| {
             assert!(app.read(cx).security.secrets_unlocked());
-            assert!(window.has_active_nya_dialog(cx), "original editor remains");
+            assert!(window.has_active_zzclaw_dialog(cx), "original editor remains");
             assert_eq!(original.read(cx).value(cx), "unsaved draft");
             app.update(cx, |app, cx| {
                 app.security.lock_secrets();
@@ -946,7 +946,7 @@ mod tests {
             });
         });
         draw(cx);
-        cx.update(|window, cx| window.close_nya_dialog(cx));
+        cx.update(|window, cx| window.close_zzclaw_dialog(cx));
         draw(cx);
         assert!(!app.read_with(cx, |app, _| app.security.unlock_prompt_open()));
     }
@@ -974,7 +974,7 @@ mod tests {
                     app.existing_text_input("security.unlock.password")
                         .is_none()
                 );
-                assert!(!window.has_active_nya_dialog(cx));
+                assert!(!window.has_active_zzclaw_dialog(cx));
             });
         });
     }

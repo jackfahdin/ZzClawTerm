@@ -102,7 +102,7 @@ impl ZzClawTermApp {
                     }
                     use gpui::{ParentElement as _, Styled as _};
                     use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInput, ZzClawInputState};
-                    if window.has_active_nya_dialog(cx) {
+                    if window.has_active_zzclaw_dialog(cx) {
                         if let Some(session) = app.remote_desktop.sessions.get_mut(&session_id) {
                             session.set_state(RemoteDesktopViewState::Disconnected);
                         }

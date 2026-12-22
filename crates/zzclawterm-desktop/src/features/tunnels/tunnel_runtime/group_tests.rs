@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use gpui::{
     AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, Window, div,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::NetworkTab;
@@ -33,7 +33,7 @@ fn network_group_dialog_focuses_name_and_closes_after_one_save() {
         let app = app_with_visible_local_session(&mut cx, root.path(), "network-group");
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let host = cx.new(|_| Host);
-        let (_, cx) = cx.add_window_view(move |window, cx| nya_root(host, window, cx));
+        let (_, cx) = cx.add_window_view(move |window, cx| zzclaw_root(host, window, cx));
 
         // Reopening for rename must seed and focus a fresh input too.
         let mut group_id = None;
@@ -58,7 +58,7 @@ fn network_group_dialog_focuses_name_and_closes_after_one_save() {
                 let save = cx.debug_bounds("nya-dialog-action-button").unwrap();
                 cx.simulate_click(save.center(), Modifiers::default());
                 draw(cx);
-                cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+                cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
                 app.read_with(cx, |app, _| {
                     assert!(
                         app.connection_state
@@ -80,7 +80,7 @@ fn network_group_dialog_focuses_name_and_closes_after_one_save() {
             let deadline = Instant::now() + Duration::from_secs(10);
             loop {
                 draw(cx);
-                if cx.update(|window, cx| !window.has_active_nya_dialog(cx)) {
+                if cx.update(|window, cx| !window.has_active_zzclaw_dialog(cx)) {
                     break;
                 }
                 assert!(

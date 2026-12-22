@@ -5,7 +5,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, rgb,
 };
-use zzclawterm_ui::{ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawWindowHandle, zzclaw_root};
 use rust_i18n::t;
 
 use crate::features::{
@@ -140,7 +140,7 @@ impl ZzClawTermApp {
                             _subscription: subscription,
                         }
                     });
-                    cx.new(|cx| nya_root(view, window, cx))
+                    cx.new(|cx| zzclaw_root(view, window, cx))
                 });
             app.update(cx, |app, cx| {
                 match result {
@@ -246,7 +246,7 @@ mod tests {
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
     use zzclawterm_core::terminal_macro::TerminalMacro;
-    use zzclawterm_ui::nya_root;
+    use zzclawterm_ui::zzclaw_root;
     use std::{sync::Arc, time::Instant};
 
     #[gpui::test]
@@ -275,7 +275,7 @@ mod tests {
         let (_, visual) = cx.add_window_view(|window, cx| {
             let source = source_editor(&run.source, 2, 6, window, cx);
             editor = Some(source.clone());
-            nya_root(source, window, cx)
+            zzclaw_root(source, window, cx)
         });
         let editor = editor.unwrap();
         visual.run_until_parked();

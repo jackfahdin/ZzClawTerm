@@ -178,11 +178,11 @@ mod tests {
         cx.update(gpui_kit::init);
         let first = cx.add_window(|window, cx| {
             let view = cx.new(|_| SlotWindowFixture);
-            crate::nya_root(view, window, cx)
+            crate::zzclaw_root(view, window, cx)
         });
         let second = cx.add_window(|window, cx| {
             let view = cx.new(|_| SlotWindowFixture);
-            crate::nya_root(view, window, cx)
+            crate::zzclaw_root(view, window, cx)
         });
         assert_ne!(first, second);
 
@@ -227,7 +227,7 @@ mod tests {
         cx.update(gpui_kit::init);
         let window = cx.add_window(|window, cx| {
             let view = cx.new(|_| SlotWindowFixture);
-            crate::nya_root(view, window, cx)
+            crate::zzclaw_root(view, window, cx)
         });
         let owner = cx.new(|_| SlotOwnerFixture {
             slot: ChildWindowSlot::default(),

@@ -89,7 +89,7 @@ fn settings_layout_native_probe() {
                         },
                         move |window, cx| {
                             let panel = host_app.read(cx).settings_panel.clone();
-                            cx.new(|cx| zzclawterm_ui::nya_root(panel, window, cx))
+                            cx.new(|cx| zzclawterm_ui::zzclaw_root(panel, window, cx))
                         },
                     )
                     .unwrap()
@@ -398,7 +398,7 @@ fn keyword_highlight_settings_native_probe() {
                         move |window, cx| {
                             let panel = app.read(cx).settings_panel.clone();
                             let host = cx.new(|_| KeywordSectionHost { panel });
-                            cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
+                            cx.new(|cx| zzclawterm_ui::zzclaw_root(host, window, cx))
                         },
                     )
                     .unwrap()

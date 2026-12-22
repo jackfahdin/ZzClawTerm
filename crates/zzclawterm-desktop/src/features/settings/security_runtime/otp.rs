@@ -386,7 +386,7 @@ impl ZzClawTermApp {
                 cx.notify();
             });
             if close {
-                let _ = cx.update(|window, cx| window.close_nya_dialog(cx));
+                let _ = cx.update(|window, cx| window.close_zzclaw_dialog(cx));
             }
         })
         .detach();

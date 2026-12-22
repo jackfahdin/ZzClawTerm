@@ -7,7 +7,7 @@ use zzclawterm_core::quick_command_script::variables::QuickCommandVariableDef;
 use zzclawterm_core::{
     AppRuntime, QuickCommand, QuickCommandCategory, RuntimeMode, test_support::TestTempDir,
 };
-use zzclawterm_ui::nya_root;
+use zzclawterm_ui::zzclaw_root;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -85,7 +85,7 @@ fn quick_command_editor_literal_toggle_preserves_the_editor_selection_and_undo_i
                 app: fixture_app,
                 native,
             });
-            nya_root(fixture, window, cx)
+            zzclaw_root(fixture, window, cx)
         });
         draw(cx);
         let input = app.read_with(cx, |app, _| {
@@ -155,7 +155,7 @@ fn quick_command_editor_segmented_select_shows_options_and_saves_profile() {
             app: fixture_app,
             native: false,
         });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     assert!(
@@ -339,7 +339,7 @@ fn quick_command_context_menu_copies_each_row_and_resets_to_blank_in_every_view(
         let (_, cx) = cx.add_window_view(move |window, cx| {
             cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
             let fixture = cx.new(|_| QuickCommandsFixture { app: fixture_app });
-            nya_root(fixture, window, cx)
+            zzclaw_root(fixture, window, cx)
         });
         draw(cx);
 
@@ -418,7 +418,7 @@ fn quick_command_context_menu_duplicates_command_into_store_without_shortcut_con
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| QuickCommandsFixture { app: fixture_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
 
@@ -490,7 +490,7 @@ fn quick_command_toolbar_and_empty_state_create_in_an_empty_selected_category() 
         let fixture_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let fixture = cx.new(|_| QuickCommandsFixture { app: fixture_app });
-            nya_root(fixture, window, cx)
+            zzclaw_root(fixture, window, cx)
         });
         draw(cx);
         let button = cx
@@ -528,7 +528,7 @@ fn quick_command_category_blank_menu_creates_a_root_category() {
     let fixture_app = app.clone();
     let (_, cx) = cx.add_window_view(move |window, cx| {
         let fixture = cx.new(|_| QuickCommandsFixture { app: fixture_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     let blank = cx.debug_bounds("quick-command-category-blank").unwrap();
@@ -728,7 +728,7 @@ fn quick_command_variable_field_keeps_focus_after_a_click() {
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| QuickCommandVariableFixture { app: fixture_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     let field = app.read_with(cx, |app, _| {
@@ -825,7 +825,7 @@ fn quick_command_variable_prompt_focuses_the_first_text_field_once() {
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| QuickCommandVariableFixture { app: fixture_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     draw(cx);
@@ -881,7 +881,7 @@ fn quick_command_variable_prompt_skips_a_leading_select() {
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| QuickCommandVariableFixture { app: fixture_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     draw(cx);
@@ -924,7 +924,7 @@ fn quick_command_variable_autofocus_keeps_the_prefilled_value() {
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| QuickCommandVariableFixture { app: fixture_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     draw(cx);
@@ -942,7 +942,7 @@ fn host<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut 
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| QuickCommandsFixture { app: fixture_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     cx
@@ -1669,7 +1669,7 @@ fn tile_preview_copies_verbatim_and_blocks_pointer_input_to_lower_layers() {
             app,
             lower_events: events,
         });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     cx.update(|window, _| window.activate_window());
     draw(cx);

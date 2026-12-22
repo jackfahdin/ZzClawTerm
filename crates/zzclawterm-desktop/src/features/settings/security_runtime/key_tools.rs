@@ -60,7 +60,7 @@ impl ZzClawTermApp {
         let content =
             self.reactive_dialog_content(|app, window, cx| app.key_tools_view(window, cx), cx);
         let app = cx.entity().downgrade();
-        let dialog = window.open_tracked_nya_dialog(cx, move |dialog, window, _| {
+        let dialog = window.open_tracked_zzclaw_dialog(cx, move |dialog, window, _| {
             let submit = app.clone();
             let app = app.clone();
             let identity = identity.clone();
@@ -225,7 +225,7 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window, div};
     use zzclawterm_core::{SshKey, test_support::TestTempDir};
-    use zzclawterm_ui::nya_root;
+    use zzclawterm_ui::zzclaw_root;
     use std::sync::atomic::Ordering;
 
     struct Workspace;
@@ -265,7 +265,7 @@ mod tests {
         });
         let (_, cx) = cx.add_window_view(|window, cx| {
             let workspace = cx.new(|_| Workspace);
-            nya_root(workspace, window, cx)
+            zzclaw_root(workspace, window, cx)
         });
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {

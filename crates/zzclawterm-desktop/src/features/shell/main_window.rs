@@ -60,7 +60,7 @@ mod tests {
         let app = app.clone();
         let handle = cx.add_window(move |window, cx| {
             let host = cx.new(|_| ReadsApp(app));
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         VisualTestContext::from_window(handle.into(), cx).update(|window, cx| {
             let _ = window.draw(cx);

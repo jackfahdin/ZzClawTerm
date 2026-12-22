@@ -501,7 +501,7 @@ mod tests {
     use zzclawterm_core::cloud_sync::{CloudSyncSettings, SYNC_CURRENT_FILE};
     use zzclawterm_core::{AppRuntime, RuntimeMode};
     use zzclawterm_store::ConnectionStore;
-    use zzclawterm_ui::{ZzClawDialogWindowExt, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt, zzclaw_root};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
@@ -584,7 +584,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         draw(cx);
         let push = cx.debug_bounds("sync-history-push-now").unwrap();
@@ -597,7 +597,7 @@ mod tests {
         for id in ["sync-history-push-now", "sync-history-pull-now"] {
             click_action(cx, id);
             cx.update(|window, cx| {
-                assert!(!window.has_active_nya_dialog(cx));
+                assert!(!window.has_active_zzclaw_dialog(cx));
                 assert!(!app.read(cx).cloud_sync.job_running());
                 assert!(app.read(cx).cloud_sync.history().is_empty());
             });
@@ -613,7 +613,7 @@ mod tests {
         loop {
             draw(cx);
             let status = cx.update(|window, cx| {
-                assert!(!window.has_active_nya_dialog(cx));
+                assert!(!window.has_active_zzclaw_dialog(cx));
                 assert!(!app.read(cx).settings.snapshot_password_prompt_active());
                 let sync = &app.read(cx).cloud_sync;
                 // History is published independently of the post-pull store
@@ -654,7 +654,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         click_action(cx, "sync-history-push-now");
         assert_eq!(wait_for_history(cx, &app, "manual_provider_push"), "failed");
@@ -690,7 +690,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
 
@@ -701,7 +701,7 @@ mod tests {
         });
         draw(cx);
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(app.read(cx).settings.config_path_prompt_active());
             assert!(!app.read(cx).settings.snapshot_password_prompt_active());
         });
@@ -713,7 +713,7 @@ mod tests {
         });
         draw(cx);
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(!app.read(cx).settings.config_path_prompt_active());
             assert!(!app.read(cx).settings.snapshot_password_prompt_active());
         });
@@ -763,7 +763,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         click_action(cx, "sync-history-push-now");
@@ -802,7 +802,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         for (id, trigger) in [
@@ -812,7 +812,7 @@ mod tests {
             click_action(cx, id);
             cx.update(|window, cx| {
                 assert!(
-                    !window.has_active_nya_dialog(cx),
+                    !window.has_active_zzclaw_dialog(cx),
                     "cloud sync must not open a password dialog"
                 );
                 assert!(!app.read(cx).settings.snapshot_password_prompt_active());
@@ -871,7 +871,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(cx);
@@ -921,13 +921,13 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         let operation = crate::features::cloud_sync_operation_lock().lock().unwrap();
         click_action(cx, "sync-history-push-now");
         cx.update(|window, cx| {
             assert!(app.read(cx).cloud_sync.job_running());
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
         });
         click_action(cx, "sync-history-push-now");
         click_action(cx, "sync-history-pull-now");
@@ -950,7 +950,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         draw(cx);
         let bounds = cx.debug_bounds("sync-history-filter-keyboard").unwrap();
@@ -998,7 +998,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         click_action(cx, "sync-history-push-now");
         assert_eq!(
@@ -1053,7 +1053,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| SidebarHost { app: host_app });
-            nya_root(host, window, cx)
+            zzclaw_root(host, window, cx)
         });
         click_action(cx, "sync-history-push-now");
         assert_eq!(

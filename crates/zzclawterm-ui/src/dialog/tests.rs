@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::dialog::confirmation::{ConfirmationBody, ConfirmationItem};
 use crate::dialog::{ZzClawDialogFooter, ZzClawDialogWindowExt as _};
-use crate::root::{init_components, nya_root};
+use crate::root::{init_components, zzclaw_root};
 use crate::{ZzClawButton, ZzClawInput, ZzClawInputState};
 
 struct Host;
@@ -28,7 +28,7 @@ fn confirmation_actions_fit_their_labels_and_keep_cancel_keyboard_activation(
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     cx.simulate_resize(size(px(800.), px(600.)));
     cx.update(|window, cx| window.draw(cx).clear(cx));
@@ -47,7 +47,7 @@ fn confirmation_actions_fit_their_labels_and_keep_cancel_keyboard_activation(
         let confirms = confirmed.clone();
         let cancels = cancelled.clone();
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, move |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, move |dialog, _, _| {
                 let confirms = confirms.clone();
                 let cancels = cancels.clone();
                 let mut footer = ZzClawDialogFooter::new("Cancel", "Delete file").danger();
@@ -114,7 +114,7 @@ fn confirmation_actions_fit_their_labels_and_keep_cancel_keyboard_activation(
         cx.run_until_parked();
         cx.update(|window, cx| {
             window.draw(cx).clear(cx);
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
         });
     }
 }
@@ -145,7 +145,7 @@ fn form_enter_submits_from_input_but_cancels_from_cancel_button(cx: &mut TestApp
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     let submitted = Rc::new(Cell::new(0));
     let cancelled = Rc::new(Cell::new(0));
@@ -154,7 +154,7 @@ fn form_enter_submits_from_input_but_cancels_from_cancel_button(cx: &mut TestApp
         let input = input.clone();
         let submitted = submitted.clone();
         let cancelled = cancelled.clone();
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let submitted = submitted.clone();
             let cancelled = cancelled.clone();
             dialog
@@ -190,7 +190,7 @@ fn custom_buttons_own_activation_inside_dialogs_and_parent_enter_handlers(cx: &m
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     let clicks = Rc::new(Cell::new(0));
     let parent_enters = Rc::new(Cell::new(0));
@@ -203,7 +203,7 @@ fn custom_buttons_own_activation_inside_dialogs_and_parent_enter_handlers(cx: &m
         let confirmations = confirmations.clone();
         let disabled = disabled.clone();
         let loading = loading.clone();
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let clicks = clicks.clone();
             let parent_enters = parent_enters.clone();
             let confirmations = confirmations.clone();
@@ -256,7 +256,7 @@ fn custom_buttons_own_activation_inside_dialogs_and_parent_enter_handlers(cx: &m
     draw(cx);
     press(cx, "enter");
     assert_eq!(clicks.get(), 3);
-    cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
 }
 
 #[gpui::test]
@@ -269,7 +269,7 @@ fn default_action_focus_is_once_per_mount_and_ignores_an_opening_key_release(
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     let confirmations = Rc::new(Cell::new(0));
     let cancellations = Rc::new(Cell::new(0));
@@ -282,7 +282,7 @@ fn default_action_focus_is_once_per_mount_and_ignores_an_opening_key_release(
     cx.update(|window, cx| {
         let confirmations = confirmations.clone();
         let cancellations = cancellations.clone();
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let confirmations = confirmations.clone();
             let cancellations = cancellations.clone();
             dialog

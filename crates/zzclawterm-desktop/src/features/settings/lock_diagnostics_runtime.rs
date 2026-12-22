@@ -70,7 +70,7 @@ impl ZzClawTermApp {
         self.forget_text_inputs("security.editor.");
         self.connection_state.clear_editor_secrets(cx);
         self.dismiss_snapshot_prompts(cx);
-        window.close_all_nya_dialogs(cx);
+        window.close_all_zzclaw_dialogs(cx);
         self.forget_text_inputs("lock-screen.password");
         self.shell.set_status("screen locked".to_string());
         if self.settings.summary().has_master_password {

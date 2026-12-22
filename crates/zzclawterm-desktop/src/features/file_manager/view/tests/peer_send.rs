@@ -108,7 +108,7 @@ fn peer_send_buttons_copy_both_directions_without_changing_selection(cx: &mut Te
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.shell

@@ -18,7 +18,7 @@ use zzclawterm_ui::child_window::shell::ChildWindowSpec;
 use zzclawterm_ui::{
     ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawInputState, ZzClawMenuAnchor,
     ZzClawMenuItem, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawScrollable,
-    ZzClawSwitch, ZzClawUniformListScrollbar, activate_child_window, nya_root,
+    ZzClawSwitch, ZzClawUniformListScrollbar, activate_child_window, zzclaw_root,
 };
 use rust_i18n::t;
 
@@ -824,7 +824,7 @@ pub fn open_host_scan_window_now(app: Entity<ZzClawTermApp>, cx: &mut App) {
             true
         });
         let view = cx.new(|cx| HostScanWindow::new(close_app.clone(), chrome, cx));
-        cx.new(|cx| nya_root(view, window, cx))
+        cx.new(|cx| zzclaw_root(view, window, cx))
     });
 
     app.update(cx, |app, cx| match result {

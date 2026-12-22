@@ -100,12 +100,12 @@ impl ZzClawTermApp {
             };
             let _ =
                 cx.update_window(handle.into(), |_, window, cx| {
-                    if window.has_active_nya_dialog(cx) {
+                    if window.has_active_zzclaw_dialog(cx) {
                         let _ =
                             app.update(cx, |app, _| app.commands.automation.pending_action = None);
                         return;
                     }
-                    window.open_nya_dialog(cx, move |dialog, _, _| {
+                    window.open_zzclaw_dialog(cx, move |dialog, _, _| {
                         let save_app = app.clone();
                         let discard_app = app.clone();
                         let cancel_app = app.clone();
@@ -135,7 +135,7 @@ impl ZzClawTermApp {
                                                         app.commands.automation.pending_action =
                                                             None
                                                     });
-                                                    window.close_nya_dialog(cx);
+                                                    window.close_zzclaw_dialog(cx);
                                                 }),
                                             ),
                                     )
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
                                                         })
                                                         .ok()
                                                         .flatten();
-                                                    window.close_nya_dialog(cx);
+                                                    window.close_zzclaw_dialog(cx);
                                                     if let Some(action) = action {
                                                         let _ =
                                                             discard_app.update(cx, |app, cx| {
@@ -185,7 +185,7 @@ impl ZzClawTermApp {
                                                         })
                                                         .unwrap_or(false);
                                                     if started {
-                                                        window.close_nya_dialog(cx);
+                                                        window.close_zzclaw_dialog(cx);
                                                     }
                                                 }),
                                             ),

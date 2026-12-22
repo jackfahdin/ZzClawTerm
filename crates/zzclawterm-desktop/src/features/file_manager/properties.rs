@@ -192,7 +192,7 @@ impl ZzClawTermApp {
                                 .as_ref()
                                 .is_some_and(|dialog| dialog.is_top(window, cx))
                             {
-                                window.close_nya_dialog(cx);
+                                window.close_zzclaw_dialog(cx);
                             }
                         }
                         Err(error) => {

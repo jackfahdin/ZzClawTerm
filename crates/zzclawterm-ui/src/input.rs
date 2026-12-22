@@ -13,7 +13,7 @@ use gpui_kit::component::input::{
 };
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Icon, IconName, Sizable, Size};
 
-use crate::input_focus::{preserve_nya_input_focus_on_pointer_down, register_nya_input_focus};
+use crate::input_focus::{preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus};
 use crate::menu::{ZzClawContextMenu, ZzClawMenuItem};
 use crate::theme_bridge::input_surface_color;
 use std::rc::Rc;
@@ -101,7 +101,7 @@ const MULTI_LINE_FRAME_HEIGHT: f32 = 18.;
 const CORNER_CONTROL_STRIP_PX: f32 = 24.;
 
 /// Resolve labels at render time so existing inputs follow language changes.
-pub fn set_nya_input_label_provider(provider: impl Fn() -> ZzClawInputLabels + 'static, cx: &mut App) {
+pub fn set_zzclaw_input_label_provider(provider: impl Fn() -> ZzClawInputLabels + 'static, cx: &mut App) {
     cx.set_global(InputLabelsProvider(Box::new(provider)));
 }
 
@@ -117,7 +117,7 @@ struct SecretInputPresentation {
     disabled: bool,
 }
 
-gpui::actions!(nya_input, [ToggleMask]);
+gpui::actions!(zzclaw_input, [ToggleMask]);
 
 struct MaskToggleBindings;
 impl gpui::Global for MaskToggleBindings {}
@@ -834,7 +834,7 @@ impl ZzClawInputState {
             });
             (ComponentState::Input(state), subscription)
         };
-        register_nya_input_focus(&state.focus_handle(cx), cx);
+        register_zzclaw_input_focus(&state.focus_handle(cx), cx);
         self.subscription = Some(subscription);
         self.state = Some(state.clone());
         self.install_position_observation(cx);
@@ -1109,7 +1109,7 @@ impl RenderOnce for ZzClawInput {
                 .bg(input_surface_color(cx))
                 .when(!multi_line, |this| this.flex().items_center())
                 .capture_any_mouse_down(|_, _, cx| {
-                    preserve_nya_input_focus_on_pointer_down(cx);
+                    preserve_zzclaw_input_focus_on_pointer_down(cx);
                 })
                 .on_any_mouse_down(move |_, window, cx| {
                     if !disabled {
@@ -1642,7 +1642,7 @@ impl RenderOnce for ZzClawInputShell {
             .relative()
             .when(fill_height, |this| this.h_full().min_h_0())
             .capture_any_mouse_down(move |event, window, cx| {
-                preserve_nya_input_focus_on_pointer_down(cx);
+                preserve_zzclaw_input_focus_on_pointer_down(cx);
                 // The input menu opens during bubble dispatch, after this capture
                 // handler establishes the input as its dismissal focus target.
                 if gpui_context_menu && !disabled && event.button == MouseButton::Right {
@@ -2222,7 +2222,7 @@ mod tests {
         let translated = Rc::new(Cell::new(false));
         let current_language = translated.clone();
         cx.update(|cx| {
-            super::set_nya_input_label_provider(
+            super::set_zzclaw_input_label_provider(
                 move || {
                     if current_language.get() {
                         super::ZzClawInputLabels::new("显示内容", "隐藏内容")

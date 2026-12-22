@@ -279,7 +279,7 @@ impl ZzClawTermApp {
             }
         };
         let app = cx.weak_entity();
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let confirm_app = app.clone();
             let confirm_node_id = node_id.clone();
             ZzClawConfirmDialog::new(

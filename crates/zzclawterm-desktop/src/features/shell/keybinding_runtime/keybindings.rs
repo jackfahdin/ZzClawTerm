@@ -302,7 +302,7 @@ mod tests {
                 app: host_app,
                 fired: host_fired,
             });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         let handle = cx.update(|window, _| window.window_handle().downcast().unwrap());
         app.update(cx, |app, cx| {
@@ -567,7 +567,7 @@ mod tests {
                 app: host_app,
                 reached_input: host_reached,
             });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         cx.update(|window, cx| {
             let _ = window.draw(cx);

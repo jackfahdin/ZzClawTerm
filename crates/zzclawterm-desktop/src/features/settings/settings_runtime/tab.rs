@@ -222,7 +222,7 @@ mod tests {
         });
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
         let draw = |vcx: &mut gpui::VisualTestContext| {
             // Tab activation queues panel snapshots and scroll updates. Flush
@@ -279,7 +279,7 @@ mod tests {
                 !app.read(cx).settings_draft_dirty(),
                 "switching tabs must not turn a clean draft into a discard confirmation"
             );
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
         });
         let settings_close = vcx
             .debug_bounds("settings-tab-close")
@@ -288,7 +288,7 @@ mod tests {
         draw(vcx);
         vcx.update(|window, cx| {
             assert!(
-                !window.has_active_nya_dialog(cx),
+                !window.has_active_zzclaw_dialog(cx),
                 "closing a clean settings tab must not open a discard confirmation"
             );
             assert!(
@@ -373,7 +373,7 @@ mod tests {
         });
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -412,7 +412,7 @@ mod tests {
         });
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
         let draw = |vcx: &mut gpui::VisualTestContext| {
             vcx.run_until_parked();
@@ -431,7 +431,7 @@ mod tests {
         draw(vcx);
         vcx.update(|window, cx| {
             assert!(
-                window.has_active_nya_dialog(cx),
+                window.has_active_zzclaw_dialog(cx),
                 "the tab close control must ask before discarding edits"
             );
             assert!(
@@ -455,7 +455,7 @@ mod tests {
         cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
 
         vcx.update(|window, cx| {
@@ -468,7 +468,7 @@ mod tests {
                 app.request_settings_tab_close(window, cx);
 
                 assert!(
-                    window.has_active_nya_dialog(cx),
+                    window.has_active_zzclaw_dialog(cx),
                     "a dirty settings tab must ask before discarding the draft"
                 );
                 assert!(

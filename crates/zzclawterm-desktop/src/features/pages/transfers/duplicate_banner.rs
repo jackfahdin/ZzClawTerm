@@ -128,7 +128,7 @@ impl Render for DuplicatePromptDialogContent {
                                 app.resolve_duplicate_prompt(request_id, decision, cx);
                             });
                         }
-                        window.close_nya_dialog(cx);
+                        window.close_zzclaw_dialog(cx);
                     },
                 ),
             ));
@@ -162,7 +162,7 @@ impl Render for DuplicatePromptDialogContent {
                                                     cx,
                                                 );
                                             });
-                                            window.close_nya_dialog(cx);
+                                            window.close_zzclaw_dialog(cx);
                                         },
                                     ),
                                     ZzClawMenuItem::label(
@@ -226,7 +226,7 @@ impl ZzClawTermApp {
         });
         let initial_focus = content.read(cx).focus.clone();
 
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let close_app = app.clone();
             let close_id = prompt.id.clone();
             let close_answered = answered.clone();

@@ -5,7 +5,7 @@ use gpui::{
     Styled as _, TestAppContext, VisualTestContext, Window, div,
 };
 use zzclawterm_core::test_support::TestTempDir;
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputKind, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputKind, zzclaw_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::connections::MobaImportSlot;
@@ -35,7 +35,7 @@ fn hosted<'a>(
             focus: cx.focus_handle(),
         });
         focus = Some(workspace.read(cx).focus.clone());
-        nya_root(workspace, window, cx)
+        zzclaw_root(workspace, window, cx)
     });
     let focus = focus.unwrap();
     cx.update(|window, cx| window.focus(&focus, cx));
@@ -106,7 +106,7 @@ fn mobaxterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut 
     cx.simulate_keystrokes("escape");
     draw(cx);
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert!(focus.is_focused(window));
         assert_eq!(field.read(cx).value(cx), "");
         app.update(cx, |app, _| {
@@ -151,7 +151,7 @@ fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once
     draw(cx);
     cx.simulate_keystrokes("enter");
     draw(cx);
-    cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     let failed_field = app.read_with(cx, |app, _| {
         app.existing_text_input("mobaxterm-password.value").unwrap()
     });
@@ -159,7 +159,7 @@ fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once
     cx.simulate_keystrokes("enter");
     wait_mobaxterm_job(&app, cx);
     cx.update(|window, cx| {
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         assert_eq!(failed_field.read(cx).value(cx), "");
         app.update(cx, |app, _| {
             assert!(
@@ -184,7 +184,7 @@ fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once
     cx.simulate_keystrokes("enter");
     wait_mobaxterm_job(&app, cx);
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert!(focus.is_focused(window));
         assert_eq!(success_field.read(cx).value(cx), "");
         app.update(cx, |app, _| {
@@ -293,7 +293,7 @@ fn windterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut T
     cx.simulate_keystrokes("escape");
     draw(cx);
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert!(focus.is_focused(window));
         assert_eq!(field.read(cx).value(cx), "");
         app.update(cx, |app, _| {
@@ -334,7 +334,7 @@ fn windterm_password_prompt_rejects_empty_enter_and_cleans_up_after_submit(
     cx.simulate_keystrokes("enter");
     draw(cx);
     cx.update(|window, cx| {
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         assert!(app.read(cx).connection_state.awaiting_windterm_password());
     });
     cx.simulate_input(" master-secret ");
@@ -345,7 +345,7 @@ fn windterm_password_prompt_rejects_empty_enter_and_cleans_up_after_submit(
     cx.simulate_keystrokes("enter");
     draw(cx);
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert_eq!(field.read(cx).value(cx), "");
         assert!(
             app.read(cx)

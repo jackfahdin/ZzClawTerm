@@ -38,13 +38,13 @@ impl Global for PopupFocusRegistry {}
 
 /// Whether a ZzClawTerm popup currently owns focus in this window. Entries only
 /// retain weak entities; dismissing/rebuilding controls needs no paired flags.
-pub fn nya_popup_is_active(window: &Window, cx: &mut App) -> bool {
-    nya_popup_menu_is_active(window, cx) || crate::selection::select_popup_is_active(window, cx)
+pub fn zzclaw_popup_is_active(window: &Window, cx: &mut App) -> bool {
+    zzclaw_popup_menu_is_active(window, cx) || crate::selection::select_popup_is_active(window, cx)
 }
 
 /// Native child surfaces must yield to menus painted by GPUI. Read the menu's
 /// actual focus ownership instead of mirroring open/closed state in desktop.
-pub fn nya_popup_menu_is_active(window: &Window, cx: &mut App) -> bool {
+pub fn zzclaw_popup_menu_is_active(window: &Window, cx: &mut App) -> bool {
     let registry = cx.default_global::<PopupFocusRegistry>();
     registry.0.retain(|_, entries| {
         entries.retain(|(menu, _)| menu.upgrade().is_some());
@@ -88,7 +88,7 @@ fn submenu_direction_probe_width(
     (pointer_x + parent_and_child > window_width).then_some(parent_and_child)
 }
 
-fn nya_popup_menu_appearance(metrics: crate::sizing::UiMetrics) -> PopupMenuAppearance {
+fn zzclaw_popup_menu_appearance(metrics: crate::sizing::UiMetrics) -> PopupMenuAppearance {
     PopupMenuAppearance::new()
         .row_height(px(metrics.menu_row_height()))
         .font_size(px(metrics.menu_font_size()))
@@ -128,7 +128,7 @@ fn resolved_menu_widths_for_metrics(
     }
 }
 
-pub(crate) fn style_nya_popup_menu(
+pub(crate) fn style_zzclaw_popup_menu(
     menu: PopupMenu,
     min_width: Option<Pixels>,
     max_width: Option<Pixels>,
@@ -149,7 +149,7 @@ pub(crate) fn style_nya_popup_menu(
         .push(entry);
     let metrics = crate::sizing::window_ui_metrics(window, cx);
     let (min_width, max_width) = resolved_menu_widths_for_metrics(min_width, max_width, metrics);
-    menu.appearance(nya_popup_menu_appearance(metrics))
+    menu.appearance(zzclaw_popup_menu_appearance(metrics))
         .when_some(min_width, |menu, width| menu.min_w(width))
         .when_some(max_width, |menu, width| menu.max_w(width))
 }
@@ -729,7 +729,7 @@ impl ZzClawMenuItem {
                     window,
                     cx,
                     move |menu, window, cx| {
-                        let menu = style_nya_popup_menu(menu, min_width, None, window, cx)
+                        let menu = style_zzclaw_popup_menu(menu, min_width, None, window, cx)
                             .when_some(max_height, |menu, height| menu.max_h(height))
                             .scrollable(popup_menu_should_scroll(&items, scrollable));
                         items
@@ -1089,7 +1089,7 @@ impl RenderOnce for ZzClawDropdownMenu {
         let build_menu =
             move |menu: PopupMenu, window: &mut Window, cx: &mut Context<PopupMenu>| {
                 let items = items_builder(window, cx);
-                let menu = style_nya_popup_menu(menu, min_width, max_width, window, cx)
+                let menu = style_zzclaw_popup_menu(menu, min_width, max_width, window, cx)
                     .when_some(max_height, |menu, height| menu.max_h(height))
                     .scrollable(popup_menu_should_scroll(&items, scrollable));
                 items
@@ -1230,7 +1230,7 @@ where
                     window.mouse_position().x,
                     window.bounds().size.width,
                 );
-                let menu = style_nya_popup_menu(menu, min_width, None, window, cx)
+                let menu = style_zzclaw_popup_menu(menu, min_width, None, window, cx)
                     .when_some(direction_probe_width, |menu, width| menu.max_w(width));
                 // PopupMenu paints a vertical scrollbar whenever `scrollable` is
                 // true, even when every item fits. Keep short context menus clean;
@@ -1297,13 +1297,13 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(super::nya_popup_is_active(window, cx));
+            assert!(super::zzclaw_popup_is_active(window, cx));
         });
         cx.simulate_keystrokes("escape");
         cx.run_until_parked();
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(!super::nya_popup_is_active(window, cx));
+            assert!(!super::zzclaw_popup_is_active(window, cx));
             window.focus_next(cx);
         });
         let keystroke = gpui::Keystroke::parse("enter").unwrap();
@@ -1316,32 +1316,32 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(super::nya_popup_is_active(window, cx));
+            assert!(super::zzclaw_popup_is_active(window, cx));
         });
         cx.simulate_keystrokes("down enter");
         cx.run_until_parked();
         assert!(selected.get());
-        cx.update(|window, cx| assert!(!super::nya_popup_is_active(window, cx)));
+        cx.update(|window, cx| assert!(!super::zzclaw_popup_is_active(window, cx)));
     }
 
     #[gpui::test]
     fn popup_query_releases_dismissed_and_destroyed_menus(cx: &mut TestAppContext) {
-        use super::{nya_popup_is_active, style_nya_popup_menu};
+        use super::{zzclaw_popup_is_active, style_zzclaw_popup_menu};
         use gpui::Focusable as _;
         use gpui_kit::component::menu::PopupMenu;
         cx.update(gpui_kit::init);
         let cx = cx.add_empty_window();
         let weak = cx.update(|window, cx| {
             let menu = PopupMenu::build(window, cx, |menu, window, cx| {
-                style_nya_popup_menu(menu, None, None, window, cx)
+                style_zzclaw_popup_menu(menu, None, None, window, cx)
             });
             let focus = menu.read(cx).focus_handle(cx);
             window.focus(&focus, cx);
-            assert!(nya_popup_is_active(window, cx));
+            assert!(zzclaw_popup_is_active(window, cx));
             window.blur(cx);
-            assert!(!nya_popup_is_active(window, cx));
+            assert!(!zzclaw_popup_is_active(window, cx));
             window.focus(&focus, cx);
-            assert!(nya_popup_is_active(window, cx));
+            assert!(zzclaw_popup_is_active(window, cx));
             let weak = menu.downgrade();
             drop(menu);
             weak
@@ -1352,7 +1352,7 @@ mod tests {
         cx.update(|window, cx| {
             assert!(weak.upgrade().is_none());
             assert!(
-                !nya_popup_is_active(window, cx),
+                !zzclaw_popup_is_active(window, cx),
                 "dead menu must not retain occlusion"
             );
         });

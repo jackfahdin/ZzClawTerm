@@ -220,7 +220,7 @@ fn closing_a_host_tool_cancels_reads_and_does_not_submit_more_after_completion()
 #[test]
 fn confirming_an_old_host_dialog_cannot_submit_ports_or_process_operations() {
     use gpui::{Context, IntoElement, Modifiers, Render, Window};
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
     struct DialogHost;
     impl Render for DialogHost {
@@ -242,7 +242,7 @@ fn confirming_an_old_host_dialog_cannot_submit_ports_or_process_operations() {
         });
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| DialogHost);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         cx.update(|window, cx| {
             if processes {
@@ -255,7 +255,7 @@ fn confirming_an_old_host_dialog_cannot_submit_ports_or_process_operations() {
             if switch_host {
                 panel.update(cx, |panel, cx| panel.set_host("b".into(), host("b"), cx));
             }
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             let _ = window.draw(cx);
         });
         cx.run_until_parked();
@@ -266,7 +266,7 @@ fn confirming_an_old_host_dialog_cannot_submit_ports_or_process_operations() {
         cx.simulate_click(confirm.center(), Modifiers::default());
         cx.run_until_parked();
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert_eq!(
                 app.read(cx).remote_ops.process_status(),
                 "original host status"

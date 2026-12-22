@@ -125,7 +125,7 @@ impl ZzClawTermApp {
                                     let name = input.read(cx).value(cx);
                                     app.send_command.rename_tab(id, &name);
                                     app.forget_text_inputs(&id.input_id("rename"));
-                                    window.close_nya_dialog(cx);
+                                    window.close_zzclaw_dialog(cx);
                                     app.focus_send_command_composer(window, cx);
                                     cx.notify();
                                 });

@@ -14,7 +14,7 @@ use gpui::{
 };
 use zzclawterm_transport::networktools::NetworkToolKind;
 use zzclawterm_ui::notification::ZzClawNotificationKind;
-use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, zzclaw_root};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -258,7 +258,7 @@ fn open_networktools_config_now(app: Entity<ZzClawTermApp>, kind: NetworkToolKin
                 true
             });
             let view = cx.new(|cx| NetworkToolsConfigWindow::new(kind, view_app, chrome, cx));
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
 
     app.update(cx, |app, cx| match result {

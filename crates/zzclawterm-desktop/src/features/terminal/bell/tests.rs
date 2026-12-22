@@ -37,7 +37,7 @@ fn suppressed_bells_are_discarded_without_delaying_the_next_allowed_bell() {
 fn attach_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> ZzClawWindowHandle {
     let window = cx.add_window(|window, cx| {
         let content = cx.new(|_| EmptyView);
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     app.update(cx, |app, _| app.shell.remember_main_window(window));
     window

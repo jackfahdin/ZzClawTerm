@@ -800,14 +800,14 @@ fn command_send_tabs_confirm_discard_and_rename_with_enter_or_escape() {
                 width: 800.,
             }
         });
-        zzclawterm_ui::nya_root(fixture, window, cx)
+        zzclawterm_ui::zzclaw_root(fixture, window, cx)
     });
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.request_close_send_tabs(vec![first], window, cx)
         })
     });
-    cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     cx.simulate_keystrokes("escape");
     app.read_with(cx, |app, _| {
         assert_eq!(app.send_command.tab_labels().len(), 2)
@@ -826,7 +826,7 @@ fn command_send_tabs_confirm_discard_and_rename_with_enter_or_escape() {
         assert_eq!(app.send_command.tab_labels().len(), 2)
     });
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         app.update(cx, |app, cx| {
             app.request_close_send_tabs(vec![first], window, cx)
         })
@@ -849,7 +849,7 @@ fn command_send_tabs_confirm_discard_and_rename_with_enter_or_escape() {
         assert_eq!(app.send_command.tab_name(second), Some("name"));
         assert_eq!(app.send_command.active_id(), second);
     });
-    cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
     cx.update(|window, cx| app.update(cx, |app, cx| app.rename_send_tab(second, window, cx)));
     cx.simulate_keystrokes(if cfg!(target_os = "macos") {
         "cmd-a x escape"

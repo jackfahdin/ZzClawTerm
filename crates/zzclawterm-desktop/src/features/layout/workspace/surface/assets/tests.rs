@@ -10,7 +10,7 @@ use zzclawterm_core::{
     test_support::TestTempDir,
 };
 use zzclawterm_store::{StoreDomain, store_mutation};
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputEvent, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputEvent, zzclaw_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -133,7 +133,7 @@ fn host<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut 
     let (_, cx) = cx.add_window_view(move |window, cx| {
         cx.observe(&app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| AssetFixture { app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(cx);
     cx
@@ -399,10 +399,10 @@ fn asset_menu_on_an_unselected_asset_connects_copies_moves_and_deletes_only_that
         click(cx, position, MouseButton::Right, 1);
         cx.simulate_keystrokes("down down down down down down enter");
         draw(cx);
-        cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
         cx.simulate_keystrokes("escape");
         draw(cx);
-        cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
         let position = item_position(cx, mode, "third");
         click(cx, position, MouseButton::Right, 1);
         cx.simulate_keystrokes("down down down down down down enter");
@@ -412,7 +412,7 @@ fn asset_menu_on_an_unselected_asset_connects_copies_moves_and_deletes_only_that
         let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
         cx.simulate_click(confirm.center(), Modifiers::default());
         draw(cx);
-        cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
         wait_for(cx, &app, |app| {
             app.connection_state.connection_by_id("third").is_none()
         });
@@ -553,7 +553,7 @@ fn large_asset_connect_selection_requires_confirmation_and_rechecks_targets() {
             draw(cx);
         };
         open_connect_menu(cx);
-        cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
         app.read_with(cx, |app, _| {
             assert_eq!(app.shell.status(), "untouched");
             assert_eq!(app.session.session_order_len(), 0);
@@ -599,7 +599,7 @@ fn large_asset_connect_selection_requires_confirmation_and_rechecks_targets() {
         app.update(cx, |app, cx| app.toggle_asset_selection("host-20", cx));
         draw(cx);
         open_connect_menu(cx);
-        cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
         app.read_with(cx, |app, _| {
             assert_eq!(app.shell.status(), "starting 20 connection(s)")
         });
@@ -636,7 +636,7 @@ fn asset_menu_delete_includes_selection_hidden_by_search_and_cancel_preserves_it
         click(cx, position, MouseButton::Right, 1);
         cx.simulate_keystrokes("down down down down down down enter");
         draw(cx);
-        cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
         cx.simulate_keystrokes("escape");
         draw(cx);
         app.read_with(cx, |app, _| {
@@ -914,7 +914,7 @@ fn asset_batch_edit_opens_mixed_selection_on_first_protocol_without_confirmation
     let selected = app.read_with(cx, |app, _| app.start_workspace.selected_asset_ids());
     cx.update(|window, cx| app.update(cx, |app, cx| app.open_asset_batch_edit(window, cx)));
     draw(cx);
-    cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
     app.read_with(cx, |app, _| {
         assert!(app.start_workspace.asset_batch_is_open());
         assert_eq!(
@@ -941,7 +941,7 @@ fn asset_batch_edit_opens_directly_when_the_selection_has_one_protocol() {
         app.update(cx, |app, cx| app.open_asset_batch_edit(window, cx));
     });
     draw(cx);
-    cx.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
     app.read_with(cx, |app, _| {
         assert!(app.start_workspace.asset_batch_is_open())
     });
@@ -1169,7 +1169,7 @@ fn narrow_batch_form_retains_zero_applicability_rows_and_enables_them_after_back
     let (_, visual) = cx.add_window_view(move |window, cx| {
         cx.observe(&form_app, |_, _, cx| cx.notify()).detach();
         let fixture = cx.new(|_| AssetBatchFormFixture { app: form_app });
-        nya_root(fixture, window, cx)
+        zzclaw_root(fixture, window, cx)
     });
     draw(visual);
     assert!(

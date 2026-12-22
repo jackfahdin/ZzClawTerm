@@ -259,7 +259,7 @@ mod hover_card_tests {
                 parent_clicks: parent_clicks.clone(),
                 at_right_edge: false,
             });
-            zzclawterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::zzclaw_root(view, window, cx)
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
 
@@ -378,7 +378,7 @@ mod hover_card_tests {
                 parent_clicks: Rc::new(Cell::new(0)),
                 at_right_edge: true,
             });
-            zzclawterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::zzclaw_root(view, window, cx)
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
         let trigger = cx

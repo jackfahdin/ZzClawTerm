@@ -10,7 +10,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if window.has_active_nya_dialog(cx) {
+        if window.has_active_zzclaw_dialog(cx) {
             cx.notify();
             return;
         }
@@ -46,7 +46,7 @@ impl ZzClawTermApp {
     ) {
         #[cfg(target_os = "linux")]
         self.cancel_update_password(cx);
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
         cx.notify();
     }
 

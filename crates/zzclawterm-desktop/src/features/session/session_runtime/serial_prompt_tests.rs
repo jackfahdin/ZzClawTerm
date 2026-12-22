@@ -7,7 +7,7 @@ use gpui::{
 };
 use zzclawterm_core::{ConnectionType, SavedConnection};
 use zzclawterm_transport::SessionEvent;
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::SavedConnectionStartOptions;
@@ -32,7 +32,7 @@ pub(super) fn hosted(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> Vi
     let app = app.clone();
     let handle = cx.add_window(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     let mut cx = VisualTestContext::from_window(handle.into(), cx);
     cx.update(|_, cx| {
@@ -88,7 +88,7 @@ fn deferring_the_device_waits_in_a_dialog_without_registering_a_start() {
         Default::default(),
     );
     cx.update(|window, cx| {
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         app.read_with(cx, |app, _| {
             let prompt = app
                 .session
@@ -206,7 +206,7 @@ fn cancelling_the_dialog_leaves_no_prompt_and_no_tab() {
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         app.read_with(cx, |app, _| {
             assert!(app.session.dialogs.serial_connect_prompt().is_none());
             assert_eq!(app.session.start.pending_count(), 0);
@@ -286,7 +286,7 @@ fn a_second_prompt_request_keeps_the_open_dialog() {
                 panic!("serial connection expected");
             };
             assert_eq!(port_name, "COM7");
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
         });
     });
 }
@@ -490,7 +490,7 @@ fn a_failed_automatic_serial_reconnect_offers_another_device() {
     });
     cx.simulate_keystrokes("enter");
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         app.update(cx, |app, cx| {
             assert!(app.session.dialogs.serial_connect_prompt().is_none());
             let pending = app.session.start.pending_entries().next().unwrap().1;
@@ -508,7 +508,7 @@ fn a_failed_automatic_serial_reconnect_offers_another_device() {
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         app.update(cx, |app, cx| {
             assert!(app.session.dialogs.serial_connect_prompt().is_none());
             app.reconnect_session("existing".into(), window, cx);
@@ -568,7 +568,7 @@ fn reconnecting_a_serial_session_reuses_the_device_it_opened() {
         app.update(cx, |app, cx| {
             prepare_serial_reconnect(app);
             app.reconnect_session("existing".into(), window, cx);
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(app.session.dialogs.serial_connect_prompt().is_none());
             assert!(app.session.metadata("existing").unwrap().disconnected);
             assert_eq!(app.session.start.pending_count(), 1);
@@ -978,7 +978,7 @@ fn slow_serial_discovery_allows_editing_and_cancel_without_duplicate_enumeration
         );
         started_rx.recv_timeout(Duration::from_secs(10)).unwrap();
         cx.update(|window, cx| {
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
             app.update(cx, |app, cx| {
                 assert!(app.connection_state.serial_ports_loading());
                 app.apply_serial_prompt_port("/dev/custom-board".into(), cx);
@@ -1008,7 +1008,7 @@ fn slow_serial_discovery_allows_editing_and_cancel_without_duplicate_enumeration
         }
         assert_eq!(calls.load(Ordering::SeqCst), 1);
         cx.update(|window, cx| {
-            assert_eq!(window.has_active_nya_dialog(cx), !cancel);
+            assert_eq!(window.has_active_zzclaw_dialog(cx), !cancel);
             app.read_with(cx, |app, _| {
                 assert_eq!(app.connection_state.serial_ports()[0].port_name, "COM9");
                 if cancel {

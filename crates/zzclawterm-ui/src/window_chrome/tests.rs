@@ -402,7 +402,7 @@ fn title_input_keeps_focus_and_menu_opens_without_arming_drag(cx: &mut TestAppCo
             events: log,
             menu_opens: fixture_opens,
         });
-        crate::nya_root(content, window, cx)
+        crate::zzclaw_root(content, window, cx)
     });
     draw(cx);
     let field = cx.debug_bounds("title-input").unwrap();

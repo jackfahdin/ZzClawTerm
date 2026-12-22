@@ -147,7 +147,7 @@ impl ZzClawTermApp {
             "escape" => {
                 if !self.security.editor_busy() {
                     self.close_security_password_editor(cx);
-                    window.close_nya_dialog(cx);
+                    window.close_zzclaw_dialog(cx);
                 }
                 true
             }
@@ -292,7 +292,7 @@ impl ZzClawTermApp {
             });
             if close {
                 let _ = cx.update(|window, cx| {
-                    window.close_nya_dialog(cx);
+                    window.close_zzclaw_dialog(cx);
                     let _ = this.update(cx, |this, cx| {
                         if origin.is_some() && this.connection_state.editor_token() == origin {
                             let select = if this.connection_state.active_editor_draft().is_some_and(

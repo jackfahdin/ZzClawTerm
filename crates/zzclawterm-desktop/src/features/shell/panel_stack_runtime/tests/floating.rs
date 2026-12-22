@@ -10,7 +10,7 @@ use gpui::{
 };
 use zzclawterm_core::{AiModelConfigItem, AiModelSource, AiProviderKind};
 use zzclawterm_transport::TelnetSessionConfig;
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_popup_is_active};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_popup_is_active};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::state::NewSessionMenuAnchor;
@@ -59,7 +59,7 @@ fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mu
     let app = app.clone();
     let (_, vcx) = cx.add_window_view({
         let app = app.clone();
-        move |window, cx| zzclawterm_ui::nya_root(app.clone(), window, cx)
+        move |window, cx| zzclawterm_ui::zzclaw_root(app.clone(), window, cx)
     });
     vcx.simulate_resize(size(px(1200.), px(800.)));
     draw(&app, vcx);
@@ -237,7 +237,7 @@ fn floating_panel_headers_occlude_terminal_buttons_scroll_and_coordinate_hit_tes
             cx.simulate_mouse_up(position, button, Modifiers::none());
             draw(&app, cx);
             cx.update(|window, cx| {
-                assert!(!nya_popup_is_active(window, cx));
+                assert!(!zzclaw_popup_is_active(window, cx));
                 let app = app.read(cx);
                 assert!(!app.terminal.input_focus().is_focused(window));
                 assert_eq!(app.shell.status(), "pointer stays in floating panel");
@@ -465,7 +465,7 @@ fn connection_popup_outside_the_panel_dismisses_before_its_parent() {
     cx.simulate_mouse_down(position, MouseButton::Right, Modifiers::none());
     cx.simulate_mouse_up(position, MouseButton::Right, Modifiers::none());
     draw(&app, cx);
-    cx.update(|window, cx| assert!(nya_popup_is_active(window, cx)));
+    cx.update(|window, cx| assert!(zzclaw_popup_is_active(window, cx)));
     let click = position + point(px(40.), px(10.));
     assert!(click.x > cx.debug_bounds("floating-left-panel").unwrap().right());
     cx.simulate_click(click, Modifiers::none());
@@ -505,19 +505,19 @@ fn dialog_and_ai_menu_dismissal_clicks_preserve_the_floating_panels() {
     );
     cx.read(|cx| assert!(!app.read(cx).ai.transient_menus_are_open()));
     cx.update(|window, cx| {
-        window.open_nya_dialog(cx, |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, |dialog, _, _| {
             dialog.title("Fixture dialog").content("Content")
         });
     });
     draw(&app, cx);
-    cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     cx.simulate_click(position, Modifiers::none());
     draw(&app, cx);
     assert_eq!(
         panels(&app, cx),
         [Some(NavItem::Connections), Some(NavItem::AiAssistant)]
     );
-    cx.update(|window, cx| window.close_all_nya_dialogs(cx));
+    cx.update(|window, cx| window.close_all_zzclaw_dialogs(cx));
     draw(&app, cx);
     cx.simulate_click(position, Modifiers::none());
     draw(&app, cx);
@@ -799,12 +799,12 @@ fn native_observation_preserves_component_popup_dismissal_priority() {
     cx.simulate_mouse_down(position, MouseButton::Right, Modifiers::none());
     cx.simulate_mouse_up(position, MouseButton::Right, Modifiers::none());
     draw(&app, cx);
-    cx.update(|window, cx| assert!(nya_popup_is_active(window, cx)));
+    cx.update(|window, cx| assert!(zzclaw_popup_is_active(window, cx)));
     let position = outside(cx);
     native_press(&app, cx, position, MouseButton::Left, true);
     cx.simulate_mouse_up(position, MouseButton::Left, Modifiers::none());
     draw(&app, cx);
-    cx.update(|window, cx| assert!(!nya_popup_is_active(window, cx)));
+    cx.update(|window, cx| assert!(!zzclaw_popup_is_active(window, cx)));
     assert_eq!(
         panels(&app, cx),
         [Some(NavItem::Connections), Some(NavItem::AiAssistant)]
@@ -835,7 +835,7 @@ fn a_dialog_opened_before_native_defer_prevents_panel_dismissal() {
                 cx,
             );
         });
-        window.open_nya_dialog(cx, |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, |dialog, _, _| {
             dialog.title("Fixture").content("Content")
         });
     });
@@ -844,7 +844,7 @@ fn a_dialog_opened_before_native_defer_prevents_panel_dismissal() {
         panels(&app, cx),
         [Some(NavItem::Connections), Some(NavItem::AiAssistant)]
     );
-    cx.update(|window, cx| window.close_all_nya_dialogs(cx));
+    cx.update(|window, cx| window.close_all_zzclaw_dialogs(cx));
     native_press(&app, cx, position, MouseButton::Left, false);
     draw(&app, cx);
     assert_eq!(panels(&app, cx), [None, None]);
@@ -1013,12 +1013,12 @@ fn file_menu_keyboard_action_opens_a_dialog_without_dismissing_the_panels() {
     cx.simulate_mouse_down(position, MouseButton::Right, Modifiers::none());
     cx.simulate_mouse_up(position, MouseButton::Right, Modifiers::none());
     draw(&app, cx);
-    cx.update(|window, cx| assert!(nya_popup_is_active(window, cx)));
+    cx.update(|window, cx| assert!(zzclaw_popup_is_active(window, cx)));
     cx.read(|cx| assert_ne!(app.read(cx).shell.status(), "terminal context menu opened"));
     // Local browser: Refresh, New file, New folder (separators are skipped).
     cx.simulate_keystrokes("down down down enter");
     draw(&app, cx);
-    cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     cx.read(|cx| assert!(app.read(cx).transfer.new_folder_dialog().is_some()));
     assert_eq!(
         panels(&app, cx),

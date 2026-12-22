@@ -309,7 +309,7 @@ mod tests {
         let host_app = app.clone();
         let (_, visual) = cx.add_window_view(move |window, cx| {
             let fixture = cx.new(|_| NoticeFixture(host_app));
-            zzclawterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::zzclaw_root(fixture, window, cx)
         });
         visual.update(|window, cx| {
             let _ = window.draw(cx);
@@ -356,7 +356,7 @@ mod tests {
         });
         let (_, visual) = cx.add_window_view(move |window, cx| {
             let fixture = cx.new(|_| NoticeFixture(app));
-            zzclawterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::zzclaw_root(fixture, window, cx)
         });
         visual.update(|window, cx| {
             let _ = window.draw(cx);

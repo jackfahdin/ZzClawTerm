@@ -7,7 +7,7 @@ use zzclawterm_core::{
     terminal_macro::{MacroStep, TerminalMacro},
     test_support::TestTempDir,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, zzclaw_root};
 
 use super::{AutomationKind, AutomationPage};
 use crate::features::ZzClawTermApp;
@@ -30,7 +30,7 @@ pub(super) fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>
     let handle = cx.add_window(move |window, cx| {
         window.focus(&focus, cx);
         let host = cx.new(|_| ParentHost(focus));
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     app.update(cx, |app, _| app.shell.remember_main_window(handle));
     handle
@@ -385,7 +385,7 @@ fn inner_dialog_dismissal_does_not_close_the_automation_window(cx: &mut TestAppC
     app.update(cx, |app, cx| app.show_automation_library(cx));
     let mut visual = child_window(cx, &app);
     visual.update(|window, cx| {
-        window.open_nya_dialog(cx, |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, |dialog, _, _| {
             dialog
                 .title("Confirmation")
                 .content(div().child("Keep this window open"))
@@ -395,7 +395,7 @@ fn inner_dialog_dismissal_does_not_close_the_automation_window(cx: &mut TestAppC
     assert!(!visual.simulate_close());
     visual.simulate_keystrokes("escape");
     draw(&mut visual);
-    visual.update(|window, cx| assert!(!window.has_active_nya_dialog(cx)));
+    visual.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
     assert!(app.read_with(cx, |app, _| app.commands.automation.window.is_open()));
     visual.simulate_keystrokes("ctrl-w");
     cx.run_until_parked();
@@ -423,7 +423,7 @@ fn replacing_a_dirty_draft_requires_cancel_discard_or_successful_save(cx: &mut T
         app.edit_terminal_macro(next.clone(), None, cx)
     });
     draw(&mut visual);
-    visual.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    visual.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     click(&mut visual, "automation-draft-cancel");
     app.update(cx, |app, _| {
         assert!(app.commands.automation.pending_action.is_none());
@@ -437,7 +437,7 @@ fn replacing_a_dirty_draft_requires_cancel_discard_or_successful_save(cx: &mut T
     });
     draw(&mut visual);
     click(&mut visual, "automation-draft-save");
-    visual.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+    visual.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     app.update(cx, |app, _| {
         assert!(!app.commands.macros.busy);
         assert_eq!(

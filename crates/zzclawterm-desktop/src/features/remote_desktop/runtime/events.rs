@@ -377,7 +377,7 @@ impl ZzClawTermApp {
         #[cfg(windows)]
         let mut dirty = {
             let dialog_open =
-                window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
+                window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
             let overlay = self.native_rdp_overlay_state(dialog_open, cx);
             let visible_tab_roots = self.native_rdp_visible_tab_roots();
             let mut dirty =
@@ -396,7 +396,7 @@ impl ZzClawTermApp {
         if zzclawterm_core::browser::platform_supports_embedded(zzclawterm_core::browser::host_platform())
         {
             let dialog =
-                window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
+                window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
             let obscured = self.browser_surface_obscured(dialog, cx);
             dirty |= self.drive_browser_tabs(window, obscured, cx);
         }

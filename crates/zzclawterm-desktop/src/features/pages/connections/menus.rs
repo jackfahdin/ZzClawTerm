@@ -50,11 +50,11 @@ impl ZzClawTermApp {
             A::DeleteGroup(id) => self.open_connection_group_delete_confirm(id, window, cx),
             A::ExpandAll(expanded) => self.set_all_connection_groups_expanded(expanded, cx),
             A::Export => {
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
                 self.prompt_encrypted_portable_snapshot_export(window, cx);
             }
             A::Import => {
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
                 self.open_connection_import_dialog(window, cx);
             }
             A::ClearAll => self.open_connections_clear_all_confirm(window, cx),

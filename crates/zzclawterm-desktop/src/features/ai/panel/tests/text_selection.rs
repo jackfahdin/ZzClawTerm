@@ -37,7 +37,7 @@ fn hosted<'a>(
     let panel = app.read_with(cx, |app, _| app.ai_panel.clone());
     let (_, vcx) = cx.add_window_view(move |window, cx| {
         let host = cx.new(|_| OffsetAiHost { panel });
-        zzclawterm_ui::nya_root(host, window, cx)
+        zzclawterm_ui::zzclaw_root(host, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     compact_draw(&app, vcx);
@@ -102,7 +102,7 @@ fn open_menu(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
     vcx.simulate_mouse_down(position, MouseButton::Right, Default::default());
     vcx.simulate_mouse_up(position, MouseButton::Right, Default::default());
     compact_draw(app, vcx);
-    vcx.update(|window, cx| assert!(zzclawterm_ui::nya_popup_is_active(window, cx)));
+    vcx.update(|window, cx| assert!(zzclawterm_ui::zzclaw_popup_is_active(window, cx)));
 }
 
 #[gpui::test]
@@ -125,7 +125,7 @@ fn menu_disables_actions_without_selection_and_copy_uses_opening_snapshot(cx: &m
     });
     vcx.simulate_keystrokes("escape");
     compact_draw(&app, vcx);
-    vcx.update(|window, cx| assert!(!zzclawterm_ui::nya_popup_is_active(window, cx)));
+    vcx.update(|window, cx| assert!(!zzclawterm_ui::zzclaw_popup_is_active(window, cx)));
     let state = message_state(&app, vcx);
     vcx.update(|window, cx| {
         state.select_all(cx);
@@ -174,7 +174,7 @@ fn quote_trims_snapshot_and_leaves_focus_on_ai_prompt(cx: &mut TestAppContext) {
             window.focused(cx),
             Some(input.read(cx).component_focus_handle(cx))
         );
-        assert!(!zzclawterm_ui::nya_popup_is_active(window, cx));
+        assert!(!zzclawterm_ui::zzclaw_popup_is_active(window, cx));
     });
 }
 
@@ -357,13 +357,13 @@ fn tool_more_menu_can_toggle_command_details_with_the_keyboard(cx: &mut TestAppC
         compact_draw(&app, vcx);
         vcx.simulate_click(more.center(), Default::default());
         compact_draw(&app, vcx);
-        vcx.update(|window, cx| assert!(zzclawterm_ui::nya_popup_is_active(window, cx)));
+        vcx.update(|window, cx| assert!(zzclawterm_ui::zzclaw_popup_is_active(window, cx)));
         // Details is the final menu entry, after the available reuse actions.
         press_key(vcx, "up");
         press_key(vcx, "enter");
         compact_draw(&app, vcx);
         vcx.update(|window, cx| {
-            assert!(!zzclawterm_ui::nya_popup_is_active(window, cx));
+            assert!(!zzclawterm_ui::zzclaw_popup_is_active(window, cx));
             assert_eq!(
                 app.read(cx)
                     .ai

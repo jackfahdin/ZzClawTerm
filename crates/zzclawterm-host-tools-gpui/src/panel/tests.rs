@@ -810,7 +810,7 @@ fn obsolete_confirmation_cannot_execute_after_host_change_hide_reopen_or_panel_d
 fn panels_render_with_injected_appearance_without_an_application_entity() {
     use super::HostToolsAppearance;
     use gpui::{font, px, rgb};
-    use zzclawterm_ui::{apply_component_theme, nya_root, theme_palette};
+    use zzclawterm_ui::{apply_component_theme, zzclaw_root, theme_palette};
     for kind in [HostToolKind::Ports, HostToolKind::Services] {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
@@ -834,7 +834,7 @@ fn panels_render_with_injected_appearance_without_an_application_entity() {
                 cx,
             )
         });
-        let (_, cx) = cx.add_window_view(|window, cx| nya_root(panel.clone(), window, cx));
+        let (_, cx) = cx.add_window_view(|window, cx| zzclaw_root(panel.clone(), window, cx));
         for (theme, density) in ["windterm-dark", "windterm-light"]
             .into_iter()
             .flat_map(|theme| {

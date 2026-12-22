@@ -10,7 +10,7 @@ use gpui_kit::component::input::{
 };
 
 use crate::document_snapshot::ZzClawDocumentSnapshot;
-use crate::input_focus::{preserve_nya_input_focus_on_pointer_down, register_nya_input_focus};
+use crate::input_focus::{preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus};
 
 pub mod language;
 
@@ -129,7 +129,7 @@ impl ZzClawDocumentEditorState {
                 state
             }
         });
-        register_nya_input_focus(&editor.read(cx).focus_handle(cx), cx);
+        register_zzclaw_input_focus(&editor.read(cx).focus_handle(cx), cx);
         let subscription = cx.subscribe(
             &editor,
             |this, editor, event: &InputEvent, cx| match event {
@@ -505,7 +505,7 @@ impl Render for ZzClawDocumentEditorState {
             .min_h_0()
             .min_w_0()
             .capture_any_mouse_down(|_, _, cx| {
-                preserve_nya_input_focus_on_pointer_down(cx);
+                preserve_zzclaw_input_focus_on_pointer_down(cx);
             })
             .child(editor)
     }
@@ -534,7 +534,7 @@ impl gpui::RenderOnce for ZzClawDocumentEditor {
 mod tests {
     use super::{ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
     use crate::document_snapshot::ZzClawDocumentSnapshot;
-    use crate::root::nya_root;
+    use crate::root::zzclaw_root;
     use gpui::{AppContext as _, Focusable as _, Modifiers, MouseButton, TestAppContext};
 
     #[gpui::test]
@@ -691,7 +691,7 @@ mod tests {
                 ZzClawDocumentEditorState::new_source(window, cx, "line\n".repeat(500), "plain")
             });
             document = Some(editor.clone());
-            nya_root(editor, window, cx)
+            zzclaw_root(editor, window, cx)
         });
         let document = document.unwrap();
         cx.run_until_parked();
@@ -761,7 +761,7 @@ mod tests {
                 )
             });
             document = Some(editor.clone());
-            nya_root(editor, window, cx)
+            zzclaw_root(editor, window, cx)
         });
         let document = document.unwrap();
         cx.run_until_parked();
@@ -795,7 +795,7 @@ mod tests {
                 )
             });
             document = Some(editor.clone());
-            nya_root(editor, window, cx)
+            zzclaw_root(editor, window, cx)
         });
         let document = document.unwrap();
         cx.run_until_parked();

@@ -668,7 +668,7 @@ fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_m
             cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
             StartTabActionsHost { app: fixture_app }
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     let target = TabActionTarget::Session("target".into());
     for name in ["172.16.0.100", "服务器标签"] {
@@ -723,7 +723,7 @@ fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_m
         cx.run_until_parked();
         cx.update(|window, cx| {
             assert_eq!(app.read(cx).session.custom_name("target"), Some("新名称"));
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             app.update(cx, |app, cx| {
                 app.open_rename_tab_target(target.clone(), window, cx);
             });
@@ -745,7 +745,7 @@ fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_m
         cx.simulate_keystrokes("escape");
         cx.run_until_parked();
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
             assert!(app.read(cx).existing_text_input("session.rename").is_none());
             assert_eq!(app.read(cx).session.custom_name("target"), Some("新名称"));
         });
@@ -768,14 +768,14 @@ fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_
             cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
             StartTabActionsHost { app: fixture_app }
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     let closed_input = cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_rename_session("target".into(), window, cx);
             let input = app.existing_text_input("session.rename").unwrap();
             app.close_rename_session(cx);
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
             app.open_rename_session("target".into(), window, cx);
             input
         })
@@ -788,7 +788,7 @@ fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_
         assert!(input.read(cx).component_focus_handle(cx).is_focused(window));
         app.update(cx, |app, cx| {
             app.close_rename_session(cx);
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
         });
     });
     let covered_input = cx.update(|window, cx| {
@@ -815,7 +815,7 @@ fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_
                 .is_focused(window)
         );
         app.update(cx, |app, cx| app.close_rename_session(cx));
-        window.close_all_nya_dialogs(cx);
+        window.close_all_zzclaw_dialogs(cx);
     });
 }
 
@@ -837,7 +837,7 @@ fn start_tab_rename_dialog_dismisses_itself_when_its_target_is_closed() {
             cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
             StartTabActionsHost { app: fixture_app }
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.open_rename_tab_target(target, window, cx))
@@ -845,7 +845,7 @@ fn start_tab_rename_dialog_dismisses_itself_when_its_target_is_closed() {
     cx.run_until_parked();
     cx.update(|window, cx| {
         let _ = window.draw(cx);
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
     });
     app.update(cx, |app, cx| {
         app.close_failed_session_start("target".into(), cx)
@@ -856,7 +856,7 @@ fn start_tab_rename_dialog_dismisses_itself_when_its_target_is_closed() {
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert!(app.read(cx).session.dialogs.rename_target().is_none());
         assert!(app.read(cx).session.has_session("other"));
     });

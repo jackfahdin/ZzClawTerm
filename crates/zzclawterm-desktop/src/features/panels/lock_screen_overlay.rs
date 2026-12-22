@@ -384,7 +384,7 @@ mod tests {
         px, rgb,
     };
     use zzclawterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
-    use zzclawterm_ui::nya_root;
+    use zzclawterm_ui::zzclaw_root;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
@@ -464,7 +464,7 @@ mod tests {
                 app: fixture_app,
                 workspace_mouse_downs: fixture_mouse_downs,
             });
-            nya_root(fixture, window, cx)
+            zzclaw_root(fixture, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(cx);
@@ -503,7 +503,7 @@ mod tests {
                 app: fixture_app,
                 workspace_mouse_downs: Rc::new(Cell::new(0)),
             });
-            nya_root(fixture, window, cx)
+            zzclaw_root(fixture, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(cx);

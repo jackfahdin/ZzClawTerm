@@ -107,7 +107,7 @@ impl ZzClawTermApp {
                     .form_control()
                     .on_click(cx.listener(|app, _, window, cx| {
                         app.security.key_tools = None;
-                        window.close_nya_dialog(cx);
+                        window.close_zzclaw_dialog(cx);
                         cx.notify();
                     })),
             )

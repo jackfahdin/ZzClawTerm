@@ -1575,7 +1575,7 @@ mod tests {
         vcx.run_until_parked();
         vcx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(zzclawterm_ui::nya_popup_menu_is_active(window, cx));
+            assert!(zzclawterm_ui::zzclaw_popup_menu_is_active(window, cx));
             let app = app.read(cx);
             assert!(app.session.dialog_tab_actions_target().is_none());
             assert_eq!(app.session.active_id(), Some("active"));
@@ -1583,7 +1583,7 @@ mod tests {
         vcx.simulate_keystrokes("escape");
         vcx.run_until_parked();
         vcx.update(|window, cx| {
-            assert!(!zzclawterm_ui::nya_popup_menu_is_active(window, cx));
+            assert!(!zzclawterm_ui::zzclaw_popup_menu_is_active(window, cx));
             assert!(app.read(cx).terminal.input_focus().is_focused(window));
         });
 

@@ -22,9 +22,9 @@ pub(super) fn command(config: &MoshSessionConfig) -> String {
     format!(
         "printf 'ZZCLAWTERM_MOSH_ADDRESS %s\\n' \"$SSH_CONNECTION\"; \
          if [ \"$(locale charmap 2>/dev/null)\" != UTF-8 ]; then \
-         nya_locale=$(locale -a 2>/dev/null | LC_ALL=C grep -i -m1 -E 'utf-?8$'); \
-         [ -n \"$nya_locale\" ] || {{ printf 'ZZCLAWTERM_MOSH_NO_UTF8\\n'; exit 78; }}; \
-         export LC_ALL=\"$nya_locale\"; fi; exec {} new -s -p {}:{}",
+         zzclaw_locale=$(locale -a 2>/dev/null | LC_ALL=C grep -i -m1 -E 'utf-?8$'); \
+         [ -n \"$zzclaw_locale\" ] || {{ printf 'ZZCLAWTERM_MOSH_NO_UTF8\\n'; exit 78; }}; \
+         export LC_ALL=\"$zzclaw_locale\"; fi; exec {} new -s -p {}:{}",
         quote(&config.settings.server_path),
         config.settings.udp_port_start,
         config.settings.udp_port_end,

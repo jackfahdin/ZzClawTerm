@@ -139,7 +139,7 @@ fn saved_rdp_retry_rebuilds_target_and_drops_previous_inline_password() {
 #[test]
 fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -159,7 +159,7 @@ fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let (_, cx) = cx.add_window_view(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     cx.update(|window, cx| {
         let handle = window.window_handle().downcast().unwrap();
@@ -182,7 +182,7 @@ fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         let _ = window.draw(cx);
     });
     cx.simulate_keystrokes("p a s s");
@@ -194,7 +194,7 @@ fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
     cx.simulate_click(confirm.center(), Modifiers::default());
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         let SessionLaunchConfig::Rdp(config) =
             &app.read(cx).session.metadata("rdp").unwrap().launch_config
         else {
@@ -528,7 +528,7 @@ fn an_unmeasured_panel_holds_the_connect_and_the_first_measurement_sizes_it() {
 fn vnc_auth_retry_without_password_opens_and_cancels_dialog_without_leasing_root() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -547,7 +547,7 @@ fn vnc_auth_retry_without_password_opens_and_cancels_dialog_without_leasing_root
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let (_, cx) = cx.add_window_view(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     cx.update(|window, cx| {
         let handle = window.window_handle().downcast().unwrap();
@@ -576,7 +576,7 @@ fn vnc_auth_retry_without_password_opens_and_cancels_dialog_without_leasing_root
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         assert_eq!(
             app.read(cx).remote_desktop.sessions["vnc-retry"].state,
             RemoteDesktopViewState::Connecting,
@@ -585,7 +585,7 @@ fn vnc_auth_retry_without_password_opens_and_cancels_dialog_without_leasing_root
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert_eq!(
             app.read(cx).remote_desktop.sessions["vnc-retry"].state,
             RemoteDesktopViewState::Disconnected,
@@ -655,7 +655,7 @@ fn vnc_password_prompts_follow_the_security_policy() {
 fn vnc_authentication_failure_prompts_for_a_missing_password() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -674,7 +674,7 @@ fn vnc_authentication_failure_prompts_for_a_missing_password() {
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let (_, cx) = cx.add_window_view(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     cx.update(|window, cx| {
         let handle = window.window_handle().downcast().unwrap();
@@ -715,7 +715,7 @@ fn vnc_authentication_failure_prompts_for_a_missing_password() {
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         assert_eq!(
             app.read(cx).remote_desktop.sessions["vnc-auth"].state,
             RemoteDesktopViewState::Connecting,
@@ -724,7 +724,7 @@ fn vnc_authentication_failure_prompts_for_a_missing_password() {
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert_eq!(
             app.read(cx).remote_desktop.sessions["vnc-auth"].state,
             RemoteDesktopViewState::Disconnected,
@@ -752,7 +752,7 @@ fn vnc_rejected_source_connection_password_does_not_prompt() {
 fn assert_vnc_authentication_failure_reports_the_error(password: Option<&str>, source: bool) {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, zzclaw_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -771,7 +771,7 @@ fn assert_vnc_authentication_failure_reports_the_error(password: Option<&str>, s
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let (_, cx) = cx.add_window_view(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     cx.update(|window, cx| {
         let handle = window.window_handle().downcast().unwrap();
@@ -842,7 +842,7 @@ fn assert_vnc_authentication_failure_reports_the_error(password: Option<&str>, s
     });
     cx.run_until_parked();
     cx.update(|window, cx| {
-        assert!(!window.has_active_nya_dialog(cx));
+        assert!(!window.has_active_zzclaw_dialog(cx));
         assert_eq!(
             app.read(cx).remote_desktop.sessions["vnc-rejected"].state,
             RemoteDesktopViewState::Failed,
@@ -1289,7 +1289,7 @@ fn native_outcomes_release_startup_restore_after_periodic_maintenance() {
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{RestorableOpenTab, test_support::TestTempDir};
     use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
-    use zzclawterm_ui::nya_root;
+    use zzclawterm_ui::zzclaw_root;
 
     for event in [
         NativeRdpConnectionEvent::Connected,
@@ -1311,7 +1311,7 @@ fn native_outcomes_release_startup_restore_after_periodic_maintenance() {
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| gpui::EmptyView);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         cx.update(|window, cx| {
             let handle = window.window_handle().downcast().unwrap();

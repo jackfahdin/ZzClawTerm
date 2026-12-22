@@ -168,7 +168,7 @@ impl ZzClawTermApp {
         let content = cx.new(|cx| AppDialogContent::new(app.clone(), Rc::new(render), cx));
         let on_close = Rc::new(on_close);
 
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let close_app = app.clone();
             let on_close = on_close.clone();
             let dialog = if title.is_empty() {
@@ -217,7 +217,7 @@ impl ZzClawTermApp {
         let on_submit = Rc::new(on_submit) as Rc<FormSubmitHandler>;
         let on_cancel = Rc::new(on_cancel) as Rc<AppDialogHandler>;
 
-        window.open_tracked_nya_dialog(cx, move |dialog, _, _| {
+        window.open_tracked_zzclaw_dialog(cx, move |dialog, _, _| {
             let submit_app = app.clone();
             let cancel_app = app.clone();
             let on_submit = on_submit.clone();
@@ -273,7 +273,7 @@ impl ZzClawTermApp {
                             cx.defer(move |cx| {
                                 let _ = origin.update(cx, |_, window, cx| {
                                     if identity.as_ref().is_some_and(|id| id.is_top(window, cx)) {
-                                        window.close_nya_dialog(cx);
+                                        window.close_zzclaw_dialog(cx);
                                     }
                                 });
                             });
@@ -368,7 +368,7 @@ impl ZzClawTermApp {
             });
         }
 
-        window.open_tracked_nya_dialog(cx, move |dialog, window, _| {
+        window.open_tracked_zzclaw_dialog(cx, move |dialog, window, _| {
             let submit_app = app.clone();
             let cancel_app = app.clone();
             let submit_busy = busy.clone();
@@ -485,7 +485,7 @@ impl ZzClawTermApp {
         let app = cx.weak_entity();
         let on_confirm = Rc::new(on_confirm) as Rc<ConfirmHandler>;
         let on_cancel = Rc::new(on_cancel) as Rc<AppDialogHandler>;
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let confirm_app = app.clone();
             let cancel_app = app.clone();
             let on_confirm = on_confirm.clone();

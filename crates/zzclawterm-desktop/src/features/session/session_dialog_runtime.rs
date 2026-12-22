@@ -118,7 +118,7 @@ impl ZzClawTermApp {
                     })
                     .unwrap_or(false);
                 if close {
-                    window.close_nya_dialog(cx);
+                    window.close_zzclaw_dialog(cx);
                 }
             });
         });

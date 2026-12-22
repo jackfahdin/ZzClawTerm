@@ -17,7 +17,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.commands.quick_import_path_prompt().is_some() || window.has_active_nya_dialog(cx) {
+        if self.commands.quick_import_path_prompt().is_some() || window.has_active_zzclaw_dialog(cx) {
             self.shell
                 .set_status("quick command import picker is already open".to_string());
             cx.notify();
@@ -46,7 +46,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
         self.prompt_quick_command_import(kind, cx);
     }
 

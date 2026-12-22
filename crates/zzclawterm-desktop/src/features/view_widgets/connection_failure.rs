@@ -102,7 +102,7 @@ impl ZzClawTermApp {
                 .icon("icons/fe/refresh.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();
-                    if window.has_active_nya_dialog(cx)
+                    if window.has_active_zzclaw_dialog(cx)
                         || this.root_overlay_visibility(cx).blocks_workspace_focus()
                     {
                         return;
@@ -175,7 +175,7 @@ impl RenderOnce for ConnectionFailureView {
         // input, dialog, or another pane; redraws preserve the user's chosen control.
         if self.retry.is_some()
             && self.allow_focus
-            && !window.has_active_nya_dialog(cx)
+            && !window.has_active_zzclaw_dialog(cx)
             && (window.focused(cx).is_none()
                 || self
                     .surface_focus

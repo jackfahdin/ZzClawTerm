@@ -532,7 +532,7 @@ mod tests {
                     app: host_app,
                     id: host_id,
                 });
-                zzclawterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::zzclaw_root(host, window, cx)
             });
             draw(cx);
             let view = app.read_with(cx, |app, _| {
@@ -628,7 +628,7 @@ mod tests {
         let terminal_size = app.read_with(&cx, |app, _| app.settings.summary().terminal_font_size);
         let (_, main_cx) = cx.add_window_view(|window, cx| {
             let host = cx.new(|_| WorkspaceHost { app: app.clone() });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         let main = main_cx.update(|window, _| window.window_handle().downcast().unwrap());
         let id = app.update(&mut cx, |app, cx| {
@@ -646,7 +646,7 @@ mod tests {
                 app: app.clone(),
                 id: id.clone(),
             });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         let child = vcx.update(|window, _| window.window_handle().downcast().unwrap());
         app.update(vcx, |app, _| app.transfer.finish_editor_window_open(child));
@@ -719,7 +719,7 @@ mod tests {
                 cx.observe(&host_app, |_, _, cx| cx.notify()).detach();
                 WorkspaceHost { app: host_app }
             });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         draw(cx);
         let view = app.read_with(cx, |app, _| {
@@ -897,7 +897,7 @@ mod tests {
                     app: host_app,
                     id: host_id,
                 });
-                zzclawterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::zzclaw_root(host, window, cx)
             });
             draw(cx);
             let view = app.read_with(cx, |app, _| {
@@ -916,11 +916,11 @@ mod tests {
             let bounds = cx.debug_bounds("editor-encoding-control").unwrap();
             cx.simulate_click(bounds.center(), gpui::Modifiers::default());
             draw(cx);
-            cx.update(|window, cx| assert!(zzclawterm_ui::nya_popup_is_active(window, cx)));
+            cx.update(|window, cx| assert!(zzclawterm_ui::zzclaw_popup_is_active(window, cx)));
             cx.simulate_keystrokes("escape");
             draw(cx);
             cx.update(|window, cx| {
-                assert!(!zzclawterm_ui::nya_popup_is_active(window, cx));
+                assert!(!zzclawterm_ui::zzclaw_popup_is_active(window, cx));
                 assert!(editor.read(cx).focus_handle(cx).is_focused(window));
             });
             cx.update(|window, cx| {

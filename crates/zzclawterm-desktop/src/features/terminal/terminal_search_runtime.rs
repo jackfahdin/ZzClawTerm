@@ -893,7 +893,7 @@ mod tests {
         let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
         let (_, window) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| FindWindow(app.clone()));
-            zzclawterm_ui::nya_root(content, window, cx)
+            zzclawterm_ui::zzclaw_root(content, window, cx)
         });
         window.update(|window, cx| {
             app.update(cx, |app, cx| {

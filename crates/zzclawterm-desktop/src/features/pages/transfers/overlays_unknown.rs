@@ -46,7 +46,7 @@ impl ZzClawTermApp {
         let width = transfer_dialog_width(self.shell.viewport_size().0, 512.);
         let app = cx.weak_entity();
 
-        window.open_nya_dialog(cx, move |dialog, _, _| {
+        window.open_zzclaw_dialog(cx, move |dialog, _, _| {
             let cancel_app = app.clone();
             let internal_app = app.clone();
             let external_app = app.clone();
@@ -79,7 +79,7 @@ impl ZzClawTermApp {
                                             let _ = cancel_app.update(cx, |app, cx| {
                                                 app.cancel_transfer_unknown_file(cx);
                                             });
-                                            window.close_nya_dialog(cx);
+                                            window.close_zzclaw_dialog(cx);
                                         }),
                                 )
                                 .child(
@@ -93,7 +93,7 @@ impl ZzClawTermApp {
                                             let _ = internal_app.update(cx, |app, cx| {
                                                 app.open_unknown_transfer_file_internal(window, cx);
                                             });
-                                            window.close_nya_dialog(cx);
+                                            window.close_zzclaw_dialog(cx);
                                         },
                                     ),
                                 )
@@ -109,7 +109,7 @@ impl ZzClawTermApp {
                                             let _ = external_app.update(cx, |app, cx| {
                                                 app.open_unknown_transfer_file_external(window, cx);
                                             });
-                                            window.close_nya_dialog(cx);
+                                            window.close_zzclaw_dialog(cx);
                                         },
                                     ),
                                 ),

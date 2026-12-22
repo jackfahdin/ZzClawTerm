@@ -647,7 +647,7 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
         });
     }
 
@@ -660,7 +660,7 @@ mod tests {
         cx.run_until_parked();
         cx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(window.has_active_nya_dialog(cx));
+            assert!(window.has_active_zzclaw_dialog(cx));
         });
     }
 
@@ -855,7 +855,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| NotesHost { app: host_app });
-            zzclawterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::zzclaw_root(host, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(&app, cx);

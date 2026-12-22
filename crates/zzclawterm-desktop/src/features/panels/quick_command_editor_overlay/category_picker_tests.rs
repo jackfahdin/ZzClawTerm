@@ -5,7 +5,7 @@ use gpui::{
 };
 use zzclawterm_core::{AppRuntime, QuickCommandCategory, QuickCommandsConfig, RuntimeMode};
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::{ZzClawInputState, nya_root};
+use zzclawterm_ui::{ZzClawInputState, zzclaw_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -81,7 +81,7 @@ fn hosted_editor<'a>(
             app: host_app,
             native,
         });
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     draw(vcx);
     draw(vcx);

@@ -147,11 +147,11 @@ impl ZzClawTermApp {
                 self.open_default_session_settings(window, cx);
             }
             TitleMenuCommand::ImportConfig => {
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
                 self.open_connection_import_dialog(window, cx);
             }
             TitleMenuCommand::ExportConfig => {
-                window.close_nya_dialog(cx);
+                window.close_zzclaw_dialog(cx);
                 self.prompt_encrypted_portable_snapshot_export(window, cx);
             }
             TitleMenuCommand::ZoomIn => self.zoom_terminal_in(cx),

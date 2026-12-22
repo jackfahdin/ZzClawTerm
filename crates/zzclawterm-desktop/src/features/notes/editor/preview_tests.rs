@@ -1,7 +1,7 @@
 use gpui::{AppContext as _, TestAppContext};
 use zzclawterm_core::{AppRuntime, NoteDocument, RuntimeMode};
 use zzclawterm_notes_gpui::editor::NoteViewMode;
-use zzclawterm_ui::{ZzClawDocumentEditorEvent, nya_root};
+use zzclawterm_ui::{ZzClawDocumentEditorEvent, zzclaw_root};
 
 use super::NoteEditor;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -52,7 +52,7 @@ fn markdown_preview_follows_edits_and_survives_note_view_mode_changes() {
             )
         });
         editor = Some(view.clone());
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     let editor = editor.unwrap();
     vcx.run_until_parked();
@@ -183,7 +183,7 @@ fn note_moves_between_workspace_and_window_without_replacing_editor_state() {
             cx.observe(&editor, |_, _, cx| cx.notify()).detach();
             MovingNoteHost(editor)
         });
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     let view = view.unwrap();
     let handle = vcx.update(|window, _| window.window_handle().downcast().unwrap());
@@ -261,7 +261,7 @@ fn render_runbook_note_in_full_workspace_and_window() {
         app.shell.complete_terminal_windows_restore();
         app.reconcile_terminal_windows();
     });
-    let (_, vcx) = cx.add_window_view(|window, cx| nya_root(app.clone(), window, cx));
+    let (_, vcx) = cx.add_window_view(|window, cx| zzclaw_root(app.clone(), window, cx));
     let handle = vcx.update(|window, _| window.window_handle().downcast().unwrap());
     app.update(vcx, |app, _| app.shell.remember_main_window(handle));
     let source = "# test\n\n```bash\npwd\nls -la\ndocker ps\n```";
@@ -400,7 +400,7 @@ fn cancelling_conflicted_note_batch_close_keeps_all_tabs() {
             )
         });
         editor = Some(view.clone());
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     let editor = editor.unwrap();
     app.update(vcx, |app, _| {
@@ -465,7 +465,7 @@ fn clean_deleted_note_tab_closes_and_clears_close_transaction() {
             )
         });
         editor = Some(view.clone());
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     let editor = editor.unwrap();
     app.update(vcx, |app, _| {
@@ -527,7 +527,7 @@ fn deleted_note_with_unsaved_edits_cancels_without_native_window() {
             )
         });
         editor = Some(view.clone());
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     let editor = editor.unwrap();
     app.update(vcx, |app, _| {
@@ -592,7 +592,7 @@ fn marking_deleted_document_stops_autosave_and_disables_title() {
             )
         });
         editor = Some(view.clone());
-        nya_root(view, window, cx)
+        zzclaw_root(view, window, cx)
     });
     let editor = editor.unwrap();
     editor.update(vcx, |editor, cx| {

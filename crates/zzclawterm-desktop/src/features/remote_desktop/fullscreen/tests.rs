@@ -58,7 +58,7 @@ fn fixture(
     let app = app_with_visible_local_session(cx, path, "remote");
     let main = cx.add_window(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        zzclawterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::zzclaw_root(view, window, cx)
     });
     app.update(cx, |app, _| {
         app.shell.remember_main_window(main);
@@ -71,7 +71,7 @@ fn fixture(
             RemoteDesktopFullscreenWindow::new(app.downgrade(), "remote".into(), window, cx)
         });
         view = Some(entity.clone());
-        zzclawterm_ui::nya_root(entity, window, cx)
+        zzclawterm_ui::zzclaw_root(entity, window, cx)
     });
     app.update(cx, |app, _| {
         app.remote_desktop.fullscreen_window = Some(host)
@@ -460,7 +460,7 @@ fn stale_window_cannot_exit_a_new_fullscreen_window_for_the_same_session() {
     let (app, _view, old) = fixture(&mut cx, root.path());
     let replacement = cx.add_window(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        zzclawterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::zzclaw_root(view, window, cx)
     });
     app.update(&mut cx, |app, cx| {
         app.remote_desktop.fullscreen_window = Some(replacement);

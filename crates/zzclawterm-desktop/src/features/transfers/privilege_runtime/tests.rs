@@ -9,7 +9,7 @@ use gpui::{
     Window, div,
 };
 use zzclawterm_core::test_support::TestTempDir;
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, zzclaw_root};
 
 struct Host;
 impl Render for Host {
@@ -39,7 +39,7 @@ fn hosted<'a>(
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         let host = cx.new(|_| Host);
-        nya_root(host, window, cx)
+        zzclaw_root(host, window, cx)
     });
     (app, cx)
 }
@@ -103,7 +103,7 @@ fn cancelling_sudo_prompt_clears_password_and_restores_the_underlying_field(
                 FilePrivilegeStatus::Normal
             );
         });
-        assert!(window.has_active_nya_dialog(cx));
+        assert!(window.has_active_zzclaw_dialog(cx));
         assert_eq!(original.read(cx).value(cx), "unsaved draft");
         assert!(
             original

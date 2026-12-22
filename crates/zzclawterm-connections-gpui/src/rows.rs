@@ -257,7 +257,7 @@ mod tests {
             let view = cx.new(|_| TaggedRows {
                 scroll: ScrollHandle::new(),
             });
-            zzclawterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::zzclaw_root(view, window, cx)
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
 

@@ -86,7 +86,7 @@ fn terminal_reconnect_preserves_painted_history_through_retries_and_success() {
                 cx.observe(&host_app, |_, _, cx| cx.notify()).detach();
                 ReconnectFixture(host_app)
             });
-            zzclawterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::zzclaw_root(fixture, window, cx)
         });
         visual.update(|window, cx| {
             let _ = window.draw(cx);
@@ -343,7 +343,7 @@ fn reconnect_details_leave_painted_history_in_small_split_panes() {
                 cx.observe(&host_app, |_, _, cx| cx.notify()).detach();
                 SmallPaneFixture(host_app)
             });
-            zzclawterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::zzclaw_root(fixture, window, cx)
         });
         let surface = app.update(visual, |app, cx| app.ensure_terminal_surface("s1", cx));
         visual.update(|window, cx| {

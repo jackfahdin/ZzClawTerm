@@ -84,21 +84,21 @@ pub use gpui_kit_assets::IconName;
 pub use hover_card::ZzClawHoverCard;
 pub use input::{
     ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputLabels, ZzClawInputPositionChanged, ZzClawInputShell,
-    ZzClawInputState, ZzClawSearchInput, ZzClawTextArea, set_nya_input_label_provider,
+    ZzClawInputState, ZzClawSearchInput, ZzClawTextArea, set_zzclaw_input_label_provider,
 };
 pub use markdown::ZzClawMarkdown;
 pub use menu::{
-    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem, nya_popup_is_active,
-    nya_popup_menu_is_active,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem, zzclaw_popup_is_active,
+    zzclaw_popup_menu_is_active,
 };
 pub use native_overlay::{
-    enable_native_child_overlays, nya_modal_overlay, nya_passive_overlay, nya_region_overlay,
+    enable_native_child_overlays, zzclaw_modal_overlay, zzclaw_passive_overlay, zzclaw_region_overlay,
 };
 pub use number_input::{
     ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawNumberStep,
 };
 pub use popover::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverGroup, ZzClawPopoverPlacement};
-pub use root::{ZzClawRoot, ZzClawWindowHandle, init_components, nya_root, set_nya_root_transparent};
+pub use root::{ZzClawRoot, ZzClawWindowHandle, init_components, zzclaw_root, set_zzclaw_root_transparent};
 pub use selectable_text::ZzClawSelectableText;
 pub use selection::{
     ZzClawCheckbox, ZzClawRadioGroup, ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState,

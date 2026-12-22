@@ -339,7 +339,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        if window.has_active_nya_dialog(cx) || !self.session.prompts.has_active_credential() {
+        if window.has_active_zzclaw_dialog(cx) || !self.session.prompts.has_active_credential() {
             return false;
         }
         let keystroke = &event.keystroke;
@@ -371,7 +371,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        if window.has_active_nya_dialog(cx)
+        if window.has_active_zzclaw_dialog(cx)
             || !self.session.prompts.has_active_keyboard_interactive()
         {
             return false;
@@ -440,7 +440,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        if window.has_active_nya_dialog(cx) {
+        if window.has_active_zzclaw_dialog(cx) {
             return false;
         }
         let Some(target) = self.session.prompts.active_input_target() else {

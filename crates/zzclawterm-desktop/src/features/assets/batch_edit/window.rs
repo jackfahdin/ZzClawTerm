@@ -9,7 +9,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, zzclaw_root};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -198,7 +198,7 @@ fn open_asset_batch_edit_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mu
                 true
             });
             let view = cx.new(|cx| AssetBatchEditWindow::new(view_app, chrome, cx));
-            cx.new(|cx| nya_root(view, window, cx))
+            cx.new(|cx| zzclaw_root(view, window, cx))
         });
 
     app.update(cx, |app, cx| match result {
@@ -264,7 +264,7 @@ mod native_probe {
                         let app = app.clone();
                         cx.open_window_sync(WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(width), px(height)), cx))), show: true, focus: false, ..Default::default() }, move |window, cx| {
                             let editor = cx.new(|cx| AssetBatchEditWindow::new(app, ChildWindowSpec::modal_editor("Fixture".into(), width, height).chrome(), cx));
-                            cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
+                            cx.new(|cx| zzclawterm_ui::zzclaw_root(editor, window, cx))
                         }).unwrap()
                     });
                     cx.background_executor().timer(Duration::from_millis(300)).await;

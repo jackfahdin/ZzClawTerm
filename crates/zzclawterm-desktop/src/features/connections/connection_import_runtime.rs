@@ -115,10 +115,10 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        // 程序化关窗（`close_nya_dialog`）不会触发对话框的 `on_close`，取消
+        // 程序化关窗（`close_zzclaw_dialog`）不会触发对话框的 `on_close`，取消
         // 路径可能只关掉了窗口却把导入阶段留在 `Selecting`。以「是否真有活动
         // 对话框」为准清掉这种残留，避免导入入口被永久拦住。
-        if self.connection_state.import_path_prompt_active() && !window.has_active_nya_dialog(cx) {
+        if self.connection_state.import_path_prompt_active() && !window.has_active_zzclaw_dialog(cx) {
             let _ = self.connection_state.cancel_mobaxterm_prompt();
         }
         if self.connection_state.import_path_prompt_active()
@@ -152,7 +152,7 @@ impl ZzClawTermApp {
         if self.connection_state.import_path_prompt_active() {
             return;
         }
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
         if source == ConnectionImportSource::ZzClawTermBackup {
             self.prompt_encrypted_portable_snapshot_import(window, cx);
             return;
@@ -205,7 +205,7 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
-    /// 取消按钮专用：`window.close_nya_dialog` 不会触发 `on_close`，所以先
+    /// 取消按钮专用：`window.close_zzclaw_dialog` 不会触发 `on_close`，所以先
     /// 复位阶段与槽位草稿再关窗，确保下次能重新打开且不残留旧文件。
     pub(in crate::features) fn cancel_mobaxterm_import(
         &mut self,
@@ -213,7 +213,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.close_mobaxterm_import_dialog(cx);
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
     }
 
     pub(in crate::features) fn browse_mobaxterm_session_file(
@@ -343,7 +343,7 @@ impl ZzClawTermApp {
             window,
             cx,
         );
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
     }
 
     fn prompt_connection_session_import(
@@ -559,7 +559,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.resume_mobaxterm_import(true, window, cx);
-        window.close_nya_dialog(cx);
+        window.close_zzclaw_dialog(cx);
     }
 
     fn resume_mobaxterm_import(

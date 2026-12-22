@@ -846,7 +846,7 @@ fn password_eye_unlock_failure_cancel_and_success_preserve_the_saved_password(
             font_size: 12.,
             native_window: false,
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -1748,7 +1748,7 @@ fn account_dialog_returns_to_the_same_connection_and_preserves_its_drafts() {
             font_size: 12.,
             native_window: false,
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -1883,7 +1883,7 @@ fn username_ime_composition_survives_editor_renders_and_replaces_the_selection(
             font_size: 12.,
             native_window: false,
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -1963,7 +1963,7 @@ fn password_ime_composition_survives_editor_renders(cx: &mut TestAppContext) {
             font_size: 12.,
             native_window: false,
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -2058,7 +2058,7 @@ fn ending_account_follow_restores_the_connection_username(cx: &mut TestAppContex
             font_size: 12.,
             native_window: false,
         });
-        zzclawterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::zzclaw_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -3275,7 +3275,7 @@ fn browser_editor_native_probe() {
                                 font_size: f32::from(font_size),
                                 native_window: true,
                             });
-                            cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
+                            cx.new(|cx| zzclawterm_ui::zzclaw_root(editor, window, cx))
                         },
                     )
                     .unwrap()

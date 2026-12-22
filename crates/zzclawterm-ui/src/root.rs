@@ -5,7 +5,7 @@ use gpui::{
     ParentElement as _, Render, Styled as _, Window, WindowHandle, div,
 };
 
-use crate::input_focus::schedule_nya_input_blur_on_outside_pointer_down;
+use crate::input_focus::schedule_zzclaw_input_blur_on_outside_pointer_down;
 use crate::theme_bridge::component_typography;
 
 /// ZzClawTerm's component root type.
@@ -26,7 +26,7 @@ pub fn init_components(cx: &mut App) {
 
 /// Override only this window's component root; restoring removes the override so
 /// subsequent theme changes continue to supply the background normally.
-pub fn set_nya_root_transparent(root: &mut ZzClawRoot, transparent: bool) {
+pub fn set_zzclaw_root_transparent(root: &mut ZzClawRoot, transparent: bool) {
     root.style().background = transparent.then(|| gpui::rgba(0).into());
 }
 
@@ -48,13 +48,13 @@ impl Render for ZzClawRootContent {
             .font(typography.font)
             .text_size(typography.font_size)
             .capture_any_mouse_down(|event, window, cx| {
-                schedule_nya_input_blur_on_outside_pointer_down(event.button, window, cx);
+                schedule_zzclaw_input_blur_on_outside_pointer_down(event.button, window, cx);
             })
             .child(self.view.clone())
     }
 }
 
-pub fn nya_root(
+pub fn zzclaw_root(
     view: impl Into<AnyView>,
     window: &mut Window,
     cx: &mut Context<ZzClawRoot>,
@@ -67,7 +67,7 @@ pub fn nya_root(
     gpui_kit::component::Root::new(content, window, cx).font(component_typography(cx).font)
 }
 
-pub(crate) fn refresh_nya_root_fonts(font: Font, cx: &mut App) {
+pub(crate) fn refresh_zzclaw_root_fonts(font: Font, cx: &mut App) {
     cx.defer(move |cx| {
         for window in cx.windows() {
             if let Some(window) = window.downcast::<ZzClawRoot>() {
@@ -99,7 +99,7 @@ mod tests {
 
     use crate::{
         ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState,
-        ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSearchInput, nya_root,
+        ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSearchInput, zzclaw_root,
     };
 
     struct RootContentFixture;
@@ -111,19 +111,19 @@ mod tests {
         cx.update(gpui_kit::init);
         let (main, _) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| RootContentFixture);
-            nya_root(content, window, cx)
+            zzclaw_root(content, window, cx)
         });
         let (child, _) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| RootContentFixture);
-            nya_root(content, window, cx)
+            zzclaw_root(content, window, cx)
         });
         main.update(cx, |root, _| {
-            super::set_nya_root_transparent(root, true);
+            super::set_zzclaw_root_transparent(root, true);
             assert_eq!(root.style().background, Some(gpui::rgba(0).into()));
         });
         child.update(cx, |root, _| assert!(root.style().background.is_none()));
         main.update(cx, |root, _| {
-            super::set_nya_root_transparent(root, false);
+            super::set_zzclaw_root_transparent(root, false);
             assert!(root.style().background.is_none());
         });
     }
@@ -157,7 +157,7 @@ mod tests {
         cx.update(gpui_kit::init);
         let (_, cx) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| RootContentFixture);
-            nya_root(content, window, cx)
+            zzclaw_root(content, window, cx)
         });
         let submitted = Rc::new(std::cell::Cell::new(0));
         let (field, dialog) = cx.update(|window, cx| {
@@ -166,7 +166,7 @@ mod tests {
             });
             let input = field.clone();
             let submitted = submitted.clone();
-            let dialog = window.open_tracked_nya_dialog(cx, move |dialog, _, _| {
+            let dialog = window.open_tracked_zzclaw_dialog(cx, move |dialog, _, _| {
                 let submitted = submitted.clone();
                 dialog
                     .title("Password form")
@@ -202,16 +202,16 @@ mod tests {
         assert_eq!(submitted.get(), 0);
         assert!(!field.read_with(cx, |field, _| field.is_masked()));
         cx.update(|window, cx| {
-            let above = window.open_tracked_nya_dialog(cx, |dialog, _, _| dialog.title("Above"));
+            let above = window.open_tracked_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Above"));
             assert!(dialog.is_active());
             assert!(!dialog.is_top(window, cx));
             assert!(above.is_top(window, cx));
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
             assert!(!above.is_active());
             assert!(dialog.is_top(window, cx));
-            window.close_nya_dialog(cx);
+            window.close_zzclaw_dialog(cx);
             assert!(!dialog.is_active());
-            window.open_nya_dialog(cx, |dialog, _, _| dialog.title("Replacement"));
+            window.open_zzclaw_dialog(cx, |dialog, _, _| dialog.title("Replacement"));
             assert!(!dialog.is_top(window, cx));
         });
     }
@@ -222,7 +222,7 @@ mod tests {
         cx.update(|cx| cx.set_reduce_motion(true));
         let (_, cx) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| RootContentFixture);
-            nya_root(content, window, cx)
+            zzclaw_root(content, window, cx)
         });
 
         for (kind, multi_line) in [
@@ -242,7 +242,7 @@ mod tests {
                 });
                 let first_input = first.clone();
                 let last_input = last.clone();
-                window.open_nya_dialog(cx, move |dialog, _, _| {
+                window.open_zzclaw_dialog(cx, move |dialog, _, _| {
                     dialog
                         .title("Form")
                         .confirm(ZzClawDialogFooter::new("Cancel", "Save"))
@@ -284,7 +284,7 @@ mod tests {
                     assert_eq!(visible, bounds, "dialog body clips the focus ring");
                 });
             }
-            cx.update(|window, cx| window.close_nya_dialog(cx));
+            cx.update(|window, cx| window.close_zzclaw_dialog(cx));
         }
     }
 
@@ -479,7 +479,7 @@ mod tests {
             crossing: point(px(0.), px(0.)),
             divider_downs: divider_downs.clone(),
         });
-        let (_, cx) = cx.add_window_view(|window, cx| nya_root(fixture.clone(), window, cx));
+        let (_, cx) = cx.add_window_view(|window, cx| zzclaw_root(fixture.clone(), window, cx));
         let toast_clicks = Rc::new(RefCell::new(0));
         cx.update(|window, cx| {
             let toast_clicks = toast_clicks.clone();
@@ -553,12 +553,12 @@ mod tests {
     }
 
     #[gpui::test]
-    fn nya_root_renders_component_dialog_layer(cx: &mut TestAppContext) {
+    fn zzclaw_root_renders_component_dialog_layer(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
 
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| RootContentFixture);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
 
@@ -566,7 +566,7 @@ mod tests {
         assert!(cx.debug_bounds("nya-root-content").is_some());
 
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, |dialog, _, _| {
                 dialog.content(
                     div()
                         .debug_selector(|| "nya-dialog-content".to_string())
@@ -597,10 +597,10 @@ mod tests {
 
         let captured = Rc::new(RefCell::new(None));
         let view = cx.new(|_| RootContentFixture);
-        let (_, cx) = cx.add_window_view(move |window, cx| nya_root(view, window, cx));
+        let (_, cx) = cx.add_window_view(move |window, cx| zzclaw_root(view, window, cx));
         cx.update(|window, cx| {
             let captured = captured.clone();
-            window.open_nya_dialog(cx, move |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, move |dialog, _, _| {
                 dialog.title("Typography").content(TypographyCapture {
                     captured: captured.clone(),
                 })
@@ -633,7 +633,7 @@ mod tests {
         });
 
         let view = cx.new(|_| RootContentFixture);
-        let (root, cx) = cx.add_window_view(move |window, cx| nya_root(view, window, cx));
+        let (root, cx) = cx.add_window_view(move |window, cx| zzclaw_root(view, window, cx));
         root.update(cx, |root, _| {
             let style = &root.style().text;
             assert_eq!(style.font_family.as_deref(), Some("JetBrains Mono NL"));
@@ -662,7 +662,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn nya_dialog_blocks_lower_pointer_events_while_open_and_preserves_clicks(
+    fn zzclaw_dialog_blocks_lower_pointer_events_while_open_and_preserves_clicks(
         cx: &mut TestAppContext,
     ) {
         cx.update(gpui_kit::init);
@@ -679,13 +679,13 @@ mod tests {
                 movement: fixture_movement,
                 up: fixture_up,
             });
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
 
         let clicks = dialog_clicks.clone();
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, move |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, move |dialog, _, _| {
                 let clicks = clicks.clone();
                 dialog.title("Dialog").content(
                     div()
@@ -723,7 +723,7 @@ mod tests {
         assert_eq!(lower_down.load(Ordering::SeqCst), 0);
         assert_eq!(lower_movement.load(Ordering::SeqCst), 0);
         cx.update(|window, cx| {
-            assert!(!window.has_active_nya_dialog(cx));
+            assert!(!window.has_active_zzclaw_dialog(cx));
         });
     }
 
@@ -738,7 +738,7 @@ mod tests {
             let fixture = cx.new(InputFocusFixture::new);
             fixture.update(cx, |fixture, cx| fixture.subscribe_to_input_events(cx));
             *fixture_slot_for_window.borrow_mut() = Some(fixture.clone());
-            nya_root(fixture, window, cx)
+            zzclaw_root(fixture, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(cx);
@@ -851,7 +851,7 @@ mod tests {
             let fixture = cx.new(InputFocusFixture::new);
             fixture.update(cx, |fixture, cx| fixture.subscribe_to_input_events(cx));
             *fixture_slot_for_window.borrow_mut() = Some(fixture.clone());
-            nya_root(fixture, window, cx)
+            zzclaw_root(fixture, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(cx);
@@ -879,17 +879,17 @@ mod tests {
     }
 
     #[gpui::test]
-    fn nya_confirm_dialog_renders_footer_actions(cx: &mut TestAppContext) {
+    fn zzclaw_confirm_dialog_renders_footer_actions(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
 
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| RootContentFixture);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
 
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, |dialog, _, _| {
                 dialog
                     .title("Delete Item")
                     .confirm(ZzClawDialogFooter::new("Cancel", "Delete"))
@@ -908,17 +908,17 @@ mod tests {
     }
 
     #[gpui::test]
-    fn nya_danger_confirm_dialog_renders_footer_actions(cx: &mut TestAppContext) {
+    fn zzclaw_danger_confirm_dialog_renders_footer_actions(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
 
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| RootContentFixture);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
 
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, |dialog, _, _| {
                 dialog
                     .title("Delete Folder")
                     .confirm(ZzClawDialogFooter::new("Cancel", "Delete").danger())
@@ -937,17 +937,17 @@ mod tests {
     }
 
     #[gpui::test]
-    fn nya_alert_dialog_renders_action_footer(cx: &mut TestAppContext) {
+    fn zzclaw_alert_dialog_renders_action_footer(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
 
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| RootContentFixture);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
 
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, |dialog, _, _| {
                 dialog.title("Notice").alert("OK").content(
                     div()
                         .debug_selector(|| "nya-alert-dialog-content".to_string())
@@ -986,7 +986,7 @@ mod tests {
 
     fn open_focus_dialog(cx: &mut VisualTestContext) {
         cx.update(|window, cx| {
-            window.open_nya_dialog(cx, |dialog, _, _| {
+            window.open_zzclaw_dialog(cx, |dialog, _, _| {
                 dialog
                     .width(400.)
                     .title(
@@ -1012,18 +1012,18 @@ mod tests {
     /// It does so by dispatching `Cancel`, which GPUI routes along the focused
     /// element's dispatch path, so this only holds while the dialog owns focus.
     #[gpui::test]
-    fn nya_dialog_close_button_dismisses_the_dialog(cx: &mut TestAppContext) {
+    fn zzclaw_dialog_close_button_dismisses_the_dialog(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
 
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| RootContentFixture);
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(cx);
 
         open_focus_dialog(cx);
-        cx.update(|window, cx| assert!(window.has_active_nya_dialog(cx)));
+        cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
 
         let close = dialog_close_button_center(cx, 400.);
         cx.simulate_click(close, Modifiers::default());
@@ -1032,7 +1032,7 @@ mod tests {
 
         cx.update(|window, cx| {
             assert!(
-                !window.has_active_nya_dialog(cx),
+                !window.has_active_zzclaw_dialog(cx),
                 "the close button should dismiss the dialog"
             );
         });
@@ -1079,7 +1079,7 @@ mod tests {
                 move |_, _| {
                     vec![crate::ZzClawMenuItem::action(*build_target.borrow()).on_click(
                         |_, window, cx| {
-                            window.open_nya_dialog(cx, |dialog, _, _| {
+                            window.open_zzclaw_dialog(cx, |dialog, _, _| {
                                 dialog
                                     .width(400.)
                                     .title(
@@ -1140,7 +1140,7 @@ mod tests {
             let view = cx.new(|_| ListContextMenuFixture {
                 target: fixture_target,
             });
-            nya_root(view, window, cx)
+            zzclaw_root(view, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(cx);
@@ -1164,7 +1164,7 @@ mod tests {
             draw(cx);
             cx.update(|window, cx| {
                 assert!(
-                    window.has_active_nya_dialog(cx),
+                    window.has_active_zzclaw_dialog(cx),
                     "round {round}: the menu item should open the dialog"
                 );
             });
@@ -1185,7 +1185,7 @@ mod tests {
 
             cx.update(|window, cx| {
                 assert!(
-                    !window.has_active_nya_dialog(cx),
+                    !window.has_active_zzclaw_dialog(cx),
                     "round {round}: the close button should dismiss the dialog"
                 );
             });

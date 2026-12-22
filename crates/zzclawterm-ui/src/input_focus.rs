@@ -9,7 +9,7 @@ struct ZzClawInputFocusRegistry {
 
 impl Global for ZzClawInputFocusRegistry {}
 
-pub(crate) fn register_nya_input_focus(handle: &gpui::FocusHandle, cx: &mut App) {
+pub(crate) fn register_zzclaw_input_focus(handle: &gpui::FocusHandle, cx: &mut App) {
     let registry = cx.default_global::<ZzClawInputFocusRegistry>();
     registry
         .handles
@@ -23,7 +23,7 @@ pub(crate) fn register_nya_input_focus(handle: &gpui::FocusHandle, cx: &mut App)
     }
 }
 
-fn nya_input_is_focused(window: &Window, cx: &mut App) -> bool {
+fn zzclaw_input_is_focused(window: &Window, cx: &mut App) -> bool {
     let Some(focused) = window.focused(cx) else {
         return false;
     };
@@ -37,12 +37,12 @@ fn nya_input_is_focused(window: &Window, cx: &mut App) -> bool {
         .any(|registered| registered == &focused)
 }
 
-pub(crate) fn schedule_nya_input_blur_on_outside_pointer_down(
+pub(crate) fn schedule_zzclaw_input_blur_on_outside_pointer_down(
     button: MouseButton,
     window: &mut Window,
     cx: &mut App,
 ) {
-    if button != MouseButton::Left || !nya_input_is_focused(window, cx) {
+    if button != MouseButton::Left || !zzclaw_input_is_focused(window, cx) {
         return;
     }
 
@@ -57,7 +57,7 @@ pub(crate) fn schedule_nya_input_blur_on_outside_pointer_down(
             .default_global::<ZzClawInputFocusRegistry>()
             .pending_outside_pointer_down
             == Some(token);
-        if pending && nya_input_is_focused(window, cx) {
+        if pending && zzclaw_input_is_focused(window, cx) {
             window.blur(cx);
         }
         let registry = cx.default_global::<ZzClawInputFocusRegistry>();
@@ -67,7 +67,7 @@ pub(crate) fn schedule_nya_input_blur_on_outside_pointer_down(
     });
 }
 
-pub(crate) fn preserve_nya_input_focus_on_pointer_down(cx: &mut App) {
+pub(crate) fn preserve_zzclaw_input_focus_on_pointer_down(cx: &mut App) {
     cx.default_global::<ZzClawInputFocusRegistry>()
         .pending_outside_pointer_down = None;
 }

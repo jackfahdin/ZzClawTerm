@@ -7,14 +7,14 @@ pub fn enable_native_child_overlays(window: &mut Window) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-pub fn nya_region_overlay(content: impl IntoElement) -> NativeOverlay {
+pub fn zzclaw_region_overlay(content: impl IntoElement) -> NativeOverlay {
     native_overlay(content, NativeOverlayInput::Region)
 }
 
-pub fn nya_passive_overlay(content: impl IntoElement) -> NativeOverlay {
+pub fn zzclaw_passive_overlay(content: impl IntoElement) -> NativeOverlay {
     native_overlay(content, NativeOverlayInput::Passive)
 }
 
-pub fn nya_modal_overlay(content: impl IntoElement) -> NativeOverlay {
+pub fn zzclaw_modal_overlay(content: impl IntoElement) -> NativeOverlay {
     native_overlay(content, NativeOverlayInput::Modal)
 }

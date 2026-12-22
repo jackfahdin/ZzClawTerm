@@ -101,7 +101,7 @@ impl ZzClawTermApp {
         cx.defer(move |cx| {
             let _ = handle.update(cx, |root, window, cx| {
                 window.set_background_appearance(appearance);
-                zzclawterm_ui::set_nya_root_transparent(
+                zzclawterm_ui::set_zzclaw_root_transparent(
                     root,
                     appearance != WindowBackgroundAppearance::Opaque,
                 );
@@ -233,7 +233,7 @@ mod tests {
         cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
         let view = app.clone();
         let (root, vcx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(view, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(view, window, cx));
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.shell

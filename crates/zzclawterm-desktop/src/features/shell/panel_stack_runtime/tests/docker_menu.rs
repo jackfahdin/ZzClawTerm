@@ -60,7 +60,7 @@ fn docker_header_menu_escapes_header_clip_and_receives_clicks_above_panel_body()
         background_presses: 0,
     });
     let (_, cx) =
-        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.run_until_parked();
     cx.update(|window, cx| _ = window.draw(cx));
 

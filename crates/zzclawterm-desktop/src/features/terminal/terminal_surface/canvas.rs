@@ -2012,7 +2012,7 @@ mod tests {
                 app: app.clone(),
                 input: input.clone(),
             });
-            zzclawterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::zzclaw_root(view, window, cx)
         });
         vcx.update(|window, cx| {
             let main = window.window_handle().downcast().unwrap();

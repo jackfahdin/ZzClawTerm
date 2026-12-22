@@ -133,7 +133,7 @@ fn ai_questionnaire_native_probe() {
                             width: 300.,
                             height: 700.,
                         });
-                        cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
+                        cx.new(|cx| zzclawterm_ui::zzclaw_root(host, window, cx))
                     },
                 )
                 .unwrap();

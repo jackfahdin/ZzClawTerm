@@ -224,7 +224,7 @@ fn docker_rows_keep_two_lines_and_actions_inside_narrow_panels() {
     let _cleanup = TestAppCleanup::new(&cx);
     let fixture = fixture(&mut cx, 2, Rc::default());
     let (_, cx) =
-        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     for (theme, density) in ["github-dark", "github-light"]
         .into_iter()
         .flat_map(|theme| [UiDensity::Standard, UiDensity::Compact].map(|density| (theme, density)))
@@ -284,7 +284,7 @@ fn docker_virtual_lists_reach_the_last_row_at_the_same_height() {
     let _cleanup = TestAppCleanup::new(&cx);
     let fixture = fixture(&mut cx, 100, Rc::default());
     let (_, cx) =
-        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.simulate_resize(size(px(320.), px(320.)));
     for (tab, density) in TABS
         .into_iter()
@@ -321,7 +321,7 @@ fn docker_row_actions_keep_details_confirmations_and_compose_expansion_separate(
     let events = Rc::default();
     let fixture = fixture(&mut cx, 2, Rc::clone(&events));
     let (_, cx) =
-        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.simulate_resize(size(px(320.), px(320.)));
     for tab in TABS {
         fixture.update(cx, |fixture, cx| {
@@ -407,7 +407,7 @@ fn docker_floating_menus_receive_clicks_over_following_rows() {
     let events = Rc::default();
     let fixture = fixture(&mut cx, 3, Rc::clone(&events));
     let (_, cx) =
-        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.simulate_resize(size(px(320.), px(480.)));
     for (tab, selector) in [
         (DockerTab::Containers, "docker-container-action-menu"),
