@@ -98,7 +98,6 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn('if [[ "${PRERELEASE}" == \'false\' ]]; then', preparation)
         for architecture in ("x64", "arm64"):
             self.assertIn(f'"dist-release/ZzClawTerm_${{VERSION}}_windows_{architecture}.msi"', preparation)
-        self.assertIn('".msi": "application/x-msi"', (WORKFLOW.parents[2] / "scripts/release/release_io.py").read_text(encoding="utf-8"))
         installer = WORKFLOW.parents[2] / "scripts/ci/install-wix.ps1"
         self.assertIn("$version = '6.0.2'", installer.read_text(encoding="utf-8"))
         snapshot = WORKFLOW.with_name("main-snapshot.yml").read_text(encoding="utf-8")
@@ -129,7 +128,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
                 }
                 self.assertEqual(gate(blocks["prepare_release"], values), expected)
                 self.assertEqual(gate(blocks["release"], values), publish)
-                self.assertEqual(gate(blocks["r2"], values), publish)
+                self.assertEqual(gate(blocks["publish"], values), publish)
 
     def test_three_platform_gate_blocks_new_candidates_but_preserves_validated_reuse(self):
         blocks = jobs()
@@ -192,7 +191,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
 
     def test_later_checkouts_cannot_follow_a_moving_branch(self) -> None:
         blocks = jobs()
-        for name in ("prepare_release", "release", "r2", "publish"):
+        for name in ("prepare_release", "release", "publish"):
             self.assertIn("ref: ${{ needs.preflight.outputs.source_sha }}", blocks[name])
         self.assertIn("source_sha: ${{ needs.preflight.outputs.source_sha }}", blocks["package"])
         self.assertIn("source_ref: ${{ needs.preflight.outputs.source_sha }}", blocks["focal"])
@@ -218,8 +217,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
         publication = jobs()["publish"]
         self.assertIn("group: release-channel-", publication)
         self.assertIn("cancel-in-progress: false", publication)
-        self.assertLess(publication.index("Retain preimage before"), publication.index("release_channel.py commit"))
-        self.assertIn("if: always()", publication)
+        self.assertNotIn("R2_", WORKFLOW.read_text(encoding="utf-8"))
+        self.assertIn("release_channel.py stage-github", jobs()["release"])
+        self.assertIn("needs: [preflight, release]", publication)
         # Parallel builds, including manual runs from main, must not cancel one another.
         self.assertNotRegex(WORKFLOW.read_text(encoding="utf-8"), r"(?m)^concurrency:")
         self.assertNotIn("cancel-in-progress: true", WORKFLOW.with_name("linux-focal.yml").read_text(encoding="utf-8"))
@@ -295,10 +295,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
             "needs.preflight.result": "success",
             "needs.preflight.outputs.publish": "true",
             "needs.release.result": "success",
-            "needs.r2.result": "success",
         }
         self.assertTrue(gate(blocks["publish"], values))
-        values["needs.r2.result"] = "failure"
+        values["needs.release.result"] = "failure"
         self.assertFalse(gate(blocks["publish"], values))
 
     def test_recovery_lints_triggering_workflow_not_frozen_checkout(self) -> None:

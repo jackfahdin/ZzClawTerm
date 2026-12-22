@@ -8,7 +8,6 @@ import hashlib
 import json
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import package_native
 import artifact_catalog
@@ -66,7 +65,7 @@ def updater_artifacts(version: str, *, include_focal: bool = False) -> dict[str,
             **(FOCAL_PACKAGE_UPDATES if include_focal else {})}
 
 
-CHANNEL_MANIFEST_NAMES = ("latest.json", "downloads.json")
+GITHUB_DOWNLOADS = "https://github.com/jackfahdin/ZzClawTerm/releases/download"
 
 
 def sha256(path: Path) -> str:
@@ -82,26 +81,13 @@ def expected_artifacts(version: str, *, include_focal: bool = False) -> set[str]
 
 
 def canonical_base_url(base_url: str) -> str:
-    parsed = urlsplit(base_url)
-    if (
-        parsed.scheme != "https"
-        or parsed.hostname != "downloads.zzclawterm.app"
-        or parsed.port is not None
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.path not in ("", "/")
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise ValueError(
-            "release base URL must be the canonical origin "
-            "https://downloads.zzclawterm.app"
-        )
-    return "https://downloads.zzclawterm.app"
+    if base_url not in (GITHUB_DOWNLOADS, GITHUB_DOWNLOADS + "/"):
+        raise ValueError(f"release base URL must be the canonical origin {GITHUB_DOWNLOADS}")
+    return GITHUB_DOWNLOADS
 
 
 def artifact_url(base_url: str, tag: str, filename: str) -> str:
-    return f"{canonical_base_url(base_url)}/releases/{tag}/{filename}"
+    return f"{canonical_base_url(base_url)}/{tag}/{filename}"
 
 
 def validate_release_manifest(
@@ -137,12 +123,6 @@ def validate_release_manifest(
             raise ValueError(f"missing {integrity_field} for {platform}")
         urls.add(expected_url)
     return urls
-
-
-def channel_manifest_destinations(version: str) -> dict[str, str]:
-    version = package_native.validate_version(version)
-    prefix = "channels/preview/" if package_native.parse_version(version).group("pre") else ""
-    return {name: f"{prefix}{name}" for name in CHANNEL_MANIFEST_NAMES}
 
 
 def generate(
@@ -224,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dist", type=Path, default=Path("dist-release"))
     parser.add_argument("--version", required=True)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--base-url", default=GITHUB_DOWNLOADS)
     parser.add_argument("--notes-file", type=Path, required=True)
     parser.add_argument("--pub-date", required=True)
     parser.add_argument("--include-focal", action="store_true")

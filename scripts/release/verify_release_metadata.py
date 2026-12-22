@@ -75,7 +75,7 @@ def main() -> int:
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--base-url", default=generate_release_metadata.GITHUB_DOWNLOADS)
     parser.add_argument("--check-assets", action="store_true")
     args = parser.parse_args()
     urls = verify(

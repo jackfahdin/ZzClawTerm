@@ -362,19 +362,23 @@ suite records its run/skip/failure counts in Job Summary.
 Release and Main Snapshot call the same native packaging workflow. Release also
 calls Linux glibc 2.31, whose ABI audit, helper lifecycle and CPU fallback smoke
 must pass. All compatibility packages and their sidecars enter `SHA256SUMS` and
-versioned GitHub/R2 assets. Existing `latest.json` and `downloads.json` platform
-keys are unchanged; compatibility users continue to upgrade manually.
+versioned GitHub Release assets.
 
-Publication first validates the candidate, stages matching GitHub assets and
-conditionally creates immutable R2 version assets. Existing bytes must match;
-changed bytes require a new version. Stable and preview promotion jobs have
-separate non-cancelling locks. Within the lock, both old manifests (including
-recorded absence) are backed up before any writes. SemVer downgrades and
-same-version/different-byte changes are refused. Origin and public manifests
-are verified before making the GitHub release public. GitHub and R2 do not
-provide a shared atomic transaction; the journal records completed stages.
-GitHub concurrency does not guarantee FIFO and can replace a pending job; rerun
-an affected candidate explicitly. The version guard still prevents regression.
+Starting with ZzClawTerm 0.3.0, application updates use only GitHub Releases
+in `jackfahdin/ZzClawTerm`. Stable builds fetch `releases/latest/download/latest.json`.
+Preview builds discover published `v<semver-prerelease>` tags containing
+`latest.json` through the Releases API, excluding drafts and snapshots.
+Before downloading, the updater reads `releases/download/v<version>/latest.json`
+and verifies the selected artifact against the exact versioned GitHub URL and
+the signature using `scripts/release/updater-public-key.txt`. CI verifies the
+same key. Install 0.3.0 manually when moving from an earlier release.
+
+Publication validates the candidate and reads back each staged GitHub asset.
+Existing bytes must match; changed bytes require a new version. Stable and
+preview publication jobs have separate non-cancelling locks. Under the lock,
+the workflow checks tag identity, release notes, asset inventory and SemVer
+progression. Only stable releases are marked Latest. The workflow confirms
+publication before issuing a receipt.
 
 A successful run uploads `published-release/release-receipt.json` with schema,
 tag, frozen source SHA, channel, run ID and `SHA256SUMS` digest. Nix
@@ -400,8 +404,8 @@ Its weekly schedule remains a fallback.
 
 ## Channel interruption and recovery
 
-Prefer **Re-run failed jobs** on the original Release run. A partial channel
-write can resume with the same verified candidate; a published GitHub release
+Prefer **Re-run failed jobs** on the original Release run. A partial GitHub
+upload can resume with the same verified candidate; a published GitHub release
 can finish a failed receipt upload without changing its bytes. For a new
 publication run, use `source_run_id` from a complete signed rehearsal or an
 interrupted publication, and the same frozen `source_ref`. If interruption
@@ -423,21 +427,10 @@ Use `upload_release=false` and `verify_release=true` to validate and sign withou
 publishing. Do not omit `source_ref` after updating `main`: it must still match
 the original package provenance and, for publication, the existing version tag.
 
-The `channel-preimage-<attempt>` artifact is saved before writes, and
-`channel-recovery-<attempt>` records progress even on failure (90-day retention).
-To restore a failed channel, first stop competing publishing runs. Download the
-chosen artifact into a fresh recovery directory, configure the same existing
-R2 credentials used by CI, and run from the matching source checkout:
-
-```sh
-python scripts/release/release_channel.py restore --version 2.0.2 --recovery /path/to/channel-recovery
-```
-
-Restore checks every backup before writing, preserves original absence, refuses
-to overwrite a newer channel, and verifies both origin bytes and public
-responses. It does not delete immutable versioned packages or change installed
-applications. GitHub Latest/publication state and downstream package-manager
-metadata must be recovered separately following the existing cutover runbook.
+If publication fails after the release becomes public, confirm that the
+published assets still match the candidate and that GitHub Latest points to
+the correct stable tag. Retry the same candidate to complete the receipt.
+Publish a new version to correct a faulty public package.
 
 ## Fixed Snapshot recovery
 

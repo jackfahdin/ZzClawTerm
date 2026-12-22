@@ -1,4 +1,4 @@
-"""Stage immutable assets and commit a serialized, recoverable release channel."""
+"""Stage and publish verified ZzClawTerm GitHub Releases."""
 
 from __future__ import annotations
 
@@ -7,14 +7,12 @@ import json
 import os
 from pathlib import Path
 import tempfile
-import time
-import urllib.error
-import urllib.request
 
 import artifact_catalog
 import generate_release_metadata
 import package_native
-from release_io import R2, gh, release, write_json
+from release_io import gh, release
+from release_receipt import api, tag_sha
 import verify_release_metadata
 
 
@@ -60,17 +58,11 @@ def validate_candidate(directory: Path, version: str) -> None:
     if {path.name for path in directory.iterdir()} != expected:
         raise ValueError("candidate directory has missing or unexpected files")
     verify_release_metadata.verify(directory, version=version, tag=f"v{version}",
-                                   base_url="https://downloads.zzclawterm.app", check_assets=False)
+                                   base_url=generate_release_metadata.GITHUB_DOWNLOADS, check_assets=False)
     downloads = json.loads((directory / "downloads.json").read_text(encoding="utf-8"))
     for platform, template in generate_release_metadata.download_artifacts(version).items():
         if downloads["platforms"][platform]["sha256"] != actual[template.format(version=version)]:
             raise ValueError("download manifest does not match candidate checksums")
-
-
-def stage(store, directory: Path, version: str) -> None:
-    validate_candidate(directory, version)
-    for path in sorted(directory.iterdir()):
-        store.put(f"releases/v{version}/{path.name}", path, immutable=True)
 
 
 def verify_notes(directory: Path, body: str) -> None:
@@ -102,169 +94,56 @@ def stage_github(directory: Path, version: str) -> None:
                 raise ValueError(f"GitHub asset readback differs: {path.name}")
 
 
-def backup(store, directory: Path, recovery: Path, version: str) -> dict:
+def check_progression(version: str) -> None:
+    # Recheck under the channel lock: another run may have published while we built.
+    preview = bool(package_native.parse_version(version)["pre"])
+    published = api("releases?per_page=100", "--paginate", "--jq",
+                    '.[] | select(.draft == false) | [.tag_name, .prerelease] | @tsv')
+    for line in published.splitlines():
+        tag, prerelease = line.split("\t")
+        if not tag.startswith("v") or prerelease != str(preview).lower():
+            continue
+        current = tag[1:]
+        if not package_native.SEMVER.fullmatch(current):
+            continue
+        if compare_versions(version, current) <= 0:
+            raise ValueError(f"refusing to replace {tag} with an older or equivalent version")
+
+
+def commit(directory: Path, version: str, source_sha: str) -> None:
     validate_candidate(directory, version)
-    if (recovery / "state.json").exists():
-        raise ValueError("recovery directory already contains a journal")
-    state = {"schema_version": 1, "version": version, "phase": "backed-up", "completed": [], "objects": {}}
-    for name, key in generate_release_metadata.channel_manifest_destinations(version).items():
-        path = recovery / name
-        exists = store.fetch(key, path)
-        if exists:
-            current = json.loads(path.read_text(encoding="utf-8"))
-            order = compare_versions(version, current["version"])
-            if order < 0:
-                raise ValueError("channel downgrade refused")
-            if order == 0 and path.read_bytes() != (directory / name).read_bytes():
-                raise ValueError("same channel version has different candidate bytes")
-        state["objects"][name] = {"key": key, "existed": exists,
-                                  "sha256": artifact_catalog.sha256(path) if exists else None}
-    write_json(recovery / "state.json", state)
-    return state
-
-
-def verify_public(directory: Path, version: str) -> None:
-    with tempfile.TemporaryDirectory(prefix="zzclawterm-public-") as folder:
-        public = Path(folder)
-        for name, key in generate_release_metadata.channel_manifest_destinations(version).items():
-            for attempt in range(12):
-                request = urllib.request.Request(
-                    f"https://downloads.zzclawterm.app/{key}?release={version}&run={os.environ.get('GITHUB_RUN_ID', 'local')}&attempt={attempt}",
-                    headers={"Cache-Control": "no-cache", "User-Agent": "zzclawterm-release-verifier"})
-                try:
-                    with urllib.request.urlopen(request, timeout=30) as response:
-                        value = response.read()
-                    if value == (directory / name).read_bytes():
-                        (public / name).write_bytes(value)
-                        break
-                except (OSError, urllib.error.URLError):
-                    pass
-                if attempt == 11:
-                    raise RuntimeError(f"public channel did not converge: {name}")
-                time.sleep(5)
-        verify_release_metadata.verify(public, version=version, tag=f"v{version}",
-                                       base_url="https://downloads.zzclawterm.app", check_assets=True)
-        for target in artifact_catalog.FOCAL_TARGETS:
-            for name in artifact_catalog.names(target, "glibc231", version):
-                verify_release_metadata.probe_asset(f"https://downloads.zzclawterm.app/releases/v{version}/{name}")
-
-
-def commit(store, directory: Path, recovery: Path, version: str, *, source_sha: str | None = None,
-           publish=gh, view=release, public=verify_public) -> dict:
-    validate_candidate(directory, version)
-    state = json.loads((recovery / "state.json").read_text(encoding="utf-8"))
-    if state["version"] != version:
-        raise ValueError("recovery journal belongs to another release")
     tag = f"v{version}"
-    if source_sha is not None:
-        from release_receipt import tag_sha
-        if tag_sha(tag) != source_sha:
-            raise ValueError("formal tag changed after preflight")
-    info = view(tag)
-    if info["tagName"] != tag or info["isPrerelease"] != bool(package_native.parse_version(version)["pre"]) or not info["body"].strip():
+    preview = bool(package_native.parse_version(version)["pre"])
+    info = release(tag)
+    if info["tagName"] != tag or info["isPrerelease"] != preview or not info["body"].strip():
         raise ValueError("release metadata does not match candidate")
     verify_notes(directory, info["body"])
-    with tempfile.TemporaryDirectory() as folder:
-        for name, item in state["objects"].items():
-            existing = Path(folder) / name
-            exists = store.fetch(item["key"], existing)
-            desired = directory / name
-            if exists and existing.read_bytes() == desired.read_bytes():
-                continue
-            if exists != item["existed"] or (exists and artifact_catalog.sha256(existing) != item["sha256"]):
-                raise ValueError("channel changed since backup; start a fresh serialized promotion")
-            if not info["isDraft"]:
-                raise ValueError("published release cannot be changed by recovery")
-        for name, item in state["objects"].items():
-            store.put(item["key"], directory / name)
-            if name not in state["completed"]:
-                state["completed"].append(name)
-            state["phase"] = "channel-written"
-            write_json(recovery / "state.json", state)
-    public(directory, version)
-    state["phase"] = "public-verified"
-    write_json(recovery / "state.json", state)
+    if {item["name"] for item in info["assets"]} != {p.name for p in directory.iterdir()}:
+        raise ValueError("GitHub release assets changed after staging")
     if info["isDraft"]:
-        publish("release", "edit", tag, "--draft=false", f"--prerelease={str(info['isPrerelease']).lower()}")
-    if view(tag)["isDraft"]:
-        raise RuntimeError("GitHub release is not public")
-    state["phase"] = "published"
-    write_json(recovery / "state.json", state)
-    return state
-
-
-def verify_restored_public(recovery: Path, objects: dict) -> None:
-    for name, item in objects.items():
-        expected = (recovery / name).read_bytes() if item["existed"] else None
-        for attempt in range(12):
-            request = urllib.request.Request(
-                f"https://downloads.zzclawterm.app/{item['key']}?restore={attempt}&run={os.environ.get('GITHUB_RUN_ID', 'local')}",
-                headers={"Cache-Control": "no-cache"})
-            try:
-                with urllib.request.urlopen(request, timeout=30) as response:
-                    if response.read() == expected:
-                        break
-            except urllib.error.HTTPError as error:
-                if expected is None and error.code == 404:
-                    break
-            except OSError:
-                pass
-            if attempt == 11:
-                raise RuntimeError("restored public channel did not converge")
-            time.sleep(5)
-
-
-def restore(store, recovery: Path, *, public=verify_restored_public) -> None:
-    state = json.loads((recovery / "state.json").read_text(encoding="utf-8"))
-    with tempfile.TemporaryDirectory() as folder:
-        for name, item in state["objects"].items():
-            existing = Path(folder) / name
-            if store.fetch(item["key"], existing):
-                current = json.loads(existing.read_text(encoding="utf-8"))["version"]
-                if compare_versions(current, state["version"]) > 0:
-                    raise ValueError("refusing to restore over a newer release")
-        # Validate every backup before the first write, including recorded absence.
-        for name, item in state["objects"].items():
-            if item["existed"] and artifact_catalog.sha256(recovery / name) != item["sha256"]:
-                raise ValueError("recovery backup is corrupted")
-        for name, item in state["objects"].items():
-            if item["existed"]:
-                store.put(item["key"], recovery / name)
-            else:
-                store.delete(item["key"])
-        for name, item in state["objects"].items():
-            existing = Path(folder) / name
-            exists = store.fetch(item["key"], existing)
-            if exists != item["existed"] or (exists and artifact_catalog.sha256(existing) != item["sha256"]):
-                raise RuntimeError("restored channel readback differs")
-    state["phase"] = "restore-origin-written"
-    write_json(recovery / "state.json", state)
-    public(recovery, state["objects"])
-    state["phase"] = "restored"
-    write_json(recovery / "state.json", state)
+        check_progression(version)
+    if tag_sha(tag) != source_sha:
+        raise ValueError("formal tag changed after preflight")
+    if info["isDraft"]:
+        gh("release", "edit", tag, "--draft=false",
+           f"--prerelease={str(preview).lower()}", f"--latest={str(not preview).lower()}")
+    published = release(tag)
+    if published["isDraft"] or published["isPrerelease"] != preview:
+        raise RuntimeError("GitHub release is not public in its expected channel")
+    if not preview and api("releases/latest", "--jq", ".tag_name").strip() != tag:
+        raise RuntimeError("GitHub Latest does not point at the verified release")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("stage", "stage-github", "backup", "commit", "restore"))
+    parser.add_argument("operation", choices=("stage-github", "commit"))
     parser.add_argument("--dist", type=Path, default=Path("dist-release"))
-    parser.add_argument("--recovery", type=Path, default=Path("channel-recovery"))
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
     if args.operation == "stage-github":
         stage_github(args.dist, args.version)
-        return
-    store = R2()
-    if args.operation == "stage":
-        stage(store, args.dist, args.version)
-    elif args.operation == "backup":
-        backup(store, args.dist, args.recovery, args.version)
-    elif args.operation == "commit":
-        commit(store, args.dist, args.recovery, args.version, source_sha=os.environ["SOURCE_SHA"])
     else:
-        if json.loads((args.recovery / "state.json").read_text(encoding="utf-8"))["version"] != args.version:
-            raise ValueError("restore version does not match the recovery journal")
-        restore(store, args.recovery)
+        commit(args.dist, args.version, os.environ["SOURCE_SHA"])
 
 
 if __name__ == "__main__":

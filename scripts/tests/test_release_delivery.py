@@ -5,50 +5,22 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch, Mock
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "release"))
 import artifact_catalog
 import generate_release_metadata
 import release_channel
-import release_io
 import release_provenance
 import release_receipt
 import snapshot_release
 import verify_candidate
-
-
-class MemoryStore:
-    def __init__(self):
-        self.objects = {}
-        self.writes = []
-        self.fail_on = None
-
-    def fetch(self, key, path):
-        if key not in self.objects:
-            return False
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(self.objects[key])
-        return True
-
-    def put(self, key, path, *, immutable=False):
-        if key == self.fail_on:
-            raise RuntimeError("injected upload failure")
-        value = path.read_bytes()
-        if immutable and key in self.objects and self.objects[key] != value:
-            raise ValueError("immutable object differs")
-        self.objects[key] = value
-        self.writes.append(key)
-
-    def delete(self, key):
-        self.objects.pop(key, None)
 
 
 class DeliveryTests(unittest.TestCase):
@@ -58,27 +30,18 @@ class DeliveryTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.dist = self.root / "dist"
         self.dist.mkdir()
-        self.recovery = self.root / "recovery"
         self.version = "2.1.0"
         self.sha = "a" * 40
-        self.store = MemoryStore()
         for name in artifact_catalog.expected(self.version, include_focal=True):
             (self.dist / name).write_bytes(name.encode())
         for template in generate_release_metadata.updater_artifacts(self.version, include_focal=True).values():
             (self.dist / (template.format(version=self.version) + ".sig")).write_text("signature", encoding="utf-8")
         generate_release_metadata.generate(self.dist, version=self.version, tag="v" + self.version,
-                                           base_url="https://downloads.zzclawterm.app", notes="notes",
+                                           base_url=generate_release_metadata.GITHUB_DOWNLOADS, notes="notes",
                                            pub_date="2026-11-07T00:00:00Z", include_focal=True)
         for path in self.dist.glob("*.sig"):
             path.unlink()
         self.info = {"tagName": "v" + self.version, "isDraft": True, "isPrerelease": False, "body": "notes"}
-
-    def commit(self, **overrides):
-        def publish(*args):
-            self.info["isDraft"] = False
-        values = dict(publish=publish, view=lambda tag: self.info, public=lambda *args: None)
-        values.update(overrides)
-        return release_channel.commit(self.store, self.dist, self.recovery, self.version, **values)
 
     def test_semver_channel_order_handles_numeric_prereleases_and_build_metadata(self):
         ordered = ["2.0.0-alpha", "2.0.0-alpha.1", "2.0.0-alpha.beta", "2.0.0-beta.2", "2.0.0-beta.11", "2.0.0-rc.1", "2.0.0", "2.0.1"]
@@ -100,14 +63,6 @@ class DeliveryTests(unittest.TestCase):
         next(self.dist.glob("*glibc231.deb")).write_bytes(b"damaged")
         with self.assertRaisesRegex(ValueError, "checksum mismatch"):
             release_channel.validate_candidate(self.dist, self.version)
-
-    def test_stage_is_idempotent_and_rejects_replacing_immutable_bytes(self):
-        release_channel.stage(self.store, self.dist, self.version)
-        release_channel.stage(self.store, self.dist, self.version)
-        key = "releases/v2.1.0/SHA256SUMS"
-        self.store.objects[key] = b"different"
-        with self.assertRaises(ValueError):
-            release_channel.stage(self.store, self.dist, self.version)
 
     def test_candidate_notes_must_match_both_manifests_before_upload(self):
         for name in ("latest.json", "downloads.json"):
@@ -177,45 +132,40 @@ class DeliveryTests(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 verify_candidate.verify(self.dist, records, version=self.version, source_sha=self.sha, run_id="123")
 
-    def test_partial_channel_write_can_resume_and_restore_recorded_absence(self):
-        release_channel.backup(self.store, self.dist, self.recovery, self.version)
-        self.store.fail_on = "latest.json"
-        with self.assertRaises(RuntimeError):
-            self.commit()
-        self.assertTrue(self.info["isDraft"])
-        self.store.fail_on = None
-        self.commit()
-        self.assertFalse(self.info["isDraft"])
-        self.commit()  # Receipt upload/retry must not republish or change bytes.
-        release_channel.restore(self.store, self.recovery, public=lambda *args: None)
-        self.assertEqual(self.store.objects, {})
+    def test_github_publish_is_retryable_and_requires_the_staged_assets_and_tag(self):
+        self.info["assets"] = [{"name": p.name} for p in self.dist.iterdir()]
 
-    def test_public_verification_failure_keeps_github_draft_and_backup(self):
-        old = b'{"version":"2.0.0"}'
-        self.store.objects = {"latest.json": old, "downloads.json": old}
-        release_channel.backup(self.store, self.dist, self.recovery, self.version)
-        with self.assertRaises(RuntimeError):
-            self.commit(public=Mock(side_effect=RuntimeError("public CDN unavailable")))
-        self.assertTrue(self.info["isDraft"])
-        release_channel.restore(self.store, self.recovery, public=lambda *args: None)
-        self.assertEqual(set(self.store.objects.values()), {old})
+        def publish(*args):
+            self.info["isDraft"] = False
 
-    def test_older_candidate_and_same_version_different_bytes_are_rejected(self):
-        for current in ("2.2.0", self.version):
-            with self.subTest(current=current):
-                self.store.objects["downloads.json"] = json.dumps({"version": current}).encode()
-                with self.assertRaises(ValueError):
-                    release_channel.backup(self.store, self.dist, self.recovery, self.version)
-                self.assertEqual(self.store.writes, [])
+        def api(path, *args):
+            return "v2.1.0" if path == "releases/latest" else "v2.0.0\tfalse"
 
-    def test_changed_channel_after_backup_and_newer_release_restore_are_rejected(self):
-        release_channel.backup(self.store, self.dist, self.recovery, self.version)
-        self.store.objects["latest.json"] = b'{"version":"2.2.0"}'
-        with self.assertRaises(ValueError):
-            self.commit()
-        with self.assertRaises(ValueError):
-            release_channel.restore(self.store, self.recovery, public=lambda *args: None)
-        self.assertEqual(self.store.writes, [])
+        with (patch.object(release_channel, "api", side_effect=api),
+              patch.object(release_channel, "release", return_value=self.info),
+              patch.object(release_channel, "tag_sha", return_value=self.sha) as tag_sha,
+              patch.object(release_channel, "gh", side_effect=publish) as gh):
+            with self.assertRaisesRegex(ValueError, "tag changed"):
+                release_channel.commit(self.dist, self.version, "b" * 40)
+            missing = self.info["assets"].pop()
+            with self.assertRaisesRegex(ValueError, "assets changed"):
+                release_channel.commit(self.dist, self.version, self.sha)
+            self.info["assets"].append(missing)
+            gh.assert_not_called()
+            release_channel.commit(self.dist, self.version, self.sha)
+            release_channel.commit(self.dist, self.version, self.sha)
+            gh.assert_called_once_with("release", "edit", "v2.1.0", "--draft=false",
+                                       "--prerelease=false", "--latest=true")
+            tag_sha.assert_called_with("v2.1.0")
+
+    def test_release_progression_ignores_snapshots_and_isolates_preview_from_stable(self):
+        published = "main-snapshot\ttrue\nv0.4.0-beta.10\ttrue\nv0.3.0\tfalse"
+        with patch.object(release_channel, "api", return_value=published):
+            release_channel.check_progression("0.3.1")
+            release_channel.check_progression("0.4.0-rc.1")
+            for version in ("0.2.9", "0.3.0+build.1", "0.4.0-beta.2"):
+                with self.subTest(version=version), self.assertRaisesRegex(ValueError, "older or equivalent"):
+                    release_channel.check_progression(version)
 
     def test_v2_rejects_changed_build_identity_and_requires_every_variant(self):
         records = self.root / "records"
@@ -278,38 +228,6 @@ class DeliveryTests(unittest.TestCase):
         crlf = artifact_catalog.text_sha256(path)
         path.write_bytes(b"first\nsecond\n")
         self.assertEqual(crlf, artifact_catalog.text_sha256(path))
-
-
-class R2AdapterTests(unittest.TestCase):
-    def test_read_errors_are_not_misclassified_as_absence(self):
-        with patch.dict(os.environ, {"R2_ENDPOINT": "https://account.r2.cloudflarestorage.com"}):
-            store = release_io.R2()
-        with tempfile.TemporaryDirectory() as folder:
-            for error, absent in (("An error occurred (NoSuchKey)", True), ("An error occurred (AccessDenied)", False)):
-                with patch.object(store, "call", return_value=subprocess.CompletedProcess([], 1, "", error)):
-                    if absent:
-                        self.assertFalse(store.fetch("key", Path(folder) / "object"))
-                    else:
-                        with self.assertRaises(RuntimeError):
-                            store.fetch("key", Path(folder) / "object")
-
-    def test_immutable_create_uses_atomic_condition_and_accepts_identical_winner(self):
-        with patch.dict(os.environ, {"R2_ENDPOINT": "https://account.r2.cloudflarestorage.com"}):
-            store = release_io.R2()
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "asset"
-            path.write_bytes(b"bytes")
-            calls = []
-            def fetch(key, out):
-                calls.append(key)
-                if len(calls) == 1:
-                    return False
-                out.write_bytes(path.read_bytes())
-                return True
-            with patch.object(store, "fetch", side_effect=fetch), patch.object(store, "call", return_value=subprocess.CompletedProcess([], 1)) as put:
-                store.put("releases/v2/asset", path, immutable=True)
-                self.assertIn("--if-none-match", put.call_args.args)
-                self.assertIn("*", put.call_args.args)
 
 
 class ReceiptTests(unittest.TestCase):
