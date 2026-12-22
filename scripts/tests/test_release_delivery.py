@@ -336,7 +336,7 @@ class ReceiptTests(unittest.TestCase):
                 with patch.object(release_receipt, "api", side_effect=api), patch.object(release_receipt, "gh", side_effect=gh), \
                         patch.object(release_receipt, "tag_sha", return_value="a" * 40), \
                         patch.object(release_receipt, "release", return_value={"tagName": "v2.1.0", "isDraft": False, "isPrerelease": False}):
-                    for channel in ("homebrew", "aur", "gitee", "nix"):
+                    for channel in ("aur", "gitee", "nix"):
                         for _ in range(2):
                             self.assertEqual(release_receipt.resolve(channel, run_id="123")["tag"], "v2.1.0")
                     if structured:

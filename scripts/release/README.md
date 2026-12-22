@@ -377,11 +377,11 @@ GitHub concurrency does not guarantee FIFO and can replace a pending job; rerun
 an affected candidate explicitly. The version guard still prevents regression.
 
 A successful run uploads `published-release/release-receipt.json` with schema,
-tag, frozen source SHA, channel, run ID and `SHA256SUMS` digest. Homebrew, AUR, Nix
+tag, frozen source SHA, channel, run ID and `SHA256SUMS` digest. AUR, Nix
 and Gitee use the shared resolver and verify the actual published release. During
 migration the resolver also accepts the old `published-release-tag` artifact.
 Signing rehearsals and build-only runs have no publication receipt and cannot
-start distribution. Homebrew/AUR/Nix accept stable versions; Gitee also accepts
+start distribution. AUR and Nix accept stable versions; Gitee also accepts
 previews. Each channel retains its manual retry input; no package rebuild is
 needed when just one distributor fails. Gitee's `upload_small_assets=false`
 remains false on manual runs.

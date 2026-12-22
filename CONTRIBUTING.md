@@ -166,7 +166,7 @@ python scripts/release/verify_native_package.py \
 ```
 
 Tag releases publish the verified assets to GitHub and Cloudflare R2, then
-trigger the Gitee, AUR, and Homebrew workflows. `downloads.json` is the website
+trigger the Gitee, AUR, and Nix workflows. `downloads.json` is the website
 download catalog; the signed `latest.json` exists only to migrate installed
 Tauri releases. A manual `Main Snapshot` run overwrites the `main-snapshot`
 prerelease and does not publish to downstream channels. Release builds require
