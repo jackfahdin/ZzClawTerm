@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and package the native ZzClawTerm application for one Rust target."""
+"""Build and package the native NyaTerm application for one Rust target."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from pathlib import Path
 import prepare_conpty
 import linux_appimage
 import linux_icons
+import macos_bundle
 import spice_associations
 import windows_msi
 import windows_portable
@@ -32,17 +33,19 @@ from native_headers import MACOS_MINIMUM_VERSION
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DIST_DIR = ROOT_DIR / "dist"
 WORK_DIR = ROOT_DIR / "target" / "native-package"
-RESOURCE_DIR = ROOT_DIR / "crates" / "zzclawterm-app" / "resources"
+RESOURCE_DIR = ROOT_DIR / "crates" / "nyaterm-app" / "resources"
 ICON_DIR = RESOURCE_DIR / "icons"
 LICENSE_PATH = ROOT_DIR / "LICENSE"
-APP_NAME = "ZzClawTerm"
-APP_BIN = "zzclawterm"
+APP_NAME = "NyaTerm"
+APP_BIN = "nyaterm"
 # Only MCP is part of the base application; native protocol helpers ship as components.
 HELPER_BINS = tuple(Path(name).stem for name in windows_portable.LAYOUT["helper_files"])
 CONPTY_LICENSE = Path(__file__).with_name("conpty-license.txt")
 
 
 def helper_bins(target: str) -> tuple[str, ...]:
+    if target.endswith("-apple-darwin"):
+        return tuple(macos_bundle.LAYOUT["helper_binaries"])
     return HELPER_BINS
 
 
@@ -73,83 +76,6 @@ def copy_conpty(destination: Path, target: str) -> list[Path]:
 
 
 PORTABLE_MARKER = windows_portable.LAYOUT["marker"]
-VCXSRV_ENV_VAR = "ZZCLAWTERM_VCXSRV_DIST"
-VCXSRV_DIRNAME = "vcxsrv"
-VCXSRV_EXE = "vcxsrv.exe"
-# Releases that promise an X server set this: without it a missing distribution
-# only warns, which would silently publish a package whose X11 forwarding cannot
-# start. CI sets it for the Windows x64 leg.
-VCXSRV_REQUIRED_ENV_VAR = "ZZCLAWTERM_REQUIRE_VCXSRV"
-VCXSRV_NOTICE = textwrap.dedent(
-    """
-    VcXsrv Windows X Server
-    =======================
-
-    This directory contains VcXsrv, an X server for Windows licensed under the
-    GNU General Public License version 3 (GPLv3). ZzClawTerm launches
-    vcxsrv.exe as a separate, standalone process to display remote X11
-    applications for SSH sessions with X11 forwarding; the ZzClawTerm
-    executable does not link against or derive from VcXsrv.
-
-    VcXsrv source code and license:
-      https://sourceforge.net/projects/vcxsrv/
-    """
-).lstrip()
-
-
-def resolve_vcxsrv_source() -> Path | None:
-    """Locate the VcXsrv distribution tree to bundle with Windows packages.
-
-    The ZZCLAWTERM_VCXSRV_DIST environment variable wins over the in-repo
-    vendor/vcxsrv directory. A candidate that exists without vcxsrv.exe is a
-    configuration error; no candidate at all means the package ships without
-    an X server.
-    """
-    candidates: list[tuple[str, Path]] = []
-    configured = os.environ.get(VCXSRV_ENV_VAR)
-    if configured:
-        candidates.append((f"${VCXSRV_ENV_VAR}", Path(configured)))
-    candidates.append(("vendor directory", ROOT_DIR / "vendor" / VCXSRV_DIRNAME))
-    for origin, candidate in candidates:
-        if not candidate.is_dir():
-            if origin.startswith("$"):
-                raise RuntimeError(
-                    f"{VCXSRV_ENV_VAR} does not point at a directory: {candidate}"
-                )
-            continue
-        if not (candidate / VCXSRV_EXE).is_file():
-            raise RuntimeError(
-                f"VcXsrv source from {origin} is missing {VCXSRV_EXE}: {candidate}"
-            )
-        return candidate
-    return None
-
-
-def stage_vcxsrv(destination: Path) -> Path | None:
-    """Copy the VcXsrv tree into destination/vcxsrv with a GPL NOTICE.txt.
-
-    Returns the staged directory, or None (with a prominent warning) when no
-    VcXsrv source is available, since packages without an X server are valid.
-    """
-    source = resolve_vcxsrv_source()
-    if source is None:
-        if os.environ.get(VCXSRV_REQUIRED_ENV_VAR):
-            raise RuntimeError(
-                f"{VCXSRV_REQUIRED_ENV_VAR} is set but no VcXsrv distribution "
-                f"was found; set {VCXSRV_ENV_VAR} or populate "
-                f"vendor/{VCXSRV_DIRNAME}/"
-            )
-        print(
-            f"WARNING: no VcXsrv distribution found (set {VCXSRV_ENV_VAR} or "
-            f"populate vendor/{VCXSRV_DIRNAME}/); packaging without an X server",
-            flush=True,
-        )
-        return None
-    staged = destination / VCXSRV_DIRNAME
-    shutil.copytree(source, staged)
-    (staged / "NOTICE.txt").write_text(VCXSRV_NOTICE, encoding="utf-8")
-    print(f"==> Bundled VcXsrv from {source}", flush=True)
-    return staged
 
 
 @dataclass(frozen=True)
@@ -161,7 +87,7 @@ class PackageIdentity:
 
     @property
     def url_schemes(self) -> tuple[str, ...]:
-        return (self.desktop_id, "ssh", "mosh", "telnet") if self.desktop_id == "zzclawterm" else (self.desktop_id,)
+        return (self.desktop_id, "ssh", "mosh", "et", "telnet") if self.desktop_id == "nyaterm" else (self.desktop_id,)
 
     @property
     def macos_bundle_name(self) -> str:
@@ -180,9 +106,9 @@ class PackageIdentity:
         return f"{self.desktop_id}.desktop"
 
 
-STABLE_IDENTITY = PackageIdentity("ZzClawTerm", "com.kang.zzclawterm", "ZzClawTerm", "zzclawterm")
+STABLE_IDENTITY = PackageIdentity("NyaTerm", "com.kang.nyaterm", "NyaTerm", "nyaterm")
 PREVIEW_IDENTITY = PackageIdentity(
-    "ZzClawTerm Preview", "com.kang.zzclawterm.preview", "ZzClawTermPreview", "zzclawterm-preview"
+    "NyaTerm Preview", "com.kang.nyaterm.preview", "NyaTermPreview", "nyaterm-preview"
 )
 
 # SemVer 2.0: prerelease numeric identifiers cannot have leading zeroes.
@@ -286,7 +212,7 @@ def validate_version(raw: str, expected: str | None = None) -> str:
 def validate_artifact_version(raw: str) -> str:
     """Validate a public filename label without changing package metadata."""
     value = raw.strip()
-    if value in ("main-snapshot", "continuous-build"):
+    if value == "main-snapshot":
         return value
     return validate_version(value)
 
@@ -313,7 +239,7 @@ def artifact_names(target: str, version: str) -> set[str]:
 
 def includes_windows_msi(artifact_version: str) -> bool:
     label = validate_artifact_version(artifact_version)
-    return label not in ("main-snapshot", "continuous-build") and parse_version(label).group("pre") is None
+    return label != "main-snapshot" and parse_version(label).group("pre") is None
 
 
 def windows_msi_version(version: str) -> str:
@@ -349,7 +275,7 @@ def build_binary(package: str, name: str, target: str) -> Path:
         "--release", "--target", target, "--locked",
     ]
     environment = os.environ.copy()
-    environment["ZZCLAWTERM_COMPONENT_TARGET"] = target
+    environment["NYATERM_COMPONENT_TARGET"] = target
     if target.endswith("-windows-msvc"):
         # Keep Rust and every C/C++ dependency on the same static CRT. The ATL
         # shim must not make portable packages require a VC++ redistributable.
@@ -367,7 +293,7 @@ def build_binary(package: str, name: str, target: str) -> Path:
 
 
 def build_application(target: str) -> Path:
-    binary = build_binary("zzclawterm-app", APP_BIN, target)
+    binary = build_binary("nyaterm-app", APP_BIN, target)
     for name in helper_bins(target):
         build_binary(name, name, target)
     return binary
@@ -392,7 +318,7 @@ def copy_helpers(destination: Path, target: str) -> list[Path]:
 @lru_cache(maxsize=6)
 def spice_runtime(target: str) -> Path:
     import prepare_spice
-    override = os.environ.get("ZZCLAWTERM_SPICE_RUNTIME")
+    override = os.environ.get("NYATERM_SPICE_RUNTIME")
     runtime = Path(override).resolve(strict=True) if override else prepare_spice.prepare(target)
     prepare_spice.verify_runtime(runtime, target)
     return runtime
@@ -433,8 +359,13 @@ def copy_android_resources(destination: Path, target: str) -> list[Path]:
 
 def copy_release_documents(destination: Path, version: str) -> None:
     destination.mkdir(parents=True, exist_ok=True)
-    completion_licenses = ROOT_DIR / "crates/zzclawterm-core/assets/completion"
-    documents = [LICENSE_PATH, completion_licenses / "NOTICE.txt", completion_licenses / "LICENSE.carapace", completion_licenses / "LICENSE.nucleo"]
+    completion_licenses = ROOT_DIR / "crates/nyaterm-core/assets/completion"
+    documents = [
+        LICENSE_PATH,
+        completion_licenses / "NOTICE.txt",
+        completion_licenses / "LICENSE.carapace",
+        completion_licenses / "LICENSE.nucleo",
+    ]
     (destination / "LICENSE").write_text("\n\n".join(path.read_text(encoding="utf-8") for path in documents), encoding="utf-8")
     (destination / "VERSION").write_text(f"{version}\n", encoding="utf-8")
 
@@ -458,7 +389,7 @@ def archive_zip(source: Path, destination: Path) -> None:
 
 def windows_numeric_version(version: str) -> str:
     parsed = parse_version(version)
-    # Keep in step with zzclawterm-app/build.rs. Build metadata never contributes;
+    # Keep in step with nyaterm-app/build.rs. Build metadata never contributes;
     # a final numeric prerelease identifier distinguishes preview releases.
     prerelease = parsed.group("pre")
     revision = prerelease.rsplit(".", 1)[-1] if prerelease else ""
@@ -492,7 +423,7 @@ def create_windows_packages(
         windows_msi_version(version)
     portable_root = WORK_DIR / windows_portable.LAYOUT["root"]
     portable_root.mkdir()
-    shutil.copy2(binary, portable_root / "ZzClawTerm.exe")
+    shutil.copy2(binary, portable_root / "NyaTerm.exe")
     copy_helpers(portable_root, info.target)
     copy_conpty(portable_root, info.target)
     (portable_root / PORTABLE_MARKER).touch()
@@ -514,7 +445,7 @@ def create_windows_packages(
 
     installer_root = WORK_DIR / "windows-installer"
     installer_root.mkdir()
-    shutil.copy2(binary, installer_root / "ZzClawTerm.exe")
+    shutil.copy2(binary, installer_root / "NyaTerm.exe")
     installer_helpers = copy_helpers(installer_root, info.target)
     installer_conpty = copy_conpty(installer_root, info.target)
     copy_release_documents(installer_root, version)
@@ -548,15 +479,15 @@ def create_windows_packages(
     )
 
     output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}-setup.exe"
-    script = WORK_DIR / "zzclawterm-installer.nsi"
-    protocol_command = r'$\"$INSTDIR\ZzClawTerm.exe$\" $\"%1$\"'
-    document_id = ("ZzClawTerm.SpiceConnection" if identity == STABLE_IDENTITY
-                   else "ZzClawTerm.Preview.SpiceConnection")
+    script = WORK_DIR / "nyaterm-installer.nsi"
+    protocol_command = r'$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\"'
+    document_id = ("NyaTerm.SpiceConnection" if identity == STABLE_IDENTITY
+                   else "NyaTerm.Preview.SpiceConnection")
     document_install = "\n".join(
         f'WriteRegStr HKCU "Software\\Classes\\{key}" "{name}" "{value}"'
         for key, name, value in (
             (document_id, "", "SPICE connection"),
-            (document_id + r"\DefaultIcon", "", r"$INSTDIR\ZzClawTerm.exe,0"),
+            (document_id + r"\DefaultIcon", "", r"$INSTDIR\NyaTerm.exe,0"),
             (document_id + r"\shell\open\command", "", protocol_command),
             (r".vv\OpenWithProgids", document_id, ""),
         )
@@ -572,7 +503,7 @@ def create_windows_packages(
         for scheme in identity.url_schemes
         for suffix, name, value in (
             ("", "", f"URL:{identity.display_name} Protocol"), ("", "URL Protocol", ""),
-            (r"\DefaultIcon", "", r"$INSTDIR\ZzClawTerm.exe,0"),
+            (r"\DefaultIcon", "", r"$INSTDIR\NyaTerm.exe,0"),
             (r"\shell\open\command", "", protocol_command),
         )
     )
@@ -609,17 +540,51 @@ def create_windows_packages(
             !insertmacro MUI_PAGE_WELCOME
             !insertmacro MUI_PAGE_DIRECTORY
             !insertmacro MUI_PAGE_INSTFILES
-            !define MUI_FINISHPAGE_RUN "$INSTDIR\ZzClawTerm.exe"
+            !define MUI_FINISHPAGE_RUN "$INSTDIR\NyaTerm.exe"
             !define MUI_FINISHPAGE_RUN_TEXT "Launch {identity.display_name}"
             !insertmacro MUI_PAGE_FINISH
             !insertmacro MUI_UNPAGE_CONFIRM
             !insertmacro MUI_UNPAGE_INSTFILES
             !insertmacro MUI_LANGUAGE "English"
 
+            Function .onInit
+              ; Older updaters passed verbatim paths via /D= and persisted them in InstallDir.
+              StrCpy $0 "$INSTDIR" 4
+              StrCmp $0 "\\?\" 0 done
+              StrCpy $0 "$INSTDIR" 4 4
+              StrCmp $0 "UNC\" unc
+              StrCpy $0 "$INSTDIR" "" 4
+              System::Call 'shlwapi::PathGetDriveNumberW(w r0) i.r1'
+              StrCmp $1 -1 done
+              StrCpy $1 "$0" 1 2
+              StrCmp $1 "\" check_path done
+            unc:
+              StrCpy $0 "$INSTDIR" "" 8
+              StrCpy $0 "\\$0"
+            check_path:
+              ; Preserve long paths and components ending in a dot or space.
+              StrLen $1 $0
+              IntCmp $1 260 done 0 done
+            component_end:
+              IntOp $1 $1 - 1
+              StrCpy $2 $0 1 $1
+              StrCmp $2 "." done
+              StrCmp $2 " " done
+            scan:
+              IntCmp $1 0 convert
+              StrCmp $2 "\" component_end
+              IntOp $1 $1 - 1
+              StrCpy $2 $0 1 $1
+              Goto scan
+            convert:
+              StrCpy $INSTDIR "$0"
+            done:
+            FunctionEnd
+
             Section "{identity.display_name}" SecMain
               SetOutPath "$INSTDIR"
-              Delete "$INSTDIR\zzclawterm-activex-helper.exe"
-              File "{nsis_path(installer_root / 'ZzClawTerm.exe')}"
+              Delete "$INSTDIR\nyaterm-activex-helper.exe"
+              File "{nsis_path(installer_root / 'NyaTerm.exe')}"
               {helper_install}
               File "{nsis_path(installer_root / 'LICENSE')}"
               File "{nsis_path(installer_root / 'VERSION')}"
@@ -632,18 +597,18 @@ def create_windows_packages(
               System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayName" "{identity.display_name}"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayVersion" "{version}"
-              WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayIcon" "$INSTDIR\ZzClawTerm.exe"
+              WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayIcon" "$INSTDIR\NyaTerm.exe"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
               CreateDirectory "$SMPROGRAMS\{identity.display_name}"
-              CreateShortcut "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk" "$INSTDIR\ZzClawTerm.exe" "" "$INSTDIR\icon.ico"
-              CreateShortcut "$DESKTOP\{identity.display_name}.lnk" "$INSTDIR\ZzClawTerm.exe" "" "$INSTDIR\icon.ico"
+              CreateShortcut "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk" "$INSTDIR\NyaTerm.exe" "" "$INSTDIR\icon.ico"
+              CreateShortcut "$DESKTOP\{identity.display_name}.lnk" "$INSTDIR\NyaTerm.exe" "" "$INSTDIR\icon.ico"
             SectionEnd
 
             Section "Uninstall"
               Delete "$DESKTOP\{identity.display_name}.lnk"
               Delete "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk"
               RMDir "$SMPROGRAMS\{identity.display_name}"
-              Delete "$INSTDIR\ZzClawTerm.exe"
+              Delete "$INSTDIR\NyaTerm.exe"
               {helper_uninstall}
               {conpty_uninstall}
               {conpty_uninstall_dirs}
@@ -667,84 +632,11 @@ def create_windows_packages(
         create_windows_msi(installer_root, info, version, artifact_version)
 
 
-def innosetup_arch(target: str) -> str:
-    if target == "x86_64-pc-windows-msvc":
-        return "x64"
-    if target == "aarch64-pc-windows-msvc":
-        return "arm64"
-    raise ValueError(f"Inno Setup is only packaged for Windows targets: {target}")
-
-
-def find_iscc() -> str:
-    found = shutil.which("iscc") or shutil.which("iscc.exe") or shutil.which("ISCC.exe")
-    if found:
-        return found
-    candidates = (
-        Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
-        / "Inno Setup 7"
-        / "ISCC.exe",
-        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
-        / "Inno Setup 7"
-        / "ISCC.exe",
-    )
-    for candidate in candidates:
-        if candidate.is_file():
-            return str(candidate)
-    raise RuntimeError("iscc not found; install Inno Setup 7 before packaging Windows")
-
-
-def create_windows_packages_inno(
-    binary: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
-    if includes_windows_msi(artifact_version):
-        windows_msi_version(version)
-    portable_root = WORK_DIR / "ZzClawTerm-portable"
-    portable_root.mkdir()
-    shutil.copy2(binary, portable_root / "ZzClawTerm.exe")
-    copy_helpers(portable_root, info.target)
-    copy_conpty(portable_root, info.target)
-    stage_vcxsrv(portable_root)
-    (portable_root / PORTABLE_MARKER).touch()
-    (portable_root / "data").mkdir()
-    (portable_root / "data" / ".keep").touch()
-    copy_release_documents(portable_root, version)
-    portable_output = (
-        DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}_portable.zip"
-    )
-    archive_zip(portable_root, portable_output)
-
-    installer_root = WORK_DIR / "windows-installer"
-    installer_root.mkdir()
-    shutil.copy2(binary, installer_root / "ZzClawTerm.exe")
-    copy_helpers(installer_root, info.target)
-    copy_conpty(installer_root, info.target)
-    stage_vcxsrv(installer_root)
-    copy_release_documents(installer_root, version)
-    shutil.copy2(ICON_DIR / "icon.ico", installer_root / "icon.ico")
-
-    output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}-setup.exe"
-    installer_script = Path(__file__).resolve().with_name("windows-installer.iss")
-    run(
-        [
-            find_iscc(),
-            f"/DSourceDir={installer_root.resolve()}",
-            f"/DVersion={version}",
-            f"/DNumericVersion={windows_numeric_version(version)}",
-            f"/DOutputDir={DIST_DIR.resolve()}",
-            f"/DOutputName={output.stem}",
-            f"/DArch={innosetup_arch(info.target)}",
-            str(installer_script),
-        ]
-    )
-    if includes_windows_msi(artifact_version):
-        create_windows_msi(installer_root, info, version, artifact_version)
-
-
 def create_windows_msi(
     installer_root: Path, info: TargetInfo, version: str, artifact_version: str
 ) -> None:
     numeric = windows_msi_version(version)
-    source = WORK_DIR / "zzclawterm-installer.wxs"
+    source = WORK_DIR / "nyaterm-installer.wxs"
     windows_msi.write_source(installer_root, source, numeric, info.arch)
     output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.msi"
     run([windows_msi.find_wix(), "build", "-arch", info.arch,
@@ -760,7 +652,7 @@ def create_macos_packages(
     resources_dir = bundle / "Contents" / "Resources"
     macos_dir.mkdir(parents=True)
     resources_dir.mkdir(parents=True)
-    app_binary = macos_dir / "ZzClawTerm"
+    app_binary = macos_dir / macos_bundle.LAYOUT["executable"]
     shutil.copy2(binary, app_binary)
     make_executable(app_binary)
     helper_binaries = copy_helpers(macos_dir, info.target)
@@ -771,7 +663,7 @@ def create_macos_packages(
     plist = {
         "CFBundleDevelopmentRegion": "en",
         "CFBundleDisplayName": identity.display_name,
-        "CFBundleExecutable": "ZzClawTerm",
+        "CFBundleExecutable": macos_bundle.LAYOUT["executable"],
         "CFBundleIconFile": "icon.icns",
         "CFBundleIdentifier": identity.macos_identifier,
         "CFBundleInfoDictionaryVersion": "6.0",
@@ -900,7 +792,7 @@ def linux_deb_dependencies(binaries: list[Path]) -> str:
     debian = scratch / "debian"
     debian.mkdir(parents=True)
     (debian / "control").write_text(
-        "Source: zzclawterm\nPackage: zzclawterm\nArchitecture: any\nDescription: ZzClawTerm\n",
+        "Source: nyaterm\nPackage: nyaterm\nArchitecture: any\nDescription: NyaTerm\n",
         encoding="utf-8",
     )
     # Helpers can pull shared libraries the application itself does not need.
@@ -915,7 +807,7 @@ def create_linux_appimage(
     binary: Path, info: TargetInfo, version: str, artifact_version: str
 ) -> None:
     identity = release_identity(version)
-    appdir = WORK_DIR / "ZzClawTerm.AppDir"
+    appdir = WORK_DIR / "NyaTerm.AppDir"
     usr_bin = appdir / "usr" / "bin"
     usr_bin.mkdir(parents=True)
     app_binary = usr_bin / APP_BIN
@@ -937,7 +829,7 @@ def create_linux_appimage(
     apprun = appdir / "AppRun"
     apprun.write_text(
         '#!/bin/sh\nAPPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"\n'
-        'exec "$APPDIR/usr/bin/zzclawterm" "$@"\n',
+        'exec "$APPDIR/usr/bin/nyaterm" "$@"\n',
         encoding="utf-8",
     )
     make_executable(apprun)
@@ -966,7 +858,7 @@ def create_linux_deb(
 
     applications = root / "usr" / "share" / "applications"
     applications.mkdir(parents=True)
-    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/zzclawterm", identity)
+    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/nyaterm", identity)
     copy_linux_icons(root, identity)
     spice_associations.write_linux_mime(root, identity.desktop_id)
 
@@ -987,10 +879,10 @@ def create_linux_deb(
             Section: utils
             Priority: optional
             Architecture: {linux_deb_arch(info.target)}
-            Maintainer: Kang <noreply@zzclawterm.app>
+            Maintainer: Kang <noreply@nyaterm.app>
             Depends: {dependencies}
             Recommends: libvulkan1 | mesa-vulkan-drivers
-            Description: ZzClawTerm native GPUI terminal and SSH client
+            Description: NyaTerm native GPUI terminal and SSH client
              Native terminal workspace with SSH, SFTP and remote operations.
             """
         ).lstrip(),
@@ -1021,7 +913,7 @@ def create_linux_rpm(
     copy_release_documents(payload / "usr" / "share" / "doc" / identity.desktop_id, version)
     applications = payload / "usr" / "share" / "applications"
     applications.mkdir(parents=True)
-    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/zzclawterm", identity)
+    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/nyaterm", identity)
     copy_linux_icons(payload, identity)
     spice_associations.write_linux_mime(payload, identity.desktop_id)
     linux_icons.normalize_permissions(payload)
@@ -1034,9 +926,9 @@ def create_linux_rpm(
         Name: {identity.desktop_id}
         Version: {rpm_version}
         Release: {rpm_release}
-        Summary: ZzClawTerm native GPUI terminal and SSH client
+        Summary: NyaTerm native GPUI terminal and SSH client
         License: Apache-2.0
-        URL: https://zzclawterm.app
+        URL: https://nyaterm.app
         BuildArch: {linux_rpm_arch(info.target)}
 
         # Private dlopen libraries must never satisfy other packages' system
@@ -1063,7 +955,7 @@ def create_linux_rpm(
     ).lstrip()
     spec += "\n%post\n" + spice_associations.linux_cache_commands()
     spec += "\n%postun\n" + spice_associations.linux_cache_commands()
-    spec_path = top_dir / "SPECS" / "zzclawterm.spec"
+    spec_path = top_dir / "SPECS" / "nyaterm.spec"
     spec_path.write_text(spec, encoding="utf-8")
     run(
         [
@@ -1105,23 +997,15 @@ def create_linux_packages(
 
 
 def main() -> None:
-    if len(sys.argv) not in (2, 3):
-        raise SystemExit(
-            "usage: package_native.py <rust-target> [--windows-installer=nsis|inno]"
-        )
-    windows_installer = "inno"
-    if len(sys.argv) == 3:
-        option = sys.argv[2]
-        if option not in ("--windows-installer=nsis", "--windows-installer=inno"):
-            raise SystemExit(f"unknown option: {option}")
-        windows_installer = option.split("=", 1)[1]
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: package_native.py <rust-target>")
     info = target_info(sys.argv[1])
     expected_version = workspace_version()
     version = validate_version(
-        os.environ.get("ZZCLAWTERM_VERSION", expected_version), expected_version
+        os.environ.get("NYATERM_VERSION", expected_version), expected_version
     )
     artifact_version = validate_artifact_version(
-        os.environ.get("ZZCLAWTERM_ARTIFACT_VERSION", version)
+        os.environ.get("NYATERM_ARTIFACT_VERSION", version)
     )
     if info.os_name == "windows" and includes_windows_msi(artifact_version):
         windows_msi_version(version)
@@ -1133,10 +1017,9 @@ def main() -> None:
         create_macos_packages(binary, info, version, artifact_version)
     elif info.os_name == "linux":
         create_linux_packages(binary, info, version, artifact_version)
-    elif windows_installer == "inno":
-        create_windows_packages_inno(binary, info, version, artifact_version)
     else:
         create_windows_packages(binary, info, version, artifact_version)
+
 
     actual = {path.name for path in DIST_DIR.iterdir() if path.is_file()}
     expected = artifact_names(info.target, artifact_version)

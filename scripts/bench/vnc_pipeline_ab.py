@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE = Path("crates/zzclawterm-remote-desktop/examples/vnc_pipeline_probe.rs")
+EXAMPLE = Path("crates/nyaterm-remote-desktop/examples/vnc_pipeline_probe.rs")
 SUFFIX = ".exe" if platform.system() == "Windows" else ""
 
 
@@ -44,11 +44,11 @@ def build(repo: Path, destination: Path, legacy: bool):
     # Separate target directories prevent same-version worktree fingerprints
     # from reusing the other implementation's helper or workspace libraries.
     for arguments in [
-        ["-p", "zzclawterm-vnc-helper", "--bin", "zzclawterm-vnc-helper"],
-        ["-p", "zzclawterm-remote-desktop", "--example", "vnc_pipeline_probe"],
+        ["-p", "nyaterm-vnc-helper", "--bin", "nyaterm-vnc-helper"],
+        ["-p", "nyaterm-remote-desktop", "--example", "vnc_pipeline_probe"],
     ]:
         subprocess.run(["cargo", "build", "--release", "--locked", "--target-dir", str(target), *arguments], cwd=repo, check=True)
-    shutil.copy2(target / "release" / f"zzclawterm-vnc-helper{SUFFIX}", destination / f"helper{SUFFIX}")
+    shutil.copy2(target / "release" / f"nyaterm-vnc-helper{SUFFIX}", destination / f"helper{SUFFIX}")
     shutil.copy2(target / "release/examples" / f"vnc_pipeline_probe{SUFFIX}", destination / f"probe{SUFFIX}")
 
 
@@ -95,7 +95,7 @@ def main():
             labels = ["baseline", "pipeline"] if round_index % 2 == 0 else ["pipeline", "baseline"]
             for label in labels:
                 probe, helper = binaries[label]
-                env = dict(os.environ, ZZCLAWTERM_VNC_HELPER=str(helper))
+                env = dict(os.environ, NYATERM_VNC_HELPER=str(helper))
                 command = [str(probe), str(count), str(interval)] + (["pipeline"] if label == "pipeline" else [])
                 record = dict(json.loads(run(command, env=env, timeout=190)), variant=label, round=round_index)
                 records.append(record)

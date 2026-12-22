@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify native ZzClawTerm release artifacts before they are published."""
+"""Verify native NyaTerm release artifacts before they are published."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import argparse
 import hashlib
 import json
 import os
-import platform
 import plistlib
 import shutil
 import struct
@@ -20,6 +19,7 @@ from pathlib import Path, PurePosixPath
 
 import package_native
 import linux_appimage
+import macos_bundle
 import windows_msi
 import windows_portable
 from native_headers import elf_machine, macho_cpu_type, pe_header_offset, pe_machine
@@ -138,11 +138,11 @@ def windows_version_info(path: Path) -> dict[str, object]:
     return json.loads(subprocess.check_output([
         "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
         "$ErrorActionPreference = 'Stop'; "
-        "$v = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:ZZCLAWTERM_VERIFY_EXE); "
+        "$v = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:NYATERM_VERIFY_EXE); "
         "$v | Select-Object ProductName,FileDescription,ProductVersion,FileVersion,"
         "FileMajorPart,FileMinorPart,FileBuildPart,FilePrivatePart,"
         "ProductMajorPart,ProductMinorPart,ProductBuildPart,ProductPrivatePart | ConvertTo-Json -Compress",
-    ], text=True, env={**os.environ, "ZZCLAWTERM_VERIFY_EXE": str(path.resolve())}))
+    ], text=True, env={**os.environ, "NYATERM_VERIFY_EXE": str(path.resolve())}))
 
 
 def verify_windows_application_version(path: Path, version: str) -> None:
@@ -151,8 +151,8 @@ def verify_windows_application_version(path: Path, version: str) -> None:
     metadata = windows_version_info(path)
     numeric = package_native.windows_numeric_version(version)
     expected: dict[str, object] = {
-        "FileDescription": "ZzClawTerm",
-        "ProductName": "ZzClawTerm",
+        "FileDescription": "NyaTerm",
+        "ProductName": "NyaTerm",
         "FileVersion": numeric,
         "ProductVersion": version,
     }
@@ -342,7 +342,7 @@ def verify_android_resources(read, target: str) -> None:
 
 def verify_windows_portable(path: Path, target: str, version: str) -> None:
     root = windows_portable.LAYOUT["root"]
-    executables = ["ZzClawTerm.exe", *helper_filenames(target)]
+    executables = ["NyaTerm.exe", *helper_filenames(target)]
     conpty_files = package_native.conpty_files(target)
     required = windows_portable.archive_files(target)
     with zipfile.ZipFile(path) as archive:
@@ -374,11 +374,11 @@ def verify_windows_portable(path: Path, target: str, version: str) -> None:
             relative: pe_machine(archive.read(f"{root}/conpty/{relative.as_posix()}"))
             for relative in conpty_files
         }
-        verify_windows_application_binary(binaries["ZzClawTerm.exe"], path.name)
+        verify_windows_application_binary(binaries["NyaTerm.exe"], path.name)
         if sys.platform == "win32":
             with tempfile.TemporaryDirectory() as directory:
-                application = Path(directory) / "ZzClawTerm.exe"
-                application.write_bytes(binaries["ZzClawTerm.exe"])
+                application = Path(directory) / "NyaTerm.exe"
+                application.write_bytes(binaries["NyaTerm.exe"])
                 verify_windows_application_version(application, version)
     expected_machine = {
         "x86_64-pc-windows-msvc": 0x8664,
@@ -413,8 +413,8 @@ def find_7zip() -> str:
 
 def verify_windows_installer_script(content: str, version: str) -> None:
     identity = package_native.release_identity(version)
-    document_id = ("ZzClawTerm.SpiceConnection" if identity == package_native.STABLE_IDENTITY
-                   else "ZzClawTerm.Preview.SpiceConnection")
+    document_id = ("NyaTerm.SpiceConnection" if identity == package_native.STABLE_IDENTITY
+                   else "NyaTerm.Preview.SpiceConnection")
     required = [
         f'Name "{identity.display_name}"',
         rf'InstallDir "$LOCALAPPDATA\Programs\{identity.display_name}"',
@@ -425,14 +425,14 @@ def verify_windows_installer_script(content: str, version: str) -> None:
         f'VIAddVersionKey "ProductVersion" "{version}"',
         f'VIAddVersionKey "FileVersion" "{version}"',
         f'VIAddVersionKey "FileDescription" "{identity.display_name} native GPUI terminal"',
-        r'!define MUI_FINISHPAGE_RUN "$INSTDIR\ZzClawTerm.exe"',
+        r'!define MUI_FINISHPAGE_RUN "$INSTDIR\NyaTerm.exe"',
         f'!define MUI_FINISHPAGE_RUN_TEXT "Launch {identity.display_name}"',
         f'WriteRegStr HKCU "{identity.windows_registry_key}" "InstallDir" "$INSTDIR"',
         f'WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayName" "{identity.display_name}"',
         rf'WriteRegStr HKCU "Software\Classes\{identity.desktop_id}" "URL Protocol" ""',
         rf'CreateDirectory "$SMPROGRAMS\{identity.display_name}"',
-        rf'CreateShortcut "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk" "$INSTDIR\ZzClawTerm.exe" "" "$INSTDIR\icon.ico"',
-        rf'CreateShortcut "$DESKTOP\{identity.display_name}.lnk" "$INSTDIR\ZzClawTerm.exe" "" "$INSTDIR\icon.ico"',
+        rf'CreateShortcut "$SMPROGRAMS\{identity.display_name}\{identity.display_name}.lnk" "$INSTDIR\NyaTerm.exe" "" "$INSTDIR\icon.ico"',
+        rf'CreateShortcut "$DESKTOP\{identity.display_name}.lnk" "$INSTDIR\NyaTerm.exe" "" "$INSTDIR\icon.ico"',
         f'DeleteRegKey HKCU "{identity.windows_registry_key}"',
         f'DeleteRegKey HKCU "{identity.windows_uninstall_key}"',
         rf'DeleteRegKey HKCU "Software\Classes\{identity.desktop_id}"',
@@ -440,7 +440,7 @@ def verify_windows_installer_script(content: str, version: str) -> None:
         rf'RMDir "$SMPROGRAMS\{identity.display_name}"',
         rf'WriteRegStr HKCU "Software\Classes\.vv\OpenWithProgids" "{document_id}" ""',
         rf'ReadRegStr $0 HKCU "Software\Classes\{document_id}\shell\open\command" ""',
-        r'StrCmp $0 "$\"$INSTDIR\ZzClawTerm.exe$\" $\"%1$\"" 0 document_skip',
+        r'StrCmp $0 "$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\"" 0 document_skip',
         rf'DeleteRegValue HKCU "Software\Classes\.vv\OpenWithProgids" "{document_id}"',
         rf'DeleteRegKey HKCU "Software\Classes\{document_id}"',
     ]
@@ -448,7 +448,7 @@ def verify_windows_installer_script(content: str, version: str) -> None:
         required.extend([
             rf'WriteRegStr HKCU "Software\Classes\{scheme}" "URL Protocol" ""',
             rf'ReadRegStr $0 HKCU "Software\Classes\{scheme}\shell\open\command" ""',
-            rf'StrCmp $0 "$\"$INSTDIR\ZzClawTerm.exe$\" $\"%1$\"" 0 protocol_skip_{scheme}',
+            rf'StrCmp $0 "$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\"" 0 protocol_skip_{scheme}',
         ])
     directives = {line.strip() for line in content.splitlines()}
     for line in required:
@@ -467,92 +467,9 @@ def verify_windows_installer_script(content: str, version: str) -> None:
             raise RuntimeError(f"NSIS script targets the other application: {forbidden}")
 
 
-def verify_windows_installer_inno(path: Path, target: str, version: str) -> None:
-    with path.open("rb") as handle:
-        if handle.read(2) != b"MZ":
-            raise RuntimeError(f"{path.name} is not a Windows executable")
-    if sys.platform != "win32":
-        raise RuntimeError(
-            f"{path.name} can only be verified on Windows: the check performs a "
-            "real silent install of the Inno Setup package"
-        )
-    host_arch = platform.machine().lower()
-    host_arch = "arm64" if host_arch in ("arm64", "aarch64") else "x64"
-    target_arch = "arm64" if target.startswith("aarch64-") else "x64"
-    if host_arch != target_arch:
-        print(
-            f"Skipping silent-install verification of {path.name}: "
-            f"{target_arch} installer cannot install on {host_arch} Windows"
-        )
-        return
-    with tempfile.TemporaryDirectory() as directory:
-        installed_dir = Path(directory) / "installed"
-        subprocess.run(
-            [
-                str(path),
-                "/VERYSILENT",
-                "/SUPPRESSMSGBOXES",
-                "/NORESTART",
-                f"/DIR={installed_dir}",
-            ],
-            check=True,
-        )
-        try:
-            installed = [
-                candidate for candidate in installed_dir.rglob("*") if candidate.is_file()
-            ]
-            files = {
-                candidate.relative_to(installed_dir).as_posix(): candidate
-                for candidate in installed
-            }
-            names = {candidate.name for candidate in installed}
-            required = {"ZzClawTerm.exe", "LICENSE", "VERSION", "unins000.exe"}
-            required.update(helper_filenames(target))
-            missing = required - names
-            if missing:
-                raise RuntimeError(
-                    f"{path.name} is missing installed files: {', '.join(sorted(missing))}"
-                )
-            application = installed_dir / "ZzClawTerm.exe"
-            if (installed_dir / "VERSION").read_text(encoding="utf-8").strip() != version:
-                raise RuntimeError(f"{path.name} contains the wrong installed version")
-            verify_native_resources(
-                lambda name: files[name].read_bytes(),
-                target,
-                names=[candidate.relative_to(installed_dir).as_posix() for candidate in installed],
-            )
-            verify_windows_application_binary(application.read_bytes(), path.name)
-            verify_windows_application_version(application, version)
-            conpty_required = [
-                f"conpty/{relative.as_posix()}"
-                for relative in package_native.conpty_files(target)
-            ] + ["conpty/LICENSE.txt"]
-            missing_conpty = set(conpty_required) - files.keys()
-            if missing_conpty:
-                raise RuntimeError(
-                    f"{path.name} is missing ConPTY files: {', '.join(sorted(missing_conpty))}"
-                )
-            verify_conpty_machines(
-                {
-                    relative: pe_machine(
-                        files[f"conpty/{relative.as_posix()}"].read_bytes()
-                    )
-                    for relative in package_native.conpty_files(target)
-                },
-                path.name,
-            )
-        finally:
-            uninstaller = installed_dir / "unins000.exe"
-            if uninstaller.is_file():
-                subprocess.run(
-                    [str(uninstaller), "/VERYSILENT", "/NORESTART"],
-                    check=True,
-                )
-
-
 def verify_windows_installer(path: Path, target: str, version: str) -> None:
     identity = package_native.release_identity(version)
-    script = package_native.WORK_DIR / "zzclawterm-installer.nsi"
+    script = package_native.WORK_DIR / "nyaterm-installer.nsi"
     verify_windows_installer_script(script.read_text(encoding="utf-8"), version)
     if sys.platform == "win32":
         metadata = windows_version_info(path)
@@ -592,14 +509,14 @@ def verify_windows_installer(path: Path, target: str, version: str) -> None:
         version_files = list(output.rglob("VERSION"))
         if len(version_files) != 1 or version_files[0].read_text(encoding="utf-8").strip() != version:
             raise RuntimeError(f"{path.name} contains the wrong installed version")
-        required = {"ZzClawTerm.exe", "LICENSE", "VERSION", "Uninstall.exe"}
+        required = {"NyaTerm.exe", "LICENSE", "VERSION", "Uninstall.exe"}
         required.update(helper_filenames(target))
         missing = required - names
         if missing:
             raise RuntimeError(f"{path.name} is missing installed files: {', '.join(sorted(missing))}")
-        applications = [candidate for candidate in files.values() if candidate.name == "ZzClawTerm.exe"]
+        applications = [candidate for candidate in files.values() if candidate.name == "NyaTerm.exe"]
         if len(applications) != 1:
-            raise RuntimeError(f"{path.name} must contain exactly one ZzClawTerm.exe")
+            raise RuntimeError(f"{path.name} must contain exactly one NyaTerm.exe")
         verify_native_resources(lambda name: files[name].read_bytes(), target, names=spice_file_names(output))
         verify_windows_application_binary(applications[0].read_bytes(), path.name)
         verify_windows_application_version(applications[0], version)
@@ -621,7 +538,7 @@ def verify_windows_msi_cleanup(rows: list[dict[str, str]], application_component
     # Cleanup is limited to the legacy helper in INSTALLDIR and the empty Start
     # Menu folder, with both rules owned by the installed application's component.
     expected = {
-        ("RemoveLegacyActiveXHelper", application_component, "zzclawterm-activex-helper.exe", "INSTALLDIR", "1"),
+        ("RemoveLegacyActiveXHelper", application_component, "nyaterm-activex-helper.exe", "INSTALLDIR", "1"),
         ("RemoveStartMenuFolder", application_component, "", "ApplicationProgramsFolder", "2"),
     }
     actual = {(row["FileKey"], row["Component_"], row["FileName"].split("|")[-1],
@@ -641,8 +558,8 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
     expected = {
         "UpgradeCode": "{" + windows_msi.UPGRADE_CODE + "}",
         "ProductCode": "{" + windows_msi.product_code(numeric, architecture) + "}",
-        "ProductName": "ZzClawTerm", "Manufacturer": "kang", "ProductVersion": numeric,
-        "ALLUSERS": "1", "ARPNOMODIFY": "1", "ARPPRODUCTICON": "ZzClawTermIcon",
+        "ProductName": "NyaTerm", "Manufacturer": "kang", "ProductVersion": numeric,
+        "ALLUSERS": "1", "ARPNOMODIFY": "1", "ARPPRODUCTICON": "NyaTermIcon",
     }
     for key, value in expected.items():
         if properties.get(key) != value:
@@ -654,7 +571,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
     for directory, parent in (("INSTALLDIR", "ProgramFiles64Folder"),
                               ("ApplicationProgramsFolder", "ProgramMenuFolder")):
         row = directories.get(directory, {})
-        if row.get("Directory_Parent") != parent or row.get("DefaultDir", "").split("|")[-1] != "ZzClawTerm":
+        if row.get("Directory_Parent") != parent or row.get("DefaultDir", "").split("|")[-1] != "NyaTerm":
             raise RuntimeError(f"MSI contains the wrong {directory} directory")
 
     def installed_directory(directory: str, visited: frozenset[str] = frozenset()) -> str:
@@ -684,7 +601,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
         if relative in files:
             raise RuntimeError(f"MSI contains a duplicate installed path: {relative}")
         files[relative] = row["File"]
-    required = {"ZzClawTerm.exe", "LICENSE", "VERSION", "icon.ico", *helper_filenames(target),
+    required = {"NyaTerm.exe", "LICENSE", "VERSION", "icon.ico", *helper_filenames(target),
                 *(name for name in windows_portable.LAYOUT["support_files"] if not name.startswith("conpty/")),
                 "conpty/LICENSE.txt", *(f"conpty/{p.as_posix()}" for p in package_native.conpty_files(target))}
     if set(files) != required or len(components) != len(files):
@@ -695,7 +612,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
     upgrade_ranges = {
         "WIX_UPGRADE_DETECTED": ("", numeric, "1"),
         "WIX_DOWNGRADE_DETECTED": (numeric, "", "2"),
-        "ZZCLAWTERM_SAME_VERSION_DETECTED": (numeric, numeric, "770"),
+        "NYATERM_SAME_VERSION_DETECTED": (numeric, numeric, "770"),
     }
     if len(tables["Upgrade"]) != len(upgrade_ranges) or set(upgrades) != set(upgrade_ranges):
         raise RuntimeError("MSI has an invalid major upgrade policy")
@@ -705,7 +622,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
                 (row["VersionMin"], row["VersionMax"], row["Attributes"]) != limits):
             raise RuntimeError("MSI has an invalid major upgrade version range")
     conditions = {row["Condition"] for row in tables["LaunchCondition"]}
-    if not {"NOT WIX_DOWNGRADE_DETECTED", "Installed OR NOT ZZCLAWTERM_SAME_VERSION_DETECTED"} <= conditions:
+    if not {"NOT WIX_DOWNGRADE_DETECTED", "Installed OR NOT NYATERM_SAME_VERSION_DETECTED"} <= conditions:
         raise RuntimeError("MSI must block downgrades and same-version upgrades")
     sequence = {row["Action"]: int(row["Sequence"]) for row in tables["InstallExecuteSequence"]}
     required_actions = ("FindRelatedProducts", "LaunchConditions", "InstallInitialize",
@@ -715,7 +632,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
             sequence["RemoveExistingProducts"] != sequence["InstallInitialize"] + 1):
         raise RuntimeError("MSI must remove old products immediately after InstallInitialize")
     actions = {(row["Action"], row["Type"], row["Source"], row["Target"]) for row in tables["CustomAction"]}
-    expected_actions = {(name, "3090", files["ZzClawTerm.exe"], argument) for name, argument in (
+    expected_actions = {(name, "3090", files["NyaTerm.exe"], argument) for name, argument in (
         ("RegisterUrlProtocols", "--register-url-protocols"), ("UnregisterUrlProtocols", "--unregister-url-protocols"))}
     if actions != expected_actions:
         raise RuntimeError("MSI contains unexpected protocol helper custom actions")
@@ -726,11 +643,11 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
         rows["UnregisterUrlProtocols"]["Condition"] != 'REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE'):
         raise RuntimeError("MSI protocol helpers have unsafe sequencing")
     application_component = next(row["Component_"] for row in tables["File"]
-                                 if row["File"] == files["ZzClawTerm.exe"])
+                                 if row["File"] == files["NyaTerm.exe"])
     verify_windows_msi_cleanup(tables["RemoveFile"], application_component)
     shortcuts = {(row["Directory_"], row["Name"].split("|")[-1], row["Target"])
                  for row in tables["Shortcut"]}
-    if shortcuts != {(directory, "ZzClawTerm", f"[#{files['ZzClawTerm.exe']}]")
+    if shortcuts != {(directory, "NyaTerm", f"[#{files['NyaTerm.exe']}]")
                      for directory in ("DesktopFolder", "ApplicationProgramsFolder")}:
         raise RuntimeError("MSI contains invalid shortcuts")
     if tables["Registry"]:
@@ -740,7 +657,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
 
 def verify_windows_msi(path: Path, target: str, version: str) -> None:
     files = verify_windows_msi_database(windows_msi.read_database(path), target, version)
-    with tempfile.TemporaryDirectory(prefix="zzclawterm-msi-") as directory:
+    with tempfile.TemporaryDirectory(prefix="nyaterm-msi-") as directory:
         root = Path(directory)
         subprocess.run([windows_msi.find_wix(), "msi", "decompile", "-x", str(root / "payload"),
                         "-o", str(root / "package.wxs"), str(path.resolve())], check=True)
@@ -750,12 +667,12 @@ def verify_windows_msi(path: Path, target: str, version: str) -> None:
         if payload["VERSION"].read_text(encoding="utf-8").strip() != version:
             raise RuntimeError("MSI contains the wrong installed version")
         machine = {"x64": 0x8664, "arm64": 0xAA64}[package_native.target_info(target).arch]
-        for name in ("ZzClawTerm.exe", *helper_filenames(target)):
+        for name in ("NyaTerm.exe", *helper_filenames(target)):
             if pe_machine(payload[name].read_bytes()) != machine:
                 raise RuntimeError(f"MSI contains the wrong PE machine for {name}")
         verify_native_resources(lambda name: payload[name].read_bytes(), target, names=payload.keys())
-        verify_windows_application_binary(payload["ZzClawTerm.exe"].read_bytes(), path.name)
-        verify_windows_application_version(payload["ZzClawTerm.exe"], version)
+        verify_windows_application_binary(payload["NyaTerm.exe"].read_bytes(), path.name)
+        verify_windows_application_version(payload["NyaTerm.exe"], version)
         verify_conpty_machines(
             {relative: pe_machine(payload[f"conpty/{relative.as_posix()}"].read_bytes())
              for relative in package_native.conpty_files(target)}, path.name,
@@ -765,7 +682,7 @@ def verify_windows_msi(path: Path, target: str, version: str) -> None:
 def verify_macos_archive(path: Path, target: str, version: str) -> None:
     identity = package_native.release_identity(version)
     bundle = identity.macos_bundle_name
-    executable = f"{bundle}/Contents/MacOS/ZzClawTerm"
+    executable = f'{bundle}/Contents/MacOS/{macos_bundle.LAYOUT["executable"]}'
     helpers = [f"{bundle}/Contents/MacOS/{name}" for name in helper_filenames(target)]
     info_plist = f"{bundle}/Contents/Info.plist"
     version_file = f"{bundle}/Contents/Resources/VERSION"
@@ -798,7 +715,7 @@ def verify_macos_archive(path: Path, target: str, version: str) -> None:
     for field in ("CFBundleDisplayName", "CFBundleName"):
         if plist.get(field) != identity.display_name:
             raise RuntimeError(f"{path.name} contains the wrong {field}")
-    if plist.get("CFBundleExecutable") != "ZzClawTerm" or plist.get("CFBundleVersion") != version:
+    if plist.get("CFBundleExecutable") != macos_bundle.LAYOUT["executable"] or plist.get("CFBundleVersion") != version:
         raise RuntimeError(f"{path.name} contains inconsistent bundle metadata")
     verify_macos_url_scheme(plist, path.name, identity)
     expected_cpu = {
@@ -834,7 +751,7 @@ def verify_dmg(path: Path, version: str) -> None:
     try:
         if not mount_point:
             raise RuntimeError(f"{path.name} did not expose a mounted volume")
-        executable = Path(mount_point) / identity.macos_bundle_name / "Contents" / "MacOS" / "ZzClawTerm"
+        executable = Path(mount_point) / identity.macos_bundle_name / "Contents" / "MacOS" / macos_bundle.LAYOUT["executable"]
         bundle = Path(mount_point) / identity.macos_bundle_name
         plist = plistlib.loads((bundle / "Contents" / "Info.plist").read_bytes())
         if plist.get("CFBundleIdentifier") != identity.macos_identifier or plist.get("CFBundleDisplayName") != identity.display_name:
@@ -848,7 +765,7 @@ def verify_dmg(path: Path, version: str) -> None:
         if (bundle / "Contents" / "Resources" / "VERSION").read_text().strip() != version:
             raise RuntimeError(f"{path.name} contains the wrong version")
         if not executable.is_file():
-            raise RuntimeError(f"{path.name} does not contain the ZzClawTerm application")
+            raise RuntimeError(f"{path.name} does not contain the NyaTerm application")
     finally:
         if device:
             subprocess.run(["hdiutil", "detach", device], check=True)
@@ -879,7 +796,7 @@ def verify_appimage(path: Path, target: str, version: str) -> None:
         verify_native_resources(lambda name: (root / "usr/bin" / name).read_bytes(), target, names=spice_file_names(root / "usr/bin"))
         executables = [
             root / "usr" / "bin" / name
-            for name in ("zzclawterm", *helper_filenames(target))
+            for name in ("nyaterm", *helper_filenames(target))
         ]
         version_file = root / "usr" / "share" / "doc" / identity.desktop_id / "VERSION"
         desktop_file = root / "usr" / "share" / "applications" / identity.linux_desktop_file
@@ -940,7 +857,7 @@ def verify_deb(path: Path, target: str, version: str) -> None:
     if any(line.split()[1] != "root/root" for line in contents.splitlines() if line.strip()):
         raise RuntimeError(f"{path.name} contains files not owned by root/root")
     for required in (
-        f"./opt/{identity.desktop_id}/zzclawterm",
+        f"./opt/{identity.desktop_id}/nyaterm",
         f"./opt/{identity.desktop_id}/VERSION",
         f"./usr/share/applications/{identity.linux_desktop_file}",
         *(f"./opt/{identity.desktop_id}/{name}" for name in helper_filenames(target)),
@@ -972,7 +889,7 @@ def verify_deb(path: Path, target: str, version: str) -> None:
                 raise RuntimeError(f"{path.name} is missing its {size} icon")
             if icon.stat().st_mode & 0o777 != 0o644:
                 raise RuntimeError(f"{path.name} has unreadable or executable icons")
-    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/zzclawterm", path.name, identity)
+    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/nyaterm", path.name, identity)
 
 
 def verify_rpm(path: Path, target: str, version: str) -> None:
@@ -987,7 +904,7 @@ def verify_rpm(path: Path, target: str, version: str) -> None:
         raise RuntimeError(f"{path.name} has RPM metadata {actual!r}, expected {expected!r}")
     contents = subprocess.check_output(["rpm", "-qlp", str(path)], text=True)
     for required in (
-        f"/opt/{identity.desktop_id}/zzclawterm",
+        f"/opt/{identity.desktop_id}/nyaterm",
         f"/opt/{identity.desktop_id}/VERSION",
         f"/usr/share/applications/{identity.linux_desktop_file}",
         *(f"/opt/{identity.desktop_id}/{name}" for name in helper_filenames(target)),
@@ -1005,15 +922,11 @@ def verify_rpm(path: Path, target: str, version: str) -> None:
     verify_native_resources(lambda name: payload[application_root + name], target,
                             names=[name.removeprefix(application_root) for name in payload])
     desktop_content = payload[f"usr/share/applications/{identity.linux_desktop_file}"].decode("utf-8")
-    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/zzclawterm", path.name, identity)
+    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/nyaterm", path.name, identity)
 
 
 def verify_release(
-    dist: Path,
-    target: str,
-    version: str,
-    artifact_version: str | None = None,
-    windows_installer: str = "inno",
+    dist: Path, target: str, version: str, artifact_version: str | None = None
 ) -> dict[str, object]:
     version = package_native.validate_version(version)
     artifact_version = package_native.validate_artifact_version(
@@ -1035,13 +948,7 @@ def verify_release(
     prefix = f"{package_native.APP_NAME}_{artifact_version}_{info.label}"
     if info.os_name == "windows":
         verify_windows_portable(dist / f"{prefix}_portable.zip", target, version)
-        installer = dist / f"{prefix}-setup.exe"
-        if windows_installer == "inno":
-            verify_windows_installer_inno(installer, target, version)
-        elif windows_installer == "nsis":
-            verify_windows_installer(installer, target, version)
-        else:
-            raise ValueError(f"unsupported Windows installer: {windows_installer}")
+        verify_windows_installer(dist / f"{prefix}-setup.exe", target, version)
         if package_native.includes_windows_msi(artifact_version):
             verify_windows_msi(dist / f"{prefix}.msi", target, version)
     elif info.os_name == "macos":
@@ -1059,15 +966,10 @@ def main() -> None:
     parser.add_argument("--target", required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--artifact-version")
-    parser.add_argument("--windows-installer", choices=("inno", "nsis"), default="inno")
     parser.add_argument("--dist", type=Path, default=Path("dist"))
     args = parser.parse_args()
     summary = verify_release(
-        args.dist.resolve(),
-        args.target,
-        args.version,
-        args.artifact_version,
-        args.windows_installer,
+        args.dist.resolve(), args.target, args.version, args.artifact_version
     )
     print(
         f"Verified {len(summary['artifacts'])} artifacts for "

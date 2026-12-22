@@ -1,6 +1,6 @@
 # Security
 
-ZzClawTerm's security features mainly focus on three areas:
+NyaTerm's security features mainly focus on three areas:
 
 1. Safely storing local credentials and authentication materials
 2. Managing host verification and second-factor flows during SSH login
@@ -8,7 +8,7 @@ ZzClawTerm's security features mainly focus on three areas:
 
 ## How sensitive local data is stored
 
-ZzClawTerm stores connection-related configuration locally, but sensitive values are encrypted before being written to disk. Typical sensitive data includes:
+NyaTerm stores connection-related configuration locally, but sensitive values are encrypted before being written to disk. Typical sensitive data includes:
 
 - Saved passwords
 - SSH private keys and key passphrases
@@ -51,7 +51,7 @@ In the SSH connection form, password authentication can reference these saved pa
 Credential management is separate from SSH password authentication and can respond to password prompts in an interactive terminal.
 
 1. Create an entry with a name, prompt-matching regular expression, value to send, and enabled/disabled state.
-2. When terminal output matches the prompt expression, ZzClawTerm shows an autofill prompt.
+2. When terminal output matches the prompt expression, NyaTerm shows an autofill prompt.
 3. You can approve the fill or ignore it.
 
 Values remain encrypted locally. Viewing saved passwords requires unlocking sensitive data.
@@ -85,10 +85,10 @@ Set a master password before enabling **Settings → Cloud Sync**.
 
 Data protection for sync and backups:
 - Cloud-provider credentials are treated as protected local secrets
-- ZzClawTerm uploads **encrypted portable snapshots**
+- NyaTerm uploads **encrypted portable snapshots**
 - In snapshot mode, pulling overwrites local data within the sync scope; credentials and device appearance preferences stay local
 
-Cloud Sync synchronizes portable configuration across devices. Devices with field merging enabled can resolve conflicts by field. Use local `.zz` exports for full backups and migration.
+Cloud Sync synchronizes portable configuration across devices. Devices with field merging enabled can resolve conflicts by field. Use local `.nya` exports for full backups and migration.
 
 For the complete setup and workflow details, see [Cloud Sync](./sync-and-backup).
 
@@ -110,13 +110,13 @@ In **Settings → Security**, once screen lock is enabled, you can also configur
 - **With a master password** — entering the correct master password is required
 - **Without a master password** — unlocking can happen directly
 
-The app lock state is shared across the main workspace, modal child windows, and idle detection. When locked, terminal content and sensitive panels are covered; the lock protects the local ZzClawTerm workspace and local sensitive-operation entry points.
+The app lock state is shared across the main workspace, modal child windows, and idle detection. When locked, terminal content and sensitive panels are covered; the lock protects the local NyaTerm workspace and local sensitive-operation entry points.
 
-If you plan to use ZzClawTerm on a shared machine or during demos, enabling **master password**, **screen lock**, and **idle auto-lock** together is the safer setup.
+If you plan to use NyaTerm on a shared machine or during demos, enabling **master password**, **screen lock**, and **idle auto-lock** together is the safer setup.
 
 ## SSH host key policies
 
-When SSH first connects to an unknown host, ZzClawTerm supports three policies:
+When SSH first connects to an unknown host, NyaTerm supports three policies:
 
 | Policy | Behavior |
 |------|------|
@@ -130,9 +130,9 @@ If host identity validation matters in your environment, prefer **Prompt** or **
 
 ## Local persistence model
 
-In installed mode, the main local data file is normally `~/.zzclawterm/zzclawterm.redb`. Portable mode stores configuration under the adjacent `data/config/` directory. Legacy Dragonfly data is handled through compatibility fallbacks for old encryption prefixes and storage documents.
+In installed mode, the main local data file is normally `~/.nyaterm/nyaterm.redb`. Portable mode stores configuration under the adjacent `data/config/` directory. Legacy Dragonfly data is handled through compatibility fallbacks for old encryption prefixes and storage documents.
 
-The **Export Configuration** action creates an encrypted `.zz` backup for migration or offline storage. The **Export Diagnostics** action is intended for troubleshooting and packages recent logs and runtime summaries; review diagnostic contents before sharing them.
+The **Export Configuration** action creates an encrypted `.nya` backup for migration or offline storage. The **Export Diagnostics** action is intended for troubleshooting and packages recent logs and runtime summaries; review diagnostic contents before sharing them.
 
 ## Practical security advice
 

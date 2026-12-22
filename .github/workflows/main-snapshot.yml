@@ -13,14 +13,14 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: '0'
-  ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
-  ZZCLAWTERM_EXTENSION_PUBLIC_KEY: ${{ vars.ZZCLAWTERM_EXTENSION_PUBLIC_KEY }}
+  NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
+  NYATERM_EXTENSION_PUBLIC_KEY: ${{ vars.NYATERM_EXTENSION_PUBLIC_KEY }}
   SNAPSHOT_TAG: main-snapshot
 
 jobs:
   prepare:
-    name: Resolve and test main
-    runs-on: ubuntu-24.04
+    name: Resolve main and check release helpers
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     outputs:
       main_sha: ${{ steps.metadata.outputs.main_sha }}
@@ -46,6 +46,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install script test dependencies
+        run: python -m pip install --disable-pip-version-check -r scripts/completion/requirements.txt
 
       - name: Resolve workspace version
         id: version
@@ -56,11 +58,11 @@ jobs:
 
       - name: Verify build configuration
         env:
-          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
+          NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
         shell: bash
         run: |
-          if [[ -z "${ZZCLAWTERM_GITHUB_GIST_CLIENT_ID:-}" ]]; then
-            echo 'ZZCLAWTERM_GITHUB_GIST_CLIENT_ID repository variable is required' >&2
+          if [[ -z "${NYATERM_GITHUB_GIST_CLIENT_ID:-}" ]]; then
+            echo 'NYATERM_GITHUB_GIST_CLIENT_ID repository variable is required' >&2
             exit 1
           fi
 
@@ -70,11 +72,8 @@ jobs:
           cache-key: main-snapshot-preflight
       - name: Install Linux system dependencies
         uses: ./.github/actions/install-linux-deps
-      - name: Test workspace
-        # Match CI's stack allowance for debug tests and catalog initialization.
-        env:
-          RUST_MIN_STACK: '16777216'
-        run: cargo test --workspace --locked --no-fail-fast
+      - name: Install minisign for signature tests
+        run: bash scripts/ci/install-minisign.sh
       - name: Test packaging and release helpers
         run: python scripts/ci/test_scripts.py
       - name: Check workflow syntax
@@ -84,8 +83,14 @@ jobs:
           -w /repo
           rhysd/actionlint:1.7.7
 
-  package:
+  test:
     needs: prepare
+    uses: ./.github/workflows/rust-tests.yml
+    with:
+      source_sha: ${{ needs.prepare.outputs.main_sha }}
+
+  package:
+    needs: [prepare, test]
     uses: ./.github/workflows/native-package.yml
     with:
       source_sha: ${{ needs.prepare.outputs.main_sha }}

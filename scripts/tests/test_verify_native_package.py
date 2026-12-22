@@ -160,10 +160,10 @@ def write_portable(
     application_resources: tuple[int, ...] = (3, 14, 16, 24),
 ) -> None:
     """Build a portable zip whose layout matches package_native's output."""
-    root = "ZzClawTerm-portable"
+    root = "NyaTerm-portable"
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(
-            f"{root}/ZzClawTerm.exe",
+            f"{root}/NyaTerm.exe",
             fake_pe(machine, subsystem=2, resource_ids=application_resources),
         )
         if helper_machine is not None:
@@ -171,7 +171,7 @@ def write_portable(
                 "x86_64-pc-windows-msvc"
             ):
                 archive.writestr(f"{root}/{name}", fake_pe(helper_machine))
-        archive.writestr(f"{root}/zzclawterm-portable", b"")
+        archive.writestr(f"{root}/nyaterm-portable", b"")
         archive.writestr(f"{root}/LICENSE", b"license")
         archive.writestr(f"{root}/VERSION", b"2.0.0\n")
         archive.writestr(f"{root}/data/.keep", b"")
@@ -197,12 +197,12 @@ def verify_installer_fixture(
         root = Path(directory)
         installer = root / "setup.exe"
         installer.write_bytes(fake_pe(0x8664))
-        (root / "zzclawterm-installer.nsi").write_text("", encoding="utf-8")
+        (root / "nyaterm-installer.nsi").write_text("", encoding="utf-8")
 
         def extract(command, **kwargs):
             output = Path(command[3][2:])
             entries = {
-                "ZzClawTerm.exe": fake_pe(0x8664, subsystem=2, resource_ids=application_resources),
+                "NyaTerm.exe": fake_pe(0x8664, subsystem=2, resource_ids=application_resources),
                 "Uninstall.exe": fake_pe(0x8664),
                 "LICENSE": b"license",
                 "VERSION": b"2.0.0\n",
@@ -259,7 +259,7 @@ class VerifyNativePackageTests(unittest.TestCase):
     @staticmethod
     def application_metadata(version: str) -> dict[str, object]:
         metadata: dict[str, object] = {
-            "FileDescription": "ZzClawTerm", "ProductName": "ZzClawTerm",
+            "FileDescription": "NyaTerm", "ProductName": "NyaTerm",
             "FileVersion": package_native.windows_numeric_version(version),
             "ProductVersion": version,
         }
@@ -273,7 +273,7 @@ class VerifyNativePackageTests(unittest.TestCase):
         for path in ("../secret", "dir/../../secret", "/absolute/file"):
             with self.subTest(path=path), self.assertRaises(RuntimeError):
                 verify_native_package.require_safe_archive_path(path)
-        verify_native_package.require_safe_archive_path("ZzClawTerm/dir/file")
+        verify_native_package.require_safe_archive_path("NyaTerm/dir/file")
 
     def test_windows_portable_has_required_entries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -284,12 +284,12 @@ class VerifyNativePackageTests(unittest.TestCase):
             )
 
     def test_windows_portable_rejects_unknown_duplicate_and_symlink_entries(self) -> None:
-        for name in ("unknown.exe", "ZZCLAWTERM.EXE", "conpty/unknown.dll", "unknown/", "link"):
+        for name in ("unknown.exe", "NYATERM.EXE", "conpty/unknown.dll", "unknown/", "link"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "portable.zip"
                 write_portable(path, 0x8664, helper_machine=0x8664)
                 with zipfile.ZipFile(path, "a") as archive:
-                    info = zipfile.ZipInfo(f"ZzClawTerm-portable/{name}")
+                    info = zipfile.ZipInfo(f"NyaTerm-portable/{name}")
                     if name == "link":
                         info.create_system = 3
                         info.external_attr = 0o120777 << 16
@@ -339,7 +339,7 @@ class VerifyNativePackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "portable.zip"
             write_portable(path, 0x8664)
-            with self.assertRaisesRegex(RuntimeError, "zzclawterm-mcp.exe"):
+            with self.assertRaisesRegex(RuntimeError, "nyaterm-mcp.exe"):
                 verify_native_package.verify_windows_portable(
                     path, "x86_64-pc-windows-msvc", "2.0.0"
                 )
@@ -392,7 +392,7 @@ class VerifyNativePackageTests(unittest.TestCase):
             path = Path(directory) / "portable.zip"
             write_portable(path, 0x8664, helper_machine=0xAA64)
             with self.assertRaisesRegex(
-                RuntimeError, "PE machine 0xaa64 for zzclawterm-mcp.exe"
+                RuntimeError, "PE machine 0xaa64 for nyaterm-mcp.exe"
             ):
                 verify_native_package.verify_windows_portable(
                     path, "x86_64-pc-windows-msvc", "2.0.0"
@@ -439,19 +439,19 @@ class VerifyNativePackageTests(unittest.TestCase):
             identity = verify_native_package.package_native.release_identity(version)
             bundle = identity.macos_bundle_name
             with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / "ZzClawTerm.app.tar.gz"
+                path = Path(directory) / "NyaTerm.app.tar.gz"
                 plist = {
                     "CFBundleIdentifier": identity.macos_identifier,
                     "CFBundleDisplayName": identity.display_name,
                     "CFBundleName": identity.display_name,
-                    "CFBundleExecutable": "ZzClawTerm",
+                    "CFBundleExecutable": "NyaTerm",
                     "CFBundleShortVersionString": version,
                     "CFBundleVersion": version,
                     "CFBundleURLTypes": [{"CFBundleURLSchemes": list(identity.url_schemes)}],
                     **verify_native_package.package_native.spice_associations.macos_declarations(),
                 }
                 entries = {
-                    f"{bundle}/Contents/MacOS/ZzClawTerm": fake_macho(0x0100000C),
+                    f"{bundle}/Contents/MacOS/NyaTerm": fake_macho(0x0100000C),
                     **{f"{bundle}/Contents/MacOS/{name}": fake_macho(0x0100000C)
                        for name in verify_native_package.helper_filenames("aarch64-apple-darwin")},
                     f"{bundle}/Contents/Info.plist": plistlib.dumps(plist),
@@ -489,71 +489,71 @@ class VerifyNativePackageTests(unittest.TestCase):
                 {
                     **verify_native_package.package_native.spice_associations.macos_declarations(),
                     "CFBundleURLTypes": [
-                        {"CFBundleURLSchemes": ["zzclawterm", "ssh", "telnet", "unexpected"]}
+                        {"CFBundleURLSchemes": ["nyaterm", "ssh", "telnet", "unexpected"]}
                     ]
                 },
                 "Info.plist",
             )
 
-    def test_linux_desktop_validation_requires_zzclawterm_scheme_and_percent_u(
+    def test_linux_desktop_validation_requires_nyaterm_scheme_and_percent_u(
         self,
     ) -> None:
         desktop = "\n".join(
             (
                 "[Desktop Entry]",
                 "Type=Application",
-                "Name=ZzClawTerm",
-                "Icon=zzclawterm",
-                "StartupWMClass=ZzClawTerm",
-                "Exec=/opt/zzclawterm/zzclawterm %U",
-                "MimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/telnet;application/x-virt-viewer;",
+                "Name=NyaTerm",
+                "Icon=nyaterm",
+                "StartupWMClass=NyaTerm",
+                "Exec=/opt/nyaterm/nyaterm %U",
+                "MimeType=x-scheme-handler/nyaterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/et;x-scheme-handler/telnet;application/x-virt-viewer;",
             )
         )
         verify_native_package.verify_linux_desktop(
-            desktop, "/opt/zzclawterm/zzclawterm", "zzclawterm.desktop"
+            desktop, "/opt/nyaterm/nyaterm", "nyaterm.desktop"
         )
         with self.assertRaisesRegex(RuntimeError, "MimeType"):
             verify_native_package.verify_linux_desktop(
                 desktop.replace(
-                    "x-scheme-handler/zzclawterm;",
+                    "x-scheme-handler/nyaterm;",
                     "x-scheme-handler/unexpected;",
                 ),
-                "/opt/zzclawterm/zzclawterm",
-                "zzclawterm.desktop",
+                "/opt/nyaterm/nyaterm",
+                "nyaterm.desktop",
             )
         with self.assertRaisesRegex(RuntimeError, "Exec"):
             verify_native_package.verify_linux_desktop(
                 desktop.replace(" %U", ""),
-                "/opt/zzclawterm/zzclawterm",
-                "zzclawterm.desktop",
+                "/opt/nyaterm/nyaterm",
+                "nyaterm.desktop",
             )
 
     def test_preview_desktop_requires_preview_name_icon_wmclass_and_scheme(self) -> None:
         identity = verify_native_package.package_native.PREVIEW_IDENTITY
-        desktop = "\n".join(("[Desktop Entry]", "Type=Application", "Name=ZzClawTerm Preview",
-                             "Icon=zzclawterm-preview", "StartupWMClass=ZzClawTerm Preview",
-                             "Exec=/opt/zzclawterm-preview/zzclawterm %U", "MimeType=x-scheme-handler/zzclawterm-preview;application/x-virt-viewer;"))
-        verify_native_package.verify_linux_desktop(desktop, "/opt/zzclawterm-preview/zzclawterm", "preview.desktop", identity)
+        desktop = "\n".join(("[Desktop Entry]", "Type=Application", "Name=NyaTerm Preview",
+                             "Icon=nyaterm-preview", "StartupWMClass=NyaTerm Preview",
+                             "Exec=/opt/nyaterm-preview/nyaterm %U", "MimeType=x-scheme-handler/nyaterm-preview;application/x-virt-viewer;"))
+        verify_native_package.verify_linux_desktop(desktop, "/opt/nyaterm-preview/nyaterm", "preview.desktop", identity)
         for field in ("Name", "Icon", "StartupWMClass", "MimeType"):
             broken = "\n".join(line if not line.startswith(f"{field}=") else f"{field}=stable" for line in desktop.splitlines())
             with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, field):
-                verify_native_package.verify_linux_desktop(broken, "/opt/zzclawterm-preview/zzclawterm", "preview.desktop", identity)
+                verify_native_package.verify_linux_desktop(broken, "/opt/nyaterm-preview/nyaterm", "preview.desktop", identity)
 
     def test_deb_name_matching_is_exact_not_a_prefix(self) -> None:
         with mock.patch.object(verify_native_package.subprocess, "check_output", return_value=
-                               "Package: zzclawterm-preview\nVersion: 2.0.0\nArchitecture: amd64\n"):
+                               "Package: nyaterm-preview\nVersion: 2.0.0\nArchitecture: amd64\n"):
             with self.assertRaisesRegex(RuntimeError, "wrong Debian package name"):
                 verify_native_package.verify_deb(Path("test.deb"), "x86_64-unknown-linux-gnu", "2.0.0")
 
     def test_rpm_rejects_the_other_flavor_package_metadata(self) -> None:
-        with mock.patch.object(verify_native_package.subprocess, "check_output", return_value="zzclawterm|2.0.0|0.preview.1|x86_64"):
+        with mock.patch.object(verify_native_package.subprocess, "check_output", return_value="nyaterm|2.0.0|0.preview.1|x86_64"):
             with self.assertRaisesRegex(RuntimeError, "RPM metadata"):
                 verify_native_package.verify_rpm(Path("test.rpm"), "x86_64-unknown-linux-gnu", "2.0.0-preview.1")
 
     def test_rpm_member_reader_extracts_desktop_from_newc_payload(self) -> None:
-        desktop = b"MimeType=x-scheme-handler/zzclawterm;\n"
+        desktop = b"MimeType=x-scheme-handler/nyaterm;\n"
         payload = newc_entry(
-            "./usr/share/applications/zzclawterm.desktop", desktop
+            "./usr/share/applications/nyaterm.desktop", desktop
         ) + newc_entry("TRAILER!!!", b"")
         with (
             mock.patch.object(
@@ -566,17 +566,17 @@ class VerifyNativePackageTests(unittest.TestCase):
             ),
         ):
             actual = verify_native_package.read_rpm_member(
-                Path("zzclawterm.rpm"), "/usr/share/applications/zzclawterm.desktop"
+                Path("nyaterm.rpm"), "/usr/share/applications/nyaterm.desktop"
             )
         self.assertEqual(actual, desktop)
 
     def test_rpm_reader_rejects_malformed_unsafe_duplicate_and_special_entries(self) -> None:
         trailer = newc_entry("TRAILER!!!", b"")
-        regular = newc_entry("./opt/zzclawterm/spice/library.so", b"library")
+        regular = newc_entry("./opt/nyaterm/spice/library.so", b"library")
         special = bytearray(regular)
         special[14:22] = b"0000a1ff"  # symlink mode
         invalid_name = bytearray(regular)
-        invalid_name[110 + len("./opt/zzclawterm/spice/library.so")] = ord("x")
+        invalid_name[110 + len("./opt/nyaterm/spice/library.so")] = ord("x")
         invalid_header = bytearray(regular)
         invalid_header[6] = ord("z")
         cases = [regular + regular + trailer, regular[:-8], bytes(invalid_name) + trailer,
@@ -591,23 +591,23 @@ class VerifyNativePackageTests(unittest.TestCase):
 
     def test_rpm_verification_decompresses_native_resources_only_once(self) -> None:
         target = "x86_64-unknown-linux-gnu"
-        prefix = "opt/zzclawterm/"
-        files = {prefix + "zzclawterm": b"app", prefix + "VERSION": b"2.0.0"}
+        prefix = "opt/nyaterm/"
+        files = {prefix + "nyaterm": b"app", prefix + "VERSION": b"2.0.0"}
         files.update({prefix + name: b"helper" for name in verify_native_package.helper_filenames(target)})
-        files["usr/share/applications/zzclawterm.desktop"] = (
-            b"[Desktop Entry]\nType=Application\nName=ZzClawTerm\nIcon=zzclawterm\nStartupWMClass=ZzClawTerm\n"
-            b"Exec=/opt/zzclawterm/zzclawterm %U\nMimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/telnet;application/x-virt-viewer;\n"
+        files["usr/share/applications/nyaterm.desktop"] = (
+            b"[Desktop Entry]\nType=Application\nName=NyaTerm\nIcon=nyaterm\nStartupWMClass=NyaTerm\n"
+            b"Exec=/opt/nyaterm/nyaterm %U\nMimeType=x-scheme-handler/nyaterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/et;x-scheme-handler/telnet;application/x-virt-viewer;\n"
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            verify_native_package.package_native.spice_associations.write_linux_mime(root, "zzclawterm")
-            files["usr/share/mime/packages/zzclawterm-spice.xml"] = (root / "usr/share/mime/packages/zzclawterm-spice.xml").read_bytes()
+            verify_native_package.package_native.spice_associations.write_linux_mime(root, "nyaterm")
+            files["usr/share/mime/packages/nyaterm-spice.xml"] = (root / "usr/share/mime/packages/nyaterm-spice.xml").read_bytes()
         for size in verify_native_package.package_native.linux_icons.ICON_SIZES:
-            files[f"usr/share/icons/hicolor/{size}/apps/zzclawterm.png"] = b"icon"
+            files[f"usr/share/icons/hicolor/{size}/apps/nyaterm.png"] = b"icon"
         archive = b"".join(newc_entry("./" + name, data) for name, data in files.items()) + newc_entry("TRAILER!!!", b"")
         with mock.patch.object(verify_native_package.shutil, "which", return_value="rpm2cpio"), mock.patch.object(
             verify_native_package.subprocess, "check_output",
-            side_effect=["zzclawterm|2.0.0|1|x86_64", "\n".join("/" + name for name in files), archive],
+            side_effect=["nyaterm|2.0.0|1|x86_64", "\n".join("/" + name for name in files), archive],
         ) as output:
             verify_native_package.verify_rpm(Path("test.rpm"), target, "2.0.0")
         self.assertEqual(sum(call.args[0][0] == "rpm2cpio" for call in output.call_args_list), 1)
@@ -622,9 +622,9 @@ class VerifyNativePackageTests(unittest.TestCase):
     def test_stable_windows_verification_requires_msi_before_running_tools(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ("ZzClawTerm_2.0.0_windows_x64-setup.exe", "ZzClawTerm_2.0.0_windows_x64_portable.zip"):
+            for name in ("NyaTerm_2.0.0_windows_x64-setup.exe", "NyaTerm_2.0.0_windows_x64_portable.zip"):
                 (root / name).write_bytes(b"fixture")
-            with self.assertRaisesRegex(RuntimeError, "missing release artifacts: ZzClawTerm_2.0.0_windows_x64.msi"):
+            with self.assertRaisesRegex(RuntimeError, "missing release artifacts: NyaTerm_2.0.0_windows_x64.msi"):
                 verify_native_package.verify_release(root, "x86_64-pc-windows-msvc", "2.0.0")
 
     def test_binary_header_helpers_reject_invalid_formats(self) -> None:

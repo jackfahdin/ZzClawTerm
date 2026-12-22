@@ -18,7 +18,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 name = "diagnostic-command"
 version = "1.0.0"
 dependencies = [
- "zzclawterm-plugin-api",
+ "nyaterm-plugin-api",
 ]
 
 [[package]]
@@ -88,7 +88,7 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 name = "lifecycle-fixture"
 version = "1.0.0"
 dependencies = [
- "zzclawterm-plugin-api",
+ "nyaterm-plugin-api",
 ]
 
 [[package]]
@@ -104,7 +104,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
-name = "zzclawterm-plugin-api"
+name = "nyaterm-plugin-api"
 version = "2.0.0"
 dependencies = [
  "serde",
@@ -144,7 +144,7 @@ dependencies = [
 name = "remote-tools"
 version = "1.0.0"
 dependencies = [
- "zzclawterm-plugin-api",
+ "nyaterm-plugin-api",
  "serde_json",
 ]
 
@@ -223,7 +223,7 @@ dependencies = [
 name = "text-tools"
 version = "1.0.0"
 dependencies = [
- "zzclawterm-plugin-api",
+ "nyaterm-plugin-api",
  "serde_json",
 ]
 

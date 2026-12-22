@@ -57,7 +57,7 @@ must retain that notice and the nucleo source/license reference in this document
 Run the synthetic fixture benchmark in an optimized build:
 
 ```
-cargo run --release -p zzclawterm-core --example completion_bench > /tmp/completion-bench.csv
+cargo run --release -p nyaterm-core --example completion_bench > /tmp/completion-bench.csv
 ```
 
 It measures the previous matcher, the reusable Nucleo matcher and the full search
@@ -115,11 +115,11 @@ equivalent to an ordinary user. The file crate passed all 204 active unit tests
 using this runner configuration:
 
 ```
-cargo test -p zzclawterm-files --lib --config 'target.x86_64-unknown-linux-gnu.runner=["runuser","-u","nobody","--"]'
+cargo test -p nyaterm-files --lib --config 'target.x86_64-unknown-linux-gnu.runner=["runuser","-u","nobody","--"]'
 ```
 
 For a root-driven workspace run, use a native Cargo runner that selects
-`runuser -u nobody --` for `zzclawterm_files-*` test executables and directly runs
+`runuser -u nobody --` for `nyaterm_files-*` test executables and directly runs
 other executables. Existing desktop SSH-start fixtures depend on the launch
 user's environment and fail when the entire suite is forced into the `nobody`
 account. These are validation-environment constraints; the completion changes do

@@ -135,7 +135,7 @@ def build(directory, macos):
     search = [str(prefix / "lib/pkgconfig"), str(prefix / "share/pkgconfig")]
     search.append(env.get("PKG_CONFIG_PATH", ""))
     env["PKG_CONFIG_PATH"] = os.pathsep.join(filter(None, search))
-    source_runtime = macos or os.environ.get("ZZCLAWTERM_SPICE_SOURCE_RUNTIME") == "1"
+    source_runtime = macos or os.environ.get("NYATERM_SPICE_SOURCE_RUNTIME") == "1"
     if source_runtime:
         from spice_source_runtime import build as build_sources
         env = build_sources(directory, prefix, macos=macos)
@@ -389,7 +389,7 @@ def prepare(target):
                 run(["codesign", "--force", "--sign", "-", "--timestamp=none", staging / name])
         packages = distribution_notices(staging, origins, prefix, macos)
         required_sources = ["spice-gtk", "spice-protocol", "ca-certificates"]
-        if macos or os.environ.get("ZZCLAWTERM_SPICE_SOURCE_RUNTIME") == "1":
+        if macos or os.environ.get("NYATERM_SPICE_SOURCE_RUNTIME") == "1":
             from spice_source_runtime import RUNTIME_SOURCES
             required_sources.extend(RUNTIME_SOURCES)
         else:
@@ -410,7 +410,7 @@ def prepare(target):
         (staging / "ca-bundle.pem").write_bytes(data)
         (staging / "openssl.cnf").write_text("# Use the builtin default provider.\n")
         (staging / "NOTICE.txt").write_text(
-            "ZzClawTerm SPICE runtime. Native libraries remain dynamically replaceable.\n"
+            "NyaTerm SPICE runtime. Native libraries remain dynamically replaceable.\n"
             "SOURCE.json records pinned SPICE sources, distribution versions and file hashes.\n"
             "License and copyright notices are in licenses/.\n"
             "The CA bundle is a release-pinned Mozilla trust snapshot.\n", encoding="utf-8")

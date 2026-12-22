@@ -1,6 +1,6 @@
 # History eviction regression and CPU benchmark
 
-Issue: <https://github.com/nyakang/zzclawterm/issues/1043>.
+Issue: <https://github.com/nyakang/nyaterm/issues/1043>.
 
 The ignored `full_history_surface_update_benchmark` uses 80 columns, 24 viewport
 rows, 48 prefetched rows on each side, and the existing surface cache limits.
@@ -11,11 +11,11 @@ rows above the bottom and follows the original content as output scrolls.
 Run without concurrent compilation or other benchmark jobs:
 
 ```sh
-cargo test -p zzclawterm-desktop full_history_surface_update_benchmark --lib -- --ignored --nocapture > candidate.log 2>&1
+cargo test -p nyaterm-desktop full_history_surface_update_benchmark --lib -- --ignored --nocapture > candidate.log 2>&1
 ```
 
 For a baseline, create a detached worktree at `833d6d357`, copy only
-`crates/zzclawterm-desktop/src/features/terminal/terminal_surface_entity/history_rotation_bench.rs`
+`crates/nyaterm-desktop/src/features/terminal/terminal_surface_entity/history_rotation_bench.rs`
 into its corresponding directory, and add `#[cfg(test)] mod history_rotation_bench;`
 to that directory's `mod.rs`. Build and run the same command in the worktree,
 with a separate target directory. Keep the same compiler, Cargo profile,
@@ -66,8 +66,8 @@ Validation commands and results:
   unprivileged process. Root can write its mode-0400 fixture.
 - `download_path::tests::staged_write_preserves_existing_permissions` run
   from the same test binary with `runuser -u nobody`: passed.
-- `cargo test --workspace --exclude zzclawterm-app --exclude zzclawterm-core
-  --exclude zzclawterm-desktop --no-fail-fast -- --test-threads=8
+- `cargo test --workspace --exclude nyaterm-app --exclude nyaterm-core
+  --exclude nyaterm-desktop --no-fail-fast -- --test-threads=8
   --skip download_path::tests::staged_write_preserves_existing_permissions`:
   passed, completing the remaining crate tests; terminal 314 passed.
 

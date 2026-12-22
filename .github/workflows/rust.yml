@@ -7,9 +7,9 @@ on:
   merge_group:
     types: [checks_requested]
   push:
-    branches: [master]
+    branches: [main, migration/gpui, migration/standalone-gpui]
   pull_request:
-    branches: [master]
+    branches: [main, migration/gpui, migration/standalone-gpui]
     types: [opened, synchronize, reopened, labeled]
 
 # No paths filter on purpose. A workflow filtered out by `paths` never runs, so its
@@ -27,9 +27,6 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: '0'
-  # 部分 git 托管服务的 HTTP 重定向会让 cargo 内置的 git2 传输在 Windows runner
-  # 上失败，改用系统 git 命令拉取 git 依赖。
-  CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
   RUST_BACKTRACE: '1'
 
 jobs:
@@ -43,6 +40,7 @@ jobs:
       run_plugin_sdk: ${{ steps.select.outputs.run_plugin_sdk }}
       run_python: ${{ steps.select.outputs.run_python }}
       run_workflows: ${{ steps.select.outputs.run_workflows }}
+      test_tier: ${{ steps.select.outputs.test_tier }}
     steps:
       - name: Checkout tested revision and comparison history
         uses: actions/checkout@v4
@@ -89,112 +87,19 @@ jobs:
       - name: Install Linux system dependencies
         uses: ./.github/actions/install-linux-deps
 
+      - name: Check coherent GPUI fork dependencies
+        run: python scripts/ci/check_gpui_dependencies.py
+
       - name: Run clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
   test:
-    name: Test (${{ matrix.label }})
     needs: [orchestrate]
     if: needs.orchestrate.outputs.run_rust == 'true'
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: linux-x64
-            os: ubuntu-24.04
-          - label: macos-arm64
-            os: macos-15
-          - label: windows-x64
-            os: windows-2025
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Set up Rust
-        uses: ./.github/actions/setup-rust
-        with:
-          cache-key: test-${{ matrix.label }}
-
-      - name: Install Linux system dependencies
-        if: runner.os == 'Linux'
-        uses: ./.github/actions/install-linux-deps
-        with:
-          extra_packages: zsh fish
-
-      - name: Test Windows local shell lifecycle
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $gitRoot = Split-Path (Split-Path (Get-Command git.exe).Source)
-          $env:ZZCLAWTERM_TEST_POSIX_SHELL = Join-Path $gitRoot 'bin/bash.exe'
-          if (!(Test-Path -LiteralPath $env:ZZCLAWTERM_TEST_POSIX_SHELL)) {
-            throw 'Git Bash is required for the ConPTY lifecycle regressions'
-          }
-          cargo test -p zzclawterm-transport --lib local_shell_integration::lifecycle_tests --locked -- --ignored --test-threads=1
-
-      # Cold PowerShell startup must not compete with thousands of parallel UI
-      # and worker tests. Keep real ConPTY execution covered in its own step.
-      - name: Test Windows native directory integration
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $nuVersion = '0.117.0'
-          $nuArchive = Join-Path $env:RUNNER_TEMP 'zzclawterm-nushell.zip'
-          $nuDirectory = Join-Path $env:RUNNER_TEMP 'zzclawterm-nushell'
-          Invoke-WebRequest "https://github.com/nushell/nushell/releases/download/$nuVersion/nu-$nuVersion-x86_64-pc-windows-msvc.zip" -OutFile $nuArchive
-          Expand-Archive -LiteralPath $nuArchive -DestinationPath $nuDirectory -Force
-          $env:ZZCLAWTERM_TEST_NU = (Get-ChildItem $nuDirectory -Recurse -Filter nu.exe | Select-Object -First 1).FullName
-          if (!$env:ZZCLAWTERM_TEST_NU) { throw 'Nushell fixture executable is missing' }
-          cargo test -p zzclawterm-transport --lib local_shell_integration::windows_directory_tests --locked -- --ignored --test-threads=1
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo test -p zzclawterm-transport --lib local_shell_integration::windows::tests --locked -- --ignored --test-threads=1
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $env:ZZCLAWTERM_TEST_PWSH = 'powershell.exe'
-          cargo test -p zzclawterm-transport --lib powershell_script_preserves_custom_prompt_status_and_error_collection --locked -- --ignored --test-threads=1
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-
-      - name: Test Windows command replacement and submission
-        if: runner.os == 'Windows'
-        run: >-
-          cargo test -p zzclawterm-transport --lib windows_command_input_tests
-          --locked -- --ignored --test-threads=1
-
-      - name: Test Windows shared terminal execution
-        if: runner.os == 'Windows'
-        run: >-
-          cargo test -p zzclawterm-desktop --lib
-          shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_terminal
-          --locked -- --ignored --test-threads=1
-
-      # This stress test repeatedly creates SSH runtimes and receives large
-      # server payloads. Run it on every OS without competing transport tests.
-      - name: Test SSH detached close lifecycle
-        run: >-
-          cargo test -p zzclawterm-transport --lib
-          repeated_detached_close_releases_shared_and_independent_ssh_owners
-          --locked -- --ignored --test-threads=1
-
-      # --no-fail-fast so one crate's failure stops masking every crate after it.
-      - name: Test workspace
-        # Unoptimized GPUI element trees and connection serde fixtures exceed
-        # libtest's default 2 MiB stack in the debug test profile.
-        env:
-          RUST_MIN_STACK: '16777216'
-        run: cargo test --workspace --locked --no-fail-fast
-
-      - name: Install Python for Windows resource tests
-        if: runner.os == 'Windows'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Test Windows executable resources
-        if: runner.os == 'Windows'
-        run: python scripts/ci/test_scripts.py --suite windows-resources
+    uses: ./.github/workflows/rust-tests.yml
+    with:
+      source_sha: ${{ github.sha }}
+      tier: ${{ needs.orchestrate.outputs.test_tier }}
 
   tmux-compatibility:
     name: tmux (${{ matrix.tmux }}, ${{ matrix.os }})
@@ -241,18 +146,18 @@ jobs:
           ./configure --prefix="$RUNNER_TEMP/tmux-install"
           make -j2
           make install
-          echo "ZZCLAWTERM_TEST_TMUX=$RUNNER_TEMP/tmux-install/bin/tmux" >> "$GITHUB_ENV"
+          echo "NYATERM_TEST_TMUX=$RUNNER_TEMP/tmux-install/bin/tmux" >> "$GITHUB_ENV"
       - name: Locate macOS tmux
         if: runner.os == 'macOS'
         shell: bash
         run: |
           command -v tmux || brew install tmux
-          echo "ZZCLAWTERM_TEST_TMUX=$(command -v tmux)" >> "$GITHUB_ENV"
+          echo "NYATERM_TEST_TMUX=$(command -v tmux)" >> "$GITHUB_ENV"
       - name: Test real Control Mode over SSH
         shell: bash
         run: |
-          "$ZZCLAWTERM_TEST_TMUX" -V
-          cargo test -p zzclawterm-transport --lib real_tmux --locked -- --ignored
+          "$NYATERM_TEST_TMUX" -V
+          cargo test -p nyaterm-transport --lib real_tmux --locked -- --ignored
 
   plugin-sdk:
     name: Plugin SDK
@@ -280,10 +185,14 @@ jobs:
         run: cargo fmt --manifest-path examples/plugins/guests/Cargo.toml --all -- --check
 
       - name: Build SDK guests and test regenerated components
+        # The wasm linker runs directly and cannot accept the native C-driver
+        # -fuse-ld flag installed by setup-rust. Encoded flags take precedence.
+        env:
+          CARGO_ENCODED_RUSTFLAGS: ''
         run: python scripts/plugins/build.py --fixtures --check
 
       - name: Verify packaged SDK
-        run: cargo package --locked -p zzclawterm-plugin-api --allow-dirty
+        run: cargo package --locked -p nyaterm-plugin-api --allow-dirty
 
   python:
     name: Release helpers
@@ -304,6 +213,8 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install script test dependencies
+        run: python -m pip install --disable-pip-version-check -r scripts/completion/requirements.txt
       - name: Install script test tools
         run: sudo apt-get update && sudo apt-get install -y minisign dpkg-dev g++ binutils
       - name: Test packaging helpers

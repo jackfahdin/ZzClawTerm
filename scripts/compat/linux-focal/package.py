@@ -17,7 +17,9 @@ import textwrap
 
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts/release"))
+import focal_arch
 import linux_icons
 import prepare_android
 import prepare_spice
@@ -25,7 +27,7 @@ import spice_associations
 import spice_release
 import spice_unix
 
-BINARIES = ("zzclawterm", "zzclawterm-mcp")
+BINARIES = ("nyaterm", "nyaterm-mcp")
 ANDROID_LIBRARIES = {"libavcodec.so.62", "libavformat.so.62", "libavutil.so.60", "libswscale.so.9"}
 LIMITS = {"GLIBC": (2, 31), "GLIBCXX": (3, 4, 28), "CXXABI": (1, 3, 12)}
 # These SONAMEs are supplied by the documented focal desktop. No newer SSL/FFI,
@@ -33,7 +35,9 @@ LIMITS = {"GLIBC": (2, 31), "GLIBCXX": (3, 4, 28), "CXXABI": (1, 3, 12)}
 SYSTEM_LIBRARIES = {
     "libc.so.6", "libm.so.6", "libgcc_s.so.1", "libstdc++.so.6",
     "libpthread.so.0", "libdl.so.2", "librt.so.1", "libutil.so.1",
-    "ld-linux-x86-64.so.2", "libdbus-1.so.3", "libgtk-3.so.0", "libgdk-3.so.0",
+    "libdbus-1.so.3", "libgtk-3.so.0", "libgdk-3.so.0",
+    # Focal's libgtk-3-0 requires these; arm64 also links them directly.
+    "libcairo-gobject.so.2", "libcairo.so.2", "libpango-1.0.so.0",
     "libgdk_pixbuf-2.0.so.0", "libgio-2.0.so.0", "libgobject-2.0.so.0",
     "libglib-2.0.so.0", "libxcb.so.1", "libxkbcommon.so.0", "libxkbcommon-x11.so.0",
     "libudev.so.1", "libssl.so.1.1", "libcrypto.so.1.1", "libz.so.1", "libasound.so.2",
@@ -66,24 +70,29 @@ def check_versions(output):
     return requirements
 
 
-def audit(binary, *, android=False, shared=False):
+def check_elf_architecture(binary, arch):
     with binary.open("rb") as handle:
         header = handle.read(20)
     if (len(header) < 20 or header[:6] != b"\x7fELF\x02\x01"
-            or struct.unpack_from("<H", header, 18)[0] != 62):
-        raise ValueError(str(binary) + ": expected little-endian ELF64 x86-64")
+            or struct.unpack_from("<H", header, 18)[0] != arch.elf_machine):
+        raise ValueError(str(binary) + ": expected little-endian ELF64 " + arch.machine)
+
+
+def audit(binary, *, android=False, shared=False, machine=None):
+    arch = focal_arch.architecture(machine)
+    check_elf_architecture(binary, arch)
     version_output = command("readelf", "--version-info", "--wide", str(binary))
     versions = check_versions(version_output.partition("Version needs section")[2] if shared else version_output)
     program_headers = command("readelf", "--program-headers", "--wide", str(binary))
-    if not shared and "[Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]" not in program_headers:
-        raise ValueError(str(binary) + ": expected the system x86-64 loader")
+    if not shared and "[Requesting program interpreter: {}]".format(arch.interpreter) not in program_headers:
+        raise ValueError(str(binary) + ": expected the system " + arch.machine + " loader")
     dynamic = command("readelf", "--dynamic", "--wide", str(binary))
     allowed_paths = {"$ORIGIN"} if shared else {"$ORIGIN/android-libs", "$ORIGIN/../android-libs"}
     for search_path in re.findall(r"\((?:RUNPATH|RPATH)\).*\[([^]]*)\]", dynamic):
         if not android or not set(search_path.split(":")) <= allowed_paths:
             raise ValueError(str(binary) + ": unexpected library search path")
     needed = re.findall(r"\(NEEDED\).*Shared library: \[([^]]+)\]", dynamic)
-    unknown = set(needed) - SYSTEM_LIBRARIES - (ANDROID_LIBRARIES if android else set())
+    unknown = set(needed) - SYSTEM_LIBRARIES - {Path(arch.interpreter).name} - (ANDROID_LIBRARIES if android else set())
     if unknown:
         raise ValueError("unreviewed runtime libraries: " + ", ".join(sorted(unknown)))
     # Checks transitive dependencies and unversioned GTK/GLib symbols too.
@@ -123,8 +132,9 @@ def stage_android(binary_dir, stage):
     return reports
 
 
-def audit_opengl(runtime):
-    for required in ("lib/libEGL.so.1", "lib/libEGL_zzclawterm.so.1",
+def audit_opengl(runtime, machine=None):
+    arch = focal_arch.architecture(machine)
+    for required in ("lib/libEGL.so.1", "lib/libEGL_nyaterm.so.1",
                      "share/glvnd/egl_vendor.d/50_mesa.json", "packages.json", "licenses"):
         if not (runtime / required).exists():
             raise ValueError("incomplete OpenGL runtime: " + required)
@@ -135,6 +145,7 @@ def audit_opengl(runtime):
         with library.open("rb") as handle:
             if handle.read(4) != b"\x7fELF":
                 continue
+        check_elf_architecture(library, arch)
         if library.name.startswith(("libc.so", "ld-linux", "libpthread.so", "libdl.so")):
             raise ValueError("system libc/loader must not be bundled")
         version_output = command("readelf", "--version-info", "--wide", str(library))
@@ -194,30 +205,31 @@ def stage_spice(binary_dir, stage):
     return reports
 
 
-def create_deb(stage, output, version):
+def create_deb(stage, output, version, machine=None):
     """Package the audited runtime without touching an installed/released copy."""
-    desktop_id = "zzclawterm-compat"
+    arch = focal_arch.architecture(machine)
+    desktop_id = "nyaterm-compat"
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         app_root = root / "opt" / desktop_id
         shutil.copytree(stage, app_root, symlinks=True)
         # The compatibility build uses its own per-user configuration namespace;
         # /opt is read-only to ordinary users. The tarball remains portable.
-        (app_root / "zzclawterm-portable").unlink()
+        (app_root / "nyaterm-portable").unlink()
         launcher = root / "usr/bin" / desktop_id
         launcher.parent.mkdir(parents=True)
-        launcher.write_text('#!/bin/sh\nexec /opt/zzclawterm-compat/start-zzclawterm.sh "$@"\n')
+        launcher.write_text('#!/bin/sh\nexec /opt/nyaterm-compat/start-nyaterm.sh "$@"\n')
         launcher.chmod(0o755)
         desktop = root / "usr/share/applications" / (desktop_id + ".desktop")
         desktop.parent.mkdir(parents=True)
-        wm_class = "ZzClawTerm Preview" if "-" in version.split("+", 1)[0] else "ZzClawTerm"
+        wm_class = "NyaTerm Preview" if "-" in version.split("+", 1)[0] else "NyaTerm"
         desktop.write_text(textwrap.dedent("""\
             [Desktop Entry]
             Type=Application
-            Name=ZzClawTerm (Compatibility)
+            Name=NyaTerm (Compatibility)
             Comment=Ubuntu 20.04 terminal with GPU rendering and a CPU fallback
-            Exec=/usr/bin/zzclawterm-compat %U
-            Icon=zzclawterm-compat
+            Exec=/usr/bin/nyaterm-compat %U
+            Icon=nyaterm-compat
             StartupWMClass={}
             Terminal=false
             Categories=Development;TerminalEmulator;Network;
@@ -229,10 +241,10 @@ def create_deb(stage, output, version):
             [Desktop Action SoftwareRendering]
             Name=Start with CPU software rendering
             Name[zh_CN]=使用 CPU 软件渲染启动
-            Exec=/usr/bin/zzclawterm-compat --software %U
+            Exec=/usr/bin/nyaterm-compat --software %U
             """).format(wm_class), encoding="utf-8")
         desktop.chmod(0o644)
-        linux_icons.copy_icons(root, ROOT / "crates/zzclawterm-app/resources/icons", desktop_id)
+        linux_icons.copy_icons(root, ROOT / "crates/nyaterm-app/resources/icons", desktop_id)
         spice_associations.write_linux_mime(root, desktop_id)
         control = root / "DEBIAN"
         control.mkdir()
@@ -240,24 +252,22 @@ def create_deb(stage, output, version):
         spice_associations.write_linux_postrm(control / "postrm")
         dependencies = deb_dependencies([app_root / name for name in BINARIES])
         (control / "control").write_text(textwrap.dedent("""\
-            Package: zzclawterm-compat
+            Package: nyaterm-compat
             Version: {}-1+glibc231
             Section: net
             Priority: optional
-            Architecture: amd64
-            Maintainer: ZzClawTerm compatibility packaging <noreply@github.com>
+            Architecture: {}
+            Maintainer: NyaTerm compatibility packaging <noreply@github.com>
             Depends: bash, {}
             Recommends: libvulkan1 | mesa-vulkan-drivers
-            Description: ZzClawTerm Ubuntu 20.04 compatibility build with GPU rendering and a CPU fallback
+            Description: NyaTerm Ubuntu 20.04 compatibility build with GPU rendering and a CPU fallback
              Includes MCP and private Mesa runtime; native protocol components are installed separately.
              Requires X11. Does not replace libc or system graphics drivers.
-            """).format(version.replace("-", "~"), dependencies), encoding="utf-8")
+            """).format(version.replace("-", "~"), arch.deb, dependencies), encoding="utf-8")
         linux_icons.normalize_permissions(root)
-        artifact = output / ("ZzClawTerm_{}_linux_x64_glibc231.deb".format(version))
+        artifact = output / ("NyaTerm_{}_linux_{}_glibc231.deb".format(version, arch.artifact))
         subprocess.run(["dpkg-deb", "--build", "--root-owner-group", str(root), str(artifact)],
                        check=True)
-    artifact.with_name(artifact.name + ".sha256").write_text(
-        sha256(artifact) + "  " + artifact.name + "\n", encoding="utf-8")
     print(artifact)
     return artifact
 
@@ -273,8 +283,8 @@ def deb_dependencies(binaries):
         scratch = Path(directory)
         (scratch / "debian").mkdir()
         (scratch / "debian/control").write_text(
-            "Source: zzclawterm-compat\nPackage: zzclawterm-compat\nArchitecture: any\n"
-            "Description: ZzClawTerm compatibility build\n", encoding="utf-8")
+            "Source: nyaterm-compat\nPackage: nyaterm-compat\nArchitecture: any\n"
+            "Description: NyaTerm compatibility build\n", encoding="utf-8")
         args = ["dpkg-shlibdeps", "-O"]
         private_libraries = binaries[0].parent / "android-libs"
         if private_libraries.is_dir():
@@ -282,8 +292,8 @@ def deb_dependencies(binaries):
             # own package. System dependencies of those DSOs are still scanned.
             shlibs = scratch / "android.shlibs"
             shlibs.write_text("".join(name.split(".so.")[0] + " " + name.split(".so.")[1]
-                                      + " zzclawterm-compat\n" for name in sorted(ANDROID_LIBRARIES)))
-            args.extend(["-L" + str(shlibs), "-xzzclawterm-compat", "-l" + str(private_libraries.resolve())])
+                                      + " nyaterm-compat\n" for name in sorted(ANDROID_LIBRARIES)))
+            args.extend(["-L" + str(shlibs), "-xnyaterm-compat", "-l" + str(private_libraries.resolve())])
             binaries = [*binaries, binaries[0].parent / "adb/adb",
                         *[private_libraries / name for name in sorted(ANDROID_LIBRARIES)]]
         for binary in binaries:
@@ -299,13 +309,14 @@ def deb_dependencies(binaries):
 
 
 def create_package(binary_dir, output, version, opengl, deb=False):
+    arch = focal_arch.architecture()
     if os.confstr("CS_GNU_LIBC_VERSION") != "glibc 2.31":
         raise ValueError("package and resolve libraries inside the focal / glibc 2.31 image")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?", version):
         raise ValueError("invalid artifact version")
     graphics = audit_opengl(opengl)
     output.mkdir(parents=True, exist_ok=True)
-    label = "ZzClawTerm_{}_linux_x64_glibc231".format(version)
+    label = "NyaTerm_{}_linux_{}_glibc231".format(version, arch.artifact)
     with tempfile.TemporaryDirectory() as directory:
         stage = Path(directory) / label
         stage.mkdir()
@@ -314,25 +325,26 @@ def create_package(binary_dir, output, version, opengl, deb=False):
             (stage / name).chmod(0o755)
         android_reports = []
         spice_reports = []
-        reports = [audit(stage / name, android=name == "zzclawterm-android-helper") for name in BINARIES]
+        reports = [audit(stage / name, android=name == "nyaterm-android-helper") for name in BINARIES]
         # Portable mode keeps all data beside the application, without touching
-        # installed ZzClawTerm data or depending on a fixed installation prefix.
-        (stage / "zzclawterm-portable").touch()
+        # installed NyaTerm data or depending on a fixed installation prefix.
+        (stage / "nyaterm-portable").touch()
         for source in (ROOT / "LICENSE", Path(__file__).with_name("diagnose.sh"),
-                       Path(__file__).with_name("start-zzclawterm.sh"),
+                       Path(__file__).with_name("start-nyaterm.sh"),
                        Path(__file__).with_name("OFFLINE-README.zh-CN.md")):
             shutil.copy2(source, stage / source.name)
             # NTFS/DrvFS checkouts can report every source file as executable.
             # Only the two launch scripts below are executable package inputs.
             (stage / source.name).chmod(0o644)
         (stage / "diagnose.sh").chmod(0o755)
-        (stage / "start-zzclawterm.sh").chmod(0o755)
+        (stage / "start-nyaterm.sh").chmod(0o755)
         shutil.copytree(opengl, stage / "opengl", symlinks=True)
-        for name in ("opengl-lock.txt", "egl_desktop.c"):
-            shutil.copy2(Path(__file__).with_name(name), stage / "opengl" / name)
+        for source_name, name in ((arch.runtime_lock, "opengl-lock.txt"), ("egl_desktop.c", "egl_desktop.c")):
+            shutil.copy2(Path(__file__).with_name(source_name), stage / "opengl" / name)
             (stage / "opengl" / name).chmod(0o644)
         (stage / "abi-report.json").write_text(json.dumps(
-            {"baseline": "Ubuntu 20.04 x86_64 / glibc 2.31", "version": version,
+            {"baseline": "Ubuntu 20.04 {} / glibc 2.31".format(arch.machine), "version": version,
+             "target": arch.target,
              "binaries": reports, "opengl_libraries": graphics,
              "android_runtime": android_reports, "spice_runtime": spice_reports}, indent=2) + "\n", encoding="utf-8")
         linux_icons.normalize_permissions(stage)
@@ -348,9 +360,6 @@ def create_package(binary_dir, output, version, opengl, deb=False):
 
         with tarfile.open(archive, "w:gz", compresslevel=6) as handle:
             handle.add(stage, arcname=label, filter=archive_owner)
-    digest = sha256(archive)
-    archive.with_name(archive.name + ".sha256").write_text(
-        digest + "  " + archive.name + "\n", encoding="utf-8")
     print(archive)
     return archive
 
@@ -366,7 +375,7 @@ def main():
     version = args.version
     if version is None:
         metadata = json.loads(command("cargo", "metadata", "--no-deps", "--offline", "--format-version=1"))
-        version = next(p["version"] for p in metadata["packages"] if p["name"] == "zzclawterm-app")
+        version = next(p["version"] for p in metadata["packages"] if p["name"] == "nyaterm-app")
     create_package(args.binary_dir, args.output, version, args.opengl, deb=args.deb)
 
 

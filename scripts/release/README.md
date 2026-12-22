@@ -1,5 +1,83 @@
 # Release tooling
 
+## Linux tag-release runners
+
+For `v*` tag runs, `Release` sends Preflight, Linux tests and all Linux packages to the
+repository's self-hosted Ubuntu 22.04 runners:
+
+| Job | Required runner labels |
+| --- | --- |
+| Preflight | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
+| Linux rest tests (`linux-x64`) | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
+| Linux desktop tests (`linux-desktop`) | `self-hosted`, `Linux`, `ARM64`, `nyaterm-arm64` |
+| Linux x64 | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
+| Linux x64 glibc 2.31 | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
+| Linux ARM64 | `self-hosted`, `Linux`, `ARM64`, `nyaterm-arm64` |
+
+Both runners must be available to this repository and have Git, curl, tar,
+gzip, unzip and passwordless sudo for the existing apt dependency installer.
+The workflow installs Python 3.12, the pinned Rust toolchain, native build
+dependencies and AppImage tooling. It checks Ubuntu 22.04 before building to
+preserve the glibc 2.35 baseline. Keep enough free disk space for Cargo builds,
+caches and package staging on these persistent machines.
+
+The x64 runner also needs GitHub CLI (`gh`) and a running Docker daemon
+accessible through `sudo -n docker`; Docker group membership is not required.
+Preflight checks these tools before
+checkout, uses the workflow token for GitHub requests, installs its script-test
+dependencies. Self-hosted Cargo output persists outside the checkout in the
+runner's local cache; hosted jobs use the GitHub Actions cache.
+Ubuntu 22.04 has no `minisign` apt package; Preflight installs the upstream
+static Linux release through `scripts/ci/install-minisign.sh`, with a pinned
+version and SHA-256, before running the signature tests.
+Package jobs start after Preflight and the three-platform tests succeed.
+The standard x64 and glibc 2.31 jobs queue on the single x64 runner. Focal keeps
+its pinned Ubuntu 20.04 container and explicitly forwards build metadata through
+sudo, with the runner's UID/GID for output ownership. Its workflow installs
+SHA-256-verified Buildx 0.20.1 through `scripts/ci/install-docker-buildx.sh` and
+uses `sudo docker buildx build --builder default --load`, including on Docker
+installations that otherwise select the legacy builder.
+
+Branch-based manual releases default to hosted runners and can select
+`self_hosted_linux=true` for a rehearsal matching tag builds. Main snapshots,
+ordinary CI and standalone manual Focal builds use hosted runners. Windows/macOS
+packages and publication also retain their existing runners.
+A tag build queues until its matching self-hosted runner is
+available; there is no automatic hosted-runner fallback.
+
+## Release size and diagnostics
+
+Ordinary release builds disable cross-crate LTO (`lto = false`) and use
+optimization level 3 and symbol stripping for the application and MCP on all
+desktop platforms. Codegen units default to
+one, with a package override of 16 for `nyaterm-app` to allow parallel code
+generation. Its dependencies and MCP retain the default of one.
+The `nyaterm-i18n` optimization-level override remains in place for the known
+macOS x64 compiler issue. Linux Focal builds inherit the same release profile.
+Development builds and separately released native components are unaffected.
+Build time, peak memory and binary size with this profile still require
+measurement, including in the Focal builder. With `lto = false`, Cargo can still
+perform local Thin LTO within crates that use multiple codegen units.
+
+Panic unwinding remains enabled: executor and plugin workers rely on catching
+panics. A stripped release still records the panic message and source location,
+but its backtrace can contain addresses without function names. For a local
+diagnostic build, override the release profile before building:
+
+```sh
+CARGO_PROFILE_RELEASE_STRIP=none CARGO_PROFILE_RELEASE_DEBUG=2 \
+  cargo build --release --locked -p nyaterm-app --bin nyaterm
+```
+
+In PowerShell, set `$env:CARGO_PROFILE_RELEASE_STRIP = 'none'` and
+`$env:CARGO_PROFILE_RELEASE_DEBUG = '2'` before running the same Cargo command.
+Keep matching debug files alongside the diagnostic executable where applicable.
+On Windows, prefer the diagnostic builder below, which validates the packaged
+PDBs. Diagnostic overrides increase binary or symbol-file sizes and must not be
+set in ordinary release jobs. This does not add a release-symbol archive; a
+separately rebuilt diagnostic executable cannot symbolize an older release's
+addresses reliably.
+
 ## Windows crash diagnostic builds (#1065)
 
 Run from an x64 MSVC developer shell on Windows, with Python 3.11+, Git, and
@@ -64,7 +142,7 @@ Linux packages stage the original 32/64/128/256/512 pixel icons with 0644
 permissions and traversable 0755 directories, independent of checkout modes or
 the builder's umask. Debian packages use `dpkg-deb --root-owner-group`; their
 `postinst configure` repairs only the installed package's regular icon files.
-`StartupWMClass` matches the X11 class (`ZzClawTerm` or `ZzClawTerm Preview`), while
+`StartupWMClass` matches the X11 class (`NyaTerm` or `NyaTerm Preview`), while
 Wayland retains the lowercase desktop ID. See the separate
 [focal compatibility builder](../compat/linux-focal/README.md) for glibc 2.31 and
 private software OpenGL artifacts.
@@ -112,7 +190,7 @@ The application's product version retains the full Cargo SemVer string.
 
 Other version values have separate meanings and remain unchanged:
 
-- `zzclawterm-otp`, `zzclawterm-plugin-api`, and plugin guest packages have independent
+- `nyaterm-otp`, `nyaterm-plugin-api`, and plugin guest packages have independent
   package versions.
 - Plugin `host_version` constraints record the minimum compatible host release;
   example manifests, documentation, and compatibility fixtures retain that floor.
@@ -137,41 +215,83 @@ packages, manifests, hashes, release notes and per-target source records for 30
 days. This is distinct from OS code signing/notarization.
 
 `source_ref` is resolved once to a full SHA. Reusing `source_run_id` requires a
-verified signed candidate from a completed run of this repository's Release workflow, complete v2
+completed run of this repository's Release workflow and complete v2
 source/version/target/variant/compiler/lockfile/build-configuration records and
-package hashes. The existing signed candidate is verified and reused byte for
-byte, without resigning or regenerating manifests. Incomplete historical runs
-must rebuild all packages, including glibc 2.31. Supported v1 records remain
+package hashes. Recovery automatically selects one of two paths:
+
+- An existing signed `release-candidate` is verified and reused byte for byte,
+  without resigning or regenerating manifests. An expired or ambiguous candidate
+  fails recovery rather than falling back to raw packages.
+- If no candidate exists, all seven `NyaTerm-*` and seven `provenance-*` artifacts
+  must be present, unexpired and carry GitHub SHA256 digests. The source Preflight
+  and all six Rust test jobs must have succeeded. Package jobs may have been
+  cancelled after uploading their artifacts. Recovery strictly verifies each
+  downloaded archive digest, then the original provenance and package inventory,
+  before signing updater payloads and generating a new candidate. It skips Rust
+  tests and compilation in the new run.
+
+Incomplete raw inventories must rebuild the missing packages in the original
+run before recovery. Supported v1 records remain
 readable with `release_provenance.py verify --legacy`, but cannot authorize a
 new publication. Reuse is
 allowed for signed rehearsals as well as publication; build-only mode does not
-accept it. Keep the dispatch ref and source checkout at the same reviewed
-candidate when recording evidence.
+accept it. A recovery dispatch can use an updated workflow on `main` while
+`source_ref` remains the full original source SHA. The standalone recovery helper
+is loaded from the workflow revision into `RUNNER_TEMP`; the frozen checkout and
+its build-configuration identity remain unchanged.
 
 Release notes use `scripts/release/notes/<version>.md` when present, otherwise a
 local Git history summary. The 2.0.0 notes include the required manual portable
 and MSI migration instructions. Check in version-specific notes before the
 candidate is frozen.
 
+## macOS update recovery after native component separation
+
+The v2.0.9 and v2.1.0 macOS updaters still require bundled RDP/VNC helpers,
+although these versions package native helpers as independently installed
+components. They reject a valid base application with
+`update bundle is missing an application helper`, displayed as a download
+failure. Retrying cannot repair the installed updater. Affected users must quit
+NyaTerm and manually replace the application using the matching architecture's
+DMG from Releases, retaining the same stable/preview identity and existing user
+data. Include this manual upgrade requirement in the next release notes.
+
+The corrected updater and packager share
+`crates/nyaterm-core/src/packaging/macos-bundle.json`. Only the main executable
+and MCP are required; missing required binaries produce a package error with
+the missing path. Release and snapshot jobs validate their actual `.app.tar.gz`
+through the Rust bundle validator before upload. To repeat this check locally:
+
+```sh
+NYATERM_TEST_MACOS_ARCHIVE="$PWD/dist/NyaTerm_2.1.0_macos_arm64.app.tar.gz" \
+  cargo test -p nyaterm-updater --lib --locked macos_release_archive_validation -- --ignored
+```
+
+The test extracts into an isolated temporary directory and does not execute
+the packaged binaries. Use a package with the same stable/preview identity as
+the source version; verify application replacement and restart on macOS too.
+The shared contract prevents same-release packaging drift; changing required
+files still needs compatibility checks against already released updaters.
+
 ## Windows portable update recovery (#1089)
 
 The v2.0.0 portable updater rejects the ConPTY files in normal release ZIPs.
 Updating the published ZIP cannot repair that already installed updater.
-For affected users, close ZzClawTerm and back up the entire `data/` directory, then
+For affected users, close NyaTerm and back up the entire `data/` directory, then
 download the matching architecture's portable ZIP and replace the complete
 program file set, including helpers and `conpty/`. Preserve the existing `data/`
 directory; do not replace it with the ZIP's empty data directory.
 
 Portable packaging and update validation share
-`crates/zzclawterm-core/src/packaging/windows-portable.json`. Change this contract
+`crates/nyaterm-core/src/packaging/windows-portable.json`. Change this contract
 when adding a packaged component. Release and snapshot jobs test their actual
 ZIPs through the Rust extraction and replacement code before uploading them.
 To repeat this check locally in PowerShell:
 
 ```powershell
-$env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/ZzClawTerm_2.0.1_windows_x64_portable.zip').Path
-$env:ZZCLAWTERM_TEST_PORTABLE_ARCH = 'x86_64' # 'aarch64' for the ARM64 ZIP
-cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
+$env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/NyaTerm_2.0.1_windows_x64_portable.zip').Path
+$env:NYATERM_TEST_PORTABLE_ARCH = 'x86_64' # 'aarch64' for the ARM64 ZIP
+cargo test -p nyaterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
 ```
 
 The test operates on isolated temporary directories and does not run the ZIP's
@@ -187,8 +307,51 @@ version's release notes.
 Rust and Docs select jobs for PRs, branch pushes and Merge Queue revisions.
 Manual runs and the Sunday 03:00 Asia/Shanghai schedule (`0 19 * * 6` UTC) run
 full regular CI. `Rust gate` and `Docs gate` always report. Rust changes retain
-Linux x64, macOS arm64 and Windows x64 tests. Rust 1.99.1 is pinned in the root
+Linux x64, macOS arm64 and Windows x64 tests. Rust 1.100.1 is pinned in the root
 `rust-toolchain.toml`; frozen diagnostic builds keep their requested compiler.
+
+Rust CI, snapshots and formal releases call the same `rust-tests.yml` workflow
+at a frozen full source SHA. Snapshots, formal releases, manual dispatches, the
+weekly schedule and PRs carrying `run-full-tests` run the `full` tier: six jobs
+covering desktop/rest separately on Linux, macOS and Windows. Ordinary PRs,
+branch pushes and Merge Queue checks select the `fast` tier, which runs full
+`rest` + `desktop` on Linux while exercising the OS-sensitive `platform` crate
+suite (and native shell/WKWebView/resource probes) on macOS and Windows without
+spinning up separate Windows/macOS desktop runners. New release packages wait
+for every job in the full six-job matrix to pass; verified candidate recovery
+retains its existing provenance and signature gates.
+Linux tests use Ubuntu 22.04. Pull requests stay on hosted x64 runners; version
+tags and self-hosted rehearsals run rest tests on `nyaterm-x64` and desktop tests
+natively on `nyaterm-arm64`, allowing both suites to run on separate machines.
+Each test job allows 90 minutes, with separate caches and reports per matrix label.
+
+`python scripts/ci/test_rust.py --suite full` is the local and CI test entry point.
+`desktop` and `rest` select the disjoint full-coverage stages; `platform` selects
+the non-GPUI OS-sensitive crate subset for fast Windows/macOS runs. Install
+cargo-nextest 0.9.152 first. The script sets the CI compilation flags (no dev/test
+debug info or incremental builds) and a 16 MiB test stack. Pure in-memory crates
+run inside Cargo's single-process test binaries (`rest-fast`), while stateful,
+UI, network and subprocess crates run under nextest (`desktop`, `rest`, `platform`).
+Process lifecycle fixtures have an additional single-test group. There are no
+automatic failure retries. Ordinary tests have a five-minute deadline; encrypted
+sync and store tests allow fifteen minutes. Application custom harnesses and all
+doctests remain on Cargo, and ACP fixtures retain their explicit test-support feature.
+Run as an ordinary user so permission tests exercise the actual OS restrictions.
+Do not rebuild into the same target directory while tests are executing.
+
+Test logs, JUnit and stage summaries live under `artifacts/rust-tests/` and
+`artifacts/nextest/`; CI uploads them on success or failure for 14 days. Reports
+record the source SHA, tool versions, test counts, exit status and durations.
+Compilation/discovery failures and unexpectedly empty test suites fail the job.
+Existing Windows native shell/resource, SSH lifecycle and tmux jobs remain gates.
+
+For a rehearsal matching the release Linux machines, dispatch `Release` from the
+reviewed candidate revision with `source_ref` set to that same full SHA,
+`verify_release=true`, `upload_release=false`, and `self_hosted_linux=true`.
+The runner choice covers preflight, tests, native packages and focal packages.
+A tag still automatically builds, verifies and publishes; rehearsals do not move
+tags, alter the existing draft or publish downstream channels. After a rehearsal
+passes, the existing `source_run_id` flow can publish the identical signed bytes.
 
 `python scripts/ci/test_scripts.py` discovers script tests. Real Cargo/WiX
 integration classes are excluded from this common suite and run explicitly on
@@ -223,10 +386,10 @@ previews. Each channel retains its manual retry input; no package rebuild is
 needed when just one distributor fails. Gitee's `upload_small_assets=false`
 remains false on manual runs.
 
-`Publish Nix update` dispatches `update.yml` on `nyakang/nix-zzclawterm`'s `main`
+`Publish Nix update` dispatches `update.yml` on `nyakang/nix-nyaterm`'s `main`
 branch after a stable publication. Configure the source repository secret
 `NIX_UPDATE_TOKEN` with a fine-grained token granting **Actions: write** on
-`nyakang/nix-zzclawterm`; the source repository's `GITHUB_TOKEN` cannot dispatch
+`nyakang/nix-nyaterm`; the source repository's `GITHUB_TOKEN` cannot dispatch
 workflows in another repository. For retries, run `Publish Nix update` manually
 with the published version. The downstream updater selects the latest stable
 release in its supported major line, builds both Linux architectures and opens
@@ -240,10 +403,24 @@ Prefer **Re-run failed jobs** on the original Release run. A partial channel
 write can resume with the same verified candidate; a published GitHub release
 can finish a failed receipt upload without changing its bytes. For a new
 publication run, use `source_run_id` from a complete signed rehearsal or an
-interrupted publication with a saved verified candidate, and the same frozen
-`source_ref`. The source run must have completed; it need not have succeeded if
-publication failed after candidate verification. Keep repository build variables unchanged;
-build configuration identity is checked during reuse.
+interrupted publication, and the same frozen `source_ref`. If interruption
+occurred before candidate creation, the raw recovery requirements above apply.
+The source run must have completed; its overall conclusion may be failed or
+cancelled. Keep repository build variables unchanged; build configuration
+identity is checked during reuse. Keep the existing tag and draft release.
+
+For example, after the recovery workflow changes reach `main`:
+
+```sh
+gh workflow run release.yml --ref main \
+  -f version=2.1.0 -f upload_release=true \
+  -f source_run_id=47499437141 \
+  -f source_ref=13013b0b79ca88e1030e358f30e0b0e0994f6460
+```
+
+Use `upload_release=false` and `verify_release=true` to validate and sign without
+publishing. Do not omit `source_ref` after updating `main`: it must still match
+the original package provenance and, for publication, the existing version tag.
 
 The `channel-preimage-<attempt>` artifact is saved before writes, and
 `channel-recovery-<attempt>` records progress even on failure (90-day retention).

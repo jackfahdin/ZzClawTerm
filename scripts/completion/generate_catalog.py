@@ -216,7 +216,7 @@ def generate(archive_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument("--out", type=Path, default=Path("crates/zzclawterm-core/assets/completion"))
+    parser.add_argument("--out", type=Path, default=Path("crates/nyaterm-core/assets/completion"))
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     for name, content in generate(args.archive).items():

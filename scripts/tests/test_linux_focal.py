@@ -23,40 +23,54 @@ spec.loader.exec_module(focal)
 
 
 class FocalAbiTests(unittest.TestCase):
+    def setUp(self):
+        # Historical fixtures contain x64 ELF headers, even on the ARM CI host.
+        self.machine = mock.patch.object(focal.focal_arch.platform, "machine", return_value="x86_64")
+        self.machine.start()
+        self.addCleanup(self.machine.stop)
+
     @unittest.skipUnless(os.name == "posix" and shutil.which("dpkg-deb"), "dpkg-deb required")
     def test_compat_deb_uses_private_launcher_and_complete_readable_icons(self):
+        for machine in ("x86_64", "aarch64"):
+            with self.subTest(machine=machine):
+                self.check_compat_deb(machine)
+
+    def check_compat_deb(self, machine):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             stage = root / "stage"
             stage.mkdir()
-            for name in (*focal.BINARIES, "zzclawterm-portable", "start-zzclawterm.sh"):
+            for name in (*focal.BINARIES, "nyaterm-portable", "start-nyaterm.sh"):
                 (stage / name).touch()
             output = root / "dist"
             output.mkdir()
             with mock.patch.object(focal, "deb_dependencies", return_value="libc6 (>= 2.31), libudev1") as scan:
-                deb = focal.create_deb(stage, output, "2.0.1")
+                deb = focal.create_deb(stage, output, "2.0.1", machine=machine)
                 self.assertEqual([p.name for p in scan.call_args.args[0]], list(focal.BINARIES))
+            arch = focal.focal_arch.architecture(machine)
+            self.assertEqual(deb.name, "NyaTerm_2.0.1_linux_{}_glibc231.deb".format(arch.artifact))
+            self.assertEqual(subprocess.check_output(["dpkg-deb", "-f", str(deb), "Architecture"], text=True).strip(), arch.deb)
             depends = subprocess.check_output(["dpkg-deb", "-f", str(deb), "Depends"], text=True)
             self.assertIn("libudev1", depends)
             self.assertIn("bash", depends)
             extracted = root / "extracted"
             subprocess.run(["dpkg-deb", "--extract", str(deb), str(extracted)], check=True)
-            self.assertFalse((extracted / "opt/zzclawterm-compat/zzclawterm-portable").exists())
-            self.assertIn("/opt/zzclawterm-compat/start-zzclawterm.sh", (extracted / "usr/bin/zzclawterm-compat").read_text())
-            desktop = (extracted / "usr/share/applications/zzclawterm-compat.desktop").read_text()
-            self.assertIn("StartupWMClass=ZzClawTerm\n", desktop)
-            self.assertIn("Exec=/usr/bin/zzclawterm-compat %U\n", desktop)
+            self.assertFalse((extracted / "opt/nyaterm-compat/nyaterm-portable").exists())
+            self.assertIn("/opt/nyaterm-compat/start-nyaterm.sh", (extracted / "usr/bin/nyaterm-compat").read_text())
+            desktop = (extracted / "usr/share/applications/nyaterm-compat.desktop").read_text()
+            self.assertIn("StartupWMClass=NyaTerm\n", desktop)
+            self.assertIn("Exec=/usr/bin/nyaterm-compat %U\n", desktop)
             self.assertIn("MimeType=application/x-virt-viewer;", desktop)
             focal.spice_associations.verify_linux_mime(
-                (extracted / "usr/share/mime/packages/zzclawterm-compat-spice.xml").read_bytes())
+                (extracted / "usr/share/mime/packages/nyaterm-compat-spice.xml").read_bytes())
             self.assertIn("Actions=SoftwareRendering;\n", desktop)
             self.assertIn("[Desktop Action SoftwareRendering]\n", desktop)
-            self.assertIn("Exec=/usr/bin/zzclawterm-compat --software %U\n", desktop)
+            self.assertIn("Exec=/usr/bin/nyaterm-compat --software %U\n", desktop)
             for size in focal.linux_icons.ICON_SIZES:
-                icon = extracted / "usr/share/icons/hicolor" / size / "apps/zzclawterm-compat.png"
+                icon = extracted / "usr/share/icons/hicolor" / size / "apps/nyaterm-compat.png"
                 self.assertEqual(icon.stat().st_mode & 0o777, 0o644)
                 self.assertEqual(struct.unpack(">II", icon.read_bytes()[16:24]), tuple(map(int, size.split("x"))))
-            self.assertTrue(deb.with_name(deb.name + ".sha256").is_file())
+            self.assertFalse(deb.with_name(deb.name + ".sha256").exists())
 
     def test_deb_dependency_scan_includes_helpers_and_fails_without_metadata(self):
         binaries = [Path(name) for name in focal.BINARIES]
@@ -81,7 +95,7 @@ class FocalAbiTests(unittest.TestCase):
             root = Path(directory)
             source = root / "helper.cc"
             source.write_text('#include <iostream>\nint main() { std::cout << "helper"; }\n')
-            binary = root / "zzclawterm-rdp-helper"
+            binary = root / "nyaterm-rdp-helper"
             subprocess.run(["g++", str(source), "-o", str(binary)], check=True)
             depends = focal.deb_dependencies([Path("/bin/true"), binary])
             self.assertIn("libstdc++6", depends)
@@ -100,7 +114,7 @@ unsigned int eglChooseConfig(void *display, const int *attrs, void **configs, in
 }
 ''')
             subprocess.run(["cc", "-shared", "-fPIC", str(fake), "-o",
-                            str(root / "libEGL_zzclawterm.so.1")], check=True)
+                            str(root / "libEGL_nyaterm.so.1")], check=True)
             wrapper = root / "adapter.so"
             subprocess.run(["cc", "-shared", "-fPIC", str(SCRIPT.with_name("egl_desktop.c")),
                             "-ldl", "-lpthread", "-o", str(wrapper)], check=True)
@@ -118,9 +132,14 @@ print(count.value)
             for apis, expected in (("OpenGL", "8"), ("OpenGL OpenGL_ES", "4"),
                                    ("OpenGL_ES", "4"), ("", "4")):
                 with self.subTest(apis=apis):
+                    # setup-python can require LD_LIBRARY_PATH for libpython.
+                    # Prefer the fake EGL library without hiding that runtime.
+                    library_path = os.pathsep.join(filter(None, (
+                        str(root), os.environ.get("LD_LIBRARY_PATH"),
+                    )))
                     actual = subprocess.check_output(
                         [sys.executable, "-c", probe, str(wrapper)], text=True,
-                        env=dict(os.environ, LD_LIBRARY_PATH=str(root), TEST_EGL_APIS=apis))
+                        env=dict(os.environ, LD_LIBRARY_PATH=library_path, TEST_EGL_APIS=apis))
                     self.assertEqual(actual.strip(), expected)
 
     def test_version_limits_include_patch_level_and_private_abi(self):
@@ -139,7 +158,7 @@ print(count.value)
 
     def test_gate_rejects_new_sonames_build_rpaths_and_unresolved_glib_symbols(self):
         with tempfile.TemporaryDirectory() as directory:
-            binary = Path(directory) / "zzclawterm"
+            binary = Path(directory) / "nyaterm"
             header = bytearray(20)
             header[:6] = b"\x7fELF\x02\x01"
             struct.pack_into("<H", header, 18, 62)
@@ -147,6 +166,7 @@ print(count.value)
             interpreter = "[Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]"
             for dynamic, linkage in (
                 ("(NEEDED) Shared library: [libssl.so.3]", ""),
+                ("(NEEDED) Shared library: [libcairo.so.3]", ""),
                 ("(RUNPATH) Library runpath: [/workspace/build]", ""),
                 ("(NEEDED) Shared library: [libc.so.6]", "undefined symbol: g_memdup2"),
                 ("(NEEDED) Shared library: [libc.so.6]", "libffi.so.8 => not found"),
@@ -159,10 +179,50 @@ print(count.value)
 
     def test_gate_rejects_non_x64_elf(self):
         with tempfile.TemporaryDirectory() as directory:
-            binary = Path(directory) / "zzclawterm"
+            binary = Path(directory) / "nyaterm"
             binary.write_bytes(b"MZ" + bytes(18))
-            with self.assertRaisesRegex(ValueError, "ELF64 x86-64"):
+            with self.assertRaisesRegex(ValueError, "ELF64 x86_64"):
                 focal.audit(binary)
+
+    def test_each_architecture_requires_its_own_elf_and_system_loader(self):
+        needed = ["libc.so.6", "libgtk-3.so.0", "libcairo-gobject.so.2", "libcairo.so.2", "libpango-1.0.so.0"]
+        dynamic = "\n".join(f"(NEEDED) Shared library: [{name}]" for name in needed)
+        linkage = "\n".join(f"{name} => /lib/{name}" for name in needed)
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "nyaterm"
+            for machine, arch in focal.focal_arch.ARCHITECTURES.items():
+                header = bytearray(20)
+                header[:6] = b"\x7fELF\x02\x01"
+                struct.pack_into("<H", header, 18, arch.elf_machine)
+                binary.write_bytes(header)
+                with self.subTest(machine=machine), mock.patch.object(focal, "command", side_effect=[
+                    "Name: GLIBC_2.31", "[Requesting program interpreter: {}]".format(arch.interpreter),
+                    dynamic, linkage,
+                ]):
+                    report = focal.audit(binary, machine=machine)
+                    self.assertEqual(report["versions"], ["GLIBC_2.31"])
+                    self.assertEqual(report["needed"], needed)
+                other = "aarch64" if machine == "x86_64" else "x86_64"
+                with self.assertRaisesRegex(ValueError, "ELF64"):
+                    focal.audit(binary, machine=other)
+                with mock.patch.object(focal, "command", side_effect=["Name: GLIBC_2.31", "wrong loader"]):
+                    with self.assertRaisesRegex(ValueError, "system .* loader"):
+                        focal.audit(binary, machine=machine)
+
+    def test_opengl_rejects_libraries_for_the_other_architecture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory)
+            for name in ("lib/libEGL.so.1", "lib/libEGL_nyaterm.so.1",
+                         "share/glvnd/egl_vendor.d/50_mesa.json", "packages.json", "licenses"):
+                path = runtime / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            header = bytearray(20)
+            header[:6] = b"\x7fELF\x02\x01"
+            struct.pack_into("<H", header, 18, 62)
+            (runtime / "lib/libEGL.so.1").write_bytes(header)
+            with self.assertRaisesRegex(ValueError, "ELF64 aarch64"):
+                focal.audit_opengl(runtime, machine="aarch64")
 
     @unittest.skipUnless(os.name == "posix" and shutil.which("cc") and shutil.which("readelf"), "native ELF tools required")
     def test_real_compiler_output_cannot_hide_new_glibc_requirement(self):
@@ -174,22 +234,27 @@ print(count.value)
             versions = focal.command("readelf", "--version-info", "--wide", str(binary))
             if "GLIBC_2.34" in versions:
                 with self.assertRaisesRegex(ValueError, "GLIBC_2.34"):
-                    focal.audit(binary)
+                    focal.audit(binary, machine=os.uname().machine)
             else:
-                self.assertIn("libc.so.6", focal.audit(binary)["needed"])
+                self.assertIn("libc.so.6", focal.audit(binary, machine=os.uname().machine)["needed"])
 
     @unittest.skipUnless(os.name == "posix", "POSIX package permissions required")
     def test_archive_is_slim_and_helpers_are_separate_components(self):
+        for machine in ("x86_64", "aarch64"):
+            with self.subTest(machine=machine), mock.patch.object(focal.focal_arch.platform, "machine", return_value=machine):
+                self.check_archive(machine)
+
+    def check_archive(self, machine):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in (*focal.BINARIES, *["zzclawterm-" + component + "-helper" for component in ("spice", "rdp", "vnc", "android")]):
+            for name in (*focal.BINARIES, *["nyaterm-" + component + "-helper" for component in ("spice", "rdp", "vnc", "android")]):
                 (root / name).write_bytes(name.encode())
                 (root / name).chmod(0o600)
             runtime = root / "opengl"
             runtime.mkdir()
             stage_android_fixture(root, "x86_64-unknown-linux-gnu")
             stage_spice_fixture(root, "x86_64-unknown-linux-gnu")
-            with mock.patch.dict(os.environ, {"ZZCLAWTERM_COMPONENT_BUILD_ID": "a" * 40}), \
+            with mock.patch.dict(os.environ, {"NYATERM_COMPONENT_BUILD_ID": "a" * 40}), \
                     mock.patch.object(focal.os, "confstr", return_value="glibc 2.31"), \
                     mock.patch.object(focal, "audit", side_effect=lambda p, **kwargs: {"name": p.name}), \
                     mock.patch.object(focal.subprocess, "run"), \
@@ -202,27 +267,31 @@ print(count.value)
                 finally:
                     os.umask(previous_umask)
             with tarfile.open(archive) as handle:
-                prefix = "ZzClawTerm_2.0.0_linux_x64_glibc231/"
+                arch = focal.focal_arch.architecture(machine)
+                prefix = "NyaTerm_2.0.0_linux_{}_glibc231/".format(arch.artifact)
                 for member in handle.getmembers():
                     self.assertEqual((member.uid, member.gid, member.uname, member.gname),
                                      (0, 0, "root", "root"))
                     if member.isdir():
                         self.assertEqual(member.mode, 0o755)
                     elif member.isfile():
-                        executable = Path(member.name).name in (*focal.BINARIES, "adb", "start-zzclawterm.sh", "diagnose.sh")
+                        executable = Path(member.name).name in (*focal.BINARIES, "adb", "start-nyaterm.sh", "diagnose.sh")
                         self.assertEqual(member.mode, 0o755 if executable else 0o644)
-                for name in (*focal.BINARIES, "zzclawterm-portable", "diagnose.sh", "LICENSE",
-                             "OFFLINE-README.zh-CN.md", "abi-report.json", "start-zzclawterm.sh",
+                for name in (*focal.BINARIES, "nyaterm-portable", "diagnose.sh", "LICENSE",
+                             "OFFLINE-README.zh-CN.md", "abi-report.json", "start-nyaterm.sh",
                              "opengl/opengl-lock.txt", "opengl/egl_desktop.c"):
                     self.assertIn(prefix + name, handle.getnames())
                 report = json.load(handle.extractfile(prefix + "abi-report.json"))
+                self.assertEqual(report["target"], arch.target)
+                self.assertEqual(handle.extractfile(prefix + "opengl/opengl-lock.txt").read(),
+                                 SCRIPT.with_name(arch.runtime_lock).read_bytes())
                 self.assertNotIn(prefix + "spice/SOURCE.json", handle.getnames())
                 self.assertNotIn(prefix + "android-resources.json", handle.getnames())
                 self.assertEqual(len(report["binaries"]), 2)
                 self.assertEqual(report["android_runtime"], [])
                 self.assertEqual(report["spice_runtime"], [])
             self.assertEqual(list((root / "dist").glob("*_component_*.zip")), [])
-            self.assertTrue(archive.with_name(archive.name + ".sha256").is_file())
+            self.assertFalse(archive.with_name(archive.name + ".sha256").exists())
 
     def test_packaging_refuses_validation_on_newer_host(self):
         with mock.patch.object(focal.os, "confstr", return_value="glibc 2.41", create=True):
@@ -274,9 +343,9 @@ class FocalOpenGLCacheTests(unittest.TestCase):
         self.scripts = self.root / "scripts/compat/linux-focal"
         self.scripts.mkdir(parents=True)
         shutil.copy2(SCRIPT.with_name("prepare-opengl.sh"), self.scripts)
-        for name in ("opengl-lock.txt", "opengl-tools-lock.txt"):
+        for name in ("opengl-lock.txt", "opengl-tools-lock.txt", "opengl-arm64-lock.txt", "opengl-tools-arm64-lock.txt"):
             (self.scripts / name).write_text("initial " + name)
-        tools = self.root / "target/linux-focal/opengl-tools"
+        tools = self.root / "target/linux-focal/opengl-tools/x86_64"
         tools.mkdir(parents=True)
         mamba = tools / "micromamba"
         mamba.write_text("#!" + sys.executable + "\n" + textwrap.dedent('''\
@@ -295,6 +364,9 @@ class FocalOpenGLCacheTests(unittest.TestCase):
             tool.chmod(0o755)
             '''))
         mamba.chmod(0o755)
+        arm_tools = tools.with_name("aarch64")
+        arm_tools.mkdir()
+        shutil.copy2(mamba, arm_tools / "micromamba")
         (self.scripts / "prepare_opengl.py").write_text(textwrap.dedent('''\
             import pathlib, shutil, sys
             source, output = map(pathlib.Path, sys.argv[1:])
@@ -303,18 +375,33 @@ class FocalOpenGLCacheTests(unittest.TestCase):
             '''))
         fake_bin = self.root / "bin"
         fake_bin.mkdir()
+        uname = fake_bin / "uname"
+        uname.write_text('#!/bin/sh\nprintf "%s\\n" "${FAKE_MACHINE:-x86_64}"\n')
+        uname.chmod(0o755)
         cc = fake_bin / "cc"
         cc.write_text('#!/bin/sh\nfor arg do output="$arg"; done\ntouch "$output"\n')
         cc.chmod(0o755)
         self.log = self.root / "creates.log"
         self.env = dict(os.environ, PATH=str(fake_bin) + os.pathsep + os.environ["PATH"],
                         CREATE_LOG=str(self.log))
-        for key in ("ZZCLAWTERM_OPENGL_RUNTIME", "ZZCLAWTERM_PATCHELF"):
+        for key in ("NYATERM_OPENGL_RUNTIME", "NYATERM_PATCHELF"):
             self.env.pop(key, None)
 
     def prepare(self, **settings):
         return subprocess.run(["bash", str(self.scripts / "prepare-opengl.sh")],
                               env=dict(self.env, **settings), text=True, capture_output=True)
+
+    def test_invalid_micromamba_archive_leaves_no_cached_tool(self):
+        tools = self.root / "target/linux-focal/opengl-tools/x86_64"
+        (tools / "micromamba").unlink()
+        curl = self.root / "bin/curl"
+        curl.write_text('#!/bin/sh\nfor arg do output="$arg"; done\nprintf corrupt > "$output"\n')
+        curl.chmod(0o755)
+        result = self.prepare()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("micromamba.tar.bz2: FAILED", result.stdout)
+        self.assertEqual(list(tools.iterdir()), [])
+        self.assertFalse(self.log.exists())
 
     def test_both_locks_invalidate_only_the_corresponding_cached_environment(self):
         for changed, count in ((None, 2), (None, 2), ("opengl-lock.txt", 3),
@@ -331,11 +418,25 @@ class FocalOpenGLCacheTests(unittest.TestCase):
         (external / "conda-meta").mkdir(parents=True)
         sentinel = external / "keep"
         sentinel.write_text("untouched")
-        result = self.prepare(ZZCLAWTERM_OPENGL_RUNTIME=str(external))
+        result = self.prepare(NYATERM_OPENGL_RUNTIME=str(external))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("mismatched OpenGL cache", result.stderr)
         self.assertEqual(sentinel.read_text(), "untouched")
         self.assertFalse(self.log.exists())
+
+    def test_arm64_uses_separate_locks_and_never_reuses_x64_tools(self):
+        self.assertEqual(self.prepare().returncode, 0)
+        result = self.prepare(FAKE_MACHINE="aarch64")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.log.read_text().splitlines(), [
+            "scripts/compat/linux-focal/opengl-lock.txt",
+            "scripts/compat/linux-focal/opengl-tools-lock.txt",
+            "scripts/compat/linux-focal/opengl-arm64-lock.txt",
+            "scripts/compat/linux-focal/opengl-tools-arm64-lock.txt",
+        ])
+        result = self.prepare(FAKE_MACHINE="armv7l")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unsupported", result.stderr)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ Expected names come from ``package_native`` itself, so adding a target does not 
 remembering to update a count here.
 
 Run from the repository root:
-    python3 scripts/ci/check_release_assets.py --dist dist-release --version 0.0.1
+    python3 scripts/ci/check_release_assets.py --dist dist-release --version 2.0.0
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--artifact-version",
-        help="optional public filename label, for example continuous-build",
+        help="optional public filename label, for example main-snapshot",
     )
     parser.add_argument("--include-focal", action="store_true")
     args = parser.parse_args(argv)

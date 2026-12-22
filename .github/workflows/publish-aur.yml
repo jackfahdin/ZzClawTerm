@@ -21,16 +21,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: aur-zzclawterm-bin
+  group: aur-nyaterm-bin
   cancel-in-progress: false
 
 env:
-  AUR_REPO: ssh://aur@aur.archlinux.org/zzclawterm-bin.git
-  UPSTREAM_REPO: nyakang/zzclawterm
+  AUR_REPO: ssh://aur@aur.archlinux.org/nyaterm-bin.git
+  UPSTREAM_REPO: nyakang/nyaterm
 
 jobs:
   publish:
-    name: Publish zzclawterm-bin
+    name: Publish nyaterm-bin
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -91,25 +91,25 @@ jobs:
           mkdir packages
           base="https://github.com/${UPSTREAM_REPO}/releases/download/${TAG}"
           curl -fL --retry 5 "https://raw.githubusercontent.com/${UPSTREAM_REPO}/${TAG}/LICENSE" -o packages/LICENSE
-          curl -fL --retry 5 "${base}/ZzClawTerm_${VERSION}_linux_x64.deb" -o packages/x64.deb
-          curl -fL --retry 5 "${base}/ZzClawTerm_${VERSION}_linux_arm64.deb" -o packages/arm64.deb
+          curl -fL --retry 5 "${base}/NyaTerm_${VERSION}_linux_x64.deb" -o packages/x64.deb
+          curl -fL --retry 5 "${base}/NyaTerm_${VERSION}_linux_arm64.deb" -o packages/arm64.deb
           curl -fL --retry 5 "${base}/SHA256SUMS" -o packages/SHA256SUMS
           VERSION="$VERSION" python3 - <<'PY'
           import hashlib, os
           from pathlib import Path
           checksums = dict(line.split('  ', 1)[::-1] for line in Path('packages/SHA256SUMS').read_text().splitlines())
           for arch in ('x64', 'arm64'):
-              name = f"ZzClawTerm_{os.environ['VERSION']}_linux_{arch}.deb"
+              name = f"NyaTerm_{os.environ['VERSION']}_linux_{arch}.deb"
               actual = hashlib.sha256(Path(f'packages/{arch}.deb').read_bytes()).hexdigest()
               if checksums.get(name) != actual:
                   raise SystemExit(f'AUR package checksum mismatch: {arch}')
           PY
-          test "$(dpkg-deb -f packages/x64.deb Package)" = zzclawterm
-          test "$(dpkg-deb -f packages/arm64.deb Package)" = zzclawterm
+          test "$(dpkg-deb -f packages/x64.deb Package)" = nyaterm
+          test "$(dpkg-deb -f packages/arm64.deb Package)" = nyaterm
           for package in packages/*.deb; do
             contents="$(dpkg-deb --contents "${package}")"
-            grep -q './opt/zzclawterm/zzclawterm' <<< "${contents}"
-            grep -q './opt/zzclawterm/zzclawterm-mcp' <<< "${contents}"
+            grep -q './opt/nyaterm/nyaterm' <<< "${contents}"
+            grep -q './opt/nyaterm/nyaterm-mcp' <<< "${contents}"
           done
           {
             echo "license_sha=$(sha256sum packages/LICENSE | awk '{print $1}')"
@@ -134,21 +134,21 @@ jobs:
           version = os.environ["VERSION"]
           shell_version = "${pkgver}"
           text = f'''# Maintainer: dydydd <admin@lidream.cn>
-          # Co-Maintainer: ZzClawKang <CoderKang@hotmail.com>
+          # Co-Maintainer: NyaKang <CoderKang@hotmail.com>
 
-          pkgname=zzclawterm-bin
+          pkgname=nyaterm-bin
           pkgver={version}
           pkgrel=1
           pkgdesc="Native GPUI terminal workspace with SSH, SFTP, RDP and VNC"
           arch=('x86_64' 'aarch64')
-          url="https://github.com/jackfahdin/ZzClawTerm"
+          url="https://github.com/nyakang/nyaterm"
           license=('Apache-2.0')
           options=(!debug)
           depends=('dbus' 'fontconfig' 'freetype2' 'gdk-pixbuf2' 'glib2' 'gtk3' 'hicolor-icon-theme' 'libx11' 'libxcb' 'libxkbcommon' 'libxkbcommon-x11' 'openssl' 'systemd-libs' 'wayland' 'zstd')
           optdepends=('vulkan-icd-loader: Vulkan loader required by GPUI' 'vulkan-driver: hardware-specific Vulkan implementation')
-          source=("LICENSE::$url/raw/v$pkgver/LICENSE")
-          source_x86_64=("$pkgname-$pkgver-x86_64.deb::$url/releases/download/v$pkgver/ZzClawTerm_{shell_version}_linux_x64.deb")
-          source_aarch64=("$pkgname-$pkgver-aarch64.deb::$url/releases/download/v$pkgver/ZzClawTerm_{shell_version}_linux_arm64.deb")
+          source=("nyaterm-$pkgver-LICENSE::https://raw.githubusercontent.com/nyakang/nyaterm/v$pkgver/LICENSE")
+          source_x86_64=("$pkgname-$pkgver-x86_64.deb::$url/releases/download/v$pkgver/NyaTerm_{shell_version}_linux_x64.deb")
+          source_aarch64=("$pkgname-$pkgver-aarch64.deb::$url/releases/download/v$pkgver/NyaTerm_{shell_version}_linux_arm64.deb")
           sha256sums=('{os.environ["LICENSE_SHA"]}')
           sha256sums_x86_64=('{os.environ["X64_SHA"]}')
           sha256sums_aarch64=('{os.environ["ARM64_SHA"]}')
@@ -162,12 +162,12 @@ jobs:
             ar x "$deb"
             bsdtar -xf data.tar.* -C "$pkgdir"
             install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/licenses/$pkgname"
-            ln -s /opt/zzclawterm/zzclawterm "$pkgdir/usr/bin/zzclawterm"
-            install -m644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+            ln -s /opt/nyaterm/nyaterm "$pkgdir/usr/bin/nyaterm"
+            install -m644 "$srcdir/nyaterm-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
           }}
           '''
           Path("aur/PKGBUILD").write_text("\n".join(line[10:] if line.startswith("          ") else line for line in text.splitlines()) + "\n")
-          Path("aur/zzclawterm.sh").unlink(missing_ok=True)
+          Path("aur/nyaterm.sh").unlink(missing_ok=True)
           PY
 
       - name: Validate and build AUR package
@@ -184,8 +184,8 @@ jobs:
             namcap /pkg/PKGBUILD /pkg/*.pkg.tar.zst
             # bsdtar is available in the Arch image, not the Ubuntu host.
             contents="$(bsdtar -tf /pkg/*.pkg.tar.zst)"
-            for binary in zzclawterm zzclawterm-mcp; do
-              grep -q "opt/zzclawterm/${binary}$" <<< "${contents}" || {
+            for binary in nyaterm nyaterm-mcp; do
+              grep -q "opt/nyaterm/${binary}$" <<< "${contents}" || {
                 echo "missing bundled binary: ${binary}" >&2
                 exit 1
               }
@@ -202,7 +202,7 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
-          git config user.name ZzClawKang
+          git config user.name NyaKang
           git config user.email CoderKang@hotmail.com
           git add -A
           git diff --cached --check

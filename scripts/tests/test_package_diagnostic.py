@@ -18,68 +18,49 @@ import package_diagnostic  # noqa: E402
 
 
 SOURCE_FILES = [
-    "crates/zzclawterm-core/src/lib.rs",
-    "crates/zzclawterm-app/src/lib.rs",
-    "crates/zzclawterm-app/src/main.rs",
-    "crates/zzclawterm-app/src/crash_report.rs",
-    "crates/zzclawterm-desktop/src/features/connections/connection_runtime/editor.rs",
-    "crates/zzclawterm-desktop/src/features/connections/connection_runtime/window.rs",
-    "crates/zzclawterm-desktop/src/features/session/session_runtime/background.rs",
-    "crates/zzclawterm-transport/src/lib.rs",
-    "crates/zzclawterm-terminal-gpui/src/element/mod.rs",
+    "crates/nyaterm-core/src/lib.rs",
+    "crates/nyaterm-app/src/lib.rs",
+    "crates/nyaterm-app/src/main.rs",
+    "crates/nyaterm-app/src/crash_report.rs",
+    "crates/nyaterm-desktop/src/features/connections/connection_runtime/editor.rs",
+    "crates/nyaterm-desktop/src/features/connections/connection_runtime/window.rs",
+    "crates/nyaterm-desktop/src/features/session/session_runtime/background.rs",
+    "crates/nyaterm-transport/src/lib.rs",
+    "crates/nyaterm-terminal-gpui/src/element/mod.rs",
 ]
 
 
 def source_files(revision: str | None = None) -> list[str]:
     if revision is not None:
         return SOURCE_FILES
-    return [name.replace("crates/zzclawterm-transport/src/lib.rs", "crates/zzclawterm-transport/src/session.rs")
+    return [name.replace("crates/nyaterm-transport/src/lib.rs", "crates/nyaterm-transport/src/session.rs")
             for name in SOURCE_FILES]
 
 
 def populate(source: Path, revision: str | None = None) -> None:
     for name in source_files(revision):
-        if revision is None:
-            data = (ROOT / name).read_bytes()
-        else:
-            try:
-                data = subprocess.check_output(
-                    ["git", "show", f"{revision}:{name}"], cwd=ROOT, stderr=subprocess.DEVNULL
-                )
-            except subprocess.CalledProcessError:
-                data = subprocess.check_output(
-                    ["git", "show", f"{revision}:{name.replace('zzclawterm', 'nyaterm')}"], cwd=ROOT
-                )
+        data = ((ROOT / name).read_bytes() if revision is None else subprocess.check_output(
+            ["git", "show", f"{revision}:{name}"], cwd=ROOT))
         path = source / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
 
 
-def revision_available(revision: str) -> bool:
-    return subprocess.run(
-        ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
-        cwd=ROOT,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    ).returncode == 0
-
-
 class DiagnosticSourceTests(unittest.TestCase):
     def test_overlay_supports_original_release_and_current_source_without_manifest_changes(self) -> None:
-        revisions = ["v2.0.1", None] if revision_available("v2.0.1") else [None]
-        for revision in revisions:
+        for revision in ["v2.0.1", None]:
             with self.subTest(revision=revision), tempfile.TemporaryDirectory() as directory:
                 source = Path(directory)
                 populate(source, revision)
                 changed = diagnostic_source.apply_overlay(source)
                 self.assertEqual(set(changed), set(source_files(revision)) | {
-                    "crates/zzclawterm-core/src/diagnostic_probe.rs",
-                    "crates/zzclawterm-app/src/diagnostic_build.rs",
+                    "crates/nyaterm-core/src/diagnostic_probe.rs",
+                    "crates/nyaterm-app/src/diagnostic_build.rs",
                 })
-                element = (source / "crates/zzclawterm-terminal-gpui/src/element/mod.rs").read_text(encoding="utf-8")
+                element = (source / "crates/nyaterm-terminal-gpui/src/element/mod.rs").read_text(encoding="utf-8")
                 self.assertEqual(element.count("Stage::TerminalShape);"), 3)
                 self.assertEqual(element.count("Stage::TerminalShaped);"), 3)
-                main = (source / "crates/zzclawterm-app/src/main.rs").read_text(encoding="utf-8")
+                main = (source / "crates/nyaterm-app/src/main.rs").read_text(encoding="utf-8")
                 self.assertLess(main.index("run_self_test_if_requested"), main.index("AppRuntime::resolve"))
                 # Unknown revisions and accidental double application fail closed.
                 with self.assertRaises(ValueError):
@@ -95,14 +76,14 @@ class DiagnosticSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "prepaint"):
                 diagnostic_source.apply_overlay(source)
             self.assertEqual(before, {name: (source / name).read_bytes() for name in source_files()})
-            self.assertFalse((source / "crates/zzclawterm-core/src/diagnostic_probe.rs").exists())
+            self.assertFalse((source / "crates/nyaterm-core/src/diagnostic_probe.rs").exists())
 
     def test_missing_or_duplicate_pty_implementation_leaves_sources_untouched(self) -> None:
         for duplicate in [False, True]:
             with self.subTest(duplicate=duplicate), tempfile.TemporaryDirectory() as directory:
                 source = Path(directory)
                 populate(source)
-                transport = source / "crates/zzclawterm-transport/src/session.rs"
+                transport = source / "crates/nyaterm-transport/src/session.rs"
                 if duplicate:
                     transport.with_name("duplicate.rs").write_bytes(transport.read_bytes())
                 else:
@@ -113,8 +94,6 @@ class DiagnosticSourceTests(unittest.TestCase):
                 self.assertEqual(before, {path: path.read_bytes() for path in source.rglob("*.rs")})
 
     def test_original_release_uses_its_own_helper_list_including_activex(self) -> None:
-        if not revision_available("v2.0.1"):
-            self.skipTest("the fork does not include the upstream v2.0.1 tag")
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
             for name in ["package_native.py", "prepare_conpty.py", "windows_msi.py"]:
@@ -123,7 +102,7 @@ class DiagnosticSourceTests(unittest.TestCase):
                 path.write_bytes(subprocess.check_output(
                     ["git", "show", f"v2.0.1:scripts/release/{name}"], cwd=ROOT))
             contract = package_diagnostic.portable_contract(source)
-            self.assertIn("zzclawterm-activex-helper.exe", contract["helper_files"])
+            self.assertIn("nyaterm-activex-helper.exe", contract["helper_files"])
             self.assertIn("conpty/x64/arm64/OpenConsole.exe", contract["conpty_files"][package_diagnostic.TARGET])
 
     def test_build_flags_override_inherited_symbol_stripping_for_dependencies(self) -> None:
@@ -146,13 +125,13 @@ class DiagnosticRuntimeTests(unittest.TestCase):
             source = Path(directory)
             (source / "src").mkdir()
             (source / "Cargo.toml").write_text(
-                '[package]\nname="zzclawterm-test-helper"\nversion="0.1.0"\nedition="2024"\n',
+                '[package]\nname="nyaterm-test-helper"\nversion="0.1.0"\nedition="2024"\n',
                 encoding="utf-8")
             (source / "src/main.rs").write_text("fn main() {}\n", encoding="utf-8")
             subprocess.run(["cargo", "build", "--offline"], cwd=source,
                            env={**os.environ, "CARGO_TARGET_DIR": str(source / "target")},
                            check=True, capture_output=True, timeout=60)
-            executable = source / "target/debug/zzclawterm-test-helper.exe"
+            executable = source / "target/debug/nyaterm-test-helper.exe"
             self.assertTrue(executable.is_file())
             self.assertTrue(package_diagnostic.cargo_pdb_path(executable).is_file())
 
@@ -173,22 +152,22 @@ class DiagnosticRuntimeTests(unittest.TestCase):
             source = Path(directory)
             populate(source)
             diagnostic_source.apply_overlay(source)
-            shutil.copy2(source / "crates/zzclawterm-app/src/crash_report.rs", source)
+            shutil.copy2(source / "crates/nyaterm-app/src/crash_report.rs", source)
             shutil.copy2(diagnostic_source.TEMPLATES / "diagnostic_build.rs", source)
             shutil.copy2(diagnostic_source.TEMPLATES / "diagnostic_probe.rs", source)
             (source / "main.rs").write_text(
-                "extern crate self as zzclawterm_core;\n"
+                "extern crate self as nyaterm_core;\n"
                 "pub mod diagnostic_probe; mod diagnostic_build; mod crash_report;\n"
                 "fn main() { assert!(diagnostic_build::run_self_test_if_requested().unwrap()); }\n",
                 encoding="utf-8")
             environment = {**os.environ, "CARGO_PKG_VERSION": "2.0.1",
-                           "ZZCLAWTERM_DIAGNOSTIC_ID": "test-1065", "ZZCLAWTERM_DIAGNOSTIC_SOURCE": "source",
-                           "ZZCLAWTERM_DIAGNOSTIC_PATCH": "patch", "ZZCLAWTERM_DIAGNOSTIC_RUSTC": "test-rustc"}
+                           "NYATERM_DIAGNOSTIC_ID": "test-1065", "NYATERM_DIAGNOSTIC_SOURCE": "source",
+                           "NYATERM_DIAGNOSTIC_PATCH": "patch", "NYATERM_DIAGNOSTIC_RUSTC": "test-rustc"}
             executable = source / ("probe.exe" if sys.platform == "win32" else "probe")
-            subprocess.run(["rustc", "--edition=2024", "--crate-name", "zzclawterm_app", "main.rs",
+            subprocess.run(["rustc", "--edition=2024", "--crate-name", "nyaterm_app", "main.rs",
                             "-C", "debuginfo=2", "-o", str(executable)],
                            cwd=source, env=environment, check=True, capture_output=True)
-            subprocess.run([str(executable), "--zzclawterm-diagnostic-self-test", str(source / "reports")],
+            subprocess.run([str(executable), "--nyaterm-diagnostic-self-test", str(source / "reports")],
                            cwd=source, check=True, capture_output=True, timeout=60)
             reports = list((source / "reports").glob("panic-*.log"))
             self.assertEqual(len(reports), 1)
@@ -201,7 +180,7 @@ class DiagnosticRuntimeTests(unittest.TestCase):
                 # Exercise the same relocation gate used for the deliverable.
                 relocated_report = package_diagnostic.verify_symbols(
                     executable, executable.with_suffix(".pdb"), source, "test-1065")
-                self.assertIn("zzclawterm_app::diagnostic_build::symbol_probe", relocated_report)
+                self.assertIn("nyaterm_app::diagnostic_build::symbol_probe", relocated_report)
                 self.assertTrue(executable.with_suffix(".pdb").is_file())
 
 

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../static/img/zzclawterm.svg" alt="ZzClawTerm" width="128" height="128">
+  <img src="../static/img/nyaterm.svg" alt="NyaTerm" width="128" height="128">
 </p>
 
-<h1 align="center">ZzClawTerm</h1>
+<h1 align="center">NyaTerm</h1>
 
 <p align="center">
   <em>/ˈnjaː tɜːrm/</em>
@@ -10,8 +10,8 @@
 
 <p align="center">
   <strong>Un espace de travail moderne de terminal distant, natif et construit avec GPUI.</strong><br/>
-  <a href="https://zzclawterm.app"><strong>zzclawterm.app</strong></a> ·
-  <a href="https://zzclawterm.app/en/docs/"><strong>Documentation</strong></a>
+  <a href="https://nyaterm.app"><strong>nyaterm.app</strong></a> ·
+  <a href="https://nyaterm.app/en/docs/"><strong>Documentation</strong></a>
 </p>
 
 <p align="center">
@@ -22,14 +22,20 @@
   <a href="https://discord.gg/Tgb9ugMKdM" target="_blank"><img src="https://dcbadge.limes.pink/api/server/Tgb9ugMKdM" alt="Discord" /></a>
   &nbsp;
   <a href="https://docs.qq.com/doc/DYW5TUkZnakxOWUFW" target="_blank"><img src="https://img.shields.io/badge/WeChatGroup-Join-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="Groupe WeChat" /></a>
-  <br/>
   <a href="https://linux.do" target="_blank" rel="noopener noreferrer">
     <img src="https://img.shields.io/badge/LINUX%20DO-Forum-F0B003?style=for-the-badge&logo=discourse&logoColor=white" alt="LINUX DO" />
   </a>
   <br/>
-  <a href="https://zzclawterm.app"><img alt="Version" src="https://img.shields.io/github/v/release/nyakang/zzclawterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
+  <a href="https://trendshift.io/repositories/33326?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-33326" target="_blank" rel="noopener noreferrer">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/33326?theme=dark"/>
+      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fnyaterm | Trendshift" width="250" height="55"/>
+    </picture>
+  </a>
+  <br/>
+  <a href="https://nyaterm.app"><img alt="Version" src="https://img.shields.io/github/v/release/nyakang/nyaterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
   &nbsp;
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases"><img alt="Téléchargements GitHub" src="https://img.shields.io/github/downloads/nyakang/zzclawterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
+  <a href="https://github.com/nyakang/nyaterm/releases"><img alt="Téléchargements GitHub" src="https://img.shields.io/github/downloads/nyakang/nyaterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
   &nbsp;
   <a href="#"><img alt="Plateformes" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square&logo=linux&labelColor=334155"></a>
   &nbsp;
@@ -46,7 +52,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/product-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/product-light.png">
-    <img alt="Espace de travail principal de ZzClawTerm" src="../static/img/home/product-light.png">
+    <img alt="Espace de travail principal de NyaTerm" src="../static/img/home/product-light.png">
   </picture>
 </p>
 
@@ -55,7 +61,7 @@
 <a name="ai-assistant"></a>
 # Assistant IA
 
-ZzClawTerm comprend un panneau d'assistance IA pour générer des commandes, expliquer les sorties du terminal, analyser les erreurs et réaliser des tâches en plusieurs étapes dans le terminal.
+NyaTerm comprend un panneau d'assistance IA pour générer des commandes, expliquer les sorties du terminal, analyser les erreurs et réaliser des tâches en plusieurs étapes dans le terminal.
 
 ## Fonctionnalités de l'assistant
 
@@ -71,22 +77,22 @@ ZzClawTerm comprend un panneau d'assistance IA pour générer des commandes, exp
 
 ---
 
-<a name="what-is-zzclawterm"></a>
-# Qu'est-ce que ZzClawTerm ?
+<a name="what-is-nyaterm"></a>
+# Qu'est-ce que NyaTerm ?
 
-**ZzClawTerm** est un client de bureau natif basé sur GPUI, conçu pour l'administration via SSH et les usages variés du terminal. Son espace de travail Rust réunit dans une seule application l'interface de bureau, le rendu du terminal, les protocoles de transport, la persistance, l'authentification, les outils réseau, les actions assistées par IA, l'import/export de sessions, les diagnostics et la synchronisation/sauvegarde chiffrée.
+**NyaTerm** est un client de bureau natif basé sur GPUI, conçu pour l'administration via SSH et les usages variés du terminal. Son espace de travail Rust réunit dans une seule application l'interface de bureau, le rendu du terminal, les protocoles de transport, la persistance, l'authentification, les outils réseau, les actions assistées par IA, l'import/export de sessions, les diagnostics et la synchronisation/sauvegarde chiffrée.
 
-- **ZzClawTerm est** un client SSH destiné aux développeurs, administrateurs système et ingénieurs DevOps
-- **ZzClawTerm est** un espace de travail de terminal avec onglets et divisions horizontales et verticales
-- **ZzClawTerm est** un navigateur SFTP doté d'une file de transferts et d'un flux d'édition locale avec renvoi des modifications
-- **ZzClawTerm prend en charge** les sessions SSH, terminal local, Telnet, série, RDP et VNC
+- **NyaTerm est** un client SSH destiné aux développeurs, administrateurs système et ingénieurs DevOps
+- **NyaTerm est** un espace de travail de terminal avec onglets et divisions horizontales et verticales
+- **NyaTerm est** un navigateur SFTP doté d'une file de transferts et d'un flux d'édition locale avec renvoi des modifications
+- **NyaTerm prend en charge** les sessions SSH, terminal local, Telnet, série, RDP et VNC
 
 ---
 
-<a name="why-zzclawterm"></a>
-# Pourquoi choisir ZzClawTerm ?
+<a name="why-nyaterm"></a>
+# Pourquoi choisir NyaTerm ?
 
-ZzClawTerm s'adresse aux personnes qui passent toute la journée des serveurs aux commandes locales, aux appareils et aux fichiers de configuration.
+NyaTerm s'adresse aux personnes qui passent toute la journée des serveurs aux commandes locales, aux appareils et aux fichiers de configuration.
 
 - **Un espace de travail organisé** — regroupez les terminaux liés grâce aux onglets, volets divisés, panneaux latéraux et fenêtres secondaires
 - **Des opérations distantes dans leur contexte** — parcourez les fichiers SFTP, suivez les chemins du terminal, transférez et modifiez des fichiers distants sans quitter la session
@@ -162,8 +168,8 @@ ZzClawTerm s'adresse aux personnes qui passent toute la journée des serveurs au
 - Mot de passe principal requis avant la synchronisation, les sauvegardes, l'import/export chiffré et les sauvegardes chiffrées planifiées
 - Vérification de la synchronisation au démarrage, envoi automatique temporisé après les modifications locales prises en charge, suivi détaillé de l'état et politique de conservation des sauvegardes planifiées
 - Actions manuelles de test, d'envoi, de récupération et de sauvegarde, restauration de sauvegardes distantes et résolution des conflits au niveau des instantanés
-- Import de sessions depuis Xshell, MobaXterm, WindTerm et les définitions JSON de ZzClawTerm
-- Import/export chiffré de l'ensemble de l'application au format `.nya` pour une configuration ZzClawTerm portable
+- Import de sessions depuis Xshell, MobaXterm, WindTerm et les définitions JSON de NyaTerm
+- Import/export chiffré de l'ensemble de l'application au format `.nya` pour une configuration NyaTerm portable
 
 ---
 
@@ -178,7 +184,7 @@ Gérez vos sessions SSH, shell local, Telnet et série dans un même espace de t
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/overview-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/overview-light.png">
-    <img alt="Vue d'ensemble de l'espace de travail de ZzClawTerm" src="../static/img/home/overview-light.png">
+    <img alt="Vue d'ensemble de l'espace de travail de NyaTerm" src="../static/img/home/overview-light.png">
   </picture>
 </p>
 
@@ -190,7 +196,7 @@ Utilisez une image locale comme fond de la fenêtre principale, réglez `Image S
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/cover-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/cover-light.png">
-    <img alt="Personnalisation de l'image de fond de ZzClawTerm" src="../static/img/home/cover-light.png">
+    <img alt="Personnalisation de l'image de fond de NyaTerm" src="../static/img/home/cover-light.png">
   </picture>
 </p>
 
@@ -202,7 +208,7 @@ Utilisez l'historique des commandes, la recherche, la traduction, les liens d'ac
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/terminal-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/terminal-light.png">
-    <img alt="Fonctionnalités du terminal de ZzClawTerm" src="../static/img/home/terminal-light.png">
+    <img alt="Fonctionnalités du terminal de NyaTerm" src="../static/img/home/terminal-light.png">
   </picture>
 </p>
 
@@ -214,7 +220,7 @@ Parcourez les fichiers SFTP à côté du terminal, gérez les transferts et renv
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/files-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/files-light.png">
-    <img alt="Gestion des fichiers SFTP dans ZzClawTerm" src="../static/img/home/files-light.png">
+    <img alt="Gestion des fichiers SFTP dans NyaTerm" src="../static/img/home/files-light.png">
   </picture>
 </p>
 
@@ -226,7 +232,7 @@ Gérez identifiants, OTP, hôtes connus, proxys, hôtes de rebond et tunnels SSH
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/security-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/security-light.png">
-    <img alt="Outils de sécurité et de réseau de ZzClawTerm" src="../static/img/home/security-light.png">
+    <img alt="Outils de sécurité et de réseau de NyaTerm" src="../static/img/home/security-light.png">
   </picture>
 </p>
 
@@ -238,7 +244,7 @@ Synchronisez des instantanés chiffrés de configuration portable et restaurez v
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/sync-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/sync-light.png">
-    <img alt="Synchronisation et sauvegarde de ZzClawTerm" src="../static/img/home/sync-light.png">
+    <img alt="Synchronisation et sauvegarde de NyaTerm" src="../static/img/home/sync-light.png">
   </picture>
 </p>
 
@@ -260,7 +266,7 @@ une version plus récente de glibc. La version de compatibilité comprend tous l
 un lanceur privilégiant le système et le GPU, ainsi qu'un repli OpenGL sur CPU dédié, à activer explicitement ;
 la machine cible doit disposer d'une session X11 fonctionnelle.
 
-Téléchargez les programmes d'installation sur [zzclawterm.app](https://zzclawterm.app) ou sur la page [Releases](https://github.com/jackfahdin/ZzClawTerm/releases).
+Téléchargez les programmes d'installation sur [nyaterm.app](https://nyaterm.app) ou sur la page [Releases](https://github.com/nyakang/nyaterm/releases).
 
 ---
 
@@ -281,7 +287,7 @@ Téléchargez les programmes d'installation sur [zzclawterm.app](https://zzclawt
 
 ## Téléchargement
 
-Téléchargez la dernière version pour votre plateforme sur [zzclawterm.app](https://zzclawterm.app) ou [Releases](https://github.com/jackfahdin/ZzClawTerm/releases).
+Téléchargez la dernière version pour votre plateforme sur [nyaterm.app](https://nyaterm.app) ou [Releases](https://github.com/nyakang/nyaterm/releases).
 
 | Plateforme | Format |
 |----------|--------|
@@ -289,51 +295,51 @@ Téléchargez la dernière version pour votre plateforme sur [zzclawterm.app](ht
 | macOS | `.dmg` |
 | Linux | `.deb` / `.AppImage` / `.rpm` |
 
-Pour l'édition portable de Windows, extrayez le ZIP et lancez `ZzClawTerm.exe` ; les données sont conservées dans le répertoire `data/` voisin. L'action GPUI **Aide → Rechercher des mises à jour** utilise des manifestes signés et permet de télécharger et d'installer les mises à jour pour les types d'installation pris en charge. Les éditions Linux deb/rpm installent les mises à jour signées via le gestionnaire de paquets du système, avec autorisation Polkit ou sudo, puis proposent un redémarrage. Les dépendances doivent déjà être installées. Les versions Homebrew et celles gérées par des outils externes utilisent leur gestionnaire de paquets.
+Pour l'édition portable de Windows, extrayez le ZIP et lancez `NyaTerm.exe` ; les données sont conservées dans le répertoire `data/` voisin. L'action GPUI **Aide → Rechercher des mises à jour** utilise des manifestes signés et permet de télécharger et d'installer les mises à jour pour les types d'installation pris en charge. Les éditions Linux deb/rpm installent les mises à jour signées via le gestionnaire de paquets du système, avec autorisation Polkit ou sudo, puis proposent un redémarrage. Les dépendances doivent déjà être installées. Les versions Homebrew et celles gérées par des outils externes utilisent leur gestionnaire de paquets.
 
-**Migration depuis la version 1.x : les éditions portables Windows et les anciennes installations MSI nécessitent une mise à niveau manuelle.** Quittez d'abord l'application et sauvegardez toutes les données et clés. Remplacez l'ensemble des fichiers du programme portable en conservant `data/` ; pour MSI, sauvegardez, désinstallez l'ancienne version et installez la version Inno Setup. Remplacer uniquement l'exécutable principal ne suffit pas, et la migration automatique n'est pas garantie pour tous les anciens installateurs. Consultez le [guide de migration vers la version 2.0](https://zzclawterm.app/en/docs/getting-started/migration-v2).
+**Migration depuis la version 1.x : les éditions portables Windows et les anciennes installations MSI nécessitent une mise à niveau manuelle.** Quittez d'abord l'application et sauvegardez toutes les données et clés. Remplacez l'ensemble des fichiers du programme portable en conservant `data/` ; pour MSI, sauvegardez, désinstallez l'ancienne version et installez la version NSIS. Remplacer uniquement l'exécutable principal ne suffit pas, et la migration automatique n'est pas garantie pour tous les anciens installateurs. Consultez le [guide de migration vers la version 2.0](https://nyaterm.app/en/docs/getting-started/migration-v2).
 
 ### macOS
 
-Sous macOS, vous pouvez installer ZzClawTerm avec Homebrew :
+Sous macOS, vous pouvez installer NyaTerm avec Homebrew :
 
 ```bash
-brew install nyakang/zzclawterm/zzclawterm
+brew install nyakang/nyaterm/nyaterm
 ```
 
-Cette commande utilise le tap [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) et installe le cask `zzclawterm`. Vous pouvez aussi télécharger le programme d'installation `.dmg` sur [zzclawterm.app](https://zzclawterm.app) ou [Releases](https://github.com/jackfahdin/ZzClawTerm/releases), puis glisser ZzClawTerm dans `/Applications`.
+Cette commande utilise le tap [`nyakang/homebrew-nyaterm`](https://github.com/nyakang/homebrew-nyaterm) et installe le cask `nyaterm`. Vous pouvez aussi télécharger le programme d'installation `.dmg` sur [nyaterm.app](https://nyaterm.app) ou [Releases](https://github.com/nyakang/nyaterm/releases), puis glisser NyaTerm dans `/Applications`.
 
-ZzClawTerm n'est actuellement pas signé avec un certificat Apple Developer. Si macOS indique après l'installation que l'application est endommagée ou ne peut pas être ouverte, supprimez l'attribut de quarantaine puis relancez-la :
+NyaTerm n'est actuellement pas signé avec un certificat Apple Developer. Si macOS indique après l'installation que l'application est endommagée ou ne peut pas être ouverte, supprimez l'attribut de quarantaine puis relancez-la :
 
 ```bash
-sudo xattr -cr /Applications/ZzClawTerm.app
+sudo xattr -cr /Applications/NyaTerm.app
 ```
 
 ### Arch Linux / AUR
 
-Sous Arch Linux, vous pouvez installer ZzClawTerm depuis l'AUR :
+Sous Arch Linux, vous pouvez installer NyaTerm depuis l'AUR :
 
 ```bash
-yay -S zzclawterm-bin
+yay -S nyaterm-bin
 ```
 
 Ou avec `paru` :
 
 ```bash
-paru -S zzclawterm-bin
+paru -S nyaterm-bin
 ```
 
 Vous pouvez également le compiler manuellement depuis le dépôt AUR :
 
 ```bash
-git clone https://aur.archlinux.org/zzclawterm-bin.git
-cd zzclawterm-bin
+git clone https://aur.archlinux.org/nyaterm-bin.git
+cd nyaterm-bin
 makepkg -si
 ```
 
-Paquet AUR : [`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bin)
+Paquet AUR : [`nyaterm-bin`](https://aur.archlinux.org/packages/nyaterm-bin)
 
-> `zzclawterm-bin` est un paquet binaire AUR maintenu par la communauté. Si le paquet AUR n'a pas encore été mis à jour vers la dernière version, téléchargez le paquet officiel depuis [Releases](https://github.com/jackfahdin/ZzClawTerm/releases).
+> `nyaterm-bin` est un paquet binaire AUR maintenu par la communauté. Si le paquet AUR n'a pas encore été mis à jour vers la dernière version, téléchargez le paquet officiel depuis [Releases](https://github.com/nyakang/nyaterm/releases).
 
 
 ## Prérequis de développement
@@ -344,28 +350,28 @@ Paquet AUR : [`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bi
 ## Développement
 
 ```bash
-git clone https://github.com/jackfahdin/ZzClawTerm.git
-cd zzclawterm
-cargo run -p zzclawterm-app --bin zzclawterm
+git clone https://github.com/nyakang/nyaterm.git
+cd nyaterm
+cargo run -p nyaterm-app --bin nyaterm
 ```
 
 ## Structure du projet
 
 ```text
 ├── crates/
-│   ├── zzclawterm-app/             # Point d'entrée et ressources de l'application native GPUI
-│   ├── zzclawterm-desktop/         # Composition de l'application GPUI et état des fonctionnalités
-│   ├── zzclawterm-core/            # Modèles métier et politiques indépendants de l'interface
-│   ├── zzclawterm-terminal/        # Machine à états et analyse du terminal
-│   ├── zzclawterm-terminal-runtime/ # Traitement des trames, recherche et routage des événements de session
-│   ├── zzclawterm-terminal-gpui/   # Disposition, saisie et rendu du terminal GPUI
-│   ├── zzclawterm-transport/       # SSH, PTY, SFTP, Telnet, série et transferts
-│   ├── zzclawterm-store/           # Persistance et compatibilité de la base de données
-│   ├── zzclawterm-ui/              # Contrôles GPUI partagés et intégration des thèmes
-│   ├── zzclawterm-remote-desktop/  # Sessions RDP/VNC indépendantes de l'interface et IPC typées
-│   ├── zzclawterm-rdp-helper/      # Processus auxiliaire isolé du protocole IronRDP
-│   ├── zzclawterm-vnc-helper/      # Processus auxiliaire isolé du protocole VNC
-│   └── zzclawterm-otp/             # Implémentation compatible OTP
+│   ├── nyaterm-app/             # Point d'entrée et ressources de l'application native GPUI
+│   ├── nyaterm-desktop/         # Composition de l'application GPUI et état des fonctionnalités
+│   ├── nyaterm-core/            # Modèles métier et politiques indépendants de l'interface
+│   ├── nyaterm-terminal/        # Machine à états et analyse du terminal
+│   ├── nyaterm-terminal-runtime/ # Traitement des trames, recherche et routage des événements de session
+│   ├── nyaterm-terminal-gpui/   # Disposition, saisie et rendu du terminal GPUI
+│   ├── nyaterm-transport/       # SSH, PTY, SFTP, Telnet, série et transferts
+│   ├── nyaterm-store/           # Persistance et compatibilité de la base de données
+│   ├── nyaterm-ui/              # Contrôles GPUI partagés et intégration des thèmes
+│   ├── nyaterm-remote-desktop/  # Sessions RDP/VNC indépendantes de l'interface et IPC typées
+│   ├── nyaterm-rdp-helper/      # Processus auxiliaire isolé du protocole IronRDP
+│   ├── nyaterm-vnc-helper/      # Processus auxiliaire isolé du protocole VNC
+│   └── nyaterm-otp/             # Implémentation compatible OTP
 ├── docs-site/                   # Site de documentation Docusaurus
 ├── Cargo.toml                   # Définition de l'espace de travail Rust
 └── Cargo.lock
@@ -376,11 +382,11 @@ cargo run -p zzclawterm-app --bin zzclawterm
 <a name="credits"></a>
 # Remerciements
 
-Merci aux projets et bibliothèques suivants qui rendent ZzClawTerm possible :
+Merci aux projets et bibliothèques suivants qui rendent NyaTerm possible :
 
-- [WindTerm](https://github.com/kingToolbox/WindTerm) — a inspiré la conception et les fonctionnalités de ZzClawTerm
+- [WindTerm](https://github.com/kingToolbox/WindTerm) — a inspiré la conception et les fonctionnalités de NyaTerm
 - [tabby](https://github.com/Eugeny/tabby) — un excellent terminal multiplateforme qui a inspiré de nombreux choix de conception
-- [Alacritty](https://github.com/alacritty/alacritty) — composants d'émulation de terminal utilisés par ZzClawTerm
+- [Alacritty](https://github.com/alacritty/alacritty) — composants d'émulation de terminal utilisés par NyaTerm
 - [russh](https://github.com/warp-tech/russh) — une implémentation de client et serveur SSH en Rust
 
 ---
@@ -388,14 +394,14 @@ Merci aux projets et bibliothèques suivants qui rendent ZzClawTerm possible :
 <a name="sponsor"></a>
 # Soutenir le projet
 
-Si ZzClawTerm vous aide au quotidien dans le développement, l'administration ou le travail sur terminal distant, vous pouvez soutenir sa maintenance depuis la [page de soutien](./en/docusaurus-plugin-content-docs/current/sponsor.md).
+Si NyaTerm vous aide au quotidien dans le développement, l'administration ou le travail sur terminal distant, vous pouvez soutenir sa maintenance depuis la [page de soutien](./en/docusaurus-plugin-content-docs/current/sponsor.md).
 
 ---
 
 <a name="contributors"></a>
 # Contributeurs
 
-<a href="https://github.com/jackfahdin/ZzClawTerm/graphs/contributors">
+<a href="https://github.com/nyakang/nyaterm/graphs/contributors">
   <img src="https://contrib-wall.coderkang.workers.dev/image?snapshot=EEZNlyhjBOrARLki-MUhXqKk&amp;sealed_token=eyJ2IjoxLCJ0eXBlIjoic25hcHNob3QiLCJzbmFwc2hvdCI6IkVFWk5seWhqQk9yQVJMa2ktTVVoWHFLayIsImV4cCI6MTgxNTAzNjQ0NH0.UwegiwfiT3KSKQ17n5ivt24EFwAtoaHZGRwx97t0ODA&amp;sealed_github_token=A6pS93BW-53hz_Cs.8rPY0yM6koNS_UowTbu8qkWzmPLRco8HJRJO2_yp5MZH9yz9o1Ob2g5MUL4aLFK24gjbDexjdErw6eR72ruRbNcsFciYuM4DghLZJgi9V5D9f1-_xFT-sGYK6ibc1A4aWz8EyvFIQo0byPAXv-d410cJmhwsH-bqc963L8J-z0kU6oIi-2zCSszxllze23WmJsWnTJBFUBrQbllg5cLwuHm6q-BMkjoVxChLdOMVwEs" alt="Contributeurs" />
 </a>
 
@@ -403,11 +409,11 @@ Si ZzClawTerm vous aide au quotidien dans le développement, l'administration ou
 
 ## Historique des étoiles
 
-<a href="https://www.star-history.com/?repos=nyakang%2Fzzclawterm&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=nyakang%2Fnyaterm&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <img alt="Graphique de l'historique des étoiles" src="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <img alt="Graphique de l'historique des étoiles" src="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
  </picture>
 </a>
 

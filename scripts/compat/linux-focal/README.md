@@ -1,6 +1,6 @@
 # glibc 2.31 compatibility build
 
-This is a separate **x86-64 Ubuntu 20.04 offline portable artifact**, for the
+These are separate **x86-64 and ARM64 Ubuntu 20.04 offline portable artifacts**, for the
 customized focal/X11 environment described in the adaptation guide. Standard
 release artifacts remain unchanged. Build on focal rather than rewriting ELF
 symbol versions or replacing the destination's patched system libc.
@@ -10,44 +10,52 @@ symbol versions or replacing the destination's patched system libc.
 From the checkout root, using Docker with BuildKit and host Python 3.11+:
 
 ```sh
-docker build --build-arg BUILDER_UID="$(id -u)" --build-arg BUILDER_GID="$(id -g)" \
+docker buildx build --builder default --load \
+  --build-arg BUILDER_UID="$(id -u)" --build-arg BUILDER_GID="$(id -g)" \
   --build-arg RUST_VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')" \
-  -t zzclawterm-focal scripts/compat/linux-focal
+  -t nyaterm-focal scripts/compat/linux-focal
 docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD:/src" -w /src zzclawterm-focal
+  -v "$PWD:/src" -w /src nyaterm-focal
 ```
 
-The image pins Ubuntu 20.04 and reads Rust 1.99.1 from the root toolchain contract through the required build argument. Cargo uses the unchanged lockfile.
-The baseline is x86-64, without `target-cpu=native`. Outputs and Cargo downloads
+Run these commands on a native x86-64 or ARM64 Linux host. The pinned Ubuntu image
+supports both architectures; the build selects the host's Rust target and does not
+cross-compile or use QEMU. ARM32 is not supported.
+
+The image pins Ubuntu 20.04 and reads Rust from the root toolchain contract through the required build argument. Cargo uses the unchanged lockfile.
+Both architectures use their generic baseline, without `target-cpu=native`. Outputs and Cargo downloads
 are isolated under `target/linux-focal/`; the host's newer sysroot, compiler
 flags and target cache are not used. Four build jobs are the default; set
 `CARGO_BUILD_JOBS` on the container for smaller builders. The build needs several
 GB of disk; at least 16 GiB RAM is recommended for the optimized desktop build.
-The default command also runs helper lifecycle tests and SPICE native/TLS tests.
+The default command also runs the remote-desktop and Android crate tests.
 
-`build.sh` sets `ZZCLAWTERM_LINUX_COMPAT=glibc231` at compile time for all
+`build.sh` sets `NYATERM_LINUX_COMPAT=glibc231` at compile time for all
 executables, preserving installed-data isolation even for direct binary launches.
-The installed `zzclawterm-compat` deb can download the signed
-`linux-x86_64-deb-glibc231` update and install it with Polkit or sudo authorization.
+The installed `nyaterm-compat` deb can download the signed
+`linux-x86_64-deb-glibc231` or `linux-aarch64-deb-glibc231` update for its own
+architecture and install it with Polkit or sudo authorization.
 Archive installations still require manual replacement with compatibility artifacts.
 Previously shipped builds that disabled update checks require one manual upgrade
 to enable this flow.
 
 On managed cloud builders, preserve their Docker proxy configuration. Supply a
-combined trusted CA bundle with `docker build --secret id=proxy_ca,src=<bundle>`.
+combined trusted CA bundle with `docker buildx build --secret id=proxy_ca,src=<bundle>`.
 For Cargo downloads at runtime, mount that bundle read-only and set
 `CARGO_HTTP_CAINFO`, `SSL_CERT_FILE` and `GIT_SSL_CAINFO` to its container path.
 Never disable TLS or package-signature verification. Do not pass secret values
 as image build arguments.
 
-The build writes `dist/ZzClawTerm_<version>_linux_x64_glibc231.tar.gz` plus a SHA-256
-file. `ZZCLAWTERM_FOCAL_VERSION` optionally labels a compatibility packaging revision
+The build writes `dist/NyaTerm_<version>_linux_<arch>_glibc231.tar.gz`, where
+`<arch>` is `x64` or `arm64`. Release records both in the unified `SHA256SUMS`;
+there are no per-package checksum files. `NYATERM_FOCAL_VERSION` optionally labels a compatibility packaging revision
 (for example, `2.0.1+compat.2` for tag `compat-glibc231-2.0.1-r2`) while the
 application keeps its upstream version. Pass this variable into the container;
-use an independent `ZZCLAWTERM_FOCAL_DIST` so existing release assets remain intact.
-The application, five helpers and ADB must pass the following **before** archive creation:
+use an independent `NYATERM_FOCAL_DIST` so existing release assets remain intact.
+The application and MCP must pass the following **before** archive creation:
 
-- ELF64 x86-64 with the system `/lib64/ld-linux-x86-64.so.2` interpreter;
+- Little-endian ELF64 for the builder's architecture, with the system
+  `/lib64/ld-linux-x86-64.so.2` (x86-64) or `/lib/ld-linux-aarch64.so.1` (ARM64) interpreter;
 - GLIBC ≤ 2.31, GLIBCXX ≤ 3.4.28, CXXABI ≤ 1.3.12, no private libc ABI;
 - reviewed focal SONAMEs, no RPATH/RUNPATH into a build machine;
 - `ldd -r` on focal, checking transitive dependencies and unversioned GLib APIs.
@@ -75,9 +83,9 @@ helper handshake/disconnect without a guest; application archives remain slim.
 The slim archive includes `abi-report.json`, the application, MCP, a portable-mode
 marker, license, read-only diagnosis and Chinese offline instructions. Protocol
 helpers, ADB and FFmpeg are separate signed components. The application archive
-also includes a **private CPU OpenGL fallback runtime**. `start-zzclawterm.sh` now
+also includes a **private CPU OpenGL fallback runtime**. `start-nyaterm.sh` now
 defaults to the system graphics stack, where GPUI prefers available hardware GPUs;
-`start-zzclawterm.sh --software` selects the bundled fallback without requiring
+`start-nyaterm.sh --software` selects the bundled fallback without requiring
 Vulkan or a proprietary NVIDIA driver. No Rust, Python,
 package manager, AppImage/FUSE or libc installation is needed on the destination.
 The tarball works without package-manager installation, including customized
@@ -85,20 +93,21 @@ downstream package databases that cannot satisfy ordinary Ubuntu dependencies.
 
 ## Optional Debian package
 
-Set `ZZCLAWTERM_FOCAL_DEB=1` on the build container to also generate an installable
-`ZzClawTerm_<version>_linux_x64_glibc231.deb` and checksum. To package already built
+Set `NYATERM_FOCAL_DEB=1` on the build container to also generate an installable
+`NyaTerm_<version>_linux_<arch>_glibc231.deb` (`amd64` or `arm64` Debian architecture).
+To package already built
 executables, run the following **inside the focal builder**:
 
 ```sh
 python3 scripts/compat/linux-focal/package.py \
-  --binary-dir target/linux-focal/x86_64-unknown-linux-gnu/release \
+  --binary-dir "target/linux-focal/$(uname -m)-unknown-linux-gnu/release" \
   --opengl target/linux-focal/opengl --output target/focal-review --deb
 ```
 
-Both formats pass the same ABI/runtime audits. The `zzclawterm-compat` package
-installs the renderer-selecting launcher under `/opt/zzclawterm-compat` and exposes
-`/usr/bin/zzclawterm-compat`. The installed build stores data in
-`~/.zzclawterm-compat/` (`~/.zzclawterm-compat-preview/` for prerelease binaries), so
+Both formats pass the same ABI/runtime audits. The `nyaterm-compat` package
+installs the renderer-selecting launcher under `/opt/nyaterm-compat` and exposes
+`/usr/bin/nyaterm-compat`. The installed build stores data in
+`~/.nyaterm-compat/` (`~/.nyaterm-compat-preview/` for prerelease binaries), so
 `/opt` stays root-owned. Its cache, logs, crash reports, single-instance lock and
 MCP discovery also use the compatibility namespace. Standard stable/preview
 installs retain their existing paths; the portable tarball retains local `data/`.
@@ -121,7 +130,7 @@ dependency metadata fails packaging. The SONAME audit remains a separate ABI gat
 Review the resulting dependencies against the target's package database before
 choosing the deb; continue using the tarball on customized systems that reject them.
 
-The generated desktop entry uses `StartupWMClass=ZzClawTerm`, matching the X11
+The generated desktop entry uses `StartupWMClass=NyaTerm`, matching the X11
 window class; Wayland keeps its lowercase desktop ID. Packages include the
 repository's original 32, 64, 128, 256 and 512 pixel hicolor PNGs. Package staging
 normalizes directories to 0755 and data/icons to 0644 even with a restrictive
@@ -130,7 +139,7 @@ build argument, not a Debian control field. The generated `postinst configure`
 repairs only the package's explicit regular icon files and refreshes the icon
 cache when the tool is available. It tolerates missing sizes and repeated calls.
 
-`ZZCLAWTERM_FOCAL_DIST` and `ZZCLAWTERM_FOCAL_SMOKE_OUTPUT` select independent build and
+`NYATERM_FOCAL_DIST` and `NYATERM_FOCAL_SMOKE_OUTPUT` select independent build and
 smoke-evidence directories, so verification need not overwrite an earlier
 artifact. Nothing here publishes or rewrites an existing Release.
 
@@ -144,11 +153,11 @@ and any environment overrides supplied by the user.
 
 | Selection | Portable tar | Installed deb |
 | --- | --- | --- |
-| Default system/GPU path | `./start-zzclawterm.sh` | `zzclawterm-compat` or the normal desktop entry |
-| Explicit CPU fallback | `./start-zzclawterm.sh --software` | `zzclawterm-compat --software` or the desktop entry's **Start with CPU software rendering** action |
-| Environment selection | `ZZCLAWTERM_RENDERER=software ./start-zzclawterm.sh` | `ZZCLAWTERM_RENDERER=software zzclawterm-compat` |
+| Default system/GPU path | `./start-nyaterm.sh` | `nyaterm-compat` or the normal desktop entry |
+| Explicit CPU fallback | `./start-nyaterm.sh --software` | `nyaterm-compat --software` or the desktop entry's **Start with CPU software rendering** action |
+| Environment selection | `NYATERM_RENDERER=software ./start-nyaterm.sh` | `NYATERM_RENDERER=software nyaterm-compat` |
 
-`ZZCLAWTERM_RENDERER=gpu` selects the system path. A leading `--gpu` or `--software`
+`NYATERM_RENDERER=gpu` selects the system path. A leading `--gpu` or `--software`
 overrides that variable; use a leading `--` to pass a literal launcher option to
 the application. Other application arguments and the exit status are preserved.
 There is no application restart on an error: if graphics initialization fails,
@@ -162,28 +171,31 @@ default system/GPU path does not add these overrides. See the acceptance matrix
 below before deploying software mode to a new desktop environment.
 
 The already published `compat-glibc231-2.0.1` assets retain their original CPU
-launcher and SHA-256 values. For that existing portable package, `./zzclawterm`
-already uses system drivers. To apply this change in place, close ZzClawTerm, back up
-and replace only `start-zzclawterm.sh` from this revision (mode 0755), retaining all
+launcher and SHA-256 values. For that existing portable package, `./nyaterm`
+already uses system drivers. To apply this change in place, close NyaTerm, back up
+and replace only `start-nyaterm.sh` from this revision (mode 0755), retaining all
 binaries, `opengl/` and `data/`. For an installed package, the corresponding file
-is `/opt/zzclawterm-compat/start-zzclawterm.sh`; a newly built deb additionally provides
+is `/opt/nyaterm-compat/start-nyaterm.sh`; a newly built deb additionally provides
 the desktop CPU action.
 
 ## Private OpenGL runtime
 
 `prepare-opengl.sh` downloads a checksum-pinned Micromamba build tool, then uses
-the SHA-256 explicit locks `opengl-lock.txt` and `opengl-tools-lock.txt`. No solver
+the SHA-256 explicit locks `opengl-lock.txt` and `opengl-tools-lock.txt` for x86-64,
+or `opengl-arm64-lock.txt` and `opengl-tools-arm64-lock.txt` for ARM64. Both pin
+Mesa/llvmpipe 26.2.6; each dependency closure is resolved for its architecture.
+No solver
 refresh or unpinned packages are used in the reusable build. The runtime comes
 from conda-forge's Mesa/llvmpipe and supporting libraries built for older glibc.
 Only runtime libraries/data, notices and source recipes are shipped, not Conda,
 Micromamba, compilers or Python. These libraries are not installed system-wide.
 
-Runtime and patchelf caches use separate prefixes containing the SHA-256 of their
+Build tools are cached by host architecture. Runtime and patchelf caches use separate prefixes containing the SHA-256 of their
 respective lock files. Changing either lock creates a new environment for that
-component. A successful runtime creation writes `.zzclawterm-lock.sha256`; an
-incomplete or mismatched prefix is rejected. `ZZCLAWTERM_OPENGL_RUNTIME` may select
+component. A successful runtime creation writes `.nyaterm-lock.sha256`; an
+incomplete or mismatched prefix is rejected. `NYATERM_OPENGL_RUNTIME` may select
 a fresh prefix; an existing custom prefix must have the matching stamp. Old
-unmarked caches must be removed or replaced explicitly. `ZZCLAWTERM_PATCHELF` is
+unmarked caches must be removed or replaced explicitly. `NYATERM_PATCHELF` is
 an explicit external-tool override and must name an executable.
 
 The target's GCC 10 C++ runtime is insufficient for modern Mesa/LLVM, so the
@@ -214,11 +226,11 @@ usage and lower graphics performance.
 ```sh
 python3 -m unittest scripts.tests.test_linux_focal scripts.tests.test_linux_focal_launcher
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -w /src \
-  zzclawterm-focal bash scripts/compat/linux-focal/smoke.sh
+  nyaterm-focal bash scripts/compat/linux-focal/smoke.sh
 ```
 
 The smoke test extracts the actual archive into a new temporary directory,
-starts its launcher with **--software** under focal's Xvfb, checks a mapped ZzClawTerm
+starts its launcher with **--software** under focal's Xvfb, checks a mapped NyaTerm
 window and captures its pixels. This explicitly validates the CPU fallback using
 the **packaged OpenGL runtime**; it does not certify default hardware rendering.
 Launcher tests separately exercise default environment/argument forwarding and
@@ -229,13 +241,22 @@ Evidence is retained in `target/linux-focal/smoke/`. See
 The dedicated `Linux glibc 2.31` Actions workflow is callable by Release and
 manually through `workflow_dispatch` (Actions → Linux glibc 2.31 → Run workflow).
 It does not run automatically for PRs or main pushes. Every stable/preview Release
-and full signing rehearsal requires this variant. It builds,
+and full signing rehearsal requires both architectures. The matrix uses native
+Ubuntu x64/ARM64 runners, or the corresponding `nyaterm-x64`/`nyaterm-arm64`
+self-hosted runners. Each job builds,
 audits, tests, exercises the CPU fallback without Vulkan/NVIDIA, and uploads the
-archive and deb with checksums and v2 source records after all gates pass. The
+archive and deb with v2 source records after all gates pass. No per-package
+`.sha256` files are generated. The
 standalone workflow does not publish a release or change the updater channel;
 Release includes its outputs in the versioned GitHub/R2 assets and global
 `SHA256SUMS`. Release also signs the deb and adds the dedicated
-`linux-x86_64-deb-glibc231` updater manifest key.
+`linux-x86_64-deb-glibc231` and `linux-aarch64-deb-glibc231` updater manifest keys.
+
+ARM64 package fixtures, release contracts and updater selection are covered by
+tests. The pinned ARM64 runtime libraries have also been inspected for ELF
+architecture and required glibc versions. Full ARM64 application compilation,
+dynamic linkage and Xvfb rendering must pass on the native ARM64 CI runner;
+historical x64 desktop evidence does not establish ARM64 desktop compatibility.
 
 ### Target desktop acceptance (pending)
 
@@ -262,4 +283,10 @@ shipped; default system-driver mode still needs a working graphics driver.
 
 ## Native components
 
-The application archive is slim. RDP, VNC, SPICE and Android are emitted as four separate component ZIPs with the `x86_64-unknown-linux-gnu-glibc231` identity. CI signs their manifests and publishes them before the application. First use installs a matching component through Plugins; offline users must import matching signed ZIPs. See `crates/zzclawterm-plugin-host/README.md` for migration and publication details.
+The application archive contains the application, MCP and the private OpenGL
+runtime. RDP, VNC, SPICE and Android helpers are released independently from
+`nyakang/nyaterm-plugins`. The application requests its own Rust target
+(`x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`) and the `glibc-2.31`
+runtime. Helper availability depends on that repository publishing a matching
+signed component; this workflow does not build or publish those components.
+Offline users must import matching signed ZIPs. See `NATIVE_COMPONENTS.md`.

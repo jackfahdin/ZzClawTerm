@@ -22,6 +22,17 @@ sudo apt-get "${apt_options[@]}" -o APT::Update::Error-Mode=any update
 packages=(
   build-essential
   clang
+  lld
+  cmake
+  ninja-build
+  libgtest-dev
+  libprotobuf-dev
+  protobuf-compiler
+  libusb-1.0-0-dev
+  zlib1g-dev
+  libbrotli-dev
+  liblz4-dev
+  libpcre2-dev
   libclang-dev
   libgtk-3-dev
   libasound2-dev
@@ -58,5 +69,8 @@ fi
 
 # Build dependencies do not need recommended documentation/runtime packages.
 # Avoid those extra downloads becoming additional mirror failure points.
-sudo apt-get "${apt_options[@]}" install -y --no-install-recommends "${packages[@]}"
+# Hosted runners are ephemeral. Report outdated services without restarting
+# them: needrestart can otherwise interrupt the runner and terminate Cargo.
+# Pass the mode after sudo so its environment filtering cannot discard it.
+sudo env NEEDRESTART_MODE=l apt-get "${apt_options[@]}" install -y --no-install-recommends "${packages[@]}"
 echo "::endgroup::"

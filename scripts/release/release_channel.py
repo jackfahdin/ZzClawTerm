@@ -14,7 +14,6 @@ import urllib.request
 import artifact_catalog
 import generate_release_metadata
 import package_native
-import release_receipt
 from release_io import R2, gh, release, write_json
 import verify_release_metadata
 
@@ -50,12 +49,7 @@ def checksums(directory: Path) -> dict[str, str]:
     return result
 
 
-def validate_candidate(
-    directory: Path,
-    version: str,
-    *,
-    base_url: str = generate_release_metadata.R2_BASE_URL,
-) -> None:
+def validate_candidate(directory: Path, version: str) -> None:
     actual = checksums(directory)
     if set(actual) != artifact_catalog.expected(version, include_focal=True):
         raise ValueError("candidate checksum inventory is incomplete or unexpected")
@@ -66,7 +60,7 @@ def validate_candidate(
     if {path.name for path in directory.iterdir()} != expected:
         raise ValueError("candidate directory has missing or unexpected files")
     verify_release_metadata.verify(directory, version=version, tag=f"v{version}",
-                                   base_url=base_url, check_assets=False)
+                                   base_url="https://downloads.nyaterm.app", check_assets=False)
     downloads = json.loads((directory / "downloads.json").read_text(encoding="utf-8"))
     for platform, template in generate_release_metadata.download_artifacts(version).items():
         if downloads["platforms"][platform]["sha256"] != actual[template.format(version=version)]:
@@ -79,14 +73,20 @@ def stage(store, directory: Path, version: str) -> None:
         store.put(f"releases/v{version}/{path.name}", path, immutable=True)
 
 
+def verify_notes(directory: Path, body: str) -> None:
+    for name in ("latest.json", "downloads.json"):
+        notes = json.loads((directory / name).read_text(encoding="utf-8")).get("notes")
+        if not isinstance(notes, str) or notes.strip().splitlines() != body.strip().splitlines():
+            raise ValueError(f"{name} release notes differ from GitHub; rebuild the candidate")
+
+
 def stage_github(directory: Path, version: str) -> None:
-    validate_candidate(
-        directory, version, base_url=generate_release_metadata.GITHUB_BASE_URL
-    )
+    validate_candidate(directory, version)
     tag = f"v{version}"
     info = release(tag)
     if info["tagName"] != tag or info["isPrerelease"] != bool(package_native.parse_version(version)["pre"]) or not info["body"].strip():
         raise ValueError("expected a populated matching release")
+    verify_notes(directory, info["body"])
     expected = {path.name for path in directory.iterdir()}
     existing_names = {item["name"] for item in info["assets"]}
     if existing_names - expected:
@@ -100,36 +100,6 @@ def stage_github(directory: Path, version: str) -> None:
             gh("release", "download", tag, "--pattern", path.name, "--dir", folder, "--clobber")
             if artifact_catalog.sha256(Path(folder) / path.name) != artifact_catalog.sha256(path):
                 raise ValueError(f"GitHub asset readback differs: {path.name}")
-
-
-def publish_github(directory: Path, version: str, *, source_sha: str) -> None:
-    validate_candidate(
-        directory, version, base_url=generate_release_metadata.GITHUB_BASE_URL
-    )
-    tag = f"v{version}"
-    if release_receipt.tag_sha(tag) != source_sha:
-        raise ValueError("formal tag changed after preflight")
-    stage_github(directory, version)
-    info = release(tag)
-    if info["isDraft"]:
-        gh(
-            "release",
-            "edit",
-            tag,
-            "--draft=false",
-            "--title",
-            tag,
-            f"--prerelease={str(info['isPrerelease']).lower()}",
-        )
-    if release(tag)["isDraft"]:
-        raise RuntimeError("GitHub release is not public")
-    verify_release_metadata.verify(
-        directory,
-        version=version,
-        tag=tag,
-        base_url=generate_release_metadata.GITHUB_BASE_URL,
-        check_assets=True,
-    )
 
 
 def backup(store, directory: Path, recovery: Path, version: str) -> dict:
@@ -154,13 +124,13 @@ def backup(store, directory: Path, recovery: Path, version: str) -> dict:
 
 
 def verify_public(directory: Path, version: str) -> None:
-    with tempfile.TemporaryDirectory(prefix="zzclawterm-public-") as folder:
+    with tempfile.TemporaryDirectory(prefix="nyaterm-public-") as folder:
         public = Path(folder)
         for name, key in generate_release_metadata.channel_manifest_destinations(version).items():
             for attempt in range(12):
                 request = urllib.request.Request(
-                    f"https://downloads.zzclawterm.app/{key}?release={version}&run={os.environ.get('GITHUB_RUN_ID', 'local')}&attempt={attempt}",
-                    headers={"Cache-Control": "no-cache", "User-Agent": "zzclawterm-release-verifier"})
+                    f"https://downloads.nyaterm.app/{key}?release={version}&run={os.environ.get('GITHUB_RUN_ID', 'local')}&attempt={attempt}",
+                    headers={"Cache-Control": "no-cache", "User-Agent": "nyaterm-release-verifier"})
                 try:
                     with urllib.request.urlopen(request, timeout=30) as response:
                         value = response.read()
@@ -173,9 +143,10 @@ def verify_public(directory: Path, version: str) -> None:
                     raise RuntimeError(f"public channel did not converge: {name}")
                 time.sleep(5)
         verify_release_metadata.verify(public, version=version, tag=f"v{version}",
-                                       base_url="https://downloads.zzclawterm.app", check_assets=True)
-        for name in artifact_catalog.names(artifact_catalog.FOCAL_TARGET, "glibc231", version):
-            verify_release_metadata.probe_asset(f"https://downloads.zzclawterm.app/releases/v{version}/{name}")
+                                       base_url="https://downloads.nyaterm.app", check_assets=True)
+        for target in artifact_catalog.FOCAL_TARGETS:
+            for name in artifact_catalog.names(target, "glibc231", version):
+                verify_release_metadata.probe_asset(f"https://downloads.nyaterm.app/releases/v{version}/{name}")
 
 
 def commit(store, directory: Path, recovery: Path, version: str, *, source_sha: str | None = None,
@@ -192,6 +163,7 @@ def commit(store, directory: Path, recovery: Path, version: str, *, source_sha: 
     info = view(tag)
     if info["tagName"] != tag or info["isPrerelease"] != bool(package_native.parse_version(version)["pre"]) or not info["body"].strip():
         raise ValueError("release metadata does not match candidate")
+    verify_notes(directory, info["body"])
     with tempfile.TemporaryDirectory() as folder:
         for name, item in state["objects"].items():
             existing = Path(folder) / name
@@ -226,7 +198,7 @@ def verify_restored_public(recovery: Path, objects: dict) -> None:
         expected = (recovery / name).read_bytes() if item["existed"] else None
         for attempt in range(12):
             request = urllib.request.Request(
-                f"https://downloads.zzclawterm.app/{item['key']}?restore={attempt}&run={os.environ.get('GITHUB_RUN_ID', 'local')}",
+                f"https://downloads.nyaterm.app/{item['key']}?restore={attempt}&run={os.environ.get('GITHUB_RUN_ID', 'local')}",
                 headers={"Cache-Control": "no-cache"})
             try:
                 with urllib.request.urlopen(request, timeout=30) as response:
@@ -274,19 +246,13 @@ def restore(store, recovery: Path, *, public=verify_restored_public) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "operation",
-        choices=("stage", "stage-github", "publish-github", "backup", "commit", "restore"),
-    )
+    parser.add_argument("operation", choices=("stage", "stage-github", "backup", "commit", "restore"))
     parser.add_argument("--dist", type=Path, default=Path("dist-release"))
     parser.add_argument("--recovery", type=Path, default=Path("channel-recovery"))
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
     if args.operation == "stage-github":
         stage_github(args.dist, args.version)
-        return
-    if args.operation == "publish-github":
-        publish_github(args.dist, args.version, source_sha=os.environ["SOURCE_SHA"])
         return
     store = R2()
     if args.operation == "stage":

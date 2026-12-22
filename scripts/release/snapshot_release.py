@@ -14,7 +14,7 @@ import artifact_catalog
 from release_io import gh, release, write_json
 
 
-TAG = "continuous-build"
+TAG = "main-snapshot"
 
 
 def api(path: str, *args: str, allow_missing: bool = False):
@@ -68,7 +68,7 @@ def publish(directory: Path, recovery: Path) -> None:
         raise ValueError("snapshot tag changed after backup")
     if not api(f"releases/tags/{TAG}", allow_missing=True):
         gh("release", "create", TAG, "--draft", "--prerelease", "--target", state["source_sha"],
-           "--title", "ZzClawTerm Main Snapshot", "--notes", "Snapshot upload in progress.")
+           "--title", "NyaTerm Main Snapshot", "--notes", "Snapshot upload in progress.")
     for name in sorted(expected):
         gh("release", "upload", TAG, str(directory / name), "--clobber")
         state["completed"].append(name)
@@ -87,7 +87,7 @@ def publish(directory: Path, recovery: Path) -> None:
         set_ref(state["source_sha"])
         state["phase"] = "tag-updated"
         write_json(recovery / "state.json", state)
-        gh("release", "edit", TAG, "--title", "ZzClawTerm Main Snapshot", "--notes-file", str(notes),
+        gh("release", "edit", TAG, "--title", "NyaTerm Main Snapshot", "--notes-file", str(notes),
            "--prerelease", "--draft=false", "--latest=false")
     # Keep old files available until every new file and its tag have been verified.
     for item in release(TAG)["assets"]:

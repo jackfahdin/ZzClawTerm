@@ -24,7 +24,7 @@ def enter_function(text: str, name: str, statement: str) -> str:
 
 
 def record(stage: str) -> str:
-    return f"zzclawterm_core::diagnostic_probe::record(zzclawterm_core::diagnostic_probe::Stage::{stage});"
+    return f"nyaterm_core::diagnostic_probe::record(nyaterm_core::diagnostic_probe::Stage::{stage});"
 
 
 def apply_overlay(source: Path) -> list[str]:
@@ -41,25 +41,25 @@ def apply_overlay(source: Path) -> list[str]:
     def enter(path: str, function: str, stage: str) -> None:
         changes[path] = enter_function(read(path), function, record(stage))
 
-    replace("crates/zzclawterm-core/src/lib.rs", "pub mod diagnostics;",
+    replace("crates/nyaterm-core/src/lib.rs", "pub mod diagnostics;",
             "pub mod diagnostics;\npub mod diagnostic_probe;")
-    replace("crates/zzclawterm-app/src/lib.rs", "pub mod crash_report;",
+    replace("crates/nyaterm-app/src/lib.rs", "pub mod crash_report;",
             "pub mod crash_report;\npub mod diagnostic_build;")
-    replace("crates/zzclawterm-app/src/main.rs", "fn main() -> anyhow::Result<()> {",
+    replace("crates/nyaterm-app/src/main.rs", "fn main() -> anyhow::Result<()> {",
             "fn main() -> anyhow::Result<()> {\n"
-            "    if zzclawterm_app::diagnostic_build::run_self_test_if_requested()? {\n"
+            "    if nyaterm_app::diagnostic_build::run_self_test_if_requested()? {\n"
             "        return Ok(());\n    }")
-    replace("crates/zzclawterm-app/src/crash_report.rs",
+    replace("crates/nyaterm-app/src/crash_report.rs",
             '    writeln!(writer, "Version: {}", env!("CARGO_PKG_VERSION"))?;',
             '    writeln!(writer, "Version: {}", env!("CARGO_PKG_VERSION"))?;\n'
             "    crate::diagnostic_build::write_metadata(writer)?;")
-    replace("crates/zzclawterm-app/src/crash_report.rs",
+    replace("crates/nyaterm-app/src/crash_report.rs",
             '    writeln!(writer, "\\nMessage:\\n{message}\\n\\nBacktrace:")?;',
             '    writeln!(writer, "\\nMessage:\\n{message}")?;\n'
-            "    zzclawterm_core::diagnostic_probe::write_snapshot(writer)?;\n"
+            "    nyaterm_core::diagnostic_probe::write_snapshot(writer)?;\n"
             '    writeln!(writer, "\\nBacktrace:")?;')
 
-    editor = "crates/zzclawterm-desktop/src/features/connections/connection_runtime/editor.rs"
+    editor = "crates/nyaterm-desktop/src/features/connections/connection_runtime/editor.rs"
     enter(editor, "save_connection_editor", "SaveRequested")
     enter(editor, "save_editor_connection", "SaveJobStarted")
     enter(editor, "close_connection_editor", "EditorClosing")
@@ -68,15 +68,15 @@ def apply_overlay(source: Path) -> list[str]:
             f"    if result.is_ok() {{ {record('SaveJobSucceeded')} }}\n    result\n}}")
     replace(editor, "                Ok(Ok(sessions)) => {",
             "                Ok(Ok(sessions)) => {\n                    " + record("SaveApplied"))
-    window = "crates/zzclawterm-desktop/src/features/connections/connection_runtime/window.rs"
+    window = "crates/nyaterm-desktop/src/features/connections/connection_runtime/window.rs"
     replace(window, "window.defer(cx, |window, _| window.remove_window());",
             "window.defer(cx, |window, _| {\n                "
             + record("EditorWindowRemoving") + "\n                window.remove_window();\n            });")
-    enter("crates/zzclawterm-desktop/src/features/session/session_runtime/background.rs",
+    enter("crates/nyaterm-desktop/src/features/session/session_runtime/background.rs",
           "begin_background_session_start", "SessionStartRequested")
 
     anchor = "        let pair = pty_system\n            .openpty(local_pty_size("
-    candidates = [path for path in (source / "crates/zzclawterm-transport/src").rglob("*.rs")
+    candidates = [path for path in (source / "crates/nyaterm-transport/src").rglob("*.rs")
                   if anchor in path.read_text(encoding="utf-8")]
     if len(candidates) != 1:
         raise ValueError(f"diagnostic PTY anchor changed: expected one implementation, got {len(candidates)}")
@@ -88,21 +88,34 @@ def apply_overlay(source: Path) -> list[str]:
     replace(transport, "        drop(pair.slave);",
             "        " + record("LocalShellSpawned") + "\n        drop(pair.slave);")
 
-    element = "crates/zzclawterm-terminal-gpui/src/element/mod.rs"
+    element = "crates/nyaterm-terminal-gpui/src/element/mod.rs"
     enter(element, "request_layout", "TerminalLayout")
     enter(element, "prepaint", "TerminalPrepaint")
     enter(element, "paint", "TerminalPaint")
     changes[element] = enter_function(read(element), "prepaint",
-        "zzclawterm_core::diagnostic_probe::geometry(self.font_size, self.cell_width, "
+        "nyaterm_core::diagnostic_probe::geometry(self.font_size, self.cell_width, "
         "self.cell_height, window.scale_factor());")
-    shape_pattern = r"(?m)^( +)(let line = Arc::new\(window\.text_system\(\)\.shape_line\([\s\S]*?^\1\)\);)"
-    changes[element], shape_count = re.subn(shape_pattern, lambda match:
-        match[1] + record("TerminalShape") + "\n" + match[1] + match[2]
-        + "\n" + match[1] + record("TerminalShaped"), read(element))
-    if shape_count != 3:
-        raise ValueError(f"diagnostic shape anchors changed: expected 3, got {shape_count}")
+    # Older releases shape all three paths directly. Newer releases use the
+    # ASCII layout cache for the two row paths and shape the cursor directly.
+    # Keep the probe around each complete layout operation (including cache
+    # hits), and reject unfamiliar combinations rather than partial overlays.
+    direct_pattern = r"(?m)^( +)(let line = Arc::new\(window\.text_system\(\)\.shape_line\([\s\S]*?^\1\)\);)"
+    cached_pattern = r"(?m)^( +)(let line = AsciiLayoutCache::shape\([\s\S]*?^\1\);)"
 
-    for name, crate in [("diagnostic_probe", "zzclawterm-core"), ("diagnostic_build", "zzclawterm-app")]:
+    def instrument_shape(match: re.Match[str]) -> str:
+        return (match[1] + record("TerminalShape") + "\n" + match[1] + match[2]
+                + "\n" + match[1] + record("TerminalShaped"))
+
+    instrumented, direct_count = re.subn(direct_pattern, instrument_shape, read(element))
+    instrumented, cached_count = re.subn(cached_pattern, instrument_shape, instrumented)
+    if (direct_count, cached_count) not in {(3, 0), (1, 2)}:
+        raise ValueError(
+            "diagnostic shape anchors changed: expected (3 direct, 0 cached) "
+            f"or (1 direct, 2 cached), got ({direct_count} direct, {cached_count} cached)"
+        )
+    changes[element] = instrumented
+
+    for name, crate in [("diagnostic_probe", "nyaterm-core"), ("diagnostic_build", "nyaterm-app")]:
         destination = f"crates/{crate}/src/{name}.rs"
         if (source / destination).exists():
             raise ValueError(f"diagnostic overlay already exists: {destination}")

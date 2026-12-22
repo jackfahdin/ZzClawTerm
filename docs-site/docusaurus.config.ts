@@ -3,18 +3,15 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
-  title: 'ZzClawTerm',
+  title: 'NyaTerm',
   tagline: 'A desktop client for SSH-centric operations and mixed terminal workflows.',
   favicon: 'img/logo.svg',
 
-  // Docusaurus 的 url 只能是裸域名，子路径归 baseUrl。按 GitHub Pages
-  // 项目站惯例配置（https://jackfahdin.github.io/ZzClawTerm/）；将来换
-  // 独立域名时把 url 换成域名、baseUrl 改回 '/'。
-  url: 'https://jackfahdin.github.io',
-  baseUrl: '/ZzClawTerm/',
+  url: 'https://nyaterm.app',
+  baseUrl: '/',
 
-  organizationName: 'Jackfahdin',
-  projectName: 'ZzClawTerm',
+  organizationName: 'NyaKang',
+  projectName: 'nyaterm',
 
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'ignore',
@@ -46,13 +43,24 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/jackfahdin/ZzClawTerm/edit/master/docs-site/',
+          editUrl: 'https://github.com/nyakang/nyaterm/edit/main/docs-site/',
         },
         blog: false,
         theme: {
           customCss: './src/css/custom.css',
         },
       } satisfies Preset.Options,
+    ],
+  ],
+
+  plugins: [
+    './src/plugins/changelog/index.ts',
+    [
+      "./src/plugins/umami/index.ts",
+      {
+        websiteID: "ba8f55f2-ab09-4cf8-9266-645c4304d58f",
+        dataHostURL: "https://umami.coderkang.top",
+      },
     ],
   ],
 
@@ -77,9 +85,9 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: 'ZzClawTerm',
+      title: 'NyaTerm',
       logo: {
-        alt: 'ZzClawTerm Logo',
+        alt: 'NyaTerm Logo',
         src: 'img/logo.svg',
       },
       items: [
@@ -87,27 +95,39 @@ const config: Config = {
           to: '/#features',
           position: 'left',
           label: '功能',
-          className: 'navbar__center-link navbar__center-link--features',
+          className: 'navbar__center-link',
           activeBaseRegex: 'a^',
         },
         {
           to: '/docs/',
           position: 'left',
           label: '文档',
-          className: 'navbar__center-link navbar__center-link--docs',
+          className: 'navbar__center-link',
+        },
+        {
+          to: '/plugins',
+          position: 'left',
+          label: '插件',
+          className: 'navbar__center-link',
+        },
+        {
+          to: '/download',
+          position: 'left',
+          label: '下载',
+          className: 'navbar__center-link',
         },
         {
           to: '/changelog',
           position: 'left',
           label: '日志',
-          className: 'navbar__center-link navbar__center-link--changelog',
+          className: 'navbar__center-link',
         },
         {
           type: 'localeDropdown',
           position: 'right',
         },
         {
-          href: 'https://github.com/jackfahdin/ZzClawTerm',
+          href: 'https://github.com/nyakang/nyaterm',
           label: 'GitHub',
           position: 'right',
         },
@@ -116,6 +136,27 @@ const config: Config = {
     footer: {
       style: 'dark',
       links: [
+        {
+          title: '产品',
+          items: [
+            {
+              label: '下载',
+              to: '/download',
+            },
+            {
+              label: '插件',
+              to: '/plugins',
+            },
+            {
+              label: '更新日志',
+              to: '/changelog',
+            },
+            {
+              label: '赞助',
+              to: '/docs/sponsor',
+            },
+          ],
+        },
         {
           title: '文档',
           items: [
@@ -127,40 +168,46 @@ const config: Config = {
               label: '使用指南',
               to: '/docs/guide/ssh-connection',
             },
+            {
+              label: '2.0 迁移指南',
+              to: '/docs/getting-started/migration-v2',
+            },
+            {
+              label: '常见问题',
+              to: '/docs/faq',
+            },
           ],
         },
         {
-          title: '开发',
+          title: '开发与社区',
           items: [
             {
-              label: '架构说明',
-              to: '/docs/development/architecture',
+              label: 'GitHub',
+              href: 'https://github.com/nyakang/nyaterm',
+            },
+            {
+              label: '问题反馈',
+              href: 'https://github.com/nyakang/nyaterm/issues',
             },
             {
               label: '贡献指南',
               to: '/docs/development/contributing',
             },
-          ],
-        },
-        {
-          title: '更多',
-          items: [
             {
-              label: 'GitHub',
-              href: 'https://github.com/jackfahdin/ZzClawTerm',
-            },
-            {
-              label: '问题反馈',
-              href: 'https://github.com/jackfahdin/ZzClawTerm/issues',
+              label: '架构说明',
+              to: '/docs/development/architecture',
             },
           ],
         },
       ],
-      copyright: `Copyright &copy; ${new Date().getFullYear()} Jackfahdin. Built with Docusaurus.`,
+      copyright: `Copyright &copy; ${new Date().getFullYear()} NyaKang. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      darkTheme: {
+        ...prismThemes.oneDark,
+        plain: {...prismThemes.oneDark.plain, backgroundColor: '#171c24'},
+      },
       additionalLanguages: ['rust', 'toml', 'bash', 'json'],
     },
   } satisfies Preset.ThemeConfig,

@@ -21,7 +21,7 @@ def load_manifest(path: Path) -> dict[str, object]:
 def probe_asset(url: str) -> None:
     request = urllib.request.Request(
         url,
-        headers={"Range": "bytes=0-0", "User-Agent": "zzclawterm-release-verifier"},
+        headers={"Range": "bytes=0-0", "User-Agent": "nyaterm-release-verifier"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         if response.status not in (200, 206):
@@ -39,12 +39,19 @@ def verify(
 ) -> set[str]:
     updater = load_manifest(directory / "latest.json")
     downloads = load_manifest(directory / "downloads.json")
+    # Older releases published only the x64 compatibility package. Candidate
+    # validation separately requires all architectures for newly built releases.
+    updater_artifacts = generate_release_metadata.updater_artifacts(version)
+    updater_artifacts.update({
+        key: template for key, template in generate_release_metadata.FOCAL_PACKAGE_UPDATES.items()
+        if key in updater.get("platforms", {})
+    })
     urls = generate_release_metadata.validate_release_manifest(
         updater,
         version=version,
         tag=tag,
         base_url=base_url,
-        artifacts=generate_release_metadata.updater_artifacts(version, include_focal="linux-x86_64-deb-glibc231" in updater.get("platforms", {})),
+        artifacts=updater_artifacts,
         integrity_field="signature",
     )
     urls.update(

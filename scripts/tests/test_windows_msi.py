@@ -22,7 +22,7 @@ from scripts.tests.test_verify_native_package import fake_pe, stage_android_fixt
 def stage_payload(root: Path, target: str) -> None:
     root.mkdir(parents=True)
     machine = 0x8664 if target.startswith("x86_64") else 0xAA64
-    (root / "ZzClawTerm.exe").write_bytes(fake_pe(machine, subsystem=2, resource_ids=(3, 14, 16)))
+    (root / "NyaTerm.exe").write_bytes(fake_pe(machine, subsystem=2, resource_ids=(3, 14, 16)))
     for name in package_native.HELPER_BINS:
         (root / f"{name}.exe").write_bytes(fake_pe(machine))
     (root / "VERSION").write_text("2.0.0\n", encoding="utf-8")
@@ -97,7 +97,7 @@ class WindowsMsiTests(unittest.TestCase):
                 self.assertTrue(all(Path(node.attrib["Source"]).is_file() for node in files))
                 removed = xml.find(".//w:RemoveFile[@Id='RemoveLegacyActiveXHelper']", ns)
                 self.assertIsNotNone(removed)
-                self.assertEqual(removed.attrib["Name"], "zzclawterm-activex-helper.exe")
+                self.assertEqual(removed.attrib["Name"], "nyaterm-activex-helper.exe")
                 self.assertEqual(removed.attrib["On"], "install")
             self.assertEqual(components[0], components[1])
 
@@ -106,13 +106,13 @@ class WindowsMsiCleanupTests(unittest.TestCase):
     def setUp(self) -> None:
         self.rows = [
             {"FileKey": "RemoveLegacyActiveXHelper", "Component_": "ApplicationComponent",
-             "FileName": "zzclawterm-activex-helper.exe", "DirProperty": "INSTALLDIR", "InstallMode": "1"},
+             "FileName": "nyaterm-activex-helper.exe", "DirProperty": "INSTALLDIR", "InstallMode": "1"},
             {"FileKey": "RemoveStartMenuFolder", "Component_": "ApplicationComponent",
              "FileName": "", "DirProperty": "ApplicationProgramsFolder", "InstallMode": "2"},
         ]
 
     def test_allows_legacy_helper_and_empty_start_menu_cleanup(self) -> None:
-        for name in ("zzclawterm-activex-helper.exe", "NYATER~1.EXE|zzclawterm-activex-helper.exe"):
+        for name in ("nyaterm-activex-helper.exe", "NYATER~1.EXE|nyaterm-activex-helper.exe"):
             for rows in (self.rows, list(reversed(self.rows))):
                 with self.subTest(name=name, order=[row["FileKey"] for row in rows]):
                     self.rows[0]["FileName"] = name
@@ -124,16 +124,16 @@ class WindowsMsiCleanupTests(unittest.TestCase):
                 ("FileKey", "UnexpectedCleanup"), ("Component_", "OtherComponent"),
                 ("DirProperty", "APPDATA"), ("InstallMode", "3"),
                 ("FileName", "*"), ("FileName", "*.exe"), ("FileName", "settings.json"),
-                ("FileName", "../zzclawterm-activex-helper.exe"),
-                ("FileName", "*|zzclawterm-activex-helper.exe"),
-                ("FileName", "../bad.exe|zzclawterm-activex-helper.exe"),
-                ("FileName", "a|b|zzclawterm-activex-helper.exe"),
+                ("FileName", "../nyaterm-activex-helper.exe"),
+                ("FileName", "*|nyaterm-activex-helper.exe"),
+                ("FileName", "../bad.exe|nyaterm-activex-helper.exe"),
+                ("FileName", "a|b|nyaterm-activex-helper.exe"),
             ):
                 changed = copy.deepcopy(self.rows)
                 changed[index][field] = value
                 with self.subTest(rule=index, field=field, value=value), self.assertRaises(RuntimeError):
                     verify_native_package.verify_windows_msi_cleanup(changed, "ApplicationComponent")
-        for index, name in ((0, ""), (1, "zzclawterm-activex-helper.exe")):
+        for index, name in ((0, ""), (1, "nyaterm-activex-helper.exe")):
             changed = copy.deepcopy(self.rows)
             changed[index]["FileName"] = name
             with self.subTest(rule=index, name=name), self.assertRaises(RuntimeError):
@@ -153,7 +153,7 @@ class CompiledWindowsMsiTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.temporary = tempfile.TemporaryDirectory(prefix="zzclawterm-msi-test-")
+        cls.temporary = tempfile.TemporaryDirectory(prefix="nyaterm-msi-test-")
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.root = Path(cls.temporary.name)
         cls.packages = {}
@@ -168,7 +168,7 @@ class CompiledWindowsMsiTests(unittest.TestCase):
             with (mock.patch.object(package_native, "WORK_DIR", work),
                   mock.patch.object(package_native, "DIST_DIR", dist)):
                 package_native.create_windows_msi(staging, info, "2.0.0", "2.0.0")
-            path = dist / f"ZzClawTerm_2.0.0_{info.label}.msi"
+            path = dist / f"NyaTerm_2.0.0_{info.label}.msi"
             cls.packages[target] = (path, windows_msi.read_database(path), staging)
 
     def test_compiles_and_extracts_complete_packages_for_both_architectures(self) -> None:
@@ -227,8 +227,8 @@ class CompiledWindowsMsiTests(unittest.TestCase):
     def test_extracted_payload_rejects_wrong_pe_architecture_and_version(self) -> None:
         target = "x86_64-pc-windows-msvc"
         for relative, content, message in (
-            ("ZzClawTerm.exe", fake_pe(0xAA64), "PE machine"),
-            ("zzclawterm-mcp.exe", fake_pe(0xAA64), "PE machine"),
+            ("NyaTerm.exe", fake_pe(0xAA64), "PE machine"),
+            ("nyaterm-mcp.exe", fake_pe(0xAA64), "PE machine"),
             ("conpty/x64/conpty.dll", fake_pe(0xAA64), "ConPTY PE machine"),
             ("VERSION", b"2.0.1\n", "installed version"),
         ):

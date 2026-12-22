@@ -21,7 +21,7 @@ class AppImageDependencyTests(unittest.TestCase):
     def test_missing_openssl_fails_even_when_ldd_exits_successfully(self):
         with mock.patch.object(subprocess, "check_output", return_value="libssl.so.3 => not found\n"):
             with self.assertRaisesRegex(RuntimeError, "unresolved dependency libssl.so.3"):
-                linux_appimage.dependencies(Path("zzclawterm"))
+                linux_appimage.dependencies(Path("nyaterm"))
 
     def test_dependency_paths_can_contain_spaces(self):
         with tempfile.TemporaryDirectory(prefix="appimage libraries ") as directory:
@@ -29,7 +29,7 @@ class AppImageDependencyTests(unittest.TestCase):
             library.touch()
             output = f"libcrypto.so.3 => {library} (0x1234)\n"
             with mock.patch.object(subprocess, "check_output", return_value=output):
-                self.assertEqual(linux_appimage.dependencies(Path("zzclawterm")), {library.name: library})
+                self.assertEqual(linux_appimage.dependencies(Path("nyaterm")), {library.name: library})
 
     def test_build_shell_cannot_mask_missing_package_dependencies(self):
         overrides = {"LD_LIBRARY_PATH": "/build/lib", "LD_PRELOAD": "build.so", "LD_AUDIT": "audit.so"}
@@ -42,8 +42,8 @@ class AppImageDependencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             with mock.patch.object(linux_appimage, "dependencies", return_value={}):
-                linux_appimage.bundle_openssl(root, [root / "usr/bin/zzclawterm"])
-                linux_appimage.verify_openssl(root, [root / "usr/bin/zzclawterm"], 62)
+                linux_appimage.bundle_openssl(root, [root / "usr/bin/nyaterm"])
+                linux_appimage.verify_openssl(root, [root / "usr/bin/nyaterm"], 62)
             self.assertFalse((root / "usr/lib").exists())
 
 
@@ -53,12 +53,12 @@ class AppImageDependencyTests(unittest.TestCase):
 )
 class AppImageRuntimeTests(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix="zzclawterm appimage ")
+        temporary = tempfile.TemporaryDirectory(prefix="nyaterm appimage ")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.build = self.root / "build"
         self.build.mkdir()
-        self.appdir = self.root / "ZzClawTerm.AppDir"
+        self.appdir = self.root / "NyaTerm.AppDir"
         (self.appdir / "usr/bin").mkdir(parents=True)
         # A private ABI avoids accidentally passing with the test host's OpenSSL.
         self.crypto = "libcrypto.so.1356"
@@ -72,12 +72,12 @@ class AppImageRuntimeTests(unittest.TestCase):
         actual = self.build / f"{self.crypto}.real"
         (self.build / self.crypto).rename(actual)
         (self.build / self.crypto).symlink_to(actual.name)
-        self.binary = self.appdir / "usr/bin/zzclawterm"
+        self.binary = self.appdir / "usr/bin/nyaterm"
         self.compile("main", '#include <stdio.h>\n#include <stdlib.h>\n'
                      'int fixture_ssl(void); int main(void) { printf("%d\\n", fixture_ssl()); '
                      'return getenv("LD_LIBRARY_PATH") != NULL; }', self.binary,
                      f"-L{self.build}", f"-l:{self.ssl}", f"-Wl,-rpath,{self.build}")
-        self.helper = self.appdir / "usr/bin/zzclawterm-mcp"
+        self.helper = self.appdir / "usr/bin/nyaterm-mcp"
         shutil.copy2(self.binary, self.helper)
         self.executables = [self.binary, self.helper]
         self.machine = elf_machine(self.binary.read_bytes()[:64])
@@ -138,7 +138,7 @@ class AppImageRuntimeTests(unittest.TestCase):
                 ),
                 "2.0.8", "2.0.8",
             )
-        packaged = self.root / "package/ZzClawTerm.AppDir"
+        packaged = self.root / "package/NyaTerm.AppDir"
         executables = [packaged / "usr/bin" / path.name for path in self.executables]
         shutil.rmtree(self.build)
         linux_appimage.verify_openssl(packaged, executables, self.machine)

@@ -32,12 +32,12 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     # A failed rerun must not leave an earlier success report in place.
     (output/'report.json').unlink(missing_ok=True)
-    container = 'zzclawterm-gm-extensions-' + uuid.uuid4().hex[:8]
+    container = 'nyaterm-gm-extensions-' + uuid.uuid4().hex[:8]
     created = False
     def revision():
         return tomllib.loads((ROOT/'Cargo.toml').read_text())['workspace']['dependencies']['russh']['rev']
     pinned_revision = revision()
-    with tempfile.TemporaryDirectory(prefix='zzclawterm-gm-extensions-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='nyaterm-gm-extensions-') as temporary:
         root = Path(temporary)
         keys = root/'keys'
         prepare(keys)
@@ -49,15 +49,15 @@ def main():
             (output/log).write_bytes(result)
         try:
             print('Checking stored imports and public-key copying with production dependencies',flush=True)
-            cargo('zzclawterm-store','ssh_pkcs8_import','import_pkcs8','import.log')
-            cargo('zzclawterm-transport','ssh_gm_extensions','pkcs8_copy','formats.log')
+            cargo('nyaterm-store','ssh_pkcs8_import','import_pkcs8','import.log')
+            cargo('nyaterm-transport','ssh_gm_extensions','pkcs8_copy','formats.log')
             if args.offline:
                 report = {'russh_revision':pinned_revision, 'offline_only':True, 'stored_pkcs8_import_and_copy':'passed'}
                 (output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
                 print(json.dumps(report,indent=2),flush=True)
                 return
             print('Preparing a loopback-only experimental OpenSSH peer',flush=True)
-            run(['docker','run','-d','--name',container,'--label','zzclawterm.test=gm-extensions','-p','127.0.0.1::2223',IMAGE,'sleep','infinity'])
+            run(['docker','run','-d','--name',container,'--label','nyaterm.test=gm-extensions','-p','127.0.0.1::2223',IMAGE,'sleep','infinity'])
             created = True
             def dex(command, **kwargs): return run(['docker','exec','-i',container,*command], **kwargs)
             (output/'install.log').write_bytes(dex(['dnf','--disablerepo=*','--enablerepo=OS','--enablerepo=update','install','-y','openssh-server-9.3p2-11.oe2403','openssh-clients-9.3p2-11.oe2403','openssl','python3','shadow-utils']))
@@ -82,20 +82,20 @@ def main():
             assert len(binding)==1 and binding[0]['HostIp']=='127.0.0.1'
             environment['GM_EXT_PORT'] = binding[0]['HostPort']
             print('Running CBC + PKCS#8 authentication, bulk traffic and rekey',flush=True)
-            cargo('zzclawterm-transport','ssh_gm_extensions','sm4_cbc','live.log')
+            cargo('nyaterm-transport','ssh_gm_extensions','sm4_cbc','live.log')
             host = (keys/'host.pub').read_text().split()[1]
             environment.update({
-                'ZZCLAWTERM_GM_PORT':environment['GM_EXT_PORT'], 'ZZCLAWTERM_GM_HOST_KEY':host,
-                'ZZCLAWTERM_GM_PASSWORD':(keys/'password').read_text(), 'ZZCLAWTERM_GM_CIPHER':'sm4-cbc',
-                'ZZCLAWTERM_TEST_SFTP_HOST':'127.0.0.1', 'ZZCLAWTERM_TEST_SFTP_PORT':environment['GM_EXT_PORT'],
-                'ZZCLAWTERM_TEST_SFTP_USERNAME':'fixture', 'ZZCLAWTERM_TEST_SFTP_PASSWORD':(keys/'password').read_text(),
-                'ZZCLAWTERM_TEST_SFTP_KEY':host, 'ZZCLAWTERM_TEST_SFTP_GM':'1', 'ZZCLAWTERM_TEST_SFTP_GM_CIPHER':'sm4-cbc',
-                'ZZCLAWTERM_TEST_SFTP_ROOT':'/home/fixture',
-                'ZZCLAWTERM_TEST_SFTP_PRIVATE_KEY_FILE':str(keys/'imported/aes256-sha256.der'),
-                'ZZCLAWTERM_TEST_SFTP_KEY_PASSWORD_FILE':str(keys/'password'),
+                'NYATERM_GM_PORT':environment['GM_EXT_PORT'], 'NYATERM_GM_HOST_KEY':host,
+                'NYATERM_GM_PASSWORD':(keys/'password').read_text(), 'NYATERM_GM_CIPHER':'sm4-cbc',
+                'NYATERM_TEST_SFTP_HOST':'127.0.0.1', 'NYATERM_TEST_SFTP_PORT':environment['GM_EXT_PORT'],
+                'NYATERM_TEST_SFTP_USERNAME':'fixture', 'NYATERM_TEST_SFTP_PASSWORD':(keys/'password').read_text(),
+                'NYATERM_TEST_SFTP_KEY':host, 'NYATERM_TEST_SFTP_GM':'1', 'NYATERM_TEST_SFTP_GM_CIPHER':'sm4-cbc',
+                'NYATERM_TEST_SFTP_ROOT':'/home/fixture',
+                'NYATERM_TEST_SFTP_PRIVATE_KEY_FILE':str(keys/'imported/aes256-sha256.der'),
+                'NYATERM_TEST_SFTP_KEY_PASSWORD_FILE':str(keys/'password'),
             })
-            cargo('zzclawterm-transport','ssh_gm_live','gm_terminal_and_exec','terminal.log')
-            cargo('zzclawterm-files','sftp_service_e2e','sftp_service_round_trips_file_manager_operations','sftp.log')
+            cargo('nyaterm-transport','ssh_gm_live','gm_terminal_and_exec','terminal.log')
+            cargo('nyaterm-files','sftp_service_e2e','sftp_service_round_trips_file_manager_operations','sftp.log')
             log = dex(['cat','/lab/sshd-cbc.log'])
             (output/'server.log').write_bytes(log)
             report = {'russh_revision':pinned_revision,'production_dependencies':True,'experimental_peer':True,'reference_sm4_cbc':'passed','pkcs8_and_cbc_live':'passed','server_newkeys_received':log.count(b'SSH2_MSG_NEWKEYS received'),'not_supported':['PBES2 SM4-CBC encryption of PKCS#8','PBKDF2-HMAC-SHA1 PKCS#8 without additional features','SM2 certificates'],'not_verified':['unmodified vendor SM4-CBC sshd','Windows/macOS']}

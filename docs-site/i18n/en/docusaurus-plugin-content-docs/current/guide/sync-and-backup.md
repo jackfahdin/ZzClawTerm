@@ -2,21 +2,17 @@
 
 ## Sync scope and existing field-merge configurations
 
-Cloud Sync uses a fixed scope in both snapshot and field-merge modes: connections and groups, connection icons, proxies and groups, tunnels and groups, quick commands and categories, notes and folders, and custom themes. There are no scope switches. Passwords, private keys, OTP, AI configuration and keys, shortcuts, host trust and appearance preferences stay on each device. New devices need local authentication setup.
+The basic sync scope includes connections and groups, connection icons, proxies and groups, tunnels and groups, quick commands and categories, notes and folders, and custom themes. Passwords, private keys, OTP, AI configuration and keys, shortcuts, host trust and appearance preferences stay on each device by default. Set up any authentication data that did not sync on the new device.
 
 The settings page no longer shows the version introduction or mode selector. Snapshot mode remains the default. Existing field-merge configurations retain their mode and support Local Directory, WebDAV, S3, Google Drive, OneDrive and Aliyun Drive. Click Push Now or Pull Now to prepare a preview, review and resolve conflicts in Conflict Handling, then click Confirm, apply and publish to synchronize. Independent fields merge automatically; conflicting fields and concurrent deletion/editing retain candidates for local resolution. Missing local credentials or changes redirecting an existing secret defer the affected fields.
 
-New field publications use schema 5 under `sync/v5/`. New sync snapshots use Sync schema 4; full `.zz` backups retain schema 3 and their complete data contract. All participating devices must upgrade. The first field confirmation creates and verifies an encrypted `cloud-sync-v3-safety-<id>.zz` backup. Old cloud publications and local replicas remain migration inputs; old scope settings remain readable but do not control sync. Only core values enter new publications, while causal references, core conflicts and deletions remain intact. Old pending payloads are retained and never retried in the new space. Later legacy writes require a manual import preview.
+New field publications use schema 5 under `sync/v5/`. New sync snapshots use Sync schema 4; full `.nya` backups retain schema 3 and their complete data contract. All participating devices must upgrade. The first field confirmation creates and verifies an encrypted `cloud-sync-v3-safety-<id>.nya` backup. Old cloud publications and local replicas remain migration inputs; old scope settings remain readable but do not control sync. Only core values enter new publications, while causal references, core conflicts and deletions remain intact. Old pending payloads are retained and never retried in the new space. Later legacy writes require a manual import preview.
 
-Apply and publication retain the existing workflow: business changes commit atomically, then immutable ciphertext is published and read back. Failure retains a pending publication for exact-byte retry. Password changes publish and verify a new `rotation-<id>` subspace before switching the local password and namespace. Other devices must use the new password and namespace. `.zz` backup/restore continues to include credentials, secrets and settings independently of cloud sync.
+Apply and publication retain the existing workflow: business changes commit atomically, then immutable ciphertext is published and read back. Failure retains a pending publication for exact-byte retry. Password changes publish and verify a new `rotation-<id>` subspace before switching the local password and namespace. Other devices must use the new password and namespace. `.nya` backup/restore continues to include credentials, secrets and settings independently of cloud sync.
 
 The sections below describe snapshot mode and provider setup.
 
-After V3 migration, changing the master password in Security first publishes and verifies a new `rotation-<id>` subspace, then atomically switches the password, remote namespace and local replicas. Failure or a local edit during upload retains the old password and space; retries reuse persisted ciphertext. The old space remains intact. Other devices must join using the new namespace and password. Save cloud account/scope changes separately from password changes. A master password cannot be disabled directly while V4 replicas exist.
-
-The sections below describe the retained legacy snapshot protocol and provider setup. `.zz` remains an independent backup and carries no V4 writer identity, publication history or replica.
-
-ZzClawTerm's **Cloud Sync** capability is not remote file transfer. It syncs portable application configuration through one encrypted current snapshot in remote storage.
+NyaTerm's **Cloud Sync** synchronizes encrypted application configuration across devices.
 
 Remote storage uses immutable snapshots and independent device commits:
 
@@ -27,9 +23,9 @@ Remote storage uses immutable snapshots and independent device commits:
 
 Simultaneous device uploads preserve both commits. A subsequent check detects concurrent branches and asks you to choose local or cloud explicitly. Providers with delayed visibility may reveal the conflict on a later check. Causal records, rather than device wall clocks, determine which changes supersede others.
 
-Local `.zz` export / import remains the backup and migration path. Maintenance retains referenced device snapshots, unresolved branches, and staged uploads while collecting eligible older snapshots. It does not delete existing `backups/` objects. Retained sync snapshots do not replace independent backups.
+Local `.nya` export / import remains the backup and migration path. Maintenance retains referenced device snapshots, unresolved branches, and staged uploads while collecting eligible older snapshots. It does not delete existing `backups/` objects. Retained sync snapshots do not replace independent backups.
 
-ZzClawTerm currently supports these remote storage provider types:
+NyaTerm currently supports these remote storage provider types:
 
 - **WebDAV**
 - **S3-compatible** storage
@@ -45,7 +41,7 @@ Before using **Settings → Cloud Sync**, you must first set a **Master Password
 
 New encrypted snapshots use Argon2id with a random salt and AES-256-GCM. The version header, KDF parameters, salt, and nonce are authenticated along with the payload.
 
-Existing ZzClawTerm and Dragonfly ciphertext remains readable. The next actual upload or explicit overwrite writes the new envelope; an unchanged-content check does not rewrite old ciphertext. Upgrade every participating device before publishing new-format snapshots: older clients cannot decrypt them or participate in the new concurrency protocol. Keep a local `.zz` backup before upgrading.
+Existing NyaTerm and Dragonfly ciphertext remains readable. The next actual upload or explicit overwrite writes the new envelope; an unchanged-content check does not rewrite old ciphertext. Upgrade every participating device before publishing new-format snapshots: older clients cannot decrypt them or participate in the new concurrency protocol. Keep a local `.nya` backup before upgrading.
 
 An old sync baseline cannot prove that all entities are unchanged. The first check after upgrade can therefore require explicit conflict resolution, protecting VNC trust records and extension data omitted by the historical change hash.
 
@@ -88,7 +84,7 @@ No matter which provider you use, start by checking these fields:
 These have specific meanings:
 
 - **Device Name** is written into snapshot metadata so you can tell which device uploaded it
-- **Remote Namespace** is the top-level path prefix ZzClawTerm uses for the cloud sync snapshot inside the selected provider
+- **Remote Namespace** is the top-level path prefix NyaTerm uses for the cloud sync snapshot inside the selected provider
 
 ### WebDAV
 
@@ -99,7 +95,7 @@ When the provider is **WebDAV**, you will typically configure:
 - **Username**
 - **Password**
 
-WebDAV authentication supports both **Basic** and **Digest** auth. ZzClawTerm switches to Digest when the server requires it, improving compatibility with NAS / gateways that mandate Digest.
+WebDAV authentication supports both **Basic** and **Digest** auth. NyaTerm switches to Digest when the server requires it, improving compatibility with NAS / gateways that mandate Digest.
 
 ### S3-compatible storage
 
@@ -116,7 +112,7 @@ When the provider is **S3-compatible**, you will typically configure:
 
 ### Gitee Snippet
 
-When the provider is **Gitee Snippet**, ZzClawTerm stores encrypted cloud sync objects in a Gitee code snippet.
+When the provider is **Gitee Snippet**, NyaTerm stores encrypted cloud sync objects in a Gitee code snippet.
 
 Gitee's file-count limit includes snapshots, device commits, and pending markers. Many devices or unresolved branches may require a new snippet or another provider; synchronization never deletes unresolved branches to make room.
 
@@ -127,7 +123,7 @@ You will typically configure:
 
 ### GitHub Gist
 
-When the provider is **GitHub Gist**, ZzClawTerm authorizes GitHub with device flow and stores encrypted cloud sync objects in a private Gist.
+When the provider is **GitHub Gist**, NyaTerm authorizes GitHub with device flow and stores encrypted cloud sync objects in a private Gist.
 
 You will typically:
 
@@ -135,11 +131,11 @@ You will typically:
 - enter the device code on the GitHub authorization page
 - grant the `gist` scope
 
-During the GitHub device-flow authorization, ZzClawTerm creates and fills in a private Gist when no Gist ID is configured. When a Gist ID already exists, it validates and reuses that Gist.
+During the GitHub device-flow authorization, NyaTerm creates and fills in a private Gist when no Gist ID is configured. When a Gist ID already exists, it validates and reuses that Gist.
 
 ### Google Drive / OneDrive / AliyunDrive
 
-When the provider is **Google Drive**, **OneDrive**, or **AliyunDrive**, ZzClawTerm uses native desktop HTTP adapters to access the selected drive service.
+When the provider is **Google Drive**, **OneDrive**, or **AliyunDrive**, NyaTerm uses native desktop HTTP adapters to access the selected drive service.
 
 The current implementation expects OAuth credentials to be entered manually:
 
@@ -167,7 +163,7 @@ A good habit is to run **Test Connection** before enabling any automatic strateg
 
 ### Check on startup
 
-When enabled, ZzClawTerm checks the remote provider during startup to see whether a newer sync snapshot already exists.
+When enabled, NyaTerm checks the remote provider during startup to see whether a newer sync snapshot already exists.
 
 Typical outcomes include:
 
@@ -180,13 +176,13 @@ All providers, including GitHub Gist, also check every 15 minutes and when a win
 
 ### Auto-pull remote changes
 
-When **Auto Pull Remote Changes** is enabled, if startup check or sync check finds that only the remote side changed, ZzClawTerm automatically pulls and applies the current remote snapshot.
+When **Auto Pull Remote Changes** is enabled, if startup check or sync check finds that only the remote side changed, NyaTerm automatically pulls and applies the current remote snapshot.
 
-This only handles cases with no unsynchronized local changes. Active sessions and unsaved settings drafts defer application until it is safe. If both local and remote changed, ZzClawTerm still enters conflict state instead of choosing one side automatically.
+This only handles cases with no unsynchronized local changes. Active sessions and unsaved settings drafts defer application until it is safe. If both local and remote changed, NyaTerm still enters conflict state instead of choosing one side automatically.
 
 ### Auto-push after local changes
 
-When enabled, ZzClawTerm automatically pushes a snapshot after supported local configuration changes are saved, using a debounce window.
+When enabled, NyaTerm automatically pushes a snapshot after supported local configuration changes are saved, using a debounce window.
 
 You can control:
 
@@ -228,7 +224,7 @@ A typical example looks like this:
 - Device B already pushed a newer sync snapshot to the cloud
 - Device A then tries to push or performs a startup check and discovers both sides changed
 
-When this happens, ZzClawTerm can show conflict details such as:
+When this happens, NyaTerm can show conflict details such as:
 
 - local snapshot hash
 - remote revision
@@ -268,7 +264,7 @@ Device commits and causal records preserve concurrent branches. Explicitly choos
 
 Both modes sync connections and groups, connection icons, proxies and groups, tunnels and groups, quick commands and categories, notes and folders, and custom themes.
 
-Passwords, private keys, OTP, AI configuration and keys, shortcuts, trusted hosts, appearance preferences, history, device paths and window state remain local. Selecting a theme remains local even though custom theme definitions sync. Use a full encrypted `.zz` backup to migrate secrets and application settings.
+Passwords, private keys, OTP, AI configuration and keys, trusted hosts, appearance preferences, history, device paths and window state remain local by default. Enable **Keybindings (separate for each platform)** to sync custom and disabled shortcuts between devices on the same platform. Selecting a theme remains local even though custom theme definitions sync. Use a full encrypted `.nya` backup to migrate secrets and application settings.
 
 ## Recommended first-time setup order
 
@@ -298,7 +294,7 @@ If your main question is "what happened recently?", start with the workspace **C
 
 :::tip Practical advice
 - When connecting a new provider for the first time, run **Test Connection** before enabling automatic strategies.
-- Before making large changes to connections, OTP, or quick commands, use local `.zz` export if you need a rollback point.
+- Before making large changes to connections, OTP, or quick commands, use local `.nya` export if you need a rollback point.
 - If you switch between devices often, keep a clear device-name convention and a predictable remote-namespace strategy.
 :::
 

@@ -1,0 +1,77 @@
+[package]
+name = "nyaterm-browser"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Browser connection contract: helper IPC, viewport sync and helper supervision"
+
+[[example]]
+name = "macos_host"
+test = true
+
+[dependencies]
+nyaterm-native-protocol.workspace = true
+uuid.workspace = true
+zeroize.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }
+
+# macOS hosts WKWebView in process: an NSView cannot be shared between
+# processes, so the supervisor's worker thread drives a webview that lives in
+# the application instead of spawning the helper executable.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-core-foundation = { version = "0.3", features = ["CFArray", "CFData"] }
+objc2-foundation = { version = "0.3", features = [
+    "NSArray",
+    "NSError",
+    "NSKeyValueObserving",
+    "NSProcessInfo",
+    "NSURL",
+    "NSURLAuthenticationChallenge",
+    "NSURLCredential",
+    "NSURLProtectionSpace",
+    "NSURLRequest",
+    "NSURLSession",
+    "NSString",
+    "NSUUID",
+] }
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSEvent", "NSResponder", "NSView", "NSWindow"] }
+objc2-web-kit = { version = "0.3", features = [
+    "objc2-app-kit",
+    "WKFindConfiguration",
+    "WKFindResult",
+    "WKFrameInfo",
+    "WKNavigation",
+    "WKNavigationAction",
+    "WKNavigationDelegate",
+    "WKNavigationResponse",
+    "WKPreferences",
+    "WKSecurityOrigin",
+    "WKUserContentController",
+    "WKWebView",
+    "WKWebViewConfiguration",
+    "WKWebsiteDataRecord",
+    "WKWebsiteDataStore",
+] }
+objc2-security = { version = "0.3", features = [
+    "SecCertificate",
+    "SecTrust",
+    "SecPolicy",
+] }
+block2 = "0.6"
+dispatch2 = "0.3"
+sha2.workspace = true

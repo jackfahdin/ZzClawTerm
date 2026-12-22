@@ -3,6 +3,9 @@ name: Native packages
 on:
   workflow_call:
     inputs:
+      labels:
+        description: JSON list of native platforms to rebuild during recovery
+        type: string
       source_sha:
         required: true
         type: string
@@ -18,6 +21,11 @@ on:
       artifact_prefix:
         required: true
         type: string
+      self_hosted_linux:
+        description: Use the Ubuntu 22.04 NyaTerm Linux runners for tag releases
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -25,25 +33,35 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: '0'
-  ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
+  NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
 
 jobs:
   package:
     name: Package ${{ matrix.label }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    runs-on: >-
+      ${{ inputs.self_hosted_linux && matrix.label == 'linux-x64' && fromJSON('["self-hosted", "Linux", "X64", "nyaterm-x64"]') ||
+          inputs.self_hosted_linux && matrix.label == 'linux-arm64' && fromJSON('["self-hosted", "Linux", "ARM64", "nyaterm-arm64"]') ||
+          fromJSON('{"macos-arm64":"macos-15","macos-x64":"macos-15-intel","linux-x64":"ubuntu-22.04","linux-arm64":"ubuntu-22.04-arm","windows-x64":"windows-2025","windows-arm64":"windows-2025"}')[matrix.label] }}
+    timeout-minutes: ${{ matrix.label == 'macos-x64' && 120 || 90 }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { label: macos-arm64, os: macos-15, target: aarch64-apple-darwin }
-          - { label: macos-x64, os: macos-15-intel, target: x86_64-apple-darwin }
-          # Keep the x64 glibc floor at 2.35 while ubuntu-22.04 is supported.
-          - { label: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
-          - { label: linux-arm64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
-          - { label: windows-x64, os: windows-2025, target: x86_64-pc-windows-msvc }
-          - { label: windows-arm64, os: windows-2025, target: aarch64-pc-windows-msvc }
+        label: ${{ fromJSON(inputs.labels || '["macos-arm64","macos-x64","linux-x64","linux-arm64","windows-x64","windows-arm64"]') }}
+    env:
+      TARGET: >-
+        ${{ fromJSON('{"macos-arm64":"aarch64-apple-darwin","macos-x64":"x86_64-apple-darwin",
+        "linux-x64":"x86_64-unknown-linux-gnu","linux-arm64":"aarch64-unknown-linux-gnu",
+        "windows-x64":"x86_64-pc-windows-msvc","windows-arm64":"aarch64-pc-windows-msvc"}')[matrix.label] }}
     steps:
+      - name: Verify self-hosted Linux build environment
+        if: inputs.self_hosted_linux && runner.os == 'Linux'
+        shell: bash
+        run: |
+          . /etc/os-release
+          if [[ "$ID" != 'ubuntu' || "$VERSION_ID" != '22.04' ]]; then
+            echo '::error::Linux release runners must use Ubuntu 22.04 to preserve the glibc 2.35 baseline.'
+            exit 1
+          fi
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -71,15 +89,15 @@ jobs:
           kind = os.environ['RELEASE_TYPE']
           if kind not in ('release', 'snapshot') or version != os.environ['VERSION']:
               raise SystemExit('invalid package version or release type')
-          label, prefix = ('main-snapshot', 'main-snapshot') if kind == 'snapshot' else (version, 'ZzClawTerm')
+          label, prefix = ('main-snapshot', 'main-snapshot') if kind == 'snapshot' else (version, 'NyaTerm')
           if os.environ['ARTIFACT_VERSION'] != label or os.environ['ARTIFACT_PREFIX'] != prefix:
               raise SystemExit('package filename contract mismatch')
           PY
       - name: Set up Rust
         uses: ./.github/actions/setup-rust
         with:
-          targets: ${{ matrix.target }}
-          cache-key: package-${{ inputs.release_type }}-${{ matrix.target }}
+          targets: ${{ env.TARGET }}
+          cache-key: package-${{ inputs.release_type }}-${{ env.TARGET }}
           cache-on-failure: 'true'
           save-cache: always
       - name: Install Linux system dependencies
@@ -90,16 +108,14 @@ jobs:
       - name: Install AppImage tooling
         if: runner.os == 'Linux'
         shell: bash
-        env:
-          TARGET: ${{ matrix.target }}
         run: bash scripts/ci/install-appimagetool.sh "${TARGET}"
       - name: Test AppImage runtime bundling
         if: runner.os == 'Linux'
         run: python -m unittest scripts.tests.test_linux_appimage -v
-      - name: Install Inno Setup
+      - name: Install NSIS
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./scripts/ci/install-innosetup.ps1
+        run: ./scripts/ci/install-nsis.ps1
       - name: Install .NET for WiX
         if: runner.os == 'Windows' && inputs.release_type == 'release' && !contains(inputs.version, '-')
         uses: actions/setup-dotnet@v4
@@ -120,19 +136,17 @@ jobs:
         shell: bash
         env:
           APPIMAGE_EXTRACT_AND_RUN: ${{ runner.os == 'Linux' && '1' || '' }}
-          ZZCLAWTERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
-          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
-          ZZCLAWTERM_VERSION: ${{ inputs.version }}
-          TARGET: ${{ matrix.target }}
+          NYATERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
+          NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
+          NYATERM_VERSION: ${{ inputs.version }}
         run: python scripts/release/package_native.py "${TARGET}"
       - name: Package native application (Windows MSVC)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          ZZCLAWTERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
-          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
-          ZZCLAWTERM_VERSION: ${{ inputs.version }}
-          TARGET: ${{ matrix.target }}
+          NYATERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
+          NYATERM_GITHUB_GIST_CLIENT_ID: ${{ vars.NYATERM_GITHUB_GIST_CLIENT_ID }}
+          NYATERM_VERSION: ${{ inputs.version }}
         run: |
           # Git Bash prepends Git's /usr/bin/link.exe, shadowing MSVC's linker.
           # Preserve the PATH configured by ilammy/msvc-dev-cmd for Rust builds.
@@ -141,18 +155,27 @@ jobs:
             throw "Expected Visual Studio MSVC linker, got: $linker"
           }
           Write-Host "Using MSVC linker: $linker"
-          python scripts/release/package_native.py "$env:TARGET" --windows-installer=inno
+          python scripts/release/package_native.py "$env:TARGET"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native package
         shell: bash
         env:
-          TARGET: ${{ matrix.target }}
           VERSION: ${{ inputs.version }}
           ARTIFACT_VERSION: ${{ inputs.artifact_version }}
         run: >-
           python scripts/release/verify_native_package.py
-          --target "${TARGET}" --version "${VERSION}" --windows-installer=inno
+          --target "${TARGET}" --version "${VERSION}"
           --artifact-version "${ARTIFACT_VERSION}" --dist dist
+      - name: Test macOS updater against packaged archive
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          ARTIFACT_VERSION: ${{ inputs.artifact_version }}
+        run: |
+          arch=x64
+          if [[ "${TARGET}" == 'aarch64-apple-darwin' ]]; then arch=arm64; fi
+          export NYATERM_TEST_MACOS_ARCHIVE="${PWD}/dist/NyaTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz"
+          cargo test -p nyaterm-updater --lib --locked macos_release_archive_validation -- --ignored
       # Run host tests even when the package contains ARM64 executables.
       - name: Configure MSVC for host tests
         if: runner.os == 'Windows'
@@ -163,21 +186,19 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          TARGET: ${{ matrix.target }}
           VERSION: ${{ inputs.version }}
           ARTIFACT_VERSION: ${{ inputs.artifact_version }}
         run: |
           $arch = if ($env:TARGET -eq 'aarch64-pc-windows-msvc') { 'arm64' } else { 'x64' }
-          $env:ZZCLAWTERM_TEST_PORTABLE_ARCH = if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' }
-          $env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/ZzClawTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
-          cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
+          $env:NYATERM_TEST_PORTABLE_ARCH = if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' }
+          $env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/NyaTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
+          cargo test -p nyaterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
       - name: Record package provenance
         shell: bash
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           VERSION: ${{ inputs.version }}
           ARTIFACT_VERSION: ${{ inputs.artifact_version }}
-          TARGET: ${{ matrix.target }}
         run: >-
           python scripts/release/release_provenance.py record
           --dist dist --records provenance --source-sha "${SOURCE_SHA}"
@@ -199,3 +220,4 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: ${{ inputs.release_type == 'snapshot' && 7 || 30 }}
+

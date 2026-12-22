@@ -1,18 +1,23 @@
 # Ubuntu 20.04 兼容精简包
 
-此包在 Ubuntu 20.04 x86-64 原生构建。主包包含应用、MCP 和 OpenGL 运行库；RDP/VNC/Android/SPICE 组件独立分发。所有可执行文件及组件运行库都经过
+此包在 Ubuntu 20.04 x86-64 或 ARM64 原生构建，请按目标电脑架构选择文件名中的
+`x64` 或 `arm64` 包（不支持 32 位 ARM）。主包包含应用、MCP 和 OpenGL 运行库；
+RDP/VNC/Android/SPICE 组件独立分发，需对应架构和 `glibc-2.31` 运行时的签名组件。
+主包可执行文件经过
 GLIBC ≤ 2.31、GLIBCXX ≤ 3.4.28、CXXABI ≤ 1.3.12 检查，以及 focal 上的
 `ldd -r` 检查。附带独立的 OpenGL 软件渲染库及其所需 C++ 库，所有附带库也检查
 GLIBC ≤ 2.31。不替换系统 glibc、动态加载器、GTK 或显卡驱动。
 
 ## 使用
 
-1. 在摆渡前和摆渡后，在压缩包所在目录执行 `sha256sum -c *.tar.gz.sha256`。
+1. 从同一版本的 Release 下载统一校验文件 `SHA256SUMS`，与压缩包一起携带。
+   在摆渡前和摆渡后，在压缩包所在目录执行 `sha256sum --ignore-missing -c SHA256SUMS`，
+   确认所用压缩包显示 `OK`。独立 Actions 构建需自行记录并比对包的 SHA-256。
 2. 解压到当前用户可写目录，例如 `~/apps/`。无需 root、apt、Rust、Python、FUSE
    即可启动主程序。使用 RDP Builtin、VNC、Android 或 SPICE 时，通过插件面板下载对应组件。
-   离线使用需提前携带同一次构建的四个签名组件 ZIP，并在插件面板导入所需组件。
+   离线使用需提前携带对应架构及运行时的签名组件 ZIP，并在插件面板导入所需组件。
 3. 从目标电脑的 X11 桌面终端进入解压目录，执行 `bash diagnose.sh`。
-4. 执行 **`./start-zzclawterm.sh`**，默认使用系统图形栈，优先选择可用的硬件 GPU。
+4. 执行 **`./start-nyaterm.sh`**，默认使用系统图形栈，优先选择可用的硬件 GPU。
    首次启动会在包内生成 `data/`，包含设置和凭据，迁移前请备份。
    更新兼容包时关闭应用，仅替换程序文件，保留原有 `data/`。
 
@@ -24,15 +29,15 @@ SPICE 所需解码器、认证和视频模块随独立 SPICE 组件安装，无�
 来源文件。剪贴簿、文件传送和动态分辨率需要客体安装 SPICE agent。无 agent 的
 控制台可点击捕获鼠标，按 Shift+F12 释放；宿主截获的快捷键可通过“发送组合键”发送。
 
-新构建的 deb 使用独立的 `~/.zzclawterm-compat/`，预览版使用
-`~/.zzclawterm-compat-preview/`；缓存、日志、单实例锁和 MCP 发现文件也隔离。
+新构建的 deb 使用独立的 `~/.nyaterm-compat/`，预览版使用
+`~/.nyaterm-compat-preview/`；缓存、日志、单实例锁和 MCP 发现文件也隔离。
 旧兼容 deb 曾与标准版共享目录，升级后首次启动新目录为空。请关闭两种版本，
 从旧版导出备份，再通过新版备份/恢复界面导入。程序不会自动复制或修改旧目录。
 不要用软链接共享配置，也不要复制正在使用的数据库；只恢复目标版本支持的备份。
 便携版仍使用包内 `data/`。标准版与兼容版可以各用自己的数据同时运行。
 
-本构建已在编译时禁用标准发行渠道的更新检查和下载。升级请手动安装同一兼容
-构建流程产生的新包，避免误装要求更高 glibc 的标准 Linux 包。
+新 deb 安装版仅选择同架构的 glibc231 兼容更新。便携版请手动替换同架构的新兼容包，
+避免误装要求更高 glibc 的标准 Linux 包。
 
 ## 图形与功能边界
 
@@ -43,14 +48,14 @@ SPICE 所需解码器、认证和视频模块随独立 SPICE 组件安装，无�
 如驱动初始化失败或需要离线 CPU 回退，可选择：
 
 ```sh
-./start-zzclawterm.sh --software
+./start-nyaterm.sh --software
 # 或
-ZZCLAWTERM_RENDERER=software ./start-zzclawterm.sh
+NYATERM_RENDERER=software ./start-nyaterm.sh
 ```
 
-安装 deb 后，普通入口 `zzclawterm-compat` 默认走 GPU／系统驱动路径；CPU 回退使用
-`zzclawterm-compat --software`，或桌面入口右键菜单中的“使用 CPU 软件渲染启动”。
-`ZZCLAWTERM_RENDERER=gpu` 或首个参数 `--gpu` 可显式选择系统路径；首个命令行选择优先于环境变量。
+安装 deb 后，普通入口 `nyaterm-compat` 默认走 GPU／系统驱动路径；CPU 回退使用
+`nyaterm-compat --software`，或桌面入口右键菜单中的“使用 CPU 软件渲染启动”。
+`NYATERM_RENDERER=gpu` 或首个参数 `--gpu` 可显式选择系统路径；首个命令行选择优先于环境变量。
 程序报错后如需 CPU 回退，请用上述入口重新启动，不会因普通退出码自动重启应用。
 
 只有软件模式会加载包内 Mesa／llvmpipe，强制 CPU OpenGL 并禁用 Vulkan，无需 NVIDIA
@@ -63,9 +68,9 @@ RDP/VNC 连接及退出；现有 Xvfb 冒烟结果不代表这些真机功能均
 不要混用从其他发行版复制的 NVIDIA `.so`，也不要通过升级系统 libc 解决驱动错误。
 
 本行为适用于本次源码生成的新包；已发布的 `compat-glibc231-2.0.1` 附件保持原样。
-旧便携包可直接执行 `./zzclawterm` 使用系统驱动。要更新默认入口，先关闭应用、备份旧脚本，
-仅替换本次的 `start-zzclawterm.sh` 并设置 0755，保留原有二进制、`opengl/` 和 `data/`。
-已安装版对应脚本位于 `/opt/zzclawterm-compat/start-zzclawterm.sh`；新的桌面回退菜单随新 deb 安装。
+旧便携包可直接执行 `./nyaterm` 使用系统驱动。要更新默认入口，先关闭应用、备份旧脚本，
+仅替换本次的 `start-nyaterm.sh` 并设置 0755，保留原有二进制、`opengl/` 和 `data/`。
+已安装版对应脚本位于 `/opt/nyaterm-compat/start-nyaterm.sh`；新的桌面回退菜单随新 deb 安装。
 
 `diagnose.sh` 会在相应工具已安装时显示驱动、OpenGL 和 Vulkan 信息；缺少诊断工具
 不等于驱动不可用。若无图形驱动或发生渲染错误，请保留脱敏后的启动日志及驱动版本。

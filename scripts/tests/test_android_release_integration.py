@@ -73,14 +73,14 @@ class AndroidReleaseTests(unittest.TestCase):
                 subprocess.run(["cc", "-shared", "-fPIC", str(source), "-Wl,-soname," + name,
                                 "-o", str(libraries / name)], check=True)
             source.write_text("void probe(void); int main(void) { probe(); return 0; }\n")
-            helper = root / "zzclawterm-android-helper"
+            helper = root / "nyaterm-android-helper"
             subprocess.run(["cc", str(source), "-L" + str(libraries), "-l:libavcodec.so.62",
                             "-Wl,-rpath,$ORIGIN/android-libs", "-o", str(helper)], check=True)
             (root / "adb").mkdir()
             shutil.copy2("/bin/true", root / "adb/adb")
             dependencies = focal.deb_dependencies([helper])
             self.assertIn("libc6", dependencies)
-            self.assertNotIn("zzclawterm-compat", dependencies)
+            self.assertNotIn("nyaterm-compat", dependencies)
             self.assertNotIn("libavcodec", dependencies)
 
     @unittest.skipUnless(os.name == "posix" and platform.machine() == "x86_64" and all(shutil.which(tool) for tool in
@@ -91,7 +91,7 @@ class AndroidReleaseTests(unittest.TestCase):
             root = Path(directory)
             source = root / "probe.c"
             source.write_text("int main(void) { return 0; }\n")
-            binary = root / "zzclawterm"
+            binary = root / "nyaterm"
             subprocess.run(["cc", "-g", str(source), "-o", str(binary)], check=True)
             original = binary.read_bytes()
             helpers = []
@@ -111,12 +111,12 @@ class AndroidReleaseTests(unittest.TestCase):
             android_resources.assert_not_called()
             artifact = next(dist.glob("*.rpm"))
             payload = verify_native_package.read_rpm_payload(artifact)
-            self.assertEqual(payload["opt/zzclawterm/zzclawterm"], original)
-            self.assertEqual(payload["opt/zzclawterm/zzclawterm-mcp"], original)
+            self.assertEqual(payload["opt/nyaterm/nyaterm"], original)
+            self.assertEqual(payload["opt/nyaterm/nyaterm-mcp"], original)
             for component in ("rdp", "vnc", "spice", "android"):
-                self.assertNotIn(f"opt/zzclawterm/zzclawterm-{component}-helper", payload)
-            self.assertFalse(any(name.startswith(("opt/zzclawterm/adb/", "opt/zzclawterm/android-libs/",
-                                                  "opt/zzclawterm/spice/")) for name in payload))
+                self.assertNotIn(f"opt/nyaterm/nyaterm-{component}-helper", payload)
+            self.assertFalse(any(name.startswith(("opt/nyaterm/adb/", "opt/nyaterm/android-libs/",
+                                                  "opt/nyaterm/spice/")) for name in payload))
 
     def test_old_protoc_gets_optional_flag_without_replacing_system_libraries(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -145,16 +145,18 @@ class AndroidReleaseTests(unittest.TestCase):
                     member.type = kind
                     member.linkname = "../../escape"
                     handle.addfile(member)
-                with mock.patch.object(tarfile, "data_filter", create=True):
-                    del tarfile.data_filter
+                # Hide the feature only from the compatibility probe. Newer
+                # Python versions also use data_filter inside extractall().
+                with mock.patch.object(prepare_android, "tarfile", wraps=tarfile) as legacy_tarfile:
+                    del legacy_tarfile.data_filter
                     with self.subTest(name=name), self.assertRaises(ValueError):
                         prepare_android.extract_tar(archive, root / "output")
             with tarfile.open(archive, "w") as handle:
                 member = tarfile.TarInfo("src/file")
                 member.size = 2
                 handle.addfile(member, io.BytesIO(b"ok"))
-            with mock.patch.object(tarfile, "data_filter", create=True):
-                del tarfile.data_filter
+            with mock.patch.object(prepare_android, "tarfile", wraps=tarfile) as legacy_tarfile:
+                del legacy_tarfile.data_filter
                 self.assertEqual((prepare_android.extract_tar(archive, root / "safe") / "file").read_bytes(), b"ok")
 
     def test_shared_manifest_round_trips_and_detects_modified_adb(self):
@@ -227,10 +229,10 @@ class AndroidReleaseTests(unittest.TestCase):
                         "Name: GLIBC_2.31", interpreter,
                         "(RUNPATH) Library runpath: [" + path + "]\n(NEEDED) Shared library: [libavcodec.so.62]", ""]):
                     if accepted:
-                        focal.audit(binary, android=android)
+                        focal.audit(binary, android=android, machine="x86_64")
                     else:
                         with self.assertRaises(ValueError):
-                            focal.audit(binary, android=android)
+                            focal.audit(binary, android=android, machine="x86_64")
 
 
 if __name__ == "__main__":

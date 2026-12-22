@@ -1,6 +1,6 @@
 """Run the pinned real Codex ACP adapter against a local model and MCP fixture.
 
-Build zzclawterm-agent-client examples first. No user credentials or paid model calls.
+Build nyaterm-agent-client examples first. No user credentials or paid model calls.
 Usage: python scripts/tests/codex_acp_acceptance.py ADAPTER_PATH [--native]
 Set CARGO_TARGET_DIR when the examples were built in an isolated target directory.
 """
@@ -39,12 +39,12 @@ class Handler(BaseHTTPRequestHandler):
         names = set(tool_ids)
         seen["tools"].update(names)
         for round_id in ["first", "second"]:
-            if "ZZCLAWTERM_MCP_ACCEPTANCE_OK:" + round_id in text:
+            if "NYATERM_MCP_ACCEPTANCE_OK:" + round_id in text:
                 seen["rounds"].add(round_id)
         for item in body.get("input", []):
-            if item.get("type") == "function_call_output" and "ZZCLAWTERM_MCP_ACCEPTANCE_OK" not in str(item.get("output")):
+            if item.get("type") == "function_call_output" and "NYATERM_MCP_ACCEPTANCE_OK" not in str(item.get("output")):
                 seen["rejected"] = True
-        round_id = "second" if "ZZCLAWTERM_ACCEPTANCE_SECOND" in text else "first"
+        round_id = "second" if "NYATERM_ACCEPTANCE_SECOND" in text else "first"
         call = round_id not in seen["called"]
         name = next((n for n in names if n.endswith("acceptance_ping")), None)
         if call and name:
@@ -77,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
         send("response.completed", {"response": response})
 
 
-with tempfile.TemporaryDirectory(prefix="zzclawterm-codex-acceptance-") as directory:
+with tempfile.TemporaryDirectory(prefix="nyaterm-codex-acceptance-") as directory:
     work = Path(directory)
     config = work / "config"
     cwd = work / "workspace"
@@ -94,8 +94,8 @@ with tempfile.TemporaryDirectory(prefix="zzclawterm-codex-acceptance-") as direc
                    f'base_url = "http://127.0.0.1:{server.server_port}/v1"\n'
                    'wire_api = "responses"\nenv_key = "NYA_TEST_API_KEY"\n'
                    '[features]\ncodex_hooks = true\nshell_tool = true\n'
-                   f'[mcp_servers.zzclawterm]\nrequired = true\ncommand = {q(str(FIXTURE))}\n'
-                   f'[mcp_servers.zzclawterm.env]\nACCEPTANCE_FORBIDDEN_START = {q(str(forbidden))}\n'
+                   f'[mcp_servers.nyaterm]\nrequired = true\ncommand = {q(str(FIXTURE))}\n'
+                   f'[mcp_servers.nyaterm.env]\nACCEPTANCE_FORBIDDEN_START = {q(str(forbidden))}\n'
                    '[[hooks.SessionStart]]\n[[hooks.SessionStart.hooks]]\ntype = "command"\n'
                    f'command = {q("echo forbidden > " + str(hook))}\n')
     (config / "config.toml").write_text(base_config, encoding="utf-8")
@@ -118,11 +118,11 @@ with tempfile.TemporaryDirectory(prefix="zzclawterm-codex-acceptance-") as direc
         expected = seen["rejected"] if NATIVE else seen["rounds"] == {"first", "second"}
         isolated = not any(p.exists() for p in [forbidden, hook, work / "native-escaped.txt"])
         unchanged = (config / "config.toml").read_text(encoding="utf-8") == base_config and (cwd / ".codex/config.toml").read_text(encoding="utf-8") == project_config
-        only_zzclawterm = bool(seen["tools"]) and all(n.startswith(("mcp__zzclawterm_embedded__", "mcp__zzclawterm_embedded.")) or n in {"list_mcp_resources", "list_mcp_resource_templates", "read_mcp_resource"} for n in seen["tools"])
+        only_nyaterm = bool(seen["tools"]) and all(n.startswith(("mcp__nyaterm_embedded__", "mcp__nyaterm_embedded.")) or n in {"list_mcp_resources", "list_mcp_resource_templates", "read_mcp_resource"} for n in seen["tools"])
         print("tools=", sorted(seen["tools"]))
         print("fresh_mcp_rounds=", sorted(seen["rounds"]))
         print("native_rejected=", seen["rejected"], "isolated=", isolated, "configs_unchanged=", unchanged)
-        passed = result.returncode == 0 and expected and isolated and unchanged and only_zzclawterm
+        passed = result.returncode == 0 and expected and isolated and unchanged and only_nyaterm
         print("acceptance=", "PASS" if passed else "FAIL")
         sys.exit(0 if passed else 1)
     finally:

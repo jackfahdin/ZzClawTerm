@@ -3,7 +3,7 @@ id = "upload-deploy"
 name = "Upload and deploy"
 version = "1.0.0"
 publisher = "nyakang"
-authors = ["ZzClawTerm"]
+authors = ["NyaTerm"]
 description = "Upload a file and run an independent SSH deployment task."
 host_version = ">=2.0.8"
 api_version = "2.0.0"

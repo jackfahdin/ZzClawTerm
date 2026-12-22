@@ -1,7 +1,7 @@
 # SM4-CBC / SM2 PKCS#8 validation record
 
 Validated on Linux x86_64 on 2026-11-29 against the application's production
-dependency pins. The russh fork branch is `zzclawterm`, revision
+dependency pins. The russh fork branch is `nyaterm`, revision
 `34b35b8f888ac40db648248caabe4d20fad4fdef`. Its three separate commits add
 opt-in CBC, SM2 PKCS#8 decoding, and plaintext PKCS#8 handling when a saved
 passphrase exists. The ssh-key revision remains
@@ -14,7 +14,7 @@ passphrase exists. The ssh-key revision remains
 | russh library tests and library Clippy | 252 tests passed; Clippy passed |
 | OpenSSL-generated plain, AES-128/256-CBC + PBKDF2-SHA256, and AES-256-CBC + scrypt keys, each as PEM and DER | All eight stored imports, public-key copies and public-key authentications passed |
 | Wrong/missing passphrase and unsupported PKCS#8 encryption | Expected typed failures passed |
-| CBC reference client/server | Passed before testing ZzClawTerm |
+| CBC reference client/server | Passed before testing NyaTerm |
 | CBC bulk exec | 1 MiB with byte validation for each of the eight imported keys passed |
 | Rekey | Three explicit client rekeys passed; server logged 373 received NEWKEYS messages across the live suite |
 | Terminal and shared exec | Passed across rekey |

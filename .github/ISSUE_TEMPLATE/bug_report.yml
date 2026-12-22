@@ -1,5 +1,5 @@
 name: 🐛 缺陷报告 / Bug report
-description: 报告 ZzClawTerm 的问题 / Report an issue with ZzClawTerm
+description: 报告 NyaTerm 的问题 / Report an issue with NyaTerm
 title: "[Bug]: "
 labels: ["bug"]
 
@@ -15,11 +15,11 @@ body:
     attributes:
       value: |
         此表单仅用于报告缺陷！可使用中文或英文填写。
-        如需提出新功能或改进建议，请使用[功能请求表单](https://github.com/jackfahdin/ZzClawTerm/issues/new?template=feature_request.yml)。
+        如需提出新功能或改进建议，请使用[功能请求表单](https://github.com/nyakang/nyaterm/issues/new?template=feature_request.yml)。
 
         This issue form is for reporting bugs only!
         You may fill out this form in Chinese or English.
-        If you have a feature or enhancement request, please use the [feature request](https://github.com/jackfahdin/ZzClawTerm/issues/new?template=feature_request.yml).
+        If you have a feature or enhancement request, please use the [feature request](https://github.com/nyakang/nyaterm/issues/new?template=feature_request.yml).
 
   - type: textarea
     id: bug
@@ -50,7 +50,7 @@ body:
     validations:
       required: true
     attributes:
-      label: ZzClawTerm 版本 / ZzClawTerm version
+      label: NyaTerm 版本 / NyaTerm version
       placeholder: 例如 / e.g. v1.0.0
 
   - type: dropdown

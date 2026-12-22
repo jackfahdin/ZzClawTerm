@@ -12,32 +12,32 @@ class PluginDependencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "Cargo.toml").write_text(
-                '[workspace.dependencies]\nhidden-transport = { package = "zzclawterm-transport", version = "1" }\n',
+                '[workspace.dependencies]\nhidden-transport = { package = "nyaterm-transport", version = "1" }\n',
                 encoding="utf-8",
             )
             crates = (
-                "zzclawterm-executor", "zzclawterm-host-tools-gpui",
-                "zzclawterm-terminal-gpui", "zzclawterm-terminal-runtime",
-                "zzclawterm-i18n", "zzclawterm-completion-runtime",
-                "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops",
-                "zzclawterm-core", "zzclawterm-android", "zzclawterm-x11", "zzclawterm-mosh",
-                "zzclawterm-transport", "zzclawterm-terminal", "zzclawterm-store", "zzclawterm-sync",
-                "zzclawterm-remote-desktop", "zzclawterm-desktop", "zzclawterm-plugin-api", "zzclawterm-plugin-host",
-                "zzclawterm-mcp-host", "zzclawterm-agent-client",
-                "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client",
+                "nyaterm-executor", "nyaterm-host-tools-gpui",
+                "nyaterm-terminal-gpui", "nyaterm-terminal-runtime",
+                "nyaterm-i18n", "nyaterm-completion-runtime", "nyaterm-automation-runtime",
+                "nyaterm-files", "nyaterm-recording", "nyaterm-remote-ops",
+                "nyaterm-core", "nyaterm-android", "nyaterm-x11", "nyaterm-browser", "nyaterm-mosh", "nyaterm-et",
+                "nyaterm-transport", "nyaterm-terminal", "nyaterm-store", "nyaterm-sync",
+                "nyaterm-remote-desktop", "nyaterm-desktop", "nyaterm-plugin-api", "nyaterm-plugin-host",
+                "nyaterm-mcp-host", "nyaterm-agent-client",
+                "nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client",
             )
             crates = (*crates, *check_architecture.PRESENTATION_DEPENDENCIES)
             for crate in crates:
                 directory = root / "crates" / crate
                 directory.mkdir(parents=True)
-                document = sdk if crate == "zzclawterm-plugin-api" else host if crate == "zzclawterm-plugin-host" else ""
+                document = sdk if crate == "nyaterm-plugin-api" else host if crate == "nyaterm-plugin-host" else ""
                 document = (overrides or {}).get(crate, document)
                 (directory / "Cargo.toml").write_text(document, encoding="utf-8")
             with patch.object(check_architecture, "ROOT", root):
                 return check_architecture.dependency_errors()
 
     def test_feature_presentations_reject_runtime_and_cross_feature_dependencies(self):
-        forbidden = {"zzclawterm-desktop", "zzclawterm-store", "zzclawterm-transport", "gpui-kit", "gpui-base"}
+        forbidden = {"nyaterm-desktop", "nyaterm-store", "nyaterm-transport", "gpui-kit", "gpui-base"}
         for source, extra in check_architecture.PRESENTATION_DEPENDENCIES.items():
             allowed = check_architecture.PRESENTATION_BASE | extra | {"gpui", "gpui-platform"}
             targets = allowed | forbidden | set(check_architecture.PRESENTATION_DEPENDENCIES)
@@ -50,105 +50,111 @@ class PluginDependencyTests(unittest.TestCase):
                             f"crate_boundary: {source} must not depend on {target}"])
 
     def test_executor_and_host_tools_boundaries_include_aliases_and_test_dependencies(self):
-        allowed_host_tools = {"zzclawterm-core", "zzclawterm-executor", "zzclawterm-i18n", "zzclawterm-remote-ops", "zzclawterm-ui", "gpui", "gpui-platform"}
-        packages = allowed_host_tools | {"zzclawterm-desktop", "zzclawterm-store", "zzclawterm-transport", "gpui-kit", "gpui-component", "gpui-base"}
-        for source in ["zzclawterm-executor", "zzclawterm-host-tools-gpui"]:
+        allowed_host_tools = {"nyaterm-core", "nyaterm-executor", "nyaterm-i18n", "nyaterm-remote-ops", "nyaterm-ui", "gpui", "gpui-platform"}
+        packages = allowed_host_tools | {"nyaterm-desktop", "nyaterm-store", "nyaterm-transport", "gpui-kit", "gpui-component", "gpui-base"}
+        for source in ["nyaterm-executor", "nyaterm-host-tools-gpui"]:
             for target in sorted(packages):
                 for section in ["dependencies", "dev-dependencies", "build-dependencies", "target.'cfg(windows)'.dev-dependencies"]:
                     with self.subTest(source=source, target=target, section=section):
                         errors = self.check_dependencies("", "", {source:
                             f'[{section}]\nhidden = {{ package = "{target}", version = "1" }}\n'})
-                        allowed = source == "zzclawterm-host-tools-gpui" and target in allowed_host_tools
+                        allowed = source == "nyaterm-host-tools-gpui" and target in allowed_host_tools
                         self.assertEqual(errors, [] if allowed else [f"crate_boundary: {source} must not depend on {target}"])
             self.assertEqual(self.check_dependencies("", "", {source:
                 '[dev-dependencies]\nhidden-transport.workspace = true\n'}),
-                [f"crate_boundary: {source} must not depend on zzclawterm-transport"])
+                [f"crate_boundary: {source} must not depend on nyaterm-transport"])
 
-    def test_catalog_and_completion_dependencies_include_aliased_dev_and_target_entries(self):
-        for source in ["zzclawterm-i18n", "zzclawterm-mosh", "zzclawterm-completion-runtime"]:
-            for target in ["zzclawterm-core", "zzclawterm-desktop", "zzclawterm-store", "zzclawterm-ui", "zzclawterm-i18n", "zzclawterm-completion-runtime", "gpui_platform"]:
+    def test_catalog_and_runtime_dependencies_include_aliased_dev_and_target_entries(self):
+        runtimes = {"nyaterm-completion-runtime", "nyaterm-automation-runtime"}
+        for source in ["nyaterm-i18n", "nyaterm-mosh", "nyaterm-et", *sorted(runtimes)]:
+            for target in ["nyaterm-core", "nyaterm-desktop", "nyaterm-store", "nyaterm-ui", "nyaterm-i18n", *sorted(runtimes), "gpui_platform"]:
                 for section in ["dependencies", "dev-dependencies", "build-dependencies", "target.'cfg(windows)'.dev-dependencies"]:
                     with self.subTest(source=source, target=target, section=section):
                         errors = self.check_dependencies("", "", {source:
                             f'[{section}]\nhidden = {{ package = "{target}", version = "1" }}\n'})
-                        allowed = source == "zzclawterm-completion-runtime" and target == "zzclawterm-core"
+                        allowed = source in runtimes and target == "nyaterm-core"
                         expected = [] if allowed else [f"crate_boundary: {source} must not depend on {target.replace('_', '-')}" ]
                         self.assertEqual(errors, expected)
             self.assertEqual(self.check_dependencies("", "", {source:
                 '[dev-dependencies]\nhidden-transport.workspace = true\n'}),
-                [f"crate_boundary: {source} must not depend on zzclawterm-transport"])
+                [f"crate_boundary: {source} must not depend on nyaterm-transport"])
+
+        for runtime in sorted(runtimes):
+            self.assertEqual(self.check_dependencies("", "", {"nyaterm-core":
+                f'[dev-dependencies]\nhidden = {{ package = "{runtime}", version = "1" }}\n'}),
+                [f"crate_boundary: nyaterm-core must not depend on {runtime}"])
 
     def test_terminal_runtime_accepts_only_its_four_workspace_dependencies(self):
-        allowed = {"zzclawterm-core", "zzclawterm-terminal", "zzclawterm-transport", "zzclawterm-recording"}
-        for package in sorted(allowed | {"zzclawterm-desktop", "zzclawterm-terminal-gpui", "zzclawterm-ui", "zzclawterm-store", "zzclawterm-files", "gpui-platform"}):
+        allowed = {"nyaterm-core", "nyaterm-terminal", "nyaterm-transport", "nyaterm-recording"}
+        for package in sorted(allowed | {"nyaterm-desktop", "nyaterm-terminal-gpui", "nyaterm-ui", "nyaterm-store", "nyaterm-files", "gpui-platform"}):
             for section in ["dependencies", "dev-dependencies", "build-dependencies", "target.'cfg(windows)'.dev-dependencies"]:
                 with self.subTest(package=package, section=section):
-                    errors = self.check_dependencies("", "", {"zzclawterm-terminal-runtime":
+                    errors = self.check_dependencies("", "", {"nyaterm-terminal-runtime":
                         f'[{section}]\nhidden = {{ package = "{package}", version = "1" }}\n'})
                     self.assertEqual(errors, [] if package in allowed else [
-                        f"crate_boundary: zzclawterm-terminal-runtime must not depend on {package}"])
+                        f"crate_boundary: nyaterm-terminal-runtime must not depend on {package}"])
 
     def test_terminal_runtime_never_becomes_a_lower_level_dependency(self):
-        for crate in ["zzclawterm-core", "zzclawterm-terminal", "zzclawterm-transport", "zzclawterm-recording", "zzclawterm-files", "zzclawterm-remote-ops"]:
+        for crate in ["nyaterm-core", "nyaterm-terminal", "nyaterm-transport", "nyaterm-recording", "nyaterm-files", "nyaterm-remote-ops"]:
             with self.subTest(crate=crate):
                 errors = self.check_dependencies("", "", {crate:
-                    '[dev-dependencies]\nhidden = { package = "zzclawterm-terminal-runtime", version = "1" }\n'})
-                self.assertEqual(errors, [f"crate_boundary: {crate} must not depend on zzclawterm-terminal-runtime"])
+                    '[dev-dependencies]\nhidden = { package = "nyaterm-terminal-runtime", version = "1" }\n'})
+                self.assertEqual(errors, [f"crate_boundary: {crate} must not depend on nyaterm-terminal-runtime"])
 
     def test_guest_and_host_keep_their_allowed_dependencies(self):
         self.assertEqual(self.check_dependencies(
             '[dependencies]\nwit-bindgen = "0.49"\n',
-            '[dependencies]\nzzclawterm-core = "1"\nzzclawterm-store = "1"\nwasmtime = "39"\n',
+            '[dependencies]\nnyaterm-core = "1"\nnyaterm-store = "1"\nwasmtime = "39"\n',
         ), [])
 
     def test_workspace_alias_cannot_hide_sdk_transport_dependency(self):
         errors = self.check_dependencies('[dependencies]\nhidden-transport.workspace = true\n', "")
-        self.assertEqual(errors, ["crate_boundary: zzclawterm-plugin-api must not depend on zzclawterm-transport"])
+        self.assertEqual(errors, ["crate_boundary: nyaterm-plugin-api must not depend on nyaterm-transport"])
 
     def test_target_and_build_aliases_cannot_hide_presentation_dependencies(self):
         errors = self.check_dependencies(
             '[target.\'cfg(windows)\'.dev-dependencies]\npresentation = { package = "gpui-base", version = "1" }\n',
-            '[build-dependencies]\nshell = { package = "zzclawterm-desktop", version = "1" }\n',
+            '[build-dependencies]\nshell = { package = "nyaterm-desktop", version = "1" }\n',
         )
         self.assertCountEqual(errors, [
-            "crate_boundary: zzclawterm-plugin-api must not depend on gpui-base",
-            "crate_boundary: zzclawterm-plugin-host must not depend on zzclawterm-desktop",
+            "crate_boundary: nyaterm-plugin-api must not depend on gpui-base",
+            "crate_boundary: nyaterm-plugin-host must not depend on nyaterm-desktop",
         ])
 
     def test_transport_cannot_depend_on_business_crates_even_through_aliases(self):
-        for crate in ["zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops"]:
+        for crate in ["nyaterm-files", "nyaterm-recording", "nyaterm-remote-ops"]:
             with self.subTest(crate=crate):
-                errors = self.check_dependencies("", "", {"zzclawterm-transport":
+                errors = self.check_dependencies("", "", {"nyaterm-transport":
                     f'[target.\'cfg(windows)\'.dev-dependencies]\nhidden = {{ package = "{crate}", version = "1" }}\n'})
-                self.assertEqual(errors, [f"crate_boundary: zzclawterm-transport must not depend on {crate}"])
+                self.assertEqual(errors, [f"crate_boundary: nyaterm-transport must not depend on {crate}"])
 
     def test_business_crates_remain_independent_and_recording_needs_no_transport(self):
-        for source, target in [("zzclawterm-files", "zzclawterm-remote-ops"),
-                               ("zzclawterm-remote-ops", "zzclawterm-recording"),
-                               ("zzclawterm-recording", "zzclawterm-transport")]:
+        for source, target in [("nyaterm-files", "nyaterm-remote-ops"),
+                               ("nyaterm-remote-ops", "nyaterm-recording"),
+                               ("nyaterm-recording", "nyaterm-transport")]:
             with self.subTest(source=source, target=target):
                 errors = self.check_dependencies("", "", {source:
                     f'[dependencies]\nhidden = {{ package = "{target}", version = "1" }}\n'})
                 self.assertEqual(errors, [f"crate_boundary: {source} must not depend on {target}"])
 
     def test_native_adapters_accept_core_and_network_dependencies(self):
-        for crate in ["zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"]:
+        for crate in ["nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client"]:
             with self.subTest(crate=crate):
                 self.assertEqual(self.check_dependencies("", "", {crate:
-                    '[dependencies]\nzzclawterm-core = "1"\nreqwest = "0.13"\ntokio = "1"\n'}), [])
+                    '[dependencies]\nnyaterm-core = "1"\nreqwest = "0.13"\ntokio = "1"\n'}), [])
 
-    def test_android_and_x11_accept_external_wire_contract_but_reject_application_dependencies(self):
-        allowed = {"zzclawterm-core", "zzclawterm-native-protocol"}
-        for source in ["zzclawterm-android", "zzclawterm-x11"]:
+    def test_native_adapters_accept_external_wire_contract_but_reject_application_dependencies(self):
+        allowed = {"nyaterm-core", "nyaterm-native-protocol"}
+        for source in ["nyaterm-android", "nyaterm-x11", "nyaterm-browser"]:
             self.check_native_wire_dependencies(source, allowed)
 
-        self.assertEqual(self.check_dependencies("", "", {"zzclawterm-ai-client":
-            '[dependencies]\nhidden = { package = "zzclawterm-native-protocol", version = "1" }\n'}),
-            ["crate_boundary: zzclawterm-ai-client must not depend on zzclawterm-native-protocol"])
+        self.assertEqual(self.check_dependencies("", "", {"nyaterm-ai-client":
+            '[dependencies]\nhidden = { package = "nyaterm-native-protocol", version = "1" }\n'}),
+            ["crate_boundary: nyaterm-ai-client must not depend on nyaterm-native-protocol"])
 
     def check_native_wire_dependencies(self, source, allowed):
-        for target in sorted(allowed | {"zzclawterm-desktop", "zzclawterm-transport", "zzclawterm-files",
-                                       "zzclawterm-store", "zzclawterm-ui", "gpui-platform"}):
+        for target in sorted(allowed | {"nyaterm-desktop", "nyaterm-transport", "nyaterm-files",
+                                       "nyaterm-store", "nyaterm-ui", "gpui-platform"}):
             for section in ["dependencies", "dev-dependencies", "build-dependencies",
                             "target.'cfg(windows)'.dependencies",
                             "target.'cfg(windows)'.dev-dependencies",
@@ -160,11 +166,11 @@ class PluginDependencyTests(unittest.TestCase):
                         f"crate_boundary: {source} must not depend on {target}"])
 
     def test_native_adapters_reject_all_other_project_crates_in_every_dependency_category(self):
-        for source in ["zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"]:
-            for target in ["zzclawterm-desktop", "zzclawterm-store", "zzclawterm-ui",
-                           "zzclawterm-transport", "zzclawterm-files", "zzclawterm-sync",
-                           "zzclawterm-recording", "zzclawterm-remote-ops",
-                           *[crate for crate in ["zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"]
+        for source in ["nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client"]:
+            for target in ["nyaterm-desktop", "nyaterm-store", "nyaterm-ui",
+                           "nyaterm-transport", "nyaterm-files", "nyaterm-sync",
+                           "nyaterm-recording", "nyaterm-remote-ops",
+                           *[crate for crate in ["nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client"]
                              if crate != source]]:
                 for section in ["dependencies", "dev-dependencies", "build-dependencies",
                                 "target.'cfg(windows)'.dependencies",
@@ -176,14 +182,14 @@ class PluginDependencyTests(unittest.TestCase):
                         self.assertEqual(errors, [f"crate_boundary: {source} must not depend on {target}"])
 
     def test_workspace_alias_cannot_hide_native_adapter_transport_dependency(self):
-        for crate in ["zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"]:
+        for crate in ["nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client"]:
             with self.subTest(crate=crate):
                 errors = self.check_dependencies("", "", {crate:
                     '[dev-dependencies]\nhidden-transport.workspace = true\n'})
-                self.assertEqual(errors, [f"crate_boundary: {crate} must not depend on zzclawterm-transport"])
+                self.assertEqual(errors, [f"crate_boundary: {crate} must not depend on nyaterm-transport"])
 
     def test_native_adapters_reject_aliased_gpui_platform_and_components(self):
-        for crate in ["zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"]:
+        for crate in ["nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client"]:
             for package in ["gpui", "gpui_platform", "gpui-kit", "gpui-base"]:
                 with self.subTest(crate=crate, package=package):
                     errors = self.check_dependencies("", "", {crate:
@@ -195,13 +201,13 @@ class PluginDependencyTests(unittest.TestCase):
         sections = ["dependencies", "dev-dependencies", "build-dependencies",
                     "target.'cfg(windows)'.dependencies", "target.'cfg(windows)'.dev-dependencies",
                     "target.'cfg(windows)'.build-dependencies"]
-        for source in ["zzclawterm-agent-client", "zzclawterm-mcp-host"]:
-            allowed = {"zzclawterm-core"}
-            if source == "zzclawterm-mcp-host":
-                allowed.add("zzclawterm-mcp-protocol")
-            for target in ["zzclawterm-core", "zzclawterm-mcp-protocol", "zzclawterm-agent-client",
-                           "zzclawterm-mcp-host", "zzclawterm-ai-client", "zzclawterm-desktop",
-                           "zzclawterm-store", "zzclawterm-transport", "zzclawterm-files",
+        for source in ["nyaterm-agent-client", "nyaterm-mcp-host"]:
+            allowed = {"nyaterm-core"}
+            if source == "nyaterm-mcp-host":
+                allowed.add("nyaterm-mcp-protocol")
+            for target in ["nyaterm-core", "nyaterm-mcp-protocol", "nyaterm-agent-client",
+                           "nyaterm-mcp-host", "nyaterm-ai-client", "nyaterm-desktop",
+                           "nyaterm-store", "nyaterm-transport", "nyaterm-files",
                            "gpui", "gpui_platform", "gpui-kit"]:
                 if source == target:
                     continue
@@ -213,23 +219,23 @@ class PluginDependencyTests(unittest.TestCase):
                         self.assertEqual(errors, expected)
             self.assertEqual(self.check_dependencies("", "", {source:
                 '[dev-dependencies]\nhidden-transport.workspace = true\n'}),
-                [f"crate_boundary: {source} must not depend on zzclawterm-transport"])
+                [f"crate_boundary: {source} must not depend on nyaterm-transport"])
 
 
     def test_terminal_presentation_accepts_ui_but_rejects_reverse_dependencies(self):
         for section in ["dependencies", "dev-dependencies", "build-dependencies",
                         "target.'cfg(windows)'.dependencies", "target.'cfg(windows)'.dev-dependencies",
                         "target.'cfg(windows)'.build-dependencies"]:
-            for package in ["zzclawterm-desktop", "zzclawterm-store", "zzclawterm-files",
-                            "zzclawterm-core", "zzclawterm-terminal", "zzclawterm-ui", "gpui"]:
+            for package in ["nyaterm-desktop", "nyaterm-store", "nyaterm-files",
+                            "nyaterm-core", "nyaterm-terminal", "nyaterm-ui", "gpui"]:
                 with self.subTest(section=section, package=package):
-                    errors = self.check_dependencies("", "", {"zzclawterm-terminal-gpui":
+                    errors = self.check_dependencies("", "", {"nyaterm-terminal-gpui":
                         f'[{section}]\nhidden = {{ package = "{package}", version = "1" }}\n'})
-                    expected = [f"crate_boundary: zzclawterm-terminal-gpui must not depend on {package}"] if package in {"zzclawterm-desktop", "zzclawterm-store", "zzclawterm-files"} else []
+                    expected = [f"crate_boundary: nyaterm-terminal-gpui must not depend on {package}"] if package in {"nyaterm-desktop", "nyaterm-store", "nyaterm-files"} else []
                     self.assertEqual(errors, expected)
-        self.assertEqual(self.check_dependencies("", "", {"zzclawterm-terminal-gpui":
+        self.assertEqual(self.check_dependencies("", "", {"nyaterm-terminal-gpui":
             '[dev-dependencies]\nhidden-transport.workspace = true\n'}),
-            ["crate_boundary: zzclawterm-terminal-gpui must not depend on zzclawterm-transport"])
+            ["crate_boundary: nyaterm-terminal-gpui must not depend on nyaterm-transport"])
 
 
 if __name__ == "__main__":

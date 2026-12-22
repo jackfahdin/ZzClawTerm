@@ -14,22 +14,16 @@ import release_channel
 import release_provenance
 
 
-PUBLIC_KEY_PATH = Path(__file__).with_name("updater-public-key.txt")
+# During repair the verifier lives in RUNNER_TEMP; trust the frozen checkout's key.
+PUBLIC_KEY_PATH = Path(release_channel.__file__).with_name("updater-public-key.txt")
 
 
-def verify(
-    directory: Path,
-    records: Path,
-    *,
-    version: str,
-    source_sha: str,
-    run_id: str,
-    base_url: str = generate_release_metadata.R2_BASE_URL,
-) -> None:
-    release_provenance.verify_v2(directory, records, source_sha, version, run_id, include_focal=True)
-    release_channel.validate_candidate(directory, version, base_url=base_url)
+def verify(directory: Path, records: Path, *, version: str, source_sha: str, run_id: str,
+           repair: dict | None = None) -> None:
+    release_provenance.verify_v2(directory, records, source_sha, version, run_id, include_focal=True, repair=repair)
+    release_channel.validate_candidate(directory, version)
     manifest = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
-    with tempfile.TemporaryDirectory(prefix="zzclawterm-candidate-signatures-") as folder:
+    with tempfile.TemporaryDirectory(prefix="nyaterm-candidate-signatures-") as folder:
         public = Path(folder) / "public.key"
         public.write_bytes(PUBLIC_KEY_PATH.read_bytes())
         for platform, template in generate_release_metadata.updater_artifacts(version, include_focal=True).items():
@@ -46,16 +40,10 @@ def main() -> None:
     parser.add_argument("--version", required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--run-id", required=True)
-    parser.add_argument("--base-url", default=generate_release_metadata.R2_BASE_URL)
+    parser.add_argument("--repair", type=Path)
     args = parser.parse_args()
-    verify(
-        args.dist,
-        args.records,
-        version=args.version,
-        source_sha=args.source_sha,
-        run_id=args.run_id,
-        base_url=args.base_url,
-    )
+    verify(args.dist, args.records, version=args.version, source_sha=args.source_sha, run_id=args.run_id,
+           repair=json.loads(args.repair.read_text()) if args.repair else None)
 
 
 if __name__ == "__main__":

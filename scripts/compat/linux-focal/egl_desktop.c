@@ -20,7 +20,7 @@ static ChooseConfig real_choose;
 static QueryString real_query;
 
 static void load_real(void) {
-    void *library = dlopen("libEGL_zzclawterm.so.1", RTLD_NOW | RTLD_LOCAL);
+    void *library = dlopen("libEGL_nyaterm.so.1", RTLD_NOW | RTLD_LOCAL);
     if (library) {
         real_choose = (ChooseConfig)dlsym(library, "eglChooseConfig");
         real_query = (QueryString)dlsym(library, "eglQueryString");

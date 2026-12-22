@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nix-zzclawterm-update
+  group: nix-nyaterm-update
   cancel-in-progress: false
 
 jobs:
@@ -51,6 +51,6 @@ jobs:
           GH_TOKEN: ${{ secrets.NIX_UPDATE_TOKEN }}
         run: |
           set -euo pipefail
-          [[ -n "${GH_TOKEN:-}" ]] || { echo 'NIX_UPDATE_TOKEN is required (Actions write on nyakang/nix-zzclawterm)' >&2; exit 1; }
-          gh workflow run update.yml --repo nyakang/nix-zzclawterm --ref main
-          echo 'Nix update requested: https://github.com/nyakang/nix-zzclawterm/actions/workflows/update.yml' >> "$GITHUB_STEP_SUMMARY"
+          [[ -n "${GH_TOKEN:-}" ]] || { echo 'NIX_UPDATE_TOKEN is required (Actions write on nyakang/nix-nyaterm)' >&2; exit 1; }
+          gh workflow run update.yml --repo nyakang/nix-nyaterm --ref main
+          echo 'Nix update requested: https://github.com/nyakang/nix-nyaterm/actions/workflows/update.yml' >> "$GITHUB_STEP_SUMMARY"

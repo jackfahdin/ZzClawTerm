@@ -2,11 +2,11 @@
   "link.title.文档": {
     "message": "Docs"
   },
-  "link.title.开发": {
-    "message": "Development"
+  "link.title.产品": {
+    "message": "Product"
   },
-  "link.title.更多": {
-    "message": "More"
+  "link.title.开发与社区": {
+    "message": "Development and Community"
   },
   "link.item.label.快速开始": {
     "message": "Quick Start"
@@ -20,13 +20,31 @@
   "link.item.label.贡献指南": {
     "message": "Contributing"
   },
+  "link.item.label.下载": {
+    "message": "Download"
+  },
+  "link.item.label.插件": {
+    "message": "Plugins"
+  },
+  "link.item.label.更新日志": {
+    "message": "Changelog"
+  },
   "link.item.label.GitHub": {
     "message": "GitHub"
   },
   "link.item.label.问题反馈": {
     "message": "Issues"
   },
+  "link.item.label.赞助": {
+    "message": "Sponsor"
+  },
+  "link.item.label.2.0 迁移指南": {
+    "message": "2.0 Migration Guide"
+  },
+  "link.item.label.常见问题": {
+    "message": "FAQ"
+  },
   "copyright": {
-    "message": "Copyright © {year} Jackfahdin. Built with Docusaurus."
+    "message": "Copyright © {year} NyaKang. Built with Docusaurus."
   }
 }

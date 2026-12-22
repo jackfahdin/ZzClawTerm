@@ -1,0 +1,29 @@
+[package]
+name = "nyaterm-remote-desktop"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+test-support = []
+
+[dependencies]
+nyaterm-native-protocol.workspace = true
+anyhow.workspace = true
+nyaterm-core = { path = "../nyaterm-core" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+nyaterm-native-protocol = { workspace = true, features = ["test-support"] }
+nyaterm-core = { workspace = true, features = ["test-support"] }
+
+[[test]]
+name = "spice_lifecycle"
+required-features = ["test-support"]

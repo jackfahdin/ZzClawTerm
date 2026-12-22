@@ -15,14 +15,14 @@ def run(*args, **kwargs):
 
 
 def main():
-    run("docker", "build", "-t", "zzclawterm-mosh-test", str(Path(__file__).parent))
-    name = "zzclawterm-mosh-test-" + uuid.uuid4().hex[:12]
-    with tempfile.TemporaryDirectory(prefix="zzclawterm-mosh-test-") as directory:
+    run("docker", "build", "-t", "nyaterm-mosh-test", str(Path(__file__).parent))
+    name = "nyaterm-mosh-test-" + uuid.uuid4().hex[:12]
+    with tempfile.TemporaryDirectory(prefix="nyaterm-mosh-test-") as directory:
         key = Path(directory) / "id_ed25519"
         run("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key))
         try:
             run("docker", "run", "-d", "--name", name, "--cap-add", "NET_ADMIN",
-                "-v", f"{key}.pub:/root/.ssh/authorized_keys:ro", "zzclawterm-mosh-test",
+                "-v", f"{key}.pub:/root/.ssh/authorized_keys:ro", "nyaterm-mosh-test",
                 stdout=subprocess.DEVNULL)
             host = subprocess.check_output(["docker", "inspect", "--format",
                 "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", name], text=True).strip()
@@ -34,9 +34,9 @@ def main():
                     time.sleep(0.1)
             else:
                 raise RuntimeError("SSH fixture did not become ready")
-            env = dict(os.environ, ZZCLAWTERM_MOSH_TEST_HOST=host,
-                       ZZCLAWTERM_MOSH_TEST_KEY=str(key), ZZCLAWTERM_MOSH_TEST_CONTAINER=name)
-            run("cargo", "test", "-p", "zzclawterm-transport", "--test", "mosh_live", "--",
+            env = dict(os.environ, NYATERM_MOSH_TEST_HOST=host,
+                       NYATERM_MOSH_TEST_KEY=str(key), NYATERM_MOSH_TEST_CONTAINER=name)
+            run("cargo", "test", "-p", "nyaterm-transport", "--test", "mosh_live", "--",
                 "--ignored", cwd=ROOT, env=env)
         finally:
             subprocess.run(["docker", "rm", "-f", name], check=False, stdout=subprocess.DEVNULL)

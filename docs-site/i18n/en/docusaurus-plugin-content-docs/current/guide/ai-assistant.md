@@ -1,6 +1,6 @@
 # AI Assistant
 
-ZzClawTerm includes an AI Assistant panel that can start from terminal context, selected text, file operations, or a manual prompt. It supports two working modes: **Ask** and **Agent**.
+NyaTerm includes an AI Assistant panel that can start from terminal context, selected text, file operations, or a manual prompt. It supports two working modes: **Ask** and **Agent**.
 
 ## Working modes
 
@@ -65,7 +65,7 @@ AI commands are displayed as structured cards with:
 
 ### How the risk level is decided
 
-The risk level is not the model's call alone. ZzClawTerm takes the **higher** of the model's self-reported level and the **local rule verdict** as the effective level, so a model that underestimates risk still gets stopped by local rules. The command card shows the effective risk.
+The risk level is not the model's call alone. NyaTerm takes the **higher** of the model's self-reported level and the **local rule verdict** as the effective level, so a model that underestimates risk still gets stopped by local rules. The command card shows the effective risk.
 
 Local rules use four tiers, and they classify by command *shape* rather than command name:
 
@@ -161,13 +161,13 @@ When terminal output matches error patterns, AI Assistant can suggest analyzing 
 
 ## MCP execution lifecycle
 
-Public external MCP has separate **Execution mode** and **Terminal result display** settings. Automatic is the default: `terminal_start` uses background `ssh_exec` for saved SSH connections and `inline_pty` for sessions, with an explicit `backend` overriding the default. Inline and Background override the client’s `backend`; background requires SSH. Inline saved connections reuse or open a terminal and return a session job containing the actual `sessionId`. Result display controls summaries in an associated terminal; jobs without a terminal remain available in the task panel. Codex and Claude Code launched inside ZzClawTerm retain their own execution policies.
+Public external MCP has separate **Execution mode** and **Terminal result display** settings. Automatic is the default: `terminal_start` uses background `ssh_exec` for saved SSH connections and `inline_pty` for sessions, with an explicit `backend` overriding the default. Inline and Background override the client’s `backend`; background requires SSH. Inline saved connections reuse or open a terminal and return a session job containing the actual `sessionId`. Result display controls summaries in an associated terminal; jobs without a terminal remain available in the task panel. Codex and Claude Code launched inside NyaTerm retain their own execution policies.
 
 `session_open` creates a new session by default. Set `mode: "reuse_or_create"` to reuse a connected, executable terminal from the same saved connection within the current scope. Names and addresses do not identify a saved connection. An explicit scope is never widened automatically.
 
 Use `idempotencyKey` on session opens and terminal executions to recover the original operation after a lost response. Keys bind the client, tool and normalized parameters. Changed parameters conflict; confirmed failures require a new key. Expired keys cannot execute again, and a full ledger rejects new records.
 
-`terminal_execute` retains its synchronous timeout and result contract; `returnJob: true` adds `jobId`. For long work, call `terminal_start` with `sessionId`, `command`, optional `backend`, `timeoutMs` and `idempotencyKey`. Poll the returned `jobId` with `terminal_poll`, passing the previous `nextOffset`. Pages default to 16 KiB and use UTF-8 byte boundaries. `baseOffset`, `droppedBeforeOffset` and `sourceTruncated` describe lost output separately from pagination. Job status, remote exit evidence and terminal availability are separate fields.
+`terminal_execute` accepts an explicit `timeoutMs`. If a client supports the job lifecycle and omits `timeoutMs`, an inline command with exit-marker capture has no execution deadline. After 30 seconds, `execution_pending` returns the `jobId` in its message for use with `terminal_poll` or `terminal_stop`. Unknown CLI and synchronous background commands retain a 30-second default execution timeout. For long work, call `terminal_start` with `sessionId`, `command`, and optional `backend`, `timeoutMs` and `idempotencyKey`. Omitting `timeoutMs` gives `inline_pty` no execution deadline. The default for `ssh_exec` is five minutes. Poll the returned `jobId` with `terminal_poll`, passing the previous `nextOffset`. Pages default to 16 KiB and use UTF-8 byte boundaries. `baseOffset`, `droppedBeforeOffset` and `sourceTruncated` describe lost output separately from pagination. Job status, remote exit evidence and terminal availability are separate fields.
 
 The integrated client's legacy local background mode remains available, but rejects `returnJob: true`. Use `terminal_start` with `inline_pty` for a pollable local job.
 
@@ -175,6 +175,6 @@ The `inline_pty` backend preserves the current shell directory and variables. On
 
 SSH sessions may explicitly select `ssh_exec`, an auxiliary channel that does not inherit interactive shell state. `terminal_stop` sends at most one safe Ctrl+C or channel INT and never escalates to KILL. It distinguishes accepted, sent, confirmed, unconfirmed, manual recovery and invalid targets. EOF does not prove process exit. Stop remains unconfirmed after two seconds without exit evidence; reaching the execution deadline closes only the auxiliary channel.
 
-Long jobs default to five minutes and accept one second through twenty-four hours. Rolling output limits are 4 MiB per job, 16 MiB per client and 64 MiB globally. Active limits are eight jobs per client and thirty-two globally. Completed results remain for ten minutes. Every poll, stop and result recovery checks owner and current scope. Startup approval grants access to that job's output. Revoking access does not kill a process or close the user's SSH session.
+An explicit job timeout can be one second through twenty-four hours. Rolling output limits are 4 MiB per job, 16 MiB per client and 64 MiB globally. Active limits are eight jobs per client and thirty-two globally. Completed results remain for ten minutes. Every poll, stop and result recovery checks owner and current scope. Startup approval grants access to that job's output. If credentials are revoked or owner recovery expires, the Host releases the unbounded capture. The user can recover the shell from the terminal tab.
 
 The Host issues an in-memory recovery credential for reconnecting the same sidecar process. A sidecar restart cannot inherit previous jobs. Submitted jobs continue after an RPC disconnect, and the bridge never replays a side-effect request. Old Hosts omit unsupported job tools and parameters; old sidecars retain the original result shape on new Hosts.

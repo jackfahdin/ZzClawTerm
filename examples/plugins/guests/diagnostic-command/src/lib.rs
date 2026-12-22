@@ -1,4 +1,4 @@
-use zzclawterm_plugin_api::{
+use nyaterm_plugin_api::{
     ActionInput, ActionResult, CommandDraft, ErrorKind, Plugin, PluginError, Value,
 };
 
@@ -45,4 +45,4 @@ impl Plugin for Diagnostics {
     }
 }
 
-zzclawterm_plugin_api::register_plugin!(Diagnostics);
+nyaterm_plugin_api::register_plugin!(Diagnostics);

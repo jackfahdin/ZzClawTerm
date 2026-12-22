@@ -1,0 +1,77 @@
+//! Settings transaction baseline and dirty domains have one feature owner.
+use super::{SettingsFeatureState, SettingsPersistenceDomain, SettingsWorkspaceLayoutDraft};
+use std::collections::HashSet;
+
+use nyaterm_core::{
+    AiSettings, AppSettingsSummary, CloudSyncSettings, KeywordHighlightConfig, TranslationSettings,
+};
+
+use crate::models::{CloudSyncSecretDraft, TranslationSecretDraft};
+
+#[derive(Debug, Clone)]
+pub(in crate::features) struct SettingsDraftSnapshot {
+    pub revisions: crate::app_shell::SettingsDraftRevisions,
+    pub settings: AppSettingsSummary,
+    pub workspace_layout: SettingsWorkspaceLayoutDraft,
+    pub ai_settings: AiSettings,
+    pub ai_model_draft: String,
+    pub ai_base_url_draft: String,
+    pub ai_secret_draft: nyaterm_core::SecretString,
+    pub cloud_sync_settings: CloudSyncSettings,
+    pub cloud_sync_secret_draft: CloudSyncSecretDraft,
+    pub translation_settings: TranslationSettings,
+    pub translation_secret_draft: TranslationSecretDraft,
+    pub keyword_highlights: KeywordHighlightConfig,
+    pub master_password_enabled: bool,
+    pub master_password_draft: nyaterm_core::SecretString,
+}
+
+#[derive(Default)]
+pub(super) struct SettingsDraftState {
+    snapshot: Option<SettingsDraftSnapshot>,
+    pub(super) workspace_layout: Option<SettingsWorkspaceLayoutDraft>,
+    pub(super) dirty_domains: HashSet<SettingsPersistenceDomain>,
+}
+
+impl SettingsFeatureState {
+    pub(in crate::features) fn adopt_imported_keyword_config(
+        &mut self,
+        config: KeywordHighlightConfig,
+    ) {
+        // Import has already committed this domain. Other settings may have been
+        // edited while the picker or worker was pending and retain their baseline.
+        if let Some(snapshot) = self.draft.snapshot.as_mut() {
+            snapshot.keyword_highlights = config.clone();
+        }
+        self.keyword_config = config;
+        self.keyword_persistence_dirty = false;
+    }
+
+    pub(in crate::features) fn settings_draft_snapshot(&self) -> Option<&SettingsDraftSnapshot> {
+        self.draft.snapshot.as_ref()
+    }
+
+    pub(in crate::features) fn has_settings_draft(&self) -> bool {
+        self.draft.snapshot.is_some()
+    }
+
+    pub(in crate::features) fn set_settings_draft_snapshot(
+        &mut self,
+        snapshot: SettingsDraftSnapshot,
+    ) {
+        self.draft.workspace_layout = Some(snapshot.workspace_layout.clone());
+        self.draft.snapshot = Some(snapshot);
+    }
+
+    pub(in crate::features) fn take_settings_draft_snapshot(
+        &mut self,
+    ) -> Option<SettingsDraftSnapshot> {
+        self.draft.workspace_layout = None;
+        self.draft.snapshot.take()
+    }
+
+    pub(in crate::features) fn clear_settings_draft_snapshot(&mut self) -> bool {
+        self.draft.workspace_layout = None;
+        self.draft.snapshot.take().is_some()
+    }
+}

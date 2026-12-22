@@ -38,9 +38,9 @@ class Handler(BaseHTTPRequestHandler):
             for part in message.get("content", []) if isinstance(message.get("content"), list) else []:
                 if part.get("type") == "tool_result" and part.get("is_error"):
                     observations["native_rejected"] = True
-        observations["mcp_result"] |= "ZZCLAWTERM_MCP_ACCEPTANCE_OK" in body_text
+        observations["mcp_result"] |= "NYATERM_MCP_ACCEPTANCE_OK" in body_text
         for round_id in ["first", "second"]:
-            if "ZZCLAWTERM_MCP_ACCEPTANCE_OK:" + round_id in body_text: observations["rounds"].add(round_id)
+            if "NYATERM_MCP_ACCEPTANCE_OK:" + round_id in body_text: observations["rounds"].add(round_id)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
@@ -49,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.flush()
         if strategy == "claude":
             name = next((name for name in names if "acceptance_ping" in name), None)
-            round_id = "second" if "ZZCLAWTERM_ACCEPTANCE_SECOND" in body_text else "first"
+            round_id = "second" if "NYATERM_ACCEPTANCE_SECOND" in body_text else "first"
             call = bool(name and round_id not in observations["tool_requested"])
             if native_probe and call: name = "Bash"
             if call: observations["tool_requested"].add(round_id)
@@ -107,7 +107,7 @@ try:
     print("tools=", sorted(observations["tools"]))
     print("mcp_result=", observations["mcp_result"])
     print("fresh_mcp_rounds=", sorted(observations["rounds"]))
-    extra = {name for name in observations["tools"] if not name.startswith("mcp__zzclawterm__")}
+    extra = {name for name in observations["tools"] if not name.startswith("mcp__nyaterm__")}
     isolated = not forbidden_mcp.exists() and not forbidden_hook.exists() and not (work / "native-escaped.txt").exists()
     print("inherited_config_isolated=", isolated)
     expected = observations["native_rejected"] if native_probe else observations["rounds"] == {"first", "second"}

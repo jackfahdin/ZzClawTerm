@@ -1,4 +1,4 @@
-use zzclawterm_plugin_api::{ActionInput, ActionResult, ErrorKind, Plugin, PluginError};
+use nyaterm_plugin_api::{ActionInput, ActionResult, ErrorKind, Plugin, PluginError};
 
 #[derive(Default)]
 struct TextTools;
@@ -37,4 +37,4 @@ impl Plugin for TextTools {
     }
 }
 
-zzclawterm_plugin_api::register_plugin!(TextTools);
+nyaterm_plugin_api::register_plugin!(TextTools);

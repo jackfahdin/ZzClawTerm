@@ -18,15 +18,15 @@ class CheckReleaseAssetsTests(unittest.TestCase):
     def test_snapshot_label_accepts_exact_set_and_rejects_drift(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            for name in check_release_assets.expected_artifacts("continuous-build"):
+            for name in check_release_assets.expected_artifacts("main-snapshot"):
                 (directory / name).touch()
             args = [
                 "--dist",
                 str(directory),
                 "--version",
-                "0.0.1",
+                "2.0.0",
                 "--artifact-version",
-                "continuous-build",
+                "main-snapshot",
             ]
             self.assertEqual(check_release_assets.main(args), 0)
 

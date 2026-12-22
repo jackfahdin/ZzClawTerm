@@ -1,8 +1,8 @@
 # Linux X11 IME regression checks
 
-Related reports: [#1073](https://github.com/jackfahdin/ZzClawTerm/issues/1073),
-[#1017](https://github.com/jackfahdin/ZzClawTerm/issues/1017), and
-[#1156](https://github.com/jackfahdin/ZzClawTerm/issues/1156).
+Related reports: [#1073](https://github.com/nyakang/nyaterm/issues/1073),
+[#1017](https://github.com/nyakang/nyaterm/issues/1017), and
+[#1156](https://github.com/nyakang/nyaterm/issues/1156).
 
 #1073 and #1156 explicitly concern X11 input-method integration, but do not
 establish one identical failure. #1073 includes both permanent connection loss and
@@ -23,7 +23,7 @@ reliable before composition, after context recovery, and when the focused field
 changes. Ordinary gpui-kit inputs already notify caret movement, so their source
 does not need another positioning implementation.
 
-The repair lives in the `zzclawterm` branches of these forks:
+The repair lives in the `nyaterm` branches of these forks:
 
 | Fork | Pinned revision | Responsibility |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The repair lives in the `zzclawterm` branches of these forks:
 | [xim-rs](https://github.com/nyakang/xim-rs) | `d422786a20d3da13e610ca8faec6b518dc008f5f` | Private X11 communication-window cleanup, server-loss detection, and test transport access |
 | [gpui-kit](https://github.com/nyakang/gpui-kit) | `28560dc7ea4a461362d83a46aa5b6fa1665fdca1` | Align GPUI and transitive XIM pins; no component source changes |
 
-ZzClawTerm additionally reports changes to the terminal's composition/cursor bounds,
+NyaTerm additionally reports changes to the terminal's composition/cursor bounds,
 viewport, active session, focus, and scale through GPUI's coordinate invalidation
 API. The presentation cache suppresses identical notifications. No persistence
 format or credential contract changes are needed.
@@ -41,7 +41,7 @@ format or credential contract changes are needed.
 From this repository:
 
 ```sh
-RUST_MIN_STACK=16777216 cargo test -p zzclawterm-desktop --lib --locked ime
+RUST_MIN_STACK=16777216 cargo test -p nyaterm-desktop --lib --locked ime
 cargo check --workspace --locked
 RUST_MIN_STACK=16777216 cargo test --workspace --locked
 cargo fmt --all -- --check
@@ -56,9 +56,9 @@ From a checkout of the pinned Zed fork:
 ```sh
 cargo test -p gpui_linux --lib xim
 cargo build -p gpui_platform --example xim_input --features x11
-python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --late-start --output /tmp/zzclawterm-xim-fcitx
-python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --on-the-spot --output /tmp/zzclawterm-xim-fcitx-callback
-python3 script/test-xim.py --probe target/debug/examples/xim_input --engine ibus --late-start --output /tmp/zzclawterm-xim-ibus
+python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --late-start --output /tmp/nyaterm-xim-fcitx
+python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --on-the-spot --output /tmp/nyaterm-xim-fcitx-callback
+python3 script/test-xim.py --probe target/debug/examples/xim_input --engine ibus --late-start --output /tmp/nyaterm-xim-ibus
 ```
 
 The native fixture requires Xvfb, Openbox, xdotool, D-Bus, and either
@@ -67,7 +67,7 @@ It creates a private display, D-Bus session, and XDG configuration. Each run
 checks Chinese commits, 100 focus switches, service restart without application
 restart, and 60 seconds of continuous input. Fcitx runs also measure candidate
 placement at two caret positions. Output contains synthetic-input counters, not
-user text. The probe uses two real GPUI windows, not the full ZzClawTerm UI.
+user text. The probe uses two real GPUI windows, not the full NyaTerm UI.
 
 From the pinned xim-rs checkout, using a disposable X server:
 
@@ -88,7 +88,7 @@ default and callback-preedit configurations and with IBus 1.5.34-rc2/Rime 1.6.0.
 Default Fcitx5 advertises server-rendered preedit, so negotiating only callback
 styles would break that configuration. Both styles are covered.
 
-In ZzClawTerm, the application check and formatting check passed. The desktop test
+In NyaTerm, the application check and formatting check passed. The desktop test
 filter above passed 959 tests, including the new anchor observation test and the
 existing composition cleanup, painted/native caret alignment, and fractional
 horizontal-scroll geometry tests. The filter also matches unrelated `runtime`
@@ -112,8 +112,8 @@ IME change. The full suite therefore is not reported as green.
 
 These runs establish X11 protocol behavior under Xvfb/Openbox. They do not replace
 acceptance on KDE/GNOME, the reporters' exact input-method versions/schemas, or
-physical multi-monitor setups. Before release, also exercise the actual ZzClawTerm
+physical multi-monitor setups. Before release, also exercise the actual NyaTerm
 terminal and quick-command search: cold start, switching between fields and apps,
 moving/resizing/minimizing the window, and input-method restart. Use an isolated
-`ZZCLAWTERM_DATA_DIR`. Check scale changes and negative monitor coordinates, then
+`NYATERM_DATA_DIR`. Check scale changes and negative monitor coordinates, then
 smoke-test native Wayland, Windows, and macOS input paths.

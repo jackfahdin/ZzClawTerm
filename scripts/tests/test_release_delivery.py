@@ -67,27 +67,11 @@ class DeliveryTests(unittest.TestCase):
         for template in generate_release_metadata.updater_artifacts(self.version, include_focal=True).values():
             (self.dist / (template.format(version=self.version) + ".sig")).write_text("signature", encoding="utf-8")
         generate_release_metadata.generate(self.dist, version=self.version, tag="v" + self.version,
-                                           base_url="https://downloads.zzclawterm.app", notes="notes",
+                                           base_url="https://downloads.nyaterm.app", notes="notes",
                                            pub_date="2026-11-07T00:00:00Z", include_focal=True)
         for path in self.dist.glob("*.sig"):
             path.unlink()
         self.info = {"tagName": "v" + self.version, "isDraft": True, "isPrerelease": False, "body": "notes"}
-
-    def use_github_channel(self):
-        for template in generate_release_metadata.updater_artifacts(self.version, include_focal=True).values():
-            name = template.format(version=self.version)
-            (self.dist / f"{name}.sig").write_text("signature", encoding="utf-8")
-        generate_release_metadata.generate(
-            self.dist,
-            version=self.version,
-            tag=f"v{self.version}",
-            base_url="https://github.com/jackfahdin/ZzClawTerm",
-            notes="notes",
-            pub_date="2026-12-01T00:00:00Z",
-            include_focal=True,
-        )
-        for path in self.dist.glob("*.sig"):
-            path.unlink()
 
     def commit(self, **overrides):
         def publish(*args):
@@ -106,7 +90,11 @@ class DeliveryTests(unittest.TestCase):
     def test_complete_focal_inventory_enters_checksums_without_changing_manifest_keys(self):
         release_channel.validate_candidate(self.dist, self.version)
         hashes = release_channel.checksums(self.dist)
-        self.assertTrue(artifact_catalog.names(artifact_catalog.FOCAL_TARGET, "glibc231", self.version) <= hashes.keys())
+        self.assertEqual(
+            {name for name in hashes if "_glibc231" in name},
+            {f"NyaTerm_{self.version}_linux_{arch}_glibc231{suffix}"
+             for arch in ("x64", "arm64") for suffix in (".tar.gz", ".deb")},
+        )
         manifest = json.loads((self.dist / "downloads.json").read_text())
         self.assertEqual(set(manifest["platforms"]), set(generate_release_metadata.download_artifacts(self.version)))
         next(self.dist.glob("*glibc231.deb")).write_bytes(b"damaged")
@@ -121,8 +109,21 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release_channel.stage(self.store, self.dist, self.version)
 
+    def test_candidate_notes_must_match_both_manifests_before_upload(self):
+        for name in ("latest.json", "downloads.json"):
+            path = self.dist / name
+            original = path.read_bytes()
+            data = json.loads(original)
+            data["notes"] = "旧说明"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with patch.object(release_channel, "release", return_value=self.info), \
+                    patch.object(release_channel, "gh") as gh:
+                with self.assertRaisesRegex(ValueError, "release notes differ"):
+                    release_channel.stage_github(self.dist, self.version)
+                gh.assert_not_called()
+            path.write_bytes(original)
+
     def test_github_staging_reads_back_new_assets_and_rejects_different_existing_bytes(self):
-        self.use_github_channel()
         assets = {}
         def gh(*args):
             if args[1] == "upload":
@@ -145,49 +146,6 @@ class DeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "readback differs"):
                 release_channel.stage_github(self.dist, self.version)
 
-    def test_github_publication_stages_assets_before_public_verification(self):
-        self.use_github_channel()
-        assets = {}
-        verified = []
-        expected_assets = {path.name: path.read_bytes() for path in self.dist.iterdir()}
-
-        def gh(*args):
-            if args[1] == "upload":
-                path = Path(args[3])
-                assets[path.name] = path.read_bytes()
-            elif args[1] == "download":
-                name = args[args.index("--pattern") + 1]
-                out = Path(args[args.index("--dir") + 1])
-                (out / name).write_bytes(assets[name])
-            elif args[1] == "edit":
-                self.assertEqual(assets, expected_assets)
-                self.info["isDraft"] = False
-                self.info["name"] = args[args.index("--title") + 1]
-            else:
-                raise AssertionError(args)
-
-        def view(tag):
-            return {**self.info, "assets": [{"name": name} for name in assets]}
-
-        def verify(directory, *, version, tag, base_url, check_assets):
-            self.assertEqual(base_url, "https://github.com/jackfahdin/ZzClawTerm")
-            if check_assets:
-                self.assertFalse(self.info["isDraft"])
-                verified.append(tag)
-
-        with (
-            patch.object(release_channel, "gh", side_effect=gh),
-            patch.object(release_channel, "release", side_effect=view),
-            patch.object(release_receipt, "tag_sha", return_value=self.sha),
-            patch.object(release_channel.verify_release_metadata, "verify", side_effect=verify),
-        ):
-            release_channel.publish_github(self.dist, self.version, source_sha=self.sha)
-            self.assertFalse(self.info["isDraft"])
-            self.assertEqual(self.info["name"], f"v{self.version}")
-            release_channel.publish_github(self.dist, self.version, source_sha=self.sha)
-            self.assertEqual(verified, [f"v{self.version}"] * 2)
-            self.assertEqual(assets, expected_assets)
-
     @unittest.skipUnless(shutil.which("minisign"), "minisign is required for candidate signature integration tests")
     def test_reused_candidate_checks_signatures_for_every_manifest_alias(self):
         public, private = self.root / "test.pub", self.root / "test.key"
@@ -209,7 +167,7 @@ class DeliveryTests(unittest.TestCase):
         records.mkdir()
         for target, variant in artifact_catalog.packages(self.version, include_focal=True):
             value = release_provenance.record_v2(self.dist, target, self.sha, self.version, "123",
-                                                 variant=variant, compiler="rustc 1.99.1 (fixture)")
+                                                 variant=variant, compiler=f"rustc {artifact_catalog.toolchain()} (fixture)")
             (records / f"{target}-{variant}.json").write_text(json.dumps(value), encoding="utf-8")
         with patch.object(verify_candidate, "PUBLIC_KEY_PATH", public):
             verify_candidate.verify(self.dist, records, version=self.version, source_sha=self.sha, run_id="123")
@@ -218,32 +176,6 @@ class DeliveryTests(unittest.TestCase):
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
             with self.assertRaises(subprocess.CalledProcessError):
                 verify_candidate.verify(self.dist, records, version=self.version, source_sha=self.sha, run_id="123")
-
-    def test_reused_github_candidate_validates_the_selected_channel(self):
-        self.use_github_channel()
-        manifest_path = self.dist / "latest.json"
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        for platform in generate_release_metadata.updater_artifacts(
-            self.version, include_focal=True
-        ):
-            manifest["platforms"][platform]["signature"] = base64.b64encode(
-                b"signature"
-            ).decode()
-        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-        records = self.root / "unused-records"
-        records.mkdir()
-        with (
-            patch.object(release_provenance, "verify_v2"),
-            patch.object(verify_candidate.subprocess, "run"),
-        ):
-            verify_candidate.verify(
-                self.dist,
-                records,
-                version=self.version,
-                source_sha=self.sha,
-                run_id="123",
-                base_url="https://github.com/jackfahdin/ZzClawTerm",
-            )
 
     def test_partial_channel_write_can_resume_and_restore_recorded_absence(self):
         release_channel.backup(self.store, self.dist, self.recovery, self.version)
@@ -290,10 +222,10 @@ class DeliveryTests(unittest.TestCase):
         records.mkdir()
         for target, variant in artifact_catalog.packages(self.version, include_focal=True):
             value = release_provenance.record_v2(self.dist, target, self.sha, self.version, "123",
-                                                 variant=variant, compiler="rustc 1.99.1 (fixture)")
+                                                 variant=variant, compiler=f"rustc {artifact_catalog.toolchain()} (fixture)")
             (records / f"{target}-{variant}.json").write_text(json.dumps(value), encoding="utf-8")
         release_provenance.verify_v2(self.dist, records, self.sha, self.version, "123")
-        path = records / f"{artifact_catalog.FOCAL_TARGET}-glibc231.json"
+        path = records / "aarch64-unknown-linux-gnu-glibc231.json"
         original = path.read_text()
         for field in ("variant", "artifact_version", "compiler", "lockfile_sha256", "build_config_sha256", "source_sha", "run_id"):
             value = json.loads(original)
@@ -304,6 +236,41 @@ class DeliveryTests(unittest.TestCase):
         path.unlink()
         with self.assertRaisesRegex(ValueError, "incomplete v2"):
             release_provenance.verify_v2(self.dist, records, self.sha, self.version, "123")
+
+    def test_repaired_packages_require_the_correct_run_and_focal_config(self):
+        records = self.root / "records"
+        records.mkdir()
+        checkout = self.root / "checkout"
+        gate = checkout / "scripts/compat/linux-focal/package.py"
+        gate.parent.mkdir(parents=True)
+        for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "scripts/compat/linux-focal/Dockerfile"):
+            shutil.copyfile(artifact_catalog.ROOT / name, checkout / name)
+        gate.write_text("original")
+        plan = {"source_run_id": "123", "repair_run_id": "456",
+                "rebuilt": ["macos-x64", "linux-arm64-glibc231"]}
+        for target, variant in artifact_catalog.packages(self.version, include_focal=True):
+            focal = (target, variant) == ("aarch64-unknown-linux-gnu", "glibc231")
+            rebuilt = focal or target == "x86_64-apple-darwin"
+            gate.write_text("patched" if focal else "original")
+            value = release_provenance.record_v2(
+                self.dist, target, self.sha, self.version, "456" if rebuilt else "123",
+                variant=variant, compiler=f"rustc {artifact_catalog.toolchain()} (fixture)", root=checkout)
+            (records / f"{target}-{variant}.json").write_text(json.dumps(value))
+        gate.write_text("original")
+
+        def verify(repair):
+            release_provenance.verify_v2(self.dist, records, self.sha, self.version, "456",
+                                         root=checkout, repair=repair)
+
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            verify(plan)
+        with patch("release_recovery.repair_focal_gate", side_effect=lambda path: path.write_text("patched")):
+            verify(plan)
+            for changes in ({"source_run_id": "124"}, {"repair_run_id": "457"},
+                            {"rebuilt": ["linux-arm64-glibc231"]}, {"rebuilt": ["linux-arm64"]}):
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    verify(plan | changes)
+            self.assertEqual(gate.read_text(), "original")
 
     def test_contract_hash_is_independent_of_checkout_line_endings(self):
         path = self.root / "contract"
@@ -429,9 +396,9 @@ class SnapshotTests(unittest.TestCase):
             self.addCleanup(mock.stop)
 
     def api(self, path, *args, **kwargs):
-        if path == "releases/tags/continuous-build":
+        if path == "releases/tags/main-snapshot":
             return self.info
-        if path == "git/ref/tags/continuous-build":
+        if path == "git/ref/tags/main-snapshot":
             return self.ref
         method = args[args.index("--method") + 1]
         if method in ("PATCH", "POST"):
@@ -469,7 +436,7 @@ class SnapshotTests(unittest.TestCase):
                 self.info["isDraft"] = False
             self.events.append("notes")
         elif operation == "create":
-            self.info = {"name": "ZzClawTerm Main Snapshot", "body": "Uploading", "isDraft": True, "isPrerelease": True}
+            self.info = {"name": "NyaTerm Main Snapshot", "body": "Uploading", "isDraft": True, "isPrerelease": True}
         elif operation == "delete":
             self.info = None
             self.assets = {}

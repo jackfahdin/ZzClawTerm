@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../static/img/zzclawterm.svg" alt="ZzClawTerm" width="128" height="128">
+  <img src="../static/img/nyaterm.svg" alt="NyaTerm" width="128" height="128">
 </p>
 
-<h1 align="center">ZzClawTerm</h1>
+<h1 align="center">NyaTerm</h1>
 
 <p align="center">
   <em>/ˈnjaː tɜːrm/</em>
@@ -10,8 +10,8 @@
 
 <p align="center">
   <strong>GPUI で構築された、モダンでネイティブなリモートターミナルワークスペース。</strong><br/>
-  <a href="https://zzclawterm.app"><strong>zzclawterm.app</strong></a> ·
-  <a href="https://zzclawterm.app/en/docs/"><strong>ドキュメント</strong></a>
+  <a href="https://nyaterm.app"><strong>nyaterm.app</strong></a> ·
+  <a href="https://nyaterm.app/en/docs/"><strong>ドキュメント</strong></a>
 </p>
 
 <p align="center">
@@ -22,14 +22,20 @@
   <a href="https://discord.gg/Tgb9ugMKdM" target="_blank"><img src="https://dcbadge.limes.pink/api/server/Tgb9ugMKdM" alt="Discord" /></a>
   &nbsp;
   <a href="https://docs.qq.com/doc/DYW5TUkZnakxOWUFW" target="_blank"><img src="https://img.shields.io/badge/WeChatGroup-Join-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="WeChat グループ" /></a>
-  <br/>
   <a href="https://linux.do" target="_blank" rel="noopener noreferrer">
     <img src="https://img.shields.io/badge/LINUX%20DO-Forum-F0B003?style=for-the-badge&logo=discourse&logoColor=white" alt="LINUX DO" />
   </a>
   <br/>
-  <a href="https://zzclawterm.app"><img alt="バージョン" src="https://img.shields.io/github/v/release/nyakang/zzclawterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
+  <a href="https://trendshift.io/repositories/33326?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-33326" target="_blank" rel="noopener noreferrer">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/33326?theme=dark"/>
+      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fnyaterm | Trendshift" width="250" height="55"/>
+    </picture>
+  </a>
+  <br/>
+  <a href="https://nyaterm.app"><img alt="バージョン" src="https://img.shields.io/github/v/release/nyakang/nyaterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
   &nbsp;
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases"><img alt="GitHub ダウンロード数" src="https://img.shields.io/github/downloads/nyakang/zzclawterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
+  <a href="https://github.com/nyakang/nyaterm/releases"><img alt="GitHub ダウンロード数" src="https://img.shields.io/github/downloads/nyakang/nyaterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
   &nbsp;
   <a href="#"><img alt="プラットフォーム" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square&logo=linux&labelColor=334155"></a>
   &nbsp;
@@ -46,7 +52,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/product-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/product-light.png">
-    <img alt="ZzClawTerm のメインワークスペース" src="../static/img/home/product-light.png">
+    <img alt="NyaTerm のメインワークスペース" src="../static/img/home/product-light.png">
   </picture>
 </p>
 
@@ -55,7 +61,7 @@
 <a name="ai-assistant"></a>
 # AI アシスタント
 
-ZzClawTerm は、コマンド生成、ターミナル出力の解説、エラー分析、複数の手順にわたるターミナル操作に対応する AI アシスタントパネルを備えています。
+NyaTerm は、コマンド生成、ターミナル出力の解説、エラー分析、複数の手順にわたるターミナル操作に対応する AI アシスタントパネルを備えています。
 
 ## 主な機能
 
@@ -71,22 +77,22 @@ ZzClawTerm は、コマンド生成、ターミナル出力の解説、エラー
 
 ---
 
-<a name="what-is-zzclawterm"></a>
-# ZzClawTerm とは
+<a name="what-is-nyaterm"></a>
+# NyaTerm とは
 
-**ZzClawTerm** は、SSH を中心とした運用と多様なターミナル作業に対応する、GPUI 製のネイティブデスクトップクライアントです。Rust ワークスペースに、デスクトップ UI、ターミナル描画、通信プロトコル、永続化、認証、ネットワークツール、AI によるターミナル操作支援、セッションのインポート／エクスポート、診断、暗号化同期／バックアップを統合しています。
+**NyaTerm** は、SSH を中心とした運用と多様なターミナル作業に対応する、GPUI 製のネイティブデスクトップクライアントです。Rust ワークスペースに、デスクトップ UI、ターミナル描画、通信プロトコル、永続化、認証、ネットワークツール、AI によるターミナル操作支援、セッションのインポート／エクスポート、診断、暗号化同期／バックアップを統合しています。
 
-- **ZzClawTerm は**開発者、システム管理者、DevOps エンジニア向けの SSH クライアントです
-- **ZzClawTerm は**タブ、水平分割、垂直分割を備えたターミナルワークスペースです
-- **ZzClawTerm は**転送キューと「ローカルで編集してアップロード」するワークフローを備えた SFTP ブラウザーです
-- **ZzClawTerm は** SSH、ローカルターミナル、Telnet、シリアル、RDP、VNC のセッションに対応しています
+- **NyaTerm は**開発者、システム管理者、DevOps エンジニア向けの SSH クライアントです
+- **NyaTerm は**タブ、水平分割、垂直分割を備えたターミナルワークスペースです
+- **NyaTerm は**転送キューと「ローカルで編集してアップロード」するワークフローを備えた SFTP ブラウザーです
+- **NyaTerm は** SSH、ローカルターミナル、Telnet、シリアル、RDP、VNC のセッションに対応しています
 
 ---
 
-<a name="why-zzclawterm"></a>
-# ZzClawTerm を選ぶ理由
+<a name="why-nyaterm"></a>
+# NyaTerm を選ぶ理由
 
-ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、設定ファイルを行き来する方のために作られています。
+NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設定ファイルを行き来する方のために作られています。
 
 - **ワークスペースを中心に整理**：タブ、分割ペイン、サイドパネル、子ウィンドウで関連するターミナルをまとめて管理
 - **セッション内で遠隔操作**：セッションを離れずに SFTP ファイルの参照、ターミナルパスへの追従、転送、リモートファイルの編集を実施
@@ -162,8 +168,8 @@ ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、
 - 同期、バックアップ、暗号化インポート／エクスポート、定期的な暗号化バックアップにはマスターパスワードが必要
 - 起動時の同期確認、対応するローカル変更をまとめてからの自動プッシュ、詳細な状態更新、定期バックアップの保持管理
 - 手動のテスト／プッシュ／プル／バックアップ、リモートバックアップの復元、スナップショット単位の競合解決
-- Xshell、MobaXterm、WindTerm、ZzClawTerm の JSON 定義からセッションをインポート
-- アプリ全体の設定を暗号化 `.nya` 形式でインポート／エクスポートし、ZzClawTerm の設定を持ち運び可能
+- Xshell、MobaXterm、WindTerm、NyaTerm の JSON 定義からセッションをインポート
+- アプリ全体の設定を暗号化 `.nya` 形式でインポート／エクスポートし、NyaTerm の設定を持ち運び可能
 
 ---
 
@@ -178,7 +184,7 @@ ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/overview-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/overview-light.png">
-    <img alt="ZzClawTerm のワークスペース概要" src="../static/img/home/overview-light.png">
+    <img alt="NyaTerm のワークスペース概要" src="../static/img/home/overview-light.png">
   </picture>
 </p>
 
@@ -190,7 +196,7 @@ ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/cover-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/cover-light.png">
-    <img alt="ZzClawTerm の背景画像設定" src="../static/img/home/cover-light.png">
+    <img alt="NyaTerm の背景画像設定" src="../static/img/home/cover-light.png">
   </picture>
 </p>
 
@@ -202,7 +208,7 @@ ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/terminal-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/terminal-light.png">
-    <img alt="ZzClawTerm のターミナル機能" src="../static/img/home/terminal-light.png">
+    <img alt="NyaTerm のターミナル機能" src="../static/img/home/terminal-light.png">
   </picture>
 </p>
 
@@ -214,7 +220,7 @@ ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/files-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/files-light.png">
-    <img alt="ZzClawTerm の SFTP ファイル操作" src="../static/img/home/files-light.png">
+    <img alt="NyaTerm の SFTP ファイル操作" src="../static/img/home/files-light.png">
   </picture>
 </p>
 
@@ -226,7 +232,7 @@ ZzClawTerm は、日々サーバー、ローカルコマンド、デバイス、
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/security-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/security-light.png">
-    <img alt="ZzClawTerm のセキュリティとネットワークツール" src="../static/img/home/security-light.png">
+    <img alt="NyaTerm のセキュリティとネットワークツール" src="../static/img/home/security-light.png">
   </picture>
 </p>
 
@@ -238,7 +244,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../static/img/home/sync-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../static/img/home/sync-light.png">
-    <img alt="ZzClawTerm の同期とバックアップ" src="../static/img/home/sync-light.png">
+    <img alt="NyaTerm の同期とバックアップ" src="../static/img/home/sync-light.png">
   </picture>
 </p>
 
@@ -260,7 +266,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 システム／GPU を優先するランチャー、明示的に選択する専用 CPU OpenGL フォールバックが含まれます。
 対象マシンには正常に動作する X11 セッションが必要です。
 
-インストーラーは [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) ページからダウンロードできます。
+インストーラーは [nyaterm.app](https://nyaterm.app) または [Releases](https://github.com/nyakang/nyaterm/releases) ページからダウンロードできます。
 
 ---
 
@@ -281,7 +287,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 
 ## ダウンロード
 
-お使いのプラットフォーム向けの最新版を [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) からダウンロードしてください。
+お使いのプラットフォーム向けの最新版を [nyaterm.app](https://nyaterm.app) または [Releases](https://github.com/nyakang/nyaterm/releases) からダウンロードしてください。
 
 | プラットフォーム | 形式 |
 |----------|--------|
@@ -289,51 +295,51 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 | macOS | `.dmg` |
 | Linux | `.deb`／`.AppImage`／`.rpm` |
 
-Windows ポータブル版は ZIP を展開し、`ZzClawTerm.exe` を実行してください。データは隣接する `data/` ディレクトリに保存されます。GPUI の**ヘルプ → 更新を確認**は署名付きマニフェストを使用し、対応するインストール形式で更新のダウンロードとインストールを行えます。Linux の deb／rpm 版は、Polkit または sudo の認可を受けてシステムのパッケージマネージャーから署名付き更新をインストールし、その後に再起動を案内します。依存パッケージは事前にインストールしておく必要があります。Homebrew や外部で管理されるビルドは、それぞれのパッケージマネージャーを使用します。
+Windows ポータブル版は ZIP を展開し、`NyaTerm.exe` を実行してください。データは隣接する `data/` ディレクトリに保存されます。GPUI の**ヘルプ → 更新を確認**は署名付きマニフェストを使用し、対応するインストール形式で更新のダウンロードとインストールを行えます。Linux の deb／rpm 版は、Polkit または sudo の認可を受けてシステムのパッケージマネージャーから署名付き更新をインストールし、その後に再起動を案内します。依存パッケージは事前にインストールしておく必要があります。Homebrew や外部で管理されるビルドは、それぞれのパッケージマネージャーを使用します。
 
-**1.x からの移行：Windows ポータブル版と旧 MSI 版は手動アップグレードが必要です。**まずアプリを終了し、すべてのデータと鍵をバックアップしてください。ポータブル版は `data/` を残してプログラム一式を置き換えます。MSI 版はバックアップ後に旧版をアンインストールし、Inno Setup 版をインストールしてください。メインの実行ファイルだけを置き換えても不十分です。すべての旧インストーラーについて自動移行を保証するものではありません。[2.0 移行ガイド](https://zzclawterm.app/en/docs/getting-started/migration-v2)を参照してください。
+**1.x からの移行：Windows ポータブル版と旧 MSI 版は手動アップグレードが必要です。**まずアプリを終了し、すべてのデータと鍵をバックアップしてください。ポータブル版は `data/` を残してプログラム一式を置き換えます。MSI 版はバックアップ後に旧版をアンインストールし、NSIS 版をインストールしてください。メインの実行ファイルだけを置き換えても不十分です。すべての旧インストーラーについて自動移行を保証するものではありません。[2.0 移行ガイド](https://nyaterm.app/en/docs/getting-started/migration-v2)を参照してください。
 
 ### macOS
 
-macOS では Homebrew で ZzClawTerm をインストールできます：
+macOS では Homebrew で NyaTerm をインストールできます：
 
 ```bash
-brew install nyakang/zzclawterm/zzclawterm
+brew install nyakang/nyaterm/nyaterm
 ```
 
-このコマンドは [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap を使い、`zzclawterm` cask をインストールします。[zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) から `.dmg` インストーラーをダウンロードし、ZzClawTerm を `/Applications` にドラッグすることもできます。
+このコマンドは [`nyakang/homebrew-nyaterm`](https://github.com/nyakang/homebrew-nyaterm) tap を使い、`nyaterm` cask をインストールします。[nyaterm.app](https://nyaterm.app) または [Releases](https://github.com/nyakang/nyaterm/releases) から `.dmg` インストーラーをダウンロードし、NyaTerm を `/Applications` にドラッグすることもできます。
 
-ZzClawTerm は現在、Apple Developer 証明書で署名されていません。インストール後に macOS がアプリの破損や起動不可を報告した場合は、隔離属性を削除してから再度開いてください：
+NyaTerm は現在、Apple Developer 証明書で署名されていません。インストール後に macOS がアプリの破損や起動不可を報告した場合は、隔離属性を削除してから再度開いてください：
 
 ```bash
-sudo xattr -cr /Applications/ZzClawTerm.app
+sudo xattr -cr /Applications/NyaTerm.app
 ```
 
 ### Arch Linux / AUR
 
-Arch Linux では AUR から ZzClawTerm をインストールできます：
+Arch Linux では AUR から NyaTerm をインストールできます：
 
 ```bash
-yay -S zzclawterm-bin
+yay -S nyaterm-bin
 ```
 
 または `paru` を使用します：
 
 ```bash
-paru -S zzclawterm-bin
+paru -S nyaterm-bin
 ```
 
 AUR リポジトリから手動でビルドすることもできます：
 
 ```bash
-git clone https://aur.archlinux.org/zzclawterm-bin.git
-cd zzclawterm-bin
+git clone https://aur.archlinux.org/nyaterm-bin.git
+cd nyaterm-bin
 makepkg -si
 ```
 
-AUR パッケージ：[`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bin)
+AUR パッケージ：[`nyaterm-bin`](https://aur.archlinux.org/packages/nyaterm-bin)
 
-> `zzclawterm-bin` はコミュニティが管理する AUR のバイナリパッケージです。AUR パッケージが最新版に追いついていない場合は、[Releases](https://github.com/jackfahdin/ZzClawTerm/releases) から公式パッケージをダウンロードしてください。
+> `nyaterm-bin` はコミュニティが管理する AUR のバイナリパッケージです。AUR パッケージが最新版に追いついていない場合は、[Releases](https://github.com/nyakang/nyaterm/releases) から公式パッケージをダウンロードしてください。
 
 
 ## 開発に必要なもの
@@ -344,28 +350,28 @@ AUR パッケージ：[`zzclawterm-bin`](https://aur.archlinux.org/packages/zzcl
 ## 開発
 
 ```bash
-git clone https://github.com/jackfahdin/ZzClawTerm.git
-cd zzclawterm
-cargo run -p zzclawterm-app --bin zzclawterm
+git clone https://github.com/nyakang/nyaterm.git
+cd nyaterm
+cargo run -p nyaterm-app --bin nyaterm
 ```
 
 ## プロジェクト構成
 
 ```text
 ├── crates/
-│   ├── zzclawterm-app/             # ネイティブ GPUI アプリのエントリーポイントとアセット
-│   ├── zzclawterm-desktop/         # GPUI アプリの構成と機能の状態
-│   ├── zzclawterm-core/            # UI に依存しないドメインモデルとポリシー
-│   ├── zzclawterm-terminal/        # ターミナルの状態機械と解析
-│   ├── zzclawterm-terminal-runtime/ # フレームワーカー、検索、セッションイベントのルーティング
-│   ├── zzclawterm-terminal-gpui/   # GPUI ターミナルのレイアウト、入力、描画
-│   ├── zzclawterm-transport/       # SSH、PTY、SFTP、Telnet、シリアル、転送
-│   ├── zzclawterm-store/           # 永続化とデータベース互換性
-│   ├── zzclawterm-ui/              # 共有 GPUI コントロールとテーマ統合
-│   ├── zzclawterm-remote-desktop/  # UI に依存しない RDP／VNC セッションと型付き IPC
-│   ├── zzclawterm-rdp-helper/      # 分離された IronRDP プロトコルのヘルパープロセス
-│   ├── zzclawterm-vnc-helper/      # 分離された VNC プロトコルのヘルパープロセス
-│   └── zzclawterm-otp/             # OTP 互換実装
+│   ├── nyaterm-app/             # ネイティブ GPUI アプリのエントリーポイントとアセット
+│   ├── nyaterm-desktop/         # GPUI アプリの構成と機能の状態
+│   ├── nyaterm-core/            # UI に依存しないドメインモデルとポリシー
+│   ├── nyaterm-terminal/        # ターミナルの状態機械と解析
+│   ├── nyaterm-terminal-runtime/ # フレームワーカー、検索、セッションイベントのルーティング
+│   ├── nyaterm-terminal-gpui/   # GPUI ターミナルのレイアウト、入力、描画
+│   ├── nyaterm-transport/       # SSH、PTY、SFTP、Telnet、シリアル、転送
+│   ├── nyaterm-store/           # 永続化とデータベース互換性
+│   ├── nyaterm-ui/              # 共有 GPUI コントロールとテーマ統合
+│   ├── nyaterm-remote-desktop/  # UI に依存しない RDP／VNC セッションと型付き IPC
+│   ├── nyaterm-rdp-helper/      # 分離された IronRDP プロトコルのヘルパープロセス
+│   ├── nyaterm-vnc-helper/      # 分離された VNC プロトコルのヘルパープロセス
+│   └── nyaterm-otp/             # OTP 互換実装
 ├── docs-site/                   # Docusaurus ドキュメントサイト
 ├── Cargo.toml                   # Rust ワークスペース定義
 └── Cargo.lock
@@ -376,11 +382,11 @@ cargo run -p zzclawterm-app --bin zzclawterm
 <a name="credits"></a>
 # 謝辞
 
-ZzClawTerm を支える以下のプロジェクトとライブラリに感謝します：
+NyaTerm を支える以下のプロジェクトとライブラリに感謝します：
 
-- [WindTerm](https://github.com/kingToolbox/WindTerm) — ZzClawTerm の設計と機能に着想を提供
+- [WindTerm](https://github.com/kingToolbox/WindTerm) — NyaTerm の設計と機能に着想を提供
 - [tabby](https://github.com/Eugeny/tabby) — 多くの設計上の着想を与えてくれた優れたクロスプラットフォームターミナル
-- [Alacritty](https://github.com/alacritty/alacritty) — ZzClawTerm が使用するターミナルエミュレーションコンポーネント
+- [Alacritty](https://github.com/alacritty/alacritty) — NyaTerm が使用するターミナルエミュレーションコンポーネント
 - [russh](https://github.com/warp-tech/russh) — Rust による SSH クライアントとサーバーの実装
 
 ---
@@ -388,14 +394,14 @@ ZzClawTerm を支える以下のプロジェクトとライブラリに感謝し
 <a name="sponsor"></a>
 # スポンサー
 
-ZzClawTerm が日々の開発、運用、リモートターミナル作業に役立っている場合は、[スポンサーページ](./en/docusaurus-plugin-content-docs/current/sponsor.md)から継続的なメンテナンスを支援できます。
+NyaTerm が日々の開発、運用、リモートターミナル作業に役立っている場合は、[スポンサーページ](./en/docusaurus-plugin-content-docs/current/sponsor.md)から継続的なメンテナンスを支援できます。
 
 ---
 
 <a name="contributors"></a>
 # コントリビューター
 
-<a href="https://github.com/jackfahdin/ZzClawTerm/graphs/contributors">
+<a href="https://github.com/nyakang/nyaterm/graphs/contributors">
   <img src="https://contrib-wall.coderkang.workers.dev/image?snapshot=EEZNlyhjBOrARLki-MUhXqKk&amp;sealed_token=eyJ2IjoxLCJ0eXBlIjoic25hcHNob3QiLCJzbmFwc2hvdCI6IkVFWk5seWhqQk9yQVJMa2ktTVVoWHFLayIsImV4cCI6MTgxNTAzNjQ0NH0.UwegiwfiT3KSKQ17n5ivt24EFwAtoaHZGRwx97t0ODA&amp;sealed_github_token=A6pS93BW-53hz_Cs.8rPY0yM6koNS_UowTbu8qkWzmPLRco8HJRJO2_yp5MZH9yz9o1Ob2g5MUL4aLFK24gjbDexjdErw6eR72ruRbNcsFciYuM4DghLZJgi9V5D9f1-_xFT-sGYK6ibc1A4aWz8EyvFIQo0byPAXv-d410cJmhwsH-bqc963L8J-z0kU6oIi-2zCSszxllze23WmJsWnTJBFUBrQbllg5cLwuHm6q-BMkjoVxChLdOMVwEs" alt="コントリビューター" />
 </a>
 
@@ -403,11 +409,11 @@ ZzClawTerm が日々の開発、運用、リモートターミナル作業に役
 
 ## Star 履歴
 
-<a href="https://www.star-history.com/?repos=nyakang%2Fzzclawterm&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=nyakang%2Fnyaterm&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <img alt="Star 履歴グラフ" src="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <img alt="Star 履歴グラフ" src="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
  </picture>
 </a>
 
