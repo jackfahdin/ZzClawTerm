@@ -2,7 +2,7 @@ use gpui_kit::component::Size;
 use std::collections::HashMap;
 
 /// Standard height for ordinary single-line form controls.
-pub const NYA_FORM_CONTROL_HEIGHT_PX: f32 = 32.;
+pub const ZZCLAW_FORM_CONTROL_HEIGHT_PX: f32 = 32.;
 
 /// Density belongs to a window's presentation, never to the application theme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

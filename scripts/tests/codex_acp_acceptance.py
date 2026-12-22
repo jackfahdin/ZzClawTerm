@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory(prefix="zzclawterm-codex-acceptance-") as direc
     base_config = ('model_provider = "fixture"\nmodel = "gpt-5"\n'
                    '[model_providers.fixture]\nname = "Fixture"\n'
                    f'base_url = "http://127.0.0.1:{server.server_port}/v1"\n'
-                   'wire_api = "responses"\nenv_key = "NYA_TEST_API_KEY"\n'
+                   'wire_api = "responses"\nenv_key = "ZZCLAW_TEST_API_KEY"\n'
                    '[features]\ncodex_hooks = true\nshell_tool = true\n'
                    f'[mcp_servers.zzclawterm]\nrequired = true\ncommand = {q(str(FIXTURE))}\n'
                    f'[mcp_servers.zzclawterm.env]\nACCEPTANCE_FORBIDDEN_START = {q(str(forbidden))}\n'
@@ -105,7 +105,7 @@ with tempfile.TemporaryDirectory(prefix="zzclawterm-codex-acceptance-") as direc
     profile = {"id": "acceptance", "name": "Acceptance", "strategy": "codex", "enabled": True,
                "executable": str(Path(sys.argv[1]).resolve()), "working_directory": str(cwd),
                "config_directory": str(config), "environment": [
-                   {"id": "key", "name": "NYA_TEST_API_KEY", "value": "local-fixture-not-a-secret"}]}
+                   {"id": "key", "name": "ZZCLAW_TEST_API_KEY", "value": "local-fixture-not-a-secret"}]}
     profile_path = work / "profile.json"
     profile_path.write_text(json.dumps(profile), encoding="utf-8")
     environment = {k: v for k, v in os.environ.items() if not k.upper().startswith(("OPENAI_", "CODEX_", "CLAUDE_", "ANTHROPIC_"))}

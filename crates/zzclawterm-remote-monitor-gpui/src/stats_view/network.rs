@@ -7,7 +7,7 @@ use gpui::{
 use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus};
 use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLineSeries};
 use zzclawterm_ui::{
-    NYA_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawScrollable, ZzClawSelect, ZzClawSelectState,
+    ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawScrollable, ZzClawSelect, ZzClawSelectState,
     ZzClawTooltip,
 };
 use rust_i18n::t;
@@ -38,7 +38,7 @@ pub(super) fn resource_network_card(
         div()
             .w(px(120.))
             .min_w_0()
-            .h(px(NYA_FORM_CONTROL_HEIGHT_PX))
+            .h(px(ZZCLAW_FORM_CONTROL_HEIGHT_PX))
             .child(ZzClawSelect::new(select).appearance(false))
             .into_any_element()
     });

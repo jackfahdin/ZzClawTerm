@@ -517,7 +517,7 @@ mod tests {
         ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
         ZzClawNumberStep, committed_number_text, stepped_number_text,
     };
-    use crate::sizing::{NYA_FORM_CONTROL_HEIGHT_PX, form_control_size};
+    use crate::sizing::{ZZCLAW_FORM_CONTROL_HEIGHT_PX, form_control_size};
 
     struct NumberBehaviorFixture {
         field: gpui::Entity<ZzClawNumberInputState>,
@@ -1032,7 +1032,7 @@ mod tests {
 
     #[test]
     fn number_input_uses_standard_form_control_size() {
-        assert_eq!(NYA_FORM_CONTROL_HEIGHT_PX, 32.);
+        assert_eq!(ZZCLAW_FORM_CONTROL_HEIGHT_PX, 32.);
         assert_eq!(form_control_size(), gpui_kit::component::Size::Medium);
     }
 

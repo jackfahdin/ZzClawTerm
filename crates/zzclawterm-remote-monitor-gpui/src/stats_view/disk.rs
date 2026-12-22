@@ -15,7 +15,7 @@ use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
 use gpui::Entity;
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawSelect, ZzClawSelectState};
+use zzclawterm_ui::{ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawSelect, ZzClawSelectState};
 
 pub(super) fn card(
     palette: ThemePalette,
@@ -33,7 +33,7 @@ pub(super) fn card(
     let action = div()
         .w(px(120.))
         .min_w_0()
-        .h(px(NYA_FORM_CONTROL_HEIGHT_PX))
+        .h(px(ZZCLAW_FORM_CONTROL_HEIGHT_PX))
         .child(ZzClawSelect::new(select).appearance(false))
         .into_any_element();
     let chart = percent_chart(

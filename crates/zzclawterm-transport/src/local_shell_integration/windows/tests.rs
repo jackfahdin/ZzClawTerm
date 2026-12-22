@@ -206,14 +206,14 @@ fn nushell_script_composes_existing_hooks_and_quotes_literal_arguments() {
     let script = include_str!("../windows.nu");
     let fixture = format!(
         r#"
-$env.config.hooks.env_change.PWD = [{{|before, after| $env.NYA_EXISTING = $after }}]
+$env.config.hooks.env_change.PWD = [{{|before, after| $env.ZZCLAW_EXISTING = $after }}]
 {script}
 {script}
 let hooks = $env.config.hooks.env_change.PWD
 if ($hooks | length) != 2 {{ error make {{msg: 'hook was lost or duplicated'}} }}
 $env.LAST_EXIT_CODE = 23
 for hook in $hooks {{ do --env $hook $env.PWD {path} }}
-if $env.NYA_EXISTING != {path} {{ error make {{msg: 'existing hook was not called'}} }}
+if $env.ZZCLAW_EXISTING != {path} {{ error make {{msg: 'existing hook was not called'}} }}
 if $env.LAST_EXIT_CODE != 23 {{ error make {{msg: 'exit status was changed'}} }}
 "#,
         path = literals[0]

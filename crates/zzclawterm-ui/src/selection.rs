@@ -1012,7 +1012,7 @@ mod tests {
     use gpui::{AppContext as _, TestAppContext};
 
     use super::{ZzClawSelectOption, ZzClawSelectState};
-    use crate::sizing::{NYA_FORM_CONTROL_HEIGHT_PX, form_control_size};
+    use crate::sizing::{ZZCLAW_FORM_CONTROL_HEIGHT_PX, form_control_size};
     use gpui_kit::component::select::SelectItem as _;
 
     struct MixedCheckboxFixture {
@@ -1239,7 +1239,7 @@ mod tests {
 
     #[test]
     fn select_uses_standard_form_control_size() {
-        assert_eq!(NYA_FORM_CONTROL_HEIGHT_PX, 32.);
+        assert_eq!(ZZCLAW_FORM_CONTROL_HEIGHT_PX, 32.);
         assert_eq!(form_control_size(), gpui_kit::component::Size::Medium);
     }
 

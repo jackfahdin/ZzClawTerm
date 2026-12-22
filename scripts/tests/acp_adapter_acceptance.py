@@ -80,11 +80,11 @@ config.mkdir()
 cwd = work / "workspace"
 cwd.mkdir()
 url = "http://127.0.0.1:" + str(server.server_port)
-env = [{"id":"key", "name":"ANTHROPIC_API_KEY" if strategy == "claude" else "NYA_TEST_API_KEY", "value":"local-fixture-not-a-secret"}]
+env = [{"id":"key", "name":"ANTHROPIC_API_KEY" if strategy == "claude" else "ZZCLAW_TEST_API_KEY", "value":"local-fixture-not-a-secret"}]
 if strategy == "claude":
     env.append({"id":"url", "name":"ANTHROPIC_BASE_URL", "value":url})
 else:
-    (config / "config.toml").write_text('model_provider = "fixture"\nmodel = "gpt-5"\n[model_providers.fixture]\nname = "Fixture"\nbase_url = "' + url + '/v1"\nwire_api = "responses"\nenv_key = "NYA_TEST_API_KEY"\n', encoding="utf-8")
+    (config / "config.toml").write_text('model_provider = "fixture"\nmodel = "gpt-5"\n[model_providers.fixture]\nname = "Fixture"\nbase_url = "' + url + '/v1"\nwire_api = "responses"\nenv_key = "ZZCLAW_TEST_API_KEY"\n', encoding="utf-8")
 profile = {"id":"acceptance", "name":"Acceptance", "strategy":strategy, "executable":str(pathlib.Path(adapter).resolve()), "enabled":True,
     "working_directory":str(cwd), "config_directory":str(config), "environment":env}
 # Conflicting persisted configuration must neither add tools nor execute hooks.

@@ -88,7 +88,7 @@ fn powershell_echo_confirms_cursor_delete_replace_paste_and_soft_wrap() {
     let info = manager.create_local_session(LocalSessionConfig {
         shell_path: Some("powershell.exe".into()),
         shell_args: vec!["-NoLogo".into(), "-NoProfile".into(), "-NoExit".into(), "-Command".into(),
-            "Import-Module PSReadLine; Set-PSReadLineOption -HistorySaveStyle SaveNothing; function prompt { 'NYA> ' }; Clear-Host".into()],
+            "Import-Module PSReadLine; Set-PSReadLineOption -HistorySaveStyle SaveNothing; function prompt { 'ZZCLAW> ' }; Clear-Host".into()],
         cols: 40,
         rows: 12,
         ..LocalSessionConfig::default()
@@ -102,7 +102,7 @@ fn powershell_echo_confirms_cursor_delete_replace_paste_and_soft_wrap() {
         let snapshot = screen.snapshot();
         snapshot
             .line(snapshot.cursor.row)
-            .is_some_and(|line| line.trim() == "NYA>")
+            .is_some_and(|line| line.trim() == "ZZCLAW>")
     });
     let input = TerminalInputState {
         value: "echo abcdef".into(),
@@ -152,7 +152,7 @@ fn powershell_confirms_a_plain_suffix_without_executing_the_command() {
     let info = manager.create_local_session(LocalSessionConfig {
         shell_path: Some("powershell.exe".into()),
         shell_args: vec!["-NoLogo".into(), "-NoProfile".into(), "-NoExit".into(), "-Command".into(),
-            "Import-Module PSReadLine; Set-PSReadLineOption -HistorySaveStyle SaveNothing; function prompt { 'NYA> ' }; Clear-Host".into()],
+            "Import-Module PSReadLine; Set-PSReadLineOption -HistorySaveStyle SaveNothing; function prompt { 'ZZCLAW> ' }; Clear-Host".into()],
         cols: 80,
         rows: 12,
         ..LocalSessionConfig::default()
@@ -166,7 +166,7 @@ fn powershell_confirms_a_plain_suffix_without_executing_the_command() {
         let snapshot = screen.snapshot();
         snapshot
             .line(snapshot.cursor.row)
-            .is_some_and(|line| line.trim() == "NYA>")
+            .is_some_and(|line| line.trim() == "ZZCLAW>")
     });
     let initial = "Write-Out";
     let target = "Write-Output 'ZZCLAWTERM_SUFFIX_TEST'";

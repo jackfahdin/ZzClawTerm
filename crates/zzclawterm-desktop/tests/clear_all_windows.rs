@@ -52,7 +52,7 @@ fn cmd_clear_all_preserves_cursor_and_accepts_remaining_command_input() {
                 "/d".into(),
                 "/q".into(),
                 "/k".into(),
-                "prompt NYA_CLEAR$G".into(),
+                "prompt ZZCLAW_CLEAR$G".into(),
             ],
             cols: 80,
             rows: 12,
@@ -68,7 +68,7 @@ fn cmd_clear_all_preserves_cursor_and_accepts_remaining_command_input() {
         screen
             .all_lines()
             .iter()
-            .any(|line| line.contains("NYA_CLEAR>"))
+            .any(|line| line.contains("ZZCLAW_CLEAR>"))
     });
     shell
         .manager
@@ -80,12 +80,12 @@ fn cmd_clear_all_preserves_cursor_and_accepts_remaining_command_input() {
             .iter()
             .any(|line| line.trim() == "synthetic-old")
     });
-    shell.manager.write(&shell.id, b"echo NYA_RESULT").unwrap();
+    shell.manager.write(&shell.id, b"echo ZZCLAW_RESULT").unwrap();
     shell.wait_for(|screen| {
         let snapshot = screen.snapshot();
         snapshot
             .line(snapshot.cursor.row)
-            .is_some_and(|line| line.contains("echo NYA_RESULT"))
+            .is_some_and(|line| line.contains("echo ZZCLAW_RESULT"))
     });
     let before = shell.screen.snapshot().cursor;
     assert!(before.row > 0);
@@ -109,7 +109,7 @@ fn cmd_clear_all_preserves_cursor_and_accepts_remaining_command_input() {
         screen
             .all_lines()
             .iter()
-            .any(|line| line.trim() == "NYA_RESULT_OK")
+            .any(|line| line.trim() == "ZZCLAW_RESULT_OK")
     });
     assert_eq!(shell.screen.scrollback_len(), 0);
 }

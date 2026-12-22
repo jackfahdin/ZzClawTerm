@@ -1,7 +1,7 @@
 use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, ZzClawSelect, ZzClawSwitch, ThemePalette};
+use zzclawterm_ui::{ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawSelect, ZzClawSwitch, ThemePalette};
 use std::borrow::Cow;
-pub const EDITOR_CONTROL_HEIGHT_PX: f32 = NYA_FORM_CONTROL_HEIGHT_PX;
+pub const EDITOR_CONTROL_HEIGHT_PX: f32 = ZZCLAW_FORM_CONTROL_HEIGHT_PX;
 /// A field's caption, and whether it carries the required marker.
 #[derive(Clone, Default)]
 pub struct FieldLabel {

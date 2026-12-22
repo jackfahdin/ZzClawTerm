@@ -97,7 +97,7 @@ fn bash_search_exit_calibration_and_replacement_preserve_trailing_spaces_without
                 .line(screen.snapshot().cursor.row)
                 .is_some_and(|line| line.trim() == "$")
         });
-        bash.send(b"set -o emacs; history -s 'echo NYA_RECALL tail  '\r");
+        bash.send(b"set -o emacs; history -s 'echo ZZCLAW_RECALL tail  '\r");
         bash.wait_for(|screen| {
             let snapshot = screen.snapshot();
             snapshot.cursor.row > 0
@@ -106,7 +106,7 @@ fn bash_search_exit_calibration_and_replacement_preserve_trailing_spaces_without
                     .is_some_and(|line| line.trim() == "$")
         });
         let boundary = HistoryInputBoundary::capture(&bash.screen.snapshot(), None).unwrap();
-        bash.send(b"\x12NYA_RECALL");
+        bash.send(b"\x12ZZCLAW_RECALL");
         bash.wait_for(|screen| boundary.is_search_display(&screen.snapshot()));
         bash.send(exit);
         bash.wait_for(|screen| boundary.observe(&screen.snapshot(), false).is_some());
@@ -122,7 +122,7 @@ fn bash_search_exit_calibration_and_replacement_preserve_trailing_spaces_without
         bash.wait_for(|screen| {
             boundary
                 .observe(&screen.snapshot(), true)
-                .is_some_and(|input| input.visible.as_str() == "echo NYA_RECALL tail  ")
+                .is_some_and(|input| input.visible.as_str() == "echo ZZCLAW_RECALL tail  ")
         });
         let recovered = boundary.observe(&bash.screen.snapshot(), true).unwrap();
         let input = TerminalInputState {

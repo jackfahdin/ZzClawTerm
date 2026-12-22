@@ -75,10 +75,10 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     manager
         .write(
             &info.id,
-            b"ZZCLAWTERM_ET_COUNT=0; printf '\\116\\131\\101-READY\\n'\r",
+            b"ZZCLAWTERM_ET_COUNT=0; printf '\\132\\132\\103\\114\\101\\127-READY\\n'\r",
         )
         .unwrap();
-    wait_for(&manager, &mut screen, "NYA-READY");
+    wait_for(&manager, &mut screen, "ZZCLAW-READY");
     assert!(manager.write_raw(&info.id, b"raw").is_err());
     assert!(!manager.supports_modem_transfer(&info.id));
     manager.resize(&info.id, 100, 30).unwrap();
@@ -93,18 +93,18 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     wait_for(&manager, &mut screen, "中文");
     connection.disconnect().unwrap();
     manager
-        .write(&info.id, b"printf '\\116\\131\\101-ET-ALIVE\\n'\r")
+        .write(&info.id, b"printf '\\132\\132\\103\\114\\101\\127-ET-ALIVE\\n'\r")
         .unwrap();
-    wait_for(&manager, &mut screen, "NYA-ET-ALIVE");
+    wait_for(&manager, &mut screen, "ZZCLAW-ET-ALIVE");
     let auxiliary =
         open_ssh_multiplex_handle(ssh).expect("auxiliary SSH can reconnect independently");
     auxiliary.disconnect().unwrap();
     // A quiet shell must outlive the bootstrap read timeout.
     std::thread::sleep(Duration::from_secs(35));
     manager
-        .write(&info.id, b"printf '\\116\\131\\101-IDLE\\n'\r")
+        .write(&info.id, b"printf '\\132\\132\\103\\114\\101\\127-IDLE\\n'\r")
         .unwrap();
-    wait_for(&manager, &mut screen, "NYA-IDLE");
+    wait_for(&manager, &mut screen, "ZZCLAW-IDLE");
     if let Ok(container) = std::env::var("ZZCLAWTERM_ET_TEST_CONTAINER") {
         struct RestoreNetwork(String);
         impl Drop for RestoreNetwork {
@@ -124,18 +124,18 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
         assert!(status.success());
         let restore = RestoreNetwork(container);
         manager
-            .write(&info.id, b"ZZCLAWTERM_ET_COUNT=$((ZZCLAWTERM_ET_COUNT+1)); printf '\\116\\131\\101-RECOVERED\\n'\r")
+            .write(&info.id, b"ZZCLAWTERM_ET_COUNT=$((ZZCLAWTERM_ET_COUNT+1)); printf '\\132\\132\\103\\114\\101\\127-RECOVERED\\n'\r")
             .unwrap();
         std::thread::sleep(Duration::from_secs(12));
         drop(restore);
-        wait_for(&manager, &mut screen, "NYA-RECOVERED");
+        wait_for(&manager, &mut screen, "ZZCLAW-RECOVERED");
         manager
             .write(
                 &info.id,
-                b"printf '\\116\\131\\101-COUNT-%s\\n' \"$ZZCLAWTERM_ET_COUNT\"\r",
+                b"printf '\\132\\132\\103\\114\\101\\127-COUNT-%s\\n' \"$ZZCLAWTERM_ET_COUNT\"\r",
             )
             .unwrap();
-        wait_for(&manager, &mut screen, "NYA-COUNT-1");
+        wait_for(&manager, &mut screen, "ZZCLAW-COUNT-1");
     }
     let started = Instant::now();
     manager.close(&info.id).unwrap();

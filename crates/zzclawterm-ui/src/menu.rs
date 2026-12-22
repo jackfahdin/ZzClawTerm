@@ -26,10 +26,10 @@ type MenuClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 type MenuOpenChangeHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 type ContextMenuItemsBuilder = Rc<dyn Fn(&mut Window, &mut App) -> Vec<ZzClawMenuItem>>;
 
-const NYA_MENU_WIDTH: f32 = 220.;
-const NYA_MENU_ICON_SLOT_WIDTH: f32 = 24.;
-const NYA_MENU_ITEM_GAP: f32 = 8.;
-const NYA_SUBMENU_OVERLAP: f32 = 8.;
+const ZZCLAW_MENU_WIDTH: f32 = 220.;
+const ZZCLAW_MENU_ICON_SLOT_WIDTH: f32 = 24.;
+const ZZCLAW_MENU_ITEM_GAP: f32 = 8.;
+const ZZCLAW_SUBMENU_OVERLAP: f32 = 8.;
 
 #[derive(Default)]
 struct PopupFocusRegistry(HashMap<WindowId, Vec<(WeakEntity<PopupMenu>, FocusHandle)>>);
@@ -76,7 +76,7 @@ fn submenu_direction_probe_width(
     window_width: Pixels,
 ) -> Option<Pixels> {
     let scaled_width = |width: Option<Pixels>| {
-        px(metrics.menu_default_width(width.map(f32::from).unwrap_or(NYA_MENU_WIDTH)))
+        px(metrics.menu_default_width(width.map(f32::from).unwrap_or(ZZCLAW_MENU_WIDTH)))
     };
     let child_width = items
         .iter()
@@ -84,7 +84,7 @@ fn submenu_direction_probe_width(
         .map(scaled_width)
         .max_by(|left, right| f32::from(*left).total_cmp(&f32::from(*right)))?;
     let parent_width = scaled_width(parent_min_width);
-    let parent_and_child = parent_width + child_width - px(NYA_SUBMENU_OVERLAP);
+    let parent_and_child = parent_width + child_width - px(ZZCLAW_SUBMENU_OVERLAP);
     (pointer_x + parent_and_child > window_width).then_some(parent_and_child)
 }
 
@@ -93,9 +93,9 @@ fn zzclaw_popup_menu_appearance(metrics: crate::sizing::UiMetrics) -> PopupMenuA
         .row_height(px(metrics.menu_row_height()))
         .font_size(px(metrics.menu_font_size()))
         .icon_size(px(metrics.menu_icon_size()))
-        .icon_slot_width(px(NYA_MENU_ICON_SLOT_WIDTH))
+        .icon_slot_width(px(ZZCLAW_MENU_ICON_SLOT_WIDTH))
         .horizontal_padding(px(metrics.padding()))
-        .item_gap(px(metrics.choose(NYA_MENU_ITEM_GAP, 4.)))
+        .item_gap(px(metrics.choose(ZZCLAW_MENU_ITEM_GAP, 4.)))
         .content_padding(px(5.))
         .row_gap(px(1.))
         .separator_thickness(px(1.))
@@ -119,7 +119,7 @@ fn resolved_menu_widths_for_metrics(
     metrics: crate::sizing::UiMetrics,
 ) -> (Option<Pixels>, Option<Pixels>) {
     if min_width.is_none() && max_width.is_none() {
-        let width = px(metrics.menu_default_width(NYA_MENU_WIDTH));
+        let width = px(metrics.menu_default_width(ZZCLAW_MENU_WIDTH));
         (Some(width), Some(width))
     } else {
         let scaled_min = min_width.map(|w| px(metrics.menu_default_width(f32::from(w))));
@@ -500,7 +500,7 @@ impl ZzClawMenuItem {
                         .min_w_0()
                         .relative()
                         // PopupMenu reserves an icon slot for the other rows.
-                        .ml(px(-(NYA_MENU_ICON_SLOT_WIDTH + NYA_MENU_ITEM_GAP)))
+                        .ml(px(-(ZZCLAW_MENU_ICON_SLOT_WIDTH + ZZCLAW_MENU_ITEM_GAP)))
                         .h(px(48.))
                         // Cover the parent menu item's row hover so only each button highlights.
                         .child(
@@ -590,7 +590,7 @@ impl ZzClawMenuItem {
                         .flex_1()
                         .min_w_0()
                         .relative()
-                        .ml(px(-(NYA_MENU_ICON_SLOT_WIDTH + NYA_MENU_ITEM_GAP)))
+                        .ml(px(-(ZZCLAW_MENU_ICON_SLOT_WIDTH + ZZCLAW_MENU_ITEM_GAP)))
                         .h(px(32.))
                         .items_center()
                         // Cover the parent menu item's row hover so only each swatch highlights.
