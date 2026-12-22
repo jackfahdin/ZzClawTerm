@@ -75,11 +75,11 @@ export -n PROMPT_COMMAND
 # The loader already runs at the first prompt, after the user's rc file.
 # Complete SSH's deferred installer here so the first submitted command is observed.
 if [ -n "${ZZCLAWTERM_BASH_INSTALL_PENDING:-}" ]; then
-    eval "${__nya_bp_install_payload-:}"
+    eval "${__zzclaw_bp_install_payload-:}"
 fi
 unset ZZCLAWTERM_LOCAL_DIR
 __zzclawterm_local_cwd
-if [ -n "${ZZCLAWTERM_BASH_HOOKS_READY:-}" ]; then __nya_bp_interactive_mode; fi
+if [ -n "${ZZCLAWTERM_BASH_HOOKS_READY:-}" ]; then __zzclaw_bp_interactive_mode; fi
 ZZCLAWTERM_BASH_EOF
 
 cat > "$zzclawterm_dir/fish" <<'ZZCLAWTERM_FISH_EOF' || exec "$zzclawterm_shell" "$@"

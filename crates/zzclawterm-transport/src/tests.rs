@@ -1697,7 +1697,7 @@ fn bash_inline_shell_integration_does_not_pollute_enabled_history() {
             history.contains("__ZZCLAWTERM_USER_BEFORE__"),
             "pre-injection history was lost for {mode:?}: {history:?}"
         );
-        for leaked in ["ZZCLAWTERM_INJ", "__zzclawterm_", "__nya_bp_"] {
+        for leaked in ["ZZCLAWTERM_INJ", "__zzclawterm_", "__zzclaw_bp_"] {
             assert!(
                 !history.contains(leaked),
                 "injected Bash source leaked into history for {mode:?}: {history:?}"
@@ -1725,7 +1725,7 @@ fn bash_inline_shell_integration_preserves_disabled_history() {
             history.contains("__ZZCLAWTERM_USER_BEFORE__"),
             "pre-injection history was lost for {mode:?}: {history:?}"
         );
-        for leaked in ["ZZCLAWTERM_INJ", "__zzclawterm_", "__nya_bp_"] {
+        for leaked in ["ZZCLAWTERM_INJ", "__zzclawterm_", "__zzclaw_bp_"] {
             assert!(
                 !history.contains(leaked),
                 "injected Bash source leaked into disabled history for {mode:?}: {history:?}"
@@ -2145,7 +2145,7 @@ fn assert_uploaded_integration_is_private(
         "script.sh",
         "ZZCLAWTERM_INJ",
         "__zzclawterm_",
-        "__nya_bp_",
+        "__zzclaw_bp_",
         "ZzClawTermReady:",
     ] {
         assert!(
@@ -3472,7 +3472,7 @@ fn bash_prompt_hooks_do_not_leak_into_child_shells() {
         let input = format!(
             r#"
 export PROMPT_COMMAND='printf "hook=%s\n" "$?"'
-export __zzclawterm_cwd_prompt_hook=stale __nya_bp_precmd_hook=stale __nya_bp_interactive_hook=stale __nya_bp_install_payload=stale
+export __zzclawterm_cwd_prompt_hook=stale __zzclaw_bp_precmd_hook=stale __zzclaw_bp_interactive_hook=stale __zzclaw_bp_install_payload=stale
 {script}
 if [ -n "${{ZZCLAWTERM_BASH_INSTALL_PENDING:-}}" ]; then eval "$PROMPT_COMMAND"; fi
 false; eval "$PROMPT_COMMAND"

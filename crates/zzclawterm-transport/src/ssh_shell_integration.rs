@@ -948,64 +948,64 @@ __zzclawterm_register_full_hooks(){
   __zzclawterm_array_contains __zzclawterm_preexec "${preexec_functions[@]}" \
     || preexec_functions+=(__zzclawterm_preexec)
 }
-__nya_bp_require_not_readonly(){
+__zzclaw_bp_require_not_readonly(){
   local var
   for var; do
     if ! ( unset "$var" 2>/dev/null ); then return 1; fi
   done
 }
-__nya_bp_trim_whitespace(){
+__zzclaw_bp_trim_whitespace(){
   local var=${1:?} text=${2:-}
   text="${text#"${text%%[![:space:]]*}"}"
   text="${text%"${text##*[![:space:]]}"}"
   printf -v "$var" '%s' "$text"
 }
-__nya_bp_sanitize_string(){
+__zzclaw_bp_sanitize_string(){
   local var=${1:?} text=${2:-} sanitized
-  __nya_bp_trim_whitespace sanitized "$text"
+  __zzclaw_bp_trim_whitespace sanitized "$text"
   sanitized=${sanitized%;}; sanitized=${sanitized#;}
-  __nya_bp_trim_whitespace sanitized "$sanitized"
+  __zzclaw_bp_trim_whitespace sanitized "$sanitized"
   printf -v "$var" '%s' "$sanitized"
 }
-__nya_bp_set_ret_value(){ return ${1:+"$1"}; }
-__nya_bp_interactive_mode(){ __nya_bp_preexec_interactive_mode=on; }
-__nya_bp_precmd_invoke_cmd(){
-  __nya_bp_last_ret_value="$?" ZZCLAWTERM_BP_PIPESTATUS=("${PIPESTATUS[@]}")
-  if (( __nya_bp_inside_precmd > 0 )); then return; fi
-  local __nya_bp_inside_precmd=1 precmd_function
+__zzclaw_bp_set_ret_value(){ return ${1:+"$1"}; }
+__zzclaw_bp_interactive_mode(){ __zzclaw_bp_preexec_interactive_mode=on; }
+__zzclaw_bp_precmd_invoke_cmd(){
+  __zzclaw_bp_last_ret_value="$?" ZZCLAWTERM_BP_PIPESTATUS=("${PIPESTATUS[@]}")
+  if (( __zzclaw_bp_inside_precmd > 0 )); then return; fi
+  local __zzclaw_bp_inside_precmd=1 precmd_function
   for precmd_function in "${precmd_functions[@]}"; do
     if type -t "$precmd_function" >/dev/null; then
-      __nya_bp_set_ret_value "$__nya_bp_last_ret_value" "$__nya_bp_last_argument"
+      __zzclaw_bp_set_ret_value "$__zzclaw_bp_last_ret_value" "$__zzclaw_bp_last_argument"
       "$precmd_function"
     fi
   done
-  __nya_bp_set_ret_value "$__nya_bp_last_ret_value"
+  __zzclaw_bp_set_ret_value "$__zzclaw_bp_last_ret_value"
 }
-__nya_bp_in_prompt_command(){
+__zzclaw_bp_in_prompt_command(){
   local prompt_command_array IFS=$'\n;'
   read -rd '' -a prompt_command_array <<< "${PROMPT_COMMAND[*]:-}"
   local trimmed_arg command trimmed_command
-  __nya_bp_trim_whitespace trimmed_arg "${1:-}"
+  __zzclaw_bp_trim_whitespace trimmed_arg "${1:-}"
   for command in "${prompt_command_array[@]:-}"; do
-    __nya_bp_trim_whitespace trimmed_command "$command"
+    __zzclaw_bp_trim_whitespace trimmed_command "$command"
     [ "$trimmed_command" = "$trimmed_arg" ] && return 0
   done
   return 1
 }
-__nya_bp_preexec_invoke_exec(){
-  __nya_bp_last_argument="${1:-}"
-  if (( __nya_bp_inside_preexec > 0 )); then return; fi
-  local __nya_bp_inside_preexec=1
+__zzclaw_bp_preexec_invoke_exec(){
+  __zzclaw_bp_last_argument="${1:-}"
+  if (( __zzclaw_bp_inside_preexec > 0 )); then return; fi
+  local __zzclaw_bp_inside_preexec=1
   [ -t 1 ] || return
   [ -z "${COMP_LINE:-}" ] || return
   [ -z "${READLINE_LINE+x}" ] || return
-  if [ -z "${__nya_bp_preexec_interactive_mode:-}" ]; then
+  if [ -z "${__zzclaw_bp_preexec_interactive_mode:-}" ]; then
     return
   elif [ "${BASH_SUBSHELL:-0}" -eq 0 ]; then
-    __nya_bp_preexec_interactive_mode=
+    __zzclaw_bp_preexec_interactive_mode=
   fi
-  if __nya_bp_in_prompt_command "${BASH_COMMAND:-}"; then
-    __nya_bp_preexec_interactive_mode=
+  if __zzclaw_bp_in_prompt_command "${BASH_COMMAND:-}"; then
+    __zzclaw_bp_preexec_interactive_mode=
     return
   fi
   local this_command
@@ -1014,63 +1014,63 @@ __nya_bp_preexec_invoke_exec(){
   local preexec_function preexec_ret=0 function_ret
   for preexec_function in "${preexec_functions[@]:-}"; do
     if type -t "$preexec_function" >/dev/null; then
-      __nya_bp_set_ret_value "${__nya_bp_last_ret_value:-}"
+      __zzclaw_bp_set_ret_value "${__zzclaw_bp_last_ret_value:-}"
       "$preexec_function" "$this_command"
       function_ret=$?
       [ "$function_ret" -eq 0 ] || preexec_ret=$function_ret
     fi
   done
-  __nya_bp_set_ret_value "$preexec_ret" "$__nya_bp_last_argument"
+  __zzclaw_bp_set_ret_value "$preexec_ret" "$__zzclaw_bp_last_argument"
 }
-__nya_bp_install(){
-  case "${PROMPT_COMMAND[*]:-}" in (*__nya_bp_precmd_invoke_cmd*|*__nya_bp_precmd_hook*) return 1 ;; esac
-  trap '__nya_bp_preexec_invoke_exec "$_"' DEBUG || return 1
+__zzclaw_bp_install(){
+  case "${PROMPT_COMMAND[*]:-}" in (*__zzclaw_bp_precmd_invoke_cmd*|*__zzclaw_bp_precmd_hook*) return 1 ;; esac
+  trap '__zzclaw_bp_preexec_invoke_exec "$_"' DEBUG || return 1
   local prior_trap
-  prior_trap=$(sed "s/[^']*'\(.*\)'[^']*/\1/" <<<"${__nya_bp_trap_string:-}")
-  unset __nya_bp_trap_string
+  prior_trap=$(sed "s/[^']*'\(.*\)'[^']*/\1/" <<<"${__zzclaw_bp_trap_string:-}")
+  unset __zzclaw_bp_trap_string
   if [ -n "$prior_trap" ]; then
-    eval '__nya_bp_original_debug_trap(){ '"$prior_trap"'; }'
-    preexec_functions+=(__nya_bp_original_debug_trap)
+    eval '__zzclaw_bp_original_debug_trap(){ '"$prior_trap"'; }'
+    preexec_functions+=(__zzclaw_bp_original_debug_trap)
   fi
-  local decl precmd_hook=__nya_bp_precmd_invoke_cmd interactive_hook=__nya_bp_interactive_mode
+  local decl precmd_hook=__zzclaw_bp_precmd_invoke_cmd interactive_hook=__zzclaw_bp_interactive_mode
   decl="$(declare -p PROMPT_COMMAND 2>/dev/null || true)"
   if [[ "$decl" =~ ^declare\ -[^[:space:]]*x ]]; then
-    __nya_bp_precmd_hook=$precmd_hook || return 1
-    __nya_bp_interactive_hook=$interactive_hook || return 1
-    export -n __nya_bp_precmd_hook __nya_bp_interactive_hook || return 1
-    precmd_hook='${__nya_bp_precmd_hook-$(exit $?)}'
-    interactive_hook='${__nya_bp_interactive_hook-$(exit $?)}'
+    __zzclaw_bp_precmd_hook=$precmd_hook || return 1
+    __zzclaw_bp_interactive_hook=$interactive_hook || return 1
+    export -n __zzclaw_bp_precmd_hook __zzclaw_bp_interactive_hook || return 1
+    precmd_hook='${__zzclaw_bp_precmd_hook-$(exit $?)}'
+    interactive_hook='${__zzclaw_bp_interactive_hook-$(exit $?)}'
   fi
   if [[ "$decl" =~ ^declare\ -[^[:space:]]*a[^[:space:]]*\ PROMPT_COMMAND= ]]; then
     local -a existing_prompt_commands=()
     local existing
     for existing in "${PROMPT_COMMAND[@]}"; do
-      [ "$existing" = "$__nya_bp_install_string" ] || existing_prompt_commands+=("$existing")
+      [ "$existing" = "$__zzclaw_bp_install_string" ] || existing_prompt_commands+=("$existing")
     done
     PROMPT_COMMAND=("$precmd_hook" "${existing_prompt_commands[@]}" "$interactive_hook")
   else
     local existing_prompt_command="${PROMPT_COMMAND:-}"
-    existing_prompt_command="${existing_prompt_command//$__nya_bp_install_string/:}"
+    existing_prompt_command="${existing_prompt_command//$__zzclaw_bp_install_string/:}"
     existing_prompt_command="${existing_prompt_command//$'\n':$'\n'/$'\n'}"
     existing_prompt_command="${existing_prompt_command//$'\n':;/$'\n'}"
-    __nya_bp_sanitize_string existing_prompt_command "$existing_prompt_command"
+    __zzclaw_bp_sanitize_string existing_prompt_command "$existing_prompt_command"
     [ "${existing_prompt_command:-:}" = : ] && existing_prompt_command=
     PROMPT_COMMAND="$precmd_hook${existing_prompt_command:+$'\n'$existing_prompt_command}"$'\n'"$interactive_hook"
   fi
   ZZCLAWTERM_BASH_HOOKS_READY=1
   unset ZZCLAWTERM_BASH_INSTALL_PENDING
-  __nya_bp_precmd_invoke_cmd
-  __nya_bp_interactive_mode
+  __zzclaw_bp_precmd_invoke_cmd
+  __zzclaw_bp_interactive_mode
 }
-__nya_bp_install_after_session_init(){
-  __nya_bp_require_not_readonly PROMPT_COMMAND HISTCONTROL HISTTIMEFORMAT || return 1
+__zzclaw_bp_install_after_session_init(){
+  __zzclaw_bp_require_not_readonly PROMPT_COMMAND HISTCONTROL HISTTIMEFORMAT || return 1
   local decl sanitized_prompt_command
   decl="$(declare -p PROMPT_COMMAND 2>/dev/null || true)"
   if [[ "$decl" =~ ^declare\ -[^[:space:]]*a[^[:space:]]*\ PROMPT_COMMAND= ]]; then
-    PROMPT_COMMAND+=("$__nya_bp_install_string")
+    PROMPT_COMMAND+=("$__zzclaw_bp_install_string")
   else
-    __nya_bp_sanitize_string sanitized_prompt_command "${PROMPT_COMMAND:-}"
-    PROMPT_COMMAND="${sanitized_prompt_command:+$sanitized_prompt_command$'\n'}${__nya_bp_install_string}"
+    __zzclaw_bp_sanitize_string sanitized_prompt_command "${PROMPT_COMMAND:-}"
+    PROMPT_COMMAND="${sanitized_prompt_command:+$sanitized_prompt_command$'\n'}${__zzclaw_bp_install_string}"
   fi
 }
 __zzclawterm_install_cwd(){
@@ -1107,22 +1107,22 @@ __zzclawterm_install_full(){
     return 0
   fi
   command -v sed >/dev/null 2>&1 || return 1
-  __nya_bp_require_not_readonly \
+  __zzclaw_bp_require_not_readonly \
     PROMPT_COMMAND HISTCONTROL HISTTIMEFORMAT precmd_functions preexec_functions || return 1
   bash_preexec_imported=defined
   declare -ga precmd_functions preexec_functions
-  __nya_bp_last_ret_value="$?"
-  __nya_bp_last_argument="$_"
-  __nya_bp_inside_precmd=0
-  __nya_bp_inside_preexec=0
-  __nya_bp_preexec_interactive_mode=
+  __zzclaw_bp_last_ret_value="$?"
+  __zzclaw_bp_last_argument="$_"
+  __zzclaw_bp_inside_precmd=0
+  __zzclaw_bp_inside_preexec=0
+  __zzclaw_bp_preexec_interactive_mode=
   # Child shells must not execute our deferred installer.
-  __nya_bp_install_payload=$'__nya_bp_trap_string="$(trap -p DEBUG)"\ntrap - DEBUG\n__nya_bp_install'
-  export -n __nya_bp_install_payload || return 1
-  __nya_bp_install_string='eval "${__nya_bp_install_payload-:}"'
+  __zzclaw_bp_install_payload=$'__zzclaw_bp_trap_string="$(trap -p DEBUG)"\ntrap - DEBUG\n__zzclaw_bp_install'
+  export -n __zzclaw_bp_install_payload || return 1
+  __zzclaw_bp_install_string='eval "${__zzclaw_bp_install_payload-:}"'
   __zzclawterm_register_full_hooks
   ZZCLAWTERM_BASH_INSTALL_PENDING=1
-  __nya_bp_install_after_session_init || { unset ZZCLAWTERM_BASH_INSTALL_PENDING; return 1; }
+  __zzclaw_bp_install_after_session_init || { unset ZZCLAWTERM_BASH_INSTALL_PENDING; return 1; }
 }
 __zzclawterm_install_prompt(){
   ZZCLAWTERM_LAST_HISTCMD="${HISTCMD-}"

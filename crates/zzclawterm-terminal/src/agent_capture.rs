@@ -1029,7 +1029,7 @@ mod tests {
 
         assert!(!command.contains('\r'));
         assert!(!command.contains('\n'));
-        assert!(command.contains("[scriptblock]::Create($nyaiScript)"));
+        assert!(command.contains("[scriptblock]::Create($zzclawiScript)"));
         assert!(!command.contains("Write-Output 'ok'"));
     }
 

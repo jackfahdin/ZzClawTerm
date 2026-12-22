@@ -413,11 +413,11 @@ END {{ print "__ZZCLAWTERM_EXPORT_DONE__" }}
     # zsh uses different indirect-expansion syntax from POSIX shells; numeric
     # variable names require zsh's P flag or the value is treated as a variable
     # name and produces "bad substitution".
-    eval "__nya_environment_value=\${{(P)variable}}"
+    eval "__zzclaw_environment_value=\${{(P)variable}}"
   else
-    eval "__nya_environment_value=\${{$variable}}"
+    eval "__zzclaw_environment_value=\${{$variable}}"
   fi
-  printf '%s\0%s\0' "$variable" "$__nya_environment_value"
+  printf '%s\0%s\0' "$variable" "$__zzclaw_environment_value"
   done
   if [ "$found" -ne 1 ]; then exit 1; fi
   printf '%s\0%s\0' '{sentinel}' '{marker}'
@@ -474,7 +474,7 @@ fn build_posix_shell_script(marker: &str, variables: &[String]) -> String {
             "if command printenv '{variable}' >/dev/null 2>&1; then\n"
         ));
         script.push_str(&format!(
-            "  __nya_environment_value=$(command printenv '{variable}') || exit 1\n  __nya_environment_encoded=$(printf '%s' \"$__nya_environment_value\" | command base64) || exit 1\n  __nya_environment_encoded=$(printf '%s' \"$__nya_environment_encoded\" | command tr -d '\\r\\n') || exit 1\n  printf '\\n%s%s\\n' '{value_prefix}{variable}:' \"$__nya_environment_encoded\"\n"
+            "  __zzclaw_environment_value=$(command printenv '{variable}') || exit 1\n  __zzclaw_environment_encoded=$(printf '%s' \"$__zzclaw_environment_value\" | command base64) || exit 1\n  __zzclaw_environment_encoded=$(printf '%s' \"$__zzclaw_environment_encoded\" | command tr -d '\\r\\n') || exit 1\n  printf '\\n%s%s\\n' '{value_prefix}{variable}:' \"$__zzclaw_environment_encoded\"\n"
         ));
         script.push_str(&format!(
             "  printf '\\n%s\\n' '{value_end_prefix}{variable}'\n"

@@ -112,7 +112,7 @@ class WindowsMsiCleanupTests(unittest.TestCase):
         ]
 
     def test_allows_legacy_helper_and_empty_start_menu_cleanup(self) -> None:
-        for name in ("zzclawterm-activex-helper.exe", "NYATER~1.EXE|zzclawterm-activex-helper.exe"):
+        for name in ("zzclawterm-activex-helper.exe", "ZZCLAW~1.EXE|zzclawterm-activex-helper.exe"):
             for rows in (self.rows, list(reversed(self.rows))):
                 with self.subTest(name=name, order=[row["FileKey"] for row in rows]):
                     self.rows[0]["FileName"] = name

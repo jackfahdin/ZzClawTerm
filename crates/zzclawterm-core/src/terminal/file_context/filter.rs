@@ -84,7 +84,7 @@ mod tests {
 
     #[test]
     fn unrelated_and_incomplete_escapes_remain_byte_exact() {
-        let wire = b"\x1b\x1b]7777;Other;data\x07\x1b]133;A\x07\x1b[0m\x1b]7777;Nya";
+        let wire = b"\x1b\x1b]7777;Other;data\x07\x1b]133;A\x07\x1b[0m\x1b]7777;ZzClaw";
         for size in 1..=wire.len() {
             let mut filter = FileContextFilter::default();
             let mut output = Vec::new();

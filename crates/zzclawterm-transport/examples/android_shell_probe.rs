@@ -60,11 +60,11 @@ fn main() -> anyhow::Result<()> {
     manager.write(&first.id, b"sleep 10\n")?;
     std::thread::sleep(Duration::from_millis(300));
     manager.write(&first.id, b"\x03")?;
-    manager.write(&first.id, b"printf 'nya'; printf 'ctrlc\\n'\n")?;
-    until(&manager, &first.id, b"nyactrlc")?;
+    manager.write(&first.id, b"printf 'zzclaw'; printf 'ctrlc\\n'\n")?;
+    until(&manager, &first.id, b"zzclawctrlc")?;
     manager.close_detached(&first.id)?;
-    manager.write(&second.id, b"printf 'nya'; printf 'independent\\n'\n")?;
-    until(&manager, &second.id, b"nyaindependent")?;
+    manager.write(&second.id, b"printf 'zzclaw'; printf 'independent\\n'\n")?;
+    until(&manager, &second.id, b"zzclawindependent")?;
     manager.write(&second.id, b"exit 7\n")?;
     let deadline = Instant::now() + Duration::from_secs(5);
     let mut exited = false;

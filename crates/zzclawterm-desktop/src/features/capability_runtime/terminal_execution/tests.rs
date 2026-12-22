@@ -1562,7 +1562,7 @@ fn mcp_local_bash_waits_through_silence_and_records_automatic_history(
                         entry.source,
                         entry.command.len(),
                         entry.command == command,
-                        entry.command.contains("__nya"),
+                        entry.command.contains("__zzclaw"),
                         entry.command.contains("__DF_CMD_")
                     ))
                     .collect::<Vec<_>>()
