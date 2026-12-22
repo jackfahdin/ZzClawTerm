@@ -29,12 +29,13 @@ env:
   GITEE_OWNER: ${{ vars.GITEE_OWNER }}
   GITEE_REPO: ${{ vars.GITEE_REPO }}
   MAX_GITEE_ASSET_MB: ${{ vars.MAX_GITEE_ASSET_MB || '99' }}
-  R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
 
 jobs:
   publish:
     name: Mirror GitHub release to Gitee
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && vars.GITEE_OWNER != '' && vars.GITEE_REPO != '')
     runs-on: [self-hosted, linux, x64, gitee-release]
     timeout-minutes: 60
     steps:
@@ -64,7 +65,7 @@ jobs:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
         run: |
           set -euo pipefail
-          for name in GITEE_OWNER GITEE_REPO GITEE_API_BASE R2_PUBLIC_BASE_URL GITEE_TOKEN; do
+          for name in GITEE_OWNER GITEE_REPO GITEE_API_BASE GITEE_TOKEN; do
             [[ -n "${!name:-}" ]] || { echo "${name} is required" >&2; exit 1; }
           done
           [[ "${MAX_GITEE_ASSET_MB}" =~ ^[0-9]+$ ]] || { echo 'MAX_GITEE_ASSET_MB must be an integer' >&2; exit 1; }
@@ -138,7 +139,7 @@ jobs:
           repo = os.environ["GITEE_REPO"]
           api = os.environ["GITEE_API_BASE"].rstrip("/")
           token = os.environ["GITEE_TOKEN"]
-          r2 = os.environ["R2_PUBLIC_BASE_URL"].rstrip("/")
+          downloads = "https://github.com/jackfahdin/ZzClawTerm/releases/download"
           max_bytes = int(os.environ["MAX_GITEE_ASSET_MB"]) * 1024 * 1024
           upload_small = os.environ.get("UPLOAD_SMALL_ASSETS", "true").lower() == "true"
           github = json.loads(pathlib.Path("github-release.json").read_text(encoding="utf-8"))
@@ -178,26 +179,26 @@ jobs:
 
           uploaded = []
           fallbacks = []
-          verified_r2 = set()
+          verified_github = set()
 
-          def verify_r2_url(name, url):
-              if name in verified_r2:
+          def verify_github_url(name, url):
+              if name in verified_github:
                   return
               try:
                   response = session.head(url, allow_redirects=True, timeout=60)
               except Exception as error:
-                  print(f"::error::R2 fallback verification failed for {name}: {error}")
+                  print(f"::error::GitHub fallback verification failed for {name}: {error}")
                   sys.exit(1)
               if response.status_code != 200:
-                  print(f"::error::R2 fallback verification failed for {name}: HTTP {response.status_code}")
+                  print(f"::error::GitHub fallback verification failed for {name}: HTTP {response.status_code}")
                   sys.exit(1)
-              verified_r2.add(name)
+              verified_github.add(name)
 
           for asset in assets:
-              r2_url = f"{r2}/releases/{urllib.parse.quote(tag, safe='')}/{urllib.parse.quote(asset.name)}"
+              github_url = f"{downloads}/{urllib.parse.quote(tag, safe='')}/{urllib.parse.quote(asset.name)}"
               if not upload_small or asset.stat().st_size > max_bytes:
-                  verify_r2_url(asset.name, r2_url)
-                  fallbacks.append((asset.name, r2_url, "附件过大，使用 R2 下载"))
+                  verify_github_url(asset.name, github_url)
+                  fallbacks.append((asset.name, github_url, "附件过大，使用 GitHub 下载"))
                   continue
               content_type = mimetypes.guess_type(asset.name)[0] or "application/octet-stream"
               success = False
@@ -232,19 +233,19 @@ jobs:
                   uploaded.append(asset.name)
               else:
                   print(f"::warning::Gitee attachment failed for {asset.name}: {reason}")
-                  verify_r2_url(asset.name, r2_url)
-                  fallbacks.append((asset.name, r2_url, "Gitee 附件同步失败"))
+                  verify_github_url(asset.name, github_url)
+                  fallbacks.append((asset.name, github_url, "Gitee 附件同步失败"))
 
           body = (github.get("body") or "").rstrip() + "\n\n---\n\n## 下载\n\n"
           if uploaded:
               body += "> 小于 Gitee 限制的安装包已同步到本页附件区。\n"
           if fallbacks:
-              body += "\n### R2 备用下载\n\n"
+              body += "\n### GitHub 备用下载\n\n"
               for name, url, reason in fallbacks:
                   body += f"- [{name}]({url})（{reason}）\n"
           payload["body"] = body
           request("PATCH", f"{release_path}/{release_id}", data=payload)
-          print(f"Gitee release {tag}: {len(uploaded)} attachments, {len(fallbacks)} R2 links")
+          print(f"Gitee release {tag}: {len(uploaded)} attachments, {len(fallbacks)} GitHub links")
           PY
 
       - name: Cleanup
