@@ -134,7 +134,7 @@ fn bash_search_exit_calibration_and_replacement_preserve_trailing_spaces_without
             &input,
             0,
             EditIntent::Replace {
-                range: 5..15,
+                range: "echo ".len().."echo ZZCLAW_RECALL".len(),
                 text: "X",
             },
         )

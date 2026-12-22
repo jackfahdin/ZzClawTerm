@@ -9,7 +9,7 @@ use crate::portable_snapshot::PortableSnapshotError;
 fn versioned_envelope_roundtrips_with_random_salt_and_nonce() {
     let first = encrypt_snapshot_bytes("test-password", b"snapshot data").unwrap();
     let second = encrypt_snapshot_bytes("test-password", b"snapshot data").unwrap();
-    assert!(first.starts_with(MAGIC));
+    assert_eq!(&first[..8], b"ZZCTSNAP");
     assert_ne!(&first[22..38], &second[22..38]);
     assert_ne!(&first[38..50], &second[38..50]);
     for bytes in [first, second] {

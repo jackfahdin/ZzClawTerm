@@ -1,7 +1,7 @@
 //! Minimal VT340-style Sixel decoder.
 //!
 //! Converts a DCS body (`params q sixel-data`) into an RGBA8 raster packed as
-//! [`crate::graphics::ZZCT_MAGIC`] for the GPUI paint path.
+//! a `ZZCT` container for the GPUI paint path.
 
 const MAX_SIXEL_DIMENSION: u32 = 4096;
 const MAX_SIXEL_CURSOR_EXTENT: u32 = 8192;
