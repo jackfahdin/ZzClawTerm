@@ -1,11 +1,11 @@
 //! Finalize Kitty transmit payloads (`f=`, `o=`, `s=`, `v=`) into store/paint bytes.
 //!
 //! - `f=100`: PNG (optionally zlib-wrapped with `o=z`)
-//! - `f=24`: RGB8 raw → NYAR RGBA (`s`/`v` pixel size required)
-//! - `f=32`: RGBA8 raw → NYAR (`s`/`v` required)
+//! - `f=24`: RGB8 raw → ZZCT RGBA (`s`/`v` pixel size required)
+//! - `f=32`: RGBA8 raw → ZZCT (`s`/`v` required)
 //! - missing `f`: RGBA8 when pixel dimensions are set, otherwise legacy encoded data
 
-use crate::sixel::pack_nyar_rgba;
+use crate::sixel::pack_zzct_rgba;
 
 /// Kitty pixel format codes used by the graphics protocol.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,8 +53,8 @@ pub fn finalize_kitty_payload(
     }
     let (w, h) = (pixel_width?, pixel_height?);
     match format {
-        KittyFormat::Rgb24 => rgb24_to_nyar(&data, w, h),
-        KittyFormat::Rgba32 => rgba32_to_nyar(&data, w, h),
+        KittyFormat::Rgb24 => rgb24_to_zzct(&data, w, h),
+        KittyFormat::Rgba32 => rgba32_to_zzct(&data, w, h),
         KittyFormat::Png => unreachable!(),
     }
 }
@@ -79,7 +79,7 @@ fn zlib_inflate(data: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-fn rgb24_to_nyar(data: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
+fn rgb24_to_zzct(data: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
     let need = (w as usize).checked_mul(h as usize)?.checked_mul(3)?;
     if data.len() != need || w == 0 || h == 0 || w > 4096 || h > 4096 {
         return None;
@@ -88,37 +88,37 @@ fn rgb24_to_nyar(data: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
     for px in data.as_chunks::<3>().0 {
         rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
     }
-    Some(pack_nyar_rgba(w, h, &rgba))
+    Some(pack_zzct_rgba(w, h, &rgba))
 }
 
-fn rgba32_to_nyar(data: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
+fn rgba32_to_zzct(data: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
     let need = (w as usize).checked_mul(h as usize)?.checked_mul(4)?;
     if data.len() != need || w == 0 || h == 0 || w > 4096 || h > 4096 {
         return None;
     }
-    Some(pack_nyar_rgba(w, h, data))
+    Some(pack_zzct_rgba(w, h, data))
 }
 
 #[cfg(test)]
 mod tests {
     use super::finalize_kitty_payload;
-    use crate::sixel::nyar_dimensions;
+    use crate::sixel::zzct_dimensions;
     use flate2::Compression;
     use flate2::write::ZlibEncoder;
     use std::io::Write;
 
     #[test]
-    fn rgb24_becomes_nyar_red_pixel() {
+    fn rgb24_becomes_zzct_red_pixel() {
         let data = vec![255, 0, 0];
         let out = finalize_kitty_payload(data, Some(24), false, Some(1), Some(1)).unwrap();
-        assert!(out.starts_with(b"NYAR"));
-        let (w, h) = nyar_dimensions(&out).unwrap();
+        assert!(out.starts_with(b"ZZCT"));
+        let (w, h) = zzct_dimensions(&out).unwrap();
         assert_eq!((w, h), (1, 1));
         assert_eq!(&out[12..16], &[255, 0, 0, 255]);
     }
 
     #[test]
-    fn rgba32_becomes_nyar() {
+    fn rgba32_becomes_zzct() {
         let data = vec![0, 255, 0, 128];
         let out = finalize_kitty_payload(data, None, false, Some(1), Some(1)).unwrap();
         assert_eq!(&out[12..16], &[0, 255, 0, 128]);

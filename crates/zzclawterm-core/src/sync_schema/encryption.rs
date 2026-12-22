@@ -11,11 +11,11 @@ use flate2::write::DeflateEncoder;
 use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize, Zeroizing};
 
-const MAGIC: &[u8] = b"NYASYNC4";
-// Local-only replicas are large and highly redundant. NYASYNC5 marks a payload
-// that is deflated and base64 encoded before encryption; NYASYNC4 records stay
+const MAGIC: &[u8] = b"ZZCTSYNC4";
+// Local-only replicas are large and highly redundant. ZZCTSYNC5 marks a payload
+// that is deflated and base64 encoded before encryption; ZZCTSYNC4 records stay
 // readable so existing installations never need a migration step.
-const COMPRESSED_MAGIC: &[u8] = b"NYASYNC5";
+const COMPRESSED_MAGIC: &[u8] = b"ZZCTSYNC5";
 const MAX_LOCAL_REPLICA_BYTES: u64 = 256 * 1024 * 1024;
 const LOCAL_REPLICA_PURPOSE: &str = "local-replica";
 #[derive(Serialize, Deserialize)]
@@ -47,7 +47,7 @@ impl Drop for CompressedPayload {
 }
 
 /// True for records written before the compressed envelope. Such records stay
-/// byte-readable as-is; only a deliberate rewrite upgrades them to `NYASYNC5`.
+/// byte-readable as-is; only a deliberate rewrite upgrades them to `ZZCTSYNC5`.
 pub fn is_legacy_envelope(bytes: &[u8]) -> bool {
     bytes.starts_with(MAGIC) && !bytes.starts_with(COMPRESSED_MAGIC)
 }
@@ -98,7 +98,7 @@ pub fn open(
     Ok(Zeroizing::new(std::mem::take(&mut payload.bytes)))
 }
 
-/// Seals a deflated local-only payload under the NYASYNC5 envelope. Cloud
+/// Seals a deflated local-only payload under the ZZCTSYNC5 envelope. Cloud
 /// publications and credential envelopes keep using [`seal`] so their
 /// cross-device format stays unchanged.
 pub fn seal_compressed(
@@ -341,7 +341,7 @@ mod tests {
         let legacy = seal("password", "local-replica", "destination", &plaintext).unwrap();
         let compressed =
             seal_compressed("password", "local-replica", "destination", &plaintext).unwrap();
-        assert!(legacy.starts_with(b"NYASYNC4"));
+        assert!(legacy.starts_with(b"ZZCTSYNC4"));
         assert!(compressed.starts_with(COMPRESSED_MAGIC));
         assert!(compressed.len() < legacy.len());
         let legacy_plain = open("password", "local-replica", "destination", &legacy).unwrap();
@@ -389,7 +389,7 @@ mod tests {
                 "password",
                 "local-replica",
                 "destination",
-                b"NYASYNC9garbage"
+                b"ZZCTSYNC9garbage"
             ),
             Err(PortableSnapshotError::InvalidEncryptionEnvelope)
         ));

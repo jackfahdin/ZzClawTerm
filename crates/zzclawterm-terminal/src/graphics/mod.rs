@@ -1131,7 +1131,7 @@ impl TerminalGraphicsState {
                 } else if place {
                     let data = if protocol == GraphicsProtocol::Sixel {
                         match crate::sixel::decode_sixel_rgba(&data) {
-                            Some((w, h, rgba)) => crate::sixel::pack_nyar_rgba(w, h, &rgba),
+                            Some((w, h, rgba)) => crate::sixel::pack_zzct_rgba(w, h, &rgba),
                             None => data,
                         }
                     } else {
@@ -1908,7 +1908,7 @@ fn estimate_height_cells(
 }
 
 fn peek_raster_size(data: &[u8]) -> Option<(u32, u32)> {
-    if let Some(dims) = crate::sixel::nyar_dimensions(data) {
+    if let Some(dims) = crate::sixel::zzct_dimensions(data) {
         return Some(dims);
     }
     if data.len() >= 24 && data.starts_with(b"\x89PNG\r\n\x1a\n") {

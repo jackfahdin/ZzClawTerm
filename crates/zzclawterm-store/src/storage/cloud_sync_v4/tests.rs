@@ -2023,7 +2023,7 @@ fn compressed_local_replica_round_trips_through_store() {
         .get("destination")
         .unwrap()
         .unwrap();
-    assert!(stored.value().starts_with(b"NYASYNC5"));
+    assert!(stored.value().starts_with(b"ZZCTSYNC5"));
 }
 
 #[test]
@@ -2047,7 +2047,7 @@ fn legacy_local_replica_records_read_back_identically() {
         &plaintext,
     )
     .unwrap();
-    assert!(legacy.starts_with(b"NYASYNC4"));
+    assert!(legacy.starts_with(b"ZZCTSYNC4"));
     let txn = store.db.begin_write().unwrap();
     txn.open_table(super::REPLICAS)
         .unwrap()
@@ -2078,7 +2078,7 @@ fn legacy_local_replica_records_read_back_identically() {
         .get("destination")
         .unwrap()
         .unwrap();
-    assert!(stored.value().starts_with(b"NYASYNC5"));
+    assert!(stored.value().starts_with(b"ZZCTSYNC5"));
 }
 
 #[test]
@@ -2161,7 +2161,7 @@ fn legacy_replicas_migrate_once_and_purge_consumed_edits() {
                 .get("destination")
                 .unwrap()
                 .unwrap();
-            assert!(stored.value().starts_with(b"NYASYNC5"));
+            assert!(stored.value().starts_with(b"ZZCTSYNC5"));
         }
         {
             let edits = txn.open_table(super::EDITS).unwrap();
@@ -2243,7 +2243,7 @@ fn unreadable_legacy_replica_aborts_migration_without_marker() {
     let record = migration_record(7);
     let expected = serde_json::to_vec(&record).unwrap();
     let legacy = legacy_bytes(&record, "good");
-    let mut broken = b"NYASYNC4".to_vec();
+    let mut broken = b"ZZCTSYNC4".to_vec();
     broken.extend_from_slice(&[0xFF; 32]);
     let mut store = ConnectionStore::open(dir.path()).unwrap();
     store
@@ -2269,7 +2269,7 @@ fn unreadable_legacy_replica_aborts_migration_without_marker() {
     {
         let table = txn.open_table(super::REPLICAS).unwrap();
         let good = table.get("good").unwrap().unwrap();
-        assert!(good.value().starts_with(b"NYASYNC4"));
+        assert!(good.value().starts_with(b"ZZCTSYNC4"));
         let broken_stored = table.get("broken").unwrap().unwrap();
         assert_eq!(broken_stored.value(), broken.as_slice());
     }

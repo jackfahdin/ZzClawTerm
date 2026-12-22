@@ -9,7 +9,7 @@ use super::PortableSnapshotError;
 
 // The legacy envelope was nonce || ciphertext, with no magic or version. Keep
 // its two key domains readable, but never write another fast-hash envelope.
-const MAGIC: &[u8; 8] = b"NYASNAP\0";
+const MAGIC: &[u8; 8] = b"ZZCTSNAP";
 const VERSION: u8 = 2;
 const ARGON2ID: u8 = 1;
 const MEMORY_KIB: u32 = 19 * 1024;

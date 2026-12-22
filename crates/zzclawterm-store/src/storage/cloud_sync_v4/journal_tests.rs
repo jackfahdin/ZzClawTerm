@@ -194,7 +194,7 @@ fn unreadable_future_and_abnormal_archived_replicas_prevent_cleanup_without_bloc
             _ => {}
         }
         let raw = if case == "corrupt" {
-            b"NYASYNC4broken".to_vec()
+            b"ZZCTSYNC4broken".to_vec()
         } else {
             encryption::seal(
                 "password",

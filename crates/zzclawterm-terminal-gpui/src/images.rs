@@ -335,12 +335,12 @@ fn decode_workers() -> &'static DecodeWorkerPool {
     DECODE_WORKERS.get_or_init(DecodeWorkerPool::new)
 }
 
-/// Decode encoded image bytes (NYAR RGBA / PNG/JPEG/GIF/BMP) into a BGRA `RenderImage`.
+/// Decode encoded image bytes (ZZCT RGBA / PNG/JPEG/GIF/BMP) into a BGRA `RenderImage`.
 pub fn decode_render_image(data: &[u8]) -> Option<Arc<RenderImage>> {
     if data.is_empty() {
         return None;
     }
-    let mut rgba = if let Some((w, h, raw)) = unpack_nyar(data) {
+    let mut rgba = if let Some((w, h, raw)) = unpack_zzct(data) {
         image::RgbaImage::from_raw(w, h, raw)?
     } else {
         decode_compressed_image(data)?
@@ -388,9 +388,9 @@ fn decoded_rgba_bytes(width: u32, height: u32) -> Option<u64> {
 }
 
 /// ZzClawTerm intermediate raster container produced by the Sixel decoder:
-/// `NYAR` + width:u32le + height:u32le + RGBA8 pixels.
-fn unpack_nyar(data: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
-    if data.len() < 12 || &data[..4] != b"NYAR" {
+/// `ZZCT` + width:u32le + height:u32le + RGBA8 pixels.
+fn unpack_zzct(data: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
+    if data.len() < 12 || &data[..4] != b"ZZCT" {
         return None;
     }
     let width = u32::from_le_bytes(data[4..8].try_into().ok()?);
@@ -533,10 +533,10 @@ mod tests {
         let lease = Arc::new(());
         cache.insert_pending(first, 4);
         cache.mark_visible(first, &lease);
-        cache.insert_ready_with_limits(first, decode_render_image(&tiny_nyar([0; 4])), 10, 4);
+        cache.insert_ready_with_limits(first, decode_render_image(&tiny_zzct([0; 4])), 10, 4);
         cache.insert_pending(second, 4);
         cache.mark_visible(second, &lease);
-        cache.insert_ready_with_limits(second, decode_render_image(&tiny_nyar([1; 4])), 10, 4);
+        cache.insert_ready_with_limits(second, decode_render_image(&tiny_zzct([1; 4])), 10, 4);
         assert_eq!(cache.decoded_bytes, 4);
         assert!(matches!(
             cache.get(first),
@@ -553,7 +553,7 @@ mod tests {
         let mut cache = DecodeCache::default();
         let key = cache_key(1, 1);
         let lease = Arc::new(());
-        cache.insert_ready(key, decode_render_image(&tiny_nyar([0; 4])));
+        cache.insert_ready(key, decode_render_image(&tiny_zzct([0; 4])));
         cache.mark_visible(key, &lease);
         assert!(!cache.evict_oldest_ready());
         cache.residents.get_mut(&key).unwrap()[0].1 = Instant::now() - Duration::from_secs(3);
@@ -571,7 +571,7 @@ mod tests {
             let cache = guard.get_or_insert_with(DecodeCache::default);
             cache.insert_pending(key, 4);
             cache.mark_visible(key, &lease);
-            cache.insert_ready_with_limits(key, decode_render_image(&tiny_nyar([0; 4])), 10, 0);
+            cache.insert_ready_with_limits(key, decode_render_image(&tiny_zzct([0; 4])), 10, 0);
             assert!(matches!(cache.get(key), Some(CachedRenderImage::Failed)));
         }
         drop(lease);
@@ -585,8 +585,8 @@ mod tests {
         *cache() = None;
     }
 
-    fn tiny_nyar(pixel: [u8; 4]) -> Vec<u8> {
-        let mut data = b"NYAR".to_vec();
+    fn tiny_zzct(pixel: [u8; 4]) -> Vec<u8> {
+        let mut data = b"ZZCT".to_vec();
         data.extend_from_slice(&1u32.to_le_bytes());
         data.extend_from_slice(&1u32.to_le_bytes());
         data.extend_from_slice(&pixel);
@@ -703,8 +703,8 @@ mod tests {
     }
 
     #[test]
-    fn rejects_nyar_that_expands_past_decode_budget() {
-        let mut data = b"NYAR".to_vec();
+    fn rejects_zzct_that_expands_past_decode_budget() {
+        let mut data = b"ZZCT".to_vec();
         data.extend_from_slice(&1025u32.to_le_bytes());
         data.extend_from_slice(&1025u32.to_le_bytes());
         assert!(decode_render_image(&data).is_none());
@@ -753,12 +753,12 @@ mod tests {
     fn cache_prunes_least_recently_used_image() {
         let _guard = TEST_CACHE_LOCK.lock().unwrap();
         clear_cache();
-        let first = tiny_nyar([0, 0, 0, 255]);
+        let first = tiny_zzct([0, 0, 0, 255]);
         let first_image = wait_ready(1, &first);
         let mut second_image = None;
         for placement_id in 2..=MAX_DECODE_CACHE_ENTRIES as u64 {
             let value = placement_id as u8;
-            let payload = tiny_nyar([value, 0, 0, 255]);
+            let payload = tiny_zzct([value, 0, 0, 255]);
             let image = wait_ready(placement_id, &payload);
             if placement_id == 2 {
                 second_image = Some(image);
@@ -766,9 +766,9 @@ mod tests {
         }
         assert!(Arc::ptr_eq(&first_image, &wait_ready(1, &first)));
 
-        let second = tiny_nyar([2, 0, 0, 255]);
+        let second = tiny_zzct([2, 0, 0, 255]);
         let second_image = second_image.expect("second before eviction");
-        let overflow = tiny_nyar([255, 0, 0, 255]);
+        let overflow = tiny_zzct([255, 0, 0, 255]);
         wait_ready(999, &overflow);
 
         assert!(Arc::ptr_eq(&first_image, &wait_ready(1, &first)));
@@ -816,8 +816,8 @@ mod tests {
 
     #[test]
     fn cache_prunes_images_to_decoded_byte_budget() {
-        let first = decode_render_image(&tiny_nyar([1, 0, 0, 255])).expect("first");
-        let second = decode_render_image(&tiny_nyar([2, 0, 0, 255])).expect("second");
+        let first = decode_render_image(&tiny_zzct([1, 0, 0, 255])).expect("first");
+        let second = decode_render_image(&tiny_zzct([2, 0, 0, 255])).expect("second");
         let mut cache = DecodeCache::default();
 
         cache.insert_ready_with_limits(cache_key(1, 1), Some(first), 10, 4);
@@ -829,10 +829,10 @@ mod tests {
     }
 
     #[test]
-    fn decodes_nyar_rgba_from_sixel_path() {
-        // 1x1 blue pixel packed as NYAR.
-        let data = tiny_nyar([0, 0, 255, 255]);
-        let image = decode_render_image(&data).expect("decode nyar");
+    fn decodes_zzct_rgba_from_sixel_path() {
+        // 1x1 blue pixel packed as ZZCT.
+        let data = tiny_zzct([0, 0, 255, 255]);
+        let image = decode_render_image(&data).expect("decode zzct");
         assert_eq!(image.frame_count(), 1);
         let size = image.size(0);
         assert_eq!(u32::from(size.width), 1);

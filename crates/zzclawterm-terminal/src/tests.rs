@@ -3487,7 +3487,7 @@ fn graphics_sixel_via_advance() {
     let snap = screen.snapshot();
     assert_eq!(snap.images.len(), 1);
     assert_eq!(snap.images[0].protocol, GraphicsProtocol::Sixel);
-    assert!(snap.images[0].data.starts_with(b"NYAR"));
+    assert!(snap.images[0].data.starts_with(b"ZZCT"));
     assert!(snap.images[0].width_cells >= 1);
     assert!(snap.images[0].height_cells >= 1);
 }
@@ -3562,7 +3562,7 @@ fn graphics_kitty_rgb24_via_advance() {
     screen.advance(b"\x1b_Ga=T,i=1,f=24,s=1,v=1,c=1,r=1;/wAA\x1b\\");
     let snap = screen.snapshot();
     assert_eq!(snap.images.len(), 1);
-    assert!(snap.images[0].data.starts_with(b"NYAR"));
+    assert!(snap.images[0].data.starts_with(b"ZZCT"));
     assert_eq!(&snap.images[0].data[12..16], &[255, 0, 0, 255]);
 }
 
