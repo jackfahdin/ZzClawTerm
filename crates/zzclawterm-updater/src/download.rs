@@ -3,10 +3,11 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use std::io::{Read as _, Write as _};
 use std::path::Path;
 use zzclawterm_core::updater::{
-    UpdateManifest, UpdatePackageKind, UpdateTarget, parse_current_version,
+    UpdateManifest, UpdatePackageKind, UpdateTarget, is_applicable_update, parse_current_version,
+    version_manifest_url,
 };
 
-const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgyQUYxQTA2NTYyQTNEOTkKUldTWlBTcFdCaHF2Z29pS0pEdE13U3ZUMVZVTlpGVmQ0YlU2cWlORkdNWU1BY005MU01YjFiU2IK";
+const PUBLIC_KEY: &str = include_str!("../../../scripts/release/updater-public-key.txt");
 
 /// Resolved off the UI thread, then retained for download and restart.
 #[derive(Clone, Debug)]
@@ -107,47 +108,24 @@ pub fn download_signed_update(
     mut progress: impl FnMut(u64, Option<u64>),
 ) -> Result<super::install::PreparedUpdate, UpdateError> {
     let version = parse_current_version(version)?;
-    if !zzclawterm_core::app_identity::AppFlavor::current().accepts_update(&version) {
+    let current = parse_current_version(env!("CARGO_PKG_VERSION"))?;
+    if !is_applicable_update(&current, &version) {
         return Err(UpdateError::package(
             UpdatePackageProblem::Rejected,
-            "update belongs to a different application flavor",
+            "expected a newer update for the current application flavor",
         ));
     }
     let target = UpdateTarget::from_rust_target(std::env::consts::OS, std::env::consts::ARCH)?;
     let package = installation.package;
-    let client = zed_reqwest::blocking::Client::builder()
-        .connect_timeout(std::time::Duration::from_secs(20))
-        .timeout(std::time::Duration::from_secs(300))
-        .build()
+    let client = crate::check::github_client(std::time::Duration::from_secs(300))
         .map_err(UpdateError::download)?;
-    let manifest_url = format!("https://downloads.zzclawterm.app/releases/v{version}/latest.json");
-    let mut manifest_body = String::new();
-    client
-        .get(&manifest_url)
-        .send()
-        .map_err(UpdateError::download)?
-        .error_for_status()
-        .map_err(UpdateError::download)?
-        .take(1024 * 1024 + 1)
-        .read_to_string(&mut manifest_body)
+    let manifest_body = crate::check::fetch_manifest(&client, &version_manifest_url(&version))
         .map_err(UpdateError::download)?;
-    if manifest_body.len() > 1024 * 1024 {
-        return Err(UpdateError::package(
-            UpdatePackageProblem::Invalid,
-            "update manifest too large",
-        ));
-    }
     let manifest = UpdateManifest::parse_for_version(&manifest_body, &version)?;
     let selected = manifest.select_artifact(&version, target, package)?;
     let signature_text = selected.signature.clone();
     let signature = decode_update_signature(&signature_text)?;
-    let public_key = STANDARD
-        .decode(PUBLIC_KEY)
-        .map_err(|_| UpdateError::package(UpdatePackageProblem::Signature, "invalid public key"))?;
-    let public_key =
-        minisign_verify::PublicKey::decode(std::str::from_utf8(&public_key).map_err(|_| {
-            UpdateError::package(UpdatePackageProblem::Signature, "invalid public key")
-        })?)
+    let public_key = minisign_verify::PublicKey::decode(PUBLIC_KEY)
         .map_err(|_| UpdateError::package(UpdatePackageProblem::Signature, "invalid public key"))?;
     let mut verifier = public_key.verify_stream(&signature).map_err(|_| {
         UpdateError::package(
@@ -167,26 +145,11 @@ pub fn download_signed_update(
     let partial = directory.join(format!("{name}.partial"));
     let artifact = directory.join(&name);
     let result = (|| {
-        let mut response = None;
-        let mut last_error = None;
-        for url in std::iter::once(selected.url.as_str()).chain(selected.fallback_url.as_deref()) {
-            match client
-                .get(url)
-                .send()
-                .and_then(|response| response.error_for_status())
-            {
-                Ok(candidate) => {
-                    response = Some(candidate);
-                    break;
-                }
-                Err(error) => last_error = Some(error.to_string()),
-            }
-        }
-        let mut response = response.ok_or_else(|| {
-            UpdateError::download(
-                last_error.unwrap_or_else(|| "no update download URL is available".to_string()),
-            )
-        })?;
+        let mut response = client
+            .get(&selected.url)
+            .send()
+            .and_then(|response| response.error_for_status())
+            .map_err(UpdateError::download)?;
         let total = response.content_length();
         if total.is_some_and(|total| total > 1024 * 1024 * 1024) {
             return Err(UpdateError::package(
@@ -254,11 +217,7 @@ pub fn download_signed_update(
 #[cfg(target_os = "linux")]
 pub(crate) fn verify_package_file(path: &Path, signature: &str) -> Result<(), UpdateError> {
     let signature = decode_update_signature(signature)?;
-    let key = STANDARD.decode(PUBLIC_KEY).map_err(UpdateError::download)?;
-    let key = minisign_verify::PublicKey::decode(
-        std::str::from_utf8(&key).map_err(UpdateError::download)?,
-    )
-    .map_err(UpdateError::download)?;
+    let key = minisign_verify::PublicKey::decode(PUBLIC_KEY).map_err(UpdateError::download)?;
     let mut verifier = key
         .verify_stream(&signature)
         .map_err(UpdateError::download)?;
@@ -287,8 +246,7 @@ mod tests {
 
     #[test]
     fn published_signing_key_loads_and_debug_builds_do_not_self_update() {
-        let key = STANDARD.decode(PUBLIC_KEY).unwrap();
-        assert!(minisign_verify::PublicKey::decode(std::str::from_utf8(&key).unwrap()).is_ok());
+        assert!(minisign_verify::PublicKey::decode(PUBLIC_KEY).is_ok());
         if cfg!(debug_assertions) {
             assert!(!supports_native_install(true));
             assert!(!supports_native_install(false));

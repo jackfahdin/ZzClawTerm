@@ -3,13 +3,21 @@ use std::collections::BTreeMap;
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-use url::Url;
 
 use crate::app_identity::AppFlavor;
 
-pub const STABLE_MANIFEST_URL: &str = "https://downloads.zzclawterm.app/latest.json";
-pub const PREVIEW_MANIFEST_URL: &str =
-    "https://downloads.zzclawterm.app/channels/preview/latest.json";
+pub const RELEASES_URL: &str = "https://github.com/jackfahdin/ZzClawTerm/releases";
+pub const STABLE_MANIFEST_URL: &str =
+    "https://github.com/jackfahdin/ZzClawTerm/releases/latest/download/latest.json";
+
+pub fn version_manifest_url(version: &Version) -> String {
+    format!("{RELEASES_URL}/download/v{version}/latest.json")
+}
+
+pub fn is_applicable_update(current: &Version, candidate: &Version) -> bool {
+    AppFlavor::for_version(current).accepts_update(candidate)
+        && candidate.cmp_precedence(current).is_gt()
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpdateChannel {
@@ -20,13 +28,6 @@ pub enum UpdateChannel {
 impl UpdateChannel {
     pub fn for_version(version: &Version) -> Self {
         AppFlavor::for_version(version).into()
-    }
-
-    pub fn manifest_url(self) -> &'static str {
-        match self {
-            Self::Stable => STABLE_MANIFEST_URL,
-            Self::Preview => PREVIEW_MANIFEST_URL,
-        }
     }
 }
 
@@ -75,11 +76,8 @@ impl UpdateManifest {
             latest_version: self.version.to_string(),
             release_date: non_empty(self.pub_date.clone()),
             release_notes: non_empty(self.notes.clone()),
-            html_url: Some(format!(
-                "https://github.com/jackfahdin/ZzClawTerm/releases/tag/v{}",
-                self.version
-            )),
-            available: self.version > *current,
+            html_url: Some(format!("{RELEASES_URL}/tag/v{}", self.version)),
+            available: is_applicable_update(current, &self.version),
         }
     }
 
@@ -106,18 +104,13 @@ impl UpdateManifest {
         }
 
         let filename = target.artifact_filename(expected_version, package)?;
-        let immutable_url =
-            format!("https://downloads.zzclawterm.app/releases/v{expected_version}/{filename}");
-        let github_url = format!(
-            "https://github.com/jackfahdin/ZzClawTerm/releases/download/v{expected_version}/{filename}"
-        );
-        if !artifact_url_matches(&artifact.url, &immutable_url, &github_url) {
+        let url = format!("{RELEASES_URL}/download/v{expected_version}/{filename}");
+        if artifact.url != url {
             return Err(UpdaterError::InvalidArtifactUrl);
         }
 
         Ok(SelectedUpdateArtifact {
-            url: artifact.url.clone(),
-            fallback_url: (artifact.url != github_url).then_some(github_url),
+            url,
             signature: artifact.signature.clone(),
             filename,
         })
@@ -138,24 +131,8 @@ pub struct UpdateArtifact {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SelectedUpdateArtifact {
     pub url: String,
-    pub fallback_url: Option<String>,
     pub signature: String,
     pub filename: String,
-}
-
-fn artifact_url_matches(candidate: &str, immutable_url: &str, github_url: &str) -> bool {
-    let Ok(candidate) = Url::parse(candidate) else {
-        return false;
-    };
-    if candidate.username() != ""
-        || candidate.password().is_some()
-        || candidate.port().is_some()
-        || candidate.query().is_some()
-        || candidate.fragment().is_some()
-    {
-        return false;
-    }
-    candidate.as_str() == immutable_url || candidate.as_str() == github_url
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -334,8 +311,8 @@ mod tests {
     use semver::Version;
 
     use super::{
-        PREVIEW_MANIFEST_URL, STABLE_MANIFEST_URL, UpdateChannel, UpdateManifest,
-        UpdatePackageKind, UpdateTarget, UpdaterError, parse_update_manifest,
+        STABLE_MANIFEST_URL, UpdateChannel, UpdateManifest, UpdatePackageKind, UpdateTarget,
+        UpdaterError, parse_update_manifest, version_manifest_url,
     };
 
     fn manifest(version: &str, platform: &str, url: &str, signature: &str) -> String {
@@ -360,8 +337,18 @@ mod tests {
 
         assert_eq!(UpdateChannel::for_version(&stable), UpdateChannel::Stable);
         assert_eq!(UpdateChannel::for_version(&preview), UpdateChannel::Preview);
-        assert_eq!(UpdateChannel::Stable.manifest_url(), STABLE_MANIFEST_URL);
-        assert_eq!(UpdateChannel::Preview.manifest_url(), PREVIEW_MANIFEST_URL);
+        assert_eq!(
+            STABLE_MANIFEST_URL,
+            "https://github.com/jackfahdin/ZzClawTerm/releases/latest/download/latest.json"
+        );
+        assert_eq!(
+            version_manifest_url(&preview),
+            "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.0.0-preview.1/latest.json"
+        );
+        for (current, other) in [("0.3.0", "0.4.0-beta.1"), ("0.3.0-beta.1", "0.3.0")] {
+            let body = manifest(other, "linux-x86_64", "unused", "signed");
+            assert!(!parse_update_manifest(&body, current).unwrap().available);
+        }
     }
 
     #[test]
@@ -370,8 +357,7 @@ mod tests {
             ("2.0.0-preview.1", "2.0.0-preview.2"),
             ("2.0.0-preview.2", "2.0.0-preview.10"),
             ("2.0.0-preview.10", "2.0.0-rc.1"),
-            ("2.0.0-preview.1", "2.0.0"),
-            ("2.0.0-rc.1", "2.0.0"),
+            ("0.3.0", "0.3.1"),
         ] {
             let body = manifest(latest, "linux-x86_64", "unused", "signed");
             let info = parse_update_manifest(&body, current).unwrap();
@@ -384,6 +370,8 @@ mod tests {
 
     #[test]
     fn same_or_older_manifest_version_is_not_an_update() {
+        let rebuild = manifest("0.3.0+build.2", "linux-x86_64", "unused", "signed");
+        assert!(!parse_update_manifest(&rebuild, "0.3.0").unwrap().available);
         let same = manifest("2.0.0-preview.2", "linux-x86_64", "unused", "signed");
         let older = manifest("2.0.0-preview.1", "linux-x86_64", "unused", "signed");
 
@@ -414,7 +402,7 @@ mod tests {
     fn artifact_selection_rejects_wrong_target_url_and_missing_signature() {
         let version = Version::parse("2.1.0-preview.1").unwrap();
         let version_text = version.to_string();
-        let expected_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe";
+        let expected_url = "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe";
         let target = UpdateTarget::from_rust_target("windows", "x86_64").unwrap();
         let valid = UpdateManifest::parse(&manifest(
             &version_text,
@@ -477,7 +465,7 @@ mod tests {
             Err(UpdaterError::MissingSignature)
         ));
 
-        let portable_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64_portable.zip";
+        let portable_url = "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64_portable.zip";
         let portable = UpdateManifest::parse(&manifest(
             &version_text,
             "windows-x86_64-portable",
@@ -489,12 +477,6 @@ mod tests {
             .select_artifact(&version, target, UpdatePackageKind::WindowsPortable)
             .unwrap();
         assert_eq!(selected.url, portable_url);
-        assert_eq!(
-            selected.fallback_url.as_deref(),
-            Some(
-                "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64_portable.zip"
-            )
-        );
     }
 
     #[test]
@@ -502,9 +484,9 @@ mod tests {
         let version = Version::parse("2.1.0-preview.1").unwrap();
         let target = UpdateTarget::from_rust_target("windows", "x86_64").unwrap();
         for url in [
-            "https://download.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe",
-            "https://downloads.zzclawterm.app/releases/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe",
-            "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe?mirror=1",
+            "https://github.com/other/ZzClawTerm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe",
+            "https://github.com/jackfahdin/ZzClawTerm/releases/download/v0.3.0/../v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe",
+            "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64-setup.exe?mirror=1",
         ] {
             let manifest = UpdateManifest::parse(&manifest(
                 version.to_string().as_str(),
@@ -566,7 +548,7 @@ mod package_update_tests {
             ),
         ] {
             let json = serde_json::json!({ "version": "2.0.9", "platforms": { key: {
-                "url": format!("https://downloads.zzclawterm.app/releases/v2.0.9/{filename}"), "signature": "signed"
+                "url": format!("https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.0.9/{filename}"), "signature": "signed"
             }}});
             let manifest = UpdateManifest::parse(&json.to_string()).unwrap();
             assert_eq!(
@@ -587,7 +569,7 @@ mod package_update_tests {
         let filename = "ZzClawTerm_2.0.9_linux_arm64_glibc231.deb";
         let json = serde_json::json!({ "version": "2.0.9", "platforms": {
             "linux-aarch64-deb-glibc231": {
-                "url": format!("https://downloads.zzclawterm.app/releases/v2.0.9/{filename}"),
+                "url": format!("https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.0.9/{filename}"),
                 "signature": "signed"
             }
         }});
@@ -597,10 +579,8 @@ mod package_update_tests {
             .unwrap();
         assert_eq!(selected.filename, filename);
         assert_eq!(
-            selected.fallback_url.as_deref(),
-            Some(
-                "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.0.9/ZzClawTerm_2.0.9_linux_arm64_glibc231.deb"
-            )
+            selected.url,
+            "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.0.9/ZzClawTerm_2.0.9_linux_arm64_glibc231.deb"
         );
         for (wrong_target, wrong_kind) in [
             (target, UpdatePackageKind::LinuxDebGlibc231),

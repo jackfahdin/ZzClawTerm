@@ -158,7 +158,7 @@ mod tests {
         );
 
         let transport = UpdateFailure::from_update(UpdateError::download(
-            "error sending request for url (https://downloads.zzclawterm.app)",
+            "error sending request for url (https://github.com/jackfahdin/ZzClawTerm/releases)",
         ));
         assert_eq!(transport.kind, UpdateFailureKind::Download);
     }

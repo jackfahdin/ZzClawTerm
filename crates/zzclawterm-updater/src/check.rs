@@ -1,40 +1,178 @@
 use std::io::Read as _;
 use std::time::Duration;
 
+use semver::Version;
+use serde::Deserialize;
+use zed_reqwest::blocking::Client;
 use zzclawterm_core::NativeUpdateInfo;
-use zzclawterm_core::updater::{UpdateChannel, UpdateManifest, parse_current_version};
+use zzclawterm_core::updater::{
+    RELEASES_URL, STABLE_MANIFEST_URL, UpdateChannel, UpdateManifest, parse_current_version,
+    version_manifest_url,
+};
 
 const UPDATE_TIMEOUT: Duration = Duration::from_secs(20);
-const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 const USER_AGENT: &str = concat!("zzclawterm-app/", env!("CARGO_PKG_VERSION"));
+const RELEASES_API: &str = "https://api.github.com/repos/jackfahdin/ZzClawTerm/releases";
 
-pub fn check_native_update() -> Result<NativeUpdateInfo, String> {
-    let current_version =
-        parse_current_version(env!("CARGO_PKG_VERSION")).map_err(|error| error.to_string())?;
-    let channel = UpdateChannel::for_version(&current_version);
-    let client = zed_reqwest::blocking::Client::builder()
-        .timeout(UPDATE_TIMEOUT)
+fn allowed_redirect(url: &zed_reqwest::Url) -> bool {
+    url.scheme() == "https"
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.port().is_none()
+        && (url
+            .as_str()
+            .starts_with(&format!("{RELEASES_URL}/download/"))
+            || matches!(
+                url.host_str(),
+                Some(
+                    "release-assets.githubusercontent.com"
+                        | "objects.githubusercontent.com"
+                        | "github-releases.githubusercontent.com"
+                )
+            ))
+}
+
+pub(crate) fn github_client(timeout: Duration) -> Result<Client, zed_reqwest::Error> {
+    Client::builder()
+        .connect_timeout(UPDATE_TIMEOUT)
+        .timeout(timeout)
         .user_agent(USER_AGENT)
+        .redirect(zed_reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() < 5 && allowed_redirect(attempt.url()) {
+                attempt.follow()
+            } else {
+                attempt.error("unexpected GitHub release redirect")
+            }
+        }))
         .build()
-        .map_err(|error| format!("build updater HTTP client failed: {error}"))?;
+}
+
+fn fetch(client: &Client, url: &str, limit: u64) -> Result<String, String> {
     let response = client
-        .get(channel.manifest_url())
-        .header("Accept", "application/json")
+        .get(url)
         .send()
         .map_err(|error| format!("update check request failed: {error}"))?;
     let status = response.status();
     if !status.is_success() {
-        return Err(format!("update manifest endpoint returned {status}"));
+        return Err(format!("update endpoint returned {status}"));
     }
     let mut body = String::new();
     response
-        .take(MAX_MANIFEST_BYTES + 1)
+        .take(limit + 1)
         .read_to_string(&mut body)
-        .map_err(|error| format!("read update manifest failed: {error}"))?;
-    if body.len() as u64 > MAX_MANIFEST_BYTES {
-        return Err("update manifest is too large".to_string());
+        .map_err(|error| format!("read update response failed: {error}"))?;
+    if body.len() as u64 > limit {
+        return Err("update response is too large".to_string());
     }
-    UpdateManifest::parse(&body)
-        .map(|manifest| manifest.update_info(&current_version))
-        .map_err(|error| error.to_string())
+    Ok(body)
+}
+
+pub(crate) fn fetch_manifest(client: &Client, url: &str) -> Result<String, String> {
+    fetch(client, url, 1024 * 1024)
+}
+
+#[derive(Deserialize)]
+struct Release {
+    tag_name: String,
+    draft: bool,
+    prerelease: bool,
+    assets: Vec<Asset>,
+}
+
+#[derive(Deserialize)]
+struct Asset {
+    name: String,
+}
+
+fn latest_preview(releases: &[Release]) -> Option<Version> {
+    releases
+        .iter()
+        .filter(|r| !r.draft && r.prerelease && r.assets.iter().any(|a| a.name == "latest.json"))
+        .filter_map(|r| Version::parse(r.tag_name.strip_prefix('v')?).ok())
+        .filter(|v| !v.pre.is_empty())
+        .max()
+}
+
+fn preview_version(client: &Client) -> Result<Version, String> {
+    // GitHub's latest alias excludes prereleases. Only use the API to discover
+    // a version; never use an API-provided download URL as an update source.
+    for page in 1..=5 {
+        let url = format!("{RELEASES_API}?per_page=30&page={page}");
+        let body = fetch(client, &url, 8 * 1024 * 1024)?;
+        let releases: Vec<Release> = serde_json::from_str(&body).map_err(|e| e.to_string())?;
+        if let Some(version) = latest_preview(&releases) {
+            return Ok(version);
+        }
+        if releases.len() < 30 {
+            break;
+        }
+    }
+    Err("no published preview with latest.json found".into())
+}
+
+pub fn check_native_update() -> Result<NativeUpdateInfo, String> {
+    let current = parse_current_version(env!("CARGO_PKG_VERSION")).map_err(|e| e.to_string())?;
+    let client = github_client(UPDATE_TIMEOUT).map_err(|e| e.to_string())?;
+    let manifest = match UpdateChannel::for_version(&current) {
+        UpdateChannel::Stable => {
+            UpdateManifest::parse(&fetch_manifest(&client, STABLE_MANIFEST_URL)?)
+        }
+        UpdateChannel::Preview => {
+            let version = preview_version(&client)?;
+            UpdateManifest::parse_for_version(
+                &fetch_manifest(&client, &version_manifest_url(&version))?,
+                &version,
+            )
+        }
+    }
+    .map_err(|e| e.to_string())?;
+    Ok(manifest.update_info(&current))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Release, allowed_redirect, latest_preview};
+    use zed_reqwest::Url;
+
+    #[test]
+    fn preview_discovery_requires_a_published_version_tag_and_manifest() {
+        let releases: Vec<Release> = serde_json::from_str(r#"[
+            {"tag_name":"v0.3.0-beta.2","draft":false,"prerelease":true,"assets":[{"name":"latest.json"}]},
+            {"tag_name":"v0.3.0-beta.10","draft":false,"prerelease":true,"assets":[{"name":"latest.json"}]},
+            {"tag_name":"v0.4.0-beta.1","draft":true,"prerelease":true,"assets":[{"name":"latest.json"}]},
+            {"tag_name":"v0.5.0","draft":false,"prerelease":false,"assets":[{"name":"latest.json"}]},
+            {"tag_name":"v0.6.0-rc.1","draft":false,"prerelease":true,"assets":[]},
+            {"tag_name":"main-snapshot","draft":false,"prerelease":true,"assets":[{"name":"latest.json"}]}
+        ]"#).unwrap();
+        assert_eq!(
+            latest_preview(&releases).unwrap().to_string(),
+            "0.3.0-beta.10"
+        );
+        assert!(latest_preview(&releases[2..]).is_none());
+    }
+
+    #[test]
+    fn redirects_are_limited_to_github_release_delivery() {
+        for (url, allowed) in [
+            (
+                "https://github.com/jackfahdin/ZzClawTerm/releases/download/v0.3.0/latest.json",
+                true,
+            ),
+            (
+                "https://release-assets.githubusercontent.com/asset?token=test",
+                true,
+            ),
+            (
+                "https://github.com/other/project/releases/download/v0.3.0/latest.json",
+                false,
+            ),
+            (
+                "https://release-assets.githubusercontent.com.example.com/asset",
+                false,
+            ),
+            ("http://objects.githubusercontent.com/asset", false),
+        ] {
+            assert_eq!(allowed_redirect(&Url::parse(url).unwrap()), allowed);
+        }
+    }
 }
