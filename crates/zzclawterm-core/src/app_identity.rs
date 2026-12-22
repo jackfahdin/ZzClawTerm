@@ -50,8 +50,8 @@ impl AppFlavor {
 
     pub fn application_identifier(self) -> &'static str {
         match self {
-            Self::Stable => "com.kang.zzclawterm",
-            Self::Preview => "com.kang.zzclawterm.preview",
+            Self::Stable => "com.jackfahdin.zzclawterm",
+            Self::Preview => "com.jackfahdin.zzclawterm.preview",
         }
     }
 

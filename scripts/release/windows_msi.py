@@ -12,7 +12,8 @@ from pathlib import Path
 
 
 WIX_VERSION = "6.0.2"
-UPGRADE_CODE = "F4B0DCC1-48C8-53C7-A0CF-7F36C5F1B27F"
+# Assigned to com.jackfahdin.zzclawterm; keep stable across all MSI releases.
+UPGRADE_CODE = "F8F39F47-6594-51BD-9B15-6120ADB1B1E5"
 # This namespace and the relative installed paths are component identity contracts.
 IDENTITY_NAMESPACE = uuid.UUID(UPGRADE_CODE)
 WIX_NAMESPACE = "http://wixtoolset.org/schemas/v4/wxs"
@@ -49,7 +50,7 @@ def write_source(staging: Path, output: Path, version: str, architecture: str) -
 
     root = ET.Element(f"{{{WIX_NAMESPACE}}}Wix")
     package = element(
-        root, "Package", Name="ZzClawTerm", Manufacturer="kang", Version=version,
+        root, "Package", Name="ZzClawTerm", Manufacturer="Jackfahdin", Version=version,
         ProductCode=product_code(version, architecture), UpgradeCode=UPGRADE_CODE,
         Scope="perMachine", Language="1033", InstallerVersion="500", Compressed="yes",
     )

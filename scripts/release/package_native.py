@@ -37,6 +37,7 @@ RESOURCE_DIR = ROOT_DIR / "crates" / "zzclawterm-app" / "resources"
 ICON_DIR = RESOURCE_DIR / "icons"
 LICENSE_PATH = ROOT_DIR / "LICENSE"
 APP_NAME = "ZzClawTerm"
+PUBLISHER = "Jackfahdin"
 APP_BIN = "zzclawterm"
 # Only MCP is part of the base application; native protocol helpers ship as components.
 HELPER_BINS = tuple(Path(name).stem for name in windows_portable.LAYOUT["helper_files"])
@@ -106,9 +107,9 @@ class PackageIdentity:
         return f"{self.desktop_id}.desktop"
 
 
-STABLE_IDENTITY = PackageIdentity("ZzClawTerm", "com.kang.zzclawterm", "ZzClawTerm", "zzclawterm")
+STABLE_IDENTITY = PackageIdentity("ZzClawTerm", "com.jackfahdin.zzclawterm", "ZzClawTerm", "zzclawterm")
 PREVIEW_IDENTITY = PackageIdentity(
-    "ZzClawTerm Preview", "com.kang.zzclawterm.preview", "ZzClawTermPreview", "zzclawterm-preview"
+    "ZzClawTerm Preview", "com.jackfahdin.zzclawterm.preview", "ZzClawTermPreview", "zzclawterm-preview"
 )
 
 # SemVer 2.0: prerelease numeric identifiers cannot have leading zeroes.
@@ -535,7 +536,8 @@ def create_windows_packages(
             VIAddVersionKey "ProductVersion" "{version}"
             VIAddVersionKey "FileVersion" "{version}"
             VIAddVersionKey "FileDescription" "{identity.display_name} native GPUI terminal"
-            VIAddVersionKey "LegalCopyright" "Copyright Kang"
+            VIAddVersionKey "CompanyName" "{PUBLISHER}"
+            VIAddVersionKey "LegalCopyright" "Copyright {PUBLISHER} and contributors"
 
             !insertmacro MUI_PAGE_WELCOME
             !insertmacro MUI_PAGE_DIRECTORY
@@ -596,6 +598,7 @@ def create_windows_packages(
               {document_install}
               System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayName" "{identity.display_name}"
+              WriteRegStr HKCU "{identity.windows_uninstall_key}" "Publisher" "{PUBLISHER}"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayVersion" "{version}"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayIcon" "$INSTDIR\ZzClawTerm.exe"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
@@ -680,7 +683,7 @@ def create_macos_packages(
         "CFBundleVersion": version,
         "LSMinimumSystemVersion": ".".join(map(str, MACOS_MINIMUM_VERSION[:2])),
         "NSHighResolutionCapable": True,
-        "NSHumanReadableCopyright": "Copyright Kang",
+        "NSHumanReadableCopyright": f"Copyright {PUBLISHER} and contributors",
         **spice_associations.macos_declarations(),
     }
     with (bundle / "Contents" / "Info.plist").open("wb") as handle:
@@ -879,7 +882,7 @@ def create_linux_deb(
             Section: utils
             Priority: optional
             Architecture: {linux_deb_arch(info.target)}
-            Maintainer: Kang <noreply@zzclawterm.app>
+            Maintainer: {PUBLISHER} <noreply@zzclawterm.app>
             Depends: {dependencies}
             Recommends: libvulkan1 | mesa-vulkan-drivers
             Description: ZzClawTerm native GPUI terminal and SSH client
@@ -927,6 +930,7 @@ def create_linux_rpm(
         Version: {rpm_version}
         Release: {rpm_release}
         Summary: ZzClawTerm native GPUI terminal and SSH client
+        Vendor: {PUBLISHER}
         License: Apache-2.0
         URL: https://zzclawterm.app
         BuildArch: {linux_rpm_arch(info.target)}

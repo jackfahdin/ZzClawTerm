@@ -20,6 +20,7 @@ fn compile_windows_resources() {
     let out_dir = std::path::PathBuf::from(std::env::var("OUT_DIR").expect("Cargo OUT_DIR"));
     let resource = out_dir.join("zzclawterm.rc");
     let version = std::env::var("CARGO_PKG_VERSION").expect("Cargo package version");
+    let publisher = env!("CARGO_PKG_AUTHORS");
     // Cargo has already validated SemVer. Match package_native.py: the final
     // numeric prerelease identifier becomes the fourth WORD; otherwise use 0.
     let without_build = version.split('+').next().expect("SemVer version");
@@ -71,6 +72,7 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
+            VALUE "CompanyName", "{publisher}\0"
             VALUE "FileDescription", "ZzClawTerm\0"
             VALUE "ProductName", "ZzClawTerm\0"
             VALUE "FileVersion", "{dotted}\0"

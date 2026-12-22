@@ -558,7 +558,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
     expected = {
         "UpgradeCode": "{" + windows_msi.UPGRADE_CODE + "}",
         "ProductCode": "{" + windows_msi.product_code(numeric, architecture) + "}",
-        "ProductName": "ZzClawTerm", "Manufacturer": "kang", "ProductVersion": numeric,
+        "ProductName": "ZzClawTerm", "Manufacturer": package_native.PUBLISHER, "ProductVersion": numeric,
         "ALLUSERS": "1", "ARPNOMODIFY": "1", "ARPPRODUCTICON": "ZzClawTermIcon",
     }
     for key, value in expected.items():

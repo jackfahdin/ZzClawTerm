@@ -75,7 +75,7 @@ class WindowsMsiTests(unittest.TestCase):
                             windows_msi.find_wix()
 
     def test_component_identity_is_stable_and_product_identity_changes(self) -> None:
-        self.assertEqual(windows_msi.product_code("2.0.0", "x64"), "2A20BF91-AE77-5C55-B7B5-4EA06FF5C4A0")
+        self.assertEqual(windows_msi.product_code("0.3.0", "x64"), "1CF29D23-9DC3-5084-9DAC-BC46D7480C8D")
         self.assertNotEqual(windows_msi.product_code("2.0.0", "x64"),
                             windows_msi.product_code("2.0.1", "x64"))
         self.assertNotEqual(windows_msi.product_code("2.0.0", "x64"),

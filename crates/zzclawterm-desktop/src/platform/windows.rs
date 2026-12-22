@@ -154,7 +154,7 @@ mod autostart_tests {
     #[test]
     fn autostart_value_name_is_scoped_to_this_application_flavor() {
         assert!(autostart_value_name().ends_with(".autostart"));
-        assert!(autostart_value_name().starts_with("com.kang.zzclawterm"));
+        assert!(autostart_value_name().starts_with("com.jackfahdin.zzclawterm"));
     }
 }
 
