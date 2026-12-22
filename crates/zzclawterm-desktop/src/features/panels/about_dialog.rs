@@ -229,7 +229,7 @@ impl ZzClawTermApp {
                                 .full_width()
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.open_external_url_for_ui(
-                                        "https://github.com/nyakang/zzclawterm/issues",
+                                        "https://github.com/jackfahdin/ZzClawTerm/issues",
                                         cx,
                                     );
                                 })),

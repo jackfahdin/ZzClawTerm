@@ -11,7 +11,7 @@ use crate::features::view_widgets::dialog_action_button;
 use crate::theme::ThemePalette;
 use crate::widgets::small_button;
 
-const RELEASES_URL: &str = "https://github.com/nyakang/zzclawterm/releases";
+const RELEASES_URL: &str = "https://github.com/jackfahdin/ZzClawTerm/releases";
 
 fn format_download_bytes(bytes: u64) -> String {
     const KIB: f64 = 1024.;

@@ -59,7 +59,7 @@ version = "2.1.7"
 edition = "2024"
 authors = ["Kang"]
 license = "Apache-2.0"
-repository = "https://github.com/nyakang/zzclawterm"
+repository = "https://github.com/jackfahdin/ZzClawTerm"
 
 [workspace.dependencies]
 zzclawterm-et = { path = "crates/zzclawterm-et" }

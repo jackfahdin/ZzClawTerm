@@ -561,7 +561,7 @@
     "proxyHost": "Host proxy",
     "proxyPort": "Porta proxy",
     "proxyProtocol": "Protocolo proxy",
-    "modeZzClawTermAgent": "Agente Nya",
+    "modeZzClawTermAgent": "Agente ZzClaw",
     "modeCodexAgent": "Agente Codex",
     "modeClaudeCodeAgent": "Código Claude",
     "panelMetaMultiTarget": "%{target} + %{count} sessões",

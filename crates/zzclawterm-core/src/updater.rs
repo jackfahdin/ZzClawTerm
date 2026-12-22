@@ -75,7 +75,7 @@ impl UpdateManifest {
             release_date: non_empty(self.pub_date.clone()),
             release_notes: non_empty(self.notes.clone()),
             html_url: Some(format!(
-                "https://github.com/nyakang/zzclawterm/releases/tag/v{}",
+                "https://github.com/jackfahdin/ZzClawTerm/releases/tag/v{}",
                 self.version
             )),
             available: self.version > *current,
@@ -108,7 +108,7 @@ impl UpdateManifest {
         let immutable_url =
             format!("https://downloads.zzclawterm.app/releases/v{expected_version}/{filename}");
         let github_url = format!(
-            "https://github.com/nyakang/zzclawterm/releases/download/v{expected_version}/{filename}"
+            "https://github.com/jackfahdin/ZzClawTerm/releases/download/v{expected_version}/{filename}"
         );
         if !artifact_url_matches(&artifact.url, &immutable_url, &github_url) {
             return Err(UpdaterError::InvalidArtifactUrl);
@@ -491,7 +491,7 @@ mod tests {
         assert_eq!(
             selected.fallback_url.as_deref(),
             Some(
-                "https://github.com/nyakang/zzclawterm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64_portable.zip"
+                "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.1.0-preview.1/ZzClawTerm_2.1.0-preview.1_windows_x64_portable.zip"
             )
         );
     }
@@ -598,7 +598,7 @@ mod package_update_tests {
         assert_eq!(
             selected.fallback_url.as_deref(),
             Some(
-                "https://github.com/nyakang/zzclawterm/releases/download/v2.0.9/ZzClawTerm_2.0.9_linux_arm64_glibc231.deb"
+                "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.0.9/ZzClawTerm_2.0.9_linux_arm64_glibc231.deb"
             )
         );
         for (wrong_target, wrong_kind) in [

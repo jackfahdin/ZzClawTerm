@@ -9,7 +9,7 @@ use std::io::Read;
 use std::path::Path;
 
 pub const OFFICIAL_CATALOG: &str =
-    "https://raw.githubusercontent.com/nyakang/zzclawterm-plugins/main/public/v2/plugins.json";
+    "https://raw.githubusercontent.com/jackfahdinfork/zzclawterm-plugins/main/public/v2/plugins.json";
 pub const OFFICIAL_KEY: &str = match option_env!("ZZCLAWTERM_EXTENSION_PUBLIC_KEY") {
     Some(key) => key,
     None => "",

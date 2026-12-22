@@ -129,7 +129,7 @@ impl ZzClawTermApp {
                                     t!("updater.viewRelease"),
                                     cx.listener(|app, _, _, cx| {
                                         app.open_external_url_for_ui(
-                                            "https://github.com/nyakang/zzclawterm/releases",
+                                            "https://github.com/jackfahdin/ZzClawTerm/releases",
                                             cx,
                                         )
                                     }),
