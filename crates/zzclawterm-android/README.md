@@ -243,7 +243,7 @@ visibility/restore without retaining device frames.
 
 ## Android USB file transfer (MTP)
 
-Issue [#1423](https://github.com/nyakang/nyaterm/issues/1423) reuses the Android
+MTP reuses the Android
 connection and Android Files session. Enable **USB file transfer (MTP)** in the
 Android connection editor, unlock the phone, choose File transfer in its USB
 notification, refresh devices, select the phone, and connect. USB debugging and

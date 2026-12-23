@@ -4,8 +4,6 @@
 
 <h1 align="center">ZzClawTerm</h1>
 
-ZzClawTerm 基于 [NyaTerm v2.1.7](https://github.com/nyakang/nyaterm/tree/v2.1.7) 独立开发。
-
 <p align="center">
   <strong>A modern native remote terminal workspace built with GPUI.</strong><br/>
   <a href="https://zzclawterm.app"><strong>zzclawterm.app</strong></a> ·
