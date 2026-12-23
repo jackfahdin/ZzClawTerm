@@ -131,6 +131,15 @@ jobs:
       - name: Prepare bundled ConPTY
         if: runner.os == 'Windows'
         run: python scripts/release/prepare_conpty.py
+      - name: Limit peak memory on hosted Linux builders
+        if: runner.os == 'Linux' && runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          # Avoid optimizing several large single-unit crates at the same time.
+          echo 'CARGO_BUILD_JOBS=3' >> "$GITHUB_ENV"
+          echo 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' >> "$GITHUB_ENV"
+          free -h
+          df -h .
       - name: Package native application
         if: runner.os != 'Windows'
         shell: bash
