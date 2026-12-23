@@ -386,7 +386,7 @@ impl ZzClawTermApp {
         self.ensure_text_input(
             "settings.terminal.x11-display",
             &display,
-            TextInputSetup::placeholder(t!("settings.x11DisplayPlaceholder")),
+            TextInputSetup::placeholder(if cfg!(windows) { "localhost:0" } else { ":0" }),
             cx,
         );
     }

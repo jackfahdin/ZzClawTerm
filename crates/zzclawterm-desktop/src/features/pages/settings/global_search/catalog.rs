@@ -549,11 +549,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     Definition {
         tab: SettingsTab::X11,
         key: "x11.mode",
-        description: Some(if cfg!(all(windows, target_arch = "x86_64")) {
-            "x11.sharedDescription"
-        } else {
-            "settings.x11ServerSystemProvided"
-        }),
+        description: Some(super::super::terminal::x11::MODE_DESCRIPTION),
         parent: "settings.x11",
         anchor: None,
         aliases: "",
@@ -579,7 +575,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerPrimary",
-        description: None,
+        description: Some("settings.x11ServerPrimaryDesc"),
         parent: "settings.x11",
         anchor: None,
         aliases: "ZzXsrv",
@@ -588,7 +584,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerOpenGl",
-        description: None,
+        description: Some("settings.x11ServerOpenGlDesc"),
         parent: "settings.x11",
         anchor: None,
         aliases: "ZzXsrv",
@@ -597,7 +593,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerDpi",
-        description: None,
+        description: Some("settings.x11ServerDpiDesc"),
         parent: "settings.x11",
         anchor: None,
         aliases: "ZzXsrv",
@@ -615,7 +611,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerPath",
-        description: None,
+        description: Some("settings.x11ServerCustomSession"),
         parent: "settings.x11",
         anchor: None,
         aliases: "ZzXsrv",
@@ -624,7 +620,16 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerStatus",
-        description: None,
+        description: Some("x11.sharedDescription"),
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
+    },
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    Definition {
+        tab: SettingsTab::X11,
+        key: "x11.arguments",
+        description: Some("settings.x11ServerArgsPlaceholder"),
         parent: "settings.x11",
         anchor: None,
         aliases: "ZzXsrv",

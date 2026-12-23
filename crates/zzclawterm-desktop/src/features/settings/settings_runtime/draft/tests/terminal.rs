@@ -4,6 +4,39 @@ use gpui::AppContext as _;
 use gpui::TestAppContext;
 
 #[test]
+fn cancelling_x11_edits_restores_the_display_field_and_server_mode() {
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let app = app(&mut cx);
+    let display = app.update(&mut cx, |app, cx| {
+        app.begin_settings_draft(cx);
+        app.ensure_settings_tab_inputs(crate::models::SettingsTab::X11, cx);
+        app.on_select_changed("settings.terminal.x11-mode", Some("external"), cx);
+        app.existing_text_input("settings.terminal.x11-display")
+            .unwrap()
+    });
+    display.update(&mut cx, |field, cx| {
+        field.set_content(":7", cx);
+        cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed(":7".into()));
+    });
+    cx.run_until_parked();
+    app.update(&mut cx, |app, cx| {
+        assert_eq!(app.settings.summary().x11_display, ":7");
+        assert_eq!(
+            app.settings.summary().x11_mode,
+            zzclawterm_core::x11::X11Mode::External
+        );
+        app.cancel_settings(cx);
+        assert_eq!(
+            app.settings.summary().x11_mode,
+            zzclawterm_core::x11::X11Mode::Auto
+        );
+        assert!(app.settings.summary().x11_display.is_empty());
+        assert!(display.read(cx).value(cx).is_empty());
+    });
+}
+
+#[test]
 fn command_output_highlighting_draft_cancel_and_apply_preserve_committed_preferences() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);

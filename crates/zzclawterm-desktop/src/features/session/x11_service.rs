@@ -57,7 +57,7 @@ impl ZzClawTermApp {
             multiple: false,
             prompt: Some(t!("settings.x11ServerPath").into()),
         });
-        cx.spawn(async move |_, _| {
+        cx.spawn(async move |app, cx| {
             if let Ok(Ok(Some(paths))) = selection.await
                 && let Some(path) = paths.into_iter().next()
                 && path.is_absolute()
@@ -67,6 +67,10 @@ impl ZzClawTermApp {
             {
                 service.manager.choose_executable(Some(path));
             }
+            // A cancelled picker must also restore the selector to the actual program.
+            let _ = app.update(cx, |app, cx| {
+                app.settings_panel.update(cx, |_, cx| cx.notify());
+            });
         })
         .detach();
     }

@@ -5,4 +5,4 @@ mod local_shell;
 mod recording;
 mod remote_monitoring;
 mod search;
-mod x11;
+pub(super) mod x11;

@@ -56,7 +56,7 @@ pub(in crate::features) struct SettingsPanel {
     snapshot: Option<SettingsSnapshot>,
     x11_refresh: Option<gpui::Task<()>>,
     pub(super) x11_status: zzclawterm_x11::manager::ServerStatus,
-    pub(super) x11_executable: Option<std::path::PathBuf>,
+    pub(super) x11_saved_options: Option<zzclawterm_x11::manager::LaunchOptions>,
     pub(in crate::features) settings: SettingsPresentation,
     pub(in crate::features) ai: AiSettingsPresentation,
     pub(in crate::features) cloud_sync: CloudSyncPresentation,
@@ -175,7 +175,7 @@ impl SettingsPanel {
             snapshot: None,
             x11_refresh: None,
             x11_status: Default::default(),
-            x11_executable: None,
+            x11_saved_options: None,
             settings: SettingsPresentation::empty(cx),
             ai: AiSettingsPresentation::empty(cx),
             cloud_sync: CloudSyncPresentation::default(),
@@ -242,7 +242,9 @@ impl SettingsPanel {
         self.search.refresh(snapshot.settings.summary(), cx);
         if snapshot.active_tab != crate::models::SettingsTab::X11 || !snapshot.draft_open {
             self.x11_refresh = None;
-        } else if cfg!(all(windows, target_arch = "x86_64")) && self.x11_refresh.is_none() {
+        } else if zzclawterm_core::plugins::native::NativeComponentId::X11.supported()
+            && self.x11_refresh.is_none()
+        {
             let app = self.app.clone();
             self.x11_refresh = Some(cx.spawn(async move |panel, cx| {
                 loop {
@@ -252,12 +254,14 @@ impl SettingsPanel {
                         break;
                     };
                     let status = service.manager.status();
-                    let executable = service.manager.options().executable;
+                    let options = service.manager.options();
                     if panel
                         .update(cx, |panel, cx| {
-                            if panel.x11_status != status || panel.x11_executable != executable {
+                            if panel.x11_status != status
+                                || panel.x11_saved_options.as_ref() != Some(&options)
+                            {
                                 panel.x11_status = status;
-                                panel.x11_executable = executable;
+                                panel.x11_saved_options = Some(options);
                                 cx.notify();
                             }
                         })

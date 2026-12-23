@@ -69,6 +69,20 @@ fn x11_search_opens_the_dedicated_page_and_filters_managed_controls_by_host() {
         assert_eq!(app.shell.settings_active_tab(), SettingsTab::X11);
         assert!(!app.settings_draft_dirty());
     });
+    host.update(cx, |host, cx| {
+        host.width = 395.;
+        cx.notify();
+    });
+    draw(cx);
+    let display = cx
+        .debug_bounds("settings.terminal.x11-display")
+        .expect("DISPLAY editor");
+    let row = cx
+        .debug_bounds("settings-anchor-X11-settings.x11Display")
+        .unwrap();
+    assert!(display.left() >= row.left() && display.right() <= row.right());
+    assert!(display.size.width > px(100.));
+    assert!(row.right() <= px(395.));
 }
 
 #[test]

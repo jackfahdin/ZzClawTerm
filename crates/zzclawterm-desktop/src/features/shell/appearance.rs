@@ -59,6 +59,11 @@ impl ZzClawTermApp {
         );
         self.settings.replace_summary(settings);
         self.sync_local_shell_inputs(cx);
+        if let Some(input) = self.existing_text_input("settings.terminal.x11-display") {
+            input.update(cx, |state, cx| {
+                state.set_content_silent(&self.settings.summary().x11_display, cx);
+            });
+        }
         if launch_at_login_changed {
             self.reconcile_launch_at_login(cx);
         }

@@ -1,401 +1,172 @@
+mod managed;
+
 use super::super::{
-    settings_preference_row, settings_preference_rows, settings_preference_section,
-    settings_preference_toggle_row, settings_switch, settings_switch_with_enabled,
+    settings_input_control, settings_preference_row, settings_preference_rows,
+    settings_preference_section,
 };
-use super::general::terminal_settings_field_meta;
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use crate::features::pages::settings::panel::SettingsPanel;
-use crate::theme::ThemePalette;
-use gpui::{ClipboardItem, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
+use gpui::{Context, Div, div, prelude::*};
 use rust_i18n::t;
-use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
-use zzclawterm_x11::manager::ServerStatus;
+use zzclawterm_core::plugins::native::NativeComponentId;
+use zzclawterm_core::x11::X11Mode;
+use zzclawterm_ui::ZzClawSelectOption;
+
+pub(in crate::features::pages::settings) const MODE_DESCRIPTION: &str =
+    if cfg!(all(windows, target_arch = "x86_64")) {
+        "x11.autoDescription"
+    } else if cfg!(target_os = "macos") {
+        "x11.macDescription"
+    } else if cfg!(target_os = "linux") {
+        "x11.linuxDescription"
+    } else {
+        "settings.x11ServerSystemProvided"
+    };
 
 impl SettingsPanel {
-    pub(super) fn x11_display_rows(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
-        let palette = self.theme_palette();
-        let x11_display_input = self
-            .existing_text_input_box("settings.terminal.x11-display", false)
-            .into_any_element();
+    pub(in crate::features) fn terminal_x11_settings_section(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        self.x11_page(NativeComponentId::X11.supported(), cx)
+    }
 
-        let managed = cfg!(all(windows, target_arch = "x86_64"));
-        settings_preference_rows(palette)
+    fn x11_page(&mut self, managed: bool, cx: &mut Context<Self>) -> Div {
+        let palette = self.theme_palette();
+        let mode = self.settings.summary().x11_mode.for_host();
+        let mut modes = vec![ZzClawSelectOption::new("auto", t!("x11.auto"))];
+        if managed {
+            modes.push(ZzClawSelectOption::new("managed", t!("x11.managed")));
+        }
+        modes.push(ZzClawSelectOption::new("external", t!("x11.external")));
+        let rows = settings_preference_rows(palette)
             .child(settings_search_item(
                 "x11.mode",
                 settings_preference_row(
                     palette,
                     self.content_width,
                     t!("x11.mode"),
-                    Some(SharedString::from(if managed {
-                        t!("x11.sharedDescription")
-                    } else {
-                        t!("settings.x11ServerSystemProvided")
-                    })),
-                    self.settings_select_control(
+                    Some(t!(MODE_DESCRIPTION).into()),
+                    self.settings_choice_control(
                         "settings.terminal.x11-mode",
-                        {
-                            let mut modes = vec![
-                                ZzClawSelectOption::new("auto", t!("x11.auto")),
-                                ZzClawSelectOption::new("external", t!("x11.external")),
-                            ];
-                            if cfg!(all(windows, target_arch = "x86_64")) {
-                                modes.push(ZzClawSelectOption::new("managed", t!("x11.managed")));
-                            }
-                            modes
-                        },
-                        self.settings
-                            .summary()
-                            .x11_mode
-                            .for_host()
-                            .as_str()
-                            .to_owned(),
-                        false,
+                        modes,
+                        mode.as_str(),
                         cx,
                     ),
-                )
-                .into_any_element(),
+                ),
                 cx,
             ))
-            .when(cfg!(all(windows, target_arch = "x86_64")), |this| {
-                this.child(settings_search_item(
-                    "x11.clipboard",
-                    settings_preference_toggle_row(
-                        palette,
-                        self.content_width,
-                        t!("x11.clipboard"),
-                        Some(SharedString::from(t!("x11.clipboardDescription"))),
-                        settings_switch(
-                            palette,
-                            "x11-clipboard",
-                            self.settings.summary().x11_clipboard,
-                            cx.listener(|this, _, _, cx| this.toggle_x11_clipboard(cx)),
-                        ),
-                    )
-                    .into_any_element(),
-                    cx,
-                ))
-            })
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .child(settings_search_item(
-                        "settings.x11Display",
-                        terminal_settings_field_meta(
-                            palette,
-                            "settings-x11-display-help",
-                            t!("settings.x11Display"),
-                            t!("settings.x11DisplayDesc"),
-                            if managed {
-                                t!("settings.x11DisplayHelp")
-                            } else {
-                                t!("settings.x11ServerSystemProvided")
-                            },
-                        )
-                        .into_any_element(),
-                        cx,
-                    ))
-                    .child(div().w_full().max_w(px(520.)).child(x11_display_input)),
-            )
-    }
-
-    pub(in crate::features) fn terminal_x11_settings_section(
-        &mut self,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
-        let palette = self.theme_palette();
-        let rows = self.x11_display_rows(cx).into_any_element();
-        let mut options = self.settings.summary().x11_launch_options();
-        options.executable = self.x11_executable.clone();
-        let page = div().flex().flex_col().gap_6().child(settings_search_item(
-            "settings.x11",
-            settings_preference_section(palette, Some(t!("settings.x11")), None, rows)
-                .into_any_element(),
-            cx,
-        ));
-        if !cfg!(all(windows, target_arch = "x86_64")) {
-            return page;
-        }
-        let status = self.x11_status.clone();
-        let running = matches!(status, ServerStatus::Running { .. });
-        let auto = self
-            .settings
-            .summary()
-            .x11_mode
-            .uses_managed(true, &self.settings.summary().x11_display);
-        let label = match &status {
-            ServerStatus::Stopped => t!("settings.x11ServerStatusNotRunning").to_string(),
-            ServerStatus::Starting => t!("settings.x11ServerStarting").to_string(),
-            ServerStatus::Stopping => t!("settings.x11ServerStoppingService").to_string(),
-            ServerStatus::Failed(error) => format!(
-                "{}: {}",
-                t!("settings.x11ServerFailed"),
-                crate::features::session::x11_service::error_message(*error)
-            ),
-            ServerStatus::Running { .. } => t!("settings.x11ServerStatusStartedByApp").to_string(),
-        };
-        let mut buttons = div().flex().gap_2();
-        if running || matches!(status, ServerStatus::Starting) {
-            buttons = buttons.child(
-                ZzClawButton::new("x11-stop", t!("settings.x11ServerStop")).on_click(cx.listener(
-                    |this, _, _, cx| {
-                        this.with_app(cx, |app, cx| {
-                            if let Some(service) = app.x11_manager_service(cx) {
-                                service.manager.request_stop();
-                            }
-                        });
-                    },
-                )),
-            );
-        } else if auto && !matches!(status, ServerStatus::Stopping) {
-            buttons = buttons.child(
-                ZzClawButton::new("x11-start", t!("settings.x11ServerStart")).on_click(
-                    cx.listener(|this, _, _, cx| {
-                        this.with_app(cx, |app, cx| app.start_x11_manually(cx))
-                    }),
-                ),
-            );
-        }
-        let mut info = div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(settings_preference_row(
-                palette,
-                self.content_width,
-                t!("settings.x11ServerStatus"),
-                Some(label.into()),
-                buttons,
-            ));
-        if let ServerStatus::Running {
-            endpoint,
-            options: active,
-            ..
-        } = &status
-        {
-            if let zzclawterm_core::x11::X11Endpoint::Tcp { host, port } = endpoint {
-                info = info.child(format!(
-                    "{} :{} ({host}:{port})",
-                    t!("settings.x11ServerListening"),
-                    port.saturating_sub(6000)
-                ));
-            }
-            info = info
-                .child(active.executable.as_ref().map_or_else(
-                    || "ZzXsrv / vcxsrv.exe".to_owned(),
-                    |p| p.display().to_string(),
-                ))
-                .child(arguments_row(
-                    palette,
-                    "x11-active",
-                    t!("settings.x11ServerCurrentArgs").to_string(),
-                    active.arguments().join(" "),
-                ));
-            if active != &options {
-                info = info.child(t!("settings.x11ServerRestartHint"));
-            }
-        }
-        let page = page.child(settings_search_item(
-            "settings.x11ServerStatus",
-            info.into_any_element(),
-            cx,
-        ));
-        let path = options.executable.as_ref().map_or_else(
-            || t!("settings.x11ServerPathSelectDefault").to_string(),
-            |p| p.display().to_string(),
-        );
-        let picker = div()
-            .flex()
-            .gap_2()
-            .when(options.executable.is_some(), |row| {
-                row.child(
-                    ZzClawButton::new("x11-default", t!("settings.x11ServerPathSelectDefault"))
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.with_app(cx, |app, cx| {
-                                if let Some(service) = app.x11_manager_service(cx) {
-                                    service.manager.choose_executable(None)
-                                }
-                            })
-                        })),
-                )
-            })
-            .child(
-                ZzClawButton::new("x11-custom", t!("settings.x11ServerPathSelectCustom")).on_click(
-                    cx.listener(|this, _, _, cx| {
-                        this.with_app(cx, |app, cx| app.choose_x11_executable(cx))
-                    }),
-                ),
-            );
-        let mut rows = settings_preference_rows(palette).child(settings_search_item(
-            "settings.x11ServerPath",
-            settings_preference_row(
-                palette,
-                self.content_width,
-                t!("settings.x11ServerPath"),
-                Some(format!("{} · {}", path, t!("settings.x11ServerCustomSession")).into()),
-                picker,
-            )
-            .into_any_element(),
-            cx,
-        ));
-
-        rows = rows.child(settings_search_item(
-            "settings.x11ServerTrayIcon",
-            settings_preference_toggle_row(
-                palette,
-                self.content_width,
-                t!("settings.x11ServerTrayIcon"),
-                None,
-                settings_switch_with_enabled(
-                    palette,
-                    "x11-tray",
-                    options.tray_icon,
-                    true,
-                    cx.listener(|this, _, _, cx| {
-                        this.with_app(cx, |app, cx| {
-                            app.settings.toggle_x11_tray();
-                            app.save_terminal_settings(cx);
-                            cx.notify();
-                        });
-                    }),
-                ),
-            )
-            .into_any_element(),
-            cx,
-        ));
-
-        rows = rows.child(settings_search_item(
-            "settings.x11ServerPrimary",
-            settings_preference_toggle_row(
-                palette,
-                self.content_width,
-                t!("settings.x11ServerPrimary"),
-                Some(t!("settings.x11ServerPrimaryDesc").into()),
-                settings_switch_with_enabled(
-                    palette,
-                    "x11-primary",
-                    options.primary,
-                    options.clipboard,
-                    cx.listener(|this, _, _, cx| {
-                        this.with_app(cx, |app, cx| {
-                            app.settings.toggle_x11_primary();
-                            app.save_terminal_settings(cx);
-                            cx.notify();
-                        });
-                    }),
-                ),
-            )
-            .into_any_element(),
-            cx,
-        ));
-
-        rows = rows.child(settings_search_item(
-            "settings.x11ServerOpenGl",
-            settings_preference_toggle_row(
-                palette,
-                self.content_width,
-                t!("settings.x11ServerOpenGl"),
-                Some(t!("settings.x11ServerOpenGlDesc").into()),
-                settings_switch_with_enabled(
-                    palette,
-                    "x11-opengl",
-                    options.native_opengl,
-                    true,
-                    cx.listener(|this, _, _, cx| {
-                        this.with_app(cx, |app, cx| {
-                            app.settings.toggle_x11_opengl();
-                            app.save_terminal_settings(cx);
-                            cx.notify();
-                        });
-                    }),
-                ),
-            )
-            .into_any_element(),
-            cx,
-        ));
-
-        let mut dpi_values = vec![0, 96, 120, 144, 168, 192];
-        if !dpi_values.contains(&options.dpi) {
-            dpi_values.push(options.dpi);
-        }
-        let dpi = self.settings_select_control(
-            "settings.terminal.x11-dpi",
-            dpi_values
-                .into_iter()
-                .map(|dpi| {
-                    ZzClawSelectOption::new(
-                        dpi.to_string(),
-                        if dpi == 0 {
-                            t!("settings.x11ServerDpiAuto").to_string()
-                        } else {
-                            dpi.to_string()
-                        },
-                    )
-                })
-                .collect(),
-            options.dpi.to_string(),
-            false,
-            cx,
-        );
-        page.child(
-            rows.child(settings_search_item(
-                "settings.x11ServerDpi",
+            .child(settings_search_item(
+                "settings.x11Display",
                 settings_preference_row(
                     palette,
                     self.content_width,
-                    t!("settings.x11ServerDpi"),
-                    Some(t!("settings.x11ServerDpiDesc").into()),
-                    dpi,
-                )
-                .into_any_element(),
-                cx,
-            )),
-        )
-        .child(arguments_row(
-            palette,
-            "x11-next",
-            t!("settings.x11ServerNextArgs").to_string(),
-            options.arguments().join(" "),
-        ))
-        .child(t!("settings.x11ServerArgsPlaceholder"))
-    }
-}
-fn arguments_row(
-    palette: ThemePalette,
-    id: &'static str,
-    label: String,
-    arguments: String,
-) -> impl IntoElement {
-    let copy = arguments.clone();
-    div()
-        .flex()
-        .flex_col()
-        .gap_1()
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .justify_between()
-                .child(
-                    div()
-                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                        .text_color(rgb(palette.text_muted))
-                        .child(label),
-                )
-                .child(
-                    ZzClawButton::new(id, t!("settings.x11ServerCopyArgs")).on_click(
-                        move |_, _, cx| {
-                            cx.write_to_clipboard(ClipboardItem::new_string(copy.clone()))
-                        },
+                    t!("settings.x11Display"),
+                    Some(
+                        if mode == X11Mode::Managed {
+                            t!("x11.managedDisplay")
+                        } else {
+                            t!("settings.x11DisplayDesc")
+                        }
+                        .into(),
+                    ),
+                    settings_input_control(
+                        self.existing_text_input_box("settings.terminal.x11-display", false),
                     ),
                 ),
-        )
-        .child(
-            div()
-                .w_full()
-                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                .text_color(rgb(palette.text_muted))
-                .child(arguments),
-        )
+                cx,
+            ));
+        let page = div()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .gap_6()
+            .child(settings_search_item(
+                "settings.x11",
+                settings_preference_section(palette, Some(t!("x11.localDisplay")), None, rows),
+                cx,
+            ));
+        if managed {
+            self.with_managed_x11(page, cx)
+        } else {
+            page
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::features::pages::settings::panel::SettingsPanel;
+    use crate::models::{NavItem, SettingsTab};
+    use crate::test_support::{TestAppCleanup, TestConfigDir};
+    use gpui::{Context, Entity, IntoElement, Render, TestAppContext, Window, div, prelude::*, px};
+    use zzclawterm_core::x11::X11Endpoint;
+    use zzclawterm_x11::manager::ServerStatus;
+
+    // Exercise the managed layout without starting a platform helper.
+    struct ManagedPage(Entity<SettingsPanel>);
+
+    impl Render for ManagedPage {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let page = self.0.update(cx, |panel, cx| {
+                panel.content_width = 340.;
+                panel.x11_page(true, cx)
+            });
+            div().w(px(340.)).child(page)
+        }
+    }
+
+    #[gpui::test]
+    fn managed_x11_preview_shows_only_effective_changes_and_fits_a_narrow_pane(
+        cx: &mut TestAppContext,
+    ) {
+        let dir = TestConfigDir::new("zzclawterm-x11-managed-settings");
+        let _cleanup = TestAppCleanup::new(cx);
+        let app =
+            crate::features::test_support::app_with_visible_local_session(cx, dir.path(), "x11");
+        let panel = app.update(cx, |app, cx| {
+            app.sync_component_theme(cx);
+            app.open_page(NavItem::Settings, cx);
+            app.focus_settings_tab(SettingsTab::X11, cx);
+            app.flush_settings_panel_snapshots(cx);
+            app.settings_panel.clone()
+        });
+        let mut active = panel.update(cx, |panel, _| panel.settings.summary().x11_launch_options());
+        active.executable =
+            Some(format!("C:/Program Files/{}/vcxsrv.exe", "folder/".repeat(15)).into());
+        panel.update(cx, |panel, _| {
+            panel.x11_saved_options = Some(active.clone());
+            panel.x11_status = ServerStatus::Running {
+                endpoint: X11Endpoint::Tcp {
+                    host: "127.0.0.1".into(),
+                    port: 6003,
+                },
+                options: active,
+                channels: 2,
+            };
+        });
+        let (_, cx) = cx.add_window_view(|_, _| ManagedPage(panel.clone()));
+        cx.simulate_resize(gpui::size(px(400.), px(2000.)));
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        assert!(cx.debug_bounds("x11-active").is_some());
+        assert!(cx.debug_bounds("x11-next").is_none());
+        panel.update(cx, |panel, _| {
+            let ServerStatus::Running { options, .. } = &mut panel.x11_status else {
+                unreachable!()
+            };
+            options.dpi = 144;
+        });
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        for id in [
+            "x11-active",
+            "x11-next",
+            "settings.terminal.x11-program-choice",
+        ] {
+            let bounds = cx.debug_bounds(id).expect(id);
+            assert!(
+                bounds.left() >= px(0.) && bounds.right() <= px(340.),
+                "{id}: {bounds:?}"
+            );
+        }
+    }
 }

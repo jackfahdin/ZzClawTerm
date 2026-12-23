@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use zzclawterm_core::x11::{X11ChannelConnection, X11Connection, X11Error};
 
 use zzclawterm_core::x11::X11Endpoint;
-use zzclawterm_native_protocol::x11::LaunchOptions;
+pub use zzclawterm_native_protocol::x11::LaunchOptions;
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub enum ServerStatus {
