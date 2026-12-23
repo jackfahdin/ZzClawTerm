@@ -2695,7 +2695,6 @@ fn default_settings_value() -> serde_json::Value {
         "general": {
             "startup_restore": false,
             "startup_restore_window_layout": true,
-            "minimize_to_tray": false,
             "launch_at_login": false,
             "confirm_on_close": true
         },

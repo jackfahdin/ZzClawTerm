@@ -3669,13 +3669,32 @@ fn connection_type_layout_roundtrip_preserves_future_preferences_and_old_default
 }
 
 #[test]
+fn legacy_window_preference_survives_general_settings_edits_without_affecting_close_confirmation() {
+    let dir = unique_temp_dir("legacy-window-preference");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut raw = store.load_settings_value().unwrap();
+    assert!(raw["general"].get("minimize_to_tray").is_none());
+    raw["general"]["minimize_to_tray"] = serde_json::json!(true);
+    store.save_settings_value(&raw).unwrap();
+
+    let mut settings = store.load_app_settings_summary().unwrap();
+    assert!(settings.confirm_on_close);
+    settings.confirm_on_close = false;
+    store.save_general_settings(&settings).unwrap();
+    assert!(!store.load_app_settings_summary().unwrap().confirm_on_close);
+    let saved = store.load_settings_value().unwrap();
+    assert_eq!(saved["general"]["minimize_to_tray"], true);
+    drop(store);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn save_general_and_diagnostics_settings_roundtrip() {
     let dir = unique_temp_dir("settings-general-diag");
     let store = ConnectionStore::open(&dir).expect("store");
     let mut summary = store.load_app_settings_summary().expect("load");
     summary.startup_mode = zzclawterm_core::models::startup::StartupMode::LastSession;
     summary.startup_restore_window_layout = false;
-    summary.minimize_to_tray = true;
     summary.launch_at_login = true;
     summary.confirm_on_close = false;
     summary.open_new_connection_after_save = true;
@@ -3683,7 +3702,6 @@ fn save_general_and_diagnostics_settings_roundtrip() {
     let saved = store.save_general_settings(&summary).expect("save general");
     assert!(saved.startup_mode.restores_last_session());
     assert!(!saved.startup_restore_window_layout);
-    assert!(saved.minimize_to_tray);
     assert!(saved.launch_at_login);
     assert!(!saved.confirm_on_close);
     assert!(saved.open_new_connection_after_save);
@@ -3701,10 +3719,6 @@ fn save_general_and_diagnostics_settings_roundtrip() {
     assert_eq!(saved.diagnostics_log_shard_bytes, 20 * 1024 * 1024);
 
     let raw = store.load_settings_value().expect("raw");
-    assert_eq!(
-        raw["general"]["minimize_to_tray"],
-        serde_json::Value::Bool(true)
-    );
     assert_eq!(
         raw["general"]["launch_at_login"],
         serde_json::Value::Bool(true)
@@ -4566,7 +4580,6 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
         "legacy documents without diagnostics.shard_bytes keep the 10 MiB default"
     );
     assert!(summary.startup_mode.restores_last_session());
-    assert!(summary.minimize_to_tray);
     assert!(!summary.confirm_on_close);
     assert!(summary.enable_screen_lock);
     assert_eq!(summary.idle_lock_minutes, 12);

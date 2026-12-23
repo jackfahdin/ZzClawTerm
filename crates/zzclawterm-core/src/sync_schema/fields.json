@@ -518,7 +518,6 @@
       "startup_mode": "local",
       "startup_targets": "local",
       "startup_restore_window_layout": "local",
-      "minimize_to_tray": "local",
       "launch_at_login": "local",
       "confirm_on_close": "local",
       "enable_screen_lock": "local",

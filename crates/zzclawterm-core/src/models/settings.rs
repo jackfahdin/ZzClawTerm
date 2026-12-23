@@ -755,9 +755,6 @@ pub struct AppSettingsSummary {
     /// When true (default), restore multi-leaf tab window layout with sessions.
     #[serde(default = "default_true")]
     pub startup_restore_window_layout: bool,
-    /// When true, minimize hides the main window to the system tray (platform-dependent).
-    #[serde(default)]
-    pub minimize_to_tray: bool,
     /// When true, register ZzClawTerm to launch after the current Windows user logs in.
     /// This is a device-local preference and is ignored on platforms without a
     /// native per-user login registration mechanism.
@@ -1101,7 +1098,6 @@ impl Default for AppSettingsSummary {
             startup_mode: Default::default(),
             startup_targets: Vec::new(),
             startup_restore_window_layout: true,
-            minimize_to_tray: false,
             launch_at_login: false,
             confirm_on_close: true,
             open_new_connection_after_save: false,

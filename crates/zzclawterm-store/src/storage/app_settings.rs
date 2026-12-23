@@ -854,7 +854,6 @@ impl ConnectionStore {
                 &["general", "startup_restore_window_layout"],
                 true,
             ),
-            minimize_to_tray: json_bool(&value, &["general", "minimize_to_tray"], false),
             launch_at_login: json_bool(&value, &["general", "launch_at_login"], false),
             confirm_on_close: json_bool(&value, &["general", "confirm_on_close"], true),
             action_layouts: json_path(&value, &["general", "action_layouts"])
@@ -2051,11 +2050,6 @@ impl ConnectionStore {
             &mut value,
             &["general", "startup_restore_window_layout"],
             serde_json::Value::Bool(settings.startup_restore_window_layout),
-        );
-        set_nested_json_value(
-            &mut value,
-            &["general", "minimize_to_tray"],
-            serde_json::Value::Bool(settings.minimize_to_tray),
         );
         set_nested_json_value(
             &mut value,
