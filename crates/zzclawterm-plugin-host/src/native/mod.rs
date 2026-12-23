@@ -109,7 +109,7 @@ impl NativeService {
         let stop = service.stop.clone();
         let cancel = service.cancel.clone();
         let installing = service.installing.clone();
-        let root = runtime.data_dir().join("plugins/native");
+        let root = runtime.plugins_dir().join("native");
         let worker = std::thread::Builder::new()
             .name("native-components".into())
             .spawn(move || {

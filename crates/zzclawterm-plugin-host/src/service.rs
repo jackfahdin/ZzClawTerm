@@ -162,7 +162,7 @@ impl PluginService {
         let completion = requests.clone();
         let desktop = Arc::new(crate::desktop_bridge::DesktopBridge::default());
         let desktop_worker = desktop.clone();
-        let store_root = runtime.data_dir().join("plugins/v2/downloads");
+        let store_root = runtime.plugins_dir().join("v2").join("downloads");
         let worker = thread::Builder::new()
             .name("plugin-manager".into())
             .spawn(move || {
@@ -170,7 +170,7 @@ impl PluginService {
                 let opened = PluginManager::for_runtime(&runtime);
                 #[cfg(test)]
                 let opened = PluginManager::open(
-                    runtime.data_dir().join("plugins/v2"),
+                    runtime.plugins_dir().join("v2"),
                     env!("CARGO_PKG_VERSION"),
                     limits,
                 );
@@ -575,7 +575,7 @@ impl PluginService {
                         if cancellation.load(Ordering::Acquire) { return Err(PluginError::new(ErrorCode::Cancelled, "Extension installation cancelled")); }
                         if reply.is_canceled() || service.stop.load(Ordering::Acquire) { return Err(shutdown_error()); }
                         service.begin_store_commit(&id, &cancellation)?;
-                        crate::catalog::remember_release(&service.store_root.parent().unwrap().join("host/trusted"), &stage, release, env!("CARGO_PKG_VERSION"))?;
+                        crate::catalog::remember_release(&service.store_root.parent().unwrap().join("host").join("trusted"), &stage, release, env!("CARGO_PKG_VERSION"))?;
                         let source = stage.path.join("payload");
                         let current = service.snapshot();
                         if current.plugins.iter().any(|plugin| plugin.id == id && matches!(plugin.source, crate::manager::PluginSource::Development(_))) {

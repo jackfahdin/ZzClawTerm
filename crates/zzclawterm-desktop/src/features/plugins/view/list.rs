@@ -156,7 +156,7 @@ impl PluginPanel {
                                 let app = this.app.clone();
                                 cx.defer(move |cx| {
                                     let _ = app.update(cx, |app, cx| {
-                                        cx.reveal_path(&app.runtime.data_dir().join("plugins"));
+                                        cx.reveal_path(&app.runtime.plugins_dir());
                                     });
                                 });
                             },

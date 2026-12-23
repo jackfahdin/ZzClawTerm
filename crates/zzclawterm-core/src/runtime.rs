@@ -210,6 +210,10 @@ impl AppRuntime {
         &self.data_dir
     }
 
+    pub fn plugins_dir(&self) -> PathBuf {
+        self.data_dir.join(data_directory::PLUGINS_DIR_NAME)
+    }
+
     /// Whether `data_dir` was explicitly selected instead of the default.
     pub fn data_dir_custom(&self) -> bool {
         self.data_dir_custom

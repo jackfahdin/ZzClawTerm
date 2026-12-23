@@ -156,7 +156,7 @@ impl PluginManager {
     }
     pub fn for_runtime(runtime: &AppRuntime) -> PluginResult<Self> {
         Self::open(
-            runtime.data_dir().join("plugins/v2"),
+            runtime.plugins_dir().join("v2"),
             env!("CARGO_PKG_VERSION"),
             RuntimeLimits::default(),
         )
@@ -168,13 +168,13 @@ impl PluginManager {
         for directory in [
             &root.join("installed"),
             &root.join("staging"),
-            &root.join("work/data"),
+            &root.join("work").join("data"),
             &root.join("dev"),
         ] {
             fs::create_dir_all(directory).map_err(|_| io_error())?;
             reject_path_links(&root, directory)?;
         }
-        let preferences_path = root.join("dev/preferences.redb");
+        let preferences_path = root.join("dev").join("preferences.redb");
         if preferences_path.exists() {
             reject_link(&preferences_path)?;
         }
