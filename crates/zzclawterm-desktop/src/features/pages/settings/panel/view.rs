@@ -196,6 +196,7 @@ impl SettingsPanel {
             .expanded(snapshot.group_is_expanded("terminal_session"))
             .items([
                 settings_nav_item(SettingsTab::TerminalGeneral),
+                #[cfg(all(windows, target_arch = "x86_64"))]
                 settings_nav_item(SettingsTab::X11),
                 settings_nav_item(SettingsTab::Search),
                 settings_nav_item(SettingsTab::Translation),
@@ -392,6 +393,7 @@ fn settings_tab_from_nav_id(id: &str) -> Option<SettingsTab> {
         "settings-tab-interaction" => Some(SettingsTab::Interaction),
         "settings-tab-keybindings" => Some(SettingsTab::Keybindings),
         "settings-tab-terminal-general" => Some(SettingsTab::TerminalGeneral),
+        #[cfg(all(windows, target_arch = "x86_64"))]
         "settings-tab-x11" => Some(SettingsTab::X11),
         "settings-tab-remote-monitoring" => Some(SettingsTab::RemoteMonitoring),
         "settings-tab-search" => Some(SettingsTab::Search),

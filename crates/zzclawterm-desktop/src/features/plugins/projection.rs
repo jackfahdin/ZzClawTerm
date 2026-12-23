@@ -116,6 +116,9 @@ pub(super) fn entries(process: &PluginProcess) -> Vec<PluginEntry> {
     let mut entries = Vec::new();
     for native in &process.native {
         let id = native.id;
+        if id == NativeComponentId::X11 && !id.supported() {
+            continue;
+        }
         let job = process.jobs.get(&id.plugin_id());
         entries.push(PluginEntry {
             key: PluginKey::Native(id),
@@ -253,6 +256,16 @@ mod state_tests {
             download_size: Some(100),
             error: None,
         }
+    }
+
+    #[test]
+    fn x11_component_card_only_appears_on_windows_x64() {
+        let mut process = PluginProcess::empty();
+        process.native = vec![component(NativeComponentId::X11)];
+        assert_eq!(
+            entries(&process).len(),
+            usize::from(cfg!(all(windows, target_arch = "x86_64")))
+        );
     }
 
     #[test]

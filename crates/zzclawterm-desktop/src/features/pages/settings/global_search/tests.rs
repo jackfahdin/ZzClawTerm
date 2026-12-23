@@ -37,15 +37,26 @@ fn terminal_settings_remain_searchable_by_examples_omitted_from_captions() {
 }
 
 #[test]
-fn x11_display_routes_to_its_own_page_and_managed_options_require_windows_x64() {
+fn x11_display_stays_in_general_unless_the_host_supports_managed_x11() {
     zzclawterm_i18n::preload().expect("catalog");
     let entries = build_index("zh-CN", &zzclawterm_core::AppSettingsSummary::default());
     assert!(
         find(&entries, "DISPLAY")
             .into_iter()
             .any(|idx| entries[idx].id
-                == SettingsItemId::new(SettingsTab::X11, "settings.x11Display"))
+                == SettingsItemId::new(
+                    if cfg!(all(windows, target_arch = "x86_64")) {
+                        SettingsTab::X11
+                    } else {
+                        SettingsTab::TerminalGeneral
+                    },
+                    "settings.x11Display"
+                ))
     );
+    if !cfg!(all(windows, target_arch = "x86_64")) {
+        assert!(find(&entries, "ZzXsrv").is_empty());
+        assert!(entries.iter().all(|entry| entry.id.tab != SettingsTab::X11));
+    }
     assert_eq!(
         entries
             .iter()

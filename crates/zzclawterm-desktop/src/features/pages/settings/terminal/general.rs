@@ -46,6 +46,19 @@ impl SettingsPanel {
             .flex_col()
             .gap_6()
             .child(self.local_shell_settings_section(cx))
+            .when(!cfg!(all(windows, target_arch = "x86_64")), |page| {
+                page.child(settings_search_item(
+                    "settings.x11",
+                    settings_preference_section(
+                        palette,
+                        Some(t!("settings.x11")),
+                        None,
+                        self.x11_display_rows(cx),
+                    )
+                    .into_any_element(),
+                    cx,
+                ))
+            })
             .child(settings_search_item(
                 "settings.sessionBehavior",
                 settings_preference_section(

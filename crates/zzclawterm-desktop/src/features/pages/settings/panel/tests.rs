@@ -1988,7 +1988,7 @@ fn every_settings_surface_draws_only_inputs_it_built() {
     drawn_text_inputs(&app, vcx, &["settings.security.master-password"]);
 
     let before = vcx.update(|_, cx| paints(&app, cx));
-    for tab in ALL_SETTINGS_TABS {
+    for &tab in ALL_SETTINGS_TABS {
         activate(&app, vcx, tab);
     }
     assert!(

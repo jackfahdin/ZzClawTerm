@@ -80,7 +80,7 @@ impl ZzClawTermApp {
         let service = self.x11_manager_service(cx);
         X11Startup {
             provider: Arc::new(Provider {
-                mode: self.settings.summary().x11_mode.clone(),
+                mode: self.settings.summary().x11_mode.for_host(),
                 display: self.settings.summary().x11_display.clone(),
                 workspace: self.workspace_id,
                 service,

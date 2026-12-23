@@ -32,6 +32,16 @@ impl X11Mode {
             value => Self::Unknown(value.into()),
         }
     }
+    /// A restored Windows preference must not disable the local system display.
+    pub fn for_host(&self) -> Self {
+        if matches!(self, Self::Managed)
+            && !crate::plugins::native::NativeComponentId::X11.supported()
+        {
+            Self::Auto
+        } else {
+            self.clone()
+        }
+    }
     pub fn uses_managed(&self, windows_x64: bool, display: &str) -> bool {
         windows_x64
             && (matches!(self, Self::Managed)
@@ -112,6 +122,22 @@ pub enum X11Error {
 #[cfg(test)]
 mod tests {
     use crate::x11::X11Mode;
+
+    #[test]
+    fn restored_managed_preference_uses_system_display_on_other_platforms() {
+        let mode = X11Mode::Managed;
+        let effective = mode.for_host();
+        assert_eq!(
+            effective,
+            if cfg!(all(windows, target_arch = "x86_64")) {
+                X11Mode::Managed
+            } else {
+                X11Mode::Auto
+            }
+        );
+        assert_eq!(mode.as_str(), "managed");
+        assert_eq!(X11Mode::External.for_host(), X11Mode::External);
+    }
     #[test]
     fn auto_preserves_explicit_external_display() {
         assert!(!X11Mode::Auto.uses_managed(true, "localhost:1"));

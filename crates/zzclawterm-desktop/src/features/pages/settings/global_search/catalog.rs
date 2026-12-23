@@ -37,12 +37,19 @@ pub(super) struct SearchEntry {
     details: String,
 }
 
+const X11_DISPLAY_TAB: SettingsTab = if cfg!(all(windows, target_arch = "x86_64")) {
+    SettingsTab::X11
+} else {
+    SettingsTab::TerminalGeneral
+};
+
 pub(super) const TABS: &[SettingsTab] = &[
     SettingsTab::General,
     SettingsTab::Appearance,
     SettingsTab::Interaction,
     SettingsTab::Keybindings,
     SettingsTab::TerminalGeneral,
+    #[cfg(all(windows, target_arch = "x86_64"))]
     SettingsTab::X11,
     SettingsTab::Search,
     SettingsTab::Translation,
@@ -110,11 +117,6 @@ pub(super) fn build_index(locale: &str, settings: &AppSettingsSummary) -> Vec<Se
     let mut entries = Vec::new();
     for &tab in TABS {
         for def in DEFINITIONS.iter().filter(|def| def.tab == tab) {
-            if (def.key == "x11.clipboard" || def.key.starts_with("settings.x11Server"))
-                && !cfg!(all(windows, target_arch = "x86_64"))
-            {
-                continue;
-            }
             if def.key == "settings.windowDecorations" && !cfg!(target_os = "linux") {
                 continue;
             }
@@ -544,21 +546,26 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         aliases: "",
     },
     Definition {
-        tab: SettingsTab::X11,
+        tab: X11_DISPLAY_TAB,
         key: "settings.x11",
         description: None,
         parent: "__page__",
         anchor: None,
-        aliases: "X11 Xorg Xwayland XQuartz ZzXsrv",
+        aliases: "X11 Xorg Xwayland XQuartz",
     },
     Definition {
-        tab: SettingsTab::X11,
+        tab: X11_DISPLAY_TAB,
         key: "x11.mode",
-        description: Some("x11.sharedDescription"),
+        description: Some(if cfg!(all(windows, target_arch = "x86_64")) {
+            "x11.sharedDescription"
+        } else {
+            "settings.x11ServerSystemProvided"
+        }),
         parent: "settings.x11",
         anchor: None,
         aliases: "",
     },
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
         key: "x11.clipboard",
@@ -568,13 +575,14 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         aliases: "",
     },
     Definition {
-        tab: SettingsTab::X11,
+        tab: X11_DISPLAY_TAB,
         key: "settings.x11Display",
         description: Some("settings.x11DisplayDesc"),
         parent: "settings.x11",
         anchor: None,
         aliases: "",
     },
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerPrimary",
@@ -583,6 +591,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         anchor: None,
         aliases: "ZzXsrv",
     },
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerOpenGl",
@@ -591,6 +600,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         anchor: None,
         aliases: "ZzXsrv",
     },
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerDpi",
@@ -599,6 +609,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         anchor: None,
         aliases: "ZzXsrv",
     },
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerTrayIcon",
@@ -607,6 +618,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         anchor: None,
         aliases: "ZzXsrv",
     },
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerPath",
@@ -615,6 +627,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         anchor: None,
         aliases: "ZzXsrv",
     },
+    #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
         key: "settings.x11ServerStatus",

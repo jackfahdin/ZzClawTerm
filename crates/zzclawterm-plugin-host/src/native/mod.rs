@@ -342,6 +342,9 @@ fn refresh(
     changed: &Arc<dyn Fn() + Send + Sync>,
 ) {
     for id in NativeComponentId::ALL {
+        if id == NativeComponentId::X11 && !id.supported() {
+            continue;
+        }
         let (status, error) = match registry {
             Ok(r) => (r.status(id), None),
             Err(e) => (NativeStatus::Damaged, Some(e.clone())),

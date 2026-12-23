@@ -12,19 +12,14 @@ use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
 use zzclawterm_x11::manager::ServerStatus;
 
 impl SettingsPanel {
-    pub(in crate::features) fn terminal_x11_settings_section(
-        &mut self,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
+    pub(super) fn x11_display_rows(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let palette = self.theme_palette();
         let x11_display_input = self
             .existing_text_input_box("settings.terminal.x11-display", false)
             .into_any_element();
 
         let managed = cfg!(all(windows, target_arch = "x86_64"));
-        let mut options = self.settings.summary().x11_launch_options();
-        options.executable = self.x11_executable.clone();
-        let rows = settings_preference_rows(palette)
+        settings_preference_rows(palette)
             .child(settings_search_item(
                 "x11.mode",
                 settings_preference_row(
@@ -48,7 +43,12 @@ impl SettingsPanel {
                             }
                             modes
                         },
-                        self.settings.summary().x11_mode.as_str().to_owned(),
+                        self.settings
+                            .summary()
+                            .x11_mode
+                            .for_host()
+                            .as_str()
+                            .to_owned(),
                         false,
                         cx,
                     ),
@@ -87,20 +87,34 @@ impl SettingsPanel {
                             "settings-x11-display-help",
                             t!("settings.x11Display"),
                             t!("settings.x11DisplayDesc"),
-                            t!("settings.x11DisplayHelp"),
+                            if managed {
+                                t!("settings.x11DisplayHelp")
+                            } else {
+                                t!("settings.x11ServerSystemProvided")
+                            },
                         )
                         .into_any_element(),
                         cx,
                     ))
                     .child(div().w_full().max_w(px(520.)).child(x11_display_input)),
-            );
+            )
+    }
+
+    pub(in crate::features) fn terminal_x11_settings_section(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let palette = self.theme_palette();
+        let rows = self.x11_display_rows(cx).into_any_element();
+        let mut options = self.settings.summary().x11_launch_options();
+        options.executable = self.x11_executable.clone();
         let page = div().flex().flex_col().gap_6().child(settings_search_item(
             "settings.x11",
             settings_preference_section(palette, Some(t!("settings.x11")), None, rows)
                 .into_any_element(),
             cx,
         ));
-        if !managed {
+        if !cfg!(all(windows, target_arch = "x86_64")) {
             return page;
         }
         let status = self.x11_status.clone();
@@ -365,7 +379,7 @@ fn arguments_row(
                 .justify_between()
                 .child(
                     div()
-                        .text_size(px(11.))
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(label),
                 )
@@ -380,7 +394,7 @@ fn arguments_row(
         .child(
             div()
                 .w_full()
-                .text_size(px(11.))
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(arguments),
         )

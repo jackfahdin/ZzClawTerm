@@ -392,6 +392,8 @@ impl ZzClawTermApp {
     }
 
     fn ensure_terminal_inputs(&mut self, cx: &mut Context<Self>) {
+        #[cfg(not(all(windows, target_arch = "x86_64")))]
+        self.ensure_x11_inputs(cx);
         let summary = self.settings.summary().clone();
         self.ensure_text_input(
             "settings.terminal.local-shell",
@@ -907,12 +909,13 @@ fn acp_input_values(settings: &zzclawterm_core::AiSettings) -> Vec<(String, Stri
 
 /// Every tab, so the tests below cannot silently miss one that gets added.
 #[cfg(test)]
-pub(in crate::features::pages::settings) const ALL_SETTINGS_TABS: [SettingsTab; 16] = [
+pub(in crate::features::pages::settings) const ALL_SETTINGS_TABS: &[SettingsTab] = &[
     SettingsTab::General,
     SettingsTab::Appearance,
     SettingsTab::Interaction,
     SettingsTab::Keybindings,
     SettingsTab::TerminalGeneral,
+    #[cfg(all(windows, target_arch = "x86_64"))]
     SettingsTab::X11,
     SettingsTab::RemoteMonitoring,
     SettingsTab::Search,
@@ -989,7 +992,7 @@ mod tests {
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = hosted(&mut cx, test_dir.path());
 
-        for tab in ALL_SETTINGS_TABS {
+        for &tab in ALL_SETTINGS_TABS {
             cx.update_entity(&app, |app, cx| {
                 app.ensure_settings_tab_inputs(tab, cx);
                 app.shell.set_settings_active_tab(tab);

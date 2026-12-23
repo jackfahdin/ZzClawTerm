@@ -51,6 +51,7 @@ impl Registry {
     fn recover(&self) -> PluginResult<()> {
         self.recover_at(&self.root)?;
         for id in [
+            #[cfg(all(windows, target_arch = "x86_64"))]
             NativeComponentId::X11,
             NativeComponentId::Mtp,
             NativeComponentId::Browser,
@@ -298,6 +299,9 @@ impl Registry {
 
     pub fn reap(&mut self) {
         for id in NativeComponentId::ALL {
+            if id == NativeComponentId::X11 && !id.supported() {
+                continue;
+            }
             let _ = self.collect(id);
         }
     }
