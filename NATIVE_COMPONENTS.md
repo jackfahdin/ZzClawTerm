@@ -35,11 +35,16 @@ native-vnc/vnc-1.0.3-x86_64-unknown-linux-gnu-glibc-2.35.zip
 Helper 和发布工具在 [zzclawterm-plugins 的 zzclawterm 分支](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native)。
 按该仓库的说明构建并签名。更新共享 IPC 协议时，同时更新主仓的 Cargo.toml 和 Cargo.lock。
 
-发布前，把签名的 `index.json` 与对应 ZIP 放在同一个目录，在目标平台运行：
+发布前，把签名的 `index.json` 与本次发布的全部平台 ZIP 放在同一个目录，不需要旧版 ZIP。
+在该组件支持的任意一个平台运行下列测试。测试会检查同版本各平台的选择结果、签名和解包内容，不执行其他平台的程序。
 
 ```sh
 ZZCLAWTERM_TEST_NATIVE_COMPONENT=vnc ZZCLAWTERM_NATIVE_RELEASE=/path/to/signed \
   cargo test --locked -p zzclawterm-plugin-host --lib signed_native_release_round_trip -- --ignored
+
+# X11 仅发布 Windows x64 包，可以在其他平台验签。
+ZZCLAWTERM_X11_RELEASE=/path/to/signed-x11 \
+  cargo test --locked -p zzclawterm-plugin-host --lib signed_x11_release_round_trip -- --ignored
 ```
 
 发布后，取消对应 Helper 的本地路径覆盖，使用隔离的测试目录验证在线安装和重新打开：

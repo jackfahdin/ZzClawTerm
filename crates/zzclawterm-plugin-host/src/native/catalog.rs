@@ -168,24 +168,40 @@ mod tests {
             )
             .is_err()
         );
-        let release = index
-            .select(id, env!("CARGO_PKG_VERSION"), target, runtime)
-            .unwrap();
-        let zip = source.join(release.url.rsplit('/').next().unwrap());
-        let bytes = std::fs::read(&zip).unwrap();
-        assert_eq!(bytes.len() as u64, release.size);
-        assert_eq!(hex::encode(Sha256::digest(bytes)), release.sha256);
-        let dest = TestTempDir::new("zzclawterm-native-release");
-        std::fs::create_dir_all(dest.path()).unwrap();
-        let manifest = if id == NativeComponentId::X11 {
-            crate::native::package::verify_x11_release(&zip, dest.path())
-        } else {
-            crate::native::package::extract(&zip, dest.path(), id, &|| Ok(())).unwrap();
-            crate::native::package::verify(dest.path(), id, &|| Ok(())).unwrap()
-        };
-        assert_eq!(manifest.component_version, release.version);
-        assert_eq!(manifest.host_version, release.host_version);
-        assert_eq!(manifest.ipc_version, release.ipc_version);
+        let host = env!("CARGO_PKG_VERSION");
+        let selected = index.select(id, host, target, runtime).unwrap();
+        // A release directory contains the new matrix, not historical ZIPs.
+        for release in index
+            .releases
+            .iter()
+            .filter(|r| r.component == id && r.version == selected.version)
+        {
+            let choice = index
+                .select(id, host, &release.target, &release.runtime)
+                .unwrap();
+            assert_eq!(choice.url, release.url);
+            let zip = source.join(release.url.rsplit('/').next().unwrap());
+            let bytes = std::fs::read(&zip).unwrap();
+            assert_eq!(bytes.len() as u64, release.size);
+            assert_eq!(hex::encode(Sha256::digest(bytes)), release.sha256);
+            let dest = TestTempDir::new("zzclawterm-native-release");
+            std::fs::create_dir_all(dest.path()).unwrap();
+            let manifest = if release.target != TARGET || release.runtime != RUNTIME {
+                crate::native::package::verify_foreign_release(
+                    &zip,
+                    dest.path(),
+                    id,
+                    &release.target,
+                    &release.runtime,
+                )
+            } else {
+                crate::native::package::extract(&zip, dest.path(), id, &|| Ok(())).unwrap();
+                crate::native::package::verify(dest.path(), id, &|| Ok(())).unwrap()
+            };
+            assert_eq!(manifest.component_version, release.version);
+            assert_eq!(manifest.host_version, release.host_version);
+            assert_eq!(manifest.ipc_version, release.ipc_version);
+        }
     }
 
     #[test]

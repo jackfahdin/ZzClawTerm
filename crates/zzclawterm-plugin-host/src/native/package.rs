@@ -142,11 +142,16 @@ pub(super) fn extract(
 }
 
 #[cfg(test)]
-pub(super) fn verify_x11_release(source: &Path, root: &Path) -> NativeManifest {
-    let id = NativeComponentId::X11;
+pub(super) fn verify_foreign_release(
+    source: &Path,
+    root: &Path,
+    id: NativeComponentId,
+    target: &str,
+    runtime: &str,
+) -> NativeManifest {
     let trust = Trust {
-        target: "x86_64-pc-windows-msvc",
-        runtime: "windows-msvc",
+        target,
+        runtime,
         ..trust_for(id)
     };
     extract_with_trust(source, root, id, &|| Ok(()), &trust).unwrap()
