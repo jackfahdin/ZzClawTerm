@@ -23,7 +23,7 @@ Linux、macOS 和 Windows ARM64 在终端常规设置中配置系统显示服务
 
 使用与应用匹配的 IPC v2 Helper。将 ZzXsrv 便携包解压到 Helper 旁边的 `vcxsrv` 子目录，确保其中直接包含 `vcxsrv.exe`、`xkbcomp.exe`、DLL、字体和 `xkbdata`。已有联调包解压后即为此结构，无需通过插件页导入。
 
-ZzXsrv 21.1.16.2 便携包不含仅监听回环地址的补丁。临时测试时请使用隔离环境，阻止外部入站连接。
+X11 组件 1.1.0 使用 [ZzXsrv v21.1.16.3](https://github.com/jackfahdin/ZzXsrv/tree/v21.1.16.3)。本地联调也请使用这一版；旧版 21.1.16.2 不含仅监听回环地址的补丁。
 
 完全退出应用，在 Helper 所在目录打开 PowerShell，将第二行替换为实际的应用路径：
 
