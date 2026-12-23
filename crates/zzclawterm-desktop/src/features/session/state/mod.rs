@@ -72,7 +72,6 @@ pub(in crate::features) struct SessionFeatureState {
     next_input_instance: u64,
     start_tab_placements: HashMap<String, SessionStartTabPlacement>,
     pub(in crate::features) activity: crate::features::system_shutdown::ActivitySignal,
-    tray_revision: u64,
     custom_names: HashMap<String, String>,
     /// OSC 0/2 titles from the session PTY (fall back when no custom rename).
     dynamic_titles: HashMap<String, String>,
@@ -201,7 +200,6 @@ impl SessionFeatureState {
             encoding: encoding::SessionEncodingState::default(),
             start_tab_placements: HashMap::new(),
             activity: Default::default(),
-            tray_revision: 0,
             custom_names: HashMap::new(),
             dynamic_titles: HashMap::new(),
             cwds: HashMap::new(),

@@ -1,6 +1,6 @@
 use super::DesktopController;
 use crate::features::WorkspaceCloseSnapshot;
-use crate::features::shell::tray::show_window as show_tray_window;
+use crate::platform::window::show_window;
 use gpui::Context;
 use gpui::Task;
 use zzclawterm_core::DeviceWindowManifest;
@@ -83,7 +83,6 @@ impl DesktopController {
             return Err(StoreSubmitError::ShuttingDown);
         }
         self.closing_workspaces.insert(workspace_id);
-        self.request_tray_refresh(cx);
         self.request_native_menu_refresh(cx);
         self.tab_drag.cancel_workspace(workspace_id);
         cx.spawn(async move |this, cx| {
@@ -215,7 +214,6 @@ impl DesktopController {
             .forget(workspace_id, self.process_quitting, cx);
         let Some(entry) = self.windows.remove(&workspace_id) else {
             self.closing_workspaces.remove(&workspace_id);
-            self.request_tray_refresh(cx);
             return;
         };
         let cleanup = entry
@@ -239,7 +237,6 @@ impl DesktopController {
             }
             let _ = this.update(cx, |controller, cx| {
                 controller.closing_workspaces.remove(&workspace_id);
-                controller.request_tray_refresh(cx);
                 controller.close_failed_tab_windows(cx);
                 cx.defer(move |cx| {
                     let _ = entry
@@ -261,7 +258,6 @@ impl DesktopController {
         cx: &mut Context<Self>,
     ) {
         self.closing_workspaces.remove(&workspace_id);
-        self.request_tray_refresh(cx);
         if let Some(entry) = self.windows.get(&workspace_id) {
             let _ = entry.shell.update(cx, |shell, cx| {
                 shell.finish_workspace_close_failure(message, cx)
@@ -376,7 +372,7 @@ impl DesktopController {
             cx.defer(move |cx| {
                 let _ = handle.update(cx, move |_, window, cx| {
                     let _ = shell.update(cx, |shell, cx| {
-                        show_tray_window(window, cx);
+                        show_window(window, cx);
                         shell.request_application_quit(window, cx)
                     });
                 });
@@ -519,7 +515,7 @@ impl DesktopController {
         cx.defer(move |cx| {
             let _ = handle.update(cx, |_, window, cx| {
                 let _ = shell.update(cx, |shell, cx| {
-                    show_tray_window(window, cx);
+                    show_window(window, cx);
                     shell.quit_requested = true;
                     if let Some(app) = &shell.app {
                         app.update(cx, |app, cx| {

@@ -105,10 +105,8 @@ impl DesktopController {
             Some(expired.clone()),
         ) else {
             self.auto_sync.cancel_for_shutdown();
-            self.request_tray_refresh(cx);
             return;
         };
-        self.request_tray_refresh(cx);
         let worker_controls = controls.clone();
         let task = scheduler.submit_task("cloud-sync-auto", move |_| {
             let before_apply = || {
@@ -202,7 +200,6 @@ impl DesktopController {
                 }
                 if registration.shutdown_cancelled(&result) {
                     controller.auto_sync.cancel_for_shutdown();
-                    controller.request_tray_refresh(cx);
                     return;
                 }
                 controller.complete_auto_sync(trigger, result, registration, cx);
@@ -262,7 +259,6 @@ impl DesktopController {
                 }
                 let _ = this.update(cx, |controller, cx| {
                     controller.auto_sync.complete(trigger, &result, generation);
-                    controller.request_tray_refresh(cx);
                     controller.notify_auto_sync_windows(&result, true, cx);
                 });
                 drop(registration);
@@ -270,7 +266,6 @@ impl DesktopController {
             .detach();
         } else {
             self.auto_sync.complete(trigger, &result, generation);
-            self.request_tray_refresh(cx);
             self.notify_auto_sync_windows(&result, false, cx);
         }
     }

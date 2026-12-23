@@ -44,23 +44,16 @@ def main() -> None:
     svg = SOURCE.read_bytes()
     mark = monochrome_mark(svg)
     tile = render(svg)
-    symbol = render(mark)
     (APP / "assets/icons/logo.svg").write_bytes(mark)
     for size in (32, 64, 128, 256, 512):
         tile.resize((size, size), Image.Resampling.LANCZOS).save(ICONS / f"{size}x{size}.png")
     tile.save(ICONS / "icon.ico", sizes=[(s, s) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)])
     tile.save(ICONS / "icon.icns")
 
-    # Match the runtime Dock inset and keep the menu bar template alpha-only.
+    # Match the runtime Dock inset.
     dock = Image.new("RGBA", tile.size)
     dock.paste(tile.resize((820, 820), Image.Resampling.LANCZOS), (102, 102))
     dock.save(APP / "resources/icons-macos/icon.icns")
-    tray = Image.new("RGBA", (36, 36))
-    alpha = symbol.getchannel("A")
-    alpha = alpha.crop(alpha.getbbox())
-    alpha.thumbnail((32, 32), Image.Resampling.LANCZOS)
-    tray.paste((0, 0, 0, 255), ((36 - alpha.width) // 2, (36 - alpha.height) // 2), alpha)
-    tray.save(ICONS / "tray-template.png")
 
 
 if __name__ == "__main__":

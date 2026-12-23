@@ -171,8 +171,6 @@ impl ZzClawTermApp {
         if let Some(controller) = self.desktop_controller.clone() {
             defer_update_quit(controller, cx);
         } else {
-            // Installing an update is an explicit quit, even when closing a
-            // window normally hides it to the tray.
             self.handle_window_close_request_with_count(0, window, cx);
         }
     }
@@ -182,7 +180,7 @@ impl ZzClawTermApp {
 mod tests {
 
     #[test]
-    fn restart_update_without_controller_bypasses_close_to_tray_and_session_confirmation() {
+    fn restart_update_without_controller_bypasses_session_confirmation() {
         use gpui::{AppContext as _, EmptyView, TestAppContext};
         use std::cell::Cell;
         use std::rc::Rc;
@@ -200,7 +198,6 @@ mod tests {
         app.update(&mut cx, |app, cx| {
             assert!(app.desktop_controller.is_none());
             let mut settings = app.settings.summary().clone();
-            settings.minimize_to_tray = true;
             settings.confirm_on_close = true;
             settings.startup_mode = zzclawterm_core::models::startup::StartupMode::None;
             app.settings.replace_summary(settings);

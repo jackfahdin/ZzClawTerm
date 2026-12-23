@@ -102,18 +102,9 @@ impl DesktopController {
                     (controller.runtime.mode() == zzclawterm_core::RuntimeMode::Installed),
                     cx,
                 );
-                #[cfg(not(target_os = "macos"))]
-                controller.refresh_tray_icon();
             });
         })
         .detach();
-    }
-
-    #[cfg(not(target_os = "macos"))]
-    pub(super) fn refresh_tray_icon(&self) {
-        if let (Some(tray), Some((_, art))) = (&self.tray, self.app_icon.cache.front()) {
-            tray.set_artwork(art.tray.clone());
-        }
     }
 }
 

@@ -1174,14 +1174,6 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     },
     Definition {
         tab: SettingsTab::General,
-        key: "settings.minimizeToTray",
-        description: Some("settings.minimizeToTrayDesc"),
-        parent: "settings.windowConnectionBehavior",
-        anchor: None,
-        aliases: "",
-    },
-    Definition {
-        tab: SettingsTab::General,
         key: "settings.launchAtLogin",
         description: Some("settings.launchAtLoginDesc"),
         parent: "settings.windowConnectionBehavior",
@@ -1362,7 +1354,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         description: None,
         parent: "__page__",
         anchor: None,
-        aliases: "logo icon dock tray taskbar 图标 配色 托盘",
+        aliases: "logo icon dock taskbar 图标 配色",
     },
     Definition {
         tab: SettingsTab::Appearance,

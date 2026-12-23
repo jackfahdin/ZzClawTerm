@@ -1,8 +1,8 @@
 use gpui::{App, SystemNotificationResponse};
 
 use crate::app_shell::{DesktopController, DesktopControllerGlobal};
-use crate::features::shell::tray::show_window;
 use crate::features::{McpApprovalNotificationEffect, parse_mcp_approval_notification_tag};
+use crate::platform::window::show_window;
 
 pub(crate) fn init(cx: &mut App) {
     cx.on_system_notification_response(|response, cx| {

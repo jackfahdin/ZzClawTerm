@@ -5,7 +5,6 @@ use crate::app_shell::AppShellStartup;
 use crate::app_shell::ProcessStateStore;
 use crate::app_shell::SessionHub;
 use crate::app_shell::tab_drag::TabDragCoordinator;
-use crate::features::shell::tray::SystemTray;
 use crate::features::update::UpdateStore;
 use futures::StreamExt as _;
 use gpui::AnyWindowHandle;
@@ -50,9 +49,6 @@ mod tab_drag_tests;
 mod tab_moves;
 #[cfg(test)]
 mod tests;
-mod tray;
-#[cfg(test)]
-mod tray_tests;
 mod updates;
 mod window_decorations;
 mod workspaces;
@@ -66,8 +62,6 @@ use bootstrap::should_enable_startup_screen_lock;
 use shutdown::next_recent_after_close;
 #[cfg(test)]
 use tab_moves::workspace_targets_from_order;
-#[cfg(test)]
-use tray::tray_click_shows_window;
 #[cfg(test)]
 use workspaces::normalize_new_workspace_ui;
 
@@ -121,8 +115,6 @@ pub struct DesktopController {
     /// global, so only one window may hold a draft at a time.
     settings_owner: Option<WorkspaceId>,
     app_icon: app_icon::IconState,
-    tray: Option<SystemTray>,
-    tray_refresh_pending: bool,
     screen_locked: bool,
     idle_lock: idle_lock::IdleLockCoordinator,
     most_recent_workspace_id: Option<WorkspaceId>,
@@ -188,8 +180,6 @@ impl DesktopController {
             settings_owner: None,
             http_mcp: Default::default(),
             app_icon: Default::default(),
-            tray: None,
-            tray_refresh_pending: false,
             screen_locked: false,
             idle_lock: idle_lock::IdleLockCoordinator::new(cx),
             recent_activations: RecentActivationCache::default(),
@@ -243,7 +233,6 @@ impl DesktopController {
         .detach();
         self.start_update_runtime(cx);
         self.start_auto_sync_runtime(cx);
-        self.start_tray(cx);
         self.start_system_power_runtime(cx);
         Ok(())
     }

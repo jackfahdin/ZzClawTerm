@@ -5,7 +5,6 @@ use std::time::Duration;
 use gpui::{Context, Window};
 
 use crate::features::formatting::{normalize_startup_command, short_id};
-use crate::features::shell::tray::minimize_window_if_supported;
 use crate::features::{AppLifecycleEvent, ZzClawTermApp};
 use crate::models::StartupCommandRequest;
 use crate::models::session::StartupCommandOrigin;
@@ -485,27 +484,6 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let workspace_count = self
-            .desktop_controller
-            .as_ref()
-            .and_then(gpui::WeakEntity::upgrade)
-            .map_or(1, |controller| controller.read(cx).workspace_count());
-        if self.settings.summary().minimize_to_tray && workspace_count == 1 {
-            if self.minimize_to_system_tray(window, cx) {
-                return;
-            }
-            self.notify_operation(
-                "tray-unavailable",
-                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
-                rust_i18n::t!("tray.unavailable").to_string(),
-                cx,
-            );
-            // Only consume the close request when the platform can minimize.
-            // Otherwise preserve the normal close guards and confirmations.
-            if minimize_window_if_supported(window) {
-                return;
-            }
-        }
         self.handle_window_close_request_with_count(
             self.session.ordered_sessions().len(),
             window,
@@ -738,31 +716,27 @@ mod tests {
     use zzclawterm_core::test_support::TestTempDir;
 
     use crate::features::AppLifecycleEvent;
-    use crate::features::shell::tray::model::TrayAction;
     use crate::features::test_support::app_with_visible_local_session;
 
     #[derive(Clone, Copy)]
     enum CloseRequest {
         Window,
         ExplicitQuit,
-        TrayHide,
     }
 
     fn close_request_outcome(
         workspace_count: usize,
-        minimize_to_tray: bool,
         confirm_on_close: bool,
         minimizable: bool,
         request: CloseRequest,
     ) -> (usize, bool) {
-        let root = TestTempDir::new("zzclawterm-close-to-tray");
+        let root = TestTempDir::new("zzclawterm-window-close");
         let controller_root = TestTempDir::new("zzclawterm-close-workspaces");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "session");
         app.update(&mut cx, |app, cx| {
             let mut summary = app.settings.summary().clone();
-            summary.minimize_to_tray = minimize_to_tray;
             summary.confirm_on_close = confirm_on_close;
             summary.startup_mode = zzclawterm_core::models::startup::StartupMode::None;
             app.settings.replace_summary(summary);
@@ -822,7 +796,6 @@ mod tests {
                 CloseRequest::ExplicitQuit => {
                     app.handle_window_close_request_with_count(0, window, cx)
                 }
-                CloseRequest::TrayHide => app.handle_tray_action(TrayAction::Hide, window, cx),
             });
         })
         .unwrap();
@@ -832,78 +805,26 @@ mod tests {
     }
 
     #[test]
-    fn last_workspace_close_keeps_running_when_minimize_fallback_is_supported() {
-        for count in [0, 1] {
-            assert_eq!(
-                close_request_outcome(count, true, true, true, CloseRequest::Window),
-                (0, false)
-            );
+    fn window_close_respects_session_confirmation_regardless_of_minimize_support() {
+        for count in [0, 1, 2] {
+            for minimizable in [true, false] {
+                assert_eq!(
+                    close_request_outcome(count, true, minimizable, CloseRequest::Window),
+                    (0, true)
+                );
+                assert_eq!(
+                    close_request_outcome(count, false, minimizable, CloseRequest::Window),
+                    (1, false)
+                );
+            }
         }
     }
 
     #[test]
-    fn last_workspace_close_shuts_down_when_tray_and_minimize_are_unavailable() {
-        for count in [0, 1] {
-            assert_eq!(
-                close_request_outcome(count, true, false, false, CloseRequest::Window),
-                (1, false)
-            );
-        }
-    }
-
-    #[test]
-    fn unsupported_minimize_fallback_preserves_session_close_confirmation() {
-        for count in [0, 1] {
-            assert_eq!(
-                close_request_outcome(count, true, true, false, CloseRequest::Window),
-                (0, true)
-            );
-        }
-    }
-
-    #[test]
-    fn unavailable_tray_hide_does_not_request_shutdown_or_close_confirmation() {
-        assert_eq!(
-            close_request_outcome(1, true, true, false, CloseRequest::TrayHide),
-            (0, false)
-        );
-    }
-
-    #[test]
-    fn close_request_shuts_down_when_minimize_to_tray_is_disabled() {
-        assert_eq!(
-            close_request_outcome(1, false, false, true, CloseRequest::Window),
-            (1, false)
-        );
-    }
-
-    #[test]
-    fn close_request_preserves_session_confirmation_when_minimize_to_tray_is_disabled() {
-        assert_eq!(
-            close_request_outcome(1, false, true, true, CloseRequest::Window),
-            (0, true)
-        );
-    }
-
-    #[test]
-    fn multiple_workspaces_close_normally_even_when_minimize_to_tray_is_enabled() {
-        for count in [2, 3] {
-            assert_eq!(
-                close_request_outcome(count, true, false, true, CloseRequest::Window),
-                (1, false)
-            );
-            assert_eq!(
-                close_request_outcome(count, true, true, true, CloseRequest::Window),
-                (0, true)
-            );
-        }
-    }
-
-    #[test]
-    fn explicit_quit_bypasses_minimize_to_tray() {
+    fn explicit_quit_with_no_remaining_sessions_requests_shutdown() {
         for count in [1, 2] {
             assert_eq!(
-                close_request_outcome(count, true, true, true, CloseRequest::ExplicitQuit),
+                close_request_outcome(count, true, true, CloseRequest::ExplicitQuit),
                 (1, false)
             );
         }

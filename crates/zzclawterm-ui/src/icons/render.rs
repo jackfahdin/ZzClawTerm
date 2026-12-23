@@ -79,7 +79,7 @@ pub fn color_icon(path: &'static str, size_px: f32) -> Img {
     img(path).size(px(size_px)).flex_none()
 }
 
-/// The same two gradient stops are used by native window and tray artwork.
+/// The same two gradient stops are used by native window artwork.
 pub fn zzclawterm_app_icon(
     palette: ThemePalette,
     color: &zzclawterm_core::themes::appearance::AppIconColor,

@@ -397,7 +397,6 @@ impl SessionFeatureState {
             .remove(session_id)
             .and_then(|metadata| metadata.ssh_multiplex_key);
         self.activity.changed();
-        self.invalidate_tray_sessions();
         self.custom_names.remove(session_id);
         self.dynamic_titles.remove(session_id);
         self.cwds.remove(session_id);

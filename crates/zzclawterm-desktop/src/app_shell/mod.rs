@@ -177,9 +177,7 @@ impl AppShell {
         let controller = self.controller.clone();
         let activation_subscription = cx.observe_window_activation(window, move |_, window, cx| {
             if window.is_window_active() {
-                controller.update(cx, |controller, cx| {
-                    controller.mark_active(workspace_id, cx)
-                });
+                controller.update(cx, |controller, _| controller.mark_active(workspace_id));
             }
             native_menu::request_refresh(cx);
         });
@@ -465,23 +463,6 @@ impl AppShell {
                     });
                 }
             }));
-        let mut tray_key = app.read(cx).tray_change_key();
-        let mut tray_locale = rust_i18n::locale().to_string();
-        self._subscriptions
-            .push(cx.observe(&app, move |shell, app, cx| {
-                let key = app.read(cx).tray_change_key();
-                let locale = rust_i18n::locale();
-                if key == tray_key && *locale == tray_locale {
-                    return;
-                }
-                tray_key = key;
-                tray_locale = locale.to_string();
-                shell
-                    .controller
-                    .update(cx, |controller, cx| controller.request_tray_refresh(cx));
-            }));
-        self.controller
-            .update(cx, |controller, cx| controller.request_tray_refresh(cx));
         #[cfg(windows)]
         {
             let sender = self.controller.read(cx).session_activity_sender();

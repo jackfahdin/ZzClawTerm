@@ -1,6 +1,7 @@
 pub(crate) mod app_icon;
 pub(crate) mod external;
 pub(crate) mod mstsc;
+pub(crate) mod window;
 
 #[cfg(target_os = "linux")]
 pub(crate) mod linux;

@@ -112,9 +112,6 @@ impl SettingsFeatureState {
     pub(in crate::features) fn toggle_confirm_on_close(&mut self) {
         self.summary.confirm_on_close = !self.summary.confirm_on_close;
     }
-    pub(in crate::features) fn toggle_minimize_to_tray(&mut self) {
-        self.summary.minimize_to_tray = !self.summary.minimize_to_tray;
-    }
     pub(in crate::features) fn set_launch_at_login(&mut self, enabled: bool) {
         self.summary.launch_at_login = enabled;
     }

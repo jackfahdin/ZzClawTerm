@@ -6,8 +6,6 @@ use zzclawterm_preview::icons::render_app_icon;
 const MARK: &str = include_str!("../../../zzclawterm-app/assets/icons/logo.svg");
 
 pub(crate) struct Artwork {
-    #[cfg(not(target_os = "macos"))]
-    pub tray: Vec<u8>,
     #[cfg(target_os = "linux")]
     window: std::sync::Arc<gpui::BgraImage>,
     #[cfg(target_os = "linux")]
@@ -52,8 +50,6 @@ impl Artwork {
             (std::sync::Arc::new(image), data)
         };
         Some(Self {
-            #[cfg(not(target_os = "macos"))]
-            tray: render_app_icon(MARK, colors, 32, false)?.into_raw(),
             #[cfg(target_os = "linux")]
             window,
             #[cfg(target_os = "linux")]

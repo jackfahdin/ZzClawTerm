@@ -93,7 +93,7 @@ impl NativeMenuProjection {
             if menu == TitleMenu::View {
                 items.extend([
                     TitleMenuDefinition::separator(),
-                    TitleMenuDefinition::action(t!("tray.settings"))
+                    TitleMenuDefinition::action(t!("appShell.settings"))
                         .command(TitleMenuCommand::OpenSettings),
                     TitleMenuDefinition::action(t!("settings.shortcutLabels.toggleLeftSidebar"))
                         .command(TitleMenuCommand::ToggleLeftSidebar),

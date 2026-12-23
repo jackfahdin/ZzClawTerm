@@ -18,7 +18,6 @@ impl SettingsPanel {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let palette = self.theme_palette();
-        // Tauri GeneralTab: language, nested startup layout, tray, confirm, diagnostics.
         let language_value = crate::i18n::normalize_locale(&self.settings.summary().language);
         let diagnostics_level = self.settings.summary().diagnostics_level.clone();
         let retention = self.settings.summary().diagnostics_retention_days;
@@ -120,25 +119,6 @@ impl SettingsPanel {
                     Some(t!("settings.windowConnectionBehavior")),
                     None,
                     settings_preference_rows(palette)
-                        .child(settings_search_item(
-                            "settings.minimizeToTray",
-                            settings_preference_toggle_row(
-                                palette,
-                                self.content_width,
-                                t!("settings.minimizeToTray"),
-                                Some(SharedString::from(t!("settings.minimizeToTrayDesc"))),
-                                settings_switch(
-                                    palette,
-                                    "general-minimize-to-tray",
-                                    self.settings.summary().minimize_to_tray,
-                                    cx.listener(|this, _, _, cx| {
-                                        this.toggle_minimize_to_tray(cx);
-                                    }),
-                                ),
-                            )
-                            .into_any_element(),
-                            cx,
-                        ))
                         .when(crate::platform::launch_at_login_supported(), |this| {
                             this.child(settings_search_item(
                                 "settings.launchAtLogin",

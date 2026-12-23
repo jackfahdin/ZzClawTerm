@@ -206,11 +206,6 @@ impl ZzClawTermApp {
         self.save_general_settings(cx);
     }
 
-    pub(in crate::features) fn toggle_minimize_to_tray(&mut self, cx: &mut Context<Self>) {
-        self.settings.toggle_minimize_to_tray();
-        self.save_general_settings(cx);
-    }
-
     pub(in crate::features) fn set_launch_at_login(&mut self, cx: &mut Context<Self>) {
         if !crate::platform::launch_at_login_supported() {
             return;
@@ -269,42 +264,6 @@ impl ZzClawTermApp {
             }
         })
         .detach();
-    }
-
-    pub(in crate::features) fn toggle_minimize_to_tray_from_tray(
-        &mut self,
-        cx: &mut Context<Self>,
-    ) {
-        // A tray action changes the saved preference even while a settings draft
-        // is open. Load the saved summary on the store worker so unrelated draft
-        // fields are never persisted by this shortcut.
-        self.submit_store_request(
-            0,
-            zzclawterm_store::store_mutation(StoreDomain::Settings, |store| {
-                let mut settings = store.load_app_settings_summary()?;
-                settings.minimize_to_tray = !settings.minimize_to_tray;
-                store.save_general_settings(&settings)
-            }),
-            |this, event, cx| {
-                match event.outcome {
-                    Ok(settings) => {
-                        if !this.settings.has_settings_draft() {
-                            this.apply_gpui_settings(settings.clone(), cx);
-                        }
-                        this.publish_shared_settings(settings, cx);
-                    }
-                    Err(error) => {
-                        this.settings.update_store_status(
-                            format!("tray preference save failed: {error}"),
-                            false,
-                        );
-                        this.shell.set_status("tray preference save failed");
-                    }
-                }
-                cx.notify();
-            },
-            cx,
-        );
     }
 
     pub(in crate::features) fn set_diagnostics_level(

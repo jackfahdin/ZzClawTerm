@@ -257,7 +257,6 @@ impl SessionFeatureState {
         let mut entries = Vec::with_capacity(session_ids.len());
         for session_id in session_ids {
             self.input_instances.remove(session_id);
-            self.invalidate_tray_sessions();
             let metadata = self.metadata.remove(session_id)?;
             self.activity.changed();
             if let Some(files) = self.protocols.remote_files.get_mut(session_id) {
@@ -342,7 +341,6 @@ impl SessionFeatureState {
         for entry in bundle.entries {
             let session_id = entry.session_id;
             self.renew_input_instance(&session_id);
-            self.invalidate_tray_sessions();
             self.metadata.insert(session_id.clone(), entry.metadata);
             self.activity.changed();
             if let Some(notices) = entry.notices {
@@ -661,7 +659,6 @@ impl SessionFeatureState {
         &mut self,
         session_id: &str,
     ) -> Option<&mut SessionRuntimeMetadata> {
-        self.invalidate_tray_sessions();
         self.metadata.get_mut(session_id)
     }
     pub(in crate::features) fn has_session(&self, session_id: &str) -> bool {
@@ -721,7 +718,6 @@ impl SessionFeatureState {
             self.order.push(session_id.to_string());
         }
         self.renew_input_instance(session_id);
-        self.invalidate_tray_sessions();
         self.metadata.insert(session_id.to_string(), metadata);
         self.activity.changed();
         if let Some(tab_placement) =
@@ -756,7 +752,6 @@ impl SessionFeatureState {
     ) {
         self.renew_input_instance(session_id);
         metadata.temporary_encoding = None;
-        self.invalidate_tray_sessions();
         self.metadata.insert(session_id.to_string(), metadata);
         self.activity.changed();
     }
@@ -1084,22 +1079,11 @@ impl SessionFeatureState {
         }
         was_disconnected
     }
-    // The tray sorts sessions by display name, independent of tab order and
-    // selection. Ordinary terminal output must not invalidate the menu.
-    pub(in crate::features) fn tray_revision(&self) -> u64 {
-        self.tray_revision
-    }
-
-    pub(super) fn invalidate_tray_sessions(&mut self) {
-        self.tray_revision = self.tray_revision.wrapping_add(1);
-    }
-
     pub(in crate::features) fn custom_name(&self, session_id: &str) -> Option<&str> {
         self.custom_names.get(session_id).map(String::as_str)
     }
     pub(in crate::features) fn set_custom_name(&mut self, session_id: String, name: String) {
         if self.custom_names.get(&session_id) != Some(&name) {
-            self.invalidate_tray_sessions();
             self.custom_names.insert(session_id, name);
         }
     }
@@ -1114,7 +1098,6 @@ impl SessionFeatureState {
         if self.dynamic_titles.get(session_id) == title.as_ref() {
             return;
         }
-        self.invalidate_tray_sessions();
         if let Some(title) = title {
             self.dynamic_titles.insert(session_id.to_string(), title);
         } else {
@@ -1172,7 +1155,6 @@ impl SessionFeatureState {
         self.tab_drag.take().is_some()
     }
     pub(in crate::features) fn migrate_session_presentation(&mut self, old_id: &str, new_id: &str) {
-        self.invalidate_tray_sessions();
         if !self.custom_names.contains_key(new_id)
             && let Some(custom_name) = self.custom_names.remove(old_id)
         {
@@ -1200,7 +1182,6 @@ impl SessionFeatureState {
         new_root: &str,
     ) {
         if let Some(custom_name) = self.custom_names.remove(old_root) {
-            self.invalidate_tray_sessions();
             self.custom_names.insert(new_root.to_string(), custom_name);
         }
         if let Some(color) = self.tab_colors.remove(old_root) {

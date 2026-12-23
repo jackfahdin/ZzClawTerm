@@ -11,6 +11,34 @@ use crate::models::{
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 #[test]
+fn opening_session_and_sync_panels_repeatedly_keeps_them_visible_in_each_layout() {
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let root = TestConfigDir::new("zzclawterm-session-sync-panels");
+    let app = app_with_visible_local_session(&mut cx, root.path(), "session");
+    app.update(&mut cx, |app, cx| {
+        for multi_open in [false, true] {
+            app.shell.panels.multi_open = multi_open;
+            for item in [NavItem::ActiveSessions, NavItem::SyncBackupHistory] {
+                app.ensure_panel_open(item, cx);
+                app.ensure_panel_open(item, cx);
+                assert!(
+                    app.current_left_panel() == Some(item)
+                        || app.current_right_panel() == Some(item)
+                );
+            }
+        }
+        app.shell.panels.set_open_mode(PanelOpenMode::Floating);
+        for item in [NavItem::ActiveSessions, NavItem::SyncBackupHistory] {
+            let side = app.panel_side_for_item(item).unwrap_or(PanelSide::Right);
+            app.ensure_panel_open(item, cx);
+            app.ensure_panel_open(item, cx);
+            assert_eq!(app.shell.floating_panel(side), Some(item));
+        }
+    });
+}
+
+#[test]
 fn capturing_layout_keeps_unsupported_panel_choices_until_explicitly_replaced() {
     let root = TestConfigDir::new("zzclawterm-workspace-layout-future-panels");
     let mut cx = TestAppContext::single();
