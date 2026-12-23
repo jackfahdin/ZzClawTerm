@@ -9,7 +9,6 @@ use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, Div, div, prelude::*};
 use rust_i18n::t;
 use zzclawterm_core::plugins::native::NativeComponentId;
-use zzclawterm_core::x11::X11Mode;
 use zzclawterm_ui::ZzClawSelectOption;
 
 pub(in crate::features::pages::settings) const MODE_DESCRIPTION: &str =
@@ -39,6 +38,9 @@ impl SettingsPanel {
             modes.push(ZzClawSelectOption::new("managed", t!("x11.managed")));
         }
         modes.push(ZzClawSelectOption::new("external", t!("x11.external")));
+        if managed {
+            return self.managed_x11_page(modes, cx);
+        }
         let rows = settings_preference_rows(palette)
             .child(settings_search_item(
                 "x11.mode",
@@ -62,21 +64,14 @@ impl SettingsPanel {
                     palette,
                     self.content_width,
                     t!("settings.x11Display"),
-                    Some(
-                        if mode == X11Mode::Managed {
-                            t!("x11.managedDisplay")
-                        } else {
-                            t!("settings.x11DisplayDesc")
-                        }
-                        .into(),
-                    ),
+                    Some(t!("settings.x11DisplayDesc").into()),
                     settings_input_control(
                         self.existing_text_input_box("settings.terminal.x11-display", false),
                     ),
                 ),
                 cx,
             ));
-        let page = div()
+        div()
             .min_w_0()
             .flex()
             .flex_col()
@@ -85,12 +80,7 @@ impl SettingsPanel {
                 "settings.x11",
                 settings_preference_section(palette, Some(t!("x11.localDisplay")), None, rows),
                 cx,
-            ));
-        if managed {
-            self.with_managed_x11(page, cx)
-        } else {
-            page
-        }
+            ))
     }
 }
 
@@ -104,15 +94,16 @@ mod tests {
     use zzclawterm_x11::manager::ServerStatus;
 
     // Exercise the managed layout without starting a platform helper.
-    struct ManagedPage(Entity<SettingsPanel>);
+    struct ManagedPage(Entity<SettingsPanel>, f32);
 
     impl Render for ManagedPage {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let page = self.0.update(cx, |panel, cx| {
-                panel.content_width = 340.;
+                panel.content_width = self.1;
+                panel.search.page = SettingsTab::X11;
                 panel.x11_page(true, cx)
             });
-            div().w(px(340.)).child(page)
+            div().w(px(self.1)).child(page)
         }
     }
 
@@ -145,7 +136,7 @@ mod tests {
                 channels: 2,
             };
         });
-        let (_, cx) = cx.add_window_view(|_, _| ManagedPage(panel.clone()));
+        let (view, cx) = cx.add_window_view(|_, _| ManagedPage(panel.clone(), 340.));
         cx.simulate_resize(gpui::size(px(400.), px(2000.)));
         cx.update(|window, cx| window.draw(cx).clear(cx));
         assert!(cx.debug_bounds("x11-active").is_some());
@@ -157,16 +148,50 @@ mod tests {
             options.dpi = 144;
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
-        for id in [
-            "x11-active",
-            "x11-next",
-            "settings.terminal.x11-program-choice",
-        ] {
-            let bounds = cx.debug_bounds(id).expect(id);
-            assert!(
-                bounds.left() >= px(0.) && bounds.right() <= px(340.),
-                "{id}: {bounds:?}"
-            );
+        for width in [340., 960.] {
+            view.update(cx, |view, cx| {
+                view.1 = width;
+                cx.notify();
+            });
+            cx.simulate_resize(gpui::size(px(width), px(2000.)));
+            cx.update(|window, cx| window.draw(cx).clear(cx));
+            let icon = cx.debug_bounds("x11-status-icon").unwrap();
+            assert_eq!(icon.center().x, px(width / 2.));
+            let mut bottom = icon.bottom();
+            for id in [
+                "settings.terminal.x11-display",
+                "settings-anchor-X11-settings.x11ServerEnabled",
+                "x11-active",
+                "x11-next",
+                "settings-anchor-X11-settings.x11ServerPath",
+                "settings-anchor-X11-settings.x11ServerTrayIcon",
+                "settings-anchor-X11-x11.clipboard",
+                "settings-anchor-X11-settings.x11ServerPrimary",
+                "settings-anchor-X11-settings.x11ServerOpenGl",
+                "settings-anchor-X11-settings.x11ServerDpi",
+            ] {
+                let bounds = cx.debug_bounds(id).expect(id);
+                assert!(
+                    bounds.top() >= bottom
+                        && bounds.left() >= px(0.)
+                        && bounds.right() <= px(width),
+                    "{id}: {bounds:?}, previous bottom {bottom:?}"
+                );
+                bottom = bounds.bottom();
+            }
+            let display = cx.debug_bounds("settings.terminal.x11-display").unwrap();
+            let mode = cx.debug_bounds("settings-anchor-X11-x11.mode").unwrap();
+            assert!(mode.right() <= px(width));
+            assert!(display.size.width > px(100.));
+            if width == 340. {
+                assert!(mode.top() >= display.bottom());
+            } else {
+                assert!(mode.left() >= display.right());
+            }
         }
+        panel.update(cx, |panel, _| panel.x11_status = ServerStatus::Stopped);
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        assert!(cx.debug_bounds("x11-active").is_none());
+        assert!(cx.debug_bounds("x11-next").is_some());
     }
 }

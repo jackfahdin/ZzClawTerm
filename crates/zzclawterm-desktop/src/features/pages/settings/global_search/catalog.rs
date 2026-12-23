@@ -619,6 +619,15 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     #[cfg(all(windows, target_arch = "x86_64"))]
     Definition {
         tab: SettingsTab::X11,
+        key: "settings.x11ServerEnabled",
+        description: None,
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
+    },
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    Definition {
+        tab: SettingsTab::X11,
         key: "settings.x11ServerStatus",
         description: Some("x11.sharedDescription"),
         parent: "settings.x11",

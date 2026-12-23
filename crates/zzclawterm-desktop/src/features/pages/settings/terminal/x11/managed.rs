@@ -2,24 +2,28 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::{
     settings_preference_row, settings_preference_rows, settings_preference_section,
-    settings_preference_section_with_action, settings_preference_toggle_row, settings_switch,
-    settings_switch_with_enabled,
+    settings_preference_toggle_row, settings_switch, settings_switch_with_enabled,
 };
 use crate::theme::ThemePalette;
-use gpui::{Context, Div, IntoElement, SharedString, div, prelude::*, rgb};
+use gpui::{Context, Div, IntoElement, SharedString, div, prelude::*, px, rgb};
 use rust_i18n::t;
-use zzclawterm_core::x11::X11Endpoint;
+use zzclawterm_core::x11::{X11Endpoint, X11Mode};
 use zzclawterm_ui::icons::mono_icon;
+use zzclawterm_ui::presentation::forms::{
+    SETTINGS_CONTROL_WIDTH_PX, SETTINGS_PREFERENCE_GROUP_INSET_PX, SettingsPreferenceRows,
+};
 use zzclawterm_ui::typography::{
     UI_BODY_REMS, UI_CAPTION_LINE, UI_CAPTION_REMS, UI_WEIGHT_HEADING,
 };
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSelectOption, ZzClawTooltip,
-};
+use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption, ZzClawTooltip};
 use zzclawterm_x11::manager::{LaunchOptions, ServerStatus};
 
 impl SettingsPanel {
-    pub(super) fn with_managed_x11(&mut self, page: Div, cx: &mut Context<Self>) -> Div {
+    pub(super) fn managed_x11_page(
+        &mut self,
+        modes: Vec<ZzClawSelectOption>,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let summary = self.settings.summary();
         let uses_managed = summary.x11_mode.uses_managed(true, &summary.x11_display);
         let mut next = summary.x11_launch_options();
@@ -30,98 +34,143 @@ impl SettingsPanel {
             .x11_saved_options
             .as_ref()
             .is_some_and(|saved| *saved != next);
-        let active = match &self.x11_status {
-            ServerStatus::Running { options, .. } => Some(options.clone()),
-            _ => None,
-        };
-        let next_args = next.arguments();
-        let active_args = active.as_ref().map(LaunchOptions::arguments);
-        let args_changed = active_args.as_ref() != Some(&next_args);
-        let restart = active
-            .as_ref()
-            .is_some_and(|current| args_changed || current.executable != next.executable);
         let palette = self.theme_palette();
-        let status = self.x11_status_section(uses_managed, pending, cx);
-        let options = self.x11_launch_rows(&next, cx);
-        let mut args = settings_preference_rows(palette);
-        if let Some(current) = active_args {
-            args = args.child(self.x11_arguments_row(
-                "x11-active",
-                t!("settings.x11ServerCurrentArgs").into(),
-                current.join(" "),
+        let display = self.x11_display_field(modes, cx);
+        let rows = settings_preference_rows(palette)
+            .child(settings_search_item("settings.x11Display", display, cx))
+            .child(settings_search_item(
+                "settings.x11ServerEnabled",
+                self.x11_server_switch(uses_managed, pending, cx),
                 cx,
-            ));
-        }
-        if args_changed {
-            args = args.child(self.x11_arguments_row(
-                "x11-next",
-                t!("settings.x11ServerNextArgs").into(),
-                next_args.join(" "),
-                cx,
-            ));
-        }
-        page.child(settings_search_item("settings.x11ServerStatus", status, cx))
-            .child(settings_preference_section(
-                palette,
-                Some(t!("x11.launchSettings")),
-                None,
-                options,
             ))
             .child(settings_search_item(
                 "x11.arguments",
-                settings_preference_section(
-                    palette,
-                    Some(t!("x11.arguments")),
-                    Some(t!("settings.x11ServerArgsPlaceholder")),
-                    div()
-                        .min_w_0()
-                        .flex()
-                        .flex_col()
-                        .child(args)
-                        .when(restart, |body| {
-                            body.child(
-                                caption(palette.warning, t!("settings.x11ServerRestartHint"))
-                                    .py_2(),
-                            )
-                        }),
-                ),
+                self.x11_arguments(&next, cx),
+                cx,
+            ));
+        let rows = self.x11_launch_rows(rows, &next, cx);
+        div()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(settings_search_item(
+                "settings.x11ServerStatus",
+                self.x11_status_section(),
+                cx,
+            ))
+            .child(settings_search_item(
+                "settings.x11",
+                settings_preference_section(palette, None, None, rows),
                 cx,
             ))
     }
 
-    fn x11_status_section(
-        &self,
-        uses_managed: bool,
-        pending: bool,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement + use<> {
+    fn x11_display_field(&mut self, modes: Vec<ZzClawSelectOption>, cx: &mut Context<Self>) -> Div {
         let palette = self.theme_palette();
-        let status = &self.x11_status;
-        let stopping = matches!(status, ServerStatus::Stopping);
-        let can_stop = matches!(
-            status,
-            ServerStatus::Starting | ServerStatus::Running { .. }
+        let mode = &self.settings.summary().x11_mode;
+        let description = match mode {
+            X11Mode::Managed => t!("x11.managedDisplay"),
+            X11Mode::Auto => t!("x11.autoDescription"),
+            _ => t!("settings.x11DisplayDesc"),
+        };
+        let selected = mode.as_str().to_owned();
+        let select =
+            self.settings_select_control("settings.terminal.x11-mode", modes, selected, false, cx);
+        let stacked = self.content_width
+            < 2. * (SETTINGS_PREFERENCE_GROUP_INSET_PX + SETTINGS_CONTROL_WIDTH_PX) + 12.;
+        div()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .py_2()
+            .child(
+                div()
+                    .text_size(UI_BODY_REMS)
+                    .text_color(rgb(palette.text))
+                    .child(t!("settings.x11Display")),
+            )
+            .child(caption(palette.text_muted, description))
+            .child(
+                div()
+                    .min_w_0()
+                    .mt_1()
+                    .flex()
+                    .gap_3()
+                    .when(stacked, |row| row.flex_col())
+                    .when(!stacked, |row| row.items_center().justify_between())
+                    .child(
+                        div()
+                            .min_w_0()
+                            .max_w(px(520.))
+                            .when(stacked, |field| field.w_full())
+                            .when(!stacked, |field| field.flex_1())
+                            .child(
+                                self.existing_text_input_box(
+                                    "settings.terminal.x11-display",
+                                    false,
+                                ),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .w(px(SETTINGS_CONTROL_WIDTH_PX))
+                            .max_w_full()
+                            .flex_none()
+                            .child(settings_search_item("x11.mode", select, cx)),
+                    ),
+            )
+    }
+
+    fn x11_server_switch(&self, uses_managed: bool, pending: bool, cx: &mut Context<Self>) -> Div {
+        let palette = self.theme_palette();
+        let running = matches!(
+            self.x11_status,
+            ServerStatus::Running { .. } | ServerStatus::Starting
         );
-        let action = if can_stop {
-            ZzClawButton::new("x11-stop", t!("settings.x11ServerStop"))
-                .form_control()
-                .on_click(cx.listener(|panel, _, _, cx| {
+        let hint = match self.x11_status {
+            ServerStatus::Failed(error) => {
+                Some(crate::features::session::x11_service::error_message(error).into())
+            }
+            ServerStatus::Starting => Some(t!("settings.x11ServerStarting").into()),
+            ServerStatus::Stopping => Some(t!("settings.x11ServerStoppingService").into()),
+            _ if !uses_managed => Some(t!("x11.externalActive").into()),
+            _ if !running && pending => Some(t!("x11.applyFirst").into()),
+            _ => None,
+        };
+        let can_start = uses_managed
+            && !pending
+            && self.x11_saved_options.is_some()
+            && !matches!(self.x11_status, ServerStatus::Stopping);
+        settings_preference_toggle_row(
+            palette,
+            self.content_width,
+            t!("settings.x11ServerEnabled"),
+            hint,
+            settings_switch_with_enabled(
+                palette,
+                "x11-server-enabled",
+                running,
+                running || can_start,
+                cx.listener(move |panel, _, _, cx| {
                     panel.with_app(cx, |app, cx| {
-                        if let Some(service) = app.x11_manager_service(cx) {
-                            service.manager.request_stop();
+                        if running {
+                            if let Some(service) = app.x11_manager_service(cx) {
+                                service.manager.request_stop();
+                            }
+                        } else {
+                            app.start_x11_manually(cx);
                         }
                     });
-                }))
-        } else {
-            ZzClawButton::new("x11-start", t!("settings.x11ServerStart"))
-                .form_control()
-                .variant(ZzClawButtonVariant::Primary)
-                .disabled(stopping || !uses_managed || pending || self.x11_saved_options.is_none())
-                .on_click(cx.listener(|panel, _, _, cx| {
-                    panel.with_app(cx, |app, cx| app.start_x11_manually(cx));
-                }))
-        };
-        let (label, color) = match status {
+                }),
+            ),
+        )
+    }
+
+    fn x11_status_section(&self) -> impl IntoElement + use<> {
+        let palette = self.theme_palette();
+        let (label, color) = match &self.x11_status {
             ServerStatus::Stopped => (t!("settings.x11ServerStatusNotRunning"), palette.text_muted),
             ServerStatus::Starting => (t!("settings.x11ServerStarting"), palette.link),
             ServerStatus::Stopping => (t!("settings.x11ServerStoppingService"), palette.warning),
@@ -130,71 +179,103 @@ impl SettingsPanel {
                 (t!("settings.x11ServerStatusStartedByApp"), palette.success)
             }
         };
-        let mut detail = div().min_w_0().flex_1().flex().flex_col().gap_1().child(
-            div()
-                .text_size(UI_BODY_REMS)
-                .font_weight(UI_WEIGHT_HEADING)
-                .text_color(rgb(color))
-                .child(label),
-        );
-        if let ServerStatus::Running {
-            endpoint,
-            options,
-            channels,
-        } = status
-        {
-            let address = match endpoint {
-                X11Endpoint::Tcp { host, port } => {
-                    format!("DISPLAY :{} · {host}:{port}", port.saturating_sub(6000))
-                }
-                X11Endpoint::UnixSocket { path } => path.display().to_string(),
-            };
-            detail = detail
-                .child(caption(
-                    palette.text_muted,
-                    format!("{address} · {}", t!("x11.channels", count = *channels)),
-                ))
-                .child(program_name(palette, "x11-running-program", options));
+        let mut lines = vec![label.to_string()];
+        match &self.x11_status {
+            ServerStatus::Running {
+                endpoint,
+                options,
+                channels,
+            } => {
+                lines.push(match endpoint {
+                    X11Endpoint::Tcp { host, port } => {
+                        format!("DISPLAY :{} · {host}:{port}", port.saturating_sub(6000))
+                    }
+                    X11Endpoint::UnixSocket { path } => path.display().to_string(),
+                });
+                lines.push(t!("x11.channels", count = *channels).to_string());
+                lines.push(options.executable.as_ref().map_or_else(
+                    || t!("settings.x11ServerPathSelectDefault").to_string(),
+                    |path| path.display().to_string(),
+                ));
+            }
+            ServerStatus::Failed(error) => {
+                lines.push(crate::features::session::x11_service::error_message(*error))
+            }
+            _ => {}
         }
-        if let ServerStatus::Failed(error) = status {
-            detail = detail.child(caption(
-                palette.danger,
-                crate::features::session::x11_service::error_message(*error),
+        lines.push(t!("x11.sharedDescription").to_string());
+        let tooltip: SharedString = lines.join("\n").into();
+        let body = settings_preference_rows(palette)
+            .child(
+                div()
+                    .py_2()
+                    .text_size(UI_BODY_REMS)
+                    .font_weight(UI_WEIGHT_HEADING)
+                    .text_color(rgb(palette.text))
+                    .child(t!("settings.x11ServerStatus")),
+            )
+            .child(
+                div().w_full().flex().justify_center().py_2().child(
+                    div()
+                        .id("x11-status-icon")
+                        .debug_selector(|| "x11-status-icon".into())
+                        .tooltip(move |window, cx| {
+                            ZzClawTooltip::new(tooltip.clone()).build(window, cx)
+                        })
+                        .child(mono_icon("icons/settings/x11.svg", rgb(color).into(), 56.)),
+                ),
+            );
+        settings_preference_section(palette, None, None, body)
+    }
+
+    fn x11_arguments(&self, next: &LaunchOptions, cx: &mut Context<Self>) -> Div {
+        let palette = self.theme_palette();
+        let mut args = div().min_w_0().flex().flex_col();
+        let next_args = next.arguments();
+        let mut show_next = true;
+        let mut restart = false;
+        if let ServerStatus::Running {
+            options, endpoint, ..
+        } = &self.x11_status
+        {
+            let current = options.arguments();
+            show_next = current != next_args;
+            restart = show_next || options.executable != next.executable;
+            let mut current = current.join(" ");
+            if let X11Endpoint::Tcp { port, .. } = endpoint {
+                current = format!(":{} {current}", port.saturating_sub(6000));
+            }
+            args = args.child(self.x11_arguments_row(
+                "x11-active",
+                t!("settings.x11ServerCurrentArgs").into(),
+                current,
+                cx,
             ));
         }
-        if !uses_managed {
-            detail = detail.child(caption(palette.text_muted, t!("x11.externalActive")));
-        } else if !can_stop && !stopping && pending {
-            detail = detail.child(caption(palette.warning, t!("x11.applyFirst")));
+        if show_next {
+            args = args
+                .child(self.x11_arguments_row(
+                    "x11-next",
+                    t!("settings.x11ServerNextArgs").into(),
+                    next_args.join(" "),
+                    cx,
+                ))
+                .child(caption(palette.text_muted, t!("settings.x11ServerArgsPlaceholder")).pb_2());
         }
-        settings_preference_section_with_action(
-            palette,
-            Some(t!("settings.x11ServerStatus")),
-            Some(t!("x11.sharedDescription")),
-            Some(action.into_any_element()),
-            div()
-                .py_2()
-                .min_w_0()
-                .flex()
-                .items_center()
-                .gap_3()
-                .child(div().flex_none().child(mono_icon(
-                    "icons/settings/x11.svg",
-                    rgb(color).into(),
-                    36.,
-                )))
-                .child(detail),
-        )
+        args.when(restart, |body| {
+            body.child(caption(palette.warning, t!("settings.x11ServerRestartHint")).pb_2())
+        })
     }
 
     fn x11_launch_rows(
         &mut self,
+        rows: SettingsPreferenceRows,
         next: &LaunchOptions,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let palette = self.theme_palette();
         let width = self.content_width;
-        let program = self.settings_choice_control(
+        let program = self.settings_select_control(
             "settings.terminal.x11-program",
             vec![
                 ZzClawSelectOption::new("default", t!("settings.x11ServerPathSelectDefault")),
@@ -205,6 +286,7 @@ impl SettingsPanel {
             } else {
                 "default"
             },
+            false,
             cx,
         );
         let path = div()
@@ -215,7 +297,9 @@ impl SettingsPanel {
                 palette,
                 width,
                 t!("settings.x11ServerPath"),
-                Some(t!("settings.x11ServerCustomSession").into()),
+                next.executable
+                    .is_some()
+                    .then(|| t!("settings.x11ServerCustomSession").into()),
                 program,
             ))
             .when(next.executable.is_some(), |body| {
@@ -263,8 +347,7 @@ impl SettingsPanel {
             false,
             cx,
         );
-        settings_preference_rows(palette)
-            .child(settings_search_item("settings.x11ServerPath", path, cx))
+        rows.child(settings_search_item("settings.x11ServerPath", path, cx))
             .child(settings_search_item(
                 "settings.x11ServerTrayIcon",
                 settings_preference_toggle_row(
@@ -392,8 +475,8 @@ impl SettingsPanel {
                             .child(label),
                     )
                     .child(
-                        ZzClawIconButton::new(id, "icons/copy.svg")
-                            .tooltip(t!("settings.x11ServerCopyArgs"))
+                        ZzClawButton::new(id, t!("settings.x11ServerCopyArgs"))
+                            .form_control()
                             .on_click(cx.listener(move |panel, _, window, cx| {
                                 panel.with_app(cx, |app, cx| {
                                     app.copy_text_with_feedback_at(

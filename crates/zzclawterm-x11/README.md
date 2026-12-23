@@ -34,7 +34,7 @@ $env:ZZCLAWTERM_X11_HELPER = (Resolve-Path '.\zzclawterm-x11-helper.exe').Path
 & 'C:\ZzClawTerm\ZzClawTerm.exe'
 ```
 
-在 X11 设置中选择“ZzClawTerm 内置服务”，保留默认的 X Server 路径，保存后点击“启动”。通过启用 X11 转发的 SSH 连接运行远端图形程序，确认能显示窗口。测试结束后退出应用并关闭该 PowerShell 窗口，后续正常启动时即恢复默认组件选择。
+在 X11 设置中选择“ZzClawTerm 内置服务”，保留默认的 X Server 路径，保存后打开“启用 X Server”开关。将鼠标悬停在状态图标上可查看监听地址、活动通道和当前程序。通过启用 X11 转发的 SSH 连接运行远端图形程序，确认能显示窗口。测试结束后退出应用并关闭该 PowerShell 窗口，后续正常启动时即恢复默认组件选择。
 
 ## 验证
 
