@@ -37,32 +37,38 @@ fn terminal_settings_remain_searchable_by_examples_omitted_from_captions() {
 }
 
 #[test]
-fn x11_display_stays_in_general_unless_the_host_supports_managed_x11() {
-    zzclawterm_i18n::preload().expect("catalog");
-    let entries = build_index("zh-CN", &zzclawterm_core::AppSettingsSummary::default());
+fn x11_search_opens_the_dedicated_page_and_filters_managed_controls_by_host() {
+    let dir = TestConfigDir::new("zzclawterm-x11-settings-search");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let (app, host, cx) = setup(&mut cx, &dir);
+    let panel = host.read_with(cx, |host, _| host.panel.clone());
+    let managed = zzclawterm_core::plugins::native::NativeComponentId::X11.supported();
+    let id = SettingsItemId::new(SettingsTab::X11, "settings.x11Display");
+    enter_query(&panel, "DISPLAY", cx);
+    choose(&panel, id, cx);
+    panel.read_with(cx, |panel, _| {
+        assert_eq!(panel.search.highlighted, Some(id));
+        let entries = &panel.search.entries;
+        assert_eq!(!find(entries, "ZzXsrv").is_empty(), managed);
+        assert_eq!(
+            entries.iter().any(|e| e.id.key == "settings.x11ServerDpi"),
+            managed
+        );
+    });
     assert!(
-        find(&entries, "DISPLAY")
-            .into_iter()
-            .any(|idx| entries[idx].id
-                == SettingsItemId::new(
-                    if cfg!(all(windows, target_arch = "x86_64")) {
-                        SettingsTab::X11
-                    } else {
-                        SettingsTab::TerminalGeneral
-                    },
-                    "settings.x11Display"
-                ))
+        cx.debug_bounds("settings-anchor-X11-settings.x11Display")
+            .is_some()
     );
-    if !cfg!(all(windows, target_arch = "x86_64")) {
-        assert!(find(&entries, "ZzXsrv").is_empty());
-        assert!(entries.iter().all(|entry| entry.id.tab != SettingsTab::X11));
-    }
     assert_eq!(
-        entries
-            .iter()
-            .any(|item| item.id.key == "settings.x11ServerDpi"),
-        cfg!(all(windows, target_arch = "x86_64"))
+        cx.debug_bounds("settings-anchor-X11-settings.x11ServerStatus")
+            .is_some(),
+        managed
     );
+    app.read_with(cx, |app, _| {
+        assert_eq!(app.shell.settings_active_tab(), SettingsTab::X11);
+        assert!(!app.settings_draft_dirty());
+    });
 }
 
 #[test]

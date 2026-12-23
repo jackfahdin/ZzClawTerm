@@ -382,18 +382,16 @@ impl ZzClawTermApp {
     }
 
     fn ensure_x11_inputs(&mut self, cx: &mut Context<Self>) {
-        let summary = self.settings.summary().clone();
+        let display = self.settings.summary().x11_display.clone();
         self.ensure_text_input(
             "settings.terminal.x11-display",
-            &summary.x11_display,
+            &display,
             TextInputSetup::placeholder(t!("settings.x11DisplayPlaceholder")),
             cx,
         );
     }
 
     fn ensure_terminal_inputs(&mut self, cx: &mut Context<Self>) {
-        #[cfg(not(all(windows, target_arch = "x86_64")))]
-        self.ensure_x11_inputs(cx);
         let summary = self.settings.summary().clone();
         self.ensure_text_input(
             "settings.terminal.local-shell",
@@ -915,7 +913,6 @@ pub(in crate::features::pages::settings) const ALL_SETTINGS_TABS: &[SettingsTab]
     SettingsTab::Interaction,
     SettingsTab::Keybindings,
     SettingsTab::TerminalGeneral,
-    #[cfg(all(windows, target_arch = "x86_64"))]
     SettingsTab::X11,
     SettingsTab::RemoteMonitoring,
     SettingsTab::Search,

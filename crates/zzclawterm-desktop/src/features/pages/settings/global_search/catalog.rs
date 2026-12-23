@@ -37,19 +37,12 @@ pub(super) struct SearchEntry {
     details: String,
 }
 
-const X11_DISPLAY_TAB: SettingsTab = if cfg!(all(windows, target_arch = "x86_64")) {
-    SettingsTab::X11
-} else {
-    SettingsTab::TerminalGeneral
-};
-
 pub(super) const TABS: &[SettingsTab] = &[
     SettingsTab::General,
     SettingsTab::Appearance,
     SettingsTab::Interaction,
     SettingsTab::Keybindings,
     SettingsTab::TerminalGeneral,
-    #[cfg(all(windows, target_arch = "x86_64"))]
     SettingsTab::X11,
     SettingsTab::Search,
     SettingsTab::Translation,
@@ -546,7 +539,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         aliases: "",
     },
     Definition {
-        tab: X11_DISPLAY_TAB,
+        tab: SettingsTab::X11,
         key: "settings.x11",
         description: None,
         parent: "__page__",
@@ -554,7 +547,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         aliases: "X11 Xorg Xwayland XQuartz",
     },
     Definition {
-        tab: X11_DISPLAY_TAB,
+        tab: SettingsTab::X11,
         key: "x11.mode",
         description: Some(if cfg!(all(windows, target_arch = "x86_64")) {
             "x11.sharedDescription"
@@ -575,7 +568,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         aliases: "",
     },
     Definition {
-        tab: X11_DISPLAY_TAB,
+        tab: SettingsTab::X11,
         key: "settings.x11Display",
         description: Some("settings.x11DisplayDesc"),
         parent: "settings.x11",
