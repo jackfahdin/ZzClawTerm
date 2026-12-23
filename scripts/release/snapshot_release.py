@@ -11,10 +11,11 @@ import subprocess
 import tempfile
 
 import artifact_catalog
+import release_notes
 from release_io import gh, release, write_json
 
 
-TAG = "main-snapshot"
+TAG = "continuous-build"
 
 
 def api(path: str, *args: str, allow_missing: bool = False):
@@ -68,7 +69,7 @@ def publish(directory: Path, recovery: Path) -> None:
         raise ValueError("snapshot tag changed after backup")
     if not api(f"releases/tags/{TAG}", allow_missing=True):
         gh("release", "create", TAG, "--draft", "--prerelease", "--target", state["source_sha"],
-           "--title", "ZzClawTerm Main Snapshot", "--notes", "Snapshot upload in progress.")
+           "--title", "continuous-build", "--notes", "Snapshot upload in progress.")
     for name in sorted(expected):
         gh("release", "upload", TAG, str(directory / name), "--clobber")
         state["completed"].append(name)
@@ -80,14 +81,11 @@ def publish(directory: Path, recovery: Path) -> None:
             if artifact_catalog.sha256(Path(folder) / name) != digest:
                 raise RuntimeError(f"snapshot upload readback differs: {name}")
         notes = Path(folder) / "notes.md"
-        notes.write_text("Manually triggered snapshot of the main branch.\n\n"
-                         f"Source commit: {state['source_sha']}\n\n"
-                         "This prerelease is overwritten after every successful snapshot build and is intended for testing only.\n",
-                         encoding="utf-8")
+        notes.write_text(release_notes.snapshot(state["source_sha"], old_sha), encoding="utf-8")
         set_ref(state["source_sha"])
         state["phase"] = "tag-updated"
         write_json(recovery / "state.json", state)
-        gh("release", "edit", TAG, "--title", "ZzClawTerm Main Snapshot", "--notes-file", str(notes),
+        gh("release", "edit", TAG, "--title", "continuous-build", "--notes-file", str(notes),
            "--prerelease", "--draft=false", "--latest=false")
     # Keep old files available until every new file and its tag have been verified.
     for item in release(TAG)["assets"]:

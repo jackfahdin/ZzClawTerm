@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--artifact-version",
-        help="optional public filename label, for example main-snapshot",
+        help="optional public filename label, for example continuous-build",
     )
     parser.add_argument("--include-focal", action="store_true")
     args = parser.parse_args(argv)

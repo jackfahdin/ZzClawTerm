@@ -142,15 +142,15 @@ Before publication, `scripts/ci/check_release_assets.py` also rejects missing or
 
 `ZZCLAWTERM_ARTIFACT_VERSION` changes only the version segment in artifact names;
 package metadata still uses the workspace SemVer. This interface is reserved
-for manual snapshot builds, and packaging and verification must receive the
+for continuous build builds, and packaging and verification must receive the
 same value:
 
 ```bash
-ZZCLAWTERM_ARTIFACT_VERSION=main-snapshot \
+ZZCLAWTERM_ARTIFACT_VERSION=continuous-build \
   python scripts/release/package_native.py "${TARGET}"
 python scripts/release/verify_native_package.py \
   --target "${TARGET}" --version "${VERSION}" \
-  --artifact-version main-snapshot --dist dist
+  --artifact-version continuous-build --dist dist
 ```
 
 ### External package manager builds
@@ -171,9 +171,9 @@ changes, so no build script is required.
 
 The variable only applies to packages built from source.
 
-After validation, a version tag publishes GitHub Release and versioned R2 assets, then triggers Gitee and, when configured, Nix. The website reads `downloads.json`; the app uses signed `latest.json` to check for updates. Stable releases update the root R2 manifests; prereleases update `channels/preview/`. Every Release and full signing rehearsal also builds and verifies glibc 2.31 compatibility packages, uploaded as separate GitHub and R2 assets and upgraded manually. A manual `Main Snapshot` run overwrites the `main-snapshot` prerelease without publishing to downstream channels.
+Push a tag matching Cargo to publish on GitHub Releases. The workflow preserves existing draft notes or generates them before building. Publication requires successful tests, signing and asset verification. The application checks GitHub Latest for stable updates and versioned prereleases for preview updates.
 
-The Release workflow requires `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID`, the Gitee/R2 repository variables, and the updater, R2 and Gitee secrets named in the workflows. Nix dispatch requires `NIX_UPDATE_REPO` and `NIX_UPDATE_TOKEN`. Missing configuration fails the relevant release step instead of producing an incomplete official release.
+Continuous Build runs at 16:00 UTC when `master` changes or on manual dispatch. It replaces the `continuous-build` prerelease without publishing update manifests. See `scripts/release/README.md` for signing configuration. The Gist OAuth client ID is optional.
 
 ### Native tools and the manual-acceptance boundary
 
@@ -197,7 +197,7 @@ Regular CI and packaging share Rust 1.99.1 pinned in the root `rust-toolchain.to
 
 Release and Snapshot share six-platform packaging. Provenance binds actual source, target/variant, compiler, lockfile, build configuration and package hashes. `release_provenance.py verify --legacy` supports old records; new publication requires complete v2 provenance and compatibility packages, otherwise all packages must be rebuilt. Gitee and Nix share structured publication receipts and support independent retries. See the [Release tooling runbook](https://github.com/jackfahdin/ZzClawTerm/blob/master/scripts/release/README.md) for recovery.
 
-Stable releases, prereleases and signed rehearsals with `verify_release=true` all include glibc 2.31; ordinary Linux packages retain a glibc 2.35 baseline. Download `_linux_x64_glibc231.tar.gz` or `.deb` from the corresponding GitHub Release assets or the R2 `releases/v<version>/` directory and verify `SHA256SUMS`. Compatibility packages continue to require manual upgrades and leave existing updater channels intact. Snapshot builds only the six native platforms by default and retains fixed `main-snapshot` download links. Stable releases generate Windows MSI packages; prereleases and Snapshots do not.
+Stable releases, prereleases and signed rehearsals with `verify_release=true` all include glibc 2.31; ordinary Linux packages retain a glibc 2.35 baseline. Download `_linux_x64_glibc231.tar.gz` or `.deb` from the corresponding GitHub Release assets and verify `SHA256SUMS`. Snapshot builds only the six native platforms by default and retains fixed `continuous-build` download links. Stable releases generate Windows MSI packages; prereleases and Snapshots do not.
 
 ## Documentation development
 

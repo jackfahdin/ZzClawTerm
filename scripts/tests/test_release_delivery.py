@@ -43,6 +43,22 @@ class DeliveryTests(unittest.TestCase):
             path.unlink()
         self.info = {"tagName": "v" + self.version, "isDraft": True, "isPrerelease": False, "body": "notes"}
 
+    def test_tag_push_creates_only_missing_draft_and_keeps_existing_notes(self):
+        with patch.object(release_channel, "tag_sha", return_value=self.sha), \
+                patch.object(release_channel, "api", return_value="") as api, \
+                patch.object(release_channel, "gh") as gh, \
+                patch.object(release_channel.release_notes, "formal", return_value="notes"), \
+                patch.object(release_channel, "release", return_value=self.info):
+            with self.assertRaisesRegex(ValueError, "checkout"):
+                release_channel.ensure_draft(self.version, "b" * 40)
+            gh.assert_not_called()
+            release_channel.ensure_draft(self.version, self.sha)
+            self.assertIn("--draft", gh.call_args.args)
+            self.assertIn("--verify-tag", gh.call_args.args)
+            api.side_effect = ["v2.0.0\tfalse", "v2.1.0"]
+            release_channel.ensure_draft(self.version, self.sha)
+            gh.assert_called_once()
+
     def test_semver_channel_order_handles_numeric_prereleases_and_build_metadata(self):
         ordered = ["2.0.0-alpha", "2.0.0-alpha.1", "2.0.0-alpha.beta", "2.0.0-beta.2", "2.0.0-beta.11", "2.0.0-rc.1", "2.0.0", "2.0.1"]
         for left, right in zip(ordered, ordered[1:]):
@@ -159,7 +175,7 @@ class DeliveryTests(unittest.TestCase):
             tag_sha.assert_called_with("v2.1.0")
 
     def test_release_progression_ignores_snapshots_and_isolates_preview_from_stable(self):
-        published = "main-snapshot\ttrue\nv0.4.0-beta.10\ttrue\nv0.3.0\tfalse"
+        published = "continuous-build\ttrue\nv0.4.0-beta.10\ttrue\nv0.3.0\tfalse"
         with patch.object(release_channel, "api", return_value=published):
             release_channel.check_progression("0.3.1")
             release_channel.check_progression("0.4.0-rc.1")
@@ -307,15 +323,18 @@ class SnapshotTests(unittest.TestCase):
         self.info = {"name": "Old snapshot", "body": "old notes", "isDraft": False, "isPrerelease": True}
         self.events = []
         self.fail_asset = None
+        notes = patch.object(snapshot_release.release_notes, "snapshot", return_value="snapshot")
+        notes.start()
+        self.addCleanup(notes.stop)
         for name, value in (("api", self.api), ("gh", self.gh), ("release", self.view)):
             mock = patch.object(snapshot_release, name, side_effect=value)
             mock.start()
             self.addCleanup(mock.stop)
 
     def api(self, path, *args, **kwargs):
-        if path == "releases/tags/main-snapshot":
+        if path == "releases/tags/continuous-build":
             return self.info
-        if path == "git/ref/tags/main-snapshot":
+        if path == "git/ref/tags/continuous-build":
             return self.ref
         method = args[args.index("--method") + 1]
         if method in ("PATCH", "POST"):
@@ -353,7 +372,7 @@ class SnapshotTests(unittest.TestCase):
                 self.info["isDraft"] = False
             self.events.append("notes")
         elif operation == "create":
-            self.info = {"name": "ZzClawTerm Main Snapshot", "body": "Uploading", "isDraft": True, "isPrerelease": True}
+            self.info = {"name": "continuous-build", "body": "Uploading", "isDraft": True, "isPrerelease": True}
         elif operation == "delete":
             self.info = None
             self.assets = {}

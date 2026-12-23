@@ -11,6 +11,7 @@ import tempfile
 import artifact_catalog
 import generate_release_metadata
 import package_native
+import release_notes
 from release_io import gh, release
 from release_receipt import api, tag_sha
 import verify_release_metadata
@@ -70,6 +71,25 @@ def verify_notes(directory: Path, body: str) -> None:
         notes = json.loads((directory / name).read_text(encoding="utf-8")).get("notes")
         if not isinstance(notes, str) or notes.strip().splitlines() != body.strip().splitlines():
             raise ValueError(f"{name} release notes differ from GitHub; rebuild the candidate")
+
+
+def ensure_draft(version: str, source_sha: str) -> None:
+    """A pushed tag needs no pre-created release. Keep any curated notes intact."""
+    tag = f"v{version}"
+    preview = bool(package_native.parse_version(version)["pre"])
+    if tag_sha(tag) != source_sha:
+        raise ValueError("release tag does not match the checkout")
+    check_progression(version)
+    tags = api("releases?per_page=100", "--paginate", "--jq", ".[].tag_name").splitlines()
+    if tag not in tags:
+        with tempfile.TemporaryDirectory() as folder:
+            notes = Path(folder) / "notes.md"
+            notes.write_text(release_notes.formal(tag), encoding="utf-8")
+            gh("release", "create", tag, "--verify-tag", "--draft", "--title", tag,
+               "--notes-file", str(notes), f"--prerelease={str(preview).lower()}")
+    info = release(tag)
+    if not info["isDraft"] or info["isPrerelease"] != preview or not info["body"].strip():
+        raise ValueError("expected a populated draft in the matching release channel")
 
 
 def stage_github(directory: Path, version: str) -> None:
@@ -136,11 +156,13 @@ def commit(directory: Path, version: str, source_sha: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("stage-github", "commit"))
+    parser.add_argument("operation", choices=("ensure-draft", "stage-github", "commit"))
     parser.add_argument("--dist", type=Path, default=Path("dist-release"))
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
-    if args.operation == "stage-github":
+    if args.operation == "ensure-draft":
+        ensure_draft(args.version, os.environ["SOURCE_SHA"])
+    elif args.operation == "stage-github":
         stage_github(args.dist, args.version)
     else:
         commit(args.dist, args.version, os.environ["SOURCE_SHA"])

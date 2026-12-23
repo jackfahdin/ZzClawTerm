@@ -1,49 +1,20 @@
 # Release tooling
 
-## Linux tag-release runners
+## Tag and continuous builds
 
-For `v*` tag runs, `Release` sends Preflight, Linux tests and all Linux packages to the
-repository's self-hosted Ubuntu 22.04 runners:
+Push a tag matching the Cargo workspace version (for example `v0.3.0`) to
+build and publish on GitHub-hosted runners. The workflow checks the tag SHA,
+keeps existing draft notes or creates a draft titled with the tag. Notes come
+from `scripts/release/notes/<version>.md` or the commit history since the last
+stable tag. Publication requires passing tests, provenance, signatures,
+metadata and asset readback. Only stable tags become Latest.
 
-| Job | Required runner labels |
-| --- | --- |
-| Preflight | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
-| Linux rest tests (`linux-x64`) | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
-| Linux desktop tests (`linux-desktop`) | `self-hosted`, `Linux`, `ARM64`, `zzclawterm-arm64` |
-| Linux x64 | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
-| Linux x64 glibc 2.31 | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
-| Linux ARM64 | `self-hosted`, `Linux`, `ARM64`, `zzclawterm-arm64` |
-
-Both runners must be available to this repository and have Git, curl, tar,
-gzip, unzip and passwordless sudo for the existing apt dependency installer.
-The workflow installs Python 3.12, the pinned Rust toolchain, native build
-dependencies and AppImage tooling. It checks Ubuntu 22.04 before building to
-preserve the glibc 2.35 baseline. Keep enough free disk space for Cargo builds,
-caches and package staging on these persistent machines.
-
-The x64 runner also needs GitHub CLI (`gh`) and a running Docker daemon
-accessible through `sudo -n docker`; Docker group membership is not required.
-Preflight checks these tools before
-checkout, uses the workflow token for GitHub requests, installs its script-test
-dependencies. Self-hosted Cargo output persists outside the checkout in the
-runner's local cache; hosted jobs use the GitHub Actions cache.
-Ubuntu 22.04 has no `minisign` apt package; Preflight installs the upstream
-static Linux release through `scripts/ci/install-minisign.sh`, with a pinned
-version and SHA-256, before running the signature tests.
-Package jobs start after Preflight and the three-platform tests succeed.
-The standard x64 and glibc 2.31 jobs queue on the single x64 runner. Focal keeps
-its pinned Ubuntu 20.04 container and explicitly forwards build metadata through
-sudo, with the runner's UID/GID for output ownership. Its workflow installs
-SHA-256-verified Buildx 0.20.1 through `scripts/ci/install-docker-buildx.sh` and
-uses `sudo docker buildx build --builder default --load`, including on Docker
-installations that otherwise select the legacy builder.
-
-Branch-based manual releases default to hosted runners and can select
-`self_hosted_linux=true` for a rehearsal matching tag builds. Main snapshots,
-ordinary CI and standalone manual Focal builds use hosted runners. Windows/macOS
-packages and publication also retain their existing runners.
-A tag build queues until its matching self-hosted runner is
-available; there is no automatic hosted-runner fallback.
+Manual Release builds do not publish by default. The Gist OAuth client ID
+is optional; leaving it unset disables Gist device login only. Signing uses
+`TAURI_SIGNING_PRIVATE_KEY_B64` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+Use `self_hosted_linux=true` only for a manual run with configured runners:
+Ubuntu 22.04, labels `zzclawterm-x64` and `zzclawterm-arm64`, passwordless
+sudo, and Docker on x64. Tag builds do not require those machines.
 
 ## Release size and diagnostics
 
@@ -235,7 +206,7 @@ run before recovery. Supported v1 records remain
 readable with `release_provenance.py verify --legacy`, but cannot authorize a
 new publication. Reuse is
 allowed for signed rehearsals as well as publication; build-only mode does not
-accept it. A recovery dispatch can use an updated workflow on `main` while
+accept it. A recovery dispatch can use an updated workflow on `master` while
 `source_ref` remains the full original source SHA. The standalone recovery helper
 is loaded from the workflow revision into `RUNNER_TEMP`; the frozen checkout and
 its build-configuration identity remain unchanged.
@@ -320,8 +291,8 @@ suite (and native shell/WKWebView/resource probes) on macOS and Windows without
 spinning up separate Windows/macOS desktop runners. New release packages wait
 for every job in the full six-job matrix to pass; verified candidate recovery
 retains its existing provenance and signature gates.
-Linux tests use Ubuntu 22.04. Pull requests stay on hosted x64 runners; version
-tags and self-hosted rehearsals run rest tests on `zzclawterm-x64` and desktop tests
+Linux tests use Ubuntu 22.04. Pull requests and tags use hosted runners.
+Self-hosted rehearsals run rest tests on `zzclawterm-x64` and desktop tests
 natively on `zzclawterm-arm64`, allowing both suites to run on separate machines.
 Each test job allows 90 minutes, with separate caches and reports per matrix label.
 
@@ -359,7 +330,7 @@ Windows using `--suite windows-resources`, `--suite windows-msi` and
 `--suite diagnostic`. Selected native suites fail on missing tools, and every
 suite records its run/skip/failure counts in Job Summary.
 
-Release and Main Snapshot call the same native packaging workflow. Release also
+Release and Continuous Build call the same native packaging workflow. Release also
 calls Linux glibc 2.31, whose ABI audit, helper lifecycle and CPU fallback smoke
 must pass. All compatibility packages and their sidecars enter `SHA256SUMS` and
 versioned GitHub Release assets.
@@ -387,7 +358,7 @@ migration the resolver also accepts the old `published-release-tag` artifact.
 Signing rehearsals and build-only runs have no publication receipt and cannot
 start distribution. Nix accepts stable versions; Gitee also accepts
 previews. Each channel retains its manual retry input; no package rebuild is
-needed when just one distributor fails. Gitee's `upload_small_assets=false`
+needed when just one distributor fails. Gitee automatic publishing requires `GITEE_AUTO_PUBLISH=true` and a configured release runner. Gitee's `upload_small_assets=false`
 remains false on manual runs.
 
 Set the repository variable `NIX_UPDATE_REPO` to `owner/repository` to enable
@@ -414,17 +385,17 @@ The source run must have completed; its overall conclusion may be failed or
 cancelled. Keep repository build variables unchanged; build configuration
 identity is checked during reuse. Keep the existing tag and draft release.
 
-For example, after the recovery workflow changes reach `main`:
+For example, after the recovery workflow changes reach `master`:
 
 ```sh
-gh workflow run release.yml --ref main \
+gh workflow run release.yml --ref master \
   -f version=2.1.0 -f upload_release=true \
   -f source_run_id=47499437141 \
   -f source_ref=13013b0b79ca88e1030e358f30e0b0e0994f6460
 ```
 
 Use `upload_release=false` and `verify_release=true` to validate and sign without
-publishing. Do not omit `source_ref` after updating `main`: it must still match
+publishing. Do not omit `source_ref` after updating `master`: it must still match
 the original package provenance and, for publication, the existing version tag.
 
 If publication fails after the release becomes public, confirm that the
@@ -434,8 +405,11 @@ Publish a new version to correct a faulty public package.
 
 ## Fixed Snapshot recovery
 
-Main Snapshot remains manual, globally serialized and not automatically
-cancelled. Before overwriting any fixed-name asset, the workflow saves the old
+Continuous Build checks `master` daily at 16:00 UTC. A scheduled run skips
+an unchanged `continuous-build` tag. Manual dispatch on master forces a build.
+The six native builds run alongside tests. Only a passing run replaces the
+rolling prerelease with the packages and SHA256SUMS, without an update
+manifest. Snapshot runs are serialized. Before overwriting any fixed-name asset, the workflow saves the old
 release metadata, tag object and all assets in `snapshot-preimage-<attempt>`.
 It uploads and reads back every new asset before changing the tag/notes, then
 removes obsolete assets. Fixed attachment replacement is not atomic; partial

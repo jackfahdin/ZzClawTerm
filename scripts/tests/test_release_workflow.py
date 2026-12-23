@@ -100,7 +100,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
             self.assertIn(f'"dist-release/ZzClawTerm_${{VERSION}}_windows_{architecture}.msi"', preparation)
         installer = WORKFLOW.parents[2] / "scripts/ci/install-wix.ps1"
         self.assertIn("$version = '6.0.2'", installer.read_text(encoding="utf-8"))
-        snapshot = WORKFLOW.with_name("main-snapshot.yml").read_text(encoding="utf-8")
+        snapshot = WORKFLOW.with_name("continuous-build.yml").read_text(encoding="utf-8")
         self.assertNotIn("install-wix", snapshot)
 
     def test_rehearsal_never_enables_publication(self) -> None:
@@ -143,9 +143,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
                 "needs.package.result": "success", "needs.focal.result": "success", "inputs.source_run_id": "",
             }
             self.assertFalse(gate(blocks["prepare_release"], values))
-        snapshot = WORKFLOW.with_name("main-snapshot.yml").read_text()
+        snapshot = WORKFLOW.with_name("continuous-build.yml").read_text()
         self.assertIn("uses: ./.github/workflows/rust-tests.yml", snapshot)
-        self.assertIn("needs: [prepare, test]", snapshot)
+        self.assertIn("needs: [prepare, checks, test, package]", snapshot)
 
     def test_manual_rehearsal_routes_every_linux_stage_to_the_selected_runners(self):
         blocks = jobs()
@@ -196,7 +196,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("source_sha: ${{ needs.preflight.outputs.source_sha }}", blocks["package"])
         self.assertIn("source_ref: ${{ needs.preflight.outputs.source_sha }}", blocks["focal"])
         self.assertIn("uses: ./.github/workflows/native-package.yml", blocks["package"])
-        snapshot = WORKFLOW.with_name("main-snapshot.yml").read_text(encoding="utf-8")
+        snapshot = WORKFLOW.with_name("continuous-build.yml").read_text(encoding="utf-8")
         self.assertIn("uses: ./.github/workflows/native-package.yml", snapshot)
         self.assertIn("cancel-in-progress: false", snapshot)
 
@@ -236,7 +236,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         preparation = blocks["prepare_release"]
         for name in ("Download and verify raw recovery archives", "Download reused signed candidate",
                      "Verify reused signed candidate", "Validate release assets", "Prepare release notes",
-                     "Sign and verify legacy updater artifacts", "Generate checksums and manifests"):
+                     "Sign and verify updater artifacts", "Generate checksums and manifests"):
             step = re.search(r"      - name: " + re.escape(name) + r"\n(.*?)(?=      - name:)",
                              preparation, re.S).group(1)
             for mode in ("", "raw", "repair", "signed"):
@@ -247,7 +247,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
                                       {"needs.preflight.outputs.recovery_mode": mode}), expected)
         self.assertIn("if: inputs.source_run_id == ''", blocks["test"])
         self.assertLess(preparation.index("Verify package provenance"),
-                        preparation.index("Sign and verify legacy updater artifacts"))
+                        preparation.index("Sign and verify updater artifacts"))
         self.assertIn("SOURCE_RUN_ID: ${{ inputs.source_run_id || github.run_id }}", preparation)
 
     def test_only_missing_groups_build_and_each_must_succeed_before_signing(self):
@@ -284,7 +284,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         # A GITHUB_TOKEN with contents:read cannot see unpublished draft releases.
         for name in ("preflight", "prepare_release", "release", "publish"):
             self.assertIn("contents: write", blocks[name])
-        self.assertIn("Wait for populated draft release", blocks["preflight"])
+        self.assertIn("release_channel.py ensure-draft", blocks["preflight"])
         self.assertIn("gh release view", blocks["prepare_release"])
         self.assertIn("--json body --jq '.body'", blocks["prepare_release"])
         self.assertNotIn("gh release create", blocks["release"])
@@ -302,12 +302,11 @@ class ReleaseWorkflowTests(unittest.TestCase):
 
     def test_recovery_lints_triggering_workflow_not_frozen_checkout(self) -> None:
         preflight = jobs()["preflight"]
-        self.assertIn('for _ in {1..36}; do', preflight)
         self.assertIn('git show "${GITHUB_SHA}:.github/workflows/release.yml"', preflight)
         self.assertIn("docker run --rm", preflight)
 
     def test_auto_discovered_historical_compatibility_fixtures_have_git_history(self) -> None:
-        for filename, job_name in (("rust.yml", "python"), ("release.yml", "preflight"), ("main-snapshot.yml", "prepare")):
+        for filename, job_name in (("rust.yml", "python"), ("release.yml", "preflight"), ("continuous-build.yml", "checks")):
             content = WORKFLOW.with_name(filename).read_text(encoding="utf-8")
             checkout = content.split(f"\n  {job_name}:\n", 1)[1].split("      - name: Install Python", 1)[0]
             with self.subTest(workflow=filename):

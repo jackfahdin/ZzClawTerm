@@ -1,13 +1,15 @@
-name: Main Snapshot
+name: Continuous Build
 
 on:
+  schedule:
+    - cron: '0 16 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: main-snapshot
+  group: continuous-build
   cancel-in-progress: false
 
 env:
@@ -15,33 +17,47 @@ env:
   CARGO_INCREMENTAL: '0'
   ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
   ZZCLAWTERM_EXTENSION_PUBLIC_KEY: ${{ vars.ZZCLAWTERM_EXTENSION_PUBLIC_KEY }}
-  SNAPSHOT_TAG: main-snapshot
 
 jobs:
   prepare:
-    name: Resolve main and check release helpers
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    name: Resolve master and check for changes
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
     outputs:
-      main_sha: ${{ steps.metadata.outputs.main_sha }}
-      version: ${{ steps.version.outputs.version }}
+      source_sha: ${{ github.sha }}
+      version: ${{ steps.metadata.outputs.version }}
+      build: ${{ steps.metadata.outputs.build }}
     steps:
-      - name: Resolve main commit
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve workspace version
         id: metadata
         shell: bash
         run: |
           set -euo pipefail
-          main_sha="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
-          [[ -n "${main_sha}" ]] || { echo 'failed to resolve main' >&2; exit 1; }
-          echo "main_sha=${main_sha}" >> "${GITHUB_OUTPUT}"
+          previous="$(git rev-parse --verify --quiet 'refs/tags/continuous-build^{commit}' || true)"
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$previous" == "$GITHUB_SHA" ]]; then
+            echo 'No changes since the last continuous build.'
+            echo 'build=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo 'build=true' >> "$GITHUB_OUTPUT"
 
-      - name: Checkout main commit
-        uses: actions/checkout@v4
+  checks:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ steps.metadata.outputs.main_sha }}
+          ref: ${{ needs.prepare.outputs.source_sha }}
           fetch-depth: 0
           persist-credentials: false
-
       - name: Install Python
         uses: actions/setup-python@v5
         with:
@@ -49,27 +65,10 @@ jobs:
       - name: Install script test dependencies
         run: python -m pip install --disable-pip-version-check -r scripts/completion/requirements.txt
 
-      - name: Resolve workspace version
-        id: version
-        shell: bash
-        run: |
-          version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
-          echo "version=${version}" >> "${GITHUB_OUTPUT}"
-
-      - name: Verify build configuration
-        env:
-          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
-        shell: bash
-        run: |
-          if [[ -z "${ZZCLAWTERM_GITHUB_GIST_CLIENT_ID:-}" ]]; then
-            echo 'ZZCLAWTERM_GITHUB_GIST_CLIENT_ID repository variable is required' >&2
-            exit 1
-          fi
-
       - name: Set up Rust
         uses: ./.github/actions/setup-rust
         with:
-          cache-key: main-snapshot-preflight
+          cache-key: continuous-build-preflight
       - name: Install Linux system dependencies
         uses: ./.github/actions/install-linux-deps
       - name: Install minisign for signature tests
@@ -85,32 +84,35 @@ jobs:
 
   test:
     needs: prepare
+    if: needs.prepare.outputs.build == 'true'
     uses: ./.github/workflows/rust-tests.yml
     with:
-      source_sha: ${{ needs.prepare.outputs.main_sha }}
+      source_sha: ${{ needs.prepare.outputs.source_sha }}
 
   package:
-    needs: [prepare, test]
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
     uses: ./.github/workflows/native-package.yml
     with:
-      source_sha: ${{ needs.prepare.outputs.main_sha }}
+      source_sha: ${{ needs.prepare.outputs.source_sha }}
       version: ${{ needs.prepare.outputs.version }}
-      artifact_version: main-snapshot
+      artifact_version: continuous-build
       release_type: snapshot
-      artifact_prefix: main-snapshot
+      artifact_prefix: continuous-build
 
   publish:
-    name: Publish main snapshot
-    needs: [prepare, package]
+    name: Publish continuous-build prerelease
+    needs: [prepare, checks, test, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
     steps:
-      - name: Checkout main commit
+      - name: Checkout tested commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.main_sha }}
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Install Python
         uses: actions/setup-python@v5
@@ -119,7 +121,7 @@ jobs:
       - name: Download package artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: main-snapshot-*
+          pattern: continuous-build-*
           path: release-assets
           merge-multiple: true
       - name: Validate snapshot assets
@@ -127,7 +129,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: >-
           python3 scripts/ci/check_release_assets.py --dist release-assets
-          --version "${VERSION}" --artifact-version main-snapshot
+          --version "${VERSION}" --artifact-version continuous-build
       - name: Download package provenance
         uses: actions/download-artifact@v4
         with:
@@ -137,15 +139,18 @@ jobs:
       - name: Verify snapshot provenance
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
-          SOURCE_SHA: ${{ needs.prepare.outputs.main_sha }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: >-
           python scripts/release/release_provenance.py verify
           --dist release-assets --records provenance --version "$VERSION"
-          --source-sha "$SOURCE_SHA" --run-id "$GITHUB_RUN_ID" --artifact-version main-snapshot
+          --source-sha "$SOURCE_SHA" --run-id "$GITHUB_RUN_ID" --artifact-version continuous-build
+      - name: Generate snapshot checksums
+        working-directory: release-assets
+        run: sha256sum -- ZzClawTerm_* > SHA256SUMS
       - name: Back up current snapshot
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ needs.prepare.outputs.main_sha }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: python scripts/release/snapshot_release.py backup --source-sha "$SOURCE_SHA"
       - name: Retain snapshot preimage before replacing assets
         uses: actions/upload-artifact@v4

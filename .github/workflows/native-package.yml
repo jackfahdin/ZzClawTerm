@@ -89,7 +89,7 @@ jobs:
           kind = os.environ['RELEASE_TYPE']
           if kind not in ('release', 'snapshot') or version != os.environ['VERSION']:
               raise SystemExit('invalid package version or release type')
-          label, prefix = ('main-snapshot', 'main-snapshot') if kind == 'snapshot' else (version, 'ZzClawTerm')
+          label, prefix = ('continuous-build', 'continuous-build') if kind == 'snapshot' else (version, 'ZzClawTerm')
           if os.environ['ARTIFACT_VERSION'] != label or os.environ['ARTIFACT_PREFIX'] != prefix:
               raise SystemExit('package filename contract mismatch')
           PY

@@ -31,7 +31,7 @@ def names(target: str, variant: str, artifact_version: str) -> set[str]:
     package_native.validate_artifact_version(artifact_version)
     if variant == "native":
         return package_native.artifact_names(target, artifact_version)
-    if target not in FOCAL_TARGETS or variant != "glibc231" or artifact_version == "main-snapshot":
+    if target not in FOCAL_TARGETS or variant != "glibc231" or artifact_version == "continuous-build":
         raise ValueError("unsupported package target/variant")
     prefix = f"ZzClawTerm_{artifact_version}_linux_{FOCAL_TARGETS[target]}_glibc231"
     return {prefix + suffix for suffix in (".tar.gz", ".deb")}

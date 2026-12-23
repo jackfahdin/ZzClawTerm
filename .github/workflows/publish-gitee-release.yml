@@ -35,7 +35,7 @@ jobs:
     name: Mirror GitHub release to Gitee
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && vars.GITEE_OWNER != '' && vars.GITEE_REPO != '')
+      (vars.GITEE_AUTO_PUBLISH == 'true' && github.event.workflow_run.conclusion == 'success' && vars.GITEE_OWNER != '' && vars.GITEE_REPO != '')
     runs-on: [self-hosted, linux, x64, gitee-release]
     timeout-minutes: 60
     steps:

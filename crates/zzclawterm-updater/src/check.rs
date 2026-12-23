@@ -142,7 +142,7 @@ mod tests {
             {"tag_name":"v0.4.0-beta.1","draft":true,"prerelease":true,"assets":[{"name":"latest.json"}]},
             {"tag_name":"v0.5.0","draft":false,"prerelease":false,"assets":[{"name":"latest.json"}]},
             {"tag_name":"v0.6.0-rc.1","draft":false,"prerelease":true,"assets":[]},
-            {"tag_name":"main-snapshot","draft":false,"prerelease":true,"assets":[{"name":"latest.json"}]}
+            {"tag_name":"continuous-build","draft":false,"prerelease":true,"assets":[{"name":"latest.json"}]}
         ]"#).unwrap();
         assert_eq!(
             latest_preview(&releases).unwrap().to_string(),

@@ -155,23 +155,20 @@ GUI, PTY, GPU/IME, or real RDP/VNC acceptance on the target OS.
 
 `ZZCLAWTERM_ARTIFACT_VERSION` changes only the version segment in artifact names;
 package metadata still uses the workspace SemVer. This is reserved for the
-manual snapshot workflow and must be passed to both packaging and verification:
+continuous build workflow and must be passed to both packaging and verification:
 
 ```bash
-ZZCLAWTERM_ARTIFACT_VERSION=main-snapshot \
+ZZCLAWTERM_ARTIFACT_VERSION=continuous-build \
   python scripts/release/package_native.py "${TARGET}"
 python scripts/release/verify_native_package.py \
   --target "${TARGET}" --version "${VERSION}" \
-  --artifact-version main-snapshot --dist dist
+  --artifact-version continuous-build --dist dist
 ```
 
-Tag releases publish the verified assets to GitHub and Cloudflare R2, then
-trigger the Gitee and Nix workflows. `downloads.json` is the website
-download catalog; the signed `latest.json` exists only to migrate installed
-Tauri releases. A manual `Main Snapshot` run overwrites the `main-snapshot`
-prerelease and does not publish to downstream channels. Release builds require
-the repository variables and secrets named by those workflows; missing release
-configuration is a hard failure.
+Push a version tag matching Cargo to publish tested, signed update packages
+on GitHub Releases. Continuous Build updates the `continuous-build` prerelease
+daily when master changes or on manual dispatch. It does not replace Latest
+or publish update manifests. See [release tooling](scripts/release/README.md).
 
 Tests should live beside the behavior they cover. Storage, credentials,
 encryption, backup, cloud-sync, known-host, and session changes must include

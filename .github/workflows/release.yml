@@ -80,7 +80,7 @@ env:
 jobs:
   preflight:
     name: Preflight
-    runs-on: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux)) && fromJSON('["self-hosted", "Linux", "X64", "zzclawterm-x64"]') || 'ubuntu-22.04' }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux) && fromJSON('["self-hosted", "Linux", "X64", "zzclawterm-x64"]') || 'ubuntu-22.04' }}
     timeout-minutes: 90
     outputs:
       version: ${{ steps.release.outputs.version }}
@@ -137,13 +137,13 @@ jobs:
           INPUT_VERIFY: ${{ inputs.verify_release }}
         run: |
           set -euo pipefail
-          if [[ -n "${INPUT_SOURCE_RUN_ID:-}" && "${INPUT_UPLOAD:-false}" != 'true' && "${INPUT_VERIFY:-false}" != 'true' && "${GITHUB_REF_TYPE}" != 'tag' ]]; then
+          if [[ -n "${INPUT_SOURCE_RUN_ID:-}" && "${INPUT_UPLOAD:-false}" != 'true' && "${INPUT_VERIFY:-false}" != 'true' ]]; then
             echo 'source_run_id requires publishing or verify_release=true' >&2
             exit 1
           fi
           workspace_version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
           publish='false'
-          if [[ "${GITHUB_REF_TYPE}" == 'tag' ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "${GITHUB_REF_TYPE}" == tag ]]; then
             tag="${GITHUB_REF_NAME}"
             version="${tag#v}"
             publish='true'
@@ -204,29 +204,6 @@ jobs:
           python "${RUNNER_TEMP}/release_recovery.py" resolve \
             --repository "${GITHUB_REPOSITORY}" --run-id "${SOURCE_RUN_ID}"
 
-      - name: Wait for populated draft release
-        if: steps.release.outputs.publish == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag }}
-          PRERELEASE: ${{ steps.release.outputs.prerelease }}
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
-        run: |
-          set -euo pipefail
-          expected="$(printf 'true\t%s\ttrue' "${PRERELEASE}")"
-          for _ in {1..36}; do
-            actual="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" \
-              --json isDraft,isPrerelease,body \
-              --jq '[.isDraft,.isPrerelease,(.body | length > 0)] | @tsv' 2>/dev/null || true)"
-            published="$(printf 'false\t%s\ttrue' "${PRERELEASE}")"
-            if [[ "${actual}" == "${expected}" || ( -n "${SOURCE_RUN_ID}" && "${actual}" == "${published}" ) ]]; then
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "Missing populated matching draft release for ${TAG}" >&2
-          exit 1
       - name: Bind formal tag to frozen source
         if: steps.release.outputs.publish == 'true'
         env:
@@ -240,7 +217,7 @@ jobs:
           if [[ -z "$EXPECTED" ]]; then
             test "$(git rev-parse "${TAG}^{commit}")" = "$SOURCE_SHA"
           else
-            [[ "$GITHUB_REF" == refs/heads/main && "$MODE" == signed ]]
+            [[ "$GITHUB_REF" == refs/heads/master && "$MODE" == signed ]]
             # Main may advance while the signed candidate is built. Only promote
             # an ancestor, keeping the candidate run and tag bound to SOURCE_SHA.
             git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
@@ -248,17 +225,13 @@ jobs:
             test "$(git rev-parse "refs/tags/$TAG")" = "$EXPECTED"
             git merge-base --is-ancestor "$EXPECTED" "$SOURCE_SHA"
           fi
-      - name: Verify build configuration
-        if: inputs.source_run_id == ''
-        shell: bash
+      - name: Prepare matching draft for a tag push
+        if: github.event_name == 'push' && steps.release.outputs.publish == 'true'
         env:
-          ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
-        run: |
-          set -euo pipefail
-          if [[ -z "${ZZCLAWTERM_GITHUB_GIST_CLIENT_ID:-}" ]]; then
-            echo 'ZZCLAWTERM_GITHUB_GIST_CLIENT_ID repository variable is required' >&2
-            exit 1
-          fi
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: python scripts/release/release_channel.py ensure-draft --version "$VERSION"
 
       - name: Set up Rust
         if: inputs.source_run_id == ''
@@ -296,7 +269,7 @@ jobs:
     uses: ./.github/workflows/rust-tests.yml
     with:
       source_sha: ${{ needs.preflight.outputs.source_sha }}
-      self_hosted_linux: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux) }}
+      self_hosted_linux: ${{ github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux }}
 
   package:
     needs: [preflight, test]
@@ -312,7 +285,7 @@ jobs:
       artifact_version: ${{ needs.preflight.outputs.version }}
       release_type: release
       artifact_prefix: ZzClawTerm
-      self_hosted_linux: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux)) }}
+      self_hosted_linux: ${{ github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux }}
 
   focal:
     needs: [preflight, test]
@@ -324,7 +297,7 @@ jobs:
     with:
       arches: ${{ needs.preflight.outputs.focal }}
       source_ref: ${{ needs.preflight.outputs.source_sha }}
-      self_hosted_linux: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux)) }}
+      self_hosted_linux: ${{ github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux }}
 
   prepare_release:
     name: Sign and verify release candidate
@@ -365,7 +338,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install signature verification tool
-        run: sudo apt-get update && sudo apt-get install -y minisign
+        run: bash scripts/ci/install-minisign.sh
       - name: Download package artifacts
         if: inputs.source_run_id == ''
         uses: actions/download-artifact@v4
@@ -470,12 +443,11 @@ jobs:
           elif [[ -f "scripts/release/notes/${VERSION}.md" ]]; then
             cp "scripts/release/notes/${VERSION}.md" release-notes.md
           else
-            echo "Create a release draft or provide versioned release notes before signing." >&2
-            exit 1
+            python scripts/release/release_notes.py --tag "$TAG" > release-notes.md
           fi
           grep -q '[^[:space:]]' release-notes.md || { echo 'Release notes are empty' >&2; exit 1; }
           echo "published_at=$(git show -s --format=%cI HEAD)" >> "${GITHUB_OUTPUT}"
-      - name: Sign and verify legacy updater artifacts
+      - name: Sign and verify updater artifacts
         if: needs.preflight.outputs.recovery_mode != 'signed'
         shell: bash
         env:
