@@ -10,12 +10,8 @@ import PageHero from '@site/src/components/PageHero';
 
 import styles from './plugins.module.css';
 
-const downloadOrigin = 'https://downloads.zzclawterm.app';
-const nativeIndexUrls = [
-  `${downloadOrigin}/native/v1/index.json`,
-  `${downloadOrigin}/native/v1/x11/index.json`,
-  `${downloadOrigin}/native/v1/browser/index.json`,
-  `${downloadOrigin}/native/v1/mtp/index.json`,
+const nativeReleaseUrls = [
+  'https://api.github.com/repos/jackfahdinfork/zzclawterm-plugins/releases?per_page=100',
 ];
 const extensionCatalogUrl =
   'https://raw.githubusercontent.com/jackfahdinfork/zzclawterm-plugins/main/public/v2/plugins.json';
@@ -75,52 +71,51 @@ function compareVersions(left: string, right: string): number {
   return 0;
 }
 
-// The indexes are fetched without verifying their signature, which only the
-// application can do. Entries are therefore reduced to display values, and
-// package links are kept only when they point at the official download host.
-function collectLatest(documents: unknown[]): Record<string, NativeLatest> {
+// Browsers can read GitHub release metadata without downloading the signed
+// index. Its asset label marks the published version, excluding pending ZIPs.
+// Only the application verifies the signatures and selects compatible releases.
+function collectLatest([releases]: unknown[]): Record<string, NativeLatest> {
   const latest: Record<string, NativeLatest> = {};
-
-  for (const document of documents) {
-    const inner = (document as {index?: unknown} | null)?.index;
-    if (typeof inner !== 'string') {
+  if (!Array.isArray(releases)) {
+    throw new Error('Missing GitHub Releases');
+  }
+  for (const release of releases) {
+    const tag = release?.tag_name;
+    const assets: unknown[] = release?.assets;
+    if (typeof tag !== 'string' || !Array.isArray(assets) || release.draft || release.prerelease) {
       continue;
     }
-
-    const releases = (JSON.parse(inner) as {releases?: unknown}).releases;
-    if (!Array.isArray(releases)) {
+    const component = tag === 'x11-ipc2' ? 'x11' : /^native-(android|rdp|vnc|spice|browser|mtp)$/.exec(tag)?.[1];
+    if (!component) {
       continue;
     }
-
-    for (const entry of releases as Record<string, unknown>[]) {
-      const {component, version, target, runtime, size, url, host_version: hostVersion} = entry ?? {};
-      if (
-        typeof component !== 'string' ||
-        typeof version !== 'string' ||
-        !/^\d+\.\d+\.\d+$/.test(version) ||
-        typeof target !== 'string' ||
-        typeof size !== 'number' ||
-        typeof url !== 'string' ||
-        !url.startsWith(`${downloadOrigin}/`)
-      ) {
+    const index = assets.find((asset) => (asset as {name?: string})?.name === 'index.json') as
+      {label?: string} | undefined;
+    const label = index?.label?.match(/^(\d+\.\d+\.\d+) \| (.+)$/);
+    if (!label) {
+      continue;
+    }
+    const [, version, hostVersion] = label;
+    const packages: NativePackage[] = [];
+    const prefix = `${component}-${version}-`;
+    for (const asset of assets) {
+      const {name, size} = (asset ?? {}) as {name?: string; size?: number};
+      if (typeof name !== 'string' || !name.startsWith(prefix) || typeof size !== 'number' || size <= 0) {
         continue;
       }
-
-      const current = latest[component];
-      const order = current ? compareVersions(version, current.version) : 1;
-      if (order < 0) {
-        continue;
+      const variant = name.slice(prefix.length);
+      const match = component === 'x11'
+        ? /^(x86_64-pc-windows-msvc)\.zip$/.exec(variant)
+        : /^((?:x86_64|aarch64)-(?:pc-windows-msvc|apple-darwin|unknown-linux-(?:gnu|musl)))-(windows-msvc|macos|glibc-\d+\.\d+|musl)\.zip$/.exec(variant);
+      if (match) {
+        const url = `${pluginRepositoryUrl}/releases/download/${tag}/${name}`;
+        packages.push({target: match[1], runtime: match[2] ?? 'windows-msvc', size, url});
       }
-
-      const next: NativeLatest =
-        current && order === 0
-          ? current
-          : {version, hostVersion: typeof hostVersion === 'string' ? hostVersion : '', packages: []};
-      next.packages.push({target, runtime: typeof runtime === 'string' ? runtime : '', size, url});
-      latest[component] = next;
+    }
+    if (packages.length > 0) {
+      latest[component] = {version, hostVersion, packages};
     }
   }
-
   return latest;
 }
 
@@ -513,7 +508,10 @@ function ComponentDetail({component, remote}: {component: NativeComponent; remot
           {remote.status === 'loading' ? (
             <Translate>读取中…</Translate>
           ) : (
-            <Translate>暂时无法读取组件版本信息，实际可用版本以应用内的“插件”为准。</Translate>
+            <>
+              <Translate>暂时无法读取组件版本信息，实际可用版本以应用内的“插件”为准。</Translate>{' '}
+              <a href={`${pluginRepositoryUrl}/releases`}>GitHub Releases</a>
+            </>
           )}
         </p>
       )}
@@ -618,7 +616,7 @@ function DetailDialog({
 }
 
 export default function PluginsPage(): React.ReactElement {
-  const native = useRemote(nativeIndexUrls, collectLatest);
+  const native = useRemote(nativeReleaseUrls, collectLatest);
   const extensions = useRemote([extensionCatalogUrl], ([document]) => collectExtensions(document));
   const [query, setQuery] = useState('');
   const [selection, setSelection] = useState<Selection | null>(null);

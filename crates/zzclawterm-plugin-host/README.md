@@ -9,7 +9,7 @@ v2 将原先只生成文本的插件改为可以调用宿主服务的扩展平�
 - `zzclawterm-plugin-host`：包快照、Wasmtime、作用域检查、I/O 任务、商店下载、官方原生组件。
 - `zzclawterm-store::extension_authorizations`：独立的本地授权表，不进入云同步文档。
 - desktop：会话/窗口归属、SSH/SFTP 调度、终端操作和 GPUI 面板。
-- `temp/zzclawterm-plugins`：独立 Git 仓库中的 v2 商店工具、目录、签名和发布流程。
+- `../zzclawterm-plugins`：独立 Git 仓库中的 v2 商店工具、目录、签名和发布流程。
 
 不加载 v1 manifest/WIT。v2 数据位于应用数据目录 `plugins/v2`，原目录保留。连接、凭据、备份和同步格式不变。`temp/vendor/zed` 和 `temp/extensions` 只用于参考，不参与编译，也不修改。
 
@@ -81,4 +81,4 @@ Manifest 声明能力不等于外部资源授权。未授权的操作被拒绝�
 
 ## 独立原生组件
 
-Android/RDP/VNC/SPICE 已迁入 zzclawterm-plugins/native；宿主通过精确 Git revision 引用 IPC 契约。安装、手动更新、回退、版本租约及签名索引见 [组件维护说明](../../NATIVE_COMPONENTS.md)。
+Android、RDP、VNC、SPICE、Browser、MTP 和 X11 由 `zzclawterm-plugins/native` 独立构建，在 GitHub Releases 发布；宿主通过精确 Git revision 引用 IPC 契约。安装、手动更新、回退、版本租约及签名索引见 [组件维护说明](../../NATIVE_COMPONENTS.md)。
