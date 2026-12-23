@@ -4260,8 +4260,8 @@ fn header_status_settings_roundtrip_and_preserve_unknown_ui_fields() {
 }
 
 #[test]
-fn free_type_legacy_default_and_round_trip_preserve_unknown_settings() {
-    let dir = unique_temp_dir("free-type-settings");
+fn interaction_toggles_legacy_defaults_and_round_trip_preserve_unknown_settings() {
+    let dir = unique_temp_dir("interaction-toggle-settings");
     let store = ConnectionStore::open(&dir).unwrap();
     store
         .save_settings_value(&serde_json::json!({
@@ -4271,19 +4271,19 @@ fn free_type_legacy_default_and_round_trip_preserve_unknown_settings() {
         .unwrap();
     let mut settings = store.load_app_settings_summary().unwrap();
     assert!(settings.interaction_free_type_enabled);
+    assert!(settings.interaction_copy_success_notification);
     for enabled in [false, true] {
         settings.interaction_free_type_enabled = enabled;
+        settings.interaction_copy_success_notification = !enabled;
         let saved = store.save_interaction_settings(&settings).unwrap();
         assert_eq!(saved.interaction_free_type_enabled, enabled);
-        assert_eq!(
-            store
-                .load_app_settings_summary()
-                .unwrap()
-                .interaction_free_type_enabled,
-            enabled
-        );
+        assert_eq!(saved.interaction_copy_success_notification, !enabled);
+        let reloaded = store.load_app_settings_summary().unwrap();
+        assert_eq!(reloaded.interaction_free_type_enabled, enabled);
+        assert_eq!(reloaded.interaction_copy_success_notification, !enabled);
         let raw = store.load_settings_value().unwrap();
         assert_eq!(raw["interaction"]["free_type_enabled"], enabled);
+        assert_eq!(raw["interaction"]["copy_success_notification"], !enabled);
         assert_eq!(raw["interaction"]["future_option"]["enabled"], true);
         assert_eq!(raw["future_section"]["value"], 42);
     }

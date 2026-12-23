@@ -27,6 +27,10 @@ impl ZzClawTermApp {
     fn connection_chrome(&self) -> ConnectionChrome {
         let palette = self.theme_palette();
         ConnectionChrome {
+            copy_success_notification: self
+                .settings
+                .summary()
+                .interaction_copy_success_notification,
             metrics: self.effective_ui_metrics(),
             transparent_surface: self.shell_transparent_color(palette.surface),
             transparent_section_header: self.shell_transparent_color(palette.section_header),

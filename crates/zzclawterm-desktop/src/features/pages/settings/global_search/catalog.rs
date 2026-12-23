@@ -1230,6 +1230,14 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     },
     Definition {
         tab: SettingsTab::Interaction,
+        key: "settings.copySuccessNotification",
+        description: None,
+        parent: "settings.interactionClipboardMouse",
+        anchor: None,
+        aliases: "",
+    },
+    Definition {
+        tab: SettingsTab::Interaction,
         key: "settings.freeTypeMode",
         description: Some("settings.freeTypeModeDesc"),
         parent: "settings.interactionClipboardMouse",

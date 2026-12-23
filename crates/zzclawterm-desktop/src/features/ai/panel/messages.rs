@@ -272,6 +272,7 @@ impl AiPanel {
                             .into_any_element()
                     }),
                 copy_text: (show_answer && !activity).then(|| display.to_string()),
+                copy_success_notification: snapshot.copy_success_notification,
                 timestamp: format_ai_message_time(&message.created_at),
             },
             cx.listener(move |panel, _, _, cx| {
@@ -466,6 +467,7 @@ impl AiPanel {
                         group: group.into(),
                         palette,
                         copy_text: command.clone(),
+                        copy_success_notification: snapshot.copy_success_notification,
                         menu_items: Vec::new(),
                     },
                 ));

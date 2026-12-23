@@ -357,6 +357,7 @@ pub struct ToolCallActions {
     pub group: SharedString,
     pub palette: ThemePalette,
     pub copy_text: String,
+    pub copy_success_notification: bool,
     pub menu_items: Vec<ZzClawMenuItem>,
 }
 
@@ -394,12 +395,14 @@ impl RenderOnce for ToolCallActions {
                                 cx.write_to_clipboard(ClipboardItem::new_string(
                                     self.copy_text.clone(),
                                 ));
-                                window.notify_operation(
-                                    "copy-ai-command",
-                                    ZzClawNotificationKind::Success,
-                                    t!("common.copied").to_string(),
-                                    cx,
-                                );
+                                if self.copy_success_notification {
+                                    window.notify_operation(
+                                        "copy-ai-command",
+                                        ZzClawNotificationKind::Success,
+                                        t!("common.copied").to_string(),
+                                        cx,
+                                    );
+                                }
                             }),
                     ),
             );

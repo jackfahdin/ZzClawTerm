@@ -4174,6 +4174,7 @@
     "freeTypeModeDesc": "Utilisez la souris pour déplacer le curseur de la ligne de commande et sélectionner du texte à supprimer ou à remplacer.",
     "copyOnSelect": "Copier à la sélection",
     "copyOnSelectDesc": "Copier le texte du terminal sélectionné dans le presse-papiers.",
+    "copySuccessNotification": "Notification de réussite de la copie",
     "credentialStorage": "Identifiants",
     "currentOperation": "Opération",
     "cursorBar": "Barre",

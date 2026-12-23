@@ -88,6 +88,27 @@ impl SettingsPanel {
                             cx,
                         ))
                         .child(settings_search_item(
+                            "settings.copySuccessNotification",
+                            settings_preference_toggle_row(
+                                palette,
+                                self.content_width,
+                                t!("settings.copySuccessNotification"),
+                                None,
+                                settings_switch(
+                                    palette,
+                                    "interaction-copy-success-notification",
+                                    self.settings
+                                        .summary()
+                                        .interaction_copy_success_notification,
+                                    cx.listener(|this, _, _, cx| {
+                                        this.toggle_interaction_copy_success_notification(cx);
+                                    }),
+                                ),
+                            )
+                            .into_any_element(),
+                            cx,
+                        ))
+                        .child(settings_search_item(
                             "settings.freeTypeMode",
                             settings_preference_toggle_row(
                                 palette,

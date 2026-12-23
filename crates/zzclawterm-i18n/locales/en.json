@@ -4174,6 +4174,7 @@
     "freeTypeModeDesc": "Use the mouse to move the command-line cursor and select text to delete or replace.",
     "copyOnSelect": "Copy on Select",
     "copyOnSelectDesc": "Copy selected terminal text to clipboard.",
+    "copySuccessNotification": "Copy Success Notification",
     "credentialStorage": "Credentials",
     "currentOperation": "Operation",
     "cursorBar": "Bar",

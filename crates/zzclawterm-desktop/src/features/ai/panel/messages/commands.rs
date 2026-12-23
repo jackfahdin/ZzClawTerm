@@ -231,6 +231,7 @@ impl AiPanel {
             group: group.into(),
             palette,
             copy_text: card.command.clone(),
+            copy_success_notification: snapshot.copy_success_notification,
             menu_items,
         }));
         block = block.child(footer);

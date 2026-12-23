@@ -18,7 +18,7 @@ use zzclawterm_plugin_host::manager::{
     CatalogSnapshot, Contribution, InvocationLease, PluginSnapshot,
 };
 use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
-use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 use zzclawterm_ui::presentation::progress_bar;
 use zzclawterm_ui::{
     ZzClawButton, ZzClawButtonVariant, ZzClawInput, ZzClawInputEvent, ZzClawInputState,
@@ -1321,27 +1321,15 @@ impl PluginPanel {
                                 .tooltip(t!("plugins.copy"))
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     let value = this.output.read(cx).value(cx);
-                                    let copied = !value.is_empty();
-                                    if copied {
-                                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+                                    let target = window.window_handle();
+                                    let _ = this.app.update(cx, |app, cx| {
+                                        app.copy_text_with_feedback_at(
+                                            Some(target),
+                                            "copy-plugin-result",
                                             value,
-                                        ));
-                                    }
-                                    window.notify_operation(
-                                        "copy-plugin-result",
-                                        if copied {
-                                            ZzClawNotificationKind::Success
-                                        } else {
-                                            ZzClawNotificationKind::Warning
-                                        },
-                                        t!(if copied {
-                                            "common.copied"
-                                        } else {
-                                            "common.nothingToCopy"
-                                        })
-                                        .to_string(),
-                                        cx,
-                                    );
+                                            cx,
+                                        );
+                                    });
                                 })),
                         ),
                 )

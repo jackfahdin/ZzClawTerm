@@ -348,6 +348,7 @@ pub(crate) fn saved_connection_row(
     let palette = snapshot.chrome.palette;
     crate::rows::saved_connection_row_with_metrics(
         crate::rows::ConnectionRow {
+            copy_success_notification: snapshot.chrome.copy_success_notification,
             id: connection.id.clone(),
             name: connection.name.clone(),
             tags: connection.tags.clone(),

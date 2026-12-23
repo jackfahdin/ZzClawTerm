@@ -163,6 +163,22 @@ impl OverlayFlags {
     }
 }
 
+fn copy_feedback(
+    copied: bool,
+    notify_success: bool,
+) -> Option<(
+    zzclawterm_ui::notification::ZzClawNotificationKind,
+    &'static str,
+)> {
+    use zzclawterm_ui::notification::ZzClawNotificationKind;
+
+    match (copied, notify_success) {
+        (false, _) => Some((ZzClawNotificationKind::Warning, "common.nothingToCopy")),
+        (true, true) => Some((ZzClawNotificationKind::Success, "common.copied")),
+        (true, false) => None,
+    }
+}
+
 impl ZzClawTermApp {
     pub(in crate::features) fn copy_text_with_feedback(
         &self,
@@ -183,30 +199,19 @@ impl ZzClawTermApp {
         text: String,
         cx: &mut Context<Self>,
     ) -> bool {
-        use rust_i18n::t;
-        use zzclawterm_ui::notification::ZzClawNotificationKind;
-
         // Preserve whitespace and never include clipboard contents in feedback.
         let copied = !text.is_empty();
         if copied {
             cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
         }
-        self.notify_operation_at(
-            target,
-            key,
-            if copied {
-                ZzClawNotificationKind::Success
-            } else {
-                ZzClawNotificationKind::Warning
-            },
-            t!(if copied {
-                "common.copied"
-            } else {
-                "common.nothingToCopy"
-            })
-            .to_string(),
-            cx,
-        );
+        if let Some((kind, message)) = copy_feedback(
+            copied,
+            self.settings
+                .summary()
+                .interaction_copy_success_notification,
+        ) {
+            self.notify_operation_at(target, key, kind, rust_i18n::t!(message).to_string(), cx);
+        }
         copied
     }
 
@@ -1701,6 +1706,40 @@ mod tests {
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TabDockEdge, TabDockZone};
 
     use super::{OverlayFlags, fit_wallpaper_tile_size, wallpaper_tile_grid};
+
+    #[test]
+    fn copy_feedback_suppresses_only_success() {
+        use zzclawterm_ui::notification::ZzClawNotificationKind;
+
+        assert_eq!(
+            super::copy_feedback(true, true),
+            Some((ZzClawNotificationKind::Success, "common.copied"))
+        );
+        assert_eq!(super::copy_feedback(true, false), None);
+        assert_eq!(
+            super::copy_feedback(false, false),
+            Some((ZzClawNotificationKind::Warning, "common.nothingToCopy"))
+        );
+    }
+
+    #[gpui::test]
+    fn silent_copy_preserves_whitespace_and_empty_copy_leaves_clipboard_intact(
+        cx: &mut TestAppContext,
+    ) {
+        let _cleanup = crate::test_support::TestAppCleanup::new(cx);
+        let app = modal_predicate_app(cx);
+        cx.update_entity(&app, |app, cx| {
+            app.settings.toggle_interaction_copy_success_notification();
+            assert!(app.copy_text_with_feedback_at(None, "copy-test", "  \n".into(), cx));
+            assert!(!app.copy_text_with_feedback_at(None, "copy-test", String::new(), cx));
+            assert_eq!(
+                cx.read_from_clipboard()
+                    .and_then(|item| item.text())
+                    .as_deref(),
+                Some("  \n")
+            );
+        });
+    }
 
     #[test]
     fn an_inline_suggestion_popup_does_not_hide_a_native_surface() {

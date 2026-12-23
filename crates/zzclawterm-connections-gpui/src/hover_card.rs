@@ -16,6 +16,7 @@ pub struct ConnectionDetailsHoverCard {
     connection_id: String,
     rows: Arc<[ConnectionDetailRow]>,
     share_text: String,
+    copy_success_notification: bool,
     palette: zzclawterm_ui::ThemePalette,
 }
 
@@ -24,12 +25,14 @@ impl ConnectionDetailsHoverCard {
         connection_id: String,
         rows: Arc<[ConnectionDetailRow]>,
         share_text: String,
+        copy_success_notification: bool,
         palette: zzclawterm_ui::ThemePalette,
     ) -> Self {
         Self {
             connection_id,
             rows,
             share_text,
+            copy_success_notification,
             palette,
         }
     }
@@ -80,12 +83,14 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                                 cx.write_to_clipboard(ClipboardItem::new_string(
                                     copy_value.clone(),
                                 ));
-                                window.notify_operation(
-                                    "copy-connection-detail",
-                                    ZzClawNotificationKind::Success,
-                                    t!("common.copied").to_string(),
-                                    cx,
-                                );
+                                if self.copy_success_notification {
+                                    window.notify_operation(
+                                        "copy-connection-detail",
+                                        ZzClawNotificationKind::Success,
+                                        t!("common.copied").to_string(),
+                                        cx,
+                                    );
+                                }
                             }),
                     )
             });
@@ -112,12 +117,14 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                                 cx.write_to_clipboard(ClipboardItem::new_string(
                                     share_text.clone(),
                                 ));
-                                window.notify_operation(
-                                    "share-connection-detail",
-                                    ZzClawNotificationKind::Success,
-                                    t!("common.copied").to_string(),
-                                    cx,
-                                );
+                                if self.copy_success_notification {
+                                    window.notify_operation(
+                                        "share-connection-detail",
+                                        ZzClawNotificationKind::Success,
+                                        t!("common.copied").to_string(),
+                                        cx,
+                                    );
+                                }
                             }),
                     )
                     .into_any_element()
@@ -229,6 +236,7 @@ mod hover_card_tests {
                             "test".to_string(),
                             rows,
                             SHARE_TEXT.to_string(),
+                            false,
                             theme_palette("github-dark"),
                         ),
                     )

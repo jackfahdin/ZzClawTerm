@@ -85,6 +85,7 @@ pub(in crate::features) use zzclawterm_ai_gpui::transcript::AiAgentStepPresentat
 
 #[derive(Clone)]
 pub(in crate::features) struct AiPanelSnapshot {
+    pub copy_success_notification: bool,
     pub window_pending_count: usize,
     index: Arc<zzclawterm_ai_gpui::transcript::TranscriptIndex>,
     pub native_run: Option<super::state::harness::NativeRunView>,

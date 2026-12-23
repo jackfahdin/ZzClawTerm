@@ -671,6 +671,8 @@ pub struct AppSettingsSummary {
     pub ui_panel_stack_sizes: HashMap<String, u32>,
     pub interaction_copy_on_select: bool,
     #[serde(default = "default_true")]
+    pub interaction_copy_success_notification: bool,
+    #[serde(default = "default_true")]
     pub interaction_free_type_enabled: bool,
     #[serde(default)]
     pub interaction_allow_osc52_clipboard_write: bool,
@@ -1044,6 +1046,7 @@ impl Default for AppSettingsSummary {
             ui_right_open_panels: Vec::new(),
             ui_panel_stack_sizes: HashMap::new(),
             interaction_copy_on_select: false,
+            interaction_copy_success_notification: true,
             interaction_free_type_enabled: true,
             interaction_allow_osc52_clipboard_write: false,
             interaction_right_click_paste: false,
@@ -1539,6 +1542,8 @@ mod tests {
         // The credential autofill switch joins the command-suggestion switch in
         // defaulting on, so legacy documents keep the panel enabled.
         assert!(summary.interaction_credential_autofill_enabled);
+        assert!(summary.interaction_copy_success_notification);
+        assert!(AppSettingsSummary::default().interaction_copy_success_notification);
         // The new connection switch is opt-in: legacy documents keep saving
         // without opening.
         assert!(!summary.open_new_connection_after_save);

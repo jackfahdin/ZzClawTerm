@@ -419,6 +419,9 @@ impl AiPanel {
         };
         let palette = self.palette();
         let style = ZzClawTextStyle::transcript(palette, answer);
+        let copy_success_notification = self
+            .panel()
+            .is_none_or(|panel| panel.copy_success_notification);
         let content = match entry.format {
             ZzClawTextFormat::Code => ZzClawSelectableCode::from_state(
                 &entry.state,
@@ -471,12 +474,14 @@ impl AiPanel {
                                             cx.write_to_clipboard(gpui::ClipboardItem::new_string(
                                                 code.clone(),
                                             ));
-                                            window.notify_operation(
-                                                "copy-ai-code-block",
-                                                ZzClawNotificationKind::Success,
-                                                t!("common.copied").to_string(),
-                                                cx,
-                                            );
+                                            if copy_success_notification {
+                                                window.notify_operation(
+                                                    "copy-ai-code-block",
+                                                    ZzClawNotificationKind::Success,
+                                                    t!("common.copied").to_string(),
+                                                    cx,
+                                                );
+                                            }
                                         }),
                                 ),
                         )

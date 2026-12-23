@@ -56,8 +56,10 @@ pub fn message_footer(
     text: &str,
     timestamp: Option<String>,
     palette: ThemePalette,
+    copy_success_notification: bool,
 ) -> AnyElement {
     MessageFooter {
+        copy_success_notification,
         action,
         id: id.into(),
         text: text.into(),
@@ -69,6 +71,7 @@ pub fn message_footer(
 
 #[derive(IntoElement)]
 struct MessageFooter {
+    copy_success_notification: bool,
     action: Option<AnyElement>,
     id: String,
     text: String,
@@ -115,12 +118,22 @@ impl RenderOnce for MessageFooter {
                         .child(timestamp),
                 )
             })
-            .child(copy_message_button(&self.id, &self.text, self.palette))
+            .child(copy_message_button(
+                &self.id,
+                &self.text,
+                self.palette,
+                self.copy_success_notification,
+            ))
             .children(self.action)
     }
 }
 
-pub fn copy_message_button(id: &str, text: &str, palette: ThemePalette) -> AnyElement {
+pub fn copy_message_button(
+    id: &str,
+    text: &str,
+    palette: ThemePalette,
+    copy_success_notification: bool,
+) -> AnyElement {
     let content = text.to_string();
     let selector = format!("ai-copy-{id}");
     div()
@@ -133,12 +146,14 @@ pub fn copy_message_button(id: &str, text: &str, palette: ThemePalette) -> AnyEl
                 .tooltip(t!("ai.copy"))
                 .on_click(move |_, window, cx| {
                     cx.write_to_clipboard(ClipboardItem::new_string(content.clone()));
-                    window.notify_operation(
-                        "copy-ai-message",
-                        ZzClawNotificationKind::Success,
-                        t!("common.copied").to_string(),
-                        cx,
-                    );
+                    if copy_success_notification {
+                        window.notify_operation(
+                            "copy-ai-message",
+                            ZzClawNotificationKind::Success,
+                            t!("common.copied").to_string(),
+                            cx,
+                        );
+                    }
                 }),
         )
         .into_any_element()
@@ -286,6 +301,7 @@ pub struct MessageBubble {
     pub details: Vec<AnyElement>,
     pub footer_action: Option<AnyElement>,
     pub copy_text: Option<String>,
+    pub copy_success_notification: bool,
     pub timestamp: Option<String>,
 }
 
@@ -481,6 +497,7 @@ pub fn message_bubble(
                 &text,
                 view.timestamp,
                 palette,
+                view.copy_success_notification,
             ));
         }
         return row.into_any_element();
@@ -492,6 +509,7 @@ pub fn message_bubble(
             &text,
             view.timestamp,
             palette,
+            view.copy_success_notification,
         ));
     }
     body.into_any_element()

@@ -29,6 +29,7 @@ use zzclawterm_core::connection_list::ConnectionListRow;
 /// alone and have to be resolved where the shell settings live.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ConnectionChrome {
+    pub copy_success_notification: bool,
     pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: ThemePalette,
     pub transparent_surface: Rgba,

@@ -27,6 +27,7 @@ pub struct ConnectionRow {
     pub icon: AnyElement,
     pub details: Arc<[ConnectionDetailRow]>,
     pub share_text: String,
+    pub copy_success_notification: bool,
 }
 
 pub fn saved_connection_row(
@@ -120,6 +121,7 @@ pub fn saved_connection_row_with_metrics(
                     view.id.clone(),
                     view.details,
                     view.share_text,
+                    view.copy_success_notification,
                     palette,
                 ),
             )
@@ -234,6 +236,7 @@ mod tests {
                         icon: div().size(px(16.)).into_any_element(),
                         details: Vec::new().into(),
                         share_text: String::new(),
+                        copy_success_notification: true,
                     },
                     &self.scroll,
                 )

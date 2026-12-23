@@ -4,6 +4,65 @@ use gpui::AppContext as _;
 use gpui::TestAppContext;
 
 #[test]
+fn copy_success_notification_preview_and_cancel_reach_open_panels() {
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let app = app(&mut cx);
+    let assert_panels = |cx: &mut TestAppContext, enabled: bool| {
+        cx.run_until_parked();
+        app.update(cx, |app, cx| {
+            assert_eq!(
+                app.settings.summary().interaction_copy_success_notification,
+                enabled
+            );
+            assert_eq!(
+                app.connection_panel
+                    .read(cx)
+                    .snapshot()
+                    .unwrap()
+                    .chrome
+                    .copy_success_notification,
+                enabled
+            );
+            assert_eq!(
+                app.ai_panel
+                    .read(cx)
+                    .snapshot()
+                    .unwrap()
+                    .copy_success_notification,
+                enabled
+            );
+        });
+    };
+
+    app.update(&mut cx, |app, cx| {
+        app.begin_settings_draft(cx);
+        app.toggle_interaction_copy_success_notification(cx);
+        assert!(app.settings_draft_dirty());
+    });
+    assert_panels(&mut cx, false);
+    app.update(&mut cx, |app, cx| app.cancel_settings(cx));
+    assert_panels(&mut cx, true);
+
+    app.update(&mut cx, |app, cx| {
+        app.begin_settings_draft(cx);
+        app.toggle_interaction_copy_success_notification(cx);
+        app.apply_settings_draft(false, cx);
+    });
+    finish_settings_apply(&app, &mut cx);
+    assert_panels(&mut cx, false);
+    app.update(&mut cx, |app, _| {
+        let saved = app
+            .store_blocking_client()
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
+                store.load_app_settings_summary()
+            })
+            .unwrap();
+        assert!(!saved.interaction_copy_success_notification);
+    });
+}
+
+#[test]
 fn agent_custom_instructions_are_staged_until_apply_and_cancel_restores_saved_text() {
     use crate::models::{AiInputField, SettingsTab};
     use zzclawterm_store::StoreDomain;

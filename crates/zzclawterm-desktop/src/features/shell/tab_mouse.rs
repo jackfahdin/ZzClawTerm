@@ -1,9 +1,8 @@
 use rust_i18n::t;
-use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 
 use gpui::{
-    ClickEvent, ClipboardItem, Context, FontWeight, InteractiveElement as _, IntoElement,
-    MouseButton, MouseDownEvent, ParentElement as _, Render, RenderOnce, SharedString,
+    ClickEvent, Context, FontWeight, InteractiveElement as _, IntoElement, MouseButton,
+    MouseDownEvent, ParentElement as _, Render, RenderOnce, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
     rgb, rgba, svg,
 };
@@ -147,6 +146,7 @@ impl Render for SessionTabDragPreview {
 /// Interactive connection summary shown when hovering a live session tab.
 #[derive(IntoElement)]
 pub(in crate::features) struct SessionTabHoverCard {
+    app: gpui::WeakEntity<ZzClawTermApp>,
     session_id: String,
     group: String,
     ip: Option<String>,
@@ -162,6 +162,7 @@ impl RenderOnce for SessionTabHoverCard {
         let mut body = div().w(px(260.)).flex().flex_col().gap_2();
 
         body = body.child(session_tab_hover_card_row(
+            &self.app,
             palette,
             t!("tabCtx.connectionGroup").to_string(),
             self.group,
@@ -169,6 +170,7 @@ impl RenderOnce for SessionTabHoverCard {
         ));
         if let Some(ip) = self.ip {
             body = body.child(session_tab_hover_card_row(
+                &self.app,
                 palette,
                 t!("tabCtx.ipAddress").to_string(),
                 ip.clone(),
@@ -181,6 +183,7 @@ impl RenderOnce for SessionTabHoverCard {
         }
         if let Some(ssh_command) = self.ssh_command {
             body = body.child(session_tab_hover_card_row(
+                &self.app,
                 palette,
                 t!("tabCtx.sshCommand").to_string(),
                 ssh_command.clone(),
@@ -195,7 +198,20 @@ impl RenderOnce for SessionTabHoverCard {
     }
 }
 
+fn copy_tab_detail(
+    app: &gpui::WeakEntity<ZzClawTermApp>,
+    value: String,
+    window: &Window,
+    cx: &mut gpui::App,
+) {
+    cx.stop_propagation();
+    let _ = app.update(cx, |app, cx| {
+        app.copy_text_with_feedback_at(Some(window.window_handle()), "copy-tab-detail", value, cx);
+    });
+}
+
 fn session_tab_hover_card_row(
+    app: &gpui::WeakEntity<ZzClawTermApp>,
     palette: ThemePalette,
     label: String,
     value: String,
@@ -226,19 +242,13 @@ fn session_tab_hover_card_row(
                 .child(value),
         )
         .when_some(copy, |this, (id, tooltip, value)| {
+            let app = app.clone();
             this.child(
                 ZzClawIconButton::new(id, "icons/copy.svg")
                     .icon_size(px(13.))
                     .tooltip(tooltip)
                     .on_click(move |_, window, cx| {
-                        cx.stop_propagation();
-                        cx.write_to_clipboard(ClipboardItem::new_string(value.clone()));
-                        window.notify_operation(
-                            "copy-tab-detail",
-                            ZzClawNotificationKind::Success,
-                            t!("common.copied").to_string(),
-                            cx,
-                        );
+                        copy_tab_detail(&app, value.clone(), window, cx);
                     }),
             )
         })
@@ -246,13 +256,18 @@ fn session_tab_hover_card_row(
 
 /// Hover tooltip for session tabs (Tauri TabBar host / SSH address).
 pub(in crate::features) struct SessionTabTooltip {
+    app: gpui::WeakEntity<ZzClawTermApp>,
     pub title: String,
     pub lines: Vec<String>,
 }
 
 impl SessionTabTooltip {
-    pub(in crate::features) fn new(title: String, lines: Vec<String>) -> Self {
-        Self { title, lines }
+    pub(in crate::features) fn new(
+        app: gpui::WeakEntity<ZzClawTermApp>,
+        title: String,
+        lines: Vec<String>,
+    ) -> Self {
+        Self { app, title, lines }
     }
 }
 
@@ -300,17 +315,8 @@ impl Render for SessionTabTooltip {
                             .hover(|style| style.bg(rgb(0x334155)).text_color(rgb(0xe5edf7)))
                             .cursor_pointer()
                             .child(mono_icon("icons/copy.svg", rgb(0x8f98aa).into(), 11.))
-                            .on_click(cx.listener(move |_, _, window, cx| {
-                                cx.stop_propagation();
-                                cx.write_to_clipboard(ClipboardItem::new_string(
-                                    copy_value.clone(),
-                                ));
-                                window.notify_operation(
-                                    "copy-tab-detail",
-                                    ZzClawNotificationKind::Success,
-                                    t!("common.copied").to_string(),
-                                    cx,
-                                );
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                copy_tab_detail(&this.app, copy_value.clone(), window, cx);
                             })),
                     )
                 });
@@ -365,6 +371,7 @@ pub(in crate::features) enum TabMouseActionTarget {
 impl ZzClawTermApp {
     pub(in crate::features) fn session_tab_hover_card(
         &self,
+        app: gpui::WeakEntity<Self>,
         session_id: &str,
         palette: ThemePalette,
     ) -> SessionTabHoverCard {
@@ -390,6 +397,7 @@ impl ZzClawTermApp {
             },
         );
         SessionTabHoverCard {
+            app,
             session_id: session_id.to_string(),
             group,
             ip: self.session.ssh_host(session_id),

@@ -304,6 +304,10 @@ impl ZzClawTermApp {
         let (viewport_width, viewport_height) = self.shell.viewport_size();
 
         AiPanelSnapshot {
+            copy_success_notification: self
+                .settings
+                .summary()
+                .interaction_copy_success_notification,
             window_pending_count: self.workspace_pending_count(),
             index: Arc::default(),
             native_run,

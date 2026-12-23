@@ -610,7 +610,7 @@ impl ZzClawTermApp {
             preview_accent: accent_color,
         };
         let drag_source_app = cx.entity().downgrade();
-        let hover_card = self.session_tab_hover_card(&session.id, palette);
+        let hover_card = self.session_tab_hover_card(cx.weak_entity(), &session.id, palette);
         let hover_card_id = format!("session-tab-hover-card-{session_id}");
         let tab = div()
             .id(SharedString::from(format!("session-tab-{session_id}")))
