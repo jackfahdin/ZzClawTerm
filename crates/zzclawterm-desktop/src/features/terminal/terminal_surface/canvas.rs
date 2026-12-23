@@ -770,15 +770,7 @@ impl ZzClawTermApp {
                 t!("terminal.dropOverlayHintZmodem"),
             )
         };
-        let context_menu_enabled = !session_id.is_empty()
-            && self
-                .settings
-                .summary()
-                .interaction_terminal_right_click_action
-                == zzclawterm_core::TerminalRightClickAction::Menu
-            && (local_mode_active
-                || !terminal_mouse_reporting
-                || self.settings.summary().interaction_mouse_events_require_alt);
+        let context_menu_enabled = !session_id.is_empty();
         let context_menu_app = cx.entity().downgrade();
         let context_menu_session_id = session_id.clone();
 
@@ -979,6 +971,11 @@ impl ZzClawTermApp {
                                             this.activate_workspace_pane(session_id.clone(), cx);
                                             this.clear_terminal_context_word();
                                             window.focus(&this.terminal.input.focus, cx);
+                                            // A modified press belongs to the local menu even in mouse-reporting applications.
+                                            if event.modifiers.control || event.modifiers.platform {
+                                                this.prepare_terminal_context_menu(&session_id, event.position, cx);
+                                                return;
+                                            }
                                             if let Some(cell) = this
                                                 .point_to_terminal_cell_for_session(
                                                     Some(session_id.as_str()),
@@ -1009,6 +1006,7 @@ impl ZzClawTermApp {
                                                 zzclawterm_core::TerminalRightClickAction::Paste => {
                                                     this.paste_from_clipboard(window, cx);
                                                     this.clear_terminal_selection(cx);
+                                                    cx.stop_propagation();
                                                 }
                                                 zzclawterm_core::TerminalRightClickAction::Menu => {
                                                     this.prepare_terminal_context_menu(
@@ -1017,9 +1015,10 @@ impl ZzClawTermApp {
                                                         cx,
                                                     );
                                                 }
-                                                zzclawterm_core::TerminalRightClickAction::None => {}
+                                                zzclawterm_core::TerminalRightClickAction::None => {
+                                                    cx.stop_propagation();
+                                                }
                                             }
-                                            cx.stop_propagation();
                                         },
                                     )
                                 })
@@ -1379,7 +1378,8 @@ impl ZzClawTermApp {
                             },
                         )
                         .min_width(px(200.))
-                        .enabled(context_menu_enabled),
+                        .enabled(context_menu_enabled)
+                        .bubble_right_click(),
                     )
                     .when(is_active && self.terminal.search.open, |this| {
                         this.child(self.terminal_search_bar(cx))
@@ -1495,6 +1495,9 @@ fn terminal_canvas_session_kind_label(config: &SessionLaunchConfig) -> &'static 
 
 const TERMINAL_RENDER_SLOW_STAGE: Duration = Duration::from_millis(12);
 const TERMINAL_RENDER_SLOW_TOTAL: Duration = Duration::from_millis(25);
+
+#[cfg(test)]
+mod right_click_tests;
 
 #[cfg(test)]
 mod tests {

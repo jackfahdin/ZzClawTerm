@@ -6,7 +6,7 @@ This page covers terminal basics, command history and suggestions, the optional 
 
 ### Search, copy, and the context menu
 
-The terminal context menu exposes these frequent actions directly:
+Use **Ctrl/Cmd + right-click** to open the terminal menu even when right-click is set to paste or do nothing, or a remote program has captured the mouse. The menu includes these actions:
 
 - Copy / Paste
 - Paste selected text
@@ -19,7 +19,7 @@ The terminal context menu exposes these frequent actions directly:
 In **Settings → Interaction**, you can also adjust:
 
 - **Copy on select**
-- **Right-click paste**
+- **Terminal right-click** (menu, paste, or no action)
 - Word separators
 - Default character encoding
 

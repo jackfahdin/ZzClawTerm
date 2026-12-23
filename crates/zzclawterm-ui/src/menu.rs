@@ -1184,8 +1184,8 @@ where
         self
     }
 
-    /// Let an input take focus before the menu records its dismissal target.
-    pub(crate) fn bubble_right_click(mut self) -> Self {
+    /// Let the trigger handle or consume the press before opening the menu.
+    pub fn bubble_right_click(mut self) -> Self {
         self.capture_right_click = false;
         self
     }

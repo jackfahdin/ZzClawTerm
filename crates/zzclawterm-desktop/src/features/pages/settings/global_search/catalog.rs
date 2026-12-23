@@ -1247,7 +1247,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     Definition {
         tab: SettingsTab::Interaction,
         key: "settings.terminalRightClickAction",
-        description: None,
+        description: Some("settings.terminalRightClickActionDesc"),
         parent: "settings.interactionClipboardMouse",
         anchor: None,
         aliases: "",
