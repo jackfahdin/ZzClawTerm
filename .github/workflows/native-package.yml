@@ -136,8 +136,16 @@ jobs:
         shell: bash
         run: |
           # Avoid optimizing several large single-unit crates at the same time.
-          echo 'CARGO_BUILD_JOBS=3' >> "$GITHUB_ENV"
+          echo 'CARGO_BUILD_JOBS=2' >> "$GITHUB_ENV"
           echo 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' >> "$GITHUB_ENV"
+          # The image already has a small swap file. Keep it and add headroom
+          # for LLVM on this disposable runner only.
+          if (( $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) < 8388608 )); then
+            swap_file=$(sudo mktemp /swap-zzclawterm.XXXXXXXX)
+            sudo fallocate -l 12G "$swap_file"
+            sudo mkswap "$swap_file"
+            sudo swapon "$swap_file"
+          fi
           free -h
           df -h .
       - name: Package native application
@@ -148,7 +156,13 @@ jobs:
           ZZCLAWTERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
           ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
           ZZCLAWTERM_VERSION: ${{ inputs.version }}
-        run: python scripts/release/package_native.py "${TARGET}"
+        run: |
+          if [[ "$RUNNER_OS" == Linux && '${{ runner.environment }}' == github-hosted ]]; then
+            stdbuf -oL vmstat -w -t 60 &
+            monitor=$!
+            trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          fi
+          python scripts/release/package_native.py "${TARGET}"
       - name: Package native application (Windows MSVC)
         if: runner.os == 'Windows'
         shell: pwsh
