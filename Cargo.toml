@@ -66,7 +66,7 @@ zzclawterm-et = { path = "crates/zzclawterm-et" }
 zzclawterm-mosh = { path = "crates/zzclawterm-mosh" }
 zzclawterm-browser = { path = "crates/zzclawterm-browser" }
 zzclawterm-x11 = { path = "crates/zzclawterm-x11" }
-zzclawterm-native-protocol = { git = "https://github.com/jackfahdinfork/zzclawterm-plugins", rev = "729930a556e82a060d3e56c3f110faaa53756da8" }
+zzclawterm-native-protocol = { git = "https://github.com/jackfahdinfork/zzclawterm-plugins", rev = "ac3dd51083bdf92be2d3c5fa5e896829bac29fd4" }
 agent-client-protocol = { version = "=5.5.1", features = ["unstable_auth_status"] }
 blocking = "1"
 zzclawterm-remote-monitor-gpui = { path = "crates/zzclawterm-remote-monitor-gpui" }

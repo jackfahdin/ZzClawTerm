@@ -7,7 +7,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use zzclawterm_core::plugins::native::{
     MAX_ARCHIVE_BYTES, MAX_FILES, MAX_MANIFEST_BYTES, MAX_PAYLOAD_BYTES, NativeComponentId,
-    NativeManifest, PUBLIC_KEY, RUNTIME, TARGET,
+    NativeManifest, RUNTIME, TARGET,
 };
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_resource_path};
 
@@ -24,12 +24,14 @@ struct Trust<'a> {
     target: &'a str,
     key: &'a str,
 }
-const TRUST: Trust<'static> = Trust {
-    version: env!("CARGO_PKG_VERSION"),
-    runtime: RUNTIME,
-    target: TARGET,
-    key: PUBLIC_KEY,
-};
+fn trust_for(id: NativeComponentId) -> Trust<'static> {
+    Trust {
+        version: env!("CARGO_PKG_VERSION"),
+        runtime: RUNTIME,
+        target: TARGET,
+        key: id.public_key(),
+    }
+}
 
 fn manifest(root: &Path, id: NativeComponentId, trust: &Trust<'_>) -> PluginResult<NativeManifest> {
     let raw = read_bounded(&root.join("component.json"), MAX_MANIFEST_BYTES)?;
@@ -50,7 +52,7 @@ pub(super) fn verify(
     id: NativeComponentId,
     cancel: &impl Fn() -> PluginResult<()>,
 ) -> PluginResult<NativeManifest> {
-    verify_with_trust(root, id, cancel, &TRUST)
+    verify_with_trust(root, id, cancel, &trust_for(id))
 }
 
 fn verify_with_trust(
@@ -136,6 +138,27 @@ pub(super) fn extract(
     id: NativeComponentId,
     cancel: &impl Fn() -> PluginResult<()>,
 ) -> PluginResult<()> {
+    extract_with_trust(source, root, id, cancel, &trust_for(id)).map(|_| ())
+}
+
+#[cfg(test)]
+pub(super) fn verify_x11_release(source: &Path, root: &Path) -> NativeManifest {
+    let id = NativeComponentId::X11;
+    let trust = Trust {
+        target: "x86_64-pc-windows-msvc",
+        runtime: "windows-msvc",
+        ..trust_for(id)
+    };
+    extract_with_trust(source, root, id, &|| Ok(()), &trust).unwrap()
+}
+
+fn extract_with_trust(
+    source: &Path,
+    root: &Path,
+    id: NativeComponentId,
+    cancel: &impl Fn() -> PluginResult<()>,
+    trust: &Trust<'_>,
+) -> PluginResult<NativeManifest> {
     let file = File::open(source).map_err(|_| io_error())?;
     if file.metadata().map_err(|_| io_error())?.len() > MAX_ARCHIVE_BYTES {
         return Err(invalid());
@@ -187,9 +210,9 @@ pub(super) fn extract(
         }
         output.sync_all().map_err(|_| io_error())?;
     }
-    let manifest = verify(root, id, cancel)?;
+    let manifest = verify_with_trust(root, id, cancel, trust)?;
     #[cfg(unix)]
-    for (name, entry) in manifest.files {
+    for (name, entry) in &manifest.files {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(
             root.join(name),
@@ -197,9 +220,7 @@ pub(super) fn extract(
         )
         .map_err(|_| io_error())?;
     }
-    #[cfg(not(unix))]
-    let _ = manifest;
-    Ok(())
+    Ok(manifest)
 }
 
 pub(super) fn manifest_digest(root: &Path) -> PluginResult<String> {

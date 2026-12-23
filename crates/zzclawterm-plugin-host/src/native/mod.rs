@@ -384,7 +384,17 @@ fn refresh(
         });
     }
 }
-fn client() -> PluginResult<reqwest::blocking::Client> {
+fn github_release_redirect(url: &reqwest::Url) -> bool {
+    url.scheme() == "https"
+        && url.host_str() == Some("release-assets.githubusercontent.com")
+        && url.port().is_none()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.fragment().is_none()
+        && url.path().starts_with("/github-production-release-asset/")
+}
+
+fn client(id: NativeComponentId) -> PluginResult<reqwest::blocking::Client> {
     // Blocking Response::read applies this timeout to each read. The async
     // read_timeout wrapper requires a Tokio reactor on the polling thread,
     // whereas our component worker intentionally uses ordinary blocking I/O.
@@ -392,7 +402,17 @@ fn client() -> PluginResult<reqwest::blocking::Client> {
         .user_agent(concat!("zzclawterm-app/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(15))
-        .redirect(reqwest::redirect::Policy::none())
+        .redirect(if id == NativeComponentId::X11 {
+            reqwest::redirect::Policy::custom(|attempt| {
+                if attempt.previous().len() == 1 && github_release_redirect(attempt.url()) {
+                    attempt.follow()
+                } else {
+                    attempt.error("Untrusted X11 release redirect")
+                }
+            })
+        } else {
+            reqwest::redirect::Policy::none()
+        })
         .build()
         .map_err(|_| io_error())
 }
@@ -465,7 +485,7 @@ fn change(
             let source = match action {
                 NativeAction::Import(source) => source,
                 _ => {
-                    let mut response = client()?
+                    let mut response = client(id)?
                         .get(&release.as_ref().ok_or_else(io_error)?.url)
                         .send()
                         .and_then(|r| r.error_for_status())
@@ -602,6 +622,20 @@ fn change(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn release_redirect_requires_the_github_asset_origin() {
+        let origin = "https://release-assets.githubusercontent.com/github-production-release-asset/123/abc?token=fixture";
+        assert!(super::github_release_redirect(&origin.parse().unwrap()));
+        for bad in [
+            origin.replace("https", "http"),
+            origin.replace(".com/", ".com.evil/"),
+            origin.replace(".com/", ".com:8080/"),
+            origin.replace("github-production-release-asset", "other"),
+        ] {
+            assert!(!super::github_release_redirect(&bad.parse().unwrap()));
+        }
+    }
+
     use zzclawterm_core::plugins::native::{NativeComponentId, NativeSnapshot, NativeStatus};
 
     #[test]
@@ -632,7 +666,7 @@ mod tests {
             );
             stream.write_all(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n4\r\ntest\r\n0\r\n\r\n").unwrap();
         });
-        let mut response = super::client()
+        let mut response = super::client(zzclawterm_core::plugins::native::NativeComponentId::Vnc)
             .unwrap()
             .get(format!("http://{address}/"))
             .send()

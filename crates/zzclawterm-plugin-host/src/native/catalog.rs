@@ -2,11 +2,18 @@ use std::io::Read;
 
 use minisign_verify::{PublicKey, Signature};
 use zzclawterm_core::plugins::native::catalog::{MAX_INDEX_BYTES, NativeIndex, NativeRelease};
-use zzclawterm_core::plugins::native::{NativeComponentId, PUBLIC_KEY, RUNTIME, TARGET};
+use zzclawterm_core::plugins::native::{NativeComponentId, RUNTIME, TARGET};
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 
 use crate::native::client;
 use crate::package::io_error;
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Envelope {
+    index: String,
+    signature: String,
+}
 
 const INDEX: &str = "https://downloads.zzclawterm.app/native/v1/index.json";
 
@@ -31,12 +38,13 @@ fn check_status(status: reqwest::StatusCode) -> PluginResult<()> {
 }
 
 fn download(
+    id: NativeComponentId,
     url: &str,
     limit: u64,
     cancel: &impl Fn() -> PluginResult<()>,
 ) -> PluginResult<Vec<u8>> {
     cancel()?;
-    let mut response = client()?.get(url).send().map_err(|_| network_error())?;
+    let mut response = client(id)?.get(url).send().map_err(|_| network_error())?;
     check_status(response.status())?;
     if response.content_length().is_some_and(|size| size > limit) {
         return Err(io_error());
@@ -63,14 +71,13 @@ pub(super) fn select(
     // Components are installed in the user registry, independently of ownership
     // of the application executable (including distribution-managed installs).
     // One object binds index bytes and signature, avoiding a two-object publish race.
-    #[derive(serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    struct Envelope {
-        index: String,
-        signature: String,
-    }
+    let channel;
     let index_url = if id == NativeComponentId::X11 {
-        "https://downloads.zzclawterm.app/native/v1/x11/index.json"
+        channel = format!(
+            "{}/index.json",
+            zzclawterm_core::plugins::native::catalog::X11_CHANNEL
+        );
+        channel.as_str()
     } else if id == NativeComponentId::Browser {
         "https://downloads.zzclawterm.app/native/v1/browser/index.json"
     } else if id == NativeComponentId::Mtp {
@@ -78,12 +85,12 @@ pub(super) fn select(
     } else {
         INDEX
     };
-    let bytes = download(index_url, MAX_INDEX_BYTES, cancel)?;
+    let bytes = download(id, index_url, MAX_INDEX_BYTES, cancel)?;
     let envelope: Envelope = serde_json::from_slice(&bytes).map_err(|_| io_error())?;
     let index = parse(
         envelope.index.as_bytes(),
         envelope.signature.as_bytes(),
-        PUBLIC_KEY,
+        id.public_key(),
     )?;
     index
         .select(id, env!("CARGO_PKG_VERSION"), TARGET, RUNTIME)
@@ -121,6 +128,52 @@ fn parse(bytes: &[u8], signature: &[u8], key: &str) -> PluginResult<NativeIndex>
 mod tests {
     use crate::native::catalog::{check_status, parse};
     use zzclawterm_core::plugins::ErrorCode;
+
+    #[test]
+    #[ignore = "requires a signed Windows x64 X11 release directory"]
+    fn signed_x11_release_round_trip() {
+        use sha2::{Digest, Sha256};
+        use zzclawterm_core::plugins::native::NativeComponentId;
+        use zzclawterm_core::test_support::TestTempDir;
+        let source = std::path::PathBuf::from(
+            std::env::var_os("ZZCLAWTERM_X11_RELEASE").expect("release directory"),
+        );
+        let envelope: super::Envelope =
+            serde_json::from_slice(&std::fs::read(source.join("index.json")).unwrap()).unwrap();
+        let id = NativeComponentId::X11;
+        let index = parse(
+            envelope.index.as_bytes(),
+            envelope.signature.as_bytes(),
+            id.public_key(),
+        )
+        .unwrap();
+        assert!(
+            parse(
+                envelope.index.as_bytes(),
+                envelope.signature.as_bytes(),
+                NativeComponentId::Vnc.public_key()
+            )
+            .is_err()
+        );
+        let release = index
+            .select(
+                id,
+                env!("CARGO_PKG_VERSION"),
+                "x86_64-pc-windows-msvc",
+                "windows-msvc",
+            )
+            .unwrap();
+        let zip = source.join(release.url.rsplit('/').next().unwrap());
+        let bytes = std::fs::read(&zip).unwrap();
+        assert_eq!(bytes.len() as u64, release.size);
+        assert_eq!(hex::encode(Sha256::digest(bytes)), release.sha256);
+        let dest = TestTempDir::new("x11-release");
+        std::fs::create_dir_all(dest.path()).unwrap();
+        let manifest = crate::native::package::verify_x11_release(&zip, dest.path());
+        assert_eq!(manifest.component_version, release.version);
+        assert_eq!(manifest.host_version, release.host_version);
+        assert_eq!(manifest.ipc_version, release.ipc_version);
+    }
 
     #[test]
     fn unpublished_catalog_is_distinct_from_network_failure() {

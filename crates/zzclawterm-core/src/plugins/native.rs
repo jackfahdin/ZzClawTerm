@@ -40,6 +40,12 @@ impl NativeComponentId {
         Self::Mtp,
         Self::Browser,
     ];
+    pub fn public_key(self) -> &'static str {
+        match self {
+            Self::X11 => "RWSuap150cv3exRYb7PM+d2rcMS5S8DPJZCnNu1kgTURsEDo4k3P4wuW",
+            _ => PUBLIC_KEY,
+        }
+    }
     pub fn supported(self) -> bool {
         if self == Self::X11 {
             return cfg!(all(windows, target_arch = "x86_64"));

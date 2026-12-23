@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 use crate::plugins::native::{MAX_ARCHIVE_BYTES, NativeComponentId};
 use crate::plugins::{ErrorCode, PluginError, PluginResult, validate_resource_path};
 
+pub const X11_CHANNEL: &str =
+    "https://github.com/jackfahdinfork/zzclawterm-plugins/releases/download/x11-ipc2";
 pub const INDEX_SCHEMA: u32 = 1;
 pub const MAX_INDEX_BYTES: u64 = 4 * 1024 * 1024;
 
@@ -98,13 +100,24 @@ impl NativeIndex {
         let mut identities = BTreeSet::new();
         for release in &self.releases {
             let url = url::Url::parse(&release.url).map_err(|_| invalid())?;
-            if url.scheme() != "https"
-                || url.host_str() != Some("downloads.zzclawterm.app")
+            let trusted = if release.component == NativeComponentId::X11 {
+                release.target == "x86_64-pc-windows-msvc"
+                    && release.runtime == "windows-msvc"
+                    && release.url
+                        == format!(
+                            "{X11_CHANNEL}/x11-{}-x86_64-pc-windows-msvc.zip",
+                            release.version
+                        )
+            } else {
+                url.host_str() == Some("downloads.zzclawterm.app")
+                    && url.path().starts_with("/native/v1/")
+            };
+            if !trusted
+                || url.scheme() != "https"
                 || !url.username().is_empty()
                 || url.password().is_some()
                 || url.port().is_some()
                 || url.fragment().is_some()
-                || !url.path().starts_with("/native/v1/")
                 || release.size == 0
                 || release.size > MAX_ARCHIVE_BYTES
                 || !valid_digest(&release.sha256)
@@ -209,6 +222,46 @@ mod tests {
                 )
                 .is_none()
         );
+    }
+
+    #[test]
+    fn x11_archive_is_bound_to_its_channel_platform_and_version() {
+        let mut item = release("1.1.0");
+        item.component = NativeComponentId::X11;
+        item.ipc_version = item.component.ipc_version();
+        item.host_version = ">=0.3.0, <0.4.0".into();
+        let url = format!(
+            "{}/x11-1.1.0-x86_64-pc-windows-msvc.zip",
+            super::X11_CHANNEL
+        );
+        item.url = url.clone();
+        let mut index = NativeIndex {
+            schema_version: 1,
+            releases: vec![item],
+        };
+        index.validate().unwrap();
+        assert!(
+            index
+                .select(
+                    NativeComponentId::X11,
+                    "0.3.0",
+                    "x86_64-pc-windows-msvc",
+                    "windows-msvc"
+                )
+                .is_some()
+        );
+        for bad in [
+            url.replace("jackfahdinfork", "another"),
+            url.replace("1.1.0", "1.1.1"),
+            url.replace("x11-ipc2", "latest"),
+            format!("{url}?redirect=1"),
+        ] {
+            index.releases[0].url = bad;
+            assert!(index.validate().is_err());
+        }
+        index.releases[0].url = url;
+        index.releases[0].component = NativeComponentId::Vnc;
+        assert!(index.validate().is_err());
     }
 
     #[test]
