@@ -56,6 +56,7 @@ pub(in crate::features) struct SettingsPanel {
     snapshot: Option<SettingsSnapshot>,
     x11_refresh: Option<gpui::Task<()>>,
     pub(super) x11_status: zzclawterm_x11::manager::ServerStatus,
+    pub(super) x11_listeners: Option<Vec<String>>,
     pub(super) x11_saved_options: Option<zzclawterm_x11::manager::LaunchOptions>,
     pub(in crate::features) settings: SettingsPresentation,
     pub(in crate::features) ai: AiSettingsPresentation,
@@ -175,6 +176,7 @@ impl SettingsPanel {
             snapshot: None,
             x11_refresh: None,
             x11_status: Default::default(),
+            x11_listeners: None,
             x11_saved_options: None,
             settings: SettingsPresentation::empty(cx),
             ai: AiSettingsPresentation::empty(cx),
@@ -247,6 +249,8 @@ impl SettingsPanel {
         {
             let app = self.app.clone();
             self.x11_refresh = Some(cx.spawn(async move |panel, cx| {
+                let mut last_probe: Option<(u16, std::time::Instant)> = None;
+                let mut listeners = None;
                 loop {
                     let Ok(Some(service)) =
                         app.read_with(cx, |app, cx| app.x11_manager_service(cx))
@@ -254,13 +258,40 @@ impl SettingsPanel {
                         break;
                     };
                     let status = service.manager.status();
+                    // The service controls refresh faster than the Windows network tables.
+                    match status.display_number() {
+                        None => {
+                            last_probe = None;
+                            listeners = None;
+                        }
+                        Some(display)
+                            if last_probe.is_none_or(|(previous, time)| {
+                                previous != display
+                                    || time.elapsed() >= std::time::Duration::from_secs(2)
+                            }) =>
+                        {
+                            let running = status.clone();
+                            listeners = cx
+                                .background_executor()
+                                .spawn(async move { running.listening_displays() })
+                                .await;
+                            if service.manager.status().display_number() != Some(display) {
+                                last_probe = None;
+                                continue;
+                            }
+                            last_probe = Some((display, std::time::Instant::now()));
+                        }
+                        Some(_) => {}
+                    }
                     let options = service.manager.options();
                     if panel
                         .update(cx, |panel, cx| {
                             if panel.x11_status != status
+                                || panel.x11_listeners != listeners
                                 || panel.x11_saved_options.as_ref() != Some(&options)
                             {
                                 panel.x11_status = status;
+                                panel.x11_listeners.clone_from(&listeners);
                                 panel.x11_saved_options = Some(options);
                                 cx.notify();
                             }

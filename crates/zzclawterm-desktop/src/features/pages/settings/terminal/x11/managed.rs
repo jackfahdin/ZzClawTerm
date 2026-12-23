@@ -7,7 +7,7 @@ use crate::features::pages::settings::{
 use crate::theme::ThemePalette;
 use gpui::{Context, Div, IntoElement, SharedString, div, prelude::*, px, rgb};
 use rust_i18n::t;
-use zzclawterm_core::x11::{X11Endpoint, X11Mode};
+use zzclawterm_core::x11::X11Mode;
 use zzclawterm_ui::icons::mono_icon;
 use zzclawterm_ui::presentation::forms::{
     SETTINGS_CONTROL_WIDTH_PX, SETTINGS_PREFERENCE_GROUP_INSET_PX, SettingsPreferenceRows,
@@ -171,6 +171,10 @@ impl SettingsPanel {
     fn x11_status_section(&self) -> impl IntoElement + use<> {
         let palette = self.theme_palette();
         let (label, color) = match &self.x11_status {
+            ServerStatus::NeverStarted => (
+                t!("settings.x11ServerStatusNeverStarted"),
+                palette.text_muted,
+            ),
             ServerStatus::Stopped => (t!("settings.x11ServerStatusNotRunning"), palette.text_muted),
             ServerStatus::Starting => (t!("settings.x11ServerStarting"), palette.link),
             ServerStatus::Stopping => (t!("settings.x11ServerStoppingService"), palette.warning),
@@ -179,32 +183,7 @@ impl SettingsPanel {
                 (t!("settings.x11ServerStatusStartedByApp"), palette.success)
             }
         };
-        let mut lines = vec![label.to_string()];
-        match &self.x11_status {
-            ServerStatus::Running {
-                endpoint,
-                options,
-                channels,
-            } => {
-                lines.push(match endpoint {
-                    X11Endpoint::Tcp { host, port } => {
-                        format!("DISPLAY :{} · {host}:{port}", port.saturating_sub(6000))
-                    }
-                    X11Endpoint::UnixSocket { path } => path.display().to_string(),
-                });
-                lines.push(t!("x11.channels", count = *channels).to_string());
-                lines.push(options.executable.as_ref().map_or_else(
-                    || t!("settings.x11ServerPathSelectDefault").to_string(),
-                    |path| path.display().to_string(),
-                ));
-            }
-            ServerStatus::Failed(error) => {
-                lines.push(crate::features::session::x11_service::error_message(*error))
-            }
-            _ => {}
-        }
-        lines.push(t!("x11.sharedDescription").to_string());
-        let tooltip: SharedString = lines.join("\n").into();
+        let tooltip = status_tooltip(&label, &self.x11_status, self.x11_listeners.as_deref());
         let body = settings_preference_rows(palette)
             .child(
                 div()
@@ -234,16 +213,13 @@ impl SettingsPanel {
         let next_args = next.arguments();
         let mut show_next = true;
         let mut restart = false;
-        if let ServerStatus::Running {
-            options, endpoint, ..
-        } = &self.x11_status
-        {
+        if let ServerStatus::Running { options, .. } = &self.x11_status {
             let current = options.arguments();
             show_next = current != next_args;
             restart = show_next || options.executable != next.executable;
             let mut current = current.join(" ");
-            if let X11Endpoint::Tcp { port, .. } = endpoint {
-                current = format!(":{} {current}", port.saturating_sub(6000));
+            if let Some(display) = self.x11_status.display_number() {
+                current = format!(":{display} {current}");
             }
             args = args.child(self.x11_arguments_row(
                 "x11-active",
@@ -496,6 +472,33 @@ impl SettingsPanel {
     }
 }
 
+fn status_tooltip(
+    label: &str,
+    status: &ServerStatus,
+    listeners: Option<&[String]>,
+) -> SharedString {
+    let mut lines = vec![label.to_owned()];
+    if let Some(display) = status.display_number() {
+        lines.push(format!(
+            "{}: {display}",
+            t!("settings.x11ServerDisplayLabel")
+        ));
+        lines.push(String::new());
+        lines.push(t!("settings.x11ServerListening").to_string());
+        match listeners {
+            None => lines.push(t!("settings.x11ServerListenersUnknown").to_string()),
+            Some([]) => lines.push(t!("settings.x11ServerNoListeners").to_string()),
+            Some(addresses) => {
+                lines.extend_from_slice(addresses);
+                lines.push(t!("settings.x11ServerFirewallHint").to_string());
+            }
+        }
+    } else if let ServerStatus::Failed(error) = status {
+        lines.push(crate::features::session::x11_service::error_message(*error));
+    }
+    lines.join("\n").into()
+}
+
 fn caption(color: u32, text: impl Into<SharedString>) -> Div {
     div()
         .min_w_0()
@@ -518,4 +521,47 @@ fn program_name(
         .truncate()
         .id(id)
         .tooltip(move |window, cx| ZzClawTooltip::new(path.clone()).build(window, cx))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::status_tooltip;
+    use rust_i18n::t;
+    use zzclawterm_core::x11::X11Endpoint;
+    use zzclawterm_x11::manager::ServerStatus;
+
+    #[test]
+    fn x11_tooltip_separates_display_number_and_listeners_and_drops_stale_addresses() {
+        zzclawterm_i18n::preload().unwrap();
+        let running = ServerStatus::Running {
+            endpoint: X11Endpoint::Tcp {
+                host: "127.0.0.1".into(),
+                port: 6000,
+            },
+            options: Default::default(),
+            channels: 2,
+        };
+        let addresses = [
+            "127.0.0.1:0.0 (Loopback)".to_owned(),
+            "192.0.2.5:0.0 (Ethernet)".to_owned(),
+        ];
+        let tooltip = status_tooltip("running", &running, Some(&addresses));
+        let lines: Vec<_> = tooltip.lines().collect();
+        assert_eq!(
+            lines[1],
+            format!("{}: 0", t!("settings.x11ServerDisplayLabel"))
+        );
+        assert_eq!(lines[2], "");
+        assert_eq!(lines[3], t!("settings.x11ServerListening"));
+        assert_eq!(&lines[4..6], &addresses);
+        assert_eq!(lines.last().unwrap(), &t!("settings.x11ServerFirewallHint"));
+        let unknown = status_tooltip("running", &running, None);
+        let empty = status_tooltip("running", &running, Some(&[]));
+        assert!(unknown.ends_with(t!("settings.x11ServerListenersUnknown").as_ref()));
+        assert!(empty.ends_with(t!("settings.x11ServerNoListeners").as_ref()));
+        assert_eq!(
+            status_tooltip("stopped", &ServerStatus::Stopped, Some(&addresses)).as_ref(),
+            "stopped"
+        );
+    }
 }

@@ -13,6 +13,7 @@ pub use zzclawterm_native_protocol::x11::LaunchOptions;
 #[derive(Clone, Default, PartialEq, Eq)]
 pub enum ServerStatus {
     #[default]
+    NeverStarted,
     Stopped,
     Starting,
     Stopping,
@@ -22,6 +23,26 @@ pub enum ServerStatus {
         options: LaunchOptions,
         channels: usize,
     },
+}
+
+impl ServerStatus {
+    pub fn display_number(&self) -> Option<u16> {
+        match self {
+            Self::Running {
+                endpoint: X11Endpoint::Tcp { port, .. },
+                ..
+            } => port.checked_sub(6000),
+            _ => None,
+        }
+    }
+
+    /// Blocking OS query. None indicates unavailable data, not an empty listener list.
+    pub fn listening_displays(&self) -> Option<Vec<String>> {
+        #[cfg(windows)]
+        return crate::listeners::query(self.display_number()?).ok();
+        #[cfg(not(windows))]
+        None
+    }
 }
 
 type Reply = oneshot::Sender<Result<X11ChannelConnection, X11Error>>;
@@ -203,7 +224,11 @@ impl X11ServerManager {
                 channels: state.active,
             };
         }
-        state.failure.map(ServerStatus::Failed).unwrap_or_default()
+        match state.failure {
+            Some(error) => ServerStatus::Failed(error),
+            None if state.generation == 0 => ServerStatus::NeverStarted,
+            None => ServerStatus::Stopped,
+        }
     }
     /// The supervisor reaps the previous generation before accepting another start.
     pub fn request_stop(&self) {
@@ -470,6 +495,10 @@ mod tests {
     #[test]
     fn last_channel_leaves_the_server_available_until_explicit_stop() {
         let manager = X11ServerManager::new();
+        assert!(matches!(
+            manager.status(),
+            crate::manager::ServerStatus::NeverStarted
+        ));
         let process = Process::new();
         let child = process.clone();
         let first = block_on(manager.acquire(move |_| Ok(child.connection()))).unwrap();

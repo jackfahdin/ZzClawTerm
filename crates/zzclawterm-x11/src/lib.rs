@@ -1,4 +1,6 @@
 //! Blocking platform adapter. Callers schedule preparation off the UI thread.
+#[cfg(any(windows, test))]
+mod listeners;
 mod managed;
 pub mod manager;
 mod process;
