@@ -136,16 +136,16 @@ The command is sent as terminal input after login, so it behaves exactly like ty
 
 ### X11 forwarding
 
-X11 forwarding displays remote graphical applications through SSH. Enable it in the SSH connection and select a local server under **Settings → Terminal**:
+X11 forwarding displays remote graphical applications through SSH. Enable it in the SSH connection and select a local server under **Settings → Terminal → X11**:
 
-- **Windows x64**: Automatic mode can download the official **X11 Server** component (VcXsrv). Each SSH session owns an independent instance, stopped when the session closes. Availability requires an officially signed component release; if unavailable, you can continue with ordinary SSH.
+- **Windows x64**: Automatic mode can download the official **X11 Server** component (ZzXsrv). SSH sessions share a managed instance until you stop it or quit the application. Availability requires an officially signed component release; if unavailable, you can continue with ordinary SSH.
 - **macOS**: Install XQuartz yourself. Automatic mode detects it and starts it when needed; ZzClawTerm does not install or terminate the system service.
 - **Linux**: Reuses the desktop Xorg/Xwayland through DISPLAY and XAUTHORITY. Missing services produce an actionable error.
 - **External mode**: Manage your own X server. Existing nonempty Local X11 DISPLAY settings retain priority in Automatic mode. Windows ARM64 currently uses external mode.
 
-Managed Windows instances disable system clipboard integration by default. Enable it in settings for new instances. Separate instances are not OS sandboxes; system and external servers share their desktop and trust boundary. Only enable forwarding for trusted remote hosts. The multiplex-session action creates an independent SSH connection when X11 is enabled.
+Managed Windows instances disable system clipboard integration by default. Enable it in settings for new instances. Applications on the same X server share a desktop and trust boundary. Only enable forwarding for trusted remote hosts. The multiplex-session action creates an independent SSH connection when X11 is enabled.
 
-The remote server needs `X11Forwarding yes` in `sshd_config` and an installed `xauth`. Do not override the remote DISPLAY assigned by SSH. Managed components enforce authentication and loopback listeners; they never use `-ac`.
+The remote server needs `X11Forwarding yes` in `sshd_config` and an installed `xauth`. Do not override the remote DISPLAY assigned by SSH. The Windows X11 component 1.1.1 listens on all IPv4 interfaces and requires Xauthority authentication. It does not use `-ac`. Hover over the X Server status icon to see the listening addresses.
 
 Manage installation, enablement, removal and manual updates in Plugins. If X11 preparation fails, **Continue without X11** opens ordinary SSH without changing the saved connection setting.
 

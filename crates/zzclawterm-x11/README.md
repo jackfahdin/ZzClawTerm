@@ -17,7 +17,7 @@ Linux、macOS 和 Windows ARM64 的 X11 页只提供系统或外部显示服务�
 
 ## 认证与回收
 
-每个启用 X11 的 SSH 标签页使用独立连接。转发前先校验该会话的临时凭据，再替换为本地显示服务的凭据。外部服务只查询对应 DISPLAY 的认证信息。托管服务使用私有 Xauthority 文件和 Windows 作业对象。正式组件中的 ZzXsrv 只监听本机回环地址，自定义程序的监听范围由程序本身决定。
+每个启用 X11 的 SSH 标签页使用独立连接。转发前先校验该会话的临时凭据，再替换为本地显示服务的凭据。外部服务只查询对应 DISPLAY 的认证信息。托管服务使用私有 Xauthority 文件和 Windows 作业对象。X11 组件 1.1.1 中的 ZzXsrv 监听所有 IPv4 网卡。局域网访问还需要防火墙放行和有效的 Xauthority 凭据。自定义程序的监听范围由程序本身决定。
 
 同一托管服务上的图形程序共享桌面，彼此并不隔离。剪贴板默认关闭。即使所有图形通道都已关闭，托管服务也会继续运行，直到手动停止或退出应用。服务异常退出后，下次有效请求可以重新启动。
 
@@ -25,7 +25,7 @@ Linux、macOS 和 Windows ARM64 的 X11 页只提供系统或外部显示服务�
 
 使用与应用匹配的 IPC v2 Helper。将 ZzXsrv 便携包解压到 Helper 旁边的 `vcxsrv` 子目录，确保其中直接包含 `vcxsrv.exe`、`xkbcomp.exe`、DLL、字体和 `xkbdata`。已有联调包解压后即为此结构，无需通过插件页导入。
 
-X11 组件 1.1.0 使用 [ZzXsrv v21.1.16.3](https://github.com/jackfahdin/ZzXsrv/tree/v21.1.16.3)。本地联调也请使用这一版；旧版 21.1.16.2 不含仅监听回环地址的补丁。
+X11 组件 1.1.1 使用 [ZzXsrv v21.1.16.2](https://github.com/jackfahdin/ZzXsrv/tree/v21.1.16.2)。本地联调也请使用这一版。
 
 完全退出应用，在 Helper 所在目录打开 PowerShell，将第二行替换为实际的应用路径：
 
