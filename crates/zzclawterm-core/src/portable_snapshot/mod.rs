@@ -306,6 +306,11 @@ const DEVICE_LOCAL_TERMINAL_FIELDS: &[&str] = &[
     "x11_display",
     "x11_mode",
     "x11_clipboard",
+    "x11_server_options",
+    "x11_server_tray_icon",
+    "x11_server_autostart",
+    "x11_server_on_demand",
+    "x11_server_path",
 ];
 
 const DEVICE_LOCAL_TRANSFER_FIELDS: &[&str] =

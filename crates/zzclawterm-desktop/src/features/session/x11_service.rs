@@ -262,7 +262,7 @@ impl X11Service {
             }
             Err(_) => return Err(X11Error::Startup),
         };
-        let result = zzclawterm_x11::start_managed(launch, context.clipboard(), &|| {
+        let result = zzclawterm_x11::start_managed(launch, context.options(), &|| {
             context.shutting_down() || (!installed && !context.has_waiters())
         });
         if installed && result.is_ok() && context.needs_retry() {

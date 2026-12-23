@@ -498,6 +498,14 @@ pub struct AppSettingsSummary {
     pub x11_mode: crate::x11::X11Mode,
     #[serde(default)]
     pub x11_clipboard: bool,
+    #[serde(default = "default_true")]
+    pub x11_primary: bool,
+    #[serde(default = "default_true")]
+    pub x11_native_opengl: bool,
+    #[serde(default = "default_true")]
+    pub x11_server_tray_icon: bool,
+    #[serde(default)]
+    pub x11_dpi: u16,
     pub terminal_scrollback_lines: u32,
     #[serde(default = "default_true")]
     pub terminal_bell_enabled: bool,
@@ -902,6 +910,20 @@ pub fn normalize_terminal_scrollback_lines(lines: u32) -> u32 {
 }
 
 impl AppSettingsSummary {
+    pub fn x11_launch_options(&self) -> zzclawterm_native_protocol::x11::LaunchOptions {
+        zzclawterm_native_protocol::x11::LaunchOptions {
+            clipboard: self.x11_clipboard,
+            primary: self.x11_primary,
+            native_opengl: self.x11_native_opengl,
+            tray_icon: self.x11_server_tray_icon,
+            dpi: match self.x11_dpi {
+                48..=768 => self.x11_dpi,
+                _ => 0,
+            },
+            executable: None,
+        }
+    }
+
     /// Zero requests unlimited history. The grid grows on demand up to its index limit.
     pub fn terminal_scrollback_limit(&self) -> usize {
         match normalize_terminal_scrollback_lines(self.terminal_scrollback_lines) {
@@ -947,6 +969,10 @@ impl Default for AppSettingsSummary {
             x11_display: String::new(),
             x11_mode: Default::default(),
             x11_clipboard: false,
+            x11_primary: true,
+            x11_native_opengl: true,
+            x11_server_tray_icon: true,
+            x11_dpi: 0,
             terminal_scrollback_lines: 5000,
             terminal_bell_enabled: true,
             terminal_tab_bell_enabled: true,

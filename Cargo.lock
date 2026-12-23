@@ -8171,7 +8171,7 @@ dependencies = [
 [[package]]
 name = "zzclawterm-native-protocol"
 version = "1.0.0"
-source = "git+https://github.com/jackfahdinfork/zzclawterm-plugins?rev=72bb9feea0dcb3c302fd34d28416447d4f87d3c4#72bb9feea0dcb3c302fd34d28416447d4f87d3c4"
+source = "git+https://github.com/jackfahdinfork/zzclawterm-plugins?rev=729930a556e82a060d3e56c3f110faaa53756da8#729930a556e82a060d3e56c3f110faaa53756da8"
 dependencies = [
  "serde",
  "serde_json",

@@ -10571,6 +10571,36 @@ fn keyword_match_options_and_theme_backgrounds_survive_storage_and_native_backup
 }
 
 #[test]
+fn legacy_x11_options_survive_without_trusting_an_imported_executable() {
+    let dir = unique_temp_dir("x11-legacy-options");
+    let store = ConnectionStore::open(&dir).unwrap();
+    store.save_settings_value(&serde_json::json!({"terminal":{
+        "x11_server_path":"untrusted.exe","x11_server_tray_icon":false,
+        "x11_server_options":{"dpi":144,"clipboard":true,"primary":false,"native_opengl":false,"future":123}
+    }})).unwrap();
+    let mut summary = store.load_app_settings_summary().unwrap();
+    let options = summary.x11_launch_options();
+    assert!(options.clipboard && !options.primary && !options.native_opengl && !options.tray_icon);
+    assert_eq!(options.dpi, 144);
+    assert!(options.executable.is_none());
+    summary.x11_dpi = 192;
+    summary.x11_clipboard = false;
+    let saved = store.save_terminal_settings(&summary).unwrap();
+    assert_eq!(saved.x11_dpi, 192);
+    assert!(!saved.x11_clipboard);
+    let mut value = store.load_settings_value().unwrap();
+    assert_eq!(value["terminal"]["x11_server_options"]["future"], 123);
+    zzclawterm_core::portable_snapshot::project_sync_settings(&mut value);
+    for key in [
+        "x11_server_path",
+        "x11_server_options",
+        "x11_server_tray_icon",
+    ] {
+        assert!(value["terminal"].get(key).is_none());
+    }
+}
+
+#[test]
 fn x11_settings_preserve_legacy_display_and_stay_device_local() {
     use zzclawterm_core::portable_snapshot::{
         preserve_device_local_sync_settings, project_sync_settings,

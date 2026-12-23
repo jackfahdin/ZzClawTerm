@@ -32,6 +32,49 @@ use zzclawterm_core::{
     default_search_engines, normalize_panel_open_mode,
 };
 
+fn write_x11_settings(value: &mut serde_json::Value, settings: &AppSettingsSummary) {
+    set_nested_json_string(
+        value,
+        &["terminal", "x11_display"],
+        settings.x11_display.clone(),
+    );
+    set_nested_json_string(
+        value,
+        &["terminal", "x11_mode"],
+        settings.x11_mode.as_str().to_owned(),
+    );
+    set_nested_json_bool(
+        value,
+        &["terminal", "x11_clipboard"],
+        settings.x11_clipboard,
+    );
+
+    set_nested_json_bool(
+        value,
+        &["terminal", "x11_server_tray_icon"],
+        settings.x11_server_tray_icon,
+    );
+    let group = ["terminal", "x11_server_options"];
+    if json_path(value, &group).is_some_and(|raw| !raw.is_object()) {
+        return;
+    }
+    for (key, enabled) in [
+        ("clipboard", settings.x11_clipboard),
+        ("primary", settings.x11_primary),
+        ("native_opengl", settings.x11_native_opengl),
+    ] {
+        let path = ["terminal", "x11_server_options", key];
+        if json_path(value, &path).is_none_or(|raw| raw.is_boolean()) {
+            set_nested_json_bool(value, &path, enabled);
+        }
+    }
+    let path = ["terminal", "x11_server_options", "dpi"];
+    if json_path(value, &path).is_none_or(|raw| raw.as_u64().is_some_and(|n| n <= u16::MAX as u64))
+    {
+        set_nested_json_value(value, &path, settings.x11_dpi.into());
+    }
+}
+
 /// Read-only provenance for startup; never serialized into user settings.
 #[derive(Debug, Clone)]
 pub struct WorkspaceStartupRestore {
@@ -280,7 +323,23 @@ impl ConnectionStore {
                 &["terminal", "x11_mode"],
                 "auto",
             )),
-            x11_clipboard: json_bool(&value, &["terminal", "x11_clipboard"], false),
+            x11_clipboard: json_bool(
+                &value,
+                &["terminal", "x11_clipboard"],
+                json_bool(
+                    &value,
+                    &["terminal", "x11_server_options", "clipboard"],
+                    false,
+                ),
+            ),
+            x11_primary: json_bool(&value, &["terminal", "x11_server_options", "primary"], true),
+            x11_native_opengl: json_bool(
+                &value,
+                &["terminal", "x11_server_options", "native_opengl"],
+                true,
+            ),
+            x11_dpi: json_u16(&value, &["terminal", "x11_server_options", "dpi"], 0),
+            x11_server_tray_icon: json_bool(&value, &["terminal", "x11_server_tray_icon"], true),
             terminal_scrollback_lines: normalize_terminal_scrollback_lines(json_u32(
                 &value,
                 &["terminal", "scrollback_lines"],
@@ -1614,21 +1673,7 @@ impl ConnectionStore {
         } else {
             remove_nested_json_value(&mut value, &["appearance", "font_smoothing"]);
         }
-        set_nested_json_string(
-            &mut value,
-            &["terminal", "x11_display"],
-            settings.x11_display.clone(),
-        );
-        set_nested_json_string(
-            &mut value,
-            &["terminal", "x11_mode"],
-            settings.x11_mode.as_str().to_owned(),
-        );
-        set_nested_json_bool(
-            &mut value,
-            &["terminal", "x11_clipboard"],
-            settings.x11_clipboard,
-        );
+        write_x11_settings(&mut value, settings);
         self.save_settings_value(&value)?;
         self.load_app_settings_summary()
     }
@@ -1670,21 +1715,7 @@ impl ConnectionStore {
                 set_nested_json_bool(&mut value, &path, enabled);
             }
         }
-        set_nested_json_string(
-            &mut value,
-            &["terminal", "x11_display"],
-            settings.x11_display.clone(),
-        );
-        set_nested_json_string(
-            &mut value,
-            &["terminal", "x11_mode"],
-            settings.x11_mode.as_str().to_owned(),
-        );
-        set_nested_json_bool(
-            &mut value,
-            &["terminal", "x11_clipboard"],
-            settings.x11_clipboard,
-        );
+        write_x11_settings(&mut value, settings);
         set_nested_json_value(
             &mut value,
             &["terminal", "scrollback_lines"],

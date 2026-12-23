@@ -37,7 +37,7 @@ impl Drop for Lifetime {
 
 pub fn start_managed(
     launch: NativeLaunch,
-    clipboard: bool,
+    options: x11::LaunchOptions,
     cancelled: &(impl Fn() -> bool + ?Sized),
 ) -> Result<X11Connection, X11Error> {
     if !cfg!(all(windows, target_arch = "x86_64")) {
@@ -64,7 +64,7 @@ pub fn start_managed(
                 }
             }
             let _stopped = MarkStopped(alive);
-            let result = supervise(launch, clipboard, &stopped, &ready_tx);
+            let result = supervise(launch, options, &stopped, &ready_tx);
             if let Err(error) = result {
                 let _ = ready_tx.try_send(Err(error));
             }
@@ -98,7 +98,7 @@ pub fn start_managed(
 
 fn supervise(
     launch: NativeLaunch,
-    clipboard: bool,
+    options: x11::LaunchOptions,
     stopped: &mpsc::Receiver<()>,
     ready: &mpsc::SyncSender<Result<X11Connection, X11Error>>,
 ) -> Result<(), X11Error> {
@@ -118,7 +118,7 @@ fn supervise(
         &mut input,
         &x11::Command::Start {
             version: X11_PROTOCOL_VERSION,
-            clipboard,
+            options,
         },
     )
     .map_err(|_| X11Error::Protocol)?;
@@ -255,7 +255,8 @@ mod tests {
             let (stop, stopped) = mpsc::sync_channel(1);
             let (ready, _events) = mpsc::sync_channel(1);
             let started = Instant::now();
-            let worker = std::thread::spawn(move || supervise(launch, false, &stopped, &ready));
+            let worker =
+                std::thread::spawn(move || supervise(launch, Default::default(), &stopped, &ready));
             while !pid_file.exists() {
                 assert!(started.elapsed() < Duration::from_secs(5));
                 std::thread::sleep(Duration::from_millis(10));

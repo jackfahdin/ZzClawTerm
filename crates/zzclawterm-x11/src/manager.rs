@@ -7,6 +7,23 @@ use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::time::{Duration, Instant};
 use zzclawterm_core::x11::{X11ChannelConnection, X11Connection, X11Error};
 
+use zzclawterm_core::x11::X11Endpoint;
+use zzclawterm_native_protocol::x11::LaunchOptions;
+
+#[derive(Clone, Default, PartialEq, Eq)]
+pub enum ServerStatus {
+    #[default]
+    Stopped,
+    Starting,
+    Stopping,
+    Failed(X11Error),
+    Running {
+        endpoint: X11Endpoint,
+        options: LaunchOptions,
+        channels: usize,
+    },
+}
+
 const IDLE_TIMEOUT: Duration = Duration::from_secs(300);
 type Reply = oneshot::Sender<Result<X11ChannelConnection, X11Error>>;
 type Starter = Box<dyn FnOnce(StartContext) -> Result<X11Connection, X11Error> + Send>;
@@ -21,7 +38,10 @@ struct State {
     starting: bool,
     shutting_down: bool,
     stopped: bool,
-    clipboard: bool,
+    stopping: bool,
+    options: LaunchOptions,
+    running_options: Option<LaunchOptions>,
+    failure: Option<X11Error>,
 }
 struct Shared {
     state: Mutex<State>,
@@ -36,10 +56,12 @@ pub struct StartContext {
     shared: Arc<Shared>,
     active: Arc<AtomicBool>,
     committed: Arc<AtomicBool>,
+    options: LaunchOptions,
 }
 impl StartContext {
     pub fn shutting_down(&self) -> bool {
-        !self.active.load(Ordering::Acquire) || self.shared.state.lock().unwrap().shutting_down
+        let state = self.shared.state.lock().unwrap();
+        !self.active.load(Ordering::Acquire) || state.shutting_down || state.stopping
     }
     pub fn has_waiters(&self) -> bool {
         self.shared
@@ -59,6 +81,7 @@ impl StartContext {
         let state = self.shared.state.lock().unwrap();
         if !self.active.load(Ordering::Acquire)
             || state.shutting_down
+            || state.stopping
             || !state.pending.iter().any(|reply| !reply.is_canceled())
         {
             return false;
@@ -78,8 +101,8 @@ impl StartContext {
             .iter()
             .any(|reply| reply.is_canceled())
     }
-    pub fn clipboard(&self) -> bool {
-        self.shared.state.lock().unwrap().clipboard
+    pub fn options(&self) -> LaunchOptions {
+        self.options.clone()
     }
 }
 
@@ -111,7 +134,10 @@ impl X11ServerManager {
                     starting: false,
                     shutting_down: false,
                     stopped: true,
-                    clipboard: false,
+                    stopping: false,
+                    options: LaunchOptions::default(),
+                    running_options: None,
+                    failure: None,
                 }),
                 changed: Condvar::new(),
                 idle_timeout,
@@ -127,7 +153,7 @@ impl X11ServerManager {
     ) -> BoxFuture<'static, Result<X11ChannelConnection, X11Error>> {
         let (reply, receive) = oneshot::channel();
         let mut state = self.shared.state.lock().unwrap();
-        if state.shutting_down {
+        if state.shutting_down || state.stopping {
             let _ = reply.send(Err(X11Error::Cancelled));
         } else if state.connection.as_ref().is_some_and(alive) {
             let connection = lease(&self.shared, &mut state);
@@ -163,8 +189,41 @@ impl X11ServerManager {
         Box::pin(async move { receive.await.unwrap_or(Err(X11Error::Cancelled)) })
     }
     /// Settings affect the next start, never a running server.
-    pub fn set_clipboard(&self, enabled: bool) {
-        self.shared.state.lock().unwrap().clipboard = enabled;
+    pub fn set_options(&self, mut options: LaunchOptions) {
+        let mut state = self.shared.state.lock().unwrap();
+        // Executable approval is local to this process, never restored from a backup.
+        options.executable = state.options.executable.take();
+        state.options = options;
+    }
+    pub fn choose_executable(&self, path: Option<std::path::PathBuf>) {
+        self.shared.state.lock().unwrap().options.executable = path;
+    }
+    pub fn options(&self) -> LaunchOptions {
+        self.shared.state.lock().unwrap().options.clone()
+    }
+    pub fn status(&self) -> ServerStatus {
+        let state = self.shared.state.lock().unwrap();
+        if state.stopping {
+            return ServerStatus::Stopping;
+        }
+        if state.starting || state.starter.is_some() {
+            return ServerStatus::Starting;
+        }
+        if let (Some(connection), Some(options)) = (&state.connection, &state.running_options) {
+            return ServerStatus::Running {
+                endpoint: connection.endpoint.clone(),
+                options: options.clone(),
+                channels: state.active,
+            };
+        }
+        state.failure.map(ServerStatus::Failed).unwrap_or_default()
+    }
+    /// The supervisor reaps the previous generation before accepting another start.
+    pub fn request_stop(&self) {
+        let mut state = self.shared.state.lock().unwrap();
+        state.failure = None;
+        state.stopping = !state.stopped;
+        self.shared.changed.notify_all();
     }
     pub fn is_running(&self) -> bool {
         self.shared
@@ -243,7 +302,10 @@ fn supervise(shared: Arc<Shared>) {
     loop {
         let mut state = shared.state.lock().unwrap();
         state.pending.retain(|reply| !reply.is_canceled());
-        if state.shutting_down {
+        if state.shutting_down || state.stopping {
+            state.generation += 1;
+            state.active = 0;
+            state.running_options = None;
             state.starter = None;
             for reply in state.pending.drain(..) {
                 let _ = reply.send(Err(X11Error::Cancelled));
@@ -253,7 +315,9 @@ fn supervise(shared: Arc<Shared>) {
             if let Some(connection) = connection {
                 stop(connection);
             }
-            shared.state.lock().unwrap().stopped = true;
+            let mut state = shared.state.lock().unwrap();
+            state.stopping = false;
+            state.stopped = true;
             shared.changed.notify_all();
             return;
         }
@@ -264,6 +328,7 @@ fn supervise(shared: Arc<Shared>) {
                         >= shared.idle_timeout)
         }) {
             let connection = state.connection.take().unwrap();
+            state.running_options = None;
             state.generation += 1;
             state.active = 0;
             drop(state);
@@ -277,12 +342,15 @@ fn supervise(shared: Arc<Shared>) {
                 continue;
             }
             state.starting = true;
+            state.failure = None;
+            let options = state.options.clone();
             drop(state);
             let active = Arc::new(AtomicBool::new(true));
             let context = StartContext {
                 shared: shared.clone(),
                 active: active.clone(),
                 committed: Arc::new(AtomicBool::new(false)),
+                options: options.clone(),
             };
             let result =
                 std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| starter(context)))
@@ -292,7 +360,8 @@ fn supervise(shared: Arc<Shared>) {
             state.starting = false;
             let replies = std::mem::take(&mut state.pending);
             match result {
-                Ok(connection) if !state.shutting_down => {
+                Ok(connection) if !state.shutting_down && !state.stopping => {
+                    state.running_options = Some(options);
                     state.generation += 1;
                     state.active = 0;
                     state.idle_since = (shared.now)();
@@ -308,6 +377,12 @@ fn supervise(shared: Arc<Shared>) {
                     }
                 }
                 result => {
+                    if let Err(error) = &result
+                        && *error != X11Error::Cancelled
+                        && !state.stopping
+                    {
+                        state.failure = Some(*error);
+                    }
                     drop(state);
                     let error = match result {
                         Ok(connection) => {
@@ -517,16 +592,47 @@ mod tests {
         manager.shutdown();
     }
     #[test]
+    fn manual_stop_cancels_late_start_and_allows_a_clean_restart() {
+        let manager = X11ServerManager::new();
+        let process = Process::new();
+        let child = process.clone();
+        let (tx, rx) = mpsc::channel();
+        let start = manager.acquire(move |context| {
+            tx.send(()).unwrap();
+            until(|| context.cancelled());
+            Ok(child.connection())
+        });
+        rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        manager.request_stop();
+        assert!(matches!(block_on(start), Err(X11Error::Cancelled)));
+        until(|| manager.status() == crate::manager::ServerStatus::Stopped);
+        assert!(process.reaped.load(Ordering::Acquire));
+        let first = block_on(manager.acquire(|_| Ok(Process::new().connection()))).unwrap();
+        manager.request_stop();
+        until(|| manager.status() == crate::manager::ServerStatus::Stopped);
+        let _second = block_on(manager.acquire(|_| Ok(Process::new().connection()))).unwrap();
+        drop(first);
+        assert!(matches!(
+            manager.status(),
+            crate::manager::ServerStatus::Running { channels: 1, .. }
+        ));
+        manager.shutdown();
+    }
+
+    #[test]
     fn changing_clipboard_does_not_restart_a_running_instance() {
         let manager = X11ServerManager::new();
         let process = Process::new();
         let child = process.clone();
         let first = block_on(manager.acquire(move |context| {
-            assert!(!context.clipboard());
+            assert!(!context.options().clipboard);
             Ok(child.connection())
         }))
         .unwrap();
-        manager.set_clipboard(true);
+        manager.set_options(zzclawterm_native_protocol::x11::LaunchOptions {
+            clipboard: true,
+            ..Default::default()
+        });
         let second =
             block_on(manager.acquire(|_| panic!("clipboard must not restart an active server")))
                 .unwrap();
@@ -535,7 +641,7 @@ mod tests {
         let replacement = Process::new();
         let child = replacement.clone();
         let third = block_on(manager.acquire(move |context| {
-            assert!(context.clipboard());
+            assert!(context.options().clipboard);
             Ok(child.connection())
         }))
         .unwrap();
