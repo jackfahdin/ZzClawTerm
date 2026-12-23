@@ -16,7 +16,7 @@ pub const MAX_PAYLOAD_BYTES: u64 = 1024 * 1024 * 1024;
 pub const MAX_FILES: usize = 4096;
 pub const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 pub const TARGET: &str = env!("ZZCLAWTERM_COMPONENT_TARGET");
-pub const PUBLIC_KEY: &str = "RWSZPSpWBhqvgoiKJDtMwSvT1VUNZFVd4bU6qiNFGMYMAcM91M5b1bSb";
+pub const PUBLIC_KEY: &str = "RWSOwyBWW/QzurbLU+TGiVlE8jSC5PLQbE+oa1BjggaDec2F2IPbP1la";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

@@ -394,7 +394,7 @@ fn github_release_redirect(url: &reqwest::Url) -> bool {
         && url.path().starts_with("/github-production-release-asset/")
 }
 
-fn client(id: NativeComponentId) -> PluginResult<reqwest::blocking::Client> {
+fn client() -> PluginResult<reqwest::blocking::Client> {
     // Blocking Response::read applies this timeout to each read. The async
     // read_timeout wrapper requires a Tokio reactor on the polling thread,
     // whereas our component worker intentionally uses ordinary blocking I/O.
@@ -402,17 +402,13 @@ fn client(id: NativeComponentId) -> PluginResult<reqwest::blocking::Client> {
         .user_agent(concat!("zzclawterm-app/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(15))
-        .redirect(if id == NativeComponentId::X11 {
-            reqwest::redirect::Policy::custom(|attempt| {
-                if attempt.previous().len() == 1 && github_release_redirect(attempt.url()) {
-                    attempt.follow()
-                } else {
-                    attempt.error("Untrusted X11 release redirect")
-                }
-            })
-        } else {
-            reqwest::redirect::Policy::none()
-        })
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() == 1 && github_release_redirect(attempt.url()) {
+                attempt.follow()
+            } else {
+                attempt.error("Untrusted native release redirect")
+            }
+        }))
         .build()
         .map_err(|_| io_error())
 }
@@ -485,7 +481,7 @@ fn change(
             let source = match action {
                 NativeAction::Import(source) => source,
                 _ => {
-                    let mut response = client(id)?
+                    let mut response = client()?
                         .get(&release.as_ref().ok_or_else(io_error)?.url)
                         .send()
                         .and_then(|r| r.error_for_status())
@@ -666,7 +662,7 @@ mod tests {
             );
             stream.write_all(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n4\r\ntest\r\n0\r\n\r\n").unwrap();
         });
-        let mut response = super::client(zzclawterm_core::plugins::native::NativeComponentId::Vnc)
+        let mut response = super::client()
             .unwrap()
             .get(format!("http://{address}/"))
             .send()

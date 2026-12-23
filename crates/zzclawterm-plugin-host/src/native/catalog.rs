@@ -15,8 +15,6 @@ struct Envelope {
     signature: String,
 }
 
-const INDEX: &str = "https://downloads.zzclawterm.app/native/v1/index.json";
-
 pub(super) fn network_error() -> PluginError {
     PluginError::new(
         ErrorCode::NativeNetwork,
@@ -38,13 +36,12 @@ fn check_status(status: reqwest::StatusCode) -> PluginResult<()> {
 }
 
 fn download(
-    id: NativeComponentId,
     url: &str,
     limit: u64,
     cancel: &impl Fn() -> PluginResult<()>,
 ) -> PluginResult<Vec<u8>> {
     cancel()?;
-    let mut response = client(id)?.get(url).send().map_err(|_| network_error())?;
+    let mut response = client()?.get(url).send().map_err(|_| network_error())?;
     check_status(response.status())?;
     if response.content_length().is_some_and(|size| size > limit) {
         return Err(io_error());
@@ -71,27 +68,19 @@ pub(super) fn select(
     // Components are installed in the user registry, independently of ownership
     // of the application executable (including distribution-managed installs).
     // One object binds index bytes and signature, avoiding a two-object publish race.
-    let channel;
-    let index_url = if id == NativeComponentId::X11 {
-        channel = format!(
-            "{}/index.json",
-            zzclawterm_core::plugins::native::catalog::X11_CHANNEL
-        );
-        channel.as_str()
-    } else if id == NativeComponentId::Browser {
-        "https://downloads.zzclawterm.app/native/v1/browser/index.json"
-    } else if id == NativeComponentId::Mtp {
-        "https://downloads.zzclawterm.app/native/v1/mtp/index.json"
-    } else {
-        INDEX
-    };
-    let bytes = download(id, index_url, MAX_INDEX_BYTES, cancel)?;
+    let bytes = download(&id.index_url(), MAX_INDEX_BYTES, cancel)?;
     let envelope: Envelope = serde_json::from_slice(&bytes).map_err(|_| io_error())?;
     let index = parse(
         envelope.index.as_bytes(),
         envelope.signature.as_bytes(),
         id.public_key(),
     )?;
+    if index.releases.iter().any(|entry| entry.component != id) {
+        return Err(PluginError::new(
+            ErrorCode::InvalidManifest,
+            "Unexpected component in release channel",
+        ));
+    }
     index
         .select(id, env!("CARGO_PKG_VERSION"), TARGET, RUNTIME)
         .cloned()
@@ -128,19 +117,43 @@ fn parse(bytes: &[u8], signature: &[u8], key: &str) -> PluginResult<NativeIndex>
 mod tests {
     use crate::native::catalog::{check_status, parse};
     use zzclawterm_core::plugins::ErrorCode;
+    use zzclawterm_core::plugins::native::{NativeComponentId, RUNTIME, TARGET};
 
     #[test]
     #[ignore = "requires a signed Windows x64 X11 release directory"]
     fn signed_x11_release_round_trip() {
-        use sha2::{Digest, Sha256};
-        use zzclawterm_core::plugins::native::NativeComponentId;
-        use zzclawterm_core::test_support::TestTempDir;
-        let source = std::path::PathBuf::from(
-            std::env::var_os("ZZCLAWTERM_X11_RELEASE").expect("release directory"),
+        check_local_release(
+            "ZZCLAWTERM_X11_RELEASE",
+            NativeComponentId::X11,
+            "x86_64-pc-windows-msvc",
+            "windows-msvc",
         );
+    }
+
+    #[test]
+    #[ignore = "requires a signed release directory for this host"]
+    fn signed_native_release_round_trip() {
+        let component =
+            std::env::var("ZZCLAWTERM_TEST_NATIVE_COMPONENT").unwrap_or_else(|_| "vnc".into());
+        let id = NativeComponentId::ALL
+            .into_iter()
+            .find(|id| id.slug() == component)
+            .unwrap();
+        check_local_release("ZZCLAWTERM_NATIVE_RELEASE", id, TARGET, RUNTIME);
+    }
+
+    fn check_local_release(variable: &str, id: NativeComponentId, target: &str, runtime: &str) {
+        use sha2::{Digest, Sha256};
+        use zzclawterm_core::test_support::TestTempDir;
+        let source =
+            std::path::PathBuf::from(std::env::var_os(variable).expect("release directory"));
         let envelope: super::Envelope =
             serde_json::from_slice(&std::fs::read(source.join("index.json")).unwrap()).unwrap();
-        let id = NativeComponentId::X11;
+        let other = if id == NativeComponentId::X11 {
+            NativeComponentId::Vnc
+        } else {
+            NativeComponentId::X11
+        };
         let index = parse(
             envelope.index.as_bytes(),
             envelope.signature.as_bytes(),
@@ -151,25 +164,25 @@ mod tests {
             parse(
                 envelope.index.as_bytes(),
                 envelope.signature.as_bytes(),
-                NativeComponentId::Vnc.public_key()
+                other.public_key()
             )
             .is_err()
         );
         let release = index
-            .select(
-                id,
-                env!("CARGO_PKG_VERSION"),
-                "x86_64-pc-windows-msvc",
-                "windows-msvc",
-            )
+            .select(id, env!("CARGO_PKG_VERSION"), target, runtime)
             .unwrap();
         let zip = source.join(release.url.rsplit('/').next().unwrap());
         let bytes = std::fs::read(&zip).unwrap();
         assert_eq!(bytes.len() as u64, release.size);
         assert_eq!(hex::encode(Sha256::digest(bytes)), release.sha256);
-        let dest = TestTempDir::new("x11-release");
+        let dest = TestTempDir::new("zzclawterm-native-release");
         std::fs::create_dir_all(dest.path()).unwrap();
-        let manifest = crate::native::package::verify_x11_release(&zip, dest.path());
+        let manifest = if id == NativeComponentId::X11 {
+            crate::native::package::verify_x11_release(&zip, dest.path())
+        } else {
+            crate::native::package::extract(&zip, dest.path(), id, &|| Ok(())).unwrap();
+            crate::native::package::verify(dest.path(), id, &|| Ok(())).unwrap()
+        };
         assert_eq!(manifest.component_version, release.version);
         assert_eq!(manifest.host_version, release.host_version);
         assert_eq!(manifest.ipc_version, release.ipc_version);
