@@ -54,6 +54,9 @@ pub(in crate::features) struct SettingsPanel {
     pub(in crate::features::pages::settings) cloud_sync_conflict_rows_visible: bool,
     app: WeakEntity<ZzClawTermApp>,
     snapshot: Option<SettingsSnapshot>,
+    x11_refresh: Option<gpui::Task<()>>,
+    pub(super) x11_status: zzclawterm_x11::manager::ServerStatus,
+    pub(super) x11_executable: Option<std::path::PathBuf>,
     pub(in crate::features) settings: SettingsPresentation,
     pub(in crate::features) ai: AiSettingsPresentation,
     pub(in crate::features) cloud_sync: CloudSyncPresentation,
@@ -170,6 +173,9 @@ impl SettingsPanel {
             focus: cx.focus_handle(),
             agent_disclosure_focus: HashMap::new(),
             snapshot: None,
+            x11_refresh: None,
+            x11_status: Default::default(),
+            x11_executable: None,
             settings: SettingsPresentation::empty(cx),
             ai: AiSettingsPresentation::empty(cx),
             cloud_sync: CloudSyncPresentation::default(),
@@ -234,6 +240,37 @@ impl SettingsPanel {
         cx: &mut Context<Self>,
     ) {
         self.search.refresh(snapshot.settings.summary(), cx);
+        if snapshot.active_tab != crate::models::SettingsTab::X11 || !snapshot.draft_open {
+            self.x11_refresh = None;
+        } else if cfg!(all(windows, target_arch = "x86_64")) && self.x11_refresh.is_none() {
+            let app = self.app.clone();
+            self.x11_refresh = Some(cx.spawn(async move |panel, cx| {
+                loop {
+                    let Ok(Some(service)) =
+                        app.read_with(cx, |app, cx| app.x11_manager_service(cx))
+                    else {
+                        break;
+                    };
+                    let status = service.manager.status();
+                    let executable = service.manager.options().executable;
+                    if panel
+                        .update(cx, |panel, cx| {
+                            if panel.x11_status != status || panel.x11_executable != executable {
+                                panel.x11_status = status;
+                                panel.x11_executable = executable;
+                                cx.notify();
+                            }
+                        })
+                        .is_err()
+                    {
+                        break;
+                    }
+                    cx.background_executor()
+                        .timer(std::time::Duration::from_millis(500))
+                        .await;
+                }
+            }));
+        }
         if self.snapshot.as_ref() == Some(&snapshot) {
             return;
         }

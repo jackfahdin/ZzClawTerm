@@ -43,6 +43,7 @@ pub(super) const TABS: &[SettingsTab] = &[
     SettingsTab::Interaction,
     SettingsTab::Keybindings,
     SettingsTab::TerminalGeneral,
+    SettingsTab::X11,
     SettingsTab::Search,
     SettingsTab::Translation,
     SettingsTab::RemoteMonitoring,
@@ -62,6 +63,7 @@ fn path(tab: SettingsTab, locale: &str) -> String {
         | SettingsTab::Interaction
         | SettingsTab::Keybindings => Some("settings.groupWorkspace"),
         SettingsTab::TerminalGeneral
+        | SettingsTab::X11
         | SettingsTab::Search
         | SettingsTab::Translation
         | SettingsTab::RemoteMonitoring => Some("settings.groupTerminalSession"),
@@ -108,7 +110,9 @@ pub(super) fn build_index(locale: &str, settings: &AppSettingsSummary) -> Vec<Se
     let mut entries = Vec::new();
     for &tab in TABS {
         for def in DEFINITIONS.iter().filter(|def| def.tab == tab) {
-            if def.key == "x11.clipboard" && !cfg!(all(windows, target_arch = "x86_64")) {
+            if (def.key == "x11.clipboard" || def.key.starts_with("settings.x11Server"))
+                && !cfg!(all(windows, target_arch = "x86_64"))
+            {
                 continue;
             }
             if def.key == "settings.windowDecorations" && !cfg!(target_os = "linux") {
@@ -540,28 +544,84 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         aliases: "",
     },
     Definition {
-        tab: SettingsTab::TerminalGeneral,
+        tab: SettingsTab::X11,
+        key: "settings.x11",
+        description: None,
+        parent: "__page__",
+        anchor: None,
+        aliases: "X11 Xorg Xwayland XQuartz ZzXsrv",
+    },
+    Definition {
+        tab: SettingsTab::X11,
         key: "x11.mode",
         description: Some("x11.sharedDescription"),
-        parent: "settings.sessionBehavior",
+        parent: "settings.x11",
         anchor: None,
         aliases: "",
     },
     Definition {
-        tab: SettingsTab::TerminalGeneral,
+        tab: SettingsTab::X11,
         key: "x11.clipboard",
         description: Some("x11.clipboardDescription"),
-        parent: "settings.sessionBehavior",
+        parent: "settings.x11",
         anchor: None,
         aliases: "",
     },
     Definition {
-        tab: SettingsTab::TerminalGeneral,
+        tab: SettingsTab::X11,
         key: "settings.x11Display",
         description: Some("settings.x11DisplayDesc"),
-        parent: "settings.sessionBehavior",
+        parent: "settings.x11",
         anchor: None,
         aliases: "",
+    },
+    Definition {
+        tab: SettingsTab::X11,
+        key: "settings.x11ServerPrimary",
+        description: None,
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
+    },
+    Definition {
+        tab: SettingsTab::X11,
+        key: "settings.x11ServerOpenGl",
+        description: None,
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
+    },
+    Definition {
+        tab: SettingsTab::X11,
+        key: "settings.x11ServerDpi",
+        description: None,
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
+    },
+    Definition {
+        tab: SettingsTab::X11,
+        key: "settings.x11ServerTrayIcon",
+        description: None,
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
+    },
+    Definition {
+        tab: SettingsTab::X11,
+        key: "settings.x11ServerPath",
+        description: None,
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
+    },
+    Definition {
+        tab: SettingsTab::X11,
+        key: "settings.x11ServerStatus",
+        description: None,
+        parent: "settings.x11",
+        anchor: None,
+        aliases: "ZzXsrv",
     },
     Definition {
         tab: SettingsTab::TerminalGeneral,

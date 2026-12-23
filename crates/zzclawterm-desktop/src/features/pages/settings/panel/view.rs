@@ -196,6 +196,7 @@ impl SettingsPanel {
             .expanded(snapshot.group_is_expanded("terminal_session"))
             .items([
                 settings_nav_item(SettingsTab::TerminalGeneral),
+                settings_nav_item(SettingsTab::X11),
                 settings_nav_item(SettingsTab::Search),
                 settings_nav_item(SettingsTab::Translation),
                 settings_nav_item(SettingsTab::RemoteMonitoring),
@@ -227,6 +228,7 @@ impl SettingsPanel {
             SettingsTab::Appearance => self.appearance_settings_section(cx).into_any_element(),
             SettingsTab::Interaction => self.interaction_settings_section(cx).into_any_element(),
             SettingsTab::Keybindings => self.keybindings_settings_section(cx).into_any_element(),
+            SettingsTab::X11 => self.terminal_x11_settings_section(cx).into_any_element(),
             SettingsTab::TerminalGeneral => self
                 .terminal_general_settings_section(cx)
                 .into_any_element(),
@@ -369,6 +371,7 @@ fn settings_tab_nav_id(tab: SettingsTab) -> &'static str {
         SettingsTab::Interaction => "settings-tab-interaction",
         SettingsTab::Keybindings => "settings-tab-keybindings",
         SettingsTab::TerminalGeneral => "settings-tab-terminal-general",
+        SettingsTab::X11 => "settings-tab-x11",
         SettingsTab::RemoteMonitoring => "settings-tab-remote-monitoring",
         SettingsTab::Search => "settings-tab-search",
         SettingsTab::Translation => "settings-tab-translation",
@@ -389,6 +392,7 @@ fn settings_tab_from_nav_id(id: &str) -> Option<SettingsTab> {
         "settings-tab-interaction" => Some(SettingsTab::Interaction),
         "settings-tab-keybindings" => Some(SettingsTab::Keybindings),
         "settings-tab-terminal-general" => Some(SettingsTab::TerminalGeneral),
+        "settings-tab-x11" => Some(SettingsTab::X11),
         "settings-tab-remote-monitoring" => Some(SettingsTab::RemoteMonitoring),
         "settings-tab-search" => Some(SettingsTab::Search),
         "settings-tab-translation" => Some(SettingsTab::Translation),

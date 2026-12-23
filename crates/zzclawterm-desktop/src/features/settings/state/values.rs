@@ -233,6 +233,20 @@ impl SettingsFeatureState {
     pub(in crate::features) fn set_x11_mode(&mut self, mode: zzclawterm_core::x11::X11Mode) {
         self.summary.x11_mode = mode;
     }
+    pub(in crate::features) fn set_x11_dpi(&mut self, dpi: u16) {
+        if dpi == 0 || (48..=768).contains(&dpi) {
+            self.summary.x11_dpi = dpi;
+        }
+    }
+    pub(in crate::features) fn toggle_x11_primary(&mut self) {
+        self.summary.x11_primary = !self.summary.x11_primary;
+    }
+    pub(in crate::features) fn toggle_x11_tray(&mut self) {
+        self.summary.x11_server_tray_icon = !self.summary.x11_server_tray_icon;
+    }
+    pub(in crate::features) fn toggle_x11_opengl(&mut self) {
+        self.summary.x11_native_opengl = !self.summary.x11_native_opengl;
+    }
     pub(in crate::features) fn toggle_x11_clipboard(&mut self) {
         self.summary.x11_clipboard = !self.summary.x11_clipboard;
     }

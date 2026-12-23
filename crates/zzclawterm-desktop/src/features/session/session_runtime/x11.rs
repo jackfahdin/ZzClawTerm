@@ -77,11 +77,7 @@ impl X11ServerProvider for Provider {
 }
 impl ZzClawTermApp {
     pub(super) fn x11_startup(&self, cx: &mut Context<Self>) -> X11Startup {
-        let service = self
-            .desktop_controller
-            .as_ref()
-            .and_then(|controller| controller.upgrade())
-            .map(|controller| controller.read(cx).x11_service());
+        let service = self.x11_manager_service(cx);
         X11Startup {
             provider: Arc::new(Provider {
                 mode: self.settings.summary().x11_mode.clone(),

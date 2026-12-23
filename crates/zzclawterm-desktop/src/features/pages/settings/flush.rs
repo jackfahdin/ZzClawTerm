@@ -163,6 +163,7 @@ impl ZzClawTermApp {
                 SettingsTab::Appearance => SettingsSectionPresentation::Appearance,
                 SettingsTab::Interaction => SettingsSectionPresentation::Interaction,
                 SettingsTab::Keybindings => SettingsSectionPresentation::Keybindings,
+                SettingsTab::X11 => SettingsSectionPresentation::X11,
                 SettingsTab::TerminalGeneral => SettingsSectionPresentation::TerminalGeneral,
                 SettingsTab::RemoteMonitoring => SettingsSectionPresentation::RemoteMonitoring,
                 SettingsTab::Search => SettingsSectionPresentation::Search,

@@ -461,6 +461,13 @@ impl ZzClawTermApp {
                 cx,
             ),
             "settings.terminal.local-shell-preset" => self.select_default_local_shell(value, cx),
+            "settings.terminal.x11-dpi" => {
+                if let Ok(dpi) = value.parse::<u16>() {
+                    self.settings.set_x11_dpi(dpi);
+                    self.save_terminal_settings(cx);
+                    cx.notify();
+                }
+            }
             "settings.terminal.x11-mode" => {
                 self.set_x11_mode(zzclawterm_core::x11::X11Mode::parse(value), cx)
             }

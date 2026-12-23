@@ -16,6 +16,62 @@ use zzclawterm_ui::ZzClawDialogWindowExt;
 use zzclawterm_ui::notification::ZzClawNotificationKind;
 use zzclawterm_x11::manager::{StartContext, X11ServerManager};
 
+impl ZzClawTermApp {
+    pub(in crate::features) fn x11_manager_service(
+        &self,
+        cx: &gpui::App,
+    ) -> Option<Arc<X11Service>> {
+        self.desktop_controller
+            .as_ref()?
+            .upgrade()
+            .map(|controller| controller.read(cx).x11_service())
+    }
+
+    pub(in crate::features) fn start_x11_manually(&self, cx: &mut Context<Self>) {
+        if !cfg!(all(windows, target_arch = "x86_64")) {
+            return;
+        }
+        let Some(service) = self.x11_manager_service(cx) else {
+            return;
+        };
+        let workspace = self.workspace_id;
+        let native = self.native_component_service(cx);
+        let starter = service.clone();
+        let request = service
+            .manager
+            .acquire(move |context| starter.start_managed(native, workspace, context));
+        // A manual start is not an SSH channel. Release its lease immediately.
+        cx.spawn(async move |_, _| {
+            drop(request.await);
+        })
+        .detach();
+    }
+
+    pub(in crate::features) fn choose_x11_executable(&self, cx: &mut Context<Self>) {
+        let Some(service) = self.x11_manager_service(cx) else {
+            return;
+        };
+        let selection = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(t!("settings.x11ServerPath").into()),
+        });
+        cx.spawn(async move |_, _| {
+            if let Ok(Ok(Some(paths))) = selection.await
+                && let Some(path) = paths.into_iter().next()
+                && path.is_absolute()
+                && path
+                    .extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+            {
+                service.manager.choose_executable(Some(path));
+            }
+        })
+        .detach();
+    }
+}
+
 enum Event {
     Install {
         workspace: WorkspaceId,

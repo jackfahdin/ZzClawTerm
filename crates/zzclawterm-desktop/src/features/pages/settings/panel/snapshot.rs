@@ -54,6 +54,7 @@ pub(in crate::features) enum SettingsSectionPresentation {
     Interaction,
     Keybindings,
     TerminalGeneral,
+    X11,
     RemoteMonitoring,
     Search,
     Translation,
@@ -124,6 +125,7 @@ impl SettingsSnapshot {
             | SettingsTab::Keybindings
             | SettingsTab::RemoteMonitoring
             | SettingsTab::TerminalGeneral
+            | SettingsTab::X11
             | SettingsTab::Search
             | SettingsTab::Security => self.settings == other.settings,
         }

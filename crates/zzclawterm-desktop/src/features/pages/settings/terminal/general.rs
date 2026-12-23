@@ -30,9 +30,6 @@ impl SettingsPanel {
         let encoding = zzclawterm_core::character_encoding::CharacterEncoding::parse(&raw_encoding)
             .map(|encoding| encoding.label().to_string())
             .unwrap_or(raw_encoding);
-        let x11_display_input = self
-            .existing_text_input_box("settings.terminal.x11-display", false)
-            .into_any_element();
         let timestamp_format_input = self
             .existing_text_input_box("settings.terminal.timestamp-format", false)
             .into_any_element();
@@ -191,74 +188,6 @@ impl SettingsPanel {
                             .into_any_element(),
                             cx,
                         ))
-                        .child(settings_search_item(
-                            "x11.mode",
-                            settings_preference_row(
-                                palette,
-                                self.content_width,
-                                t!("x11.mode"),
-                                Some(SharedString::from(t!("x11.sharedDescription"))),
-                                self.settings_select_control(
-                                    "settings.terminal.x11-mode",
-                                    {
-                                        let mut modes = vec![
-                                            ZzClawSelectOption::new("auto", t!("x11.auto")),
-                                            ZzClawSelectOption::new("external", t!("x11.external")),
-                                        ];
-                                        if cfg!(all(windows, target_arch = "x86_64")) {
-                                            modes.push(ZzClawSelectOption::new(
-                                                "managed",
-                                                t!("x11.managed"),
-                                            ));
-                                        }
-                                        modes
-                                    },
-                                    self.settings.summary().x11_mode.as_str().to_owned(),
-                                    false,
-                                    cx,
-                                ),
-                            )
-                            .into_any_element(),
-                            cx,
-                        ))
-                        .when(cfg!(all(windows, target_arch = "x86_64")), |this| {
-                            this.child(settings_search_item(
-                                "x11.clipboard",
-                                settings_preference_toggle_row(
-                                    palette,
-                                    self.content_width,
-                                    t!("x11.clipboard"),
-                                    Some(SharedString::from(t!("x11.clipboardDescription"))),
-                                    settings_switch(
-                                        palette,
-                                        "x11-clipboard",
-                                        self.settings.summary().x11_clipboard,
-                                        cx.listener(|this, _, _, cx| this.toggle_x11_clipboard(cx)),
-                                    ),
-                                )
-                                .into_any_element(),
-                                cx,
-                            ))
-                        })
-                        .child(
-                            div()
-                                .flex()
-                                .flex_col()
-                                .gap_2()
-                                .child(settings_search_item(
-                                    "settings.x11Display",
-                                    terminal_settings_field_meta(
-                                        palette,
-                                        "settings-x11-display-help",
-                                        t!("settings.x11Display"),
-                                        t!("settings.x11DisplayDesc"),
-                                        t!("settings.x11DisplayHelp"),
-                                    )
-                                    .into_any_element(),
-                                    cx,
-                                ))
-                                .child(div().w_full().max_w(px(520.)).child(x11_display_input)),
-                        )
                         .child(settings_search_item(
                             "settings.zebraStripes",
                             settings_preference_toggle_row(
@@ -681,7 +610,7 @@ impl SettingsPanel {
     }
 }
 
-fn terminal_settings_field_meta(
+pub(super) fn terminal_settings_field_meta(
     palette: ThemePalette,
     id: &'static str,
     label: impl Into<SharedString>,

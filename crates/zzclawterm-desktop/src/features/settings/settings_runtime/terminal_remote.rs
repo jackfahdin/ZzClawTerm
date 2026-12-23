@@ -90,6 +90,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.settings.set_terminal_x11_display(text);
+        self.save_terminal_settings(cx);
         cx.notify();
     }
 

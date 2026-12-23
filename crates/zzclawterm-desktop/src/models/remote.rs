@@ -10,6 +10,7 @@ pub(crate) enum SettingsTab {
     Interaction,
     Keybindings,
     TerminalGeneral,
+    X11,
     RemoteMonitoring,
     Search,
     Translation,
@@ -26,6 +27,7 @@ impl SettingsTab {
     pub(crate) fn i18n_key(self) -> &'static str {
         match self {
             Self::General | Self::TerminalGeneral => "settings.general",
+            Self::X11 => "settings.x11",
             Self::Appearance => "settings.appearance",
             Self::Interaction => "settings.interaction",
             Self::Keybindings => "settings.keybindings",
@@ -45,6 +47,7 @@ impl SettingsTab {
     pub(crate) fn icon_path(self) -> &'static str {
         match self {
             Self::General => "icons/settings/settings.svg",
+            Self::X11 => "icons/settings/x11.svg",
             Self::Appearance => "icons/settings/palette.svg",
             Self::Interaction => "icons/settings/mouse.svg",
             Self::Keybindings => "icons/settings/keyboard.svg",
@@ -67,9 +70,11 @@ impl SettingsTab {
             Self::General | Self::Appearance | Self::Interaction | Self::Keybindings => {
                 Some("workspace")
             }
-            Self::TerminalGeneral | Self::RemoteMonitoring | Self::Search | Self::Translation => {
-                Some("terminal_session")
-            }
+            Self::TerminalGeneral
+            | Self::X11
+            | Self::RemoteMonitoring
+            | Self::Search
+            | Self::Translation => Some("terminal_session"),
             Self::AiGeneral | Self::AiModels | Self::AiRules | Self::AiAgents => Some("ai_group"),
             Self::Transfer | Self::Security | Self::SyncBackup => None,
         }

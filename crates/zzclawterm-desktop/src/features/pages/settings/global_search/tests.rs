@@ -37,6 +37,24 @@ fn terminal_settings_remain_searchable_by_examples_omitted_from_captions() {
 }
 
 #[test]
+fn x11_display_routes_to_its_own_page_and_managed_options_require_windows_x64() {
+    zzclawterm_i18n::preload().expect("catalog");
+    let entries = build_index("zh-CN", &zzclawterm_core::AppSettingsSummary::default());
+    assert!(
+        find(&entries, "DISPLAY")
+            .into_iter()
+            .any(|idx| entries[idx].id
+                == SettingsItemId::new(SettingsTab::X11, "settings.x11Display"))
+    );
+    assert_eq!(
+        entries
+            .iter()
+            .any(|item| item.id.key == "settings.x11ServerDpi"),
+        cfg!(all(windows, target_arch = "x86_64"))
+    );
+}
+
+#[test]
 fn font_rendering_search_entries_are_only_available_on_macos() {
     zzclawterm_i18n::preload().expect("catalog");
     let entries = build_index("en", &zzclawterm_core::AppSettingsSummary::default());
