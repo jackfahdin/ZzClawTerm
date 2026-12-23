@@ -1892,6 +1892,7 @@ impl ZzClawTermApp {
         }
         self.terminal.input.focus_active = focused;
         if !focused {
+            self.dismiss_command_suggestions(cx);
             self.clear_terminal_composition(cx);
             if let Some(view) = self
                 .session

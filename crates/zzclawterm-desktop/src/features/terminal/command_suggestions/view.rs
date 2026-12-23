@@ -3,11 +3,13 @@ use super::state::CommandSuggestionItem;
 use crate::features::ZzClawTermApp;
 use crate::theme::ThemePalette;
 use gpui::{
-    Bounds, Context, FontWeight, IntoElement, Pixels, SharedString, anchored, div, point,
-    prelude::*, px, rgb, rgba, svg,
+    Bounds, Context, FontWeight, IntoElement, MouseButton, MouseDownEvent, Pixels, SharedString,
+    anchored, div, point, prelude::*, px, rgb, rgba, svg,
 };
 use rust_i18n::t;
+use std::cell::Cell;
 use std::collections::HashSet;
+use std::rc::Rc;
 use zzclawterm_core::completion::types::{
     CandidateKind, CandidateSource, CompletionCandidate, CompletionMode,
 };
@@ -302,11 +304,32 @@ impl ZzClawTermApp {
             list = list.child(row);
         }
 
+        // The optional first child is a scrollable preview outside the menu hitbox.
+        // Its actual height can be smaller than the available space.
+        let preview_bounds = selected_preview
+            .as_ref()
+            .map(|_| Rc::new(Cell::new(None::<Bounds<Pixels>>)));
         let menu = div()
+            .when_some(preview_bounds.clone(), |menu, bounds| {
+                menu.on_children_prepainted(move |children, _, _| {
+                    bounds.set(children.first().copied())
+                })
+            })
             .id(SharedString::from("command-suggestions-overlay"))
             .debug_selector(|| "command-suggestions-overlay".into())
             .relative()
             .occlude()
+            .on_mouse_down_out(cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                if event.button == MouseButton::Left
+                    && this.terminal.command_suggestions_open()
+                    && !preview_bounds
+                        .as_ref()
+                        .and_then(|bounds| bounds.get())
+                        .is_some_and(|bounds| bounds.contains(&event.position))
+                {
+                    this.dismiss_command_suggestions(cx);
+                }
+            }))
             .w(px(placement.width))
             .h(px(placement.height))
             .flex()

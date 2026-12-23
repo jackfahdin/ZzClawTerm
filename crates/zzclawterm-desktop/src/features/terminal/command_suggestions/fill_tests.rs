@@ -1,3 +1,4 @@
+mod dismissal;
 mod history;
 
 use std::io::{ErrorKind, Read};
