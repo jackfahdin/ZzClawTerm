@@ -4073,7 +4073,7 @@
     "actionLinks": "アクションリンク",
     "actionLinksDesc": "Ctrl/Cmd＋クリックで既定の操作を実行、Alt＋クリックですべての操作を表示します。",
     "actionLinksInsertCommands": "アクションリンクのコマンドを端末へ挿入",
-    "actionLinksInsertCommandsDesc": "コマンドを入力するだけで実行しません。リンクを開く操作、コピー、貼り付けは変わりません。",
+    "actionLinksInsertCommandsDesc": "既定では現在のセッションの空の入力行にのみコマンドを挿入します。Enter で実行します。オフにすると即座に実行します。リンク、コピー、貼り付けには影響しません。",
     "actionLinksMatcherArchive": "アーカイブファイル",
     "actionLinksMatcherArchiveDesc": "展開、内容の一覧表示",
     "actionLinksMatcherHostPort": "Host:Port",

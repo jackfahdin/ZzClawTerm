@@ -210,7 +210,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let bytes = action_link_command_bytes(command);
-        if self.send_terminal_input(bytes, cx) {
+        if self.send_terminal_input_to_active_only(bytes, cx) {
             self.shell
                 .set_status("action link command sent".to_string());
             cx.notify();
@@ -227,7 +227,7 @@ impl ZzClawTermApp {
         if bytes.is_empty() {
             return;
         }
-        if self.send_terminal_input(bytes, cx) {
+        if self.send_terminal_input_to_active_only(bytes, cx) {
             self.shell
                 .set_status("action link command inserted".to_string());
             cx.notify();

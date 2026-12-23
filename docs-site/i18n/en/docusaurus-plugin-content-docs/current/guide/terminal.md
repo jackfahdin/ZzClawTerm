@@ -159,7 +159,7 @@ Notes:
 - First enable **Action Links** in **Settings → Terminal**
 - Opening a link requires **Ctrl / Cmd + click** to avoid conflicts with normal text selection
 - The three matcher groups can be enabled or disabled separately
-- With **Insert commands into terminal** enabled, Ctrl/Cmd+click and command items in the action menu insert the command into the input line instead of running it; opening links, copy and paste are unchanged
+- **Insert commands into terminal** is on by default. Ctrl/Cmd+click or choose a command from the Alt+click menu to fill an empty prompt in the current session. Press Enter to run it. The command never overwrites existing input or goes to other sessions in the sync group. Turn this option off to run commands immediately. Opening links, copying and pasting are unchanged.
 
 ### Terminal row zebra stripes
 

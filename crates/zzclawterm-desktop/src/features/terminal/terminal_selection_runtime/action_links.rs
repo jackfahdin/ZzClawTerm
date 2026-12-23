@@ -617,12 +617,22 @@ impl ZzClawTermApp {
         }
         match target {
             ActionLinkTarget::ExecuteCommand(command) => {
+                let line = command.trim_end_matches(['\r', '\n']);
+                if line.is_empty() || line.chars().any(char::is_control) {
+                    return;
+                }
                 if self
                     .settings
                     .summary()
                     .terminal_action_links_insert_commands
                 {
-                    self.insert_action_link_command(command, cx)
+                    if self.can_insert_action_link_command(session_id) {
+                        self.insert_action_link_command(command, cx);
+                    } else {
+                        self.shell
+                            .set_status("action link requires an empty, ready shell prompt");
+                        cx.notify();
+                    }
                 } else {
                     self.execute_action_link_command(command, cx)
                 }
@@ -637,6 +647,26 @@ impl ZzClawTermApp {
             ActionLinkTarget::PasteText(text) => self.paste_terminal_text(text, window, cx),
         }
         window.focus(&self.terminal.input.focus, cx);
+    }
+
+    fn can_insert_action_link_command(&self, session_id: &str) -> bool {
+        let editing = &self.terminal.editing;
+        editing.is_active(session_id)
+            && !self.active_terminal_uses_alternate_screen()
+            && !self.is_credential_prompt_input_mode()
+            && self.terminal.assist.credential_suggestions.is_none()
+            && editing.state().is_some_and(|state| {
+                let input = &state.model.input;
+                state.model.phase == zzclawterm_core::terminal::editing::EditPhase::Ready
+                    && !state.awaiting_snapshot
+                    && !state.command_running
+                    && !input.desynced
+                    && !input.line_rewrite_required
+                    && !input.multiline
+                    && !input.paste_mode
+                    && input.value.is_empty()
+                    && input.cursor == 0
+            })
     }
 
     fn terminal_expensive_interactions_enabled_for_session(

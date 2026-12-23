@@ -4073,7 +4073,7 @@
     "actionLinks": "Links de ação",
     "actionLinksDesc": "Ctrl/Cmd + clique executa a ação padrão. Alt + clique mostra todas as ações.",
     "actionLinksInsertCommands": "Insira comandos no terminal",
-    "actionLinksInsertCommandsDesc": "Insere comandos sem executá-los. Abrir links, copiar e colar continuam iguais.",
+    "actionLinksInsertCommandsDesc": "Por padrão, insere comandos apenas na linha de entrada vazia da sessão atual. Pressione Enter para executar. Desative para executar imediatamente. Links, copiar e colar não mudam.",
     "actionLinksMatcherArchive": "Arquivar arquivo",
     "actionLinksMatcherArchiveDesc": "extrair, listar conteúdo",
     "actionLinksMatcherHostPort": "Host:Porta",

@@ -4073,7 +4073,7 @@
     "actionLinks": "액션 링크",
     "actionLinksDesc": "Ctrl/Cmd+클릭으로 기본 동작을 실행하고 Alt+클릭으로 모든 동작을 봅니다.",
     "actionLinksInsertCommands": "작업 링크 명령을 터미널에 삽입",
-    "actionLinksInsertCommandsDesc": "명령을 입력만 하고 실행하지 않습니다. 링크 열기, 복사, 붙여넣기는 그대로 동작합니다.",
+    "actionLinksInsertCommandsDesc": "기본적으로 현재 세션의 빈 입력줄에만 명령을 넣습니다. Enter를 눌러 실행하세요. 끄면 즉시 실행합니다. 링크 열기, 복사, 붙여넣기는 그대로 동작합니다.",
     "actionLinksMatcherArchive": "압축 파일",
     "actionLinksMatcherArchiveDesc": "압축 해제, 내용 목록",
     "actionLinksMatcherHostPort": "호스트:포트",

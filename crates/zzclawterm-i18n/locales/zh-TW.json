@@ -4073,7 +4073,7 @@
     "actionLinks": "快捷動作",
     "actionLinksDesc": "Ctrl/Cmd + 點擊執行預設動作，Alt + 點擊查看全部。",
     "actionLinksInsertCommands": "快捷動作命令先傳送到終端",
-    "actionLinksInsertCommandsDesc": "只填入命令，不會自動執行。開啟連結、複製和貼上不受影響。",
+    "actionLinksInsertCommandsDesc": "預設只在目前工作階段的空白輸入列填入命令，按 Enter 執行。關閉後立即執行。開啟連結、複製和貼上不受影響。",
     "actionLinksMatcherArchive": "壓縮檔案",
     "actionLinksMatcherArchiveDesc": "解壓、檢視內容",
     "actionLinksMatcherHostPort": "Host:Port",

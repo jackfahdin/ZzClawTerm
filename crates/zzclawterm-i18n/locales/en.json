@@ -4073,7 +4073,7 @@
     "actionLinks": "Action Links",
     "actionLinksDesc": "Ctrl/Cmd-click for the default action. Alt-click for all actions.",
     "actionLinksInsertCommands": "Insert commands into terminal",
-    "actionLinksInsertCommandsDesc": "Inserts commands without running them. Opening links, copying and pasting are unchanged.",
+    "actionLinksInsertCommandsDesc": "By default, insert commands only on an empty prompt in the current session. Press Enter to run. Turn off to run immediately. Links, copy and paste are unchanged.",
     "actionLinksMatcherArchive": "Archive File",
     "actionLinksMatcherArchiveDesc": "extract, list contents",
     "actionLinksMatcherHostPort": "Host:Port",

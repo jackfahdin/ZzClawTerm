@@ -553,8 +553,8 @@ pub struct AppSettingsSummary {
     pub terminal_action_links_enabled: bool,
     /// Insert action-link command targets into the terminal input line instead
     /// of submitting them immediately. Open, copy and paste actions are not
-    /// affected. Defaults off so existing click-to-run behavior is unchanged.
-    #[serde(default)]
+    /// affected. Only an explicit opt-out enables immediate submission.
+    #[serde(default = "default_true_action_link")]
     pub terminal_action_links_insert_commands: bool,
     #[serde(default)]
     pub terminal_action_links_matchers: ActionLinksMatcherSettings,
@@ -994,7 +994,7 @@ impl Default for AppSettingsSummary {
             terminal_zebra_stripes_enabled: default_terminal_zebra_stripes_enabled(),
             terminal_zebra_stripes_by_row: false,
             terminal_action_links_enabled: false,
-            terminal_action_links_insert_commands: false,
+            terminal_action_links_insert_commands: true,
             terminal_action_links_matchers: ActionLinksMatcherSettings::default(),
             search_custom_engines: default_search_engines(),
             ui_remote_stats_interval: 3,
@@ -1542,9 +1542,7 @@ mod tests {
         // The new connection switch is opt-in: legacy documents keep saving
         // without opening.
         assert!(!summary.open_new_connection_after_save);
-        // Action-link command insertion is opt-in too; legacy documents keep
-        // submitting commands immediately.
-        assert!(!summary.terminal_action_links_insert_commands);
+        assert!(summary.terminal_action_links_insert_commands);
         assert_eq!(
             summary.diagnostics_log_shard_bytes,
             crate::diagnostics::DEFAULT_LOG_SHARD_BYTES,
@@ -1615,14 +1613,15 @@ mod tests {
     }
 
     #[test]
-    fn action_link_insert_commands_is_opt_in() {
+    fn action_link_commands_default_to_insert_and_preserve_explicit_choices() {
+        assert!(AppSettingsSummary::default().terminal_action_links_insert_commands);
         let mut value = serde_json::to_value(AppSettingsSummary::default()).unwrap();
         value
             .as_object_mut()
             .unwrap()
             .remove("terminal_action_links_insert_commands");
         let legacy: AppSettingsSummary = serde_json::from_value(value.clone()).unwrap();
-        assert!(!legacy.terminal_action_links_insert_commands);
+        assert!(legacy.terminal_action_links_insert_commands);
 
         for enabled in [true, false] {
             value["terminal_action_links_insert_commands"] = serde_json::json!(enabled);

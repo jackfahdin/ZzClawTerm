@@ -4073,7 +4073,7 @@
     "actionLinks": "Liens d'action",
     "actionLinksDesc": "Ctrl/Cmd + clic pour l’action par défaut. Alt + clic pour toutes les actions.",
     "actionLinksInsertCommands": "Insérer les commandes des liens d’action dans le terminal",
-    "actionLinksInsertCommandsDesc": "Insère les commandes sans les exécuter. L’ouverture des liens, le copier et le coller restent inchangés.",
+    "actionLinksInsertCommandsDesc": "Par défaut, insère la commande dans une invite vide de la session active. Appuyez sur Entrée pour l’exécuter. Désactivez pour exécuter immédiatement. Les liens, le copier et le coller restent inchangés.",
     "actionLinksMatcherArchive": "Fichier d'archive",
     "actionLinksMatcherArchiveDesc": "extraire, lister le contenu",
     "actionLinksMatcherHostPort": "Hôte:Port",

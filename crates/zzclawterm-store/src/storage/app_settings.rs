@@ -448,7 +448,7 @@ impl ConnectionStore {
             terminal_action_links_insert_commands: json_bool(
                 &value,
                 &["terminal", "action_links_insert_commands"],
-                false,
+                true,
             ),
             terminal_action_links_matchers: load_action_links_matchers(&value),
             search_custom_engines: load_search_engines(&value),

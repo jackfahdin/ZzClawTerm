@@ -3929,7 +3929,7 @@ fn mac_matcher_loads_legacy_defaults_and_round_trips_without_losing_unknown_opti
         let summary = store.load_app_settings_summary().unwrap();
         assert!(summary.terminal_action_links_matchers.mac);
         assert!(!summary.terminal_action_links_enabled);
-        assert!(!summary.terminal_action_links_insert_commands);
+        assert!(summary.terminal_action_links_insert_commands);
     }
     store.save_settings_value(&serde_json::json!({"terminal": {
         "future_terminal_option": "keep",
