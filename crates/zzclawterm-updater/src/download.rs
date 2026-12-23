@@ -98,6 +98,24 @@ fn decode_update_signature(value: &str) -> Result<minisign_verify::Signature, Up
     .map_err(|_| UpdateError::package(UpdatePackageProblem::Signature, "invalid update signature"))
 }
 
+const MAX_PACKAGE_SIZE: u64 = 1024 * 1024 * 1024;
+
+fn expected_size(manifest: Option<u64>, header: Option<u64>) -> Result<Option<u64>, UpdateError> {
+    if let (Some(expected), Some(actual)) = (manifest, header)
+        && expected != actual
+    {
+        return Err(UpdateError::download("update size differs from manifest"));
+    }
+    let total = manifest.or(header);
+    if total.is_some_and(|size| !(1..=MAX_PACKAGE_SIZE).contains(&size)) {
+        return Err(UpdateError::package(
+            UpdatePackageProblem::Invalid,
+            "invalid update size",
+        ));
+    }
+    Ok(total)
+}
+
 /// Download and verify an artifact on a blocking worker before preparing installation.
 /// The caller supplies cancellation checks and receives byte progress without UI types.
 pub fn download_signed_update(
@@ -119,8 +137,9 @@ pub fn download_signed_update(
     let package = installation.package;
     let client = crate::check::github_client(std::time::Duration::from_secs(300))
         .map_err(UpdateError::download)?;
-    let manifest_body = crate::check::fetch_manifest(&client, &version_manifest_url(&version))
-        .map_err(UpdateError::download)?;
+    let manifest_body =
+        crate::check::fetch_manifest(&client, &version_manifest_url(&version), &check_cancel)
+            .map_err(UpdateError::download)?;
     let manifest = UpdateManifest::parse_for_version(&manifest_body, &version)?;
     let selected = manifest.select_artifact(&version, target, package)?;
     let signature_text = selected.signature.clone();
@@ -145,18 +164,9 @@ pub fn download_signed_update(
     let partial = directory.join(format!("{name}.partial"));
     let artifact = directory.join(&name);
     let result = (|| {
-        let mut response = client
-            .get(&selected.url)
-            .send()
-            .and_then(|response| response.error_for_status())
+        let mut response = crate::check::get(&client, &selected.url, &check_cancel)
             .map_err(UpdateError::download)?;
-        let total = response.content_length();
-        if total.is_some_and(|total| total > 1024 * 1024 * 1024) {
-            return Err(UpdateError::package(
-                UpdatePackageProblem::Invalid,
-                "update too large",
-            ));
-        }
+        let total = expected_size(selected.size, response.content_length())?;
         let mut output = std::fs::File::create(&partial).map_err(UpdateError::download)?;
         let mut buffer = vec![0; 256 * 1024];
         let mut received = 0;
@@ -167,7 +177,7 @@ pub fn download_signed_update(
                 break;
             }
             received += count as u64;
-            if received > 1024 * 1024 * 1024 {
+            if received > total.unwrap_or(MAX_PACKAGE_SIZE) {
                 return Err(UpdateError::package(
                     UpdatePackageProblem::Invalid,
                     "update too large",
@@ -243,6 +253,17 @@ mod tests {
     use super::{PUBLIC_KEY, decode_update_signature, supports_native_install};
     use crate::error::{UpdateError, UpdatePackageProblem};
     use base64::{Engine as _, engine::general_purpose::STANDARD};
+
+    #[test]
+    fn package_length_uses_manifest_even_without_content_length() {
+        use super::{MAX_PACKAGE_SIZE, expected_size};
+        assert_eq!(expected_size(Some(128), None).unwrap(), Some(128));
+        assert_eq!(expected_size(None, Some(256)).unwrap(), Some(256));
+        assert_eq!(expected_size(None, None).unwrap(), None);
+        assert!(expected_size(Some(128), Some(127)).is_err());
+        assert!(expected_size(Some(0), None).is_err());
+        assert!(expected_size(None, Some(MAX_PACKAGE_SIZE + 1)).is_err());
+    }
 
     #[test]
     fn published_signing_key_loads_and_debug_builds_do_not_self_update() {

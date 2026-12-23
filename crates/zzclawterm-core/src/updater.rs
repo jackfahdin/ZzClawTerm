@@ -112,6 +112,7 @@ impl UpdateManifest {
         Ok(SelectedUpdateArtifact {
             url,
             signature: artifact.signature.clone(),
+            size: artifact.size,
             filename,
         })
     }
@@ -126,12 +127,15 @@ pub struct UpdateArtifact {
     pub url: String,
     #[serde(default)]
     pub signature: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SelectedUpdateArtifact {
     pub url: String,
     pub signature: String,
+    pub size: Option<u64>,
     pub filename: String,
 }
 

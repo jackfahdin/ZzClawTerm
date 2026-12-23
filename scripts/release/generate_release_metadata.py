@@ -174,6 +174,7 @@ def generate(
         updater[platform] = {
             "url": artifact_url(base_url, tag, filename),
             "signature": signature_cache[filename],
+            "size": (directory / filename).stat().st_size,
         }
 
     downloads_manifest: dict[str, object] = {

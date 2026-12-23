@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use semver::Version;
 use serde::Deserialize;
-use zed_reqwest::blocking::Client;
+use zed_reqwest::blocking::{Client, Response};
 use zzclawterm_core::NativeUpdateInfo;
 use zzclawterm_core::updater::{
     RELEASES_URL, STABLE_MANIFEST_URL, UpdateChannel, UpdateManifest, parse_current_version,
@@ -47,15 +47,53 @@ pub(crate) fn github_client(timeout: Duration) -> Result<Client, zed_reqwest::Er
         .build()
 }
 
-fn fetch(client: &Client, url: &str, limit: u64) -> Result<String, String> {
-    let response = client
-        .get(url)
-        .send()
-        .map_err(|error| format!("update check request failed: {error}"))?;
-    let status = response.status();
-    if !status.is_success() {
-        return Err(format!("update endpoint returned {status}"));
+/// Only retry before consuming a response. Never retry validation failures or
+/// follow a redirect by replaying a temporary GitHub asset URL.
+pub(crate) fn get(
+    client: &Client,
+    url: &str,
+    check_cancel: &impl Fn() -> Result<(), String>,
+) -> Result<Response, String> {
+    let mut delays = [250, 500].into_iter();
+    loop {
+        check_cancel()?;
+        let failure = match client.get(url).send() {
+            Ok(response) if response.status() == zed_reqwest::StatusCode::OK => {
+                return Ok(response);
+            }
+            Ok(response) => {
+                let status = response.status();
+                let message = format!("update endpoint returned {status}");
+                if !matches!(status.as_u16(), 408 | 500 | 502 | 503 | 504)
+                    || response.headers().contains_key("retry-after")
+                {
+                    return Err(message);
+                }
+                message
+            }
+            Err(error) => {
+                let temporary = error.is_connect() || error.is_timeout();
+                let message = format!("update request failed: {}", error.without_url());
+                if !temporary {
+                    return Err(message);
+                }
+                message
+            }
+        };
+        let Some(delay) = delays.next() else {
+            return Err(failure);
+        };
+        std::thread::sleep(Duration::from_millis(delay));
     }
+}
+
+fn fetch(
+    client: &Client,
+    url: &str,
+    limit: u64,
+    check_cancel: &impl Fn() -> Result<(), String>,
+) -> Result<String, String> {
+    let response = get(client, url, check_cancel)?;
     let mut body = String::new();
     response
         .take(limit + 1)
@@ -67,8 +105,12 @@ fn fetch(client: &Client, url: &str, limit: u64) -> Result<String, String> {
     Ok(body)
 }
 
-pub(crate) fn fetch_manifest(client: &Client, url: &str) -> Result<String, String> {
-    fetch(client, url, 1024 * 1024)
+pub(crate) fn fetch_manifest(
+    client: &Client,
+    url: &str,
+    check_cancel: &impl Fn() -> Result<(), String>,
+) -> Result<String, String> {
+    fetch(client, url, 1024 * 1024, check_cancel)
 }
 
 #[derive(Deserialize)]
@@ -98,7 +140,7 @@ fn preview_version(client: &Client) -> Result<Version, String> {
     // a version; never use an API-provided download URL as an update source.
     for page in 1..=5 {
         let url = format!("{RELEASES_API}?per_page=30&page={page}");
-        let body = fetch(client, &url, 8 * 1024 * 1024)?;
+        let body = fetch(client, &url, 8 * 1024 * 1024, &|| Ok(()))?;
         let releases: Vec<Release> = serde_json::from_str(&body).map_err(|e| e.to_string())?;
         if let Some(version) = latest_preview(&releases) {
             return Ok(version);
@@ -115,12 +157,12 @@ pub fn check_native_update() -> Result<NativeUpdateInfo, String> {
     let client = github_client(UPDATE_TIMEOUT).map_err(|e| e.to_string())?;
     let manifest = match UpdateChannel::for_version(&current) {
         UpdateChannel::Stable => {
-            UpdateManifest::parse(&fetch_manifest(&client, STABLE_MANIFEST_URL)?)
+            UpdateManifest::parse(&fetch_manifest(&client, STABLE_MANIFEST_URL, &|| Ok(()))?)
         }
         UpdateChannel::Preview => {
             let version = preview_version(&client)?;
             UpdateManifest::parse_for_version(
-                &fetch_manifest(&client, &version_manifest_url(&version))?,
+                &fetch_manifest(&client, &version_manifest_url(&version), &|| Ok(()))?,
                 &version,
             )
         }
@@ -132,6 +174,43 @@ pub fn check_native_update() -> Result<NativeUpdateInfo, String> {
 #[cfg(test)]
 mod tests {
     use super::{Release, allowed_redirect, latest_preview};
+
+    #[test]
+    fn retries_a_temporary_failure_but_rejects_a_partial_response() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpListener;
+        use std::time::Duration;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/latest.json", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            for status in ["503 Service Unavailable", "200 OK", "206 Partial Content"] {
+                let (mut stream, _) = listener.accept().unwrap();
+                for line in BufReader::new(&stream).lines() {
+                    if line.unwrap().is_empty() {
+                        break;
+                    }
+                }
+                write!(
+                    stream,
+                    "HTTP/1.1 {status}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}"
+                )
+                .unwrap();
+            }
+        });
+        let client = zed_reqwest::blocking::Client::builder()
+            .no_proxy()
+            .timeout(Duration::from_secs(3))
+            .build()
+            .unwrap();
+        assert_eq!(
+            super::fetch_manifest(&client, &url, &|| Ok(())).unwrap(),
+            "{}"
+        );
+        let error = super::fetch_manifest(&client, &url, &|| Ok(())).unwrap_err();
+        assert!(error.contains("206"));
+        server.join().unwrap();
+    }
     use zed_reqwest::Url;
 
     #[test]

@@ -53,8 +53,14 @@ def validate_candidate(directory: Path, version: str) -> None:
     if set(actual) != artifact_catalog.expected(version, include_focal=True):
         raise ValueError("candidate checksum inventory is incomplete or unexpected")
     updater = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
-    if set(updater["platforms"]) != set(generate_release_metadata.updater_artifacts(version, include_focal=True)):
+    artifacts = generate_release_metadata.updater_artifacts(version, include_focal=True)
+    if set(updater["platforms"]) != set(artifacts):
         raise ValueError("candidate updater inventory is incomplete or unexpected")
+    for platform, template in artifacts.items():
+        size = updater["platforms"][platform].get("size")
+        if (type(size) is not int or not 0 < size <= 1024**3
+                or size != (directory / template.format(version=version)).stat().st_size):
+            raise ValueError(f"updater size mismatch: {platform}")
     expected = set(actual) | {"SHA256SUMS", "latest.json", "downloads.json"}
     if {path.name for path in directory.iterdir()} != expected:
         raise ValueError("candidate directory has missing or unexpected files")

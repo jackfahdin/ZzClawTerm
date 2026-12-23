@@ -80,6 +80,14 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksum mismatch"):
             release_channel.validate_candidate(self.dist, self.version)
 
+    def test_candidate_rejects_incorrect_size_for_portable_package(self):
+        path = self.dist / "latest.json"
+        manifest = json.loads(path.read_text())
+        manifest["platforms"]["windows-x86_64-portable"]["size"] += 1
+        path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "updater size mismatch"):
+            release_channel.validate_candidate(self.dist, self.version)
+
     def test_candidate_notes_must_match_both_manifests_before_upload(self):
         for name in ("latest.json", "downloads.json"):
             path = self.dist / name
