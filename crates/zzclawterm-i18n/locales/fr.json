@@ -6237,7 +6237,7 @@
     "auto": "Automatique",
     "managed": "Serveur géré par ZzClawTerm",
     "external": "Serveur X externe",
-    "sharedDescription": "Toutes les sessions SSH partagent un serveur X11 géré, démarré à la demande et arrêté après cinq minutes d’inactivité. Les clients X11 partagent son bureau et son périmètre de confiance.",
+    "sharedDescription": "Toutes les sessions SSH partagent un serveur X11 géré, démarré à la demande. Les clients X11 partagent son bureau et son périmètre de confiance.",
     "clipboard": "Presse-papiers du serveur géré",
     "clipboardDescription": "Autoriser les applications distantes à accéder au presse-papiers système. Désactivé par défaut ; applicable aux nouvelles instances.",
     "componentUnavailable": "Le service de composants X11 est indisponible.",

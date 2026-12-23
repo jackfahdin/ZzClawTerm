@@ -4,7 +4,7 @@ use futures::channel::oneshot;
 use futures::future::BoxFuture;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, Weak};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use zzclawterm_core::x11::{X11ChannelConnection, X11Connection, X11Error};
 
 use zzclawterm_core::x11::X11Endpoint;
@@ -24,7 +24,6 @@ pub enum ServerStatus {
     },
 }
 
-const IDLE_TIMEOUT: Duration = Duration::from_secs(300);
 type Reply = oneshot::Sender<Result<X11ChannelConnection, X11Error>>;
 type Starter = Box<dyn FnOnce(StartContext) -> Result<X11Connection, X11Error> + Send>;
 
@@ -34,7 +33,6 @@ struct State {
     connection: Option<X11Connection>,
     generation: u64,
     active: usize,
-    idle_since: Instant,
     starting: bool,
     shutting_down: bool,
     stopped: bool,
@@ -46,8 +44,6 @@ struct State {
 struct Shared {
     state: Mutex<State>,
     changed: Condvar,
-    idle_timeout: Duration,
-    now: Arc<dyn Fn() -> Instant + Send + Sync>,
 }
 
 /// Cancellation belongs to a start generation, not the first SSH session.
@@ -116,12 +112,6 @@ impl Default for X11ServerManager {
 }
 impl X11ServerManager {
     pub fn new() -> Self {
-        Self::with_idle_timeout(IDLE_TIMEOUT)
-    }
-    fn with_idle_timeout(idle_timeout: Duration) -> Self {
-        Self::with_clock(idle_timeout, Arc::new(Instant::now))
-    }
-    fn with_clock(idle_timeout: Duration, now: Arc<dyn Fn() -> Instant + Send + Sync>) -> Self {
         Self {
             shared: Arc::new(Shared {
                 state: Mutex::new(State {
@@ -130,7 +120,6 @@ impl X11ServerManager {
                     connection: None,
                     generation: 0,
                     active: 0,
-                    idle_since: now(),
                     starting: false,
                     shutting_down: false,
                     stopped: true,
@@ -140,8 +129,6 @@ impl X11ServerManager {
                     failure: None,
                 }),
                 changed: Condvar::new(),
-                idle_timeout,
-                now,
             }),
         }
     }
@@ -273,10 +260,6 @@ impl Drop for ChannelGuard {
         let mut state = shared.state.lock().unwrap();
         if state.generation == self.generation {
             state.active -= 1;
-            if state.active == 0 {
-                state.idle_since = (shared.now)();
-            }
-            shared.changed.notify_all();
         }
     }
 }
@@ -321,12 +304,11 @@ fn supervise(shared: Arc<Shared>) {
             shared.changed.notify_all();
             return;
         }
-        if state.connection.as_ref().is_some_and(|connection| {
-            !alive(connection)
-                || (state.active == 0
-                    && (shared.now)().saturating_duration_since(state.idle_since)
-                        >= shared.idle_timeout)
-        }) {
+        if state
+            .connection
+            .as_ref()
+            .is_some_and(|connection| !alive(connection))
+        {
             let connection = state.connection.take().unwrap();
             state.running_options = None;
             state.generation += 1;
@@ -364,7 +346,6 @@ fn supervise(shared: Arc<Shared>) {
                     state.running_options = Some(options);
                     state.generation += 1;
                     state.active = 0;
-                    state.idle_since = (shared.now)();
                     state.connection = Some(connection);
                     let deliveries: Vec<_> = replies
                         .into_iter()
@@ -410,7 +391,7 @@ fn supervise(shared: Arc<Shared>) {
 mod tests {
     use crate::manager::X11ServerManager;
     use futures::executor::block_on;
-    use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::sync::{Arc, mpsc};
     use std::time::{Duration, Instant};
     use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
@@ -487,31 +468,23 @@ mod tests {
         assert!(process.reaped.load(Ordering::Acquire));
     }
     #[test]
-    fn idle_uses_channel_count_and_new_channel_resets_the_five_minute_deadline() {
-        let epoch = Instant::now();
-        let seconds = Arc::new(AtomicU64::new(0));
-        let clock = seconds.clone();
-        let manager = X11ServerManager::with_clock(
-            Duration::from_secs(300),
-            Arc::new(move || epoch + Duration::from_secs(clock.load(Ordering::Acquire))),
-        );
+    fn last_channel_leaves_the_server_available_until_explicit_stop() {
+        let manager = X11ServerManager::new();
         let process = Process::new();
         let child = process.clone();
         let first = block_on(manager.acquire(move |_| Ok(child.connection()))).unwrap();
-        seconds.store(600, Ordering::Release);
-        let second =
-            block_on(manager.acquire(|_| panic!("running server must be reused"))).unwrap();
         drop(first);
-        assert!(process.is_alive());
-        drop(second);
-        seconds.store(899, Ordering::Release);
-        let third = block_on(manager.acquire(|_| panic!("idle deadline has not expired"))).unwrap();
-        drop(third);
-        seconds.store(1199, Ordering::Release);
-        manager.shared.changed.notify_all();
+        assert!(matches!(
+            manager.status(),
+            crate::manager::ServerStatus::Running { channels: 0, .. }
+        ));
+        let next = block_on(manager.acquire(|_| panic!("reuse the running server"))).unwrap();
+        drop(next);
+        assert_eq!(process.stops.load(Ordering::SeqCst), 0);
+        manager.request_stop();
         until(|| process.reaped.load(Ordering::Acquire));
-        assert_eq!(process.stops.load(Ordering::SeqCst), 1);
         manager.shutdown();
+        assert_eq!(process.stops.load(Ordering::SeqCst), 1);
     }
     #[test]
     fn crash_restarts_on_next_request_and_old_leases_do_not_change_new_generation() {

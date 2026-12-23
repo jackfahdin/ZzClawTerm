@@ -6237,7 +6237,7 @@
     "auto": "自動選擇",
     "managed": "ZzClawTerm 內建服務",
     "external": "外部 X Server",
-    "sharedDescription": "所有 SSH 工作階段共用一個內建 X11 Server，首次使用時啟動，閒置 5 分鐘後停止。X11 用戶端共用其桌面及信任邊界。",
+    "sharedDescription": "所有 SSH 工作階段共用一個內建 X11 Server，首次使用時啟動。X11 用戶端共用其桌面及信任邊界。",
     "clipboard": "內建服務剪貼簿",
     "clipboardDescription": "允許遠端應用程式存取系統剪貼簿。預設關閉，僅對新執行個體生效。",
     "componentUnavailable": "X11 元件服務無法使用。",

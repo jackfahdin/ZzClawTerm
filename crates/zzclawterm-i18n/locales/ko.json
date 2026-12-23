@@ -6237,7 +6237,7 @@
     "auto": "자동 선택",
     "managed": "ZzClawTerm 관리 서버",
     "external": "외부 X 서버",
-    "sharedDescription": "모든 SSH 세션은 필요할 때 시작되고 5분 동안 사용하지 않으면 중지되는 관리형 X11 서버 하나를 공유합니다. X11 클라이언트는 데스크톱과 신뢰 경계를 공유합니다.",
+    "sharedDescription": "모든 SSH 세션은 필요할 때 시작되는 관리형 X11 서버 하나를 공유합니다. X11 클라이언트는 데스크톱과 신뢰 경계를 공유합니다.",
     "clipboard": "관리 서버 클립보드",
     "clipboardDescription": "원격 앱의 시스템 클립보드 접근을 허용합니다. 기본값은 꺼짐이며 새 인스턴스에 적용됩니다.",
     "componentUnavailable": "X11 구성 요소 서비스를 사용할 수 없습니다.",

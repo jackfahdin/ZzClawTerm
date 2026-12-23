@@ -189,8 +189,8 @@ must include explicit conversion logic and tests.
   probes and native-helper process supervision. Only core and the pinned native
   protocol are allowed as workspace dependencies. Desktop owns preparation,
   prompts and settings; transport owns SSH forwarding and holds opaque runtime
-  leases. Windows managed instances are application-wide, start only after authenticated X11 use,
-  and stop after five minutes without active channels; system/external servers
+  leases. Windows managed instances are application-wide, start manually or on authenticated
+  X11 use, and stay running until explicitly stopped or the application exits; system/external servers
   are never stopped by the application.
 * `crates/zzclawterm-otp`: bundled HOTP/TOTP implementation.
 * `crates/zzclawterm-app/assets`: bundled icons and images. Assets under

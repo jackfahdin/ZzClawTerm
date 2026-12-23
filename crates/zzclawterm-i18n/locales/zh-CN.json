@@ -6237,7 +6237,7 @@
     "auto": "自动选择",
     "managed": "ZzClawTerm 内置服务",
     "external": "外部 X Server",
-    "sharedDescription": "所有 SSH 会话共享一个内置 X11 Server，首次使用时启动，空闲 5 分钟后停止。X11 客户端共享其桌面及信任边界。",
+    "sharedDescription": "所有 SSH 会话共享一个内置 X11 Server，首次使用时启动。X11 客户端共享其桌面及信任边界。",
     "clipboard": "内置服务剪贴板",
     "clipboardDescription": "允许远程应用访问系统剪贴板。默认关闭，仅对新实例生效。",
     "componentUnavailable": "X11 组件服务不可用。",

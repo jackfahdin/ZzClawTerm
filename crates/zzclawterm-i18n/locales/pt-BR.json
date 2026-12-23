@@ -6237,7 +6237,7 @@
     "auto": "Automático",
     "managed": "Servidor gerenciado pelo ZzClawTerm",
     "external": "Servidor X externo",
-    "sharedDescription": "Todas as sessões SSH compartilham um servidor X11 gerenciado, iniciado sob demanda e encerrado após cinco minutos de inatividade. Os clientes X11 compartilham sua área de trabalho e seu limite de confiança.",
+    "sharedDescription": "Todas as sessões SSH compartilham um servidor X11 gerenciado, iniciado sob demanda. Os clientes X11 compartilham sua área de trabalho e seu limite de confiança.",
     "clipboard": "Área de transferência do servidor gerenciado",
     "clipboardDescription": "Permitir que aplicativos remotos acessem a área de transferência do sistema. Desativado por padrão; aplica-se a novas instâncias.",
     "componentUnavailable": "O serviço de componentes X11 está indisponível.",

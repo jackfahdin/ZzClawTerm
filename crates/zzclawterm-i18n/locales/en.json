@@ -6237,7 +6237,7 @@
     "auto": "Automatic",
     "managed": "ZzClawTerm managed server",
     "external": "External X server",
-    "sharedDescription": "All SSH sessions share one managed X11 server, started on demand and stopped after five idle minutes. X11 clients share its desktop and trust boundary.",
+    "sharedDescription": "All SSH sessions share one managed X11 server, started on demand. X11 clients share its desktop and trust boundary.",
     "clipboard": "Managed server clipboard",
     "clipboardDescription": "Allow remote applications to access the system clipboard. Applies to new instances; disabled by default.",
     "componentUnavailable": "The X11 component service is unavailable.",
