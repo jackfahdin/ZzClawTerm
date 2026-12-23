@@ -75,11 +75,11 @@ Check, in order:
 
 When using a custom provider, confirm it is OpenAI-compatible and that the base URL, API key, and model discovery results are all correct.
 
-### Why doesn't the app quit when I close the window?
+### How do I keep sessions running in the background?
 
-Check **Minimize the last window to tray on close** in **Settings → General**.
+Minimize the window to keep SSH sessions and tunnels running.
 
-When enabled, only closing the last workspace window hides it to the tray; active sessions and sync continue. With multiple windows, × closes the current workspace normally. Launching again or clicking the tray wakes an existing window. Choose **Quit ZzClawTerm** to exit the entire app. The session-tab restoration setting does not control workspace window restoration, and existing extra windows are not deleted automatically.
+Clicking × closes the current workspace. Closing the last workspace exits the app. Enable **Confirm on close** in **Settings → General** to get a prompt when sessions are open.
 
 ## File transfer
 

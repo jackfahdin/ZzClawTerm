@@ -102,7 +102,6 @@ ZzClawTerm is built for people who move between servers, local commands, devices
 - Session input sync groups to broadcast typed input and sent commands to multiple sessions at once
 - Temporary SSH links for one-off connections from a pasted `ssh://` URL or `ssh` command without saving a connection
 - Child windows for settings, new-session creation, quick-command editing, remote-file editing, and auto-upload prompts
-- Tray support with optional minimize-to-tray and hide-main-window behavior
 
 ## Terminal Experience
 

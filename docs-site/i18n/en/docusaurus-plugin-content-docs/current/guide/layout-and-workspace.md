@@ -136,11 +136,11 @@ Every child window opens centered on the main window, on whichever display the m
 
 Child-window position and size are not persisted yet, so each one re-centers when it opens.
 
-## Tray and window state
+## Minimizing and closing windows
 
-Enable **Minimize the last window to tray on close** in **Settings → General** to keep the last workspace running in the background when you click ×. With multiple workspace windows, × follows the normal confirmation, save, and cleanup flow, closes that workspace, and removes it from the restore list. The next cold launch restores only retained workspaces. Hidden workspace windows still count toward the total.
+Minimize a window to keep sessions, sync and backups running. Clicking × prompts for confirmation when required, saves the workspace and closes it. If other windows remain open, the closed workspace is removed from the restore list. Closing the last workspace window exits the app.
 
-Launching the app again, clicking the tray icon, or choosing **Show Most Recent Window** wakes an existing window. Use **New Window** in the menu or tray, or `--new-window`, to create an independent workspace. **Quit ZzClawTerm** saves and exits the entire app. Active sessions, sync, and backup jobs continue while the last window is hidden; if the tray is unavailable, closing minimizes the window normally.
+Launching the app again activates an existing window. Choose **New Window** or use `--new-window` to create an independent workspace. **Quit ZzClawTerm** saves and closes all workspaces.
 
 The session-tab restoration setting only controls session tabs; independent workspace windows still restore from the saved list. Existing extra workspaces are not deleted automatically; close unwanted windows individually.
 

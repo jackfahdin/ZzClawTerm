@@ -141,7 +141,7 @@ Pure process sorting, Docker matching and accelerator queries live in
 `zzclawterm-remote-ops::query`; query state and caches stay in desktop. AI reasoning
 text parsing lives in `zzclawterm-core::ai::reasoning_text`. Transfer paths and the
 50 ms progress gate live in `zzclawterm-files`; task identity and event delivery stay
-in desktop. Tray decoding returns full-size RGBA from `zzclawterm-preview::icons`.
+in desktop. `zzclawterm-preview::icons` renders application icons, and desktop applies them to windows.
 
 Child-window shells, placement and header elements live in `zzclawterm-ui`.
 Desktop injects application identity, window decorations, Windows zoom handling

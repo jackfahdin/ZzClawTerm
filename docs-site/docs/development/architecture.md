@@ -135,7 +135,7 @@ RDP 和 VNC 的协议解码器解析的是**服务器控制的字节流**，因�
 | `zzclawterm-core` | AI reasoning 文本解析 | AI 功能状态和视图 |
 | `zzclawterm-remote-ops::query` | 进程排序、Docker/GPU/NPU 检索 | 搜索状态和结果缓存 |
 | `zzclawterm-files` | 传输路径、注入时间的 50 ms 进度门控 | 任务 ID、事件发送与生命周期 |
-| `zzclawterm-preview::icons` | 原尺寸 RGBA 托盘图像解码 | 系统托盘创建 |
+| `zzclawterm-preview::icons` | 应用图标渲染 | 窗口图标设置 |
 | `zzclawterm-ui` | 子窗口壳、布局定位、标题与面板头部 | 平台策略、Windows 缩放和业务关闭回调 |
 | `zzclawterm-i18n`（新增） | 六份语言目录、别名归一化、一次性预加载 | 语言设置持久化、组件标签更新 |
 | `zzclawterm-completion-runtime`（新增） | 补全 worker、队列、缓存、用户规格加载 | 数据库适配、UI 事件、补全授权和任务生命周期 |

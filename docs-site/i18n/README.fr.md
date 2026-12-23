@@ -102,7 +102,6 @@ ZzClawTerm s'adresse aux personnes qui passent toute la journée des serveurs au
 - Groupes de synchronisation des entrées pour diffuser le texte saisi et les commandes vers plusieurs sessions à la fois
 - Connexions SSH temporaires à partir d'une URL `ssh://` ou d'une commande `ssh` collée, sans enregistrer la connexion
 - Fenêtres secondaires pour les paramètres, la création de sessions, l'édition de commandes rapides et de fichiers distants, ainsi que les confirmations de téléversement automatique
-- Prise en charge de la zone de notification, avec réduction dans cette zone et masquage de la fenêtre principale en option
 
 ## Expérience du terminal
 

@@ -163,8 +163,8 @@ ZZCLAWTERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
 ```
 
 The value is baked into the binary at compile time: the application skips the
-startup silent update check, hides the in-app update entries in the title bar and
-tray, and reports the package manager name in the About dialog's support
+startup silent update check, hides the in-app update entry in the title bar,
+and reports the package manager name in the About dialog's support
 information. Leaving it unset keeps the ordinary build behaviour; development
 builds should not set it. Cargo rebuilds the affected crates when the variable
 changes, so no build script is required.

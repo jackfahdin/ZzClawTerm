@@ -37,7 +37,6 @@ ZzClawTerm currently supports six session types:
 - Left and right activity bars for file explorer, network, Security/Auth, Cloud Sync, settings, AI Assistant, saved connections, active sessions, command history, and resource monitor panels
 - Bottom helper areas for quick commands, serial send, recording, and lock controls
 - Separate child windows for settings, new-session, quick-command editing, remote-file editing, and auto-upload prompts
-- Tray minimize and hide-main-window behavior for background workflows
 
 ### Terminal-focused enhancements
 

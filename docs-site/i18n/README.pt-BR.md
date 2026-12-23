@@ -102,7 +102,6 @@ O ZzClawTerm foi criado para quem passa o dia alternando entre servidores, coman
 - Grupos de sincronização de entrada de sessão para transmitir o que você digita e os comandos enviados para várias sessões ao mesmo tempo
 - Links SSH temporários para conexões pontuais a partir de uma URL `ssh://` ou comando `ssh` colado, sem salvar a conexão
 - Janelas filhas para configurações, criação de nova sessão, edição de comandos rápidos, edição de arquivos remotos e prompts de upload automático
-- Suporte à bandeja do sistema com opção de minimizar para a bandeja e ocultar a janela principal
 
 ## Experiência do terminal
 
