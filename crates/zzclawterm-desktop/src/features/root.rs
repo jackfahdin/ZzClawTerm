@@ -2,9 +2,10 @@ use std::time::{Duration, Instant};
 
 use crate::models::{BottomPanelMode, NavItem, PanelResizeSide, PanelSide};
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, IntoElement, KeyDownEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, NavigationDirection, ObjectFit, Render,
-    SharedString, Stateful, Window, canvas, deferred, div, img, prelude::*, px, rgb, rgba, svg,
+    AnyElement, App, ClickEvent, Context, Div, IntoElement, KeyDownEvent, KeyUpEvent,
+    ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    NavigationDirection, ObjectFit, Render, SharedString, Stateful, Window, canvas, deferred, div,
+    img, prelude::*, px, rgb, rgba, svg,
 };
 use rust_i18n::t;
 
@@ -502,7 +503,14 @@ impl ZzClawTermApp {
             .child(self.session_tab_drag_listener_layer(cx))
             .child(self.spice_pointer_listener_layer(cx))
             .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                this.update_action_link_modifiers(event.keystroke.modifiers, cx);
                 this.cancel_internal_drag_on_escape(event, window, cx);
+            }))
+            .capture_key_up(cx.listener(|this, event: &KeyUpEvent, _, cx| {
+                this.update_action_link_modifiers(event.keystroke.modifiers, cx);
+            }))
+            .on_modifiers_changed(cx.listener(|this, event: &ModifiersChangedEvent, _, cx| {
+                this.update_action_link_modifiers(event.modifiers, cx);
             }))
             .on_mouse_down(
                 MouseButton::Left,

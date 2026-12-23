@@ -410,6 +410,7 @@ pub(super) struct TerminalMenuState {
     pub(super) action_link_menu: Option<ActionLinkMenuState>,
     pub(super) action_link_menu_generation: u64,
     pub(super) action_link_tooltip: Option<ActionLinkTooltipState>,
+    pub(super) action_link_modifier_active: bool,
     /// Pending action-link hover, with the generation of the timer that owns it. The
     /// timer is the delay; the generation is how a superseded one recognises itself.
     pub(super) action_link_hover_pending: Option<(String, u64, ActionLinkTooltipState)>,
@@ -592,6 +593,7 @@ impl TerminalFeatureState {
                 action_link_menu: None,
                 action_link_menu_generation: 0,
                 action_link_tooltip: None,
+                action_link_modifier_active: false,
                 action_link_hover_pending: None,
                 action_link_hover_generation: 0,
             },
@@ -676,13 +678,27 @@ impl TerminalFeatureState {
         self.menus.action_link_hover_pending.is_some()
     }
 
+    // The link is already matched while its tooltip is waiting for the dwell timer.
+    pub(super) fn action_link_pointer_session(&self) -> Option<&str> {
+        if !self.menus.action_link_modifier_active || self.selection.dragging {
+            return None;
+        }
+        self.menus
+            .action_link_hover_pending
+            .as_ref()
+            .map(|(_, _, tip)| tip)
+            .or(self.menus.action_link_tooltip.as_ref())
+            .map(|tip| tip.session_id.as_str())
+    }
+
     pub(in crate::features) fn clear_activation_interaction(&mut self) -> bool {
         self.selection.click_anchor = None;
         let had_interaction = self.selection.selection.take().is_some()
             || self.selection.dragging
             || self.menus.context_word.is_some()
             || self.menus.action_link_menu.is_some()
-            || self.menus.action_link_tooltip.is_some();
+            || self.menus.action_link_tooltip.is_some()
+            || self.action_link_pointer_session().is_some();
         self.selection.text.invalidate();
         self.selection.source_history = None;
         self.selection.dragging = false;

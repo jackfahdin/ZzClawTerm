@@ -891,7 +891,7 @@ impl ZzClawTermApp {
                                     |this| this.cursor_text(),
                                 )
                                 .when(
-                                    is_active && self.terminal.menus.action_link_tooltip.is_some(),
+                                    is_active && self.terminal.action_link_pointer_session() == Some(output_session_id.as_str()),
                                     |this| this.cursor_pointer(),
                                 )
                                 .pl(px(self.terminal_content_insets().left))

@@ -2749,6 +2749,10 @@ impl Render for TerminalSurface {
         let surface = cx.entity();
         let session_id = self.session_id.clone();
         let is_active = self.is_active;
+        let action_link_pointer = is_active
+            && app.as_ref().is_some_and(|app| {
+                app.read(cx).terminal.action_link_pointer_session() == Some(session_id.as_str())
+            });
         let zebra_stripes_visible = self.zebra_stripes_enabled
             && !self.protocol_state.alternate_screen
             && !self.protocol_state.mouse_reporting;
@@ -3006,8 +3010,10 @@ impl Render for TerminalSurface {
             .text_color(rgb(palette.terminal_fg))
             .font(surface_font)
             .text_size(px(self.font_size))
+            .when(action_link_pointer, |this| this.cursor_pointer())
             .when(
-                self.local_mode_cursor.is_some() || !self.protocol_state.mouse_reporting,
+                !action_link_pointer
+                    && (self.local_mode_cursor.is_some() || !self.protocol_state.mouse_reporting),
                 |this| this.cursor_text(),
             )
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {

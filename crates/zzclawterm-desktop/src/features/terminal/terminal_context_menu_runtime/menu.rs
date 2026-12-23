@@ -44,7 +44,7 @@ impl ZzClawTermApp {
             });
         }
         self.terminal.menus.action_link_menu = None;
-        self.terminal.menus.action_link_tooltip = None;
+        self.clear_action_link_tooltip(cx);
         self.terminal.assist.commands.popup = None;
         self.terminal.assist.credential_suggestions = None;
         self.shell

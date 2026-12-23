@@ -1,7 +1,8 @@
 use std::time::{Duration, Instant};
 
 use gpui::{
-    App, Bounds, ClickEvent, ClipboardItem, Context, MouseMoveEvent, Pixels, Point, Window,
+    App, Bounds, ClickEvent, ClipboardItem, Context, Modifiers, MouseMoveEvent, Pixels, Point,
+    Window,
 };
 
 use crate::action_links::{
@@ -41,6 +42,21 @@ fn action_link_hover_should_yield_to_terminal_latency(
 const ACTION_LINK_TOOLTIP_DELAY: Duration = Duration::from_millis(250);
 
 impl ZzClawTermApp {
+    pub(in crate::features) fn update_action_link_modifiers(
+        &mut self,
+        modifiers: Modifiers,
+        cx: &mut Context<Self>,
+    ) {
+        let active = modifiers.control || modifiers.platform || modifiers.alt;
+        let menus = &mut self.terminal.menus;
+        if menus.action_link_modifier_active != active {
+            menus.action_link_modifier_active = active;
+            if menus.action_link_hover_pending.is_some() || menus.action_link_tooltip.is_some() {
+                cx.notify();
+            }
+        }
+    }
+
     pub(in crate::features) fn clear_action_link_tooltip(&mut self, cx: &mut Context<Self>) {
         let visible_changed = self.clear_action_link_tooltip_state();
         if visible_changed {
@@ -49,10 +65,11 @@ impl ZzClawTermApp {
     }
 
     fn clear_action_link_tooltip_state(&mut self) -> bool {
+        let had_pointer = self.terminal.action_link_pointer_session().is_some();
         clear_action_link_tooltip_state(
             &mut self.terminal.menus.action_link_tooltip,
             &mut self.terminal.menus.action_link_hover_pending,
-        )
+        ) || had_pointer
     }
 
     /// Promote the hover this timer was armed for. Returns whether anything visible
@@ -75,10 +92,10 @@ impl ZzClawTermApp {
         let Some((key, _, tip)) = pending else {
             return false;
         };
-        self.terminal.menus.action_link_hover_pending = None;
         if !self.action_link_tooltip_has_visible_source(&tip) {
             return self.clear_action_link_tooltip_state();
         }
+        self.terminal.menus.action_link_hover_pending = None;
         // Only show if still matching the pending key (not superseded).
         if self
             .terminal
@@ -108,6 +125,7 @@ impl ZzClawTermApp {
         event: &MouseMoveEvent,
         cx: &mut Context<Self>,
     ) {
+        self.update_action_link_modifiers(event.modifiers, cx);
         if !self.settings.summary().terminal_action_links_enabled
             || self.runtime_output_pressure_active()
         {
@@ -195,7 +213,8 @@ impl ZzClawTermApp {
         // New link under cursor: start the delay (Tauri ActionLinkTooltip). The idle
         // plane used to poll for this, which also meant a hovered link had to be named
         // in `runtime_quiet_tick_allowed` to be noticed at all.
-        let visible_changed = self.terminal.menus.action_link_tooltip.take().is_some();
+        let visible_changed = self.terminal.menus.action_link_tooltip.take().is_some()
+            || self.terminal.menus.action_link_modifier_active;
         self.terminal.menus.action_link_hover_generation = self
             .terminal
             .menus
@@ -441,7 +460,7 @@ impl ZzClawTermApp {
                 is_default: action.is_default,
             })
             .collect::<Vec<_>>();
-        self.terminal.menus.action_link_tooltip = None;
+        self.clear_action_link_tooltip(cx);
         self.terminal.assist.commands.popup = None;
         self.terminal.assist.credential_suggestions = None;
         self.terminal.menus.action_link_menu_generation = self
@@ -532,7 +551,7 @@ impl ZzClawTermApp {
         let Some((_item, actions)) = self.action_link_at_click(event, cx) else {
             return false;
         };
-        self.terminal.menus.action_link_tooltip = None;
+        self.clear_action_link_tooltip(cx);
         let Some(default) = actions
             .iter()
             .find(|action| action.is_default)
@@ -837,6 +856,71 @@ mod tests {
             !action_link_tooltip_timer_is_current(None, 1),
             "the cursor left every link; the timer must not resurrect a tooltip"
         );
+    }
+
+    #[gpui::test]
+    fn action_link_pointer_tracks_modifiers_before_and_after_tooltip_delay(
+        cx: &mut TestAppContext,
+    ) {
+        use crate::features::test_support::session_focus_test_window;
+        use gpui::{CursorStyle, IntoElement, Modifiers, Render, Styled};
+
+        let root = TestTempDir::new("zzclawterm-action-link-cursor");
+        let app = app_with_visible_local_session(cx, root.path(), "local");
+        let surface = app.update(cx, |app, cx| {
+            app.sync_terminal_surface_paint("local", cx);
+            app.ensure_terminal_surface("local", cx)
+        });
+        let cx = session_focus_test_window(cx, &app);
+        let mut cursor = |modifiers, session: &str, pending: bool, dragging| {
+            cx.update(|window, cx| {
+                app.update(cx, |app, cx| {
+                    let mut tip = tooltip("hover");
+                    tip.session_id = session.into();
+                    app.terminal.menus.action_link_hover_pending =
+                        pending.then(|| ("hover".into(), 1, tip.clone()));
+                    app.terminal.menus.action_link_tooltip = (!pending).then_some(tip);
+                    app.terminal.selection.dragging = dragging;
+                    app.update_action_link_modifiers(modifiers, cx);
+                });
+                surface.update(cx, |surface, cx| {
+                    surface
+                        .render(window, cx)
+                        .into_any_element()
+                        .downcast_mut::<gpui::Stateful<gpui::Div>>()
+                        .unwrap()
+                        .style()
+                        .mouse_cursor
+                })
+            })
+        };
+        for modifiers in [Modifiers::control(), Modifiers::command(), Modifiers::alt()] {
+            assert_eq!(
+                cursor(modifiers, "local", true, false),
+                Some(CursorStyle::PointingHand)
+            );
+            assert_eq!(
+                cursor(modifiers, "local", false, false),
+                Some(CursorStyle::PointingHand)
+            );
+            assert_eq!(
+                cursor(modifiers, "other", false, false),
+                Some(CursorStyle::IBeam)
+            );
+            assert_eq!(
+                cursor(modifiers, "local", false, true),
+                Some(CursorStyle::IBeam)
+            );
+            assert_eq!(
+                cursor(Modifiers::default(), "local", false, false),
+                Some(CursorStyle::IBeam)
+            );
+        }
+        app.update(cx, |app, cx| {
+            app.update_action_link_modifiers(Modifiers::control(), cx);
+            app.clear_action_link_tooltip(cx);
+            assert_eq!(app.terminal.action_link_pointer_session(), None);
+        });
     }
 
     #[test]
