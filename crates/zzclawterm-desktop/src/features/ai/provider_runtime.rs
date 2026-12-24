@@ -593,18 +593,23 @@ impl ZzClawTermApp {
             let result = await_blocking_job(jobs.submit_task("ai-provider-icon", move |_| {
                 use base64::Engine as _;
                 use std::io::Read as _;
-                let file = std::fs::File::open(path).map_err(|_| "Cannot open icon")?;
+                let file = std::fs::File::open(path)
+                    .map_err(|_| rust_i18n::t!("runtimeStatus.cannotOpenIcon").into_owned())?;
                 let mut bytes = Vec::new();
                 file.take(2 * 1024 * 1024 + 1)
                     .read_to_end(&mut bytes)
-                    .map_err(|_| "Cannot read icon")?;
+                    .map_err(|_| rust_i18n::t!("runtimeStatus.cannotReadIcon").into_owned())?;
                 if bytes.len() > 2 * 1024 * 1024 {
-                    return Err("Icon exceeds 2 MiB".to_string());
+                    return Err(rust_i18n::t!("runtimeStatus.iconExceeds2Mib").into_owned());
                 }
                 let mime = icons::detect_icon_mime(&bytes).map_err(|error| match error {
-                    IconDecodeError::InvalidFormat => "Invalid icon format",
+                    IconDecodeError::InvalidFormat => {
+                        rust_i18n::t!("runtimeStatus.invalidIconFormat")
+                    }
                     IconDecodeError::UnsupportedFormat
-                    | IconDecodeError::InvalidOrOversizedImage => "Unsupported icon format",
+                    | IconDecodeError::InvalidOrOversizedImage => {
+                        rust_i18n::t!("runtimeStatus.unsupportedIconFormat")
+                    }
                 })?;
                 let url = format!(
                     "data:{mime};base64,{}",
@@ -703,17 +708,19 @@ impl ZzClawTermApp {
 
 fn decode_provider_icon(url: &str) -> Result<std::sync::Arc<gpui::RenderImage>, String> {
     use base64::Engine as _;
-    let (_, encoded) = url.split_once(',').ok_or("Invalid icon")?;
+    let (_, encoded) = url
+        .split_once(',')
+        .ok_or(rust_i18n::t!("runtimeStatus.invalidIcon").into_owned())?;
     if encoded.len() > 2 * 1024 * 1024 * 4 / 3 + 4 {
-        return Err("Icon exceeds 2 MiB".into());
+        return Err(rust_i18n::t!("runtimeStatus.iconExceeds2Mib").into_owned());
     }
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(encoded)
-        .map_err(|_| "Invalid icon encoding")?;
+        .map_err(|_| rust_i18n::t!("runtimeStatus.invalidIconEncoding").into_owned())?;
     let raster = icons::decode_icon(&bytes).map_err(|error| match error {
-        IconDecodeError::InvalidFormat => "Invalid icon",
+        IconDecodeError::InvalidFormat => rust_i18n::t!("runtimeStatus.invalidIcon"),
         IconDecodeError::UnsupportedFormat | IconDecodeError::InvalidOrOversizedImage => {
-            "Invalid or oversized icon"
+            rust_i18n::t!("runtimeStatus.invalidOrOversizedIcon")
         }
     })?;
     render_image_from_bgra(raster.width, raster.height, &raster.pixels)

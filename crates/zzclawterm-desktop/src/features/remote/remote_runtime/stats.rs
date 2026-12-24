@@ -46,8 +46,9 @@ impl ZzClawTermApp {
             .ssh_config()
             .is_some_and(|config| !config.remote_stats_enabled())
         {
-            self.remote_ops
-                .set_stats_status("remote stats are unavailable for network device sessions");
+            self.remote_ops.set_stats_status(
+                rust_i18n::t!("viewStatus.networkDeviceStatsUnavailable").into_owned(),
+            );
             self.shell
                 .set_status(self.remote_ops.stats_status().to_string());
             cx.notify();
@@ -56,7 +57,7 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.stats_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_stats_status("stats refresh already running");
+                .set_stats_status(rust_i18n::t!("viewStatus.statsRefreshRunning").into_owned());
             cx.notify();
             return;
         }
@@ -70,7 +71,7 @@ impl ZzClawTermApp {
         }
         self.remote_ops.mark_stats_refresh_started();
         self.remote_ops
-            .set_stats_status("loading remote system stats");
+            .set_stats_status(rust_i18n::t!("viewStatus.loadingStats").into_owned());
         let job_id = ticket.job_id;
         let tx = ticket.tx;
         let rejected_tx = tx.clone();

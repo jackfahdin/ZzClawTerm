@@ -46,10 +46,9 @@ impl ZzClawTermApp {
                 docker_state: self.remote_ops.local_docker_state(),
             });
         }
-        let config = self
-            .session
-            .active_ssh_config_owned()
-            .ok_or_else(|| format!("start an SSH session before {action}"))?;
+        let config = self.session.active_ssh_config_owned().ok_or_else(|| {
+            rust_i18n::t!("viewStatus.sshRequiredBefore", action = action).into_owned()
+        })?;
         config
             .ensure_remote_resource_probes_allowed()
             .map_err(|_| rust_i18n::t!("panel.sshCompatibilityModeUnavailable").to_string())?;
@@ -76,11 +75,9 @@ impl ZzClawTermApp {
             });
         }
         if has_multiplex_key {
-            Err(format!("reconnect the SSH session before {action}"))
+            Err(rust_i18n::t!("viewStatus.sshReconnectBefore", action = action).into_owned())
         } else {
-            Err(format!(
-                "reconnect this SSH session to enable shared transport before {action}"
-            ))
+            Err(rust_i18n::t!("viewStatus.sshSharedTransportBefore", action = action).into_owned())
         }
     }
 }
@@ -105,24 +102,21 @@ pub(super) fn docker_compose_terminal_base(
 }
 
 pub(super) fn docker_overview_status(overview: &RemoteDockerOverview) -> String {
-    if overview.available {
-        format!(
-            "{} {} · {} container(s)",
-            overview
-                .runtime
-                .as_ref()
-                .map(|r| r.description())
-                .unwrap_or_else(|| "Docker".into()),
-            if overview.version.trim().is_empty() {
-                "available".to_string()
-            } else {
-                overview.version.clone()
-            },
-            overview.containers.len()
-        )
-    } else {
-        "Container engine is unavailable on this host".to_string()
+    if !overview.available {
+        return rust_i18n::t!("dockerManager.unavailable").into_owned();
     }
+    let runtime = overview
+        .runtime
+        .as_ref()
+        .map(|r| r.description())
+        .unwrap_or_else(|| "Docker".into());
+    rust_i18n::t!(
+        "containerManager.overviewSummary",
+        runtime = runtime,
+        version = overview.version.trim(),
+        count = overview.containers.len()
+    )
+    .into_owned()
 }
 
 pub(super) fn shell_quote(value: &str) -> String {

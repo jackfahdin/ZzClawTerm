@@ -107,8 +107,10 @@ impl ZzClawTermApp {
         cx.spawn(async move |this, cx| {
             if let Err(error) = await_blocking_job(task).await.and_then(|result| result) {
                 let _ = this.update(cx, |this, cx| {
-                    this.settings
-                        .update_store_status(format!("AI audit save failed: {error}"), false);
+                    this.settings.update_store_status(
+                        rust_i18n::t!("viewStatus.aiAuditSaveFailed", error = error).into_owned(),
+                        false,
+                    );
                     this.request_settings_panel_refresh(cx);
                     this.defer_ai_panel_snapshot_flush(cx);
                 });

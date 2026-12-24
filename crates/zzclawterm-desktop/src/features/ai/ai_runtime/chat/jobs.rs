@@ -67,12 +67,16 @@ impl ZzClawTermApp {
             return;
         }
         let Some(mut request_prompt) = self.ai.chat_request_prompt() else {
-            self.ai.reject_chat_start("Enter a prompt first", false);
+            self.ai.reject_chat_start(
+                rust_i18n::t!("viewStatus.promptRequired").into_owned(),
+                false,
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         };
         if !self.ai.settings_enabled() {
-            self.ai.reject_chat_start("AI assistant is disabled", false);
+            self.ai
+                .reject_chat_start(rust_i18n::t!("viewStatus.aiDisabled").into_owned(), false);
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
@@ -85,8 +89,10 @@ impl ZzClawTermApp {
         };
         let model_id = if agent_kind == AiAgentKind::ZzClawTerm {
             let Some(model_id) = self.ai_selected_model_id() else {
-                self.ai
-                    .reject_chat_start("Enable an AI model before sending", true);
+                self.ai.reject_chat_start(
+                    rust_i18n::t!("viewStatus.modelRequired").into_owned(),
+                    true,
+                );
                 self.defer_ai_panel_snapshot_flush(cx);
                 return;
             };
@@ -97,8 +103,10 @@ impl ZzClawTermApp {
         let target_session_ids = self.ai_effective_target_session_ids();
         let target_session_id = target_session_ids.first().cloned();
         if mode == AiMode::Agent && target_session_id.is_none() {
-            self.ai
-                .reject_chat_start("Start a terminal session before running Agent mode", true);
+            self.ai.reject_chat_start(
+                rust_i18n::t!("viewStatus.agentNeedsTerminal").into_owned(),
+                true,
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
@@ -404,8 +412,9 @@ impl ZzClawTermApp {
         };
         self.ai.close_discovery_menu();
         self.set_ai_default_model(model.id.clone(), cx);
-        self.ai
-            .set_panel_status(format!("AI model selected: {}", model.name));
+        self.ai.set_panel_status(
+            rust_i18n::t!("viewStatus.aiModelSelected", name = model.name).into_owned(),
+        );
         self.defer_ai_panel_snapshot_flush(cx);
     }
 
@@ -888,8 +897,11 @@ impl ZzClawTermApp {
                     .apply_chat_delta(job_id, &text_delta, reasoning_delta.as_deref())
                 {
                     dirty = true;
-                    self.settings
-                        .update_store_status(format!("AI session {session_id} streaming"), true);
+                    self.settings.update_store_status(
+                        rust_i18n::t!("viewStatus.aiSessionStreaming", session_id = session_id)
+                            .into_owned(),
+                        true,
+                    );
                 }
             }
             AiChatWorkerEvent::AgentToolCallDelta {

@@ -180,7 +180,9 @@ impl ZzClawTermApp {
         password: Option<zzclawterm_core::SecretString>,
         cx: &mut Context<Self>,
     ) {
-        let Some(context) = self.active_docker_runtime_context("inspecting Docker", cx) else {
+        let Some(context) = self
+            .active_docker_runtime_context(&rust_i18n::t!("viewStatus.dockerInspectAction"), cx)
+        else {
             return;
         };
         let request = self.remote_ops.container_request();
@@ -189,7 +191,7 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.docker_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_docker_status("Container operation already running");
+                .set_docker_status(rust_i18n::t!("containerManager.busy").into_owned());
             cx.notify();
             return;
         }
@@ -201,7 +203,7 @@ impl ZzClawTermApp {
             self.remote_ops.mark_docker_resource_started(tab);
         }
         self.remote_ops
-            .set_docker_status("loading container overview");
+            .set_docker_status(rust_i18n::t!("containerManager.loadingOverview").into_owned());
         submit_docker_job(
             &self.blocking_jobs,
             "docker-overview",
@@ -248,7 +250,8 @@ impl ZzClawTermApp {
         if tab == DockerTab::Containers || !self.remote_ops.docker_can_prune() {
             return;
         }
-        let Some(context) = self.active_docker_runtime_context("reading Container resources", cx)
+        let Some(context) = self
+            .active_docker_runtime_context(&rust_i18n::t!("containerManager.readResources"), cx)
         else {
             return;
         };
@@ -259,8 +262,9 @@ impl ZzClawTermApp {
         }
         let ticket = self.remote_ops.begin_docker_job(job_session_id.clone());
         self.remote_ops.mark_docker_resource_started(tab);
-        self.remote_ops
-            .set_docker_status(format!("loading container {}", tab.label()));
+        self.remote_ops.set_docker_status(
+            rust_i18n::t!("containerManager.loadingResource", tab = tab.label()).into_owned(),
+        );
         submit_docker_job(
             &self.blocking_jobs,
             "docker-resource",
@@ -286,7 +290,9 @@ impl ZzClawTermApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(context) = self.active_docker_runtime_context("changing containers", cx) else {
+        let Some(context) = self
+            .active_docker_runtime_context(&rust_i18n::t!("viewStatus.dockerContainersAction"), cx)
+        else {
             return;
         };
         let request = self.remote_ops.container_request();
@@ -295,7 +301,7 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.docker_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_docker_status("Container operation already running");
+                .set_docker_status(rust_i18n::t!("containerManager.busy").into_owned());
             cx.notify();
             return;
         }
@@ -330,7 +336,9 @@ impl ZzClawTermApp {
         container_id: String,
         cx: &mut Context<Self>,
     ) {
-        let Some(context) = self.active_docker_runtime_context("reading Docker details", cx) else {
+        let Some(context) = self
+            .active_docker_runtime_context(&rust_i18n::t!("viewStatus.dockerDetailsAction"), cx)
+        else {
             return;
         };
         let request = self.remote_ops.container_request();
@@ -339,7 +347,7 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.docker_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_docker_status("Container operation already running");
+                .set_docker_status(rust_i18n::t!("containerManager.busy").into_owned());
             cx.notify();
             return;
         }
@@ -446,7 +454,7 @@ impl ZzClawTermApp {
     ) {
         if self.session.active_id().is_none() {
             self.remote_ops
-                .set_docker_status("start a terminal session before sending Docker commands");
+                .set_docker_status(rust_i18n::t!("viewStatus.dockerNeedsTerminal").into_owned());
             self.shell
                 .set_status(self.remote_ops.docker_status().to_string());
             cx.notify();
@@ -501,7 +509,8 @@ impl ZzClawTermApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(context) = self.active_docker_runtime_context("reading compose services", cx)
+        let Some(context) =
+            self.active_docker_runtime_context(&rust_i18n::t!("viewStatus.composeReadAction"), cx)
         else {
             return;
         };
@@ -511,15 +520,16 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.docker_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_docker_status("Container operation already running");
+                .set_docker_status(rust_i18n::t!("containerManager.busy").into_owned());
             cx.notify();
             return;
         }
 
         let key = docker_compose_project_key(&project_name, config_files.as_deref());
         let ticket = self.remote_ops.begin_docker_job(job_session_id.clone());
-        self.remote_ops
-            .set_docker_status(format!("loading compose services for {project_name}"));
+        self.remote_ops.set_docker_status(
+            rust_i18n::t!("viewStatus.composeLoading", project_name = project_name).into_owned(),
+        );
         self.remote_ops.clear_compose_service_error(&key);
         submit_docker_job(
             &self.blocking_jobs,
@@ -550,7 +560,8 @@ impl ZzClawTermApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(context) = self.active_docker_runtime_context("changing compose services", cx)
+        let Some(context) = self
+            .active_docker_runtime_context(&rust_i18n::t!("viewStatus.composeServicesAction"), cx)
         else {
             return;
         };
@@ -560,15 +571,21 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.docker_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_docker_status("Container operation already running");
+                .set_docker_status(rust_i18n::t!("containerManager.busy").into_owned());
             cx.notify();
             return;
         }
 
         let key = docker_compose_project_key(&project_name, config_files.as_deref());
         let ticket = self.remote_ops.begin_docker_job(job_session_id.clone());
-        self.remote_ops
-            .set_docker_status(format!("compose {action} {service_name}"));
+        self.remote_ops.set_docker_status(
+            rust_i18n::t!(
+                "viewStatus.composeAction",
+                action = action,
+                target = service_name
+            )
+            .into_owned(),
+        );
         submit_docker_job(
             &self.blocking_jobs,
             "docker-compose-service-action",
@@ -606,7 +623,8 @@ impl ZzClawTermApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(context) = self.active_docker_runtime_context("changing compose projects", cx)
+        let Some(context) = self
+            .active_docker_runtime_context(&rust_i18n::t!("viewStatus.composeProjectsAction"), cx)
         else {
             return;
         };
@@ -616,15 +634,21 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.docker_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_docker_status("Container operation already running");
+                .set_docker_status(rust_i18n::t!("containerManager.busy").into_owned());
             cx.notify();
             return;
         }
 
         let key = docker_compose_project_key(&project_name, config_files.as_deref());
         let ticket = self.remote_ops.begin_docker_job(job_session_id.clone());
-        self.remote_ops
-            .set_docker_status(format!("compose {action} {project_name}"));
+        self.remote_ops.set_docker_status(
+            rust_i18n::t!(
+                "viewStatus.composeAction",
+                action = action,
+                target = project_name
+            )
+            .into_owned(),
+        );
         self.remote_ops.clear_compose_service_error(&key);
         submit_docker_job(
             &self.blocking_jobs,
@@ -697,7 +721,8 @@ impl ZzClawTermApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(context) = self.active_docker_runtime_context("changing Container resources", cx)
+        let Some(context) = self
+            .active_docker_runtime_context(&rust_i18n::t!("containerManager.changeResources"), cx)
         else {
             return;
         };
@@ -707,14 +732,15 @@ impl ZzClawTermApp {
         let job_session_id = context.session_id;
         if self.remote_ops.docker_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_docker_status("Container operation already running");
+                .set_docker_status(rust_i18n::t!("containerManager.busy").into_owned());
             cx.notify();
             return;
         }
 
         let ticket = self.remote_ops.begin_docker_job(job_session_id.clone());
-        self.remote_ops
-            .set_docker_status(format!("running {}", confirm.title));
+        self.remote_ops.set_docker_status(
+            rust_i18n::t!("viewStatus.dockerRunning", title = confirm.title).into_owned(),
+        );
         submit_docker_job(
             &self.blocking_jobs,
             "docker-confirmed-action",
@@ -876,8 +902,10 @@ impl ZzClawTermApp {
                 if self.remote_ops.record_docker_refresh_failure() >= 3 {
                     self.remote_ops.clear_docker_overview();
                 }
-                self.remote_ops
-                    .set_docker_failure(format!("Container operation failed: {error}"), error);
+                self.remote_ops.set_docker_failure(
+                    rust_i18n::t!("containerManager.failedDetail", error = error).into_owned(),
+                    error,
+                );
             }
             Ok(DockerJobOutput::AuthorizationRequired) => {
                 self.remote_ops.require_container_authorization(true);
@@ -893,7 +921,8 @@ impl ZzClawTermApp {
                     match resource {
                         Ok(resource) => self.remote_ops.apply_docker_resource(resource),
                         Err(error) => self.remote_ops.set_docker_failure(
-                            format!("Container resource refresh failed: {error}"),
+                            rust_i18n::t!("containerManager.resourceFailed", error = error)
+                                .into_owned(),
                             error,
                         ),
                     }
@@ -903,8 +932,9 @@ impl ZzClawTermApp {
             }
             Ok(DockerJobOutput::Resource(resource)) => {
                 self.remote_ops.apply_docker_resource(resource);
-                self.remote_ops
-                    .set_docker_status("Container resources loaded");
+                self.remote_ops.set_docker_status(
+                    rust_i18n::t!("containerManager.loadedResources").into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
             }
@@ -912,8 +942,13 @@ impl ZzClawTermApp {
                 container_id,
                 details,
             }) => {
-                self.remote_ops
-                    .set_docker_status(format!("loaded details for {}", compact_id(&container_id)));
+                self.remote_ops.set_docker_status(
+                    rust_i18n::t!(
+                        "viewStatus.dockerDetailsLoaded",
+                        id = compact_id(&container_id)
+                    )
+                    .into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
                 self.remote_ops.apply_docker_details(container_id, details);
@@ -923,10 +958,14 @@ impl ZzClawTermApp {
                 project_name,
                 services,
             }) => {
-                self.remote_ops.set_docker_status(format!(
-                    "loaded {} service(s) for {project_name}",
-                    services.len()
-                ));
+                self.remote_ops.set_docker_status(
+                    rust_i18n::t!(
+                        "viewStatus.composeServicesLoaded",
+                        count = services.len(),
+                        project_name = project_name
+                    )
+                    .into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
                 self.remote_ops.set_compose_services(key, services);
@@ -938,8 +977,14 @@ impl ZzClawTermApp {
                 overview,
                 services,
             }) => {
-                self.remote_ops
-                    .set_docker_status(format!("compose {action} {service_name}"));
+                self.remote_ops.set_docker_status(
+                    rust_i18n::t!(
+                        "viewStatus.composeAction",
+                        action = action,
+                        target = service_name
+                    )
+                    .into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
                 self.remote_ops.apply_docker_summary(overview);
@@ -953,8 +998,14 @@ impl ZzClawTermApp {
                 services,
                 service_error,
             }) => {
-                self.remote_ops
-                    .set_docker_status(format!("compose {action} {project_name}"));
+                self.remote_ops.set_docker_status(
+                    rust_i18n::t!(
+                        "viewStatus.composeAction",
+                        action = action,
+                        target = project_name
+                    )
+                    .into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
                 self.remote_ops.apply_docker_summary(overview);
@@ -968,9 +1019,14 @@ impl ZzClawTermApp {
             Ok(DockerJobOutput::RefreshedAfterAction { label, overview }) => {
                 let container_count = overview.containers.len();
                 self.remote_ops.apply_docker_summary(overview);
-                self.remote_ops.set_docker_status(format!(
-                    "{label} completed · {container_count} container(s)"
-                ));
+                self.remote_ops.set_docker_status(
+                    rust_i18n::t!(
+                        "viewStatus.dockerActionCompleted",
+                        label = label,
+                        container_count = container_count
+                    )
+                    .into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
             }
@@ -985,8 +1041,10 @@ impl ZzClawTermApp {
                 if was_overview_refresh && self.remote_ops.record_docker_refresh_failure() >= 3 {
                     self.remote_ops.clear_docker_overview();
                 }
-                self.remote_ops
-                    .set_docker_failure(format!("Container operation failed: {error}"), error);
+                self.remote_ops.set_docker_failure(
+                    rust_i18n::t!("containerManager.failedDetail", error = error).into_owned(),
+                    error,
+                );
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
             }

@@ -256,7 +256,7 @@ impl ZzClawTermApp {
         if let Err(error) = self.reconfigure_mcp_host() {
             tracing::warn!(error = %error, "MCP Host reconfiguration failed");
             self.ai
-                .set_panel_status("MCP Host could not be started with the new settings");
+                .set_panel_status(rust_i18n::t!("viewStatus.mcpStartFailed").into_owned());
         }
     }
 }

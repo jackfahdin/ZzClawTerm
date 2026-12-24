@@ -276,9 +276,9 @@ impl AiFeatureState {
         }
         self.refresh_response_phase();
         self.panel.status = if reasoning_delta.is_some_and(|delta| !delta.trim().is_empty()) {
-            "AI stream receiving; reasoning captured".to_string()
+            rust_i18n::t!("viewStatus.aiStreamReasoning").into_owned()
         } else {
-            "AI stream receiving".to_string()
+            rust_i18n::t!("viewStatus.aiStreamReceiving").into_owned()
         };
         true
     }
@@ -317,9 +317,14 @@ impl AiFeatureState {
             })
             .unwrap_or_else(|| "tool".into());
         self.panel.status = if arguments_delta_len == 0 {
-            format!("AI Agent selected {tool_label}")
+            rust_i18n::t!("viewStatus.aiToolSelected", tool_label = tool_label).into_owned()
         } else {
-            format!("AI Agent streaming {tool_label} arguments (+{arguments_delta_len} chars)")
+            rust_i18n::t!(
+                "viewStatus.aiToolStreaming",
+                tool_label = tool_label,
+                arguments_delta_len = arguments_delta_len
+            )
+            .into_owned()
         };
         self.upsert_agent_step(
             step_index,
@@ -327,9 +332,13 @@ impl AiFeatureState {
             AiAgentStepKind::ToolProgress,
             format!("Tool {tool_label}"),
             if arguments_delta_len == 0 {
-                "Provider selected an Agent tool".to_string()
+                rust_i18n::t!("viewStatus.providerSelectedTool").into_owned()
             } else {
-                format!("Streaming arguments (+{arguments_delta_len} chars)")
+                rust_i18n::t!(
+                    "viewStatus.aiArgumentStreaming",
+                    arguments_delta_len = arguments_delta_len
+                )
+                .into_owned()
             },
         );
         true
@@ -339,7 +348,7 @@ impl AiFeatureState {
         if !self.reset_agent_response_for_retry(job_id) {
             return false;
         }
-        self.panel.status = "AI Agent retrying with JSON protocol".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.agentRetryJson").into_owned();
         self.agent.json_protocol = true;
         true
     }
@@ -414,7 +423,7 @@ impl AiFeatureState {
                 }
                 let command_count = output.command_cards.len();
                 self.chat.response_preview = if output.text.trim().is_empty() {
-                    "AI returned an empty response".to_string()
+                    rust_i18n::t!("viewStatus.aiEmptyResponse").into_owned()
                 } else {
                     truncate_preview(&output.text, 320)
                 };
@@ -423,10 +432,14 @@ impl AiFeatureState {
                 } else {
                     "AI Ask"
                 };
-                let mut status =
-                    format!("{mode_label} completed; {command_count} command card(s) parsed");
+                let mut status = rust_i18n::t!(
+                    "viewStatus.aiCompleted",
+                    mode = mode_label,
+                    count = command_count
+                )
+                .into_owned();
                 if output.reasoning.is_some() {
-                    status.push_str("; reasoning captured");
+                    status.push_str(&rust_i18n::t!("viewStatus.reasoningSuffix"));
                 }
                 if let Some(note) = output.approval_note.as_deref() {
                     status.push_str("; ");
@@ -437,7 +450,7 @@ impl AiFeatureState {
                     && command_count > 0
                     && !output.auto_execute_first
                 {
-                    status.push_str("; awaiting command approval");
+                    status.push_str(&rust_i18n::t!("viewStatus.approvalSuffix"));
                 }
                 self.panel.status = status;
                 if output.mode == AiMode::Agent && !has_native_call {
@@ -498,7 +511,7 @@ impl AiFeatureState {
                     } else if !output.command_cards.is_empty() {
                         message.content.clear();
                     } else if message.content.trim().is_empty() {
-                        message.content = "AI returned an empty response".to_string();
+                        message.content = rust_i18n::t!("viewStatus.aiEmptyResponse").into_owned();
                     }
                     message.reasoning_content = output.reasoning;
                     message.command_cards = output.command_cards;
@@ -528,7 +541,8 @@ impl AiFeatureState {
                     native.run.status = zzclawterm_core::ai::harness::AgentRunStatus::Failed;
                     native.cancellation.cancel();
                 }
-                self.chat.response_preview = format!("AI request failed: {error}");
+                self.chat.response_preview =
+                    rust_i18n::t!("viewStatus.aiRequestFailed", error = error).into_owned();
                 self.chat.command_cards.clear();
                 self.panel.status = self.chat.response_preview.clone();
                 if let Some(assistant_id) = self.chat.streaming_assistant_id.take()
@@ -540,7 +554,8 @@ impl AiFeatureState {
                         .find(|message| message.id == assistant_id)
                 {
                     let message = Arc::make_mut(message);
-                    message.content = format!("AI request failed: {error}");
+                    message.content =
+                        rust_i18n::t!("viewStatus.aiRequestFailed", error = error).into_owned();
                 }
                 if self.agent.task_prompt.is_some() {
                     self.upsert_agent_step(

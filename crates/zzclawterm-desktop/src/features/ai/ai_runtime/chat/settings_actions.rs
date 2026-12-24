@@ -13,7 +13,8 @@ impl ZzClawTermApp {
     /// Persist current `ai_settings` without rewriting active profile drafts (Tauri live update).
     pub(in crate::features) fn persist_ai_settings_now(&mut self, cx: &mut Context<Self>) {
         if self.defer_settings_persistence(cx) {
-            self.ai.set_panel_status("AI settings staged".to_string());
+            self.ai
+                .set_panel_status(rust_i18n::t!("viewStatus.aiSettingsStaged").into_owned());
             self.request_settings_panel_refresh(cx);
             self.defer_ai_panel_snapshot_flush(cx);
             return;
@@ -40,8 +41,9 @@ impl ZzClawTermApp {
             Ok(task) => task,
             Err(error) => {
                 self.ai.finish_settings_persistence(generation, false);
-                self.ai
-                    .set_panel_status(format!("AI settings save was not queued: {error}"));
+                self.ai.set_panel_status(
+                    rust_i18n::t!("viewStatus.aiSettingsNotQueued", error = error).into_owned(),
+                );
                 self.settings
                     .update_store_status(self.ai.panel_status().to_string(), false);
                 self.request_settings_panel_refresh(cx);
@@ -64,10 +66,13 @@ impl ZzClawTermApp {
                 }
                 if completion.report_result {
                     match event.outcome {
-                        Ok(_) => this.ai.set_panel_status("AI settings saved".to_string()),
-                        Err(error) => this
-                            .ai
-                            .set_panel_status(format!("AI settings save failed: {error}")),
+                        Ok(_) => this.ai.set_panel_status(
+                            rust_i18n::t!("viewStatus.aiSettingsSaved").into_owned(),
+                        ),
+                        Err(error) => this.ai.set_panel_status(
+                            rust_i18n::t!("viewStatus.aiSettingsSaveFailed", error = error)
+                                .into_owned(),
+                        ),
                     }
                     this.settings.update_store_status(
                         this.ai.panel_status().to_string(),

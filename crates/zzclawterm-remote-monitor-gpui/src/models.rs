@@ -85,13 +85,13 @@ pub enum DockerTab {
 }
 
 impl DockerTab {
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> std::borrow::Cow<'static, str> {
         match self {
-            Self::Containers => "Containers",
-            Self::Images => "Images",
-            Self::Volumes => "Volumes",
-            Self::Networks => "Networks",
-            Self::Compose => "Compose",
+            Self::Containers => rust_i18n::t!("dockerManager.containers"),
+            Self::Images => rust_i18n::t!("dockerManager.images"),
+            Self::Volumes => rust_i18n::t!("dockerManager.volumes"),
+            Self::Networks => rust_i18n::t!("dockerManager.networks"),
+            Self::Compose => rust_i18n::t!("dockerManager.compose"),
         }
     }
 }

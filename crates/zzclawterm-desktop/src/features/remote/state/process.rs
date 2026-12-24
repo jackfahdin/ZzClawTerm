@@ -120,11 +120,12 @@ impl ProcessPaneState {
             };
         }
         self.reconcile();
-        self.status = format!(
-            "sorted processes by {} {}",
-            self.sort_key.label(),
-            self.sort_direction.marker()
-        );
+        self.status = rust_i18n::t!(
+            "viewStatus.processSorted",
+            key = self.sort_key.label(),
+            direction = self.sort_direction.marker()
+        )
+        .into_owned();
     }
 
     pub(super) fn toggle_selection(&mut self, pid: u32) {
@@ -147,15 +148,15 @@ impl ProcessPaneState {
 
     pub(super) fn validated_nice_draft(&mut self) -> Option<(u32, i32)> {
         let Some(pid) = self.selected_pid else {
-            self.set_status("select a process before applying nice");
+            self.set_status(rust_i18n::t!("viewStatus.selectProcessForNice").into_owned());
             return None;
         };
         let Ok(nice) = self.nice_draft.trim().parse::<i32>() else {
-            self.set_status("nice must be an integer from -20 to 19");
+            self.set_status(rust_i18n::t!("viewStatus.niceIntegerRequired").into_owned());
             return None;
         };
         if !(-20..=19).contains(&nice) {
-            self.set_status("nice must be between -20 and 19");
+            self.set_status(rust_i18n::t!("viewStatus.niceRangeRequired").into_owned());
             return None;
         }
         Some((pid, nice))
@@ -277,7 +278,7 @@ impl ProcessPaneState {
         self.job.reset_for_session_switch();
         self.load_error = None;
         self.clear_data();
-        self.status = "ready".to_string();
+        self.status = rust_i18n::t!("viewStatus.ready").into_owned();
     }
 }
 
@@ -312,7 +313,7 @@ impl ProcessPaneState {
             derived: None,
             snapshot_loaded: false,
             load_error: None,
-            status: "ready".to_string(),
+            status: rust_i18n::t!("viewStatus.ready").into_owned(),
             search_draft: String::new(),
             sort_key: RemoteProcessSortKey::Cpu,
             sort_direction: RemoteProcessSortDirection::Descending,
@@ -361,7 +362,8 @@ impl ProcessPaneState {
         let status = match event.result {
             Ok(ProcessJobOutput::Listed(processes)) => {
                 self.reset_refresh_failures();
-                let status = format!("loaded {} remote process(es)", processes.len());
+                let status =
+                    rust_i18n::t!("viewStatus.processLoaded", count = processes.len()).into_owned();
                 self.apply_processes(processes);
                 status
             }
@@ -371,7 +373,8 @@ impl ProcessPaneState {
                 processes,
             }) => {
                 self.apply_processes(processes);
-                format!("sent {signal} to pid {pid}")
+                rust_i18n::t!("viewStatus.processSignalSent", signal = signal, pid = pid)
+                    .into_owned()
             }
             Ok(ProcessJobOutput::Reniced {
                 pid,
@@ -379,7 +382,7 @@ impl ProcessPaneState {
                 processes,
             }) => {
                 self.apply_processes(processes);
-                format!("reniced pid {pid} to {nice}")
+                rust_i18n::t!("viewStatus.processReniced", pid = pid, nice = nice).into_owned()
             }
             Err(error) => {
                 if job_kind == RemoteJobKind::Refresh {
@@ -395,7 +398,7 @@ impl ProcessPaneState {
                         self.clear_data();
                     }
                 }
-                format!("process operation failed: {error}")
+                rust_i18n::t!("viewStatus.processFailed", error = error).into_owned()
             }
         };
         self.set_status(status.clone());

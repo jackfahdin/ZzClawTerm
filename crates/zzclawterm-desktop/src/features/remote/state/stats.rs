@@ -362,7 +362,7 @@ impl StatsPaneState {
         // Through the touching methods, not the fields: a session switch changes the
         // presentation, so it has to move the revision like any other mutation.
         self.clear_data();
-        self.set_status("start an SSH session to inspect remote stats");
+        self.set_status(rust_i18n::t!("viewStatus.statsStartSsh").into_owned());
     }
 }
 
@@ -370,7 +370,7 @@ impl StatsPaneState {
     pub(super) fn new() -> Self {
         Self {
             job: RemoteJobState::new(),
-            status: "start an SSH session to inspect remote stats".to_string(),
+            status: rust_i18n::t!("viewStatus.statsStartSsh").into_owned(),
             view_mode: StatsViewMode::default(),
             cpu_expanded: false,
             memory_expanded: false,
@@ -536,7 +536,8 @@ impl StatsPaneState {
             }
             Err(error) => {
                 self.record_stats_failure(&event.session_id);
-                let status = format!("stats refresh failed: {error}");
+                let status =
+                    rust_i18n::t!("viewStatus.statsRefreshFailed", error = error).into_owned();
                 self.set_status(status.clone());
                 StatsApplyOutcome::Failed { status }
             }

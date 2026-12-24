@@ -89,8 +89,9 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.copy_text_with_feedback("copy-remote-info", value, cx);
-        self.remote_ops
-            .set_process_status(format!("copied process {label}"));
+        self.remote_ops.set_process_status(
+            rust_i18n::t!("viewStatus.processCopied", label = label).into_owned(),
+        );
         self.shell
             .set_status(self.remote_ops.process_status().to_string());
         cx.notify();
@@ -103,8 +104,9 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.copy_text_with_feedback("copy-remote-info", value, cx);
-        self.remote_ops
-            .set_docker_status(format!("copied Docker {label}"));
+        self.remote_ops.set_docker_status(
+            rust_i18n::t!("viewStatus.dockerCopied", label = label).into_owned(),
+        );
         self.shell
             .set_status(self.remote_ops.docker_status().to_string());
         cx.notify();
@@ -159,7 +161,9 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn refresh_processes(&mut self, cx: &mut Context<Self>) {
-        let context = match self.active_ssh_runtime_context("listing processes") {
+        let context = match self
+            .active_ssh_runtime_context(&rust_i18n::t!("viewStatus.listingProcessesAction"))
+        {
             Ok(context) => context,
             Err(message) => {
                 self.remote_ops.set_process_status(message);
@@ -172,8 +176,9 @@ impl ZzClawTermApp {
         let target = context.target;
         let job_session_id = context.session_id;
         if self.remote_ops.process_is_pending_for(&job_session_id) {
-            self.remote_ops
-                .set_process_status("process operation already running");
+            self.remote_ops.set_process_status(
+                rust_i18n::t!("viewStatus.processOperationRunning").into_owned(),
+            );
             cx.notify();
             return;
         }
@@ -182,7 +187,7 @@ impl ZzClawTermApp {
         self.remote_ops.close_process_menu();
         self.remote_ops.mark_process_refresh_started();
         self.remote_ops
-            .set_process_status("listing remote processes");
+            .set_process_status(rust_i18n::t!("viewStatus.listingProcesses").into_owned());
         let job_id = ticket.job_id;
         let tx = ticket.tx;
         let rejected_tx = tx.clone();
@@ -217,7 +222,9 @@ impl ZzClawTermApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let context = match self.active_ssh_runtime_context("signalling processes") {
+        let context = match self
+            .active_ssh_runtime_context(&rust_i18n::t!("viewStatus.signallingProcessesAction"))
+        {
             Ok(context) => context,
             Err(message) => {
                 self.remote_ops.set_process_status(message);
@@ -230,15 +237,22 @@ impl ZzClawTermApp {
         let target = context.target;
         let job_session_id = context.session_id;
         if self.remote_ops.process_is_pending_for(&job_session_id) {
-            self.remote_ops
-                .set_process_status("process operation already running");
+            self.remote_ops.set_process_status(
+                rust_i18n::t!("viewStatus.processOperationRunning").into_owned(),
+            );
             cx.notify();
             return;
         }
 
         let ticket = self.remote_ops.begin_process_job(job_session_id.clone());
-        self.remote_ops
-            .set_process_status(format!("sending {signal} to pid {pid}"));
+        self.remote_ops.set_process_status(
+            rust_i18n::t!(
+                "viewStatus.processSignalSending",
+                signal = signal,
+                pid = pid
+            )
+            .into_owned(),
+        );
         let job_id = ticket.job_id;
         let tx = ticket.tx;
         let rejected_tx = tx.clone();
@@ -280,7 +294,9 @@ impl ZzClawTermApp {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let context = match self.active_ssh_runtime_context("renicing processes") {
+        let context = match self
+            .active_ssh_runtime_context(&rust_i18n::t!("viewStatus.renicingProcessesAction"))
+        {
             Ok(context) => context,
             Err(message) => {
                 self.remote_ops.set_process_status(message);
@@ -293,15 +309,17 @@ impl ZzClawTermApp {
         let target = context.target;
         let job_session_id = context.session_id;
         if self.remote_ops.process_is_pending_for(&job_session_id) {
-            self.remote_ops
-                .set_process_status("process operation already running");
+            self.remote_ops.set_process_status(
+                rust_i18n::t!("viewStatus.processOperationRunning").into_owned(),
+            );
             cx.notify();
             return;
         }
 
         let ticket = self.remote_ops.begin_process_job(job_session_id.clone());
-        self.remote_ops
-            .set_process_status(format!("renicing pid {pid} to {nice}"));
+        self.remote_ops.set_process_status(
+            rust_i18n::t!("viewStatus.processRenicing", pid = pid, nice = nice).into_owned(),
+        );
         let job_id = ticket.job_id;
         let tx = ticket.tx;
         let rejected_tx = tx.clone();

@@ -119,7 +119,8 @@ impl ZzClawTermApp {
             return;
         }
         if self.ai.ai_session_is_running(&session_id) || self.ai.chat_or_agent_is_running() {
-            self.ai.set_panel_status("AI session is in use".to_string());
+            self.ai
+                .set_panel_status(rust_i18n::t!("viewStatus.aiSessionInUse").into_owned());
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
@@ -162,7 +163,7 @@ impl ZzClawTermApp {
                 })
                 .unwrap_or(false);
             if !still_current {
-                result = Err("AI session load cancelled after switching terminal".to_string());
+                result = Err(rust_i18n::t!("viewStatus.aiLoadSwitched").into_owned());
             }
             let rebound = if result.is_ok() && should_rebind {
                 let target_session_id = session_id.clone();
@@ -175,7 +176,8 @@ impl ZzClawTermApp {
                                 .request_fn(StoreDomain::Ai, move |store| {
                                     if binding_epoch.load(Ordering::Acquire) != expected_epoch {
                                         return Err(zzclawterm_store::StorageError::InvalidData(
-                                            "AI session load cancelled after switching terminal"
+                                            rust_i18n::t!("viewStatus.aiLoadSwitched")
+                                                .into_owned()
                                                 .to_string(),
                                         ));
                                     }
@@ -193,7 +195,7 @@ impl ZzClawTermApp {
                         }
                     },
                     Err(_) => {
-                        result = Err("AI session load was interrupted".to_string());
+                        result = Err(rust_i18n::t!("viewStatus.aiLoadInterrupted").into_owned());
                         None
                     }
                 }
@@ -206,7 +208,9 @@ impl ZzClawTermApp {
                         .history_load_is_current(job_id, &source_scope, &source_session_id)
                         && scope_epoch.load(Ordering::Acquire) == expected_epoch;
                 let loaded = valid && result.is_ok();
-                let loaded_status = format!("loaded AI session {}", compact_id(&session_id));
+                let loaded_status =
+                    rust_i18n::t!("viewStatus.aiSessionLoaded", id = compact_id(&session_id))
+                        .into_owned();
                 if loaded {
                     this.ai.release_ai_session(&session_id);
                 }
@@ -219,7 +223,7 @@ impl ZzClawTermApp {
                     if valid {
                         result
                     } else {
-                        Err("AI session load cancelled after switching terminal".to_string())
+                        Err(rust_i18n::t!("viewStatus.aiLoadSwitched").into_owned())
                     },
                     loaded_status,
                 ) {
@@ -250,7 +254,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.ai.ai_session_is_running(&session_id) {
-            self.ai.set_panel_status("AI session is in use".to_string());
+            self.ai
+                .set_panel_status(rust_i18n::t!("viewStatus.aiSessionInUse").into_owned());
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
@@ -290,7 +295,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn clear_all_ai_history(&mut self, cx: &mut Context<Self>) {
         if self.ai.any_chat_or_agent_running() {
             self.ai
-                .set_panel_status("Stop AI requests before clearing history".to_string());
+                .set_panel_status(rust_i18n::t!("viewStatus.stopAiBeforeClear").into_owned());
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }

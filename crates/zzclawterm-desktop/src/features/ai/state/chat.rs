@@ -389,7 +389,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn blur_chat_prompt(&mut self) {
         self.hide_chat_mention();
-        self.chat.response_preview = "AI prompt blurred".to_string();
+        self.chat.response_preview = rust_i18n::t!("viewStatus.aiPromptBlurred").into_owned();
     }
 
     pub(in crate::features) fn remove_chat_target_session(&mut self, session_id: &str) {
@@ -397,9 +397,9 @@ impl AiFeatureState {
             .target_session_ids
             .retain(|target_id| target_id != session_id);
         self.panel.status = if self.chat.target_session_ids.is_empty() {
-            "AI target sessions cleared".to_string()
+            rust_i18n::t!("viewStatus.aiTargetsCleared").into_owned()
         } else {
-            "AI target session removed".to_string()
+            rust_i18n::t!("viewStatus.aiTargetRemoved").into_owned()
         };
     }
 
@@ -427,7 +427,8 @@ impl AiFeatureState {
             }
         }
         self.chat.close_mention();
-        self.panel.status = format!("AI target session selected: {display_name}");
+        self.panel.status =
+            rust_i18n::t!("viewStatus.aiTargetSelected", display_name = display_name).into_owned();
     }
 
     pub(in crate::features) fn chat_prepared_request(&self) -> Option<&AiPreparedRequest> {
@@ -503,9 +504,9 @@ impl AiFeatureState {
         let quoted = !value.is_empty();
         if quoted {
             self.chat.quoted_text = Some(value);
-            self.panel.status = "AI message quoted".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.aiMessageQuoted").into_owned();
         } else {
-            self.panel.status = "AI message is empty".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.aiMessageEmpty").into_owned();
         }
         quoted
     }

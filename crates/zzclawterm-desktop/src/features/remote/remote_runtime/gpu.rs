@@ -65,7 +65,7 @@ impl ZzClawTermApp {
         }
         if self.remote_ops.gpu_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_gpu_status("GPU refresh already running");
+                .set_gpu_status(rust_i18n::t!("viewStatus.gpuRefreshRunning").into_owned());
             cx.notify();
             return;
         }
@@ -73,7 +73,7 @@ impl ZzClawTermApp {
         let ticket = self.remote_ops.begin_gpu_job(job_session_id.clone());
         self.remote_ops.mark_gpu_refresh_started();
         self.remote_ops
-            .set_gpu_status("loading NVIDIA GPU overview");
+            .set_gpu_status(rust_i18n::t!("viewStatus.loadingGpu").into_owned());
         let job_id = ticket.job_id;
         let tx = ticket.tx;
         let rejected_tx = tx.clone();
@@ -153,8 +153,9 @@ impl ZzClawTermApp {
             }
             Err(error) => {
                 self.remote_ops.record_gpu_refresh_failure();
-                self.remote_ops
-                    .set_gpu_status(format!("GPU refresh failed: {error}"));
+                self.remote_ops.set_gpu_status(
+                    rust_i18n::t!("viewStatus.gpuRefreshFailed", error = error).into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.gpu_status().to_string());
             }
@@ -194,7 +195,7 @@ impl ZzClawTermApp {
         }
         if self.remote_ops.npu_is_pending_for(&job_session_id) {
             self.remote_ops
-                .set_npu_status("NPU refresh already running");
+                .set_npu_status(rust_i18n::t!("viewStatus.npuRefreshRunning").into_owned());
             cx.notify();
             return;
         }
@@ -202,7 +203,7 @@ impl ZzClawTermApp {
         let ticket = self.remote_ops.begin_npu_job(job_session_id.clone());
         self.remote_ops.mark_npu_refresh_started();
         self.remote_ops
-            .set_npu_status("loading Ascend NPU overview");
+            .set_npu_status(rust_i18n::t!("viewStatus.loadingNpu").into_owned());
         let job_id = ticket.job_id;
         let tx = ticket.tx;
         let rejected_tx = tx.clone();
@@ -282,8 +283,9 @@ impl ZzClawTermApp {
             }
             Err(error) => {
                 self.remote_ops.record_npu_refresh_failure();
-                self.remote_ops
-                    .set_npu_status(format!("NPU refresh failed: {error}"));
+                self.remote_ops.set_npu_status(
+                    rust_i18n::t!("viewStatus.npuRefreshFailed", error = error).into_owned(),
+                );
                 self.shell
                     .set_status(self.remote_ops.npu_status().to_string());
             }
@@ -294,7 +296,7 @@ impl ZzClawTermApp {
 
 fn gpu_overview_status(overview: &RemoteGpuOverview) -> String {
     if !overview.available {
-        return "NVIDIA GPU is not available on this SSH host".to_string();
+        return rust_i18n::t!("viewStatus.gpuUnavailable").into_owned();
     }
     let used = overview
         .gpus
@@ -306,15 +308,18 @@ fn gpu_overview_status(overview: &RemoteGpuOverview) -> String {
         .iter()
         .map(|gpu| gpu.memory_total_mb)
         .sum::<u64>();
-    format!(
-        "NVIDIA GPU · {} device(s) · {used}/{total} MiB",
-        overview.gpus.len()
+    rust_i18n::t!(
+        "viewStatus.gpuOverview",
+        count = overview.gpus.len(),
+        used = used,
+        total = total
     )
+    .into_owned()
 }
 
 fn npu_overview_status(overview: &RemoteNpuOverview) -> String {
     if !overview.available {
-        return "Ascend NPU is not available on this SSH host".to_string();
+        return rust_i18n::t!("viewStatus.npuUnavailable").into_owned();
     }
     let used = overview
         .npus
@@ -326,8 +331,11 @@ fn npu_overview_status(overview: &RemoteNpuOverview) -> String {
         .iter()
         .map(|npu| npu.memory_total_mb)
         .sum::<u64>();
-    format!(
-        "Ascend NPU · {} device(s) · {used}/{total} MiB",
-        overview.npus.len()
+    rust_i18n::t!(
+        "viewStatus.npuOverview",
+        count = overview.npus.len(),
+        used = used,
+        total = total
     )
+    .into_owned()
 }

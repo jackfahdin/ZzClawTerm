@@ -74,7 +74,7 @@ impl AiPanelState {
 
     pub(in crate::features) fn dismiss_detected_error(&mut self) {
         self.detected_error = None;
-        self.status = "terminal error notice dismissed".to_string();
+        self.status = rust_i18n::t!("viewStatus.terminalErrorDismissed").into_owned();
     }
 }
 impl AiFeatureState {
@@ -207,7 +207,7 @@ impl AiFeatureState {
         }
         self.panel.error_notice_at.insert(session_id.clone(), now);
         self.panel.detected_error = Some(AiDetectedErrorState { session_id, output });
-        self.panel.status = "terminal error detected".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.terminalErrorDetected").into_owned();
         true
     }
 

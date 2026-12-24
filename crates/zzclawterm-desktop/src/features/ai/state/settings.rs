@@ -756,7 +756,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn set_settings_reasoning_effort(&mut self, effort: AiReasoningEffort) {
         self.settings.config.default_reasoning_effort = effort;
-        self.panel.status = "AI reasoning effort updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiReasoningUpdated").into_owned();
     }
 
     pub(in crate::features) fn set_settings_command_mode(
@@ -764,7 +764,7 @@ impl AiFeatureState {
         mode: AgentCommandExecutionMode,
     ) {
         self.settings.config.agent_command_execution_mode = mode;
-        self.panel.status = "Agent command policy updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.agentPolicyUpdated").into_owned();
     }
 
     pub(in crate::features) fn toggle_settings_background_execution(&mut self) {
@@ -781,12 +781,12 @@ impl AiFeatureState {
 
     pub(in crate::features) fn toggle_settings_redaction(&mut self) {
         self.settings.config.redaction_enabled = !self.settings.config.redaction_enabled;
-        self.panel.status = "AI redaction updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiRedactionUpdated").into_owned();
     }
 
     pub(in crate::features) fn toggle_settings_allow_save_command(&mut self) {
         self.settings.config.allow_save_command = !self.settings.config.allow_save_command;
-        self.panel.status = "AI command saving updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiCommandSavingUpdated").into_owned();
     }
 
     pub(in crate::features) fn toggle_settings_agent_auto_match_skills(&mut self) {
@@ -797,7 +797,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn toggle_settings_record_history(&mut self) {
         self.settings.config.record_history = !self.settings.config.record_history;
-        self.panel.status = "AI history recording updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiHistoryRecordingUpdated").into_owned();
     }
 
     pub(in crate::features) fn toggle_settings_terminal_error_detection(&mut self) -> bool {
@@ -814,37 +814,37 @@ impl AiFeatureState {
     pub(in crate::features) fn set_settings_context_line_limit(&mut self, value: u32) {
         self.invalidate_provider_jobs();
         self.settings.config.context_line_limit = value.clamp(50, 500);
-        self.panel.status = "AI context line limit updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiContextLimitUpdated").into_owned();
     }
 
     pub(in crate::features) fn set_settings_timeout_ms(&mut self, value: u64) {
         self.invalidate_provider_jobs();
         self.settings.config.timeout_ms = value.clamp(5_000, 300_000);
-        self.panel.status = "AI timeout updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiTimeoutUpdated").into_owned();
     }
 
     pub(in crate::features) fn set_settings_agent_steps(&mut self, value: u16) {
         self.invalidate_provider_jobs();
         self.settings.config.max_agent_steps = Some(value.clamp(1, 50));
-        self.panel.status = "AI Agent max steps updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiMaxStepsUpdated").into_owned();
     }
 
     pub(in crate::features) fn set_settings_agent_step_timeout_ms(&mut self, value: u64) {
         self.settings.config.agent_step_timeout_ms = Some(value.clamp(5_000, 120_000));
-        self.panel.status = "AI Agent step timeout updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiStepTimeoutUpdated").into_owned();
     }
 
     pub(in crate::features) fn set_settings_terminal_output_lines(&mut self, value: u16) {
         self.invalidate_provider_jobs();
         self.settings.config.terminal_output_lines = value.clamp(0, 100);
-        self.panel.status = "AI terminal output lines updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiOutputLinesUpdated").into_owned();
     }
 
     pub(in crate::features) fn set_settings_file_size_mb(&mut self, value: u64) {
         // Historical MB names denote MiB; the persisted setting remains a byte count.
         let mb = 1024 * 1024;
         self.settings.config.max_ai_file_size_bytes = value.clamp(1, 256) * mb;
-        self.panel.status = "AI file size limit updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiFileLimitUpdated").into_owned();
     }
 
     pub(in crate::features) fn set_settings_smart_auto_execute_max_risk(
@@ -852,7 +852,7 @@ impl AiFeatureState {
         risk: RiskLevel,
     ) {
         self.settings.config.agent_smart_auto_execute_max_risk = risk;
-        self.panel.status = "AI smart auto-execute risk updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiRiskUpdated").into_owned();
     }
 
     pub(super) fn select_first_enabled_model(&mut self) {
@@ -894,7 +894,7 @@ impl AiFeatureState {
             .find(|model| model.id == model_id)
         {
             model.enabled = !model.enabled;
-            self.panel.status = "AI model list updated".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.aiModelsUpdated").into_owned();
         }
         if !self.default_model_is_enabled() {
             self.select_first_enabled_model();
@@ -912,7 +912,7 @@ impl AiFeatureState {
         {
             model.enabled = true;
             self.settings.config.default_model_id = Some(model.id.clone());
-            self.panel.status = "AI default model updated".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.aiDefaultModelUpdated").into_owned();
         }
         self.reconcile_selected_reasoning();
     }
@@ -955,7 +955,7 @@ impl AiFeatureState {
         self.invalidate_provider_jobs();
         let name = name.trim().to_string();
         if name.is_empty() {
-            self.panel.status = "Manual model name is required".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.manualModelNameRequired").into_owned();
             return AiSettingsMutation::Notify;
         }
         let Some(credential) = self
@@ -966,7 +966,7 @@ impl AiFeatureState {
             .find(|credential| credential.id == credential_id)
             .cloned()
         else {
-            self.panel.status = "Credential not found".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.credentialMissing").into_owned();
             return AiSettingsMutation::Notify;
         };
         let builtin = is_builtin_ai_provider_id(&credential.id);
@@ -983,7 +983,8 @@ impl AiFeatureState {
             .find(|model| model.id == model_id)
         {
             if existing.enabled {
-                self.panel.status = format!("Model {name} is already enabled");
+                self.panel.status =
+                    rust_i18n::t!("viewStatus.aiModelAlreadyEnabled", name = name).into_owned();
                 return AiSettingsMutation::Notify;
             }
             existing.enabled = true;
@@ -994,7 +995,8 @@ impl AiFeatureState {
                 self.settings.config.default_model_id = Some(model_id);
             }
             self.refresh_provider_model_order();
-            self.panel.status = format!("Enabled model {name}");
+            self.panel.status =
+                rust_i18n::t!("viewStatus.aiModelEnabled", name = name).into_owned();
             return AiSettingsMutation::Persist;
         }
         self.settings.config.models.insert(
@@ -1014,7 +1016,8 @@ impl AiFeatureState {
         if !self.default_model_is_enabled() {
             self.settings.config.default_model_id = Some(model_id);
         }
-        self.panel.status = format!("Added manual model {name}");
+        self.panel.status =
+            rust_i18n::t!("viewStatus.aiManualModelAdded", name = name).into_owned();
         self.refresh_provider_model_order();
         AiSettingsMutation::Persist
     }
@@ -1145,7 +1148,7 @@ impl AiFeatureState {
             let handled =
                 self.apply_settings_credential_header_input(credential_id, header_rest, text);
             if handled {
-                self.panel.status = "AI credential edited".to_string();
+                self.panel.status = rust_i18n::t!("viewStatus.aiCredentialEdited").into_owned();
             }
             return handled;
         }
@@ -1176,7 +1179,7 @@ impl AiFeatureState {
             }
             _ => return false,
         }
-        self.panel.status = "AI credential edited".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiCredentialEdited").into_owned();
         true
     }
 
@@ -1305,7 +1308,8 @@ impl AiFeatureState {
     ) -> AiSettingsMutation {
         self.invalidate_provider_jobs();
         if is_builtin_ai_provider_id(credential_id) {
-            self.panel.status = "Built-in AI credentials cannot be deleted".to_string();
+            self.panel.status =
+                rust_i18n::t!("viewStatus.builtinCredentialsProtected").into_owned();
             return AiSettingsMutation::Notify;
         }
         let removed_header_ids: Vec<String> = self
@@ -1339,7 +1343,7 @@ impl AiFeatureState {
                 .credential_header_secret_drafts
                 .remove(&(credential_id.to_string(), header_id));
         }
-        self.panel.status = "AI credential removed".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiCredentialRemoved").into_owned();
         AiSettingsMutation::Persist
     }
 
@@ -1382,7 +1386,7 @@ impl AiFeatureState {
             return false;
         };
         action.enabled = !action.enabled;
-        self.panel.status = "AI action toggled".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiActionToggled").into_owned();
         true
     }
 
@@ -1394,7 +1398,7 @@ impl AiFeatureState {
             enabled: true,
         });
         self.settings.action_editor.expand(kind, id);
-        self.panel.status = "AI action added".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiActionAdded").into_owned();
     }
 
     pub(in crate::features) fn remove_settings_action(
@@ -1406,7 +1410,7 @@ impl AiFeatureState {
             .actions_mut(kind)
             .retain(|action| action.id != action_id);
         self.settings.action_editor.remove(kind, action_id);
-        self.panel.status = "AI action removed".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiActionRemoved").into_owned();
     }
 
     pub(in crate::features) fn apply_settings_action_input(
@@ -1542,6 +1546,6 @@ impl AiFeatureState {
                 self.settings.config.agent_custom_instructions = text
             }
         }
-        self.panel.status = "AI settings edited".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiSettingsEdited").into_owned();
     }
 }

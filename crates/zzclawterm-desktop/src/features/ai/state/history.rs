@@ -146,7 +146,7 @@ impl AiFeatureState {
         status: impl Into<String>,
     ) -> Option<u64> {
         if self.history.pending {
-            self.panel.status = "AI history operation already in progress".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.aiHistoryBusy").into_owned();
             return None;
         }
         self.history.job_id = self.history.job_id.wrapping_add(1).max(1);
@@ -168,11 +168,12 @@ impl AiFeatureState {
         match result {
             Ok(sessions) => {
                 self.history.sessions = sessions;
-                self.panel.status = "AI history loaded".to_string();
+                self.panel.status = rust_i18n::t!("viewStatus.aiHistoryLoaded").into_owned();
             }
             Err(error) => {
                 self.history.error = Some(error.clone());
-                self.panel.status = format!("failed to load AI history: {error}");
+                self.panel.status =
+                    rust_i18n::t!("viewStatus.aiHistoryLoadFailed", error = error).into_owned();
             }
         }
         true
@@ -191,7 +192,7 @@ impl AiFeatureState {
         }
         self.history.pending = false;
         if self.chat.session_id != source_session_id || self.chat_or_agent_is_running() {
-            self.panel.status = "AI session load cancelled".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.aiSessionLoadCancelled").into_owned();
             return true;
         }
         match result {
@@ -224,7 +225,8 @@ impl AiFeatureState {
             }
             Err(error) => {
                 self.history.error = Some(error.clone());
-                self.panel.status = format!("failed to load AI session: {error}");
+                self.panel.status =
+                    rust_i18n::t!("viewStatus.aiSessionLoadFailed", error = error).into_owned();
             }
         }
         true
@@ -259,11 +261,12 @@ impl AiFeatureState {
                 self.history
                     .sessions
                     .retain(|session| session.id != session_id);
-                self.panel.status = "AI session deleted".to_string();
+                self.panel.status = rust_i18n::t!("viewStatus.aiSessionDeleted").into_owned();
                 Some(true)
             }
             Err(error) => {
-                self.panel.status = format!("failed to delete AI session: {error}");
+                self.panel.status =
+                    rust_i18n::t!("viewStatus.aiSessionDeleteFailed", error = error).into_owned();
                 Some(false)
             }
         }
@@ -309,11 +312,12 @@ impl AiFeatureState {
                     };
                     self.agent = AiAgentState::fresh();
                 }
-                self.panel.status = "AI history cleared".to_string();
+                self.panel.status = rust_i18n::t!("viewStatus.aiHistoryCleared").into_owned();
                 Some(true)
             }
             Err(error) => {
-                self.panel.status = format!("failed to clear AI history: {error}");
+                self.panel.status =
+                    rust_i18n::t!("viewStatus.aiHistoryClearFailed", error = error).into_owned();
                 Some(false)
             }
         }

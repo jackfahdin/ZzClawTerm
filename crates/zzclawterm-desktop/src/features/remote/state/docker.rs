@@ -157,12 +157,12 @@ impl DockerPaneState {
                 .as_ref()
                 .is_some_and(|overview| !overview.compose_available)
         {
-            self.status = "Docker Compose is not available on this host".to_string();
+            self.status = rust_i18n::t!("viewStatus.dockerComposeUnavailable").into_owned();
             return;
         }
         self.tab = tab;
         self.reconcile();
-        self.status = format!("Container tab: {}", tab.label());
+        self.status = rust_i18n::t!("containerManager.activeTab", tab = tab.label()).into_owned();
     }
 
     pub(super) fn toggle_tab_menu(&mut self) {
@@ -173,14 +173,14 @@ impl DockerPaneState {
     pub(super) fn apply_search(&mut self, text: String) {
         self.search_draft = text;
         self.reconcile();
-        self.status = "Container search updated".to_string();
+        self.status = rust_i18n::t!("containerManager.searchUpdated").into_owned();
     }
 
     pub(super) fn close_details(&mut self) {
         self.details = None;
         self.details_container_id = None;
         self.details_last_refresh_at = None;
-        self.status = "container details closed".to_string();
+        self.status = rust_i18n::t!("viewStatus.containerDetailsClosed").into_owned();
         self.touch();
     }
 
@@ -401,7 +401,7 @@ impl DockerPaneState {
         self.compose_expanded = Arc::default();
         self.compose_services = Arc::default();
         self.compose_service_errors = Arc::default();
-        self.status = "start a session to inspect containers".to_string();
+        self.status = rust_i18n::t!("containerManager.startSession").into_owned();
     }
 }
 
@@ -420,7 +420,7 @@ impl DockerPaneState {
             data_generation: 0,
             derived: None,
             load_error: None,
-            status: "start a session to inspect containers".to_string(),
+            status: rust_i18n::t!("containerManager.startSession").into_owned(),
             details: None,
             details_container_id: None,
             details_last_refresh_at: None,
@@ -579,11 +579,13 @@ impl DockerPaneState {
     pub(super) fn toggle_compose_project(&mut self, key: String, project_name: &str) -> bool {
         let expanded = Arc::make_mut(&mut self.compose_expanded);
         if expanded.remove(&key) {
-            self.status = format!("collapsed compose project {project_name}");
+            self.status = rust_i18n::t!("viewStatus.composeCollapsed", project_name = project_name)
+                .into_owned();
             return false;
         }
         expanded.insert(key.clone());
-        self.status = format!("expanded compose project {project_name}");
+        self.status =
+            rust_i18n::t!("viewStatus.composeExpanded", project_name = project_name).into_owned();
         self.touch();
         !self.compose_services.contains_key(&key) && !self.compose_service_errors.contains_key(&key)
     }

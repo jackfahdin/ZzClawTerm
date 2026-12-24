@@ -59,8 +59,8 @@ impl RemoteOpsFeatureState {
             docker: DockerPaneState::new(),
             process: ProcessPaneState::new(),
             stats: StatsPaneState::new(),
-            gpu: AcceleratorPaneState::new("start an SSH session to inspect NVIDIA GPU"),
-            npu: AcceleratorPaneState::new("start an SSH session to inspect Ascend NPU"),
+            gpu: AcceleratorPaneState::new(&rust_i18n::t!("viewStatus.gpuStartSsh")),
+            npu: AcceleratorPaneState::new(&rust_i18n::t!("viewStatus.npuStartSsh")),
             local_docker_state: Default::default(),
         }
     }
@@ -76,9 +76,9 @@ impl RemoteOpsFeatureState {
         self.stats.reset_for_session_switch();
         self.docker.reset_for_session_switch();
         self.gpu
-            .reset_for_session_switch("start an SSH session to inspect NVIDIA GPU");
+            .reset_for_session_switch(&rust_i18n::t!("viewStatus.gpuStartSsh"));
         self.npu
-            .reset_for_session_switch("start an SSH session to inspect Ascend NPU");
+            .reset_for_session_switch(&rust_i18n::t!("viewStatus.npuStartSsh"));
     }
 
     pub(in crate::features) fn stats_sampler(&self) -> Arc<RemoteStatsSampler> {
@@ -671,7 +671,8 @@ impl RemoteOpsFeatureState {
     }
 
     pub(in crate::features) fn apply_gpu_search(&mut self, text: String) {
-        self.gpu.apply_search(text, "GPU search updated");
+        self.gpu
+            .apply_search(text, &rust_i18n::t!("viewStatus.gpuSearchUpdated"));
     }
 
     pub(in crate::features) fn toggle_gpu_device_expanded(&mut self, key: String) {
@@ -728,7 +729,8 @@ impl RemoteOpsFeatureState {
     }
 
     pub(in crate::features) fn apply_npu_search(&mut self, text: String) {
-        self.npu.apply_search(text, "NPU search updated");
+        self.npu
+            .apply_search(text, &rust_i18n::t!("viewStatus.npuSearchUpdated"));
     }
 
     pub(in crate::features) fn toggle_npu_device_expanded(&mut self, key: String) {

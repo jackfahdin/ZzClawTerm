@@ -64,7 +64,7 @@ impl AiFeatureState {
                     self.settings.config.default_agent_kind.clone(),
                 ),
                 agent: AiAgentState::fresh(),
-                status: "AI assistant ready".to_string(),
+                status: rust_i18n::t!("viewStatus.aiAssistantReady").into_owned(),
             });
         let mut previous = AiConversationState {
             chat: std::mem::replace(&mut self.chat, next.chat),
@@ -124,7 +124,7 @@ impl AiFeatureState {
                 self.settings.config.default_agent_kind.clone(),
             );
             scope.agent = AiAgentState::fresh();
-            scope.status = "AI assistant ready".to_string();
+            scope.status = rust_i18n::t!("viewStatus.aiAssistantReady").into_owned();
         }
     }
 
@@ -141,7 +141,10 @@ impl AiFeatureState {
         fresh.rx = self.chat.rx.take();
         let chat = std::mem::replace(&mut self.chat, fresh);
         let agent = std::mem::replace(&mut self.agent, AiAgentState::fresh());
-        let status = std::mem::replace(&mut self.panel.status, "AI assistant ready".to_string());
+        let status = std::mem::replace(
+            &mut self.panel.status,
+            rust_i18n::t!("viewStatus.aiAssistantReady").into_owned(),
+        );
         if !self.settings.config.record_history {
             return;
         }
