@@ -7605,848 +7605,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "zzclawterm-agent-client"
-version = "0.3.0"
-dependencies = [
- "agent-client-protocol",
- "base64 0.22.1",
- "blocking",
- "futures",
- "libc",
- "zzclawterm-core",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "zzclawterm-ai-client"
-version = "0.3.0"
-dependencies = [
- "base64 0.22.1",
- "futures",
- "genai",
- "httpdate",
- "zzclawterm-core",
- "reqwest 0.13.5",
- "rustls",
- "serde_json",
- "tokio",
- "tokio-util",
- "uuid",
-]
-
-[[package]]
-name = "zzclawterm-ai-gpui"
-version = "0.3.0"
-dependencies = [
- "gpui",
- "zzclawterm-core",
- "zzclawterm-i18n",
- "zzclawterm-mcp-protocol",
- "zzclawterm-ui",
- "rust-i18n",
- "serde_json",
- "similar",
-]
-
-[[package]]
-name = "zzclawterm-android"
-version = "0.3.0"
-dependencies = [
- "hex",
- "libc",
- "zzclawterm-core",
- "zzclawterm-native-protocol",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "uuid",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "zzclawterm-app"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "embed-resource",
- "futures",
- "gpui",
- "gpui-kit",
- "gpui_platform",
- "log",
- "mio",
- "zzclawterm-core",
- "zzclawterm-desktop",
- "zzclawterm-store",
- "zzclawterm-transport",
- "zzclawterm-ui",
- "rust-embed",
- "serde_json",
- "time",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "usvg 0.51.0",
- "uuid",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "zzclawterm-automation-runtime"
-version = "0.3.0"
-dependencies = [
- "futures",
- "zzclawterm-core",
- "regex",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
-name = "zzclawterm-browser"
-version = "0.3.0"
-dependencies = [
- "block2 0.6.2",
- "dispatch2",
- "zzclawterm-native-protocol",
- "objc2 0.6.4",
- "objc2-app-kit 0.3.2",
- "objc2-core-foundation",
- "objc2-foundation 0.3.2",
- "objc2-security",
- "objc2-web-kit",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "thiserror 2.0.21",
- "tracing",
- "uuid",
- "windows 0.62.2",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-cloud-storage"
-version = "0.3.0"
-dependencies = [
- "futures",
- "hex",
- "http",
- "httpdate",
- "md5",
- "zzclawterm-core",
- "opendal",
- "quick-xml 0.40.1",
- "rcgen",
- "rustls",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "tempfile",
- "tokio",
- "tracing",
- "url",
- "uuid",
- "zed-reqwest",
-]
-
-[[package]]
-name = "zzclawterm-completion-runtime"
-version = "0.3.0"
-dependencies = [
- "futures",
- "libc",
- "zzclawterm-core",
- "tempfile",
- "tracing",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "zzclawterm-connections-gpui"
-version = "0.3.0"
-dependencies = [
- "gpui",
- "zzclawterm-core",
- "zzclawterm-i18n",
- "zzclawterm-ui",
- "rust-i18n",
- "serde_json",
-]
-
-[[package]]
-name = "zzclawterm-core"
-version = "0.3.0"
-dependencies = [
- "aes 0.8.4",
- "aes-gcm",
- "argon2 0.5.3",
- "base64 0.22.1",
- "cbc 0.1.2",
- "crypto_secretbox",
- "csscolorparser",
- "dirs 6.0.0",
- "encoding_rs",
- "fancy-regex 0.21.0",
- "flate2",
- "futures",
- "glob",
- "hex",
- "hmac 0.13.0",
- "jsonc-parser",
- "md5",
- "nucleo-matcher",
- "zzclawterm-mcp-protocol",
- "zzclawterm-native-protocol",
- "zzclawterm-plugin-api",
- "pbkdf2 0.12.2",
- "percent-encoding",
- "pkcs8 0.11.0",
- "quick-xml 0.40.1",
- "rand 0.10.3",
- "regex",
- "rusty-leveldb",
- "semver",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha1 0.11.0",
- "sha2 0.11.0",
- "sha3 0.10.9",
- "ssh-key",
- "thiserror 2.0.21",
- "time",
- "toml 0.9.12+spec-1.1.0",
- "unicode-normalization",
- "unicode-segmentation",
- "url",
- "uuid",
- "windows-sys 0.61.2",
- "zeroize",
- "zip",
-]
-
-[[package]]
-name = "zzclawterm-desktop"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "arboard",
- "async-io",
- "base64 0.22.1",
- "block2 0.6.2",
- "core-foundation 0.10.1",
- "core-foundation-sys",
- "dirs 6.0.0",
- "futures",
- "gpui",
- "gpui-kit-assets",
- "gpui_platform",
- "gtk",
- "hex",
- "image",
- "keyring",
- "libc",
- "zzclawterm-agent-client",
- "zzclawterm-ai-client",
- "zzclawterm-ai-gpui",
- "zzclawterm-android",
- "zzclawterm-automation-runtime",
- "zzclawterm-browser",
- "zzclawterm-cloud-storage",
- "zzclawterm-completion-runtime",
- "zzclawterm-connections-gpui",
- "zzclawterm-core",
- "zzclawterm-executor",
- "zzclawterm-file-browser-gpui",
- "zzclawterm-files",
- "zzclawterm-host-tools-gpui",
- "zzclawterm-i18n",
- "zzclawterm-mcp-host",
- "zzclawterm-mcp-protocol",
- "zzclawterm-notes-gpui",
- "zzclawterm-otp",
- "zzclawterm-plugin-host",
- "zzclawterm-preview",
- "zzclawterm-recording",
- "zzclawterm-remote-desktop",
- "zzclawterm-remote-monitor-gpui",
- "zzclawterm-remote-ops",
- "zzclawterm-store",
- "zzclawterm-sync",
- "zzclawterm-terminal",
- "zzclawterm-terminal-gpui",
- "zzclawterm-terminal-runtime",
- "zzclawterm-translation-client",
- "zzclawterm-transport",
- "zzclawterm-ui",
- "zzclawterm-updater",
- "zzclawterm-windows-rdp",
- "zzclawterm-x11",
- "objc2 0.6.4",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "rand 0.10.3",
- "raw-window-handle",
- "redb",
- "regex",
- "russh",
- "rust-i18n",
- "same-file",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "tempfile",
- "time",
- "tokio",
- "tokio-util",
- "tracing",
- "tracing-subscriber",
- "url",
- "uuid",
- "windows 0.62.2",
- "windows-sys 0.61.2",
- "x11rb",
- "zbus 5.19.0",
- "zeroize",
- "zip",
-]
-
-[[package]]
-name = "zzclawterm-et"
-version = "0.3.0"
-dependencies = [
- "blake2 0.10.6",
- "crypto_secretbox",
- "prost",
- "subtle",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-executor"
-version = "0.3.0"
-dependencies = [
- "futures",
-]
-
-[[package]]
-name = "zzclawterm-file-browser-gpui"
-version = "0.3.0"
-dependencies = [
- "gpui",
- "zzclawterm-core",
- "zzclawterm-files",
- "zzclawterm-i18n",
- "zzclawterm-preview",
- "zzclawterm-ui",
- "rust-i18n",
- "time",
-]
-
-[[package]]
-name = "zzclawterm-files"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "dirs 6.0.0",
- "encoding_rs",
- "futures",
- "libc",
- "zzclawterm-android",
- "zzclawterm-core",
- "zzclawterm-terminal",
- "zzclawterm-transport",
- "rcgen",
- "russh",
- "russh-sftp",
- "rustls",
- "same-file",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "suppaftp",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "unicode-normalization",
- "uuid",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "zzclawterm-host-tools-gpui"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "futures",
- "gpui",
- "gpui_platform",
- "zzclawterm-core",
- "zzclawterm-executor",
- "zzclawterm-i18n",
- "zzclawterm-remote-ops",
- "zzclawterm-ui",
- "rust-i18n",
- "tempfile",
-]
-
-[[package]]
-name = "zzclawterm-i18n"
-version = "0.3.0"
-dependencies = [
- "regex",
- "rust-i18n",
- "serde",
- "serde_json",
- "sys-locale",
-]
-
-[[package]]
-name = "zzclawterm-mcp"
-version = "0.3.0"
-dependencies = [
- "bytes",
- "dirs 6.0.0",
- "futures",
- "hex",
- "http",
- "http-body-util",
- "hyper",
- "hyper-util",
- "jsonschema",
- "zzclawterm-core",
- "zzclawterm-mcp-protocol",
- "rand 0.10.3",
- "reqwest 0.13.5",
- "rmcp",
- "schemars 1.2.2",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "uuid",
-]
-
-[[package]]
-name = "zzclawterm-mcp-host"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "futures",
- "hex",
- "zzclawterm-core",
- "zzclawterm-mcp-protocol",
- "rand 0.10.3",
- "serde_json",
- "sha2 0.11.0",
- "tempfile",
- "tokio",
- "tokio-util",
- "tracing",
- "uuid",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "zzclawterm-mcp-protocol"
-version = "0.3.0"
-dependencies = [
- "base64 0.22.1",
- "schemars 1.2.2",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "zzclawterm-mosh"
-version = "0.3.0"
-dependencies = [
- "aes 0.8.4",
- "base64 0.22.1",
- "flate2",
- "getrandom 0.2.17",
- "hex",
- "libc",
- "quinn-udp",
- "rand 0.8.8",
- "socket2",
- "thiserror 2.0.21",
- "unicode-width",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-native-protocol"
-version = "1.0.0"
-source = "git+https://github.com/jackfahdinfork/zzclawterm-plugins?rev=5271188c9f2eed9c2a4f6dbad17a80f6e7e54650#5271188c9f2eed9c2a4f6dbad17a80f6e7e54650"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "url",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-notes-gpui"
-version = "0.3.0"
-dependencies = [
- "gpui",
- "zzclawterm-core",
- "zzclawterm-i18n",
- "zzclawterm-ui",
- "rust-i18n",
-]
-
-[[package]]
-name = "zzclawterm-otp"
-version = "0.1.0"
-
-[[package]]
-name = "zzclawterm-plugin-api"
-version = "2.0.0"
-dependencies = [
- "serde",
- "serde_json",
- "wit-bindgen 0.49.0",
-]
-
-[[package]]
-name = "zzclawterm-plugin-host"
-version = "0.3.0"
-dependencies = [
- "futures",
- "hex",
- "libc",
- "minisign-verify",
- "zzclawterm-core",
- "zzclawterm-store",
- "reqwest 0.13.5",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "uuid",
- "wasmparser 0.240.0",
- "wasmtime",
- "windows-sys 0.61.2",
- "wit-component",
- "zip",
-]
-
-[[package]]
-name = "zzclawterm-preview"
-version = "0.3.0"
-dependencies = [
- "bytemuck",
- "hayro",
- "image",
- "zzclawterm-core",
- "qrcode",
- "resvg 0.51.0",
- "rqrr",
- "serde_json",
-]
-
-[[package]]
-name = "zzclawterm-recording"
-version = "0.3.0"
-dependencies = [
- "futures",
- "zzclawterm-core",
- "zzclawterm-terminal",
- "same-file",
- "tempfile",
- "thiserror 2.0.21",
- "time",
- "tracing",
-]
-
-[[package]]
-name = "zzclawterm-remote-desktop"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "zzclawterm-core",
- "zzclawterm-native-protocol",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "thiserror 2.0.21",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "zzclawterm-remote-monitor-gpui"
-version = "0.3.0"
-dependencies = [
- "gpui",
- "gpui_platform",
- "zzclawterm-core",
- "zzclawterm-i18n",
- "zzclawterm-remote-ops",
- "zzclawterm-ui",
- "rust-i18n",
-]
-
-[[package]]
-name = "zzclawterm-remote-ops"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "libc",
- "listeners",
- "zzclawterm-core",
- "zzclawterm-transport",
- "russh",
- "serde",
- "serde_json",
- "sysinfo 0.39.6",
- "tempfile",
- "tokio",
- "tracing",
- "windows-sys 0.61.2",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-store"
-version = "0.3.0"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "dirs 6.0.0",
- "futures",
- "hex",
- "hmac 0.13.0",
- "libc",
- "zzclawterm-core",
- "zzclawterm-sync",
- "pkcs8 0.11.0",
- "rand 0.10.3",
- "redb",
- "semver",
- "serde",
- "serde_json",
- "sha1 0.11.0",
- "sha2 0.11.0",
- "ssh-key",
- "thiserror 2.0.21",
- "uuid",
- "windows-sys 0.61.2",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-sync"
-version = "0.3.0"
-dependencies = [
- "automerge",
- "hex",
- "zzclawterm-core",
- "rand 0.10.3",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "thiserror 2.0.21",
- "uuid",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-terminal"
-version = "0.3.0"
-dependencies = [
- "alacritty_terminal",
- "base64 0.22.1",
- "encoding_rs",
- "flate2",
- "memchr",
- "zzclawterm-core",
- "regex",
- "unicode-segmentation",
- "unicode-width",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-terminal-gpui"
-version = "0.3.0"
-dependencies = [
- "aho-corasick",
- "futures",
- "gpui",
- "gpui_platform",
- "image",
- "zzclawterm-core",
- "zzclawterm-terminal",
- "zzclawterm-ui",
- "regex",
- "serde_json",
- "smallvec",
- "time",
- "tracing",
-]
-
-[[package]]
-name = "zzclawterm-terminal-runtime"
-version = "0.3.0"
-dependencies = [
- "futures",
- "zzclawterm-core",
- "zzclawterm-recording",
- "zzclawterm-terminal",
- "zzclawterm-transport",
- "time",
- "tracing",
-]
-
-[[package]]
-name = "zzclawterm-translation-client"
-version = "0.3.0"
-dependencies = [
- "zzclawterm-core",
- "serde_json",
- "url",
- "zed-reqwest",
-]
-
-[[package]]
-name = "zzclawterm-transport"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "async-http-proxy",
- "authenticator",
- "base64 0.22.1",
- "dirs 6.0.0",
- "flate2",
- "futures",
- "libc",
- "md5",
- "memchr",
- "zzclawterm-android",
- "zzclawterm-core",
- "zzclawterm-et",
- "zzclawterm-mosh",
- "zzclawterm-terminal",
- "p256 0.13.2",
- "pkcs8 0.11.0",
- "portable-pty",
- "rand 0.10.3",
- "regex",
- "russh",
- "rustls",
- "rustls-native-certs",
- "serde",
- "serde_json",
- "serialport",
- "sha2 0.11.0",
- "socket2",
- "tempfile",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tokio-rustls",
- "tokio-socks",
- "tokio-util",
- "tracing",
- "uuid",
- "windows-sys 0.61.2",
- "zeroize",
- "zmodem2",
- "zstd",
-]
-
-[[package]]
-name = "zzclawterm-ui"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "gpui",
- "gpui-base",
- "gpui-kit",
- "gpui-kit-assets",
- "lsp-types",
- "zzclawterm-core",
- "percent-encoding",
- "ropey",
- "rust-i18n",
- "serde_json",
- "url",
-]
-
-[[package]]
-name = "zzclawterm-updater"
-version = "0.3.0"
-dependencies = [
- "base64 0.22.1",
- "flate2",
- "minisign-verify",
- "semver",
- "serde",
- "serde_json",
- "zzclawterm-core",
- "tar",
- "windows-sys 0.61.2",
- "zed-reqwest",
- "zip",
-]
-
-[[package]]
-name = "zzclawterm-windows-rdp"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "cc",
- "gpui",
- "gpui_platform",
- "zzclawterm-core",
- "zzclawterm-remote-desktop",
- "zzclawterm-store",
- "raw-window-handle",
- "serde_json",
- "tracing",
- "windows 0.62.2",
- "zeroize",
-]
-
-[[package]]
-name = "zzclawterm-x11"
-version = "0.3.0"
-dependencies = [
- "futures",
- "libc",
- "zzclawterm-core",
- "zzclawterm-native-protocol",
- "tempfile",
- "windows-sys 0.61.2",
- "zeroize",
-]
-
-[[package]]
 name = "objc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -16770,4 +15928,846 @@ dependencies = [
  "serde",
  "syn 3.0.6",
  "winnow 1.0.4",
+]
+
+[[package]]
+name = "zzclawterm-agent-client"
+version = "0.3.0"
+dependencies = [
+ "agent-client-protocol",
+ "base64 0.22.1",
+ "blocking",
+ "futures",
+ "libc",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "windows-sys 0.61.2",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-ai-client"
+version = "0.3.0"
+dependencies = [
+ "base64 0.22.1",
+ "futures",
+ "genai",
+ "httpdate",
+ "reqwest 0.13.5",
+ "rustls",
+ "serde_json",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-ai-gpui"
+version = "0.3.0"
+dependencies = [
+ "gpui",
+ "rust-i18n",
+ "serde_json",
+ "similar",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-mcp-protocol",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-android"
+version = "0.3.0"
+dependencies = [
+ "hex",
+ "libc",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
+ "windows-sys 0.61.2",
+ "zzclawterm-core",
+ "zzclawterm-native-protocol",
+]
+
+[[package]]
+name = "zzclawterm-app"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "embed-resource",
+ "futures",
+ "gpui",
+ "gpui-kit",
+ "gpui_platform",
+ "log",
+ "mio",
+ "rust-embed",
+ "serde_json",
+ "time",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "usvg 0.51.0",
+ "uuid",
+ "windows-sys 0.61.2",
+ "zzclawterm-core",
+ "zzclawterm-desktop",
+ "zzclawterm-store",
+ "zzclawterm-transport",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-automation-runtime"
+version = "0.3.0"
+dependencies = [
+ "futures",
+ "regex",
+ "thiserror 2.0.21",
+ "tokio",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-browser"
+version = "0.3.0"
+dependencies = [
+ "block2 0.6.2",
+ "dispatch2",
+ "objc2 0.6.4",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
+ "objc2-foundation 0.3.2",
+ "objc2-security",
+ "objc2-web-kit",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "thiserror 2.0.21",
+ "tracing",
+ "uuid",
+ "windows 0.62.2",
+ "zeroize",
+ "zzclawterm-native-protocol",
+]
+
+[[package]]
+name = "zzclawterm-cloud-storage"
+version = "0.3.0"
+dependencies = [
+ "futures",
+ "hex",
+ "http",
+ "httpdate",
+ "md5",
+ "opendal",
+ "quick-xml 0.40.1",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+ "zed-reqwest",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-completion-runtime"
+version = "0.3.0"
+dependencies = [
+ "futures",
+ "libc",
+ "tempfile",
+ "tracing",
+ "windows-sys 0.61.2",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-connections-gpui"
+version = "0.3.0"
+dependencies = [
+ "gpui",
+ "rust-i18n",
+ "serde_json",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-core"
+version = "0.3.0"
+dependencies = [
+ "aes 0.8.4",
+ "aes-gcm",
+ "argon2 0.5.3",
+ "base64 0.22.1",
+ "cbc 0.1.2",
+ "crypto_secretbox",
+ "csscolorparser",
+ "dirs 6.0.0",
+ "encoding_rs",
+ "fancy-regex 0.21.0",
+ "flate2",
+ "futures",
+ "glob",
+ "hex",
+ "hmac 0.13.0",
+ "jsonc-parser",
+ "md5",
+ "nucleo-matcher",
+ "pbkdf2 0.12.2",
+ "percent-encoding",
+ "pkcs8 0.11.0",
+ "quick-xml 0.40.1",
+ "rand 0.10.3",
+ "regex",
+ "rusty-leveldb",
+ "semver",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "sha1 0.11.0",
+ "sha2 0.11.0",
+ "sha3 0.10.9",
+ "ssh-key",
+ "thiserror 2.0.21",
+ "time",
+ "toml 0.9.12+spec-1.1.0",
+ "unicode-normalization",
+ "unicode-segmentation",
+ "url",
+ "uuid",
+ "windows-sys 0.61.2",
+ "zeroize",
+ "zip",
+ "zzclawterm-mcp-protocol",
+ "zzclawterm-native-protocol",
+ "zzclawterm-plugin-api",
+]
+
+[[package]]
+name = "zzclawterm-desktop"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "arboard",
+ "async-io",
+ "base64 0.22.1",
+ "block2 0.6.2",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "dirs 6.0.0",
+ "futures",
+ "gpui",
+ "gpui-kit-assets",
+ "gpui_platform",
+ "gtk",
+ "hex",
+ "image",
+ "keyring",
+ "libc",
+ "objc2 0.6.4",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "rand 0.10.3",
+ "raw-window-handle",
+ "redb",
+ "regex",
+ "russh",
+ "rust-i18n",
+ "same-file",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tempfile",
+ "time",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "uuid",
+ "windows 0.62.2",
+ "windows-sys 0.61.2",
+ "x11rb",
+ "zbus 5.19.0",
+ "zeroize",
+ "zip",
+ "zzclawterm-agent-client",
+ "zzclawterm-ai-client",
+ "zzclawterm-ai-gpui",
+ "zzclawterm-android",
+ "zzclawterm-automation-runtime",
+ "zzclawterm-browser",
+ "zzclawterm-cloud-storage",
+ "zzclawterm-completion-runtime",
+ "zzclawterm-connections-gpui",
+ "zzclawterm-core",
+ "zzclawterm-executor",
+ "zzclawterm-file-browser-gpui",
+ "zzclawterm-files",
+ "zzclawterm-host-tools-gpui",
+ "zzclawterm-i18n",
+ "zzclawterm-mcp-host",
+ "zzclawterm-mcp-protocol",
+ "zzclawterm-notes-gpui",
+ "zzclawterm-otp",
+ "zzclawterm-plugin-host",
+ "zzclawterm-preview",
+ "zzclawterm-recording",
+ "zzclawterm-remote-desktop",
+ "zzclawterm-remote-monitor-gpui",
+ "zzclawterm-remote-ops",
+ "zzclawterm-store",
+ "zzclawterm-sync",
+ "zzclawterm-terminal",
+ "zzclawterm-terminal-gpui",
+ "zzclawterm-terminal-runtime",
+ "zzclawterm-translation-client",
+ "zzclawterm-transport",
+ "zzclawterm-ui",
+ "zzclawterm-updater",
+ "zzclawterm-windows-rdp",
+ "zzclawterm-x11",
+]
+
+[[package]]
+name = "zzclawterm-et"
+version = "0.3.0"
+dependencies = [
+ "blake2 0.10.6",
+ "crypto_secretbox",
+ "prost",
+ "subtle",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "zeroize",
+]
+
+[[package]]
+name = "zzclawterm-executor"
+version = "0.3.0"
+dependencies = [
+ "futures",
+]
+
+[[package]]
+name = "zzclawterm-file-browser-gpui"
+version = "0.3.0"
+dependencies = [
+ "gpui",
+ "rust-i18n",
+ "time",
+ "zzclawterm-core",
+ "zzclawterm-files",
+ "zzclawterm-i18n",
+ "zzclawterm-preview",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-files"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "dirs 6.0.0",
+ "encoding_rs",
+ "futures",
+ "libc",
+ "rcgen",
+ "russh",
+ "russh-sftp",
+ "rustls",
+ "same-file",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "suppaftp",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "unicode-normalization",
+ "uuid",
+ "windows-sys 0.61.2",
+ "zzclawterm-android",
+ "zzclawterm-core",
+ "zzclawterm-terminal",
+ "zzclawterm-transport",
+]
+
+[[package]]
+name = "zzclawterm-host-tools-gpui"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "futures",
+ "gpui",
+ "gpui_platform",
+ "rust-i18n",
+ "tempfile",
+ "zzclawterm-core",
+ "zzclawterm-executor",
+ "zzclawterm-i18n",
+ "zzclawterm-remote-ops",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-i18n"
+version = "0.3.0"
+dependencies = [
+ "regex",
+ "rust-i18n",
+ "serde",
+ "serde_json",
+ "sys-locale",
+]
+
+[[package]]
+name = "zzclawterm-mcp"
+version = "0.3.0"
+dependencies = [
+ "bytes",
+ "dirs 6.0.0",
+ "futures",
+ "hex",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "jsonschema",
+ "rand 0.10.3",
+ "reqwest 0.13.5",
+ "rmcp",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "zzclawterm-core",
+ "zzclawterm-mcp-protocol",
+]
+
+[[package]]
+name = "zzclawterm-mcp-host"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "futures",
+ "hex",
+ "rand 0.10.3",
+ "serde_json",
+ "sha2 0.11.0",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "uuid",
+ "windows-sys 0.61.2",
+ "zzclawterm-core",
+ "zzclawterm-mcp-protocol",
+]
+
+[[package]]
+name = "zzclawterm-mcp-protocol"
+version = "0.3.0"
+dependencies = [
+ "base64 0.22.1",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "zzclawterm-mosh"
+version = "0.3.0"
+dependencies = [
+ "aes 0.8.4",
+ "base64 0.22.1",
+ "flate2",
+ "getrandom 0.2.17",
+ "hex",
+ "libc",
+ "quinn-udp",
+ "rand 0.8.8",
+ "socket2",
+ "thiserror 2.0.21",
+ "unicode-width",
+ "zeroize",
+]
+
+[[package]]
+name = "zzclawterm-native-protocol"
+version = "1.0.0"
+source = "git+https://github.com/jackfahdinfork/zzclawterm-plugins?rev=5271188c9f2eed9c2a4f6dbad17a80f6e7e54650#5271188c9f2eed9c2a4f6dbad17a80f6e7e54650"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "url",
+ "zeroize",
+]
+
+[[package]]
+name = "zzclawterm-notes-gpui"
+version = "0.3.0"
+dependencies = [
+ "gpui",
+ "rust-i18n",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-otp"
+version = "0.1.0"
+
+[[package]]
+name = "zzclawterm-plugin-api"
+version = "2.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "wit-bindgen 0.49.0",
+]
+
+[[package]]
+name = "zzclawterm-plugin-host"
+version = "0.3.0"
+dependencies = [
+ "futures",
+ "hex",
+ "libc",
+ "minisign-verify",
+ "reqwest 0.13.5",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "uuid",
+ "wasmparser 0.240.0",
+ "wasmtime",
+ "windows-sys 0.61.2",
+ "wit-component",
+ "zip",
+ "zzclawterm-core",
+ "zzclawterm-store",
+]
+
+[[package]]
+name = "zzclawterm-preview"
+version = "0.3.0"
+dependencies = [
+ "bytemuck",
+ "hayro",
+ "image",
+ "qrcode",
+ "resvg 0.51.0",
+ "rqrr",
+ "serde_json",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-recording"
+version = "0.3.0"
+dependencies = [
+ "futures",
+ "same-file",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tracing",
+ "zzclawterm-core",
+ "zzclawterm-terminal",
+]
+
+[[package]]
+name = "zzclawterm-remote-desktop"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "thiserror 2.0.21",
+ "tracing",
+ "uuid",
+ "zzclawterm-core",
+ "zzclawterm-native-protocol",
+]
+
+[[package]]
+name = "zzclawterm-remote-monitor-gpui"
+version = "0.3.0"
+dependencies = [
+ "gpui",
+ "gpui_platform",
+ "rust-i18n",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-remote-ops",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-remote-ops"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "listeners",
+ "russh",
+ "serde",
+ "serde_json",
+ "sysinfo 0.39.6",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "windows-sys 0.61.2",
+ "zeroize",
+ "zzclawterm-core",
+ "zzclawterm-transport",
+]
+
+[[package]]
+name = "zzclawterm-store"
+version = "0.3.0"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "dirs 6.0.0",
+ "futures",
+ "hex",
+ "hmac 0.13.0",
+ "libc",
+ "pkcs8 0.11.0",
+ "rand 0.10.3",
+ "redb",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha1 0.11.0",
+ "sha2 0.11.0",
+ "ssh-key",
+ "thiserror 2.0.21",
+ "uuid",
+ "windows-sys 0.61.2",
+ "zeroize",
+ "zzclawterm-core",
+ "zzclawterm-sync",
+]
+
+[[package]]
+name = "zzclawterm-sync"
+version = "0.3.0"
+dependencies = [
+ "automerge",
+ "hex",
+ "rand 0.10.3",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "thiserror 2.0.21",
+ "uuid",
+ "zeroize",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-terminal"
+version = "0.3.0"
+dependencies = [
+ "alacritty_terminal",
+ "base64 0.22.1",
+ "encoding_rs",
+ "flate2",
+ "memchr",
+ "regex",
+ "unicode-segmentation",
+ "unicode-width",
+ "zeroize",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-terminal-gpui"
+version = "0.3.0"
+dependencies = [
+ "aho-corasick",
+ "futures",
+ "gpui",
+ "gpui_platform",
+ "image",
+ "regex",
+ "serde_json",
+ "smallvec",
+ "time",
+ "tracing",
+ "zzclawterm-core",
+ "zzclawterm-terminal",
+ "zzclawterm-ui",
+]
+
+[[package]]
+name = "zzclawterm-terminal-runtime"
+version = "0.3.0"
+dependencies = [
+ "futures",
+ "time",
+ "tracing",
+ "zzclawterm-core",
+ "zzclawterm-recording",
+ "zzclawterm-terminal",
+ "zzclawterm-transport",
+]
+
+[[package]]
+name = "zzclawterm-translation-client"
+version = "0.3.0"
+dependencies = [
+ "serde_json",
+ "url",
+ "zed-reqwest",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-transport"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "async-http-proxy",
+ "authenticator",
+ "base64 0.22.1",
+ "dirs 6.0.0",
+ "flate2",
+ "futures",
+ "libc",
+ "md5",
+ "memchr",
+ "p256 0.13.2",
+ "pkcs8 0.11.0",
+ "portable-pty",
+ "rand 0.10.3",
+ "regex",
+ "russh",
+ "rustls",
+ "rustls-native-certs",
+ "serde",
+ "serde_json",
+ "serialport",
+ "sha2 0.11.0",
+ "socket2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tokio-rustls",
+ "tokio-socks",
+ "tokio-util",
+ "tracing",
+ "uuid",
+ "windows-sys 0.61.2",
+ "zeroize",
+ "zmodem2",
+ "zstd",
+ "zzclawterm-android",
+ "zzclawterm-core",
+ "zzclawterm-et",
+ "zzclawterm-mosh",
+ "zzclawterm-terminal",
+]
+
+[[package]]
+name = "zzclawterm-ui"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "gpui",
+ "gpui-base",
+ "gpui-kit",
+ "gpui-kit-assets",
+ "lsp-types",
+ "percent-encoding",
+ "ropey",
+ "rust-i18n",
+ "serde_json",
+ "url",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-updater"
+version = "0.3.0"
+dependencies = [
+ "base64 0.22.1",
+ "flate2",
+ "minisign-verify",
+ "semver",
+ "serde",
+ "serde_json",
+ "tar",
+ "windows-sys 0.61.2",
+ "zed-reqwest",
+ "zip",
+ "zzclawterm-core",
+]
+
+[[package]]
+name = "zzclawterm-windows-rdp"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "cc",
+ "gpui",
+ "gpui_platform",
+ "raw-window-handle",
+ "serde_json",
+ "tracing",
+ "windows 0.62.2",
+ "zeroize",
+ "zzclawterm-core",
+ "zzclawterm-remote-desktop",
+ "zzclawterm-store",
+]
+
+[[package]]
+name = "zzclawterm-x11"
+version = "0.3.0"
+dependencies = [
+ "futures",
+ "libc",
+ "tempfile",
+ "windows-sys 0.61.2",
+ "zeroize",
+ "zzclawterm-core",
+ "zzclawterm-native-protocol",
 ]
