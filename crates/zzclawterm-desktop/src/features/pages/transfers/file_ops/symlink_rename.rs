@@ -1,4 +1,5 @@
 use super::super::helpers::{remote_child_path, valid_remote_child_name};
+use crate::features::shell::status::shell_status;
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
@@ -48,7 +49,7 @@ impl ZzClawTermApp {
             });
         self.forget_text_inputs("transfer.new-symlink.");
         self.shell
-            .set_status("remote symlink creation opened".to_string());
+            .set_operation(shell_status!("fileExplorer.status.createLinkDialog", Ready));
         self.open_form_dialog(
             (
                 t!("fileExplorer.newSymlink").to_string(),
@@ -70,8 +71,10 @@ impl ZzClawTermApp {
     ) {
         self.transfer.close_new_symlink_dialog();
         self.forget_text_inputs("transfer.new-symlink.");
-        self.shell
-            .set_status("remote symlink creation cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.createLinkCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -81,22 +84,28 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> bool {
         let Some(state) = self.transfer.new_symlink_dialog().cloned() else {
-            self.shell
-                .set_status("no remote symlink creation is active".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.createLinkInactive",
+                Ready
+            ));
             cx.notify();
             return true;
         };
         let name = state.name.trim().to_string();
         let target_path = state.target.trim().to_string();
         if !valid_remote_child_name(&name) {
-            self.shell
-                .set_status("symlink name must be a single non-empty name".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.invalidLinkName",
+                Attention
+            ));
             cx.notify();
             return false;
         }
         if target_path.is_empty() {
-            self.shell
-                .set_status("symlink target cannot be empty".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.linkTargetRequired",
+                Attention
+            ));
             cx.notify();
             return false;
         }
@@ -166,8 +175,11 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.shell
-            .set_status(format!("remote symlink creation started: {link_path}"));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.createLinkStarted",
+            Ready,
+            path = link_path
+        ));
         let transfer_tx = self.transfer.transfer_event_sender();
         self.submit_transfer_blocking_job(
             "sftp-create-symlink",
@@ -203,7 +215,7 @@ impl ZzClawTermApp {
         let entries = self.selected_transfer_entries();
         let [entry] = entries.as_slice() else {
             self.shell
-                .set_status("select exactly one file entry before renaming".to_string());
+                .set_operation(shell_status!("fileExplorer.status.selectOne", Ready));
             cx.notify();
             return;
         };
@@ -262,7 +274,11 @@ impl ZzClawTermApp {
             || initial_name == "."
             || initial_name == ".."
         {
-            self.shell.set_status(format!("cannot rename {old_path}"));
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.cannotRename",
+                Attention,
+                path = old_path
+            ));
             cx.notify();
             return false;
         }
@@ -284,7 +300,8 @@ impl ZzClawTermApp {
             value: initial_name.clone(),
             initial_name,
         });
-        self.shell.set_status("remote rename opened".to_string());
+        self.shell
+            .set_operation(shell_status!("fileExplorer.status.renameOpened", Ready));
         true
     }
 
@@ -304,7 +321,8 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_transfer_rename_dialog(&mut self, cx: &mut Context<Self>) {
         self.forget_text_inputs("transfer.rename.");
         self.transfer.close_rename_dialog();
-        self.shell.set_status("remote rename cancelled".to_string());
+        self.shell
+            .set_operation(shell_status!("fileExplorer.status.renameCancelled", Ready));
         cx.notify();
     }
 
@@ -326,26 +344,27 @@ impl ZzClawTermApp {
     ) {
         let Some(state) = self.transfer.rename_dialog().cloned() else {
             self.shell
-                .set_status("no remote rename is active".to_string());
+                .set_operation(shell_status!("fileExplorer.status.renameInactive", Ready));
             cx.notify();
             return;
         };
         let new_name = state.value.trim().to_string();
         if new_name.is_empty() {
             self.shell
-                .set_status("remote name cannot be empty".to_string());
+                .set_operation(shell_status!("fileExplorer.status.nameEmpty", Attention));
             cx.notify();
             return;
         }
         if !self.valid_transfer_browser_child_name(&new_name) {
             self.shell
-                .set_status("remote name must be a single file or directory name".to_string());
+                .set_operation(shell_status!("fileExplorer.status.oneName", Attention));
             cx.notify();
             return;
         }
         if new_name == state.initial_name {
             self.transfer.close_rename_dialog();
-            self.shell.set_status("remote rename unchanged".to_string());
+            self.shell
+                .set_operation(shell_status!("fileExplorer.status.unchanged", Ready));
             cx.notify();
             return;
         }
@@ -448,8 +467,11 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.shell.set_status(format!(
-            "remote rename started: {old_display_path} -> {new_path}"
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.renaming",
+            Ready,
+            source = old_display_path,
+            target = new_path
         ));
         let transfer_tx = self.transfer.transfer_event_sender();
         self.submit_transfer_blocking_job(

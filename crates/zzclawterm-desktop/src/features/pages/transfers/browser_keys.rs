@@ -1,4 +1,5 @@
 use super::browser_filter::transfer_browser_search_text_for_key;
+use crate::features::shell::status::shell_status;
 use gpui::{Context, KeyDownEvent, Window};
 
 use crate::features::ZzClawTermApp;
@@ -121,7 +122,7 @@ impl ZzClawTermApp {
                 }
             } else {
                 self.shell
-                    .set_status("select a remote item before opening".to_string());
+                    .set_operation(shell_status!("fileExplorer.status.selectToOpen", Ready));
                 cx.notify();
             }
             return;

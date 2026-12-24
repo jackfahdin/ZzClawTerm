@@ -2,6 +2,7 @@ use super::helpers::{normalized_transfer_browser_path, remote_child_path};
 use super::menu_input::menu_input_boundary;
 use super::panel::TransferPanel;
 use super::transfer_menu_position;
+use crate::features::shell::status::shell_status;
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{
     TransferBrowserBreadcrumbSegment, TransferBrowserChildrenMenuStatus,
@@ -309,7 +310,7 @@ impl ZzClawTermApp {
         let path = normalized_transfer_browser_path(self.transfer.browser_view().path);
         self.copy_text_with_feedback("copy-directory-path", path.clone(), cx);
         self.shell
-            .set_status("copied current remote directory".to_string());
+            .set_operation(shell_status!("fileExplorer.status.directoryCopied", Ready));
         self.transfer
             .set_browser_status(truncate_preview(&path, 92));
         cx.notify();

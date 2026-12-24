@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
@@ -39,8 +40,10 @@ impl ZzClawTermApp {
             TextInputSetup::placeholder(t!("fileExplorer.newFolderNamePlaceholder")),
             cx,
         );
-        self.shell
-            .set_status("remote folder creation opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.createFolderDialog",
+            Ready
+        ));
         self.open_form_dialog(
             (
                 t!("fileExplorer.newFolder").to_string(),
@@ -61,8 +64,10 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_transfer_new_folder_dialog(&mut self, cx: &mut Context<Self>) {
         self.transfer.close_new_folder_dialog();
         self.forget_text_inputs("transfer.new-folder.");
-        self.shell
-            .set_status("remote folder creation cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.createFolderCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -72,15 +77,17 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> bool {
         let Some(state) = self.transfer.new_folder_dialog().cloned() else {
-            self.shell
-                .set_status("no remote folder creation is active".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.createFolderInactive",
+                Ready
+            ));
             cx.notify();
             return true;
         };
         let name = state.value.trim().to_string();
         if !self.valid_transfer_browser_child_name(&name) {
             self.shell
-                .set_status("folder name must be a single non-empty name".to_string());
+                .set_operation(shell_status!("fileExplorer.invalidFolderName", Ready));
             cx.notify();
             return false;
         }
@@ -152,8 +159,11 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.shell
-            .set_status(format!("remote folder creation started: {remote_path}"));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.createFolderStarted",
+            Ready,
+            path = remote_path
+        ));
         let transfer_tx = self.transfer.transfer_event_sender();
         self.submit_transfer_blocking_job(
             "sftp-create-directory",
@@ -215,7 +225,7 @@ impl ZzClawTermApp {
             cx,
         );
         self.shell
-            .set_status("remote file creation opened".to_string());
+            .set_operation(shell_status!("fileExplorer.status.createFileDialog", Ready));
         self.open_form_dialog(
             (
                 t!("fileExplorer.newFile").to_string(),
@@ -235,8 +245,10 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_transfer_new_file_dialog(&mut self, cx: &mut Context<Self>) {
         self.transfer.close_new_file_dialog();
         self.forget_text_inputs("transfer.new-file.");
-        self.shell
-            .set_status("remote file creation cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.createFileCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -246,15 +258,17 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> bool {
         let Some(state) = self.transfer.new_file_dialog().cloned() else {
-            self.shell
-                .set_status("no remote file creation is active".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.createFileInactive",
+                Ready
+            ));
             cx.notify();
             return true;
         };
         let name = state.value.trim().to_string();
         if !self.valid_transfer_browser_child_name(&name) {
             self.shell
-                .set_status("file name must be a single non-empty name".to_string());
+                .set_operation(shell_status!("fileExplorer.invalidFileName", Ready));
             cx.notify();
             return false;
         }
@@ -324,8 +338,11 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.shell
-            .set_status(format!("remote file creation started: {remote_path}"));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.createFileStarted",
+            Ready,
+            path = remote_path
+        ));
         let transfer_tx = self.transfer.transfer_event_sender();
         self.submit_transfer_blocking_job(
             "sftp-create-file",

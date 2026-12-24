@@ -4,6 +4,7 @@ use super::{
 };
 use crate::features::ZzClawTermApp;
 use crate::features::file_manager::properties::FileManagerPropertiesTarget;
+use crate::features::shell::status::shell_status;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
     TransferJobStatus, TransferPropertiesField,
@@ -42,8 +43,10 @@ impl ZzClawTermApp {
     ) {
         let path = normalized_transfer_browser_path(self.transfer.browser_view().path);
         if path.trim().is_empty() {
-            self.shell
-                .set_status("open a remote directory first".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.openDirectoryFirst",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -71,7 +74,7 @@ impl ZzClawTermApp {
     ) {
         let Some(entry) = self.selected_transfer_entry() else {
             self.shell
-                .set_status("select a remote item first".to_string());
+                .set_operation(shell_status!("fileExplorer.status.selectItem", Ready));
             cx.notify();
             return;
         };
@@ -82,7 +85,7 @@ impl ZzClawTermApp {
                 self.session.active_id_owned(),
             ));
         self.shell
-            .set_status("remote properties opened".to_string());
+            .set_operation(shell_status!("fileExplorer.status.propertiesOpened", Ready));
         self.open_transfer_properties_component_dialog(window, cx);
         self.start_sftp_properties_load_job(entry.remote_path(), window, cx);
         cx.notify();
@@ -103,7 +106,7 @@ impl ZzClawTermApp {
                 self.session.active_id_owned(),
             ));
         self.shell
-            .set_status("remote properties opened".to_string());
+            .set_operation(shell_status!("fileExplorer.status.propertiesOpened", Ready));
         self.open_transfer_properties_component_dialog(window, cx);
         self.start_sftp_properties_load_job(entry.remote_path(), window, cx);
         cx.notify();
@@ -113,7 +116,7 @@ impl ZzClawTermApp {
         self.transfer.close_properties_dialog();
         self.forget_text_inputs("transfer.properties.");
         self.shell
-            .set_status("remote properties closed".to_string());
+            .set_operation(shell_status!("fileExplorer.status.propertiesClosed", Ready));
         cx.notify();
     }
 
@@ -266,8 +269,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> bool {
         let Some(state) = self.transfer.properties_dialog().cloned() else {
-            self.shell
-                .set_status("no remote properties dialog is active".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.propertiesInactive",
+                Ready
+            ));
             cx.notify();
             return true;
         };
@@ -298,8 +303,10 @@ impl ZzClawTermApp {
             return true;
         }
         let Some(properties) = state.properties.clone() else {
-            self.shell
-                .set_status("remote properties are still loading".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.propertiesLoading",
+                Ready
+            ));
             cx.notify();
             return false;
         };

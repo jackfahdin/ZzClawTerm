@@ -1,5 +1,6 @@
 use super::{TransferPathPart, transfer_path_part_value};
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::models::{TransferBrowserContextTarget, TransferBrowserDragSelectionState};
 use gpui::{ClickEvent, Context, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Window};
 use std::collections::HashSet;
@@ -79,8 +80,11 @@ impl ZzClawTermApp {
             browser_display_path_for_identity(self.transfer.browser_view().entries, &identity);
         self.transfer.select_browser_entry(identity);
         self.transfer.set_remote_path(display_path.clone());
-        self.shell
-            .set_status(format!("selected remote {display_path}"));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.selected",
+            Ready,
+            path = display_path
+        ));
         cx.notify();
     }
 
@@ -307,8 +311,11 @@ impl ZzClawTermApp {
             let display_path =
                 browser_display_path_for_identity(self.transfer.browser_view().entries, &path);
             self.transfer.set_remote_path(display_path);
-            self.shell
-                .set_status(format!("{} remote item(s) marked", selected_count));
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.marked",
+                Ready,
+                count = selected_count
+            ));
             cx.notify();
             return;
         }
@@ -421,8 +428,11 @@ impl ZzClawTermApp {
             .replace_browser_selection(next_selection, Some(target_path.clone()));
         let display_path = entries[target_index].path.clone();
         self.transfer.set_remote_path(display_path);
-        self.shell
-            .set_status(format!("{} remote item(s) marked", selected_count));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.marked",
+            Ready,
+            count = selected_count
+        ));
         cx.notify();
     }
 
@@ -435,8 +445,11 @@ impl ZzClawTermApp {
             browser_display_path_for_identity(self.transfer.browser_view().entries, &path);
         let selected_count = self.transfer.toggle_browser_path_mark(path.clone());
         self.transfer.set_remote_path(display_path);
-        self.shell
-            .set_status(format!("{} remote item(s) marked", selected_count));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.marked",
+            Ready,
+            count = selected_count
+        ));
         cx.notify();
     }
 
@@ -453,8 +466,11 @@ impl ZzClawTermApp {
         if let Some(entry) = entries.first() {
             self.transfer.set_remote_path(entry.path.clone());
         }
-        self.shell
-            .set_status(format!("{} remote item(s) marked", selected_count));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.marked",
+            Ready,
+            count = selected_count
+        ));
         cx.notify();
     }
 
@@ -492,14 +508,17 @@ impl ZzClawTermApp {
     ) {
         let Some(value) = self.selected_transfer_path_part(part) else {
             self.shell
-                .set_status("select a remote item first".to_string());
+                .set_operation(shell_status!("fileExplorer.status.selectItem", Ready));
             self.copy_text_with_feedback("copy-file-path", String::new(), cx);
             cx.notify();
             return;
         };
         self.copy_text_with_feedback("copy-file-path", value.clone(), cx);
-        self.shell
-            .set_status(format!("copied remote {}", part.label()));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.copied",
+            Ready,
+            path = part.label()
+        ));
         self.transfer
             .set_browser_status(truncate_preview(&value, 92));
         cx.notify();
@@ -630,8 +649,12 @@ impl ZzClawTermApp {
             }
         }
         if started > 0 {
-            self.shell
-                .set_status(format!("{started}/{total} remote download job(s) started"));
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.downloadsStarted",
+                Ready,
+                started = started,
+                total = total
+            ));
         }
         cx.notify();
     }

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::path::PathBuf;
 
 use gpui::{Context, Window};
@@ -150,7 +151,7 @@ impl ZzClawTermApp {
             TransferPathSource::Selected(part) => {
                 let Some(path) = self.selected_transfer_path_part(part) else {
                     self.shell
-                        .set_status("select a remote item first".to_string());
+                        .set_operation(shell_status!("fileExplorer.status.selectItem", Ready));
                     cx.notify();
                     return;
                 };
@@ -176,7 +177,7 @@ impl ZzClawTermApp {
         };
         if self.session.active_id().is_none() {
             self.shell
-                .set_status("start a session before sending remote path".to_string());
+                .set_operation(shell_status!("fileExplorer.status.sessionRequired", Ready));
             cx.notify();
             return;
         }
@@ -196,9 +197,11 @@ impl ZzClawTermApp {
         if sent {
             self.shell.set_status(match source {
                 TransferPathSource::Current => {
-                    "sent current remote directory to terminal".to_string()
+                    rust_i18n::t!("fileExplorer.status.directorySent").into_owned()
                 }
-                _ => format!("sent remote {} to terminal", part.label()),
+                _ => {
+                    rust_i18n::t!("fileExplorer.status.pathSent", path = part.label()).into_owned()
+                }
             });
             self.transfer
                 .set_browser_status(zzclawterm_core::truncate_preview(&path, 92));

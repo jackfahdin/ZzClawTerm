@@ -49,7 +49,7 @@ impl ZzClawTermApp {
             self.transfer
                 .set_browser_status("AI file actions require a file");
             self.shell
-                .set_status("directories cannot be sent to file AI actions".to_string());
+                .set_operation(shell_status!("fileExplorer.status.aiDirectory", Attention));
             cx.notify();
             return;
         }
@@ -59,8 +59,11 @@ impl ZzClawTermApp {
         {
             self.transfer
                 .set_browser_status("file exceeds AI file size limit");
-            self.shell
-                .set_status(format!("{} is too large for AI file actions", entry.path));
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.aiTooLarge",
+                Attention,
+                path = entry.path
+            ));
             cx.notify();
             return;
         }
@@ -117,8 +120,11 @@ impl ZzClawTermApp {
         });
         self.transfer
             .set_browser_status(format!("loading {remote_path} for AI"));
-        self.shell
-            .set_status(format!("remote file AI action started: {remote_path}"));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.aiStarted",
+            Ready,
+            path = remote_path
+        ));
         let transfer_tx = self.transfer.transfer_event_sender();
         self.submit_transfer_blocking_job(
             "sftp-ai-file-load",
@@ -151,7 +157,7 @@ impl ZzClawTermApp {
     ) {
         let Some(entry) = self.selected_transfer_entry() else {
             self.shell
-                .set_status("select a remote file first".to_string());
+                .set_operation(shell_status!("fileExplorer.status.selectFile", Ready));
             cx.notify();
             return;
         };
@@ -165,7 +171,7 @@ impl ZzClawTermApp {
     ) {
         let Some(entry) = self.selected_transfer_entry() else {
             self.shell
-                .set_status("select a remote file first".to_string());
+                .set_operation(shell_status!("fileExplorer.status.selectFile", Ready));
             cx.notify();
             return;
         };
@@ -179,7 +185,7 @@ impl ZzClawTermApp {
     ) {
         let Some(entry) = self.selected_transfer_entry() else {
             self.shell
-                .set_status("select a remote file first".to_string());
+                .set_operation(shell_status!("fileExplorer.status.selectFile", Ready));
             cx.notify();
             return;
         };
@@ -269,7 +275,7 @@ impl ZzClawTermApp {
                 self.transfer
                     .open_unknown_file_dialog(TransferUnknownFileState { entry, session_id });
                 self.shell
-                    .set_status("confirm how to open unknown remote file".to_string());
+                    .set_operation(shell_status!("fileExplorer.status.chooseOpener", Ready));
                 self.open_transfer_unknown_file_component_dialog(window, cx);
                 cx.notify();
             }
@@ -320,8 +326,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if entry.is_directory() {
-            self.shell
-                .set_status("directories cannot be opened in the text editor".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.directoryInEditor",
+                Attention
+            ));
             cx.notify();
             return;
         }
@@ -355,8 +363,11 @@ impl ZzClawTermApp {
             focused_field: TransferEditorField::Content,
         };
         self.transfer.open_editor_tab(tab);
-        self.shell
-            .set_status(format!("opening remote text file {}", entry.path));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.openingText",
+            Running,
+            path = entry.path
+        ));
         if self.settings.summary().transfer_internal_editor_display
             == zzclawterm_core::InternalEditorDisplay::Window
         {
@@ -372,7 +383,7 @@ impl ZzClawTermApp {
         if self.transfer.unknown_file_dialog().is_some() {
             self.transfer.close_unknown_file_dialog();
             self.shell
-                .set_status("unknown file open cancelled".to_string());
+                .set_operation(shell_status!("fileExplorer.status.openCancelled", Ready));
         }
         cx.notify();
     }
@@ -408,8 +419,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if entry.is_directory() {
-            self.shell
-                .set_status("directories cannot be opened in an external editor".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.externalDirectory",
+                Attention
+            ));
             cx.notify();
             return;
         }
@@ -475,8 +488,11 @@ impl ZzClawTermApp {
                         Ok(()) => {
                             this.transfer
                                 .set_browser_status(format!("opened {} externally", entry.path));
-                            this.shell
-                                .set_status(format!("opened local file {} externally", entry.path));
+                            this.shell.set_operation(shell_status!(
+                                "fileExplorer.status.openedLocal",
+                                Ready,
+                                path = entry.path
+                            ));
                         }
                         Err(error) => this.shell.set_status(error),
                     }
@@ -516,8 +532,11 @@ impl ZzClawTermApp {
             control: Some(control.clone()),
             speed: Default::default(),
         });
-        self.shell
-            .set_status(format!("downloading {remote_path} for external open"));
+        self.shell.set_operation(shell_status!(
+            "fileExplorer.status.downloadExternal",
+            Running,
+            path = remote_path
+        ));
 
         let progress_tx = self.transfer.transfer_event_sender();
         let finished_tx = self.transfer.transfer_event_sender();

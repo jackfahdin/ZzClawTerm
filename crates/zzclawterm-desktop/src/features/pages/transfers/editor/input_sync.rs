@@ -1,5 +1,6 @@
 use super::helpers::{external_editor_watch_key, upload_external_editor_file};
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::models::TransferExternalSyncPromptState;
 use gpui::Context;
 use std::path::PathBuf;
@@ -49,8 +50,10 @@ impl ZzClawTermApp {
             return;
         }
         let Some(service) = self.transfer.external_edit_target(&job_id) else {
-            self.shell
-                .set_status("external editing session is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileExplorer.status.editUnavailable",
+                Attention
+            ));
             return;
         };
         if !self.transfer.begin_external_upload(&job_id) {
@@ -146,7 +149,7 @@ impl ZzClawTermApp {
     ) {
         self.transfer.dismiss_external_sync_prompt(prompt_id);
         self.shell
-            .set_status("external edit sync skipped".to_string());
+            .set_operation(shell_status!("fileExplorer.status.editSkipped", Ready));
         cx.notify();
     }
 }
