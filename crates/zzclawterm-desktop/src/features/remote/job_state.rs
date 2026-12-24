@@ -7,12 +7,18 @@ pub(in crate::features) struct RemoteJobTicket<Event> {
     pub tx: UnboundedSender<Event>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum RemoteJobKind {
+    Operation,
+    Refresh,
+}
+
 pub(super) struct RemoteJobState<Event> {
     tx: UnboundedSender<Event>,
     /// Taken once when the pane's drain task starts, which owns delivery from
     /// then on. `None` afterwards, so a second start is a no-op.
     rx: Option<UnboundedReceiver<Event>>,
-    pending: bool,
+    pending: Option<RemoteJobKind>,
     job_id: u64,
     session_id: Option<String>,
     consecutive_refresh_failures: u8,
@@ -25,7 +31,7 @@ impl<Event> RemoteJobState<Event> {
         Self {
             tx,
             rx: Some(rx),
-            pending: false,
+            pending: None,
             job_id: 0,
             session_id: None,
             consecutive_refresh_failures: 0,
@@ -34,11 +40,11 @@ impl<Event> RemoteJobState<Event> {
     }
 
     pub(super) fn is_pending(&self) -> bool {
-        self.pending
+        self.pending.is_some()
     }
 
     pub(super) fn is_pending_for(&self, session_id: &str) -> bool {
-        self.pending && self.session_id.as_deref() == Some(session_id)
+        self.is_pending() && self.session_id.as_deref() == Some(session_id)
     }
 
     pub(super) fn last_refresh_at(&self) -> Option<Instant> {
@@ -52,7 +58,7 @@ impl<Event> RemoteJobState<Event> {
     pub(super) fn begin(&mut self, session_id: String) -> RemoteJobTicket<Event> {
         self.job_id = self.job_id.wrapping_add(1).max(1);
         self.session_id = Some(session_id);
-        self.pending = true;
+        self.pending = Some(RemoteJobKind::Operation);
         RemoteJobTicket {
             job_id: self.job_id,
             tx: self.tx.clone(),
@@ -60,6 +66,9 @@ impl<Event> RemoteJobState<Event> {
     }
 
     pub(super) fn mark_refresh_started(&mut self) {
+        if self.is_pending() {
+            self.pending = Some(RemoteJobKind::Refresh);
+        }
         self.last_refresh_at = Some(Instant::now());
     }
 
@@ -67,13 +76,16 @@ impl<Event> RemoteJobState<Event> {
         self.rx.take()
     }
 
-    pub(super) fn complete_if_matches(&mut self, job_id: u64, session_id: &str) -> bool {
+    pub(super) fn complete_if_matches(
+        &mut self,
+        job_id: u64,
+        session_id: &str,
+    ) -> Option<RemoteJobKind> {
         if self.job_id != job_id || self.session_id.as_deref() != Some(session_id) {
-            return false;
+            return None;
         }
-        self.pending = false;
         self.session_id = None;
-        true
+        self.pending.take()
     }
 
     pub(super) fn reset_refresh_failures(&mut self) {
@@ -90,7 +102,7 @@ impl<Event> RemoteJobState<Event> {
     }
 
     pub(super) fn reset_for_session_switch(&mut self) {
-        self.pending = false;
+        self.pending = None;
         self.session_id = None;
         self.consecutive_refresh_failures = 0;
         self.last_refresh_at = None;

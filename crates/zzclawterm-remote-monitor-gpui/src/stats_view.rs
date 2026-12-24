@@ -195,7 +195,7 @@ pub(crate) fn gpu_panel(
         }
         Some(_) => gpu_empty_panel(t!("gpuMonitor.noGpus"), palette).into_any_element(),
         None => {
-            let message = if gpu_state.pending || !gpu_state.status.contains("failed") {
+            let message = if gpu_state.pending || gpu_state.consecutive_refresh_failures == 0 {
                 t!("common.loading")
             } else {
                 t!("gpuMonitor.error")
@@ -247,7 +247,7 @@ pub(crate) fn npu_panel(
         }
         Some(_) => npu_empty_panel(t!("ascendNpuMonitor.noNpus"), palette).into_any_element(),
         None => {
-            let message = if npu_state.pending || !npu_state.status.contains("failed") {
+            let message = if npu_state.pending || npu_state.consecutive_refresh_failures == 0 {
                 t!("common.loading")
             } else {
                 t!("ascendNpuMonitor.error")

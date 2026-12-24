@@ -1,5 +1,5 @@
 use crate::features::formatting::docker_compose_project_key;
-use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
+use crate::features::remote::job_state::{RemoteJobKind, RemoteJobState, RemoteJobTicket};
 use crate::features::runtime_jobs::{DockerJobResult, DockerResource};
 use crate::models::DockerTab;
 use futures::channel::mpsc::UnboundedReceiver;
@@ -33,6 +33,7 @@ pub(super) struct DockerPaneState {
     revision: u64,
     data_generation: u64,
     derived: Option<DockerDerivedCache>,
+    load_error: Option<String>,
     status: String,
     details: Option<DockerContainerDetails>,
     details_container_id: Option<String>,
@@ -114,6 +115,7 @@ impl DockerPaneState {
     }
 
     pub(super) fn begin_job(&mut self, session_id: String) -> RemoteJobTicket<DockerJobResult> {
+        self.load_error = None;
         self.touch();
         self.job.begin(session_id)
     }
@@ -126,9 +128,14 @@ impl DockerPaneState {
         self.job.take_event_receiver()
     }
 
-    pub(super) fn complete_event(&mut self, job_id: u64, session_id: &str) -> bool {
+    pub(super) fn complete_event(
+        &mut self,
+        job_id: u64,
+        session_id: &str,
+    ) -> Option<RemoteJobKind> {
+        let kind = self.job.complete_if_matches(job_id, session_id)?;
         self.touch();
-        self.job.complete_if_matches(job_id, session_id)
+        Some(kind)
     }
 
     pub(super) fn reset_refresh_failures(&mut self) {
@@ -380,6 +387,7 @@ impl DockerPaneState {
 
     pub(super) fn reset_for_session_switch(&mut self) {
         self.job.reset_for_session_switch();
+        self.load_error = None;
         self.selection = ContainerSelection::Automatic;
         self.resolved = None;
         self.generation = self.generation.wrapping_add(1);
@@ -411,6 +419,7 @@ impl DockerPaneState {
             revision: 0,
             data_generation: 0,
             derived: None,
+            load_error: None,
             status: "start a session to inspect containers".to_string(),
             details: None,
             details_container_id: None,
@@ -437,7 +446,7 @@ impl DockerPaneState {
             authorization_required: self.authorization_required,
             overview: self.overview.clone(),
             loaded_resources: self.loaded_resources.clone(),
-            status: self.status.clone(),
+            error: self.load_error.clone(),
             details: self.details.clone(),
             details_container_id: self.details_container_id.clone(),
             container_menu_id: self.container_menu_id.clone(),
@@ -453,6 +462,11 @@ impl DockerPaneState {
 
     pub(super) fn docker_status(&self) -> &str {
         &self.status
+    }
+
+    pub(super) fn set_failure(&mut self, message: String, detail: String) {
+        self.load_error = Some(detail);
+        self.set_docker_status(message);
     }
 
     pub(super) fn set_docker_status(&mut self, status: impl Into<String>) {

@@ -6,13 +6,14 @@ use super::process::{
 };
 use crate::actions::RemoteMonitorAction;
 use crate::models::RemoteProcessSortKey;
+use crate::presentation::ProcessLoadError;
 use crate::presentation::ProcessPresentationState;
 use gpui::{Context, Entity, IntoElement, ListState, SharedString, div, list, prelude::*, px, rgb};
 use rust_i18n::t;
 use std::borrow::Cow;
 use std::sync::Arc;
 use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
-use zzclawterm_remote_ops::remote_process::{PROCESS_LIST_UNSUPPORTED_ERROR, RemoteProcess};
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_ui::empty_panel_with_icon;
 use zzclawterm_ui::presentation::number_input_box_from_state;
 use zzclawterm_ui::{
@@ -58,15 +59,10 @@ pub(crate) fn processes_panel(
             .into_any_element();
     }
     if !process_state.snapshot_loaded {
-        let message = if process_state.pending || !process_state.status.contains("failed") {
-            t!("common.loading")
-        } else if process_state
-            .status
-            .contains(PROCESS_LIST_UNSUPPORTED_ERROR)
-        {
-            t!("processManager.unsupported")
-        } else {
-            t!("processManager.error")
+        let message = match (process_state.pending, process_state.error) {
+            (true, _) | (_, None) => t!("common.loading"),
+            (false, Some(ProcessLoadError::Unsupported)) => t!("processManager.unsupported"),
+            (false, Some(ProcessLoadError::Failed)) => t!("processManager.error"),
         };
         return div()
             .size_full()

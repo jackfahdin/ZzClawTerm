@@ -1,7 +1,7 @@
 //! Remote monitoring composition. Each pane owns its jobs, cache and presentation invariants.
 //! The facade preserves callers while pane implementations cannot mutate sibling state.
 
-use crate::features::remote::job_state::RemoteJobTicket;
+use crate::features::remote::job_state::{RemoteJobKind, RemoteJobTicket};
 use crate::features::runtime_jobs::{
     DockerJobResult, DockerResource, GpuJobResult, NpuJobResult, ProcessJobResult, StatsJobResult,
 };
@@ -248,6 +248,10 @@ impl RemoteOpsFeatureState {
         self.docker.docker_status()
     }
 
+    pub(super) fn set_docker_failure(&mut self, message: String, detail: String) {
+        self.docker.set_failure(message, detail);
+    }
+
     pub(in crate::features) fn set_docker_status(&mut self, status: impl Into<String>) {
         self.docker.set_docker_status(status)
     }
@@ -461,11 +465,11 @@ impl RemoteOpsFeatureState {
         self.docker.take_event_receiver()
     }
 
-    pub(in crate::features) fn complete_docker_event(
+    pub(super) fn complete_docker_event(
         &mut self,
         job_id: u64,
         session_id: &str,
-    ) -> bool {
+    ) -> Option<RemoteJobKind> {
         self.docker.complete_event(job_id, session_id)
     }
 

@@ -51,7 +51,7 @@ pub struct DockerPresentationState {
     pub authorization_required: bool,
     pub overview: Option<Arc<RemoteDockerOverview>>,
     pub loaded_resources: HashSet<DockerTab>,
-    pub status: String,
+    pub error: Option<String>,
     pub details: Option<DockerContainerDetails>,
     pub details_container_id: Option<String>,
     pub container_menu_id: Option<String>,
@@ -64,11 +64,17 @@ pub struct DockerPresentationState {
     pub pending: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProcessLoadError {
+    Unsupported,
+    Failed,
+}
+
 #[derive(Clone)]
 pub struct ProcessPresentationState {
     pub items: Arc<[RemoteProcess]>,
     pub snapshot_loaded: bool,
-    pub status: String,
+    pub error: Option<ProcessLoadError>,
     pub search_draft: String,
     pub sort_key: RemoteProcessSortKey,
     pub sort_direction: RemoteProcessSortDirection,

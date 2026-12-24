@@ -1,10 +1,12 @@
-use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
+use crate::features::remote::job_state::{RemoteJobKind, RemoteJobState, RemoteJobTicket};
 use crate::features::runtime_jobs::{ProcessJobOutput, ProcessJobResult};
 use crate::models::{RemoteProcessSortDirection, RemoteProcessSortKey};
 use futures::channel::mpsc::UnboundedReceiver;
 use std::sync::Arc;
 use std::time::Instant;
-pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::ProcessPresentationState;
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::{
+    ProcessLoadError, ProcessPresentationState,
+};
 use zzclawterm_remote_ops::query::process::process_search_key;
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 
@@ -26,6 +28,7 @@ pub(super) struct ProcessPaneState {
     data_generation: u64,
     derived: Option<ProcessDerivedCache>,
     snapshot_loaded: bool,
+    load_error: Option<ProcessLoadError>,
     status: String,
     search_draft: String,
     sort_key: RemoteProcessSortKey,
@@ -76,9 +79,14 @@ impl ProcessPaneState {
         self.job.take_event_receiver()
     }
 
-    pub(super) fn complete_event(&mut self, job_id: u64, session_id: &str) -> bool {
+    pub(super) fn complete_event(
+        &mut self,
+        job_id: u64,
+        session_id: &str,
+    ) -> Option<RemoteJobKind> {
+        let kind = self.job.complete_if_matches(job_id, session_id)?;
         self.touch();
-        self.job.complete_if_matches(job_id, session_id)
+        Some(kind)
     }
 
     pub(super) fn reset_refresh_failures(&mut self) {
@@ -154,6 +162,7 @@ impl ProcessPaneState {
     }
 
     pub(super) fn apply_processes(&mut self, processes: Vec<RemoteProcess>) {
+        self.load_error = None;
         let contains_pid = |pid| processes.iter().any(|process| process.pid == pid);
         if self.selected_pid.is_some_and(|pid| !contains_pid(pid)) {
             self.selected_pid = None;
@@ -266,6 +275,7 @@ impl ProcessPaneState {
 
     pub(super) fn reset_for_session_switch(&mut self) {
         self.job.reset_for_session_switch();
+        self.load_error = None;
         self.clear_data();
         self.status = "ready".to_string();
     }
@@ -301,6 +311,7 @@ impl ProcessPaneState {
             data_generation: 0,
             derived: None,
             snapshot_loaded: false,
+            load_error: None,
             status: "ready".to_string(),
             search_draft: String::new(),
             sort_key: RemoteProcessSortKey::Cpu,
@@ -317,7 +328,7 @@ impl ProcessPaneState {
         ProcessPresentationState {
             items: self.items.clone(),
             snapshot_loaded: self.snapshot_loaded,
-            status: self.status.clone(),
+            error: self.load_error,
             search_draft: self.search_draft.clone(),
             sort_key: self.sort_key,
             sort_direction: self.sort_direction,
@@ -341,13 +352,12 @@ impl ProcessPaneState {
         event: ProcessJobResult,
         active_session_id: Option<&str>,
     ) -> ProcessApplyOutcome {
-        if !self.complete_event(event.job_id, &event.session_id) {
+        let Some(job_kind) = self.complete_event(event.job_id, &event.session_id) else {
             return ProcessApplyOutcome::Ignored;
-        }
+        };
         if active_session_id != Some(event.session_id.as_str()) {
             return ProcessApplyOutcome::CompletedInactive;
         }
-        let was_list_refresh = self.status == "listing remote processes";
         let status = match event.result {
             Ok(ProcessJobOutput::Listed(processes)) => {
                 self.reset_refresh_failures();
@@ -372,10 +382,15 @@ impl ProcessPaneState {
                 format!("reniced pid {pid} to {nice}")
             }
             Err(error) => {
-                if was_list_refresh {
+                if job_kind == RemoteJobKind::Refresh {
                     let terminal = error.contains(
                         zzclawterm_remote_ops::remote_process::PROCESS_LIST_UNSUPPORTED_ERROR,
                     );
+                    self.load_error = Some(if terminal {
+                        ProcessLoadError::Unsupported
+                    } else {
+                        ProcessLoadError::Failed
+                    });
                     if self.record_refresh_failure(terminal) >= 3 {
                         self.clear_data();
                     }

@@ -181,7 +181,7 @@ fn fixture(
             authorization_required: false,
             overview: Some(Arc::new(overview(count))),
             loaded_resources: TABS.into_iter().collect(),
-            status: String::new(),
+            error: None,
             details: None,
             details_container_id: None,
             container_menu_id: None,

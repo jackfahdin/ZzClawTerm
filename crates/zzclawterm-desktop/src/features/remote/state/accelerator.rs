@@ -203,7 +203,7 @@ impl<Data: AcceleratorProcessList, Event> AcceleratorPaneState<Data, Event> {
 
     pub(super) fn complete_event(&mut self, job_id: u64, session_id: &str) -> bool {
         self.touch();
-        self.job.complete_if_matches(job_id, session_id)
+        self.job.complete_if_matches(job_id, session_id).is_some()
     }
 
     pub(super) fn reset_refresh_failures(&mut self) {

@@ -304,7 +304,7 @@ impl StatsPaneState {
     }
 
     pub(super) fn complete_event(&mut self, job_id: u64, session_id: &str) -> bool {
-        let matched = self.job.complete_if_matches(job_id, session_id);
+        let matched = self.job.complete_if_matches(job_id, session_id).is_some();
         if matched {
             if self.manual_job_id == Some(job_id) {
                 self.manual_job_id = None;

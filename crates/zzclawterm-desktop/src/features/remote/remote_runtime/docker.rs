@@ -849,25 +849,27 @@ impl ZzClawTermApp {
             if self
                 .remote_ops
                 .complete_docker_event(event.job_id, &event.session_id)
+                .is_some()
             {
                 self.remote_ops.select_container(Default::default());
                 return true;
             }
             return false;
         }
-        if !self
+        let Some(job_kind) = self
             .remote_ops
             .complete_docker_event(event.job_id, &event.session_id)
-        {
+        else {
             // A superseded job's reply; the pane has already moved on.
             return false;
-        }
+        };
         if self.session.active_id() != Some(event.session_id.as_str()) {
             // Another session is active now, but completing the job is
             // itself a state change worth painting.
             return true;
         }
-        let was_overview_refresh = self.remote_ops.docker_status() == "loading container overview";
+        let was_overview_refresh =
+            job_kind == crate::features::remote::job_state::RemoteJobKind::Refresh;
         match event.result {
             Ok(DockerJobOutput::ResolvedFailure { runtime, error }) => {
                 self.remote_ops.set_container_resolved(runtime);
@@ -875,7 +877,7 @@ impl ZzClawTermApp {
                     self.remote_ops.clear_docker_overview();
                 }
                 self.remote_ops
-                    .set_docker_status(format!("Container operation failed: {error}"));
+                    .set_docker_failure(format!("Container operation failed: {error}"), error);
             }
             Ok(DockerJobOutput::AuthorizationRequired) => {
                 self.remote_ops.require_container_authorization(true);
@@ -890,9 +892,10 @@ impl ZzClawTermApp {
                 if let Some(resource) = resource {
                     match resource {
                         Ok(resource) => self.remote_ops.apply_docker_resource(resource),
-                        Err(error) => self.remote_ops.set_docker_status(format!(
-                            "Container resource refresh failed: {error}"
-                        )),
+                        Err(error) => self.remote_ops.set_docker_failure(
+                            format!("Container resource refresh failed: {error}"),
+                            error,
+                        ),
                     }
                 }
                 self.shell
@@ -983,7 +986,7 @@ impl ZzClawTermApp {
                     self.remote_ops.clear_docker_overview();
                 }
                 self.remote_ops
-                    .set_docker_status(format!("Container operation failed: {error}"));
+                    .set_docker_failure(format!("Container operation failed: {error}"), error);
                 self.shell
                     .set_status(self.remote_ops.docker_status().to_string());
             }

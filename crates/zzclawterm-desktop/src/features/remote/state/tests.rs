@@ -2,7 +2,7 @@ use super::{
     AcceleratorProcessList, DockerDerivedItems, ProcessApplyOutcome, RemoteOpsFeatureFocus,
     RemoteOpsFeatureState, StatsApplyOutcome,
 };
-use crate::features::remote::job_state::RemoteJobState;
+use crate::features::remote::job_state::{RemoteJobKind, RemoteJobState};
 use crate::features::runtime_jobs::{
     DockerResource, ProcessJobOutput, ProcessJobResult, StatsJobResult,
 };
@@ -135,10 +135,21 @@ fn remote_job_state_matches_job_and_session_before_completion() {
     let second = state.begin("session-b".to_string());
 
     assert_eq!(rx.try_recv().ok(), Some(7));
-    assert!(!state.complete_if_matches(first.job_id, "session-a"));
+    assert!(
+        state
+            .complete_if_matches(first.job_id, "session-a")
+            .is_none()
+    );
     assert!(state.is_pending_for("session-b"));
-    assert!(!state.complete_if_matches(second.job_id, "session-a"));
-    assert!(state.complete_if_matches(second.job_id, "session-b"));
+    assert!(
+        state
+            .complete_if_matches(second.job_id, "session-a")
+            .is_none()
+    );
+    assert_eq!(
+        state.complete_if_matches(second.job_id, "session-b"),
+        Some(RemoteJobKind::Operation)
+    );
     assert!(!state.is_pending());
 }
 
@@ -1272,11 +1283,71 @@ fn container_environment_switch_discards_old_jobs_details_and_authorization_prom
     assert!(presentation.details_container_id.is_none());
     assert!(!presentation.authorization_required);
     let current = state.begin_docker_job("session".into());
-    assert!(!state.complete_docker_event(old.job_id, "session"));
-    assert!(state.complete_docker_event(current.job_id, "session"));
+    assert!(state.complete_docker_event(old.job_id, "session").is_none());
+    assert_eq!(
+        state.complete_docker_event(current.job_id, "session"),
+        Some(RemoteJobKind::Operation)
+    );
     state.reset_for_session_switch();
     assert_eq!(
         state.container_request().selection,
         ContainerSelection::Automatic
+    );
+}
+
+#[test]
+fn process_failure_streak_follows_matched_refresh_jobs_not_visible_text() {
+    let mut state = RemoteOpsFeatureState::new(RemoteOpsFeatureFocus {});
+    state.apply_processes(vec![process(7)]);
+    let failure = |job_id, session: &str| ProcessJobResult {
+        job_id,
+        session_id: session.into(),
+        result: Err("超时".into()),
+    };
+    for refresh in [true, true, false, true] {
+        let ticket = state.begin_process_job("a".into());
+        if refresh {
+            state.mark_process_refresh_started();
+            state.set_process_status("正在查询");
+        } else {
+            state.set_process_status("listing remote processes");
+        }
+        assert!(matches!(
+            state.apply_process_event(failure(ticket.job_id, "b"), Some("b")),
+            ProcessApplyOutcome::Ignored
+        ));
+        assert!(state.process_presentation().snapshot_loaded);
+        state.apply_process_event(failure(ticket.job_id, "a"), Some("a"));
+    }
+    let snapshot = state.process_presentation();
+    assert!(!snapshot.snapshot_loaded);
+    assert_eq!(
+        snapshot.error,
+        Some(super::process::ProcessLoadError::Failed)
+    );
+    state.reset_for_session_switch();
+    assert_eq!(state.process_presentation().error, None);
+}
+
+#[test]
+fn container_refresh_intent_survives_stale_replies_and_clears_on_next_operation() {
+    let mut state = RemoteOpsFeatureState::new(RemoteOpsFeatureFocus {});
+    let stale = state.begin_docker_job("a".into());
+    let current = state.begin_docker_job("b".into());
+    state.mark_docker_refresh_started();
+    state.set_docker_status("容器列表");
+    assert_eq!(state.complete_docker_event(stale.job_id, "a"), None);
+    assert_eq!(state.complete_docker_event(current.job_id, "a"), None);
+    assert_eq!(
+        state.complete_docker_event(current.job_id, "b"),
+        Some(RemoteJobKind::Refresh)
+    );
+    state.set_docker_failure("操作失败".into(), "超时".into());
+    assert_eq!(state.docker_presentation().error.as_deref(), Some("超时"));
+    let next = state.begin_docker_job("b".into());
+    assert!(state.docker_presentation().error.is_none());
+    assert_eq!(
+        state.complete_docker_event(next.job_id, "b"),
+        Some(RemoteJobKind::Operation)
     );
 }

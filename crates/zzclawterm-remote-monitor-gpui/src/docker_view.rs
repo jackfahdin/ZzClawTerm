@@ -59,15 +59,10 @@ fn docker_body(
     let Some(overview) = docker.overview.take() else {
         let message = if docker.authorization_required {
             t!("containerManager.authorizationRequired")
-        } else if docker.pending || !docker.status.contains("failed") {
-            labels.loading.clone()
-        } else {
-            let detail = docker
-                .status
-                .strip_prefix("Container operation failed:")
-                .unwrap_or(&docker.status)
-                .trim();
+        } else if let Some(detail) = &docker.error {
             format!("{}\n{}", labels.error, truncate_preview(detail, 240)).into()
+        } else {
+            labels.loading.clone()
         };
         return div()
             .size_full()
@@ -158,13 +153,8 @@ fn docker_body(
     };
     let docker_content =
         if active_tab != DockerTab::Containers && !docker.loaded_resources.contains(&active_tab) {
-            let message = if docker.status.contains("failed") {
-                format!(
-                    "{}\n{}",
-                    labels.error,
-                    truncate_preview(&docker.status, 240)
-                )
-                .into()
+            let message = if let Some(detail) = &docker.error {
+                format!("{}\n{}", labels.error, truncate_preview(detail, 240)).into()
             } else {
                 labels.loading.clone()
             };
