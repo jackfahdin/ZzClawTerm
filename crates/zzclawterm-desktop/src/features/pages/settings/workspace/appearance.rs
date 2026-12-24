@@ -25,7 +25,7 @@ use crate::features::{
     selects::FOLLOW_UI_THEME_VALUE,
     shell::{
         appearance_font_stack, configured_appearance_font_stack, gpui_terminal_font_fallback,
-        gpui_ui_font_fallback,
+        gpui_ui_font_fallback, ui_font_preference,
     },
 };
 use crate::theme::ThemePalette;
@@ -226,9 +226,6 @@ impl SettingsPanel {
                                             .border_1()
                                             .border_color(rgb(palette.border))
                                             .bg(rgb(palette.input))
-                                            .font_family(
-                                                crate::features::shell::gpui_code_font_family(),
-                                            )
                                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(if has_image {
                                                 palette.text
@@ -862,11 +859,7 @@ impl SettingsPanel {
                 "JetBrains Mono",
             )
         } else {
-            let raw = if self.settings.summary().ui_font_family.trim().is_empty() {
-                self.settings.summary().terminal_font_family.as_str()
-            } else {
-                self.settings.summary().ui_font_family.as_str()
-            };
+            let raw = ui_font_preference(&self.settings.summary().ui_font_family);
             configured_appearance_font_stack(raw, "Inter")
         };
         let mut effective_families = configured_families
@@ -915,11 +908,7 @@ impl SettingsPanel {
             )
         } else {
             (
-                if self.settings.summary().ui_font_family.trim().is_empty() {
-                    self.settings.summary().terminal_font_family.as_str()
-                } else {
-                    self.settings.summary().ui_font_family.as_str()
-                },
+                ui_font_preference(&self.settings.summary().ui_font_family),
                 "Inter",
                 gpui_ui_font_fallback(),
             )

@@ -842,7 +842,6 @@ fn cloud_sync_conflict_stat(
         .child(
             div()
                 .mt_2()
-                .font_family(crate::features::shell::gpui_code_font_family())
                 .text_xs()
                 .text_color(rgb(palette.text))
                 .child(value),

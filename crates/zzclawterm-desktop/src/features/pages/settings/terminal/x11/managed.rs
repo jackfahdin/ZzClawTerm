@@ -465,10 +465,7 @@ impl SettingsPanel {
                             })),
                     ),
             )
-            .child(
-                caption(palette.text_muted, arguments)
-                    .font_family(crate::features::shell::gpui_code_font_family()),
-            )
+            .child(caption(palette.text_muted, arguments))
     }
 }
 

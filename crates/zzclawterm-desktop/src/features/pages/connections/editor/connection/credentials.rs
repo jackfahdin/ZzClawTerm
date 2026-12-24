@@ -316,7 +316,6 @@ pub(super) fn connection_editor_agent_identity_picker(
                             .child(
                                 div()
                                     .truncate()
-                                    .font_family(crate::features::shell::gpui_code_font_family())
                                     .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(identity.fingerprint.clone()),

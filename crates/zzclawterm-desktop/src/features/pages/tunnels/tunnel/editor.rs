@@ -218,13 +218,7 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
                         .text_color(rgb(palette.text_muted))
                         .child(t!("network.tunnelPreview")),
                 )
-                .child(
-                    div()
-                        .font_family(crate::features::shell::gpui_code_font_family())
-                        .text_xs()
-                        .text_color(rgb(palette.text))
-                        .child(preview),
-                ),
+                .child(div().text_xs().text_color(rgb(palette.text)).child(preview)),
         )
         .when_some(editor.error.clone(), |this, error| {
             this.child(div().text_xs().text_color(rgb(palette.danger)).child(error))

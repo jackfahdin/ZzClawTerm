@@ -192,9 +192,6 @@ impl ZzClawTermApp {
                                                     .child(
                                                         div()
                                                             .min_w_0()
-                                                            .font_family(
-                                                                crate::features::shell::gpui_code_font_family(),
-                                                            )
                                                             .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                             .text_color(rgb(palette.text_muted))
                                                             .child(truncate_preview(&secret, 28)),

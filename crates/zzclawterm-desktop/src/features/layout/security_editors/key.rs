@@ -74,7 +74,6 @@ impl ZzClawTermApp {
                     .border_1()
                     .border_color(rgb(palette.border))
                     .bg(rgb(palette.input))
-                    .font_family(crate::features::shell::gpui_code_font_family())
                     .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .when_else(
@@ -681,7 +680,6 @@ impl ZzClawTermApp {
                     )
                     .child(
                         div()
-                            .font_family(crate::features::shell::gpui_code_font_family())
                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(ZzClawSelectableText::new(
@@ -731,7 +729,6 @@ impl ZzClawTermApp {
                             .border_color(rgb(palette.border))
                             .p_2p5()
                             .bg(rgb(palette.input))
-                            .font_family(crate::features::shell::gpui_code_font_family())
                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text))
                             .child(ZzClawSelectableText::new("ssh-public", summary.public_key)),

@@ -183,6 +183,8 @@ fn canceling_a_draft_restores_ui_typography_source() {
         let original_size = app.settings.summary().ui_font_size;
 
         app.begin_settings_draft(cx);
+        app.update_ui_font_family(" ", cx);
+        assert_eq!(app.gpui_ui_font().family, "Inter");
         app.update_ui_font_family("Noto Sans", cx);
         app.set_ui_font_size_from_input(20, cx);
 

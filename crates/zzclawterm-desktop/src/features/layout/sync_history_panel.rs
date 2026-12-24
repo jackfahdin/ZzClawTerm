@@ -306,7 +306,9 @@ impl ZzClawTermApp {
                         .border_1()
                         .border_color(rgb(palette.warning))
                         .bg(rgb(palette.input))
-                        .when_some(branch_view, |card, view| card.child(div().p_3().child(view)))
+                        .when_some(branch_view, |card, view| {
+                            card.child(div().p_3().child(view))
+                        })
                         .child(
                             div()
                                 .px_3()
@@ -364,10 +366,9 @@ impl ZzClawTermApp {
                                         .child(
                                             div()
                                                 .mt_0()
-                                                .font_family(
-                                                    crate::features::shell::gpui_code_font_family(),
+                                                .text_size(
+                                                    zzclawterm_ui::typography::UI_CAPTION_REMS,
                                                 )
-                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                 .text_color(rgb(palette.text))
                                                 .child(format_cloud_provider(&preview.provider)),
                                         ),
@@ -383,18 +384,17 @@ impl ZzClawTermApp {
                                             .py_1()
                                             .child(
                                                 div()
-                                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
+                                                    .text_size(
+                                                        zzclawterm_ui::typography::UI_MICRO_REMS,
+                                                    )
                                                     .text_color(rgb(palette.text_muted))
-                                                    .child(
-                                                        t!("settings.currentRemoteSnapshot"),
-                                                    ),
+                                                    .child(t!("settings.currentRemoteSnapshot")),
                                             )
                                             .child(
                                                 div()
-                                                    .font_family(
-                                                        crate::features::shell::gpui_code_font_family(),
+                                                    .text_size(
+                                                        zzclawterm_ui::typography::UI_CAPTION_REMS,
                                                     )
-                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                     .text_color(rgb(palette.text))
                                                     .child(truncate_preview(&revision, 16)),
                                             ),
@@ -407,47 +407,54 @@ impl ZzClawTermApp {
                                 .pb_3()
                                 .flex()
                                 .gap_2()
-                                .child(if remote_inconsistent && has_recovery_candidate && !can_pull {
-                                    small_button(
-                                        palette,
-                                        "sync-panel-recover-current",
-                                        t!("settings.useCurrentRemoteSnapshot"),
-                                        cx.listener({
-                                            let provider_action = conflict.provider_action;
-                                            move |this, _, window, cx| {
-                                                this.prompt_cloud_sync_recover_current(
-                                                    provider_action,
-                                                    window,
-                                                    cx,
-                                                );
-                                            }
-                                        }),
-                                    )
-                                    .into_any_element()
-                                } else if remote_inconsistent && !can_pull {
-                                    // Nothing on the remote can be recovered:
-                                    // pulling would download the same unreadable
-                                    // payload, so only the explicit overwrite is
-                                    // offered.
-                                    div().into_any_element()
-                                } else if can_pull {
-                                    small_button(
-                                        palette,
-                                        "sync-panel-force-pull",
-                                        t!("settings.downloadRemoteVersion"),
-                                        cx.listener({
-                                            let provider_action = conflict.provider_action;
-                                            move |this, _, window, cx| {
-                                                this.prompt_cloud_sync_force_pull(
-                                                    provider_action,
-                                                    window,
-                                                    cx,
-                                                );
-                                            }
-                                        }),
-                                    )
-                                    .into_any_element()
-                                } else { div().text_xs().child(t!("settings.syncChooseBranch")).into_any_element() })
+                                .child(
+                                    if remote_inconsistent && has_recovery_candidate && !can_pull {
+                                        small_button(
+                                            palette,
+                                            "sync-panel-recover-current",
+                                            t!("settings.useCurrentRemoteSnapshot"),
+                                            cx.listener({
+                                                let provider_action = conflict.provider_action;
+                                                move |this, _, window, cx| {
+                                                    this.prompt_cloud_sync_recover_current(
+                                                        provider_action,
+                                                        window,
+                                                        cx,
+                                                    );
+                                                }
+                                            }),
+                                        )
+                                        .into_any_element()
+                                    } else if remote_inconsistent && !can_pull {
+                                        // Nothing on the remote can be recovered:
+                                        // pulling would download the same unreadable
+                                        // payload, so only the explicit overwrite is
+                                        // offered.
+                                        div().into_any_element()
+                                    } else if can_pull {
+                                        small_button(
+                                            palette,
+                                            "sync-panel-force-pull",
+                                            t!("settings.downloadRemoteVersion"),
+                                            cx.listener({
+                                                let provider_action = conflict.provider_action;
+                                                move |this, _, window, cx| {
+                                                    this.prompt_cloud_sync_force_pull(
+                                                        provider_action,
+                                                        window,
+                                                        cx,
+                                                    );
+                                                }
+                                            }),
+                                        )
+                                        .into_any_element()
+                                    } else {
+                                        div()
+                                            .text_xs()
+                                            .child(t!("settings.syncChooseBranch"))
+                                            .into_any_element()
+                                    },
+                                )
                                 .when(!overwrite_blocked && can_resolve, |this| {
                                     this.child(dialog_action_button(
                                         palette,
@@ -478,8 +485,15 @@ impl ZzClawTermApp {
                         ),
                 )
             })
-            .child(div().px_3().pt_3().text_size(zzclawterm_ui::typography::UI_COMPACT_REMS).font_weight(FontWeight(600.))
-                .text_color(rgb(palette.text)).child(t!("settings.syncHistory.title")))
+            .child(
+                div()
+                    .px_3()
+                    .pt_3()
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
+                    .font_weight(FontWeight(600.))
+                    .text_color(rgb(palette.text))
+                    .child(t!("settings.syncHistory.title")),
+            )
             .child(filters)
             .child(
                 div()

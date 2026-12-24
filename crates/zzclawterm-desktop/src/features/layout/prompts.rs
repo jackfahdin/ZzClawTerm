@@ -184,7 +184,6 @@ impl ZzClawTermApp {
                     div()
                         .min_w_0()
                         .flex_1()
-                        .font_family(crate::features::shell::gpui_code_font_family())
                         .text_color(rgb(palette.text))
                         .child(value),
                 )
@@ -597,7 +596,6 @@ impl ZzClawTermApp {
                 )
                 .child(
                     div()
-                        .font_family(crate::features::shell::gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_TITLE_REMS)
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(palette.text))

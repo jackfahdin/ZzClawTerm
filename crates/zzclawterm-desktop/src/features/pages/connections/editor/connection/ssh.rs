@@ -206,7 +206,6 @@ pub(super) fn ssh_algorithm_list(
                         .flex_1()
                         .truncate()
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                        .font_family(crate::features::shell::gpui_code_font_family())
                         .text_color(rgb(if enabled {
                             palette.text
                         } else {

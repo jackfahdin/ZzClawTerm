@@ -6,7 +6,6 @@ use zzclawterm_core::runtime::RuntimeMode;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _};
 
 use crate::features::ZzClawTermApp;
-use crate::features::shell::gpui_code_font_family;
 use crate::features::view_widgets::zzclawterm_app_icon;
 
 #[cfg(windows)]
@@ -200,7 +199,6 @@ impl ZzClawTermApp {
                                         .flex_1()
                                         .min_w_0()
                                         .text_right()
-                                        .font_family(gpui_code_font_family())
                                         .text_color(rgb(palette.text))
                                         .child(value),
                                 )

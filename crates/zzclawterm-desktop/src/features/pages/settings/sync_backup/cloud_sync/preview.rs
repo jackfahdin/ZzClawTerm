@@ -105,12 +105,7 @@ fn group_fields_tooltip(
         ZzClawTooltip::element(move |_, _| {
             let mut column = div().flex().flex_col().gap_1().max_w(px(TOOLTIP_MAX_WIDTH));
             for field in &listed {
-                column = column.child(
-                    div()
-                        .whitespace_nowrap()
-                        .font_family(crate::features::shell::gpui_code_font_family())
-                        .child(field.clone()),
-                );
+                column = column.child(div().whitespace_nowrap().child(field.clone()));
             }
             if remaining > 0 {
                 column = column.child(div().text_xs().child(
@@ -454,7 +449,6 @@ impl SettingsPanel {
                                     .whitespace_nowrap()
                                     .text_ellipsis()
                                     .text_xs()
-                                    .font_family(crate::features::shell::gpui_code_font_family())
                                     .child(conflict.field.clone())
                                     .tooltip(full_text_tooltip(conflict.field.clone())),
                             ),

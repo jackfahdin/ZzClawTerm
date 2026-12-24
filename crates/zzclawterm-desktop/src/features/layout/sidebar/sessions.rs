@@ -605,7 +605,6 @@ impl ZzClawTermApp {
                                 div()
                                     .w_full()
                                     .min_w_0()
-                                    .font_family(crate::features::shell::gpui_code_font_family())
                                     .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .line_height(zzclawterm_ui::typography::UI_CAPTION_LINE)
                                     .text_color(rgb(palette.text_muted))

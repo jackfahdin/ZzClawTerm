@@ -5,7 +5,6 @@ use zzclawterm_core::NativeUpdateInfo;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawMarkdown, ZzClawScrollable};
 
 use crate::features::ZzClawTermApp;
-use crate::features::shell::gpui_code_font_family;
 use crate::features::update::{UpdateFailure, UpdateFailureKind, UpdatePhase};
 use crate::features::view_widgets::dialog_action_button;
 use crate::theme::ThemePalette;
@@ -330,7 +329,6 @@ fn failure_notice(
                             .min_w_0()
                             .text_xs()
                             .line_height(zzclawterm_ui::typography::UI_CAPTION_LINE)
-                            .font_family(gpui_code_font_family())
                             .text_color(rgb(palette.text_muted))
                             .child(detail),
                     )

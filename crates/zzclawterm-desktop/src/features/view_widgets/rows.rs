@@ -76,7 +76,6 @@ pub(in crate::features) fn cloud_sync_history_row(
         .child(
             div()
                 .flex_none()
-                .font_family(crate::features::shell::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(formatter.clock(entry.timestamp_ms)),
@@ -172,10 +171,5 @@ fn detail_field(label: impl Into<gpui::SharedString>, value: String) -> impl Int
         .flex_col()
         .gap(px(2.))
         .child(div().child(label.into()))
-        .child(
-            div()
-                .whitespace_normal()
-                .font_family(crate::features::shell::gpui_code_font_family())
-                .child(value),
-        )
+        .child(div().whitespace_normal().child(value))
 }

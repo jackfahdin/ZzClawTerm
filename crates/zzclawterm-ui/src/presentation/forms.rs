@@ -440,7 +440,6 @@ pub fn terminal_action_matcher_row_body(
                                 .py(px(1.))
                                 .rounded_sm()
                                 .bg(rgb(palette.surface_elevated))
-                                .font_family(crate::presentation::gpui_code_font_family())
                                 .text_size(UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(example),

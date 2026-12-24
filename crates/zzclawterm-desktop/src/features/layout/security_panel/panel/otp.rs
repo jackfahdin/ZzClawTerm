@@ -102,7 +102,6 @@ impl ZzClawTermApp {
                             .child(
                                 div()
                                     .flex_none()
-                                    .font_family(crate::features::shell::gpui_code_font_family())
                                     .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(rgb(if is_totp {
@@ -222,9 +221,6 @@ impl ZzClawTermApp {
                                         .justify_between()
                                         .child(
                                             div()
-                                                .font_family(
-                                                    crate::features::shell::gpui_code_font_family(),
-                                                )
                                                 .text_lg()
                                                 .font_weight(FontWeight(700.))
                                                 .text_color(rgb(palette.text))

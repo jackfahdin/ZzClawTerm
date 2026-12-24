@@ -396,35 +396,40 @@ impl SettingsPanel {
                         cx,
                     )),
             )
-            .child(settings_search_item("settings.githubGistAuth", settings_form_row(
-                palette,
-                t!("settings.githubGistAuth"),
-                Some(SharedString::from(t!("settings.githubGistAuthDesc"))),
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .child(cloud_sync_action_button(
-                        palette,
-                        "cloud-github-connect",
-                        auth_label,
-                        form_enabled && !pending,
-                        cx.listener(|this, _, _, cx| {
-                            this.start_github_gist_auth(cx);
-                        }),
-                    ))
-                    .when(pending, |this| {
-                        this.child(cloud_sync_action_button(
+            .child(settings_search_item(
+                "settings.githubGistAuth",
+                settings_form_row(
+                    palette,
+                    t!("settings.githubGistAuth"),
+                    Some(SharedString::from(t!("settings.githubGistAuthDesc"))),
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(cloud_sync_action_button(
                             palette,
-                            "cloud-github-cancel",
-                            t!("common.cancel"),
-                            true,
+                            "cloud-github-connect",
+                            auth_label,
+                            form_enabled && !pending,
                             cx.listener(|this, _, _, cx| {
-                                this.cancel_github_gist_auth(cx);
+                                this.start_github_gist_auth(cx);
                             }),
                         ))
-                    }),
-            ).into_any_element(), cx))
+                        .when(pending, |this| {
+                            this.child(cloud_sync_action_button(
+                                palette,
+                                "cloud-github-cancel",
+                                t!("common.cancel"),
+                                true,
+                                cx.listener(|this, _, _, cx| {
+                                    this.cancel_github_gist_auth(cx);
+                                }),
+                            ))
+                        }),
+                )
+                .into_any_element(),
+                cx,
+            ))
             .when_some(user_code, |this, code| {
                 this.child(
                     div()
@@ -451,7 +456,6 @@ impl SettingsPanel {
                                 .gap_2()
                                 .child(
                                     div()
-                                        .font_family(crate::features::shell::gpui_code_font_family())
                                         .text_size(zzclawterm_ui::typography::UI_TITLE_REMS)
                                         .font_weight(FontWeight(600.))
                                         .text_color(rgb(palette.text))
@@ -502,14 +506,13 @@ impl SettingsPanel {
                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .when_some(login, |this, login| {
-                                this.child(
-                                    t!("settings.githubGistConnectedAs", login = login),
-                                )
+                                this.child(t!("settings.githubGistConnectedAs", login = login))
                             })
                             .when(!gist_id.is_empty(), |this| {
-                                this.child(
-                                    t!("settings.githubGistCurrentId", gistId = truncate_preview(&gist_id, 10)),
-                                )
+                                this.child(t!(
+                                    "settings.githubGistCurrentId",
+                                    gistId = truncate_preview(&gist_id, 10)
+                                ))
                             })
                             .when_some(message, |this, message| this.child(message)),
                     )

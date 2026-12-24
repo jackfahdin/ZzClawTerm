@@ -162,13 +162,17 @@ impl ZzClawTermApp {
         }
     }
 
-    pub(in crate::features) fn sync_resolved_terminal_typography(&self, cx: &mut App) {
+    pub(in crate::features) fn sync_resolved_terminal_typography(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) {
         // A successful measurement can promote a user fallback after startup.
         if cx
             .try_global::<TerminalTypography>()
             .is_some_and(|old| *old != self.terminal_typography())
         {
             self.sync_component_theme(cx);
+            self.defer_ai_panel_snapshot_flush(cx);
         }
     }
 
@@ -195,11 +199,7 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn gpui_ui_font(&self) -> ResolvedAppearanceFont {
-        let raw = if self.settings.summary().ui_font_family.trim().is_empty() {
-            self.settings.summary().terminal_font_family.as_str()
-        } else {
-            self.settings.summary().ui_font_family.as_str()
-        };
+        let raw = ui_font_preference(&self.settings.summary().ui_font_family);
         let fallback = gpui_ui_font_fallback();
         let effective_raw = self
             .appearance_font_resolution(false)
@@ -232,11 +232,7 @@ impl ZzClawTermApp {
             )
         } else {
             (
-                if self.settings.summary().ui_font_family.trim().is_empty() {
-                    self.settings.summary().terminal_font_family.as_str()
-                } else {
-                    self.settings.summary().ui_font_family.as_str()
-                },
+                ui_font_preference(&self.settings.summary().ui_font_family),
                 "Inter",
                 gpui_ui_font_fallback(),
             )
@@ -417,6 +413,7 @@ impl ZzClawTermApp {
                     return;
                 }
                 this.sync_component_theme(cx);
+                this.defer_ai_panel_snapshot_flush(cx);
                 let refresh_terminal_metrics = this
                     .terminal
                     .terminal_font_metrics_need_catalog_refresh(generation);
@@ -714,6 +711,7 @@ impl ZzClawTermApp {
             return;
         }
         self.sync_component_theme(cx);
+        self.defer_ai_panel_snapshot_flush(cx);
         self.save_appearance_settings(cx);
     }
 
@@ -1036,6 +1034,10 @@ fn load_wallpaper_image(path: &str) -> Result<(Arc<RenderImage>, u32, u32), ()> 
     )
     .map_err(|_| ())?;
     Ok((image, raster.width, raster.height))
+}
+
+pub(in crate::features) fn ui_font_preference(raw: &str) -> &str {
+    if raw.trim().is_empty() { "Inter" } else { raw }
 }
 
 pub(in crate::features) fn appearance_font_stack(raw: &str, fallback: &str) -> Vec<String> {
