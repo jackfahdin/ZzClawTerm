@@ -137,7 +137,22 @@ jobs:
         run: python scripts/release/prepare_conpty.py
       - name: Limit peak memory on hosted Linux builders
         if: runner.os == 'Linux' && runner.environment == 'github-hosted'
-        uses: ./.github/actions/prepare-linux-build
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the release checkout's memory policy independent of the
+          # frozen source tree used by recovery jobs. The old local action in
+          # that tree still allowed two concurrent rustc processes.
+          echo 'CARGO_BUILD_JOBS=1' >> "$GITHUB_ENV"
+          echo 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' >> "$GITHUB_ENV"
+          if (( $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) < 8388608 )); then
+            swap_file=$(sudo mktemp /swap-zzclawterm.XXXXXXXX)
+            sudo fallocate -l 16G "$swap_file"
+            sudo mkswap "$swap_file"
+            sudo swapon "$swap_file"
+          fi
+          free -h
+          df -h .
       - name: Package native application
         if: runner.os != 'Windows'
         shell: bash

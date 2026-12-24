@@ -84,7 +84,36 @@ jobs:
         run: python3 -m unittest scripts.tests.test_linux_focal scripts.tests.test_linux_focal_launcher
       - name: Limit peak memory on hosted Linux builders
         if: runner.environment == 'github-hosted'
-        uses: ./.github/actions/prepare-linux-build
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the recovery build independent of the frozen checkout's old
+          # local action, which used two concurrent rustc processes.
+          echo 'CARGO_BUILD_JOBS=1' >> "$GITHUB_ENV"
+          echo 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' >> "$GITHUB_ENV"
+          if (( $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) < 8388608 )); then
+            swap_file=$(sudo mktemp /swap-zzclawterm.XXXXXXXX)
+            sudo fallocate -l 16G "$swap_file"
+            sudo mkswap "$swap_file"
+            sudo swapon "$swap_file"
+          fi
+          free -h
+          df -h .
+      - name: Add focal low-memory Cargo override
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p target
+          cat > target/zzclawterm-focal-cargo <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          if [[ "${1:-}" == build && "${2:-}" == --release ]]; then
+            exec /opt/cargo/bin/cargo "$@" \
+              --config profile.release.package.zzclawterm-i18n.opt-level=0
+          fi
+          exec /opt/cargo/bin/cargo "$@"
+          EOF
+          chmod 0755 target/zzclawterm-focal-cargo
       - name: Build focal toolchain image
         env:
           RUST_VERSION: ${{ steps.identity.outputs.rust }}
@@ -105,6 +134,7 @@ jobs:
           -e "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-1}"
           -e "CARGO_PROFILE_RELEASE_PACKAGE_ZZCLAWTERM_I18N_CODEGEN_UNITS=${CARGO_PROFILE_RELEASE_PACKAGE_ZZCLAWTERM_I18N_CODEGEN_UNITS:-16}"
           -e "CARGO_PROFILE_RELEASE_PACKAGE_ZZCLAWTERM_I18N_OPT_LEVEL=${CARGO_PROFILE_RELEASE_PACKAGE_ZZCLAWTERM_I18N_OPT_LEVEL:-0}"
+          -e "PATH=/src/target:/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
           -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" -e "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
           -e "ZZCLAWTERM_FOCAL_DEB=$ZZCLAWTERM_FOCAL_DEB"
           -e "ZZCLAWTERM_GITHUB_GIST_CLIENT_ID=$ZZCLAWTERM_GITHUB_GIST_CLIENT_ID"
