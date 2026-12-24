@@ -314,11 +314,8 @@ impl ZzClawTermApp {
             native_approvals,
             acp_approvals: self.ai.acp_approval_views().into(),
             native_questionnaire,
-            ui_font_family: if self.settings.summary().ui_font_family.trim().is_empty() {
-                crate::features::shell::gpui_ui_font_fallback().into()
-            } else {
-                self.gpui_ui_font().family.into()
-            },
+            ui_font: self.gpui_ui_font().font(),
+            terminal_typography: zzclawterm_ui::typography::TerminalTypography::current(cx),
             chrome: AiPanelChrome {
                 metrics: self.effective_ui_metrics(),
                 palette,

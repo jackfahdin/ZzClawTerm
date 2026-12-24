@@ -94,7 +94,8 @@ pub(in crate::features) struct AiPanelSnapshot {
     pub native_questionnaire:
         Option<Entity<zzclawterm_ui::questionnaire::ZzClawQuestionnaireState>>,
     pub chrome: AiPanelChrome,
-    pub ui_font_family: SharedString,
+    pub ui_font: gpui::Font,
+    pub terminal_typography: zzclawterm_ui::typography::TerminalTypography,
     pub enabled: bool,
     pub agent_mode: bool,
     pub running: bool,
@@ -443,7 +444,7 @@ impl AiPanel {
 
         div()
             .tab_group()
-            .font_family(snapshot.ui_font_family.clone())
+            .font(snapshot.ui_font.clone())
             .size_full()
             .flex()
             .flex_col()

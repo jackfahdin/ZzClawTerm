@@ -3,6 +3,7 @@ use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use rust_i18n::t;
 use zzclawterm_core::ai::mcp_client::{ConfigTransport, McpClient, client_config};
 use zzclawterm_core::ai::mcp_http::McpTransport;
+use zzclawterm_ui::typography::TerminalText as _;
 use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSelectOption};
 
 impl SettingsPanel {
@@ -146,8 +147,7 @@ impl SettingsPanel {
                             .p_3()
                             .rounded_md()
                             .bg(rgb(palette.surface))
-                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                            .font_family("monospace")
+                            .terminal_text(cx)
                             .overflow_scrollbar()
                             .child(preview.unwrap_or_else(|error| error)),
                     ),

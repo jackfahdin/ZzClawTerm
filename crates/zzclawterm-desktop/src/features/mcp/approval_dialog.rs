@@ -5,6 +5,7 @@ use gpui::{
 use rust_i18n::t;
 use tokio_util::sync::CancellationToken;
 use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
+use zzclawterm_ui::typography::TerminalText as _;
 use zzclawterm_ui::{
     ZzClawButton, ZzClawButtonVariant, ZzClawDialogHandle, ZzClawDialogWindowExt as _,
     ZzClawSelectableText,
@@ -12,7 +13,6 @@ use zzclawterm_ui::{
 
 use super::McpApprovalDecision;
 use crate::features::ZzClawTermApp;
-use crate::features::shell::gpui_code_font_family;
 
 #[derive(Default)]
 pub(super) struct McpApprovalPresentation {
@@ -67,7 +67,7 @@ impl Render for ApprovalPart {
         }
         self.app
             .read(cx)
-            .mcp_approval_body(&self.request_id)
+            .mcp_approval_body(&self.request_id, cx)
             .into_any_element()
     }
 }
@@ -209,7 +209,7 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
-    fn mcp_approval_body(&self, request_id: &str) -> impl IntoElement {
+    fn mcp_approval_body(&self, request_id: &str, cx: &gpui::App) -> impl IntoElement {
         let mut body = div()
             .id("mcp-approval-body")
             .debug_selector(|| "mcp-approval-body".into())
@@ -262,8 +262,7 @@ impl ZzClawTermApp {
                     .p_3()
                     .rounded_md()
                     .bg(rgb(palette.bg))
-                    .font_family(gpui_code_font_family())
-                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
+                    .terminal_text(cx)
                     .child(
                         ZzClawSelectableText::from_state(&current.text)
                             .style(ZzClawTextStyle::default().foreground(palette.text)),

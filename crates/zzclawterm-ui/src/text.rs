@@ -15,7 +15,7 @@ use gpui_base::{ElementExt as _, TextSelection};
 
 use crate::markdown::ZzClawMarkdownImagePolicy;
 use crate::theme::ThemePalette;
-use crate::typography::{UI_COMPACT_LINE, UI_COMPACT_REMS, UI_WEIGHT_HEADING};
+use crate::typography::{TerminalText as _, UI_WEIGHT_HEADING};
 
 mod code;
 mod retention;
@@ -425,11 +425,7 @@ impl ZzClawTextStyle {
                         .font_weight(UI_WEIGHT_HEADING)
                 })
                 .with_code_block({
-                    let mut code = StyleRefinement::default()
-                        .p_2()
-                        .text_size(UI_COMPACT_REMS)
-                        .line_height(UI_COMPACT_LINE)
-                        .max_h(px(256.));
+                    let mut code = StyleRefinement::default().p_2().max_h(px(256.));
                     code.overflow.y = Some(gpui::Overflow::Scroll);
                     code
                 }),
@@ -440,12 +436,7 @@ impl ZzClawTextStyle {
     /// Read-only document previews share typography without inheriting AI actions.
     pub fn document_preview(palette: ThemePalette) -> Self {
         let mut style = Self::transcript(palette, false).foreground(palette.text);
-        let mut code = StyleRefinement::default()
-            .p_2()
-            .font_family(crate::presentation::gpui_code_font_family())
-            .text_size(UI_COMPACT_REMS)
-            .line_height(UI_COMPACT_LINE)
-            .max_h(px(256.));
+        let mut code = StyleRefinement::default().p_2().max_h(px(256.));
         code.overflow.y = Some(gpui::Overflow::Scroll);
         style.0 = style.0.with_code_block(code);
         style
@@ -479,10 +470,7 @@ impl ZzClawTextStyle {
                     .pt(rems(2.375))
                     .pb(px(10.))
                     .rounded(px(6.))
-                    .border_0()
-                    .font_family(crate::presentation::gpui_code_font_family())
-                    .text_size(UI_COMPACT_REMS)
-                    .line_height(UI_COMPACT_LINE),
+                    .border_0(),
             );
         style
     }
@@ -509,6 +497,13 @@ impl ZzClawTextStyle {
         self
     }
 
+    pub(crate) fn terminal_code(mut self, cx: &App) -> Self {
+        let block = self.0.code_block().clone().terminal_text(cx);
+        let inline = self.0.inline_code_style().clone().terminal_text(cx);
+        self.0 = self.0.with_code_block(block).with_inline_code_style(inline);
+        self
+    }
+
     pub(crate) fn raw_code(mut self, window: &Window) -> Self {
         let inherited = window.text_style();
         self.0 = self.0.with_code_block(
@@ -516,7 +511,7 @@ impl ZzClawTextStyle {
                 .p_0()
                 .border_0()
                 .bg(gpui::transparent_black())
-                .font_family(inherited.font_family.clone())
+                .font(inherited.font())
                 .text_size(inherited.font_size.to_pixels(window.rem_size()))
                 .line_height(inherited.font_size.to_pixels(window.rem_size()) * 1.5),
         );

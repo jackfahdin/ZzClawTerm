@@ -6,6 +6,7 @@ use zzclawterm_ai_gpui::tool_call::{
     tool_call_header,
 };
 use zzclawterm_core::ai::AiCommandCard;
+use zzclawterm_ui::typography::TerminalText as _;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawMenuItem};
 
 use crate::features::ai::panel::components::ai_command_target_label;
@@ -14,7 +15,6 @@ use crate::features::ai::panel::texts::TextOwner;
 use crate::features::ai::panel::transcript::AiTranscriptRow;
 use crate::features::ai::panel::{AiPanel, AiPanelSnapshot};
 use crate::features::ai::presentation::AiCommandPhase;
-use crate::features::shell::gpui_code_font_family;
 
 impl AiPanel {
     pub(in crate::features::ai::panel) fn ai_command_card_view(
@@ -139,7 +139,7 @@ impl AiPanel {
                     let key = key.clone();
                     move || format!("ai-command-body-{key}")
                 })
-                .font_family(gpui_code_font_family())
+                .terminal_text(cx)
                 .child(self.selectable_command_text(owner.clone(), script_open, cx)),
         );
         let linked = snapshot.command_step(&key);
@@ -249,7 +249,7 @@ impl AiPanel {
                         let key = key.clone();
                         move || format!("ai-command-output-body-{key}")
                     })
-                    .font_family(gpui_code_font_family())
+                    .terminal_text(cx)
                     .child(self.selectable_text(owner.clone(), "output", false, cx)),
             );
         }

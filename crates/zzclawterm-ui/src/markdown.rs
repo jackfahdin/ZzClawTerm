@@ -115,31 +115,18 @@ impl RenderOnce for ZzClawMarkdown {
         if let (Some(state), Some(actions)) = (&self.state, &self.code_block_actions) {
             state.set_code_block_actions(actions.clone());
         }
-        if self.state.is_none()
-            && self.style.is_none()
-            && self.source_layout.is_none()
-            && self.fragment_handler.is_none()
-            && self.code_block_presenter.is_none()
-            && self.image_policy == ZzClawMarkdownImagePolicy::Existing
-        {
-            let view = gpui_kit::component::text::TextView::markdown(self.id, self.source)
-                .selectable(true)
-                .on_link_click(open_link);
-            let view = match &self.code_block_actions {
-                Some(actions) => {
-                    let actions = actions.clone();
-                    view.code_block_actions(move |block, window, cx| actions(block, window, cx))
-                }
-                None => view,
-            };
-            return view.into_any_element();
-        }
         let view = self
             .state
             .as_ref()
             .map(ZzClawTextState::view)
             .unwrap_or_else(|| TextView::markdown(self.id, self.source));
         let view = if self.state.is_none() {
+            let view = match self.code_block_actions {
+                Some(actions) => {
+                    view.code_block_actions(move |block, window, cx| actions(block, window, cx))
+                }
+                None => view,
+            };
             match self.code_block_presenter {
                 Some(presenter) => view
                     .code_block_presentation(move |block, window, cx| presenter(block, window, cx)),
@@ -184,6 +171,7 @@ impl RenderOnce for ZzClawMarkdown {
         let style = self
             .style
             .unwrap_or_else(|| ZzClawTextStyle::themed(cx))
+            .terminal_code(cx)
             .foreground_color(window.text_style().color);
         let view = self
             .image_policy

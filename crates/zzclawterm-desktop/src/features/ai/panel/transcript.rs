@@ -123,7 +123,8 @@ pub(super) fn transcript_update(
     if let Some(previous) = previous {
         invalidation.layout_changed = previous.chrome.palette != next.chrome.palette
             || previous.chrome.metrics != next.chrome.metrics
-            || previous.ui_font_family != next.ui_font_family
+            || previous.ui_font != next.ui_font
+            || previous.terminal_typography != next.terminal_typography
             || previous.chrome.viewport_width != next.chrome.viewport_width
             || previous.chrome.viewport_height != next.chrome.viewport_height;
         invalidation.introduction_changed = previous.enabled != next.enabled

@@ -34,7 +34,7 @@ impl ZzClawSelectableCode {
 
 impl RenderOnce for ZzClawSelectableCode {
     fn render(self, window: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
-        let style = self.style.raw_code(window);
+        let style = self.style.raw_code(window).terminal_code(cx);
         self.state.set_code_highlights(self.highlights);
         let mut view = style.apply(self.state.view());
         if let Some(max_lines) = self.max_lines {

@@ -82,6 +82,7 @@ impl AiPanel {
             });
         });
         zzclawterm_ai_gpui::approvals::native_approval_card(
+            cx,
             snapshot.chrome.palette,
             zzclawterm_ai_gpui::approvals::ApprovalView {
                 request_id: request.request_id.clone(),

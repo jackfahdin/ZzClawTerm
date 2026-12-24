@@ -37,7 +37,29 @@ fn changing_window_density_remeasures_transcript_without_replacing_rows() {
     assert!(update.remeasure_all);
     assert!(!update.reset);
     assert!(update.splice.is_none());
-    assert_eq!(previous.ui_font_family, next.ui_font_family);
+    assert_eq!(previous.ui_font, next.ui_font);
+}
+
+#[test]
+fn changing_fallbacks_or_code_size_remeasures_the_same_messages() {
+    let root = TestConfigDir::new("zzclawterm-transcript-font-invalidation");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let (app, vcx) = compact_host(&mut cx, root.path());
+    let previous = vcx.update(|_, cx| app.read(cx).ai_panel.read(cx).snapshot().unwrap().clone());
+    let rows = AiTranscriptRow::project(&previous.transcript_view());
+    let mut ui = previous.clone();
+    ui.ui_font.fallbacks = Some(gpui::FontFallbacks::from_fonts(vec![
+        "Test Fallback".to_string(),
+    ]));
+    let mut code = previous.clone();
+    code.terminal_typography.size += gpui::px(4.);
+    for changed in [ui, code] {
+        let update = transcript_update(Some(&previous), &changed, &rows, &rows);
+        assert!(update.remeasure_all);
+        assert!(!update.reset);
+        assert!(update.splice.is_none());
+    }
 }
 
 #[test]

@@ -2,6 +2,7 @@ use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use rust_i18n::t;
 use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
+use zzclawterm_ui::typography::TerminalText as _;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable};
 
 fn status_label(status: TerminalJobStatus) -> String {
@@ -174,12 +175,7 @@ impl SettingsPanel {
                         .id("mcp-job-output")
                         .max_h(px(320.))
                         .overflow_y_scrollbar()
-                        .child(
-                            div()
-                                .font_family("monospace")
-                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                                .child(detail.output),
-                        ),
+                        .child(div().terminal_text(cx).child(detail.output)),
                 );
         }
         body

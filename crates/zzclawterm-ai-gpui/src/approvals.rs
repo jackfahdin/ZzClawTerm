@@ -3,9 +3,8 @@ use rust_i18n::t;
 use std::rc::Rc;
 use zzclawterm_core::capabilities::AgentApprovalDecision;
 use zzclawterm_mcp_protocol::tool;
-use zzclawterm_ui::{
-    ThemePalette, ZzClawButton, ZzClawButtonVariant, presentation::gpui_code_font_family,
-};
+use zzclawterm_ui::typography::TerminalText as _;
+use zzclawterm_ui::{ThemePalette, ZzClawButton, ZzClawButtonVariant};
 pub struct ApprovalView {
     pub request_id: String,
     pub capability: String,
@@ -75,6 +74,7 @@ pub fn acp_approval_card(
 }
 
 pub fn native_approval_card(
+    cx: &App,
     palette: ThemePalette,
     request: ApprovalView,
     target: Option<AnyElement>,
@@ -123,7 +123,7 @@ pub fn native_approval_card(
                 .debug_selector(|| "ai-native-approval-command".into())
                 .w_full()
                 .min_w_0()
-                .font_family(gpui_code_font_family())
+                .terminal_text(cx)
                 .child(content),
         );
     } else {

@@ -583,32 +583,43 @@ fn opaque_rgb(color: gpui::Hsla) -> u32 {
 }
 
 #[test]
-fn reading_styles_keep_heading_hierarchy_and_code_size_when_zoomed() {
-    let palette = crate::theme::theme_palette("github-light");
-    for size in [12., 14., 16., 18., 20., 24.] {
-        let rem = gpui::px(size);
-        for style in [
-            super::ZzClawTextStyle::transcript(palette, true),
-            super::ZzClawTextStyle::note_preview(palette),
-            super::ZzClawTextStyle::note_runbook(palette),
-        ] {
-            let heading = |level| {
-                style
-                    .0
-                    .heading(level)
-                    .text
-                    .font_size
-                    .unwrap()
-                    .to_pixels(rem)
-            };
-            assert!(heading(1) > heading(2) && heading(2) > heading(3));
-            assert!(heading(3) > crate::typography::UI_BODY_REMS.to_pixels(rem));
-            assert_eq!(
-                style.0.code_block().text.font_size.unwrap().to_pixels(rem),
-                crate::typography::UI_COMPACT_REMS.to_pixels(rem)
-            );
+fn reading_styles_scale_headings_but_use_the_terminal_stack_for_code() {
+    let cx = gpui::TestAppContext::single();
+    cx.update(|cx| {
+        let mut font = gpui::font("Code");
+        font.fallbacks = Some(gpui::FontFallbacks::from_fonts(vec!["Symbols".to_owned()]));
+        cx.set_global(crate::typography::TerminalTypography {
+            font: font.clone(),
+            size: gpui::px(21.),
+        });
+        let palette = crate::theme::theme_palette("github-light");
+        for size in [12., 14., 16., 18., 20., 24.] {
+            let rem = gpui::px(size);
+            for style in [
+                super::ZzClawTextStyle::transcript(palette, true),
+                super::ZzClawTextStyle::note_preview(palette),
+                super::ZzClawTextStyle::note_runbook(palette),
+            ] {
+                let style = style.terminal_code(cx);
+                let heading = |level| {
+                    style
+                        .0
+                        .heading(level)
+                        .text
+                        .font_size
+                        .unwrap()
+                        .to_pixels(rem)
+                };
+                assert!(heading(1) > heading(2) && heading(2) > heading(3));
+                assert!(heading(3) > crate::typography::UI_BODY_REMS.to_pixels(rem));
+                for code in [style.0.code_block(), style.0.inline_code_style()] {
+                    assert_eq!(code.text.font_size.unwrap().to_pixels(rem), gpui::px(21.));
+                    assert_eq!(code.text.font_family.as_ref(), Some(&font.family));
+                    assert_eq!(code.text.font_fallbacks, font.fallbacks);
+                }
+            }
         }
-    }
+    });
 }
 
 #[test]

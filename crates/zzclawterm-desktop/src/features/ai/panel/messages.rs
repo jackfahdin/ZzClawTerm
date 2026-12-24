@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use zzclawterm_ui::typography::TerminalText as _;
 
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, rgb};
 use rust_i18n::t;
@@ -17,7 +18,6 @@ use crate::features::ai::panel::{AiAgentStepPresentation, AiPanel, AiPanelSnapsh
 use crate::features::ai::presentation::{AiAgentStepKind, AiCommandPhase, AiResponsePhase};
 use crate::features::formatting::format_ai_message_time;
 use crate::features::runtime_jobs::AiAgentStepView;
-use crate::features::shell::gpui_code_font_family;
 
 pub(super) fn localized_risk(risk: Option<&RiskLevel>) -> String {
     t!(match risk {
@@ -412,7 +412,7 @@ impl AiPanel {
             card = card.child(
                 command_surface(palette, open)
                     .debug_selector(move || format!("ai-step-command-body-{index}"))
-                    .font_family(gpui_code_font_family())
+                    .terminal_text(cx)
                     .child(self.selectable_command_text(owner.clone(), open, cx)),
             );
         }
@@ -478,7 +478,7 @@ impl AiPanel {
             card = card.child(
                 command_surface(palette, true)
                     .debug_selector(move || format!("ai-agent-output-body-{index}"))
-                    .font_family(gpui_code_font_family())
+                    .terminal_text(cx)
                     .child(self.selectable_text(owner.clone(), "output", false, cx)),
             );
         }
