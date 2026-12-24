@@ -1,5 +1,5 @@
 use crate::features::shell::status::shell_status;
-use gpui::{ClipboardItem, Context};
+use gpui::Context;
 use zzclawterm_ui::notification::ZzClawNotificationKind;
 
 use crate::features::ZzClawTermApp;
@@ -102,8 +102,8 @@ impl ZzClawTermApp {
         }
         if let Some(text) = immediate {
             self.terminal.selection.text.status = TerminalSelectionTextStatus::Ready(Some(text));
-            if let Some(feedback) = self.terminal.selection.text.pending_copy.take() {
-                self.copy_terminal_selection_with_feedback(feedback, cx);
+            if let Some(notify_failure) = self.terminal.selection.text.pending_copy.take() {
+                self.try_copy_terminal_selection(notify_failure, cx);
                 self.terminal.selection.text.deferred_copy_completed = true;
             }
             return;
@@ -213,8 +213,10 @@ impl ZzClawTermApp {
                                     TerminalSelectionTextStatus::Failed(error)
                             }
                         }
-                        if let Some(feedback) = this.terminal.selection.text.pending_copy.take() {
-                            this.copy_terminal_selection_with_feedback(feedback, cx);
+                        if let Some(notify_failure) =
+                            this.terminal.selection.text.pending_copy.take()
+                        {
+                            this.try_copy_terminal_selection(notify_failure, cx);
                             this.terminal.selection.text.deferred_copy_completed = true;
                         }
                         this.schedule_terminal_selected_occurrence_search(cx);
@@ -233,7 +235,7 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn copy_terminal_selection(&mut self, cx: &mut Context<Self>) -> bool {
-        self.copy_terminal_selection_with_feedback(false, cx)
+        self.try_copy_terminal_selection(false, cx)
     }
 
     pub(in crate::features) fn copy_terminal_selection_request(
@@ -250,7 +252,7 @@ impl ZzClawTermApp {
             })
             && self.terminal_has_selection_for_session(&key.0)
         {
-            self.copy_terminal_selection_with_feedback(true, cx);
+            self.try_copy_terminal_selection(true, cx);
             if !matches!(
                 self.terminal.selection.text.status,
                 TerminalSelectionTextStatus::Pending
@@ -260,9 +262,9 @@ impl ZzClawTermApp {
         }
     }
 
-    fn copy_terminal_selection_with_feedback(
+    fn try_copy_terminal_selection(
         &mut self,
-        feedback: bool,
+        notify_failure: bool,
         cx: &mut Context<Self>,
     ) -> bool {
         if !self
@@ -276,35 +278,22 @@ impl ZzClawTermApp {
         self.ensure_terminal_selection_text(cx);
         match &self.terminal.selection.text.status {
             TerminalSelectionTextStatus::Ready(Some(text)) => {
-                cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
+                self.copy_text_with_feedback("copy-terminal-selection", text.clone(), cx);
                 self.shell.set_operation(shell_status!(
                     "terminalStatus.copiedTerminalSelection",
                     Ready
                 ));
                 self.terminal.menus.actions_open = false;
-                if feedback
-                    && self
-                        .settings
-                        .summary()
-                        .interaction_copy_success_notification
-                {
-                    self.notify_operation(
-                        "copy-terminal-selection",
-                        ZzClawNotificationKind::Success,
-                        rust_i18n::t!("common.copied").to_string(),
-                        cx,
-                    );
-                }
                 cx.notify();
             }
             TerminalSelectionTextStatus::Pending => {
                 let pending = &mut self.terminal.selection.text.pending_copy;
-                *pending = Some(pending.unwrap_or(false) || feedback);
+                *pending = Some(pending.unwrap_or(false) || notify_failure);
             }
             TerminalSelectionTextStatus::Failed(_)
             | TerminalSelectionTextStatus::Ready(None)
             | TerminalSelectionTextStatus::Unrequested => {
-                if feedback {
+                if notify_failure {
                     self.notify_operation(
                         "copy-terminal-selection",
                         ZzClawNotificationKind::Error,
@@ -323,7 +312,7 @@ impl ZzClawTermApp {
         &mut self,
         cx: &mut Context<Self>,
     ) {
-        if !self.copy_terminal_selection_with_feedback(true, cx) {
+        if !self.try_copy_terminal_selection(true, cx) {
             self.copy_terminal_visible_text(cx);
         }
     }

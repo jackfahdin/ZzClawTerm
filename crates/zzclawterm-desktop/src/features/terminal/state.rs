@@ -320,7 +320,8 @@ pub(super) struct TerminalSelectionText {
     pub(super) key: Option<(String, TerminalSelection)>,
     pub(super) generation: u64,
     pub(super) task: Option<Task<()>>,
-    /// Coalesce automatic and explicit copies; true requests success/error feedback.
+    /// Coalesce copies; only explicit requests report extraction failures.
+    /// Success notifications follow the user setting when the text is ready.
     pub(super) pending_copy: Option<bool>,
     pub(super) deferred_copy_completed: bool,
 }

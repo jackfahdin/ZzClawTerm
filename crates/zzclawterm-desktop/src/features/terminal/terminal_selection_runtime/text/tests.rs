@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-use gpui::{AppContext as _, ClipboardItem, TestAppContext};
+use gpui::{AppContext as _, ClipboardItem, MouseButton, MouseUpEvent, TestAppContext};
 use zzclawterm_core::ActionLinksMatcherSettings;
 use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelection};
 
@@ -38,6 +38,77 @@ fn seed_cross_screen_selection(app: &mut ZzClawTermApp) {
         TerminalBufferCellPos::new(0, 0),
         TerminalBufferCellPos::new(499, 8),
     ));
+}
+
+#[test]
+fn mouse_release_auto_copy_respects_the_success_notification_setting() {
+    for (cross_screen, notify) in [(false, false), (false, true), (true, false), (true, true)] {
+        let dir = TestConfigDir::new("zzclawterm-selection-copy-notification");
+        let mut cx = TestAppContext::single();
+        let _cleanup = TestAppCleanup::new(&cx);
+        cx.update(zzclawterm_ui::init_components);
+        cx.update(|cx| cx.set_reduce_motion(true));
+        let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
+        let (_, vcx) = cx.add_window_view(|window, cx| {
+            let content = cx.new(|_| gpui::EmptyView);
+            zzclawterm_ui::zzclaw_root(content, window, cx)
+        });
+        assert!(vcx.activate_accessibility());
+        vcx.update(|window, cx| {
+            app.update(cx, |app, cx| {
+                app.shell
+                    .remember_main_window(window.window_handle().downcast().unwrap());
+                let mut settings = app.settings.summary().clone();
+                settings.interaction_copy_on_select = true;
+                settings.interaction_copy_success_notification = notify;
+                app.settings.replace_summary(settings);
+                if cross_screen {
+                    seed_cross_screen_selection(app);
+                } else {
+                    app.terminal
+                        .seed_session_view("s1".into(), "first line".into(), "UTF-8");
+                    app.terminal.selection.session_id = Some("s1".into());
+                    app.terminal.selection.selection = Some(TerminalSelection::from_range(
+                        TerminalBufferCellPos::new(0, 0),
+                        TerminalBufferCellPos::new(0, 4),
+                    ));
+                }
+                app.terminal.selection.dragging = true;
+                app.finish_terminal_selection(
+                    &MouseUpEvent {
+                        button: MouseButton::Left,
+                        ..Default::default()
+                    },
+                    cx,
+                );
+                app.terminal.view.frame_pipeline.flush_for_test();
+            });
+        });
+        vcx.run_until_parked();
+        vcx.update(|window, cx| {
+            let copied = cx
+                .read_from_clipboard()
+                .and_then(|item| item.text())
+                .unwrap();
+            if cross_screen {
+                assert_eq!(copied.lines().count(), 500);
+            } else {
+                assert_eq!(copied, "first");
+            }
+            window.draw(cx).clear(cx);
+            let tree = window.last_a11y_tree_update().expect("notification window");
+            let alerts = tree
+                .nodes
+                .iter()
+                .filter(|(_, node)| node.role() == gpui::Role::Alert)
+                .count();
+            assert_eq!(
+                alerts,
+                usize::from(notify),
+                "cross_screen={cross_screen}, notify={notify}"
+            );
+        });
+    }
 }
 
 #[test]
