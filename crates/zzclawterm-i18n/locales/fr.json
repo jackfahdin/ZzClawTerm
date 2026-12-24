@@ -6885,7 +6885,12 @@
     "readResources": "lire les ressources des conteneurs",
     "changeResources": "modifier les ressources des conteneurs",
     "startSession": "Démarrez une session pour examiner les conteneurs",
-    "overviewSummary": "%{runtime} %{version} · %{count} conteneur(s)"
+    "overviewSummary": "%{runtime} %{version} · %{count} conteneur(s)",
+    "actionTarget": "Conteneur %{id} : %{action}",
+    "loadingDetails": "Chargement des détails du conteneur %{id}",
+    "followLogs": "Suivi des journaux du conteneur %{id}",
+    "enterContainer": "Connexion au conteneur %{id}",
+    "followComposeLogs": "Suivi des journaux du service Compose %{service}"
   },
   "pathPicker": {
     "defaultDownloadDirectory": "Sélectionner le dossier de téléchargement par défaut",
@@ -7022,7 +7027,8 @@
     "tmuxFailed": "Échec de la commande tmux : %{error}",
     "tmuxDetachFailed": "Échec du détachement tmux : %{error}",
     "usernameFilled": "Nom d’utilisateur rempli depuis « %{name} »",
-    "passwordFilled": "Mot de passe rempli depuis « %{name} »"
+    "passwordFilled": "Mot de passe rempli depuis « %{name} »",
+    "inputUnavailable": "La saisie dans le terminal est momentanément indisponible"
   },
   "viewStatus": {
     "aiDisabled": "L’assistant IA est désactivé",
@@ -7156,7 +7162,17 @@
     "gpuStartSsh": "Démarrez une session SSH pour consulter le GPU NVIDIA",
     "npuStartSsh": "Démarrez une session SSH pour consulter le NPU Ascend",
     "gpuSearchUpdated": "Recherche GPU mise à jour",
-    "npuSearchUpdated": "Recherche NPU mise à jour"
+    "npuSearchUpdated": "Recherche NPU mise à jour",
+    "remoteHost": "hôte distant",
+    "statsAction": "consulter les statistiques",
+    "gpuAction": "consulter le GPU",
+    "npuAction": "consulter le NPU",
+    "statsLoaded": "Statistiques de %{host} chargées · charge %{load1}/%{load5}/%{load15}",
+    "sessionBefore": "Ouvrez une session avant de %{action}",
+    "localReconnectBefore": "Reconnectez le shell local avant de %{action}",
+    "hostToolsAction": "ouvrir les outils de l’hôte",
+    "cpuExpanded": "Utilisation du processeur par cœur affichée",
+    "cpuCollapsed": "Utilisation du processeur par cœur masquée"
   },
   "transferDetail": {
     "resuming": "Reprise en cours",

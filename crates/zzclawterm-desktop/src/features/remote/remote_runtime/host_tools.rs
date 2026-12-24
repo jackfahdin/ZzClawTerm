@@ -144,7 +144,9 @@ impl ZzClawTermApp {
             return HostResolution::Unavailable(no_session_message(kind));
         };
         if self.session.active_ssh_config().is_some() {
-            return match self.active_ssh_runtime_context("opening host tools") {
+            return match self
+                .active_ssh_runtime_context(&rust_i18n::t!("viewStatus.hostToolsAction"))
+            {
                 Ok(context) => {
                     let os = context.target.os_hint();
                     HostResolution::Ready(HostContext {

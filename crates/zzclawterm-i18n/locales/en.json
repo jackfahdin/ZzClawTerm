@@ -6885,7 +6885,12 @@
     "readResources": "reading Container resources",
     "changeResources": "changing Container resources",
     "startSession": "start a session to inspect containers",
-    "overviewSummary": "%{runtime} %{version} · %{count} container(s)"
+    "overviewSummary": "%{runtime} %{version} · %{count} container(s)",
+    "actionTarget": "Container %{action} %{id}",
+    "loadingDetails": "loading details for %{id}",
+    "followLogs": "following logs for %{id}",
+    "enterContainer": "entering container %{id}",
+    "followComposeLogs": "following compose logs for %{service}"
   },
   "pathPicker": {
     "defaultDownloadDirectory": "Select default download directory",
@@ -7022,7 +7027,8 @@
     "tmuxFailed": "tmux command failed: %{error}",
     "tmuxDetachFailed": "tmux detach failed: %{error}",
     "usernameFilled": "filled username from '%{name}'",
-    "passwordFilled": "filled password from '%{name}'"
+    "passwordFilled": "filled password from '%{name}'",
+    "inputUnavailable": "Terminal input is currently unavailable"
   },
   "viewStatus": {
     "aiDisabled": "AI assistant is disabled",
@@ -7156,7 +7162,17 @@
     "gpuStartSsh": "start an SSH session to inspect NVIDIA GPU",
     "npuStartSsh": "start an SSH session to inspect Ascend NPU",
     "gpuSearchUpdated": "GPU search updated",
-    "npuSearchUpdated": "NPU search updated"
+    "npuSearchUpdated": "NPU search updated",
+    "remoteHost": "remote host",
+    "statsAction": "inspecting stats",
+    "gpuAction": "inspecting GPU",
+    "npuAction": "inspecting NPU",
+    "statsLoaded": "loaded stats for %{host} · load %{load1}/%{load5}/%{load15}",
+    "sessionBefore": "start a session before %{action}",
+    "localReconnectBefore": "reconnect the local shell before %{action}",
+    "hostToolsAction": "opening host tools",
+    "cpuExpanded": "showing per-core CPU usage",
+    "cpuCollapsed": "collapsed per-core CPU usage"
   },
   "transferDetail": {
     "resuming": "Resuming",

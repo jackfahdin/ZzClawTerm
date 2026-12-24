@@ -341,9 +341,9 @@ impl StatsPaneState {
     pub(super) fn toggle_cpu_expanded(&mut self) {
         self.cpu_expanded = !self.cpu_expanded;
         self.status = if self.cpu_expanded {
-            "showing per-core CPU usage".to_string()
+            rust_i18n::t!("viewStatus.cpuExpanded").into_owned()
         } else {
-            "collapsed per-core CPU usage".to_string()
+            rust_i18n::t!("viewStatus.cpuCollapsed").into_owned()
         };
         self.touch();
     }
@@ -515,17 +515,19 @@ impl StatsPaneState {
         self.activate_session(&event.session_id);
         match event.result {
             Ok(stats) => {
-                let status = format!(
-                    "loaded stats for {} 路 load {:.2}/{:.2}/{:.2}",
-                    if stats.system.hostname.trim().is_empty() {
-                        "remote host"
-                    } else {
-                        stats.system.hostname.as_str()
-                    },
-                    stats.load.load1,
-                    stats.load.load5,
-                    stats.load.load15
-                );
+                let host = if stats.system.hostname.trim().is_empty() {
+                    rust_i18n::t!("viewStatus.remoteHost")
+                } else {
+                    std::borrow::Cow::Borrowed(stats.system.hostname.as_str())
+                };
+                let status = rust_i18n::t!(
+                    "viewStatus.statsLoaded",
+                    host = host,
+                    load1 = format!("{:.2}", stats.load.load1),
+                    load5 = format!("{:.2}", stats.load.load5),
+                    load15 = format!("{:.2}", stats.load.load15)
+                )
+                .into_owned();
                 self.set_status(status.clone());
                 self.apply_data(&event.session_id, stats.clone());
                 StatsApplyOutcome::Applied {

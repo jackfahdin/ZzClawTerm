@@ -6885,7 +6885,12 @@
     "readResources": "コンテナリソースの読み取り",
     "changeResources": "コンテナリソースの変更",
     "startSession": "セッションを開始するとコンテナを確認できます",
-    "overviewSummary": "%{runtime} %{version} · コンテナ %{count} 件"
+    "overviewSummary": "%{runtime} %{version} · コンテナ %{count} 件",
+    "actionTarget": "コンテナ %{id}：%{action}",
+    "loadingDetails": "コンテナ %{id} の詳細を読み込んでいます",
+    "followLogs": "コンテナ %{id} のログを追跡しています",
+    "enterContainer": "コンテナ %{id} に接続しています",
+    "followComposeLogs": "Compose サービス %{service} のログを追跡しています"
   },
   "pathPicker": {
     "defaultDownloadDirectory": "既定のダウンロードフォルダーを選択",
@@ -7022,7 +7027,8 @@
     "tmuxFailed": "tmux コマンド失敗：%{error}",
     "tmuxDetachFailed": "tmux 切断失敗：%{error}",
     "usernameFilled": "「%{name}」のユーザー名を入力しました",
-    "passwordFilled": "「%{name}」のパスワードを入力しました"
+    "passwordFilled": "「%{name}」のパスワードを入力しました",
+    "inputUnavailable": "現在、端末に入力できません"
   },
   "viewStatus": {
     "aiDisabled": "AI アシスタントは無効です",
@@ -7156,7 +7162,17 @@
     "gpuStartSsh": "NVIDIA GPU を確認するには SSH セッションを開始してください",
     "npuStartSsh": "Ascend NPU を確認するには SSH セッションを開始してください",
     "gpuSearchUpdated": "GPU の検索を更新しました",
-    "npuSearchUpdated": "NPU の検索を更新しました"
+    "npuSearchUpdated": "NPU の検索を更新しました",
+    "remoteHost": "リモートホスト",
+    "statsAction": "統計の確認",
+    "gpuAction": "GPU の確認",
+    "npuAction": "NPU の確認",
+    "statsLoaded": "%{host} の統計を読み込みました · 負荷 %{load1}/%{load5}/%{load15}",
+    "sessionBefore": "%{action}には、先にセッションを開始してください",
+    "localReconnectBefore": "%{action}には、先にローカルシェルに再接続してください",
+    "hostToolsAction": "ホストツールを開く",
+    "cpuExpanded": "CPU 使用率をコア別に表示しました",
+    "cpuCollapsed": "コア別の CPU 使用率を折りたたみました"
   },
   "transferDetail": {
     "resuming": "再開中",

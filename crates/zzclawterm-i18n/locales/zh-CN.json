@@ -6885,7 +6885,12 @@
     "readResources": "读取容器资源",
     "changeResources": "更改容器资源",
     "startSession": "启动会话后可查看容器",
-    "overviewSummary": "%{runtime} %{version} · %{count} 个容器"
+    "overviewSummary": "%{runtime} %{version} · %{count} 个容器",
+    "actionTarget": "%{action}容器 %{id}",
+    "loadingDetails": "正在加载容器 %{id} 的详情",
+    "followLogs": "正在跟踪容器 %{id} 的日志",
+    "enterContainer": "正在进入容器 %{id}",
+    "followComposeLogs": "正在跟踪 Compose 服务 %{service} 的日志"
   },
   "pathPicker": {
     "defaultDownloadDirectory": "选择默认下载目录",
@@ -7022,7 +7027,8 @@
     "tmuxFailed": "tmux 命令失败：%{error}",
     "tmuxDetachFailed": "tmux 分离失败：%{error}",
     "usernameFilled": "已填充“%{name}”中的用户名",
-    "passwordFilled": "已填充“%{name}”中的密码"
+    "passwordFilled": "已填充“%{name}”中的密码",
+    "inputUnavailable": "终端输入暂不可用"
   },
   "viewStatus": {
     "aiDisabled": "AI 助手已禁用",
@@ -7156,7 +7162,17 @@
     "gpuStartSsh": "请启动 SSH 会话以查看 NVIDIA GPU",
     "npuStartSsh": "请启动 SSH 会话以查看昇腾 NPU",
     "gpuSearchUpdated": "GPU 搜索已更新",
-    "npuSearchUpdated": "NPU 搜索已更新"
+    "npuSearchUpdated": "NPU 搜索已更新",
+    "remoteHost": "远程主机",
+    "statsAction": "查看统计",
+    "gpuAction": "查看 GPU",
+    "npuAction": "查看 NPU",
+    "statsLoaded": "已加载 %{host} 的统计 · 负载 %{load1}/%{load5}/%{load15}",
+    "sessionBefore": "请先启动会话，再%{action}",
+    "localReconnectBefore": "请先重新连接本地终端，再%{action}",
+    "hostToolsAction": "打开主机工具",
+    "cpuExpanded": "已展开各核心的 CPU 使用率",
+    "cpuCollapsed": "已收起各核心的 CPU 使用率"
   },
   "transferDetail": {
     "resuming": "正在恢复",

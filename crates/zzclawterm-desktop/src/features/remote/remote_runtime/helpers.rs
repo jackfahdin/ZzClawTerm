@@ -32,13 +32,14 @@ impl ZzClawTermApp {
         &mut self,
         action: &str,
     ) -> Result<ActiveSshRuntimeContext, String> {
-        let session_id = self
-            .session
-            .active_id_owned()
-            .ok_or_else(|| format!("start a session before {action}"))?;
+        let session_id = self.session.active_id_owned().ok_or_else(|| {
+            rust_i18n::t!("viewStatus.sessionBefore", action = action).into_owned()
+        })?;
         if self.session.is_local_pty(&session_id) {
             if self.session.is_disconnected(&session_id) {
-                return Err(format!("reconnect the local shell before {action}"));
+                return Err(
+                    rust_i18n::t!("viewStatus.localReconnectBefore", action = action).into_owned(),
+                );
             }
             return Ok(ActiveSshRuntimeContext {
                 session_id,

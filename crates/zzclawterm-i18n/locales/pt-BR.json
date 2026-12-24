@@ -6885,7 +6885,12 @@
     "readResources": "ler recursos dos contêineres",
     "changeResources": "alterar recursos dos contêineres",
     "startSession": "Inicie uma sessão para inspecionar contêineres",
-    "overviewSummary": "%{runtime} %{version} · %{count} contêiner(es)"
+    "overviewSummary": "%{runtime} %{version} · %{count} contêiner(es)",
+    "actionTarget": "Contêiner %{id}: %{action}",
+    "loadingDetails": "Carregando detalhes do contêiner %{id}",
+    "followLogs": "Acompanhando os logs do contêiner %{id}",
+    "enterContainer": "Entrando no contêiner %{id}",
+    "followComposeLogs": "Acompanhando os logs do serviço Compose %{service}"
   },
   "pathPicker": {
     "defaultDownloadDirectory": "Selecionar pasta de download padrão",
@@ -7022,7 +7027,8 @@
     "tmuxFailed": "Falha no comando tmux: %{error}",
     "tmuxDetachFailed": "Falha ao desconectar do tmux: %{error}",
     "usernameFilled": "Nome de usuário preenchido de “%{name}”",
-    "passwordFilled": "Senha preenchida de “%{name}”"
+    "passwordFilled": "Senha preenchida de “%{name}”",
+    "inputUnavailable": "A entrada do terminal não está disponível no momento"
   },
   "viewStatus": {
     "aiDisabled": "O assistente de IA está desativado",
@@ -7156,7 +7162,17 @@
     "gpuStartSsh": "Inicie uma sessão SSH para consultar a GPU NVIDIA",
     "npuStartSsh": "Inicie uma sessão SSH para consultar a NPU Ascend",
     "gpuSearchUpdated": "Pesquisa de GPU atualizada",
-    "npuSearchUpdated": "Pesquisa de NPU atualizada"
+    "npuSearchUpdated": "Pesquisa de NPU atualizada",
+    "remoteHost": "host remoto",
+    "statsAction": "consultar estatísticas",
+    "gpuAction": "consultar a GPU",
+    "npuAction": "consultar a NPU",
+    "statsLoaded": "Estatísticas de %{host} carregadas · carga %{load1}/%{load5}/%{load15}",
+    "sessionBefore": "Inicie uma sessão antes de %{action}",
+    "localReconnectBefore": "Reconecte o shell local antes de %{action}",
+    "hostToolsAction": "abrir as ferramentas do host",
+    "cpuExpanded": "Uso da CPU por núcleo expandido",
+    "cpuCollapsed": "Uso da CPU por núcleo recolhido"
   },
   "transferDetail": {
     "resuming": "Retomando",

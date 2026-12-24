@@ -756,9 +756,9 @@ impl ZzClawTermApp {
         if mode == HeaderStatusMode::Host {
             let hostname = stats.system.hostname.trim();
             let hostname = if hostname.is_empty() {
-                "remote host"
+                rust_i18n::t!("viewStatus.remoteHost")
             } else {
-                hostname
+                std::borrow::Cow::Borrowed(hostname)
             };
             let system = format!("{}/{}", stats.system.os, stats.system.arch);
             let uptime = format_uptime(stats.system.uptime_sec);

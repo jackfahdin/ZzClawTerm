@@ -84,6 +84,17 @@ fn fetch_docker_resource(
     }
 }
 
+fn container_action_label(action: &str) -> std::borrow::Cow<'_, str> {
+    match action {
+        "start" => t!("dockerManager.start"),
+        "stop" => t!("dockerManager.stop"),
+        "restart" => t!("dockerManager.restart"),
+        "up" => t!("dockerManager.up"),
+        "down" => t!("dockerManager.down"),
+        _ => std::borrow::Cow::Borrowed(action),
+    }
+}
+
 impl ZzClawTermApp {
     pub(in crate::features) fn select_container_environment(
         &mut self,
@@ -307,10 +318,13 @@ impl ZzClawTermApp {
         }
 
         let ticket = self.remote_ops.begin_docker_job(job_session_id.clone());
-        self.remote_ops.start_docker_container_action(format!(
-            "Container {action} {}",
-            compact_id(&container_id)
-        ));
+        let label = t!(
+            "containerManager.actionTarget",
+            action = container_action_label(action),
+            id = compact_id(&container_id)
+        )
+        .into_owned();
+        self.remote_ops.start_docker_container_action(label.clone());
         submit_docker_job(
             &self.blocking_jobs,
             "docker-container-action",
@@ -322,10 +336,7 @@ impl ZzClawTermApp {
                 let service = DockerService::resolve(target, docker_state, request, None)?;
                 service.container_action(&container_id, action)?;
                 let overview = service.overview()?;
-                Ok(DockerJobOutput::RefreshedAfterAction {
-                    label: format!("Container {action} {}", compact_id(&container_id)),
-                    overview,
-                })
+                Ok(DockerJobOutput::RefreshedAfterAction { label, overview })
             },
         );
         cx.notify();
@@ -355,7 +366,11 @@ impl ZzClawTermApp {
         let ticket = self.remote_ops.begin_docker_job(job_session_id.clone());
         self.remote_ops.start_docker_details(
             container_id.clone(),
-            format!("loading details for {}", compact_id(&container_id)),
+            rust_i18n::t!(
+                "containerManager.loadingDetails",
+                id = compact_id(&container_id)
+            )
+            .into_owned(),
         );
         submit_docker_job(
             &self.blocking_jobs,
@@ -396,7 +411,11 @@ impl ZzClawTermApp {
                 "logs -f --tail 100 {}",
                 shell_quote(&container_id)
             )),
-            format!("following logs for {}", compact_id(&container_id)),
+            rust_i18n::t!(
+                "containerManager.followLogs",
+                id = compact_id(&container_id)
+            )
+            .into_owned(),
             cx,
         );
     }
@@ -415,7 +434,11 @@ impl ZzClawTermApp {
                 shell_quote(&container_id),
                 shell_quote(DOCKER_SHELL_SELECTOR)
             )),
-            format!("entering container {}", compact_id(&container_id)),
+            rust_i18n::t!(
+                "containerManager.enterContainer",
+                id = compact_id(&container_id)
+            )
+            .into_owned(),
             cx,
         );
     }
@@ -441,7 +464,8 @@ impl ZzClawTermApp {
                     .expect("Docker compose command"),
                 shell_quote(&service_name)
             )),
-            format!("following compose logs for {service_name}"),
+            rust_i18n::t!("containerManager.followComposeLogs", service = service_name)
+                .into_owned(),
             cx,
         );
     }
@@ -471,7 +495,7 @@ impl ZzClawTermApp {
             || self.ensure_terminal_input_allowed(&session_id).is_err()
         {
             self.remote_ops
-                .set_docker_status("Terminal input is currently unavailable");
+                .set_docker_status(t!("terminalStatus.inputUnavailable"));
             cx.notify();
             return;
         }
@@ -581,7 +605,7 @@ impl ZzClawTermApp {
         self.remote_ops.set_docker_status(
             rust_i18n::t!(
                 "viewStatus.composeAction",
-                action = action,
+                action = container_action_label(action),
                 target = service_name
             )
             .into_owned(),
@@ -644,7 +668,7 @@ impl ZzClawTermApp {
         self.remote_ops.set_docker_status(
             rust_i18n::t!(
                 "viewStatus.composeAction",
-                action = action,
+                action = container_action_label(action),
                 target = project_name
             )
             .into_owned(),
@@ -812,7 +836,7 @@ impl ZzClawTermApp {
         };
         self.request_docker_confirm(
             DockerConfirmState {
-                title: format!("{} system prune", runtime.engine.label()),
+                title: format!("{} · {}", runtime.engine.label(), t!("dockerManager.prune")),
                 detail: t!("dockerManager.pruneDesc").to_string(),
                 action: DockerConfirmAction::Prune { volumes: true },
             },
@@ -981,7 +1005,7 @@ impl ZzClawTermApp {
                 self.remote_ops.set_docker_status(
                     rust_i18n::t!(
                         "viewStatus.composeAction",
-                        action = action,
+                        action = container_action_label(&action),
                         target = service_name
                     )
                     .into_owned(),
@@ -1002,7 +1026,7 @@ impl ZzClawTermApp {
                 self.remote_ops.set_docker_status(
                     rust_i18n::t!(
                         "viewStatus.composeAction",
-                        action = action,
+                        action = container_action_label(&action),
                         target = project_name
                     )
                     .into_owned(),

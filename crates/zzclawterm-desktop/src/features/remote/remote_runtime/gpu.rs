@@ -48,7 +48,8 @@ impl ZzClawTermApp {
             cx.notify();
             return;
         }
-        let context = match self.active_ssh_runtime_context("inspecting GPU") {
+        let context = match self.active_ssh_runtime_context(&rust_i18n::t!("viewStatus.gpuAction"))
+        {
             Ok(context) => context,
             Err(message) => {
                 self.remote_ops.set_gpu_status(message);
@@ -178,7 +179,8 @@ impl ZzClawTermApp {
             cx.notify();
             return;
         }
-        let context = match self.active_ssh_runtime_context("inspecting NPU") {
+        let context = match self.active_ssh_runtime_context(&rust_i18n::t!("viewStatus.npuAction"))
+        {
             Ok(context) => context,
             Err(message) => {
                 self.remote_ops.set_npu_status(message);

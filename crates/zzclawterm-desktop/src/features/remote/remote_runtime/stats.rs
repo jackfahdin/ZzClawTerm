@@ -31,16 +31,17 @@ impl ZzClawTermApp {
     }
 
     fn start_stats_refresh(&mut self, manual: bool, cx: &mut Context<Self>) {
-        let context = match self.active_ssh_runtime_context("inspecting stats") {
-            Ok(context) => context,
-            Err(message) => {
-                self.remote_ops.set_stats_status(message);
-                self.shell
-                    .set_error(self.remote_ops.stats_status().to_string());
-                cx.notify();
-                return;
-            }
-        };
+        let context =
+            match self.active_ssh_runtime_context(&rust_i18n::t!("viewStatus.statsAction")) {
+                Ok(context) => context,
+                Err(message) => {
+                    self.remote_ops.set_stats_status(message);
+                    self.shell
+                        .set_error(self.remote_ops.stats_status().to_string());
+                    cx.notify();
+                    return;
+                }
+            };
         let target = context.target;
         if target
             .ssh_config()

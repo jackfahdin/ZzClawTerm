@@ -6885,7 +6885,12 @@
     "readResources": "컨테이너 리소스 읽기",
     "changeResources": "컨테이너 리소스 변경",
     "startSession": "컨테이너를 보려면 세션을 시작하세요",
-    "overviewSummary": "%{runtime} %{version} · 컨테이너 %{count}개"
+    "overviewSummary": "%{runtime} %{version} · 컨테이너 %{count}개",
+    "actionTarget": "컨테이너 %{id}: %{action}",
+    "loadingDetails": "컨테이너 %{id} 세부 정보 불러오는 중",
+    "followLogs": "컨테이너 %{id} 로그 추적 중",
+    "enterContainer": "컨테이너 %{id}에 접속 중",
+    "followComposeLogs": "Compose 서비스 %{service} 로그 추적 중"
   },
   "pathPicker": {
     "defaultDownloadDirectory": "기본 다운로드 폴더 선택",
@@ -7022,7 +7027,8 @@
     "tmuxFailed": "tmux 명령 실패: %{error}",
     "tmuxDetachFailed": "tmux 분리 실패: %{error}",
     "usernameFilled": "'%{name}'의 사용자 이름 입력됨",
-    "passwordFilled": "'%{name}'의 비밀번호 입력됨"
+    "passwordFilled": "'%{name}'의 비밀번호 입력됨",
+    "inputUnavailable": "지금은 터미널에 입력할 수 없습니다"
   },
   "viewStatus": {
     "aiDisabled": "AI 도우미가 비활성화되어 있습니다",
@@ -7156,7 +7162,17 @@
     "gpuStartSsh": "NVIDIA GPU를 확인하려면 SSH 세션을 시작하세요",
     "npuStartSsh": "Ascend NPU를 확인하려면 SSH 세션을 시작하세요",
     "gpuSearchUpdated": "GPU 검색을 업데이트했습니다",
-    "npuSearchUpdated": "NPU 검색을 업데이트했습니다"
+    "npuSearchUpdated": "NPU 검색을 업데이트했습니다",
+    "remoteHost": "원격 호스트",
+    "statsAction": "통계 확인",
+    "gpuAction": "GPU 확인",
+    "npuAction": "NPU 확인",
+    "statsLoaded": "%{host} 통계를 불러왔습니다 · 부하 %{load1}/%{load5}/%{load15}",
+    "sessionBefore": "%{action} 전에 세션을 시작하세요",
+    "localReconnectBefore": "%{action} 전에 로컬 셸에 다시 연결하세요",
+    "hostToolsAction": "호스트 도구 열기",
+    "cpuExpanded": "코어별 CPU 사용량을 펼쳤습니다",
+    "cpuCollapsed": "코어별 CPU 사용량을 접었습니다"
   },
   "transferDetail": {
     "resuming": "다시 시작 중",
