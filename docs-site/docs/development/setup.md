@@ -178,7 +178,7 @@ Rust 和 Docs 工作流先运行轻量的 `orchestrate`，验证筛选规则：P
 
 四组 tmux 兼容性任务仅在 transport、terminal、core、插件 API、MCP 协议及共享构建/CI 配置变化时运行。插件 SDK 根据插件示例、脚本及相关 crate 变化运行；Python 和工作流检查也有各自的路径规则。纯文档站或根目录 Markdown 改动只执行文档相关验证；纯 Rust 改动跳过文档站构建。共享构建配置或无法分类的路径启用全套检查。
 
-给 PR 添加 `run-tmux` 标签可以强制执行完整 tmux 矩阵；标签保留时，后续提交也会继续运行。标签事件同时重新执行该 PR 按路径应运行的其他检查，不会只报告 tmux 结果。Push 到 `main` 或 `migration/gpui` 及 Merge Queue 也按改动选择任务；手动运行保持全量。每周日北京时间 03:00（UTC cron `0 19 * * 6`）在默认 main 分支运行完整常规 CI。focal Docker 构建只通过 Release 调用或手动运行。
+给 PR 添加 `run-tmux` 标签可以强制执行完整 tmux 矩阵；标签保留时，后续提交也会继续运行。标签事件同时重新执行该 PR 按路径应运行的其他检查，不会只报告 tmux 结果。Push 到 `main` 或 `migration/gpui` 及 Merge Queue 也按改动选择任务；手动运行保持全量。每周日北京时间 03:00（UTC cron `0 19 * * 6`）在默认 main 分支运行完整常规 CI。Release 和每日构建都会调用 focal Docker 构建，也可手动运行。
 
 筛选无法识别的路径、新 crate、Cargo 清单/锁文件及共享构建配置改动会启用全部任务；比较版本缺失或 Git diff 失败也回退到全量。筛选脚本异常或其回归测试失败则使 `Rust gate` 失败。新增 workspace crate 或调整相关 crate 的依赖时，需要同步更新 `scripts/ci/select_rust_jobs.py` 的登记与依赖集合，清单检查会防止漏测。
 
@@ -188,7 +188,7 @@ Rust 和 Docs 工作流先运行轻量的 `orchestrate`，验证筛选规则：P
 
 Release 和 Snapshot 共用六平台打包流程，来源记录绑定实际源码、target/variant、编译器、锁文件、构建配置与文件哈希。旧来源记录可用 `release_provenance.py verify --legacy` 验证；正式发布要求完整版本 2 记录及全部兼容包，信息不完整时重建全部产物。发布后的结构化回执供 Gitee 和 Nix 共用；渠道失败可单独重试。恢复步骤见 [Release 工具说明](https://github.com/jackfahdin/ZzClawTerm/blob/master/scripts/release/README.md)。
 
-稳定版、预发布版和 `verify_release=true` 签名演练均包含 glibc 2.31；普通 Linux 安装包保持 glibc 2.35 基线。在对应 GitHub Release 附件获取 `_linux_x64_glibc231.tar.gz` 或 `.deb`，并核对 `SHA256SUMS`。Snapshot 默认只构建六平台原生包，保留 `continuous-build` 固定下载链接；稳定版生成 Windows MSI，预发布版与 Snapshot 不生成 MSI。
+稳定版、预发布版和 `verify_release=true` 签名演练均包含 glibc 2.31；普通 Linux 安装包保持 glibc 2.35 基线。在对应 GitHub Release 附件获取 `_linux_x64_glibc231.tar.gz` 或 `.deb`，并核对 `SHA256SUMS`。每日构建在六平台原生包之外，还提供 x64 和 ARM64 的 glibc 2.31 兼容包（DEB 和 tar.gz），共 18 个包，保留 `continuous-build` 固定下载链接；稳定版生成 Windows MSI，预发布版与 Snapshot 不生成 MSI。
 
 ## 文档站开发
 

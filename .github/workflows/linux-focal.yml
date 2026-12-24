@@ -9,6 +9,10 @@ on:
         type: string
   workflow_call:
     inputs:
+      snapshot:
+        description: Publish compatibility packages under the fixed daily filenames
+        type: boolean
+        default: false
       arches:
         description: JSON list of architectures to rebuild during recovery
         type: string
@@ -109,16 +113,29 @@ jobs:
           sudo -n docker run --rm --user "$(id -u):$(id -g)"
           -v "$PWD:/src" -w /src zzclawterm-focal
           bash scripts/compat/linux-focal/smoke.sh
+      - name: Use fixed snapshot filenames without changing the package version
+        if: inputs.snapshot
+        shell: bash
+        env:
+          VERSION: ${{ steps.identity.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          for suffix in deb tar.gz; do
+            mv -- "dist/ZzClawTerm_${VERSION}_linux_${ARCH}_glibc231.$suffix" \
+              "dist/ZzClawTerm_continuous-build_linux_${ARCH}_glibc231.$suffix"
+          done
       - name: Record compatibility package provenance
         env:
           TARGET: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu' }}
           SOURCE_SHA: ${{ steps.identity.outputs.sha }}
           VERSION: ${{ steps.identity.outputs.version }}
+          ARTIFACT_VERSION: ${{ inputs.snapshot && 'continuous-build' || steps.identity.outputs.version }}
         run: >-
           python scripts/release/release_provenance.py record
           --dist dist --records provenance --source-sha "$SOURCE_SHA"
           --version "$VERSION" --run-id "$GITHUB_RUN_ID"
           --target "$TARGET" --variant glibc231
+          --artifact-version "$ARTIFACT_VERSION"
           --compiler-file target/linux-focal/compiler.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -130,7 +147,7 @@ jobs:
       - name: Upload offline package
         uses: actions/upload-artifact@v4
         with:
-          name: ZzClawTerm-linux-${{ matrix.arch }}-glibc231
+          name: ${{ inputs.snapshot && 'continuous-build' || 'ZzClawTerm' }}-linux-${{ matrix.arch }}-glibc231
           path: |
             dist/*_glibc231.tar.gz
             dist/*_glibc231.deb

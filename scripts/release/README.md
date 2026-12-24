@@ -407,7 +407,9 @@ Publish a new version to correct a faulty public package.
 
 Continuous Build checks `master` daily at 16:00 UTC. A scheduled run skips
 an unchanged `continuous-build` tag. Manual dispatch on master forces a build.
-The six native builds run alongside tests. Only a passing run replaces the
+The six native builds and two glibc 2.31 builds run alongside tests. The latter
+keep the workspace version inside the DEBs and archives, with fixed filenames
+for daily downloads. All 18 packages require provenance. Only a passing run replaces the
 rolling prerelease with the packages and SHA256SUMS, without an update
 manifest. Snapshot runs are serialized. Before overwriting any fixed-name asset, the workflow saves the old
 release metadata, tag object and all assets in `snapshot-preimage-<attempt>`.

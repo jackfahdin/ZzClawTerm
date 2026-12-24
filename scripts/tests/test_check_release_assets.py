@@ -30,6 +30,14 @@ class CheckReleaseAssetsTests(unittest.TestCase):
             ]
             self.assertEqual(check_release_assets.main(args), 0)
 
+            args.append("--include-focal")
+            for arch in ("x64", "arm64"):
+                for suffix in ("deb", "tar.gz"):
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(check_release_assets.main(args), 1)
+                    (directory / f"ZzClawTerm_continuous-build_linux_{arch}_glibc231.{suffix}").touch()
+            self.assertEqual(check_release_assets.main(args), 0)
+
             (directory / "unexpected.zip").touch()
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(check_release_assets.main(args), 1)

@@ -145,7 +145,11 @@ class ReleaseWorkflowTests(unittest.TestCase):
             self.assertFalse(gate(blocks["prepare_release"], values))
         snapshot = WORKFLOW.with_name("continuous-build.yml").read_text()
         self.assertIn("uses: ./.github/workflows/rust-tests.yml", snapshot)
-        self.assertIn("needs: [prepare, checks, test, package]", snapshot)
+        self.assertIn("needs: [prepare, checks, test, package, focal]", snapshot)
+        self.assertIn("uses: ./.github/workflows/linux-focal.yml", snapshot)
+        self.assertIn("source_ref: ${{ needs.prepare.outputs.source_sha }}", snapshot)
+        self.assertIn("snapshot: true", snapshot)
+        self.assertEqual(snapshot.count("--artifact-version continuous-build --include-focal"), 2)
 
     def test_manual_rehearsal_routes_every_linux_stage_to_the_selected_runners(self):
         blocks = jobs()
@@ -173,7 +177,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("ubuntu-24.04-arm", focal)
         self.assertIn('"ARM64", "zzclawterm-arm64"', focal)
         self.assertIn('--target "$TARGET" --variant glibc231', focal)
-        for prefix in ("ZzClawTerm-linux-", "provenance-linux-"):
+        for prefix in ("${{ inputs.snapshot && 'continuous-build' || 'ZzClawTerm' }}-linux-", "provenance-linux-"):
             self.assertIn(prefix + "${{ matrix.arch }}-glibc231", focal)
         for arch in ("x64", "arm64"):
             self.assertIn('"dist-release/ZzClawTerm_${VERSION}_linux_' + arch + '_glibc231.deb"', jobs()["prepare_release"])

@@ -100,9 +100,17 @@ jobs:
       release_type: snapshot
       artifact_prefix: continuous-build
 
+  focal:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    uses: ./.github/workflows/linux-focal.yml
+    with:
+      source_ref: ${{ needs.prepare.outputs.source_sha }}
+      snapshot: true
+
   publish:
     name: Publish continuous-build prerelease
-    needs: [prepare, checks, test, package]
+    needs: [prepare, checks, test, package, focal]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -129,7 +137,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: >-
           python3 scripts/ci/check_release_assets.py --dist release-assets
-          --version "${VERSION}" --artifact-version continuous-build
+          --version "${VERSION}" --artifact-version continuous-build --include-focal
       - name: Download package provenance
         uses: actions/download-artifact@v4
         with:
@@ -143,7 +151,7 @@ jobs:
         run: >-
           python scripts/release/release_provenance.py verify
           --dist release-assets --records provenance --version "$VERSION"
-          --source-sha "$SOURCE_SHA" --run-id "$GITHUB_RUN_ID" --artifact-version continuous-build
+          --source-sha "$SOURCE_SHA" --run-id "$GITHUB_RUN_ID" --artifact-version continuous-build --include-focal
       - name: Generate snapshot checksums
         working-directory: release-assets
         run: sha256sum -- ZzClawTerm_* > SHA256SUMS
