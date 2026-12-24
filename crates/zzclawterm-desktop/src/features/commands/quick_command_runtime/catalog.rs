@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, Window};
@@ -28,8 +29,10 @@ impl ZzClawTermApp {
         self.settings
             .set_quick_command_sort_mode("custom".to_string());
         let settings = self.settings.summary().clone();
-        self.shell
-            .set_status("saving custom quick command order".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.savingCustomQuickCommandOrder",
+            Running
+        ));
         self.submit_store_request(
             0,
             zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
@@ -40,14 +43,23 @@ impl ZzClawTermApp {
             |this, event, cx| {
                 match event.outcome {
                     Ok(()) => {
-                        this.settings
-                            .update_store_status("custom quick command order saved", true);
-                        this.shell
-                            .set_status("custom quick command order saved".to_string());
+                        this.settings.update_store_status(
+                            rust_i18n::t!("quickCommands.status.customQuickCommandOrderSaved")
+                                .into_owned(),
+                            true,
+                        );
+                        this.shell.set_operation(shell_status!(
+                            "quickCommands.status.customQuickCommandOrderSaved",
+                            Ready
+                        ));
                     }
                     Err(error) => {
                         this.settings.update_store_status(
-                            format!("quick command reorder save failed: {error}"),
+                            rust_i18n::t!(
+                                "quickCommands.status.quickCommandReorderSaveFailedError",
+                                error = error
+                            )
+                            .into_owned(),
                             false,
                         );
                         this.shell
@@ -74,9 +86,10 @@ impl ZzClawTermApp {
     ) {
         let config = self.commands.move_quick_category_by_one(&category_id, up);
         if config.is_none() {
-            self.shell.set_status(
-                "quick command category is already at the end of its group".to_string(),
-            );
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandCategoryIsAlreadyAtTheEndOfItsGroup",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -106,7 +119,11 @@ impl ZzClawTermApp {
                         this.replace_quick_command_catalog(config.commands, config.categories, cx)
                     }
                     Err(error) => this.settings.update_store_status(
-                        format!("quick command refresh failed: {error}"),
+                        rust_i18n::t!(
+                            "quickCommands.status.quickCommandRefreshFailedError",
+                            error = error
+                        )
+                        .into_owned(),
                         false,
                     ),
                 }
@@ -309,8 +326,10 @@ impl ZzClawTermApp {
             .iter()
             .find(|item| item.id == command_id)
         else {
-            self.shell
-                .set_status("quick command is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -325,7 +344,11 @@ impl ZzClawTermApp {
                 match event.outcome {
                     Ok(config) => {
                         this.replace_quick_command_catalog(config.commands, config.categories, cx);
-                        let message = format!("quick command '{label}' saved");
+                        let message = rust_i18n::t!(
+                            "quickCommands.status.quickCommandLabelSaved",
+                            label = label
+                        )
+                        .into_owned();
                         this.settings.update_store_status(message.clone(), true);
                         this.shell.set_status(message);
                     }
@@ -443,17 +466,22 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(prompt) = self.commands.take_quick_ai_prompt() else {
-            self.shell
-                .set_status("describe a command to generate".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.describeACommandToGenerate",
+                Ready
+            ));
             cx.notify();
             return;
         };
         self.reset_text_input("quick-command.ai-prompt", "", cx);
         self.close_quick_command_toolbar_popovers();
         self.set_ai_prompt_draft(format!("Generate a shell command for: {prompt}"), cx);
-        self.ai
-            .set_chat_response_preview("Quick command generation ready");
-        self.ai.set_panel_status("quick command AI assist");
+        self.ai.set_chat_response_preview(
+            rust_i18n::t!("quickCommands.status.quickCommandReady").into_owned(),
+        );
+        self.ai.set_panel_status(
+            rust_i18n::t!("quickCommands.status.quickCommandAIAssist").into_owned(),
+        );
         self.ensure_panel_open(NavItem::AiAssistant, cx);
         window.focus(self.ai.chat_focus(), cx);
         cx.notify();

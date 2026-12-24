@@ -20,6 +20,7 @@ pub(in crate::features) use state::{
 };
 
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 impl ZzClawTermApp {
     pub(in crate::features) fn refresh_command_shortcuts(&mut self) {
         let keys = self.settings.summary().keybindings.clone();
@@ -29,8 +30,10 @@ impl ZzClawTermApp {
             .shortcut_registry
             .rebuild(&commands, &macros, &keys);
         if self.commands.shortcut_registry.disabled_count() > 0 {
-            self.shell
-                .set_status("Some command shortcuts were disabled due to conflicts".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.shortcutConflict",
+                Attention
+            ));
         }
     }
     pub(in crate::features) fn replace_terminal_macro_catalog(

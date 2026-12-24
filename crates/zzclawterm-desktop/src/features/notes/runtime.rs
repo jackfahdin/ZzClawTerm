@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::{Context, ParentElement as _, Window, div, prelude::*};
 use zzclawterm_core::{NoteDocument, NoteNodeKind, NoteSummary};
 use zzclawterm_store::{StoreDomain, store_request};
@@ -100,8 +101,11 @@ impl ZzClawTermApp {
             }),
             |app, event, cx| {
                 if let Err(error) = event.outcome {
-                    app.shell
-                        .set_status(format!("failed to save Notes panel state: {error}"));
+                    app.shell.set_operation(shell_status!(
+                        "notes.status.failedToSaveNotesPanelStateError",
+                        Attention,
+                        error = error
+                    ));
                     cx.notify();
                 }
             },
@@ -358,8 +362,10 @@ impl ZzClawTermApp {
             .notes
             .can_move_to(&node_id, target_parent_id.as_deref())
         {
-            self.shell
-                .set_status("invalid Notes move target".to_string());
+            self.shell.set_operation(shell_status!(
+                "notes.status.invalidNotesMoveTarget",
+                Attention
+            ));
             cx.notify();
             return;
         }

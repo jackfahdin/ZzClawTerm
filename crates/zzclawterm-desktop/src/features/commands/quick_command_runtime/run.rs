@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use crate::features::terminal::terminal_runtime::StagedCommandInput;
 use futures::{FutureExt as _, StreamExt as _};
 use gpui::Context;
@@ -64,8 +65,9 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(card) = self.find_ai_command_card(&card_id) else {
-            self.ai
-                .set_panel_status("AI command card is no longer available");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.aiCommandCardIsNoLongerAvailable").into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         };
@@ -79,7 +81,9 @@ impl ZzClawTermApp {
     ) {
         let command_text = card.command.trim().to_string();
         if command_text.is_empty() {
-            self.ai.set_panel_status("AI command card has no command");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.aiCommandCardHasNoCommand").into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
@@ -172,16 +176,24 @@ impl ZzClawTermApp {
                     Ok(label) => {
                         this.refresh_ai_usage_counts(cx);
                         this.refresh_quick_commands(cx);
-                        this.ai.set_panel_status(format!(
-                            "Saved AI command card '{}' to Quick Commands",
-                            label
-                        ));
+                        this.ai.set_panel_status(
+                            rust_i18n::t!(
+                                "quickCommands.status.savedAICommandCardToQuickCommands",
+                                arg0 = label
+                            )
+                            .into_owned(),
+                        );
                         this.settings
                             .update_store_status(this.ai.panel_status().to_string(), true);
                     }
                     Err(error) => {
-                        this.ai
-                            .set_panel_status(format!("Quick command save failed: {error}"));
+                        this.ai.set_panel_status(
+                            rust_i18n::t!(
+                                "quickCommands.status.quickCommandSaveFailedError",
+                                error = error
+                            )
+                            .into_owned(),
+                        );
                         this.settings
                             .update_store_status(this.ai.panel_status().to_string(), false);
                     }
@@ -213,8 +225,10 @@ impl ZzClawTermApp {
             .find(|command| command.id == command_id)
             .cloned()
         else {
-            self.shell
-                .set_status("quick command is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -229,15 +243,18 @@ impl ZzClawTermApp {
     ) {
         if send_to_all {
             if self.session.live_session_count() == 0 {
-                self.shell.set_status(
-                    "start a terminal session before using a quick command".to_string(),
-                );
+                self.shell.set_operation(shell_status!(
+                    "quickCommands.status.startATerminalSessionBeforeUsingAQuickCommand",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
         } else if self.session.active_id().is_none() {
-            self.shell
-                .set_status("start a terminal session before using a quick command".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.startATerminalSessionBeforeUsingAQuickCommand",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -248,14 +265,18 @@ impl ZzClawTermApp {
             .find(|command| command.id == command_id)
             .cloned()
         else {
-            self.shell
-                .set_status("quick command is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
         let Some(command_text) = validated_quick_command_text(&command.command) else {
-            self.shell
-                .set_status("quick command has no command text".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandHasNoCommandText",
+                Ready
+            ));
             cx.notify();
             return;
         };
@@ -307,8 +328,10 @@ impl ZzClawTermApp {
             // The dialog reuses its retained input fields, so their text must
             // become prompt state before preview and submission read it.
             self.adopt_retained_quick_command_variable_values(cx);
-            self.shell
-                .set_status("fill quick command variables".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.fillQuickCommandVariables",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -424,9 +447,10 @@ impl ZzClawTermApp {
                 .filter(|session| self.sync_target_allowed(&session.id))
                 .collect::<Vec<_>>();
             if sessions.is_empty() {
-                self.shell.set_status(
-                    "start a terminal session before using a quick command".to_string(),
-                );
+                self.shell.set_operation(shell_status!(
+                    "quickCommands.status.startATerminalSessionBeforeUsingAQuickCommand",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
@@ -454,9 +478,20 @@ impl ZzClawTermApp {
             let session_refs: Vec<&str> = ok_sessions.iter().map(String::as_str).collect();
             self.record_command_history_for_sessions(&session_refs, &command_bytes);
             self.shell.set_status(if failed == 0 {
-                format!("sent quick command '{label}' to {sent} session(s)")
+                rust_i18n::t!(
+                    "quickCommands.status.sentQuickCommandLabelToSentSessionS",
+                    label = label,
+                    sent = sent
+                )
+                .into_owned()
             } else {
-                format!("sent quick command '{label}' to {sent} session(s), {failed} failed")
+                rust_i18n::t!(
+                    "quickCommands.status.sentQuickCommandLabelToSentSessionSFailedFailed",
+                    label = label,
+                    sent = sent,
+                    failed = failed
+                )
+                .into_owned()
             });
             cx.notify();
             return;
@@ -467,7 +502,8 @@ impl ZzClawTermApp {
             .active_id()
             .is_some_and(|id| self.script_owns_terminal(id))
         {
-            self.shell.set_status("A script owns this terminal");
+            self.shell
+                .set_operation(shell_status!("quickCommands.status.scriptActive", Ready));
             cx.notify();
             return;
         }
@@ -478,11 +514,16 @@ impl ZzClawTermApp {
         };
         if sent {
             self.shell.set_status(if segmented {
-                format!("sent quick command '{label}' in segments")
+                rust_i18n::t!("quickCommands.status.sentSegments", label = label).into_owned()
             } else if execute {
-                format!("ran quick command '{label}'")
+                rust_i18n::t!("quickCommands.status.ranQuickCommandLabel", label = label)
+                    .into_owned()
             } else {
-                format!("inserted quick command '{label}'")
+                rust_i18n::t!(
+                    "quickCommands.status.insertedQuickCommandLabel",
+                    label = label
+                )
+                .into_owned()
             });
             cx.notify();
         }
@@ -533,8 +574,10 @@ impl ZzClawTermApp {
             }
         };
         if targets.is_empty() {
-            self.shell
-                .set_status("start a terminal session before using a quick command".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.startATerminalSessionBeforeUsingAQuickCommand",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -556,8 +599,11 @@ impl ZzClawTermApp {
                 (session_id, kind)
             })
             .collect::<Vec<_>>();
-        self.shell
-            .set_status(format!("sending quick command '{label}'"));
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.sending",
+            Running,
+            label = label
+        ));
         cx.notify();
         cx.spawn(async move |this, cx| {
             let mut targets = cx
@@ -665,7 +711,8 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn stop_quick_command_sends(&mut self, cx: &mut Context<Self>) {
         self.commands.stop_staged_sends();
-        self.shell.set_status("quick command send stopped");
+        self.shell
+            .set_operation(shell_status!("quickCommands.status.stopped", Ready));
         cx.notify();
     }
 
@@ -807,20 +854,40 @@ fn quick_command_delivery_status(
 ) -> String {
     if send_to_all {
         return if failed == 0 {
-            format!("sent quick command '{label}' to {delivered} session(s)")
+            rust_i18n::t!(
+                "quickCommands.status.sentQuickCommandLabelToSentSessionS",
+                label = label,
+                sent = delivered
+            )
+            .into_owned()
         } else {
-            format!("sent quick command '{label}' to {delivered} session(s), {failed} failed")
+            rust_i18n::t!(
+                "quickCommands.status.sentQuickCommandLabelToSentSessionSFailedFailed",
+                label = label,
+                sent = delivered,
+                failed = failed
+            )
+            .into_owned()
         };
     }
     if failed > 0 {
-        return format!("quick command '{label}' failed on {failed} session(s)");
+        return rust_i18n::t!(
+            "quickCommands.status.quickCommandDeliveryFailed",
+            label = label,
+            failed = failed
+        )
+        .into_owned();
     }
     if segmented {
         format!("sent quick command '{label}' in segments")
     } else if execute {
-        format!("ran quick command '{label}'")
+        rust_i18n::t!("quickCommands.status.ranQuickCommandLabel", label = label).into_owned()
     } else {
-        format!("inserted quick command '{label}'")
+        rust_i18n::t!(
+            "quickCommands.status.insertedQuickCommandLabel",
+            label = label
+        )
+        .into_owned()
     }
 }
 

@@ -86,8 +86,9 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(card) = self.ai.command_card(index) else {
-            self.ai
-                .set_panel_status("AI command card is no longer available");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.aiCommandCardIsNoLongerAvailable").into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         };
@@ -101,8 +102,9 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(card) = self.find_ai_command_card(&card_id) else {
-            self.ai
-                .set_panel_status("AI command card is no longer available");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.aiCommandCardIsNoLongerAvailable").into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         };
@@ -147,49 +149,59 @@ impl ZzClawTermApp {
         let target_session_id = match declared_target {
             Some(id) if available_targets.iter().any(|available| available == id) => id.to_string(),
             Some(id) => {
-                self.ai.set_panel_status(format!(
-                    "AI command target '{id}' is unavailable or outside the current scope"
-                ));
+                self.ai.set_panel_status(rust_i18n::t!("quickCommands.status.aiCommandTargetIdIsUnavailableOrOutsideTheCurrentScope", id = id).into_owned());
                 self.defer_ai_panel_snapshot_flush(cx);
                 return;
             }
             None if available_targets.len() == 1 => available_targets[0].clone(),
             None if available_targets.len() > 1 => {
                 self.ai.set_panel_status(
-                    "AI command must select a target terminal when multiple targets are available",
+                    rust_i18n::t!("quickCommands.status.aiCommandMustSelectATargetTerminalWhenMultipleTargetsAreAvailable").into_owned(),
                 );
                 self.defer_ai_panel_snapshot_flush(cx);
                 return;
             }
             None => {
-                self.ai
-                    .set_panel_status("Start a terminal session before using an AI command");
+                self.ai.set_panel_status(
+                    rust_i18n::t!(
+                        "quickCommands.status.startATerminalSessionBeforeUsingAnAICommand"
+                    )
+                    .into_owned(),
+                );
                 self.defer_ai_panel_snapshot_flush(cx);
                 return;
             }
         };
         let mut command = card.command.trim().to_string();
         if command.is_empty() {
-            self.ai.set_panel_status("AI command card has no command");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.aiCommandCardHasNoCommand").into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
         let should_continue_agent = execute && is_agent_command_card(&card);
         if should_continue_agent && !self.ai.current_agent_command_card(&card.id) {
-            self.ai
-                .set_panel_status("AI Agent command is no longer awaiting approval");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.aiAgentCommandIsNoLongerAwaitingApproval")
+                    .into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
         if should_continue_agent && self.ai.chat_is_pending() {
-            self.ai
-                .set_panel_status("AI Agent is continuing from the previous command");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.aiAgentIsContinuingFromThePreviousCommand")
+                    .into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
         if should_continue_agent && self.ai.agent_target_busy(&target_session_id) {
-            self.ai
-                .set_panel_status("Another AI Agent command is running in this terminal");
+            self.ai.set_panel_status(
+                rust_i18n::t!("quickCommands.status.anotherAIAgentCommandIsRunningInThisTerminal")
+                    .into_owned(),
+            );
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         }
@@ -210,9 +222,13 @@ impl ZzClawTermApp {
 
         self.send_terminal_input_to_session(target_session_id, input_bytes, cx);
         let status = if execute {
-            format!("Ran AI command card '{}'", card.title)
+            rust_i18n::t!("quickCommands.status.ranAICommandCard", arg0 = card.title).into_owned()
         } else {
-            format!("Inserted AI command card '{}'", card.title)
+            rust_i18n::t!(
+                "quickCommands.status.insertedAICommandCard",
+                arg0 = card.title
+            )
+            .into_owned()
         };
         self.ai.set_panel_status(status);
         self.defer_ai_panel_snapshot_flush(cx);
@@ -325,15 +341,21 @@ impl ZzClawTermApp {
             .collect();
         fallback.sort();
         if !fallback.is_empty() && !self.commands.queue_command_history(fallback) {
-            self.settings
-                .update_store_status("command history worker is unavailable", false);
+            self.settings.update_store_status(
+                rust_i18n::t!("quickCommands.status.commandHistoryWorkerIsUnavailable")
+                    .into_owned(),
+                false,
+            );
         }
     }
 
     pub(in crate::features) fn queue_quick_command_use_count(&mut self, command_id: String) {
         if !self.commands.queue_quick_command_use_count(command_id) {
-            self.settings
-                .update_store_status("command persistence worker is unavailable", false);
+            self.settings.update_store_status(
+                rust_i18n::t!("quickCommands.status.commandPersistenceWorkerIsUnavailable")
+                    .into_owned(),
+                false,
+            );
         }
     }
 
@@ -383,8 +405,11 @@ impl ZzClawTermApp {
             }
             let _ = this.update(cx, |this, cx| {
                 if this.commands.note_persistence_worker_disconnected() {
-                    this.settings
-                        .update_store_status("command persistence worker disconnected", false);
+                    this.settings.update_store_status(
+                        rust_i18n::t!("quickCommands.status.commandPersistenceWorkerDisconnected")
+                            .into_owned(),
+                        false,
+                    );
                     cx.notify();
                 }
             });

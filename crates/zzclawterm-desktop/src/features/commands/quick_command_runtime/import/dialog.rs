@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, PathPromptOptions, SharedString, Window};
@@ -19,14 +20,18 @@ impl ZzClawTermApp {
     ) {
         if self.commands.quick_import_path_prompt().is_some() || window.has_active_zzclaw_dialog(cx)
         {
-            self.shell
-                .set_status("quick command import picker is already open".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandImportPickerIsAlreadyOpen",
+                Ready
+            ));
             cx.notify();
             return;
         }
 
-        self.shell
-            .set_status("select a quick command import source".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.selectAQuickCommandImportSource",
+            Ready
+        ));
         self.open_content_dialog(
             t!("quickCommands.importTitle").to_string(),
             380.,
@@ -56,8 +61,10 @@ impl ZzClawTermApp {
         let receiver = cx.prompt_for_new_path(&directory, Some("zzclawterm-quick-commands.json"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
-        self.shell
-            .set_status("selecting quick command export destination".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.selectingQuickCommandExportDestination",
+            Running
+        ));
         let origin_window = cx
             .active_window()
             .or_else(|| self.shell.main_window().map(Into::into));
@@ -84,8 +91,11 @@ impl ZzClawTermApp {
             let _ = this.update(cx, |this, cx| {
                 match result {
                     Ok(path) => {
-                        this.shell
-                            .set_status(format!("quick commands exported to {}", path.display()));
+                        this.shell.set_operation(shell_status!(
+                            "quickCommands.status.quickCommandsExportedTo",
+                            Ready,
+                            arg0 = path.display()
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), true);
                         this.notify_operation_at(
@@ -97,17 +107,23 @@ impl ZzClawTermApp {
                         );
                     }
                     Err(error) if error == "cancelled" => {
-                        this.shell
-                            .set_status("quick command export cancelled".to_string());
+                        this.shell.set_operation(shell_status!(
+                            "quickCommands.status.quickCommandExportCancelled",
+                            Ready
+                        ));
                     }
                     Err(error) if error == "closed" => {
-                        this.shell.set_status(
-                            "quick command export picker closed before returning".to_string(),
-                        );
+                        this.shell.set_operation(shell_status!(
+                            "quickCommands.status.quickCommandExportPickerClosedBeforeReturning",
+                            Ready
+                        ));
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("quick command export failed: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "quickCommands.status.quickCommandExportFailedError",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                         this.notify_operation_at(
@@ -132,8 +148,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if !self.commands.request_quick_import_path(kind) {
-            self.shell
-                .set_status("quick command import picker is already open".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandImportPickerIsAlreadyOpen",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -226,9 +244,7 @@ impl ZzClawTermApp {
                     crate::app_shell::SharedStateDomain::Commands,
                     cx,
                 );
-                self.shell.set_status(format!(
-                    "imported {imported_commands} quick command(s), updated {updated_commands}, categories +{imported_categories}, total {total_commands}/{total_categories}"
-                ));
+                self.shell.set_operation(shell_status!("quickCommands.status.importedImportedCommandsQuickCommandSUpdatedUpdatedCommandsCategoriesImportedCategoriesTotalTotalCommandsTotalCategories", Ready, imported_commands = imported_commands, updated_commands = updated_commands, imported_categories = imported_categories, total_commands = total_commands, total_categories = total_categories));
                 self.settings
                     .update_store_status(self.shell.status().to_string(), true);
                 self.notify_operation_at(
@@ -246,12 +262,17 @@ impl ZzClawTermApp {
                 );
             }
             QuickCommandImportPathPromptResult::Cancelled => {
-                self.shell
-                    .set_status("quick command import cancelled".to_string());
+                self.shell.set_operation(shell_status!(
+                    "quickCommands.status.quickCommandImportCancelled",
+                    Ready
+                ));
             }
             QuickCommandImportPathPromptResult::Failed(error) => {
-                self.shell
-                    .set_status(format!("quick command import failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "quickCommands.status.quickCommandImportFailedError",
+                    Attention,
+                    error = error
+                ));
                 self.settings
                     .update_store_status(self.shell.status().to_string(), false);
                 self.notify_operation_at(
@@ -263,8 +284,10 @@ impl ZzClawTermApp {
                 );
             }
             QuickCommandImportPathPromptResult::Closed => {
-                self.shell
-                    .set_status("quick command import picker closed before returning".to_string());
+                self.shell.set_operation(shell_status!(
+                    "quickCommands.status.quickCommandImportPickerClosedBeforeReturning",
+                    Ready
+                ));
             }
         }
     }

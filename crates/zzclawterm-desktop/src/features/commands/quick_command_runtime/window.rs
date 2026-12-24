@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::borrow::Cow;
@@ -180,8 +181,10 @@ fn open_quick_command_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mut A
             window.on_window_should_close(cx, move |_, cx| {
                 close_app.update(cx, |app, cx| {
                     app.commands.close_quick_editor();
-                    app.shell
-                        .set_status("quick command editor closed".to_string());
+                    app.shell.set_operation(shell_status!(
+                        "quickCommands.status.quickCommandEditorClosed",
+                        Ready
+                    ));
                     cx.notify();
                 });
                 true
@@ -199,8 +202,11 @@ fn open_quick_command_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mut A
         }
         Err(error) => {
             app.commands.finish_quick_editor_window_open(None);
-            app.shell
-                .set_status(format!("failed to open quick command window: {error}"));
+            app.shell.set_operation(shell_status!(
+                "quickCommands.status.failedToOpenQuickCommandWindowError",
+                Attention,
+                error = error
+            ));
             cx.notify();
         }
     });

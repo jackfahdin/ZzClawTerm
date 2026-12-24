@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, ParentElement as _, Window, div};
@@ -30,8 +31,10 @@ impl ZzClawTermApp {
         self.commands
             .open_quick_editor(QuickCommandEditorState::from_terminal_selection(command));
         self.forget_text_inputs("quick-command.editor.");
-        self.shell
-            .set_status("quick command editor opened from selection".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandEditorOpenedFromSelection",
+            Ready
+        ));
         if !self.open_quick_command_window(cx) {
             window.focus(self.commands.quick_editor_focus(), cx);
         }
@@ -54,8 +57,10 @@ impl ZzClawTermApp {
         // The boxes own their text, so they have to be dropped for the next
         // command to seed from its own values.
         self.forget_text_inputs("quick-command.editor.");
-        self.shell
-            .set_status("quick command editor opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandEditorOpened",
+            Ready
+        ));
         if !self.open_quick_command_window(cx) {
             window.focus(self.commands.quick_editor_focus(), cx);
         }
@@ -75,8 +80,10 @@ impl ZzClawTermApp {
             .find(|command| command.id == command_id)
             .cloned()
         else {
-            self.shell
-                .set_status("quick command is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -85,8 +92,10 @@ impl ZzClawTermApp {
         // The boxes own their text, so they have to be dropped for the next
         // command to seed from its own values.
         self.forget_text_inputs("quick-command.editor.");
-        self.shell
-            .set_status("quick command editor opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandEditorOpened",
+            Ready
+        ));
         if !self.open_quick_command_window(cx) {
             window.focus(self.commands.quick_editor_focus(), cx);
         }
@@ -96,8 +105,10 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_quick_command_editor(&mut self, cx: &mut Context<Self>) {
         self.commands.close_quick_editor();
         self.forget_text_inputs("quick-command.editor.");
-        self.shell
-            .set_status("quick command editor closed".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandEditorClosed",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -116,15 +127,19 @@ impl ZzClawTermApp {
             .find(|command| command.id == command_id)
             .cloned()
         else {
-            self.shell
-                .set_status("quick command is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
         self.commands
             .request_quick_details(QuickCommandDetailsState { command, x, y });
-        self.shell
-            .set_status("quick command details opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandDetailsOpened",
+            Ready
+        ));
         window.focus(self.commands.quick_details_focus(), cx);
         cx.notify();
     }
@@ -136,21 +151,27 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if command.trim().is_empty() {
-            self.shell
-                .set_status("quick command has no text to copy".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandHasNoTextToCopy",
+                Ready
+            ));
             self.copy_text_with_feedback("copy-quick-command", String::new(), cx);
         } else {
             self.copy_text_with_feedback("copy-quick-command", command, cx);
-            self.shell
-                .set_status("quick command copied to clipboard".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandCopiedToClipboard",
+                Ready
+            ));
         }
         cx.notify();
     }
 
     pub(in crate::features) fn close_quick_command_details(&mut self, cx: &mut Context<Self>) {
         self.commands.clear_quick_details();
-        self.shell
-            .set_status("quick command details closed".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandDetailsClosed",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -228,13 +249,17 @@ impl ZzClawTermApp {
             .find(|command| command.id == command_id)
             .cloned()
         else {
-            self.shell
-                .set_status("quick command is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
-        self.shell
-            .set_status("quick command delete confirmation opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandDeleteConfirmationOpened",
+            Ready
+        ));
         let title = t!("quickCommands.delete").to_string();
         let message = t!("quickCommands.deleteConfirm", name = command.label).to_string();
         let cancel_label = t!("common.cancel").to_string();
@@ -290,15 +315,15 @@ impl ZzClawTermApp {
                         this.replace_quick_command_catalog(config.commands, config.categories, cx);
                         this.settings.update_store_status(
                             if deleted {
-                                format!("quick command '{command_label}' deleted")
+                                rust_i18n::t!("quickCommands.status.quickCommandCommandLabelDeleted", command_label = command_label).into_owned()
                             } else {
-                                format!("quick command '{command_label}' was already deleted")
+                                rust_i18n::t!("quickCommands.status.quickCommandCommandLabelWasAlreadyDeleted", command_label = command_label).into_owned()
                             },
                             deleted,
                         );
                     }
                     Err(error) => this.settings.update_store_status(
-                        format!("quick command delete failed: {error}"),
+                        rust_i18n::t!("quickCommands.status.quickCommandDeleteFailedError", error = error).into_owned(),
                         false,
                     ),
                 }
@@ -323,8 +348,10 @@ impl ZzClawTermApp {
             .find(|category| category.id == category_id)
             .cloned()
         else {
-            self.shell
-                .set_status("quick command category is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandCategoryIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -340,8 +367,10 @@ impl ZzClawTermApp {
                 id: category.id,
                 name: category_name.clone(),
             });
-        self.shell
-            .set_status("quick command category delete confirmation opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandCategoryDeleteConfirmationOpened",
+            Ready
+        ));
         let title = t!("quickCommands.deleteCategory").to_string();
         let message = t!(
             "quickCommands.deleteCategoryConfirm",
@@ -369,8 +398,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.commands.clear_quick_category_delete();
-        self.shell
-            .set_status("quick command category delete cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandCategoryDeleteCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -407,21 +438,28 @@ impl ZzClawTermApp {
                         this.sync_quick_command_selected_category(cx);
                         this.settings.update_store_status(
                             if deleted_category {
-                                format!(
-                                    "quick command category '{}' deleted with {} command(s)",
-                                    delete.name, deleted_commands
+                                rust_i18n::t!(
+                                    "quickCommands.status.quickCommandCategoryDeletedWithCommandS",
+                                    arg0 = delete.name,
+                                    arg1 = deleted_commands
                                 )
+                                .into_owned()
                             } else {
-                                format!(
-                                    "quick command category '{}' was already deleted",
-                                    delete.name
+                                rust_i18n::t!(
+                                    "quickCommands.status.quickCommandCategoryWasAlreadyDeleted",
+                                    arg0 = delete.name
                                 )
+                                .into_owned()
                             },
                             deleted_category,
                         );
                     }
                     Err(error) => this.settings.update_store_status(
-                        format!("quick command category delete failed: {error}"),
+                        rust_i18n::t!(
+                            "quickCommands.status.quickCommandCategoryDeleteFailedError",
+                            error = error
+                        )
+                        .into_owned(),
                         false,
                     ),
                 }
@@ -447,8 +485,10 @@ impl ZzClawTermApp {
             .find(|category| category.id == category_id)
             .cloned()
         else {
-            self.shell
-                .set_status("quick command category is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.quickCommandCategoryIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -460,8 +500,10 @@ impl ZzClawTermApp {
                 draft: category.name,
                 error: None,
             });
-        self.shell
-            .set_status("quick command category rename opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandCategoryRenameOpened",
+            Ready
+        ));
         self.open_form_dialog(
             (
                 t!("quickCommands.renameCategory").to_string(),
@@ -483,8 +525,10 @@ impl ZzClawTermApp {
     ) {
         self.commands.clear_quick_category_rename();
         self.forget_text_inputs("quick-command.category-rename");
-        self.shell
-            .set_status("quick command category rename cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandCategoryRenameCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -554,10 +598,12 @@ impl ZzClawTermApp {
                         this.replace_quick_command_catalog(config.commands, config.categories, cx);
                         if renamed {
                             this.settings.update_store_status(
-                                format!(
-                                    "quick command category '{}' renamed to '{}'",
-                                    rename.original_name, name
-                                ),
+                                rust_i18n::t!(
+                                    "quickCommands.status.quickCommandCategoryRenamedTo",
+                                    arg0 = rename.original_name,
+                                    arg1 = name
+                                )
+                                .into_owned(),
                                 true,
                             );
                         } else {
@@ -571,7 +617,11 @@ impl ZzClawTermApp {
                     }
                     Err(error) => {
                         this.settings.update_store_status(
-                            format!("quick command category rename failed: {error}"),
+                            rust_i18n::t!(
+                                "quickCommands.status.quickCommandCategoryRenameFailedError",
+                                error = error
+                            )
+                            .into_owned(),
                             false,
                         );
                     }
@@ -608,8 +658,10 @@ impl ZzClawTermApp {
                 error: None,
             });
         self.reset_text_input("quick-command.category-create", "", cx);
-        self.shell
-            .set_status("quick command category editor opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandCategoryEditorOpened",
+            Ready
+        ));
         self.open_form_dialog(
             (
                 t!("quickCommands.addCategory").to_string(),
@@ -630,8 +682,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.commands.clear_quick_category_create();
-        self.shell
-            .set_status("quick command category creation cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandCategoryCreationCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -707,7 +761,11 @@ impl ZzClawTermApp {
                         if created {
                             this.commands.clear_quick_category_create();
                             this.settings.update_store_status(
-                                format!("quick command category '{status_name}' created"),
+                                rust_i18n::t!(
+                                    "quickCommands.status.quickCommandCategoryStatusNameCreated",
+                                    status_name = status_name
+                                )
+                                .into_owned(),
                                 true,
                             );
                         } else {
@@ -725,7 +783,11 @@ impl ZzClawTermApp {
                         this.commands
                             .set_quick_category_create_error(error.to_string());
                         this.settings.update_store_status(
-                            format!("quick command category creation failed: {error}"),
+                            rust_i18n::t!(
+                                "quickCommands.status.quickCommandCategoryCreationFailedError",
+                                error = error
+                            )
+                            .into_owned(),
                             false,
                         );
                     }

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::{App, Context, KeyDownEvent};
 
 use crate::features::ZzClawTermApp;
@@ -37,8 +38,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.commands.clear_quick_variable_prompt();
-        self.shell
-            .set_status("quick command variables cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "quickCommands.status.quickCommandVariablesCancelled",
+            Ready
+        ));
         cx.notify();
     }
 

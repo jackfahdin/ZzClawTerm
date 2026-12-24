@@ -371,8 +371,14 @@ impl ZzClawTermApp {
                         if current {
                             this.commands.close_quick_editor();
                         }
-                        this.settings
-                            .update_store_status(format!("quick command '{label}' saved"), true);
+                        this.settings.update_store_status(
+                            rust_i18n::t!(
+                                "quickCommands.status.quickCommandLabelSaved",
+                                label = label
+                            )
+                            .into_owned(),
+                            true,
+                        );
                     }
                     Err(error) => {
                         if current {
@@ -380,7 +386,11 @@ impl ZzClawTermApp {
                                 .set_quick_editor_error(error.to_string(), None);
                         }
                         this.settings.update_store_status(
-                            format!("quick command save failed: {error}"),
+                            rust_i18n::t!(
+                                "quickCommands.status.quickCommandSaveFailedErrorVariant",
+                                error = error
+                            )
+                            .into_owned(),
                             false,
                         );
                     }
