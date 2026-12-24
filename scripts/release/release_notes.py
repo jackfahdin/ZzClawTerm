@@ -24,7 +24,7 @@ def changes(previous: str | None, current: str) -> str:
 
 
 def formal(tag: str) -> str:
-    notes = Path("scripts/release/notes") / f"{tag[1:]}.md"
+    notes = Path("scripts/release/notes") / f"{tag}.md"
     if notes.is_file():
         return notes.read_text(encoding="utf-8")
     current = command(["git", "rev-parse", "HEAD"]).strip()

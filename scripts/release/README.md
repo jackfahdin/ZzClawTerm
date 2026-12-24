@@ -5,7 +5,7 @@
 Push a tag matching the Cargo workspace version (for example `v0.3.0`) to
 build and publish on GitHub-hosted runners. The workflow checks the tag SHA,
 keeps existing draft notes or creates a draft titled with the tag. Notes come
-from `scripts/release/notes/<version>.md` or the commit history since the last
+from `scripts/release/notes/<tag>.md` (e.g. `v0.3.0.md`) or the commit history since the last
 stable tag. Publication requires passing tests, provenance, signatures,
 metadata and asset readback. Only stable tags become Latest.
 
@@ -211,10 +211,9 @@ accept it. A recovery dispatch can use an updated workflow on `master` while
 is loaded from the workflow revision into `RUNNER_TEMP`; the frozen checkout and
 its build-configuration identity remain unchanged.
 
-Release notes use `scripts/release/notes/<version>.md` when present, otherwise a
-local Git history summary. The 2.0.0 notes include the required manual portable
-and MSI migration instructions. Check in version-specific notes before the
-candidate is frozen.
+Release notes use the full tag as the filename, for example
+`scripts/release/notes/v0.3.0.md`. If the file is missing, the release script
+summarizes local Git history. Check in the notes before freezing the candidate.
 
 ## macOS update recovery after native component separation
 

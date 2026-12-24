@@ -428,7 +428,6 @@ jobs:
         id: metadata
         shell: bash
         env:
-          VERSION: ${{ needs.preflight.outputs.version }}
           PUBLISH: ${{ needs.preflight.outputs.publish }}
           RECOVERY_MODE: ${{ needs.preflight.outputs.recovery_mode }}
           TAG: ${{ needs.preflight.outputs.tag }}
@@ -440,8 +439,6 @@ jobs:
           tags="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[].tag_name')"
           if [[ "${PUBLISH}" == 'true' || "${RECOVERY_MODE}" == 'repair' ]] || grep -Fxq "$TAG" <<< "$tags"; then
             gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json body --jq '.body' > release-notes.md
-          elif [[ -f "scripts/release/notes/${VERSION}.md" ]]; then
-            cp "scripts/release/notes/${VERSION}.md" release-notes.md
           else
             python scripts/release/release_notes.py --tag "$TAG" > release-notes.md
           fi
