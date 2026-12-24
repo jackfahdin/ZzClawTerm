@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use rust_i18n::t;
 
@@ -14,9 +15,16 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.transfer.select_transfer_job_id(&job_id) {
-            self.shell.set_status(format!("selected transfer {job_id}"));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.selectedTransferJobId",
+                Ready,
+                job_id = job_id
+            ));
         } else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
         }
         cx.notify();
     }
@@ -33,9 +41,15 @@ impl ZzClawTermApp {
             .transfer
             .open_transfer_job_menu_at(&job_id, event.position.x, event.position.y)
         {
-            self.shell.set_status("transfer menu opened".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferMenuOpened",
+                Ready
+            ));
         } else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
         }
         cx.notify();
     }
@@ -52,13 +66,19 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(job) = self.transfer.transfer_job(&job_id) else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
         if !self.can_delete_transfer_job(&job_id) {
-            self.shell
-                .set_status(format!("transfer {} cannot be deleted yet", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferCannotBeDeletedYet",
+                Attention,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         }
@@ -72,7 +92,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(job) = self.transfer.transfer_job(&job_id) else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -88,9 +111,10 @@ impl ZzClawTermApp {
                 move |app, _, cx| {
                     let removed = app.transfer.delete_transfer_job(&job_id);
                     app.shell.set_status(if removed {
-                        format!("deleted transfer {job_id}")
+                        rust_i18n::t!("fileTransfer.status.deletedTransferJobId", job_id = job_id)
+                            .into_owned()
                     } else {
-                        "transfer job not found".to_string()
+                        rust_i18n::t!("fileTransfer.status.transferJobNotFound").into_owned()
                     });
                     app.defer_transfer_panel_snapshot_flush(cx);
                     cx.notify();
@@ -113,7 +137,10 @@ impl ZzClawTermApp {
             .transfer
             .selected_or_latest_visible_transfer_job_id(active_session_id);
         let Some(job_id) = job_id else {
-            self.shell.set_status("transfer queue is empty".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferQueueIsEmpty",
+                Ready
+            ));
             cx.notify();
             return;
         };
@@ -126,15 +153,21 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(job) = self.transfer.transfer_job(&job_id) else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
         let Some(target_path) =
             transfer_job_local_target_path(job).filter(|path| !path.as_os_str().is_empty())
         else {
-            self.shell
-                .set_status(format!("transfer {} has no local target", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferHasNoLocalTarget",
+                Ready,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         };
@@ -220,14 +253,17 @@ impl ZzClawTermApp {
                             }
                         }
                         if report_status {
-                            this.shell.set_status(
-                                "requested transfer location in file manager".to_string(),
-                            );
+                            this.shell.set_operation(shell_status!(
+                                "fileTransfer.status.requestedTransferLocationInFileManager",
+                                Ready
+                            ));
                         }
                     }
-                    Err(error) if report_status => this
-                        .shell
-                        .set_status(format!("cannot show transfer location: {error}")),
+                    Err(error) if report_status => this.shell.set_operation(shell_status!(
+                        "fileTransfer.status.cannotShowTransferLocationError",
+                        Attention,
+                        error = error
+                    )),
                     // Automatic reveal is best effort and must preserve transfer success.
                     Err(_) => {}
                 }

@@ -2,6 +2,7 @@ use super::super::helpers::remote_file_name;
 use super::helpers::{RemoteFileTextKind, open_local_path_with_editor, remote_file_text_kind};
 use super::workspace::{ExternalEditWorkspace, prepare_external_edit_workspace};
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::models::{
     TransferEditorField, TransferEditorState, TransferJobEvent, TransferJobKind, TransferJobOutput,
     TransferJobResult, TransferJobState, TransferJobStatus, TransferUnknownFileState,
@@ -64,9 +65,10 @@ impl ZzClawTermApp {
             return;
         }
         if !self.ai.settings_config().enabled {
-            self.transfer.set_browser_status("AI assistant is disabled");
+            self.transfer
+                .set_browser_status(rust_i18n::t!("viewStatus.aiDisabled").into_owned());
             self.shell
-                .set_status("AI assistant is disabled".to_string());
+                .set_operation(shell_status!("viewStatus.aiDisabled", Ready));
             cx.notify();
             return;
         }
@@ -99,7 +101,12 @@ impl ZzClawTermApp {
                 action_name: action_name.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Preparing AI file action {action_name} for {remote_path}"),
+            detail: rust_i18n::t!(
+                "fileTransfer.preparingAiFile",
+                action = action_name,
+                path = remote_path
+            )
+            .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -500,7 +507,7 @@ impl ZzClawTermApp {
                 local_path: None,
             },
             status: TransferJobStatus::Running,
-            detail: format!("Opening {remote_path} externally"),
+            detail: rust_i18n::t!("fileTransfer.openingExternal", path = remote_path).into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),

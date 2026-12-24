@@ -2,6 +2,7 @@ use super::effects::{
     ExternalUploadStart, ExternalWatchStart, TransferEventContext, TransferEventEffects,
 };
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::models::{
     TransferExternalSyncPromptState, TransferJobEvent, TransferJobKind, TransferJobOutput,
     TransferJobState, TransferJobStatus,
@@ -33,7 +34,11 @@ impl ZzClawTermApp {
                 raw_path_token,
                 local_path,
             } => {
-                job.detail = format!("External edit changed {}", local_path.display());
+                job.detail = rust_i18n::t!(
+                    "transferDetail.externalEditChanged",
+                    value = local_path.display()
+                )
+                .into_owned();
                 let watch_key = format!("{remote_path}\n{}", local_path.display());
                 if (self.settings.summary().transfer_external_editor_auto_upload
                     || self.transfer.external_sync_always_uploads(&watch_key))
@@ -61,8 +66,11 @@ impl ZzClawTermApp {
                         },
                     );
                     effects.external_sync_prompt_to_open = Some(prompt_id);
-                    self.shell
-                        .set_status(format!("external edit changed: {}", local_path.display()));
+                    self.shell.set_operation(shell_status!(
+                        "fileTransfer.status.externalEditChanged",
+                        Ready,
+                        arg0 = local_path.display()
+                    ));
                 }
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::ExternalOpened {
@@ -79,14 +87,20 @@ impl ZzClawTermApp {
                     *target = Some(local_path.clone());
                 }
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Opened {}", local_path.display());
+                job.detail = rust_i18n::t!("transferDetail.opened", value = local_path.display())
+                    .into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
-                self.transfer.browser.status = format!("opened external {remote_path}");
-                self.shell.set_status(format!(
-                    "remote file opened externally: {}",
-                    local_path.display()
+                self.transfer.browser.status = rust_i18n::t!(
+                    "fileTransfer.status.openedExternalRemotePath",
+                    remote_path = remote_path
+                )
+                .into_owned();
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteFileOpenedExternally",
+                    Ready,
+                    arg0 = local_path.display()
                 ));
                 if let Some(target) = target {
                     effects.external_target_to_store = Some((job.id.clone(), target));

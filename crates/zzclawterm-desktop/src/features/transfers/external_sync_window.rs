@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::rc::Rc;
@@ -206,8 +207,11 @@ fn open_transfer_external_sync_window_now_from_app(
         }
         Err(error) => {
             app.transfer.clear_external_sync_window_tracking(&prompt_id);
-            app.shell
-                .set_status(format!("failed to open auto-upload window: {error}"));
+            app.shell.set_operation(shell_status!(
+                "fileTransfer.status.failedToOpenAutoUploadWindowError",
+                Attention,
+                error = error
+            ));
             cx.notify();
         }
     });

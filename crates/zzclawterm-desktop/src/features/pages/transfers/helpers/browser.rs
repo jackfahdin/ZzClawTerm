@@ -15,7 +15,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_search_status(
     total: usize,
 ) -> String {
     if query.trim().is_empty() {
-        format!("{total} item(s)")
+        rust_i18n::t!("fileExplorer.totalItems", count = total).into_owned()
     } else {
         format!("{visible} of {total} item(s) match search")
     }

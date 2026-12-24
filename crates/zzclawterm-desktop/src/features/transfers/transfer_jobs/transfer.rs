@@ -1,5 +1,6 @@
 use super::helpers::{TransferProgressEventSender, transfer_job_remote_parent_path};
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::features::transfers::FileTransferSession;
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use crate::models::{
@@ -79,7 +80,8 @@ impl ZzClawTermApp {
                 local_path: local_path.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Downloading {display_path}"),
+            detail: rust_i18n::t!("transferDetail.downloading", display_path = display_path)
+                .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -93,8 +95,11 @@ impl ZzClawTermApp {
             .bind_transfer_job_path_options(&id, path_options);
         self.transfer
             .bind_transfer_job_source(&id, &session.service);
-        self.shell
-            .set_status(format!("remote download started for {display_path}"));
+        self.shell.set_operation(shell_status!(
+            "fileTransfer.status.remoteDownloadStartedForDisplayPath",
+            Ready,
+            display_path = display_path
+        ));
         let progress_tx = self.transfer.transfer_event_sender();
         let finished_tx = self.transfer.transfer_event_sender();
         self.submit_bulk_transfer_job(
@@ -163,7 +168,8 @@ impl ZzClawTermApp {
                 remote_path: remote_path.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Uploading {}", local_path.display()),
+            detail: rust_i18n::t!("sessionStatus.uploading", value = local_path.display())
+                .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -177,9 +183,10 @@ impl ZzClawTermApp {
             .bind_transfer_job_path_options(&id, path_options);
         self.transfer
             .bind_transfer_job_source(&id, &session.service);
-        self.shell.set_status(format!(
-            "remote upload started for {}",
-            local_path.display()
+        self.shell.set_operation(shell_status!(
+            "fileTransfer.status.remoteUploadStartedFor",
+            Ready,
+            arg0 = local_path.display()
         ));
         self.transfer
             .bind_upload_target_lock(&id, target_lock.clone());
@@ -264,7 +271,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(job) = self.transfer.transfer_job_mut(job_id) else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -273,8 +283,11 @@ impl ZzClawTermApp {
             job.status,
             TransferJobStatus::Queued | TransferJobStatus::Running | TransferJobStatus::Paused
         ) {
-            self.shell
-                .set_status(format!("transfer {} is not running", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferIsNotRunning",
+                Attention,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         }
@@ -283,7 +296,7 @@ impl ZzClawTermApp {
             let id = job.id.clone();
             let session_id = job.session_id.clone();
             job.status = TransferJobStatus::Cancelled;
-            job.detail = "RDP clipboard transfer cancelled".to_string();
+            job.detail = rust_i18n::t!("fileTransfer.rdpClipboardCancelled").into_owned();
             if let Some(session_id) = session_id
                 && let Err(error) = self
                     .remote_desktop
@@ -293,7 +306,7 @@ impl ZzClawTermApp {
                 job.detail = error.message;
             } else if job.session_id.is_none() {
                 job.status = TransferJobStatus::Cancelled;
-                job.detail = "RDP session unavailable".to_string();
+                job.detail = rust_i18n::t!("transferDetail.rdpSessionUnavailable").into_owned();
             }
             cx.notify();
             return;
@@ -324,17 +337,23 @@ impl ZzClawTermApp {
         }
 
         let Some(control) = job.control.as_ref() else {
-            self.shell
-                .set_status(format!("transfer {} cannot be cancelled", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferCannotBeCancelled",
+                Attention,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         };
 
         control.cancel();
         job.status = TransferJobStatus::Cancelling;
-        job.detail = "Cancelling".to_string();
-        self.shell
-            .set_status(format!("remote transfer cancelling: {}", job.id));
+        job.detail = rust_i18n::t!("fileTransfer.cancelling").into_owned();
+        self.shell.set_operation(shell_status!(
+            "fileTransfer.status.remoteTransferCancelling",
+            Ready,
+            arg0 = job.id
+        ));
         self.reconcile_bulk_transfer_jobs();
         cx.notify();
     }
@@ -348,7 +367,10 @@ impl ZzClawTermApp {
             return;
         }
         let Some(job) = self.transfer.transfer_job_mut(job_id) else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -361,15 +383,21 @@ impl ZzClawTermApp {
             job.status,
             TransferJobStatus::Queued | TransferJobStatus::Running
         ) {
-            self.shell
-                .set_status(format!("transfer {} is not running", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferIsNotRunning",
+                Attention,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         }
 
         let Some(control) = job.control.as_ref() else {
-            self.shell
-                .set_status(format!("transfer {} cannot be paused", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferCannotBePaused",
+                Attention,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         };
@@ -377,9 +405,12 @@ impl ZzClawTermApp {
         control.pause();
         job.status = TransferJobStatus::Paused;
         job.speed.reset();
-        job.detail = "Paused".to_string();
-        self.shell
-            .set_status(format!("remote transfer paused: {}", job.id));
+        job.detail = rust_i18n::t!("fileTransfer.paused").into_owned();
+        self.shell.set_operation(shell_status!(
+            "fileTransfer.status.remoteTransferPaused",
+            Ready,
+            arg0 = job.id
+        ));
         self.reconcile_bulk_transfer_jobs();
         cx.notify();
     }
@@ -391,21 +422,30 @@ impl ZzClawTermApp {
     ) {
         let managed = self.transfer.manages_bulk_job(job_id);
         let Some(job) = self.transfer.transfer_job_mut(job_id) else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
 
         if job.status != TransferJobStatus::Paused {
-            self.shell
-                .set_status(format!("transfer {} is not paused", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferIsNotPaused",
+                Ready,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         }
 
         let Some(control) = job.control.as_ref() else {
-            self.shell
-                .set_status(format!("transfer {} cannot be resumed", job.id));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferCannotBeResumed",
+                Attention,
+                arg0 = job.id
+            ));
             cx.notify();
             return;
         };
@@ -417,9 +457,12 @@ impl ZzClawTermApp {
             job.status = TransferJobStatus::Running;
         }
         job.speed.reset();
-        job.detail = "Resuming".to_string();
-        self.shell
-            .set_status(format!("remote transfer resumed: {}", job.id));
+        job.detail = rust_i18n::t!("transferDetail.resuming").into_owned();
+        self.shell.set_operation(shell_status!(
+            "fileTransfer.status.remoteTransferResumed",
+            Ready,
+            arg0 = job.id
+        ));
         self.reconcile_bulk_transfer_jobs();
         cx.notify();
     }
@@ -521,7 +564,10 @@ impl ZzClawTermApp {
             }
         };
         let Some(job) = self.transfer.transfer_job(&job_id) else {
-            self.shell.set_status("transfer job not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -530,8 +576,11 @@ impl ZzClawTermApp {
             job.status,
             TransferJobStatus::Failed | TransferJobStatus::Cancelled
         ) {
-            self.shell
-                .set_status(format!("transfer {job_id} is not retryable"));
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.transferJobIdIsNotRetryable",
+                Ready,
+                job_id = job_id
+            ));
             cx.notify();
             return;
         }
@@ -586,14 +635,19 @@ impl ZzClawTermApp {
                     .transfer_job_mut(&job_id)
                     .expect("transfer job was read from the same queue");
                 job.status = TransferJobStatus::Running;
-                job.detail = format!("Retrying download {remote_path}");
+                job.detail =
+                    rust_i18n::t!("transferDetail.retryingDownload", remote_path = remote_path)
+                        .into_owned();
                 job.entries.clear();
                 job.summary = None;
                 job.progress = None;
                 job.speed.reset();
                 job.control = Some(control.clone());
-                self.shell
-                    .set_status(format!("retrying remote download for {remote_path}"));
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.retryingRemoteDownloadForRemotePath",
+                    Running,
+                    remote_path = remote_path
+                ));
                 let progress_tx = self.transfer.transfer_event_sender();
                 let finished_tx = self.transfer.transfer_event_sender();
                 self.submit_bulk_transfer_job(
@@ -688,15 +742,20 @@ impl ZzClawTermApp {
                     .transfer_job_mut(&job_id)
                     .expect("transfer job was read from the same queue");
                 job.status = TransferJobStatus::Running;
-                job.detail = format!("Retrying upload {}", local_path.display());
+                job.detail = rust_i18n::t!(
+                    "transferDetail.retryingUpload",
+                    value = local_path.display()
+                )
+                .into_owned();
                 job.entries.clear();
                 job.summary = None;
                 job.progress = None;
                 job.speed.reset();
                 job.control = Some(control.clone());
-                self.shell.set_status(format!(
-                    "retrying remote upload for {}",
-                    local_path.display()
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.retryingRemoteUploadFor",
+                    Running,
+                    arg0 = local_path.display()
                 ));
                 let progress_tx = self.transfer.transfer_event_sender();
                 let finished_tx = self.transfer.transfer_event_sender();
@@ -764,8 +823,10 @@ impl ZzClawTermApp {
                 );
             }
             _ => {
-                self.shell.set_status(format!(
-                    "transfer {job_id} does not support native retry yet"
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.transferJobIdDoesNotSupportNativeRetryYet",
+                    Ready,
+                    job_id = job_id
                 ));
                 cx.notify();
                 return;
@@ -780,9 +841,13 @@ impl ZzClawTermApp {
             .transfer
             .pause_visible_transfer_jobs(active_session_id.as_deref());
         self.shell.set_status(if changed == 0 {
-            "no running transfer jobs to pause".to_string()
+            rust_i18n::t!("fileTransfer.status.noRunningTransferJobsToPause").into_owned()
         } else {
-            format!("paused {changed} transfer job(s)")
+            rust_i18n::t!(
+                "fileTransfer.status.pausedChangedTransferJobS",
+                changed = changed
+            )
+            .into_owned()
         });
         self.reconcile_bulk_transfer_jobs();
         cx.notify();
@@ -794,9 +859,13 @@ impl ZzClawTermApp {
             .transfer
             .resume_visible_transfer_jobs(active_session_id.as_deref());
         self.shell.set_status(if changed == 0 {
-            "no paused transfer jobs to resume".to_string()
+            rust_i18n::t!("fileTransfer.status.noPausedTransferJobsToResume").into_owned()
         } else {
-            format!("resumed {changed} transfer job(s)")
+            rust_i18n::t!(
+                "fileTransfer.status.resumedChangedTransferJobS",
+                changed = changed
+            )
+            .into_owned()
         });
         self.reconcile_bulk_transfer_jobs();
         cx.notify();
@@ -825,9 +894,13 @@ impl ZzClawTermApp {
             changed += 1;
         }
         self.shell.set_status(if changed == 0 {
-            "no active transfer jobs to cancel".to_string()
+            rust_i18n::t!("fileTransfer.status.noActiveTransferJobsToCancel").into_owned()
         } else {
-            format!("cancelling {changed} transfer job(s)")
+            rust_i18n::t!(
+                "fileTransfer.status.cancellingChangedTransferJobS",
+                changed = changed
+            )
+            .into_owned()
         });
         self.reconcile_bulk_transfer_jobs();
         cx.notify();
@@ -839,9 +912,13 @@ impl ZzClawTermApp {
             .transfer
             .clear_completed_transfer_jobs_for_session(active_session_id.as_deref());
         self.shell.set_status(if removed == 0 {
-            "no completed transfer jobs to clear".to_string()
+            rust_i18n::t!("fileTransfer.status.noCompletedTransferJobsToClear").into_owned()
         } else {
-            format!("cleared {removed} completed transfer job(s)")
+            rust_i18n::t!(
+                "fileTransfer.status.clearedRemovedCompletedTransferJobS",
+                removed = removed
+            )
+            .into_owned()
         });
         cx.notify();
     }
@@ -852,9 +929,13 @@ impl ZzClawTermApp {
             .transfer
             .clear_stopped_transfer_jobs_for_session(active_session_id.as_deref());
         self.shell.set_status(if removed == 0 {
-            "no stopped transfer jobs to clear".to_string()
+            rust_i18n::t!("fileTransfer.status.noStoppedTransferJobsToClear").into_owned()
         } else {
-            format!("cleared {removed} stopped transfer job(s)")
+            rust_i18n::t!(
+                "fileTransfer.status.clearedRemovedStoppedTransferJobS",
+                removed = removed
+            )
+            .into_owned()
         });
         cx.notify();
     }

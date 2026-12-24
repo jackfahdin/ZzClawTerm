@@ -1,6 +1,7 @@
 use super::append_retained_backup_warning;
 use super::effects::{TransferEventContext, TransferEventEffects, ZmodemUploadStart};
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::features::transfers::transfer_widgets::{format_file_size, format_transfer_progress};
 use crate::models::{
     TransferBrowserChildrenMenuStatus, TransferBrowserPathMenuKind, TransferBrowserPathMenuState,
@@ -48,7 +49,7 @@ impl ZzClawTermApp {
                     TransferJobStatus::Completed
                 };
                 job.detail = if summary.skipped {
-                    "Cancelled (duplicate skipped)".to_string()
+                    rust_i18n::t!("transferDetail.cancelledDuplicateSkipped").into_owned()
                 } else if matches!(job.kind, TransferJobKind::DragExport { .. }) {
                     t!(
                         "fileExplorer.exportProvided",
@@ -56,7 +57,11 @@ impl ZzClawTermApp {
                     )
                     .to_string()
                 } else {
-                    format!("{} transferred", format_file_size(Some(summary.bytes)))
+                    t!(
+                        "transferDetail.transferred",
+                        transferred = format_file_size(Some(summary.bytes))
+                    )
+                    .into_owned()
                 };
                 job.entries.clear();
                 job.progress = Some(SftpTransferProgress {
@@ -80,9 +85,17 @@ impl ZzClawTermApp {
                 job.summary = Some(summary);
                 self.shell
                     .set_status(if job.status == TransferJobStatus::Cancelled {
-                        format!("remote transfer cancelled: {}", job.detail)
+                        rust_i18n::t!(
+                            "fileTransfer.status.remoteTransferCancelled",
+                            arg0 = job.detail
+                        )
+                        .into_owned()
                     } else {
-                        format!("remote transfer completed: {}", job.detail)
+                        rust_i18n::t!(
+                            "fileTransfer.status.remoteTransferCompleted",
+                            arg0 = job.detail
+                        )
+                        .into_owned()
                     });
                 job.control = None;
             }
@@ -94,9 +107,17 @@ impl ZzClawTermApp {
             })) => {
                 job.status = TransferJobStatus::Completed;
                 job.detail = if probe_skipped {
-                    format!("ZMODEM probe skipped; uploading {} file(s)", files.len())
+                    rust_i18n::t!(
+                        "transferDetail.zmodemProbeSkippedUploadingFileS",
+                        value = files.len()
+                    )
+                    .into_owned()
                 } else {
-                    format!("ZMODEM probe ready; uploading {} file(s)", files.len())
+                    rust_i18n::t!(
+                        "transferDetail.zmodemProbeReadyUploadingFileS",
+                        value = files.len()
+                    )
+                    .into_owned()
                 };
                 job.entries.clear();
                 job.summary = None;
@@ -104,9 +125,10 @@ impl ZzClawTermApp {
                 job.control = None;
                 self.shell.set_status(job.detail.clone());
                 if files.is_empty() {
-                    self.shell.set_status(
-                        "ZMODEM upload cancelled — all conflicting files skipped".to_string(),
-                    );
+                    self.shell.set_operation(shell_status!(
+                        "fileTransfer.status.zmodemUploadCancelledAllConflictingFilesSkipped",
+                        Attention
+                    ));
                 } else {
                     effects.zmodem_upload_after_probe = Some(ZmodemUploadStart {
                         session_id,
@@ -176,14 +198,20 @@ impl ZzClawTermApp {
                 }
                 if error.contains(SFTP_TRANSFER_CANCELLED) {
                     job.status = TransferJobStatus::Cancelled;
-                    job.detail = "Cancelled".to_string();
-                    self.shell
-                        .set_status(format!("remote transfer cancelled: {}", job.id));
+                    job.detail = rust_i18n::t!("fileTransfer.cancelled").into_owned();
+                    self.shell.set_operation(shell_status!(
+                        "fileTransfer.status.remoteTransferCancelled",
+                        Ready,
+                        arg0 = job.id
+                    ));
                 } else {
                     job.status = TransferJobStatus::Failed;
                     job.detail = error.clone();
-                    self.shell
-                        .set_status(format!("remote transfer failed: {error}"));
+                    self.shell.set_operation(shell_status!(
+                        "fileTransfer.status.remoteTransferFailedError",
+                        Attention,
+                        error = error
+                    ));
                 }
                 if browser_load_failed {
                     self.transfer.browser.loading = false;

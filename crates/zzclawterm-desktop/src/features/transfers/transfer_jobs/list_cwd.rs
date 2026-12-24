@@ -1,5 +1,6 @@
 use super::helpers::{submit_transfer_blocking_job, submit_transfer_cancellable_blocking_job};
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::models::{
     TransferBrowserChildrenMenuStatus, TransferBrowserNavigationSnapshot,
     TransferBrowserPathMenuKind, TransferBrowserPathMenuState, TransferJobEvent, TransferJobKind,
@@ -55,7 +56,7 @@ impl ZzClawTermApp {
             session_id: Some(session_id),
             kind: TransferJobKind::InitialDirectory,
             status: TransferJobStatus::Running,
-            detail: "Resolving initial remote directory".to_string(),
+            detail: rust_i18n::t!("transferDetail.resolvingInitialRemoteDirectory").into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -198,7 +199,11 @@ impl ZzClawTermApp {
                 remote_path: remote_path.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Listing child directories in {remote_path}"),
+            detail: rust_i18n::t!(
+                "transferDetail.listingChildDirectoriesIn",
+                remote_path = remote_path
+            )
+            .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -321,7 +326,7 @@ impl ZzClawTermApp {
                 |reason| TransferJobKind::SyncCwd { reason },
             ),
             status: TransferJobStatus::Running,
-            detail: format!("Listing {remote_path}"),
+            detail: rust_i18n::t!("transferDetail.listing", remote_path = remote_path).into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -330,8 +335,11 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.shell
-            .set_status(format!("remote file list started for {remote_path}"));
+        self.shell.set_operation(shell_status!(
+            "fileTransfer.status.remoteFileListStartedForRemotePath",
+            Ready,
+            remote_path = remote_path
+        ));
         #[cfg(test)]
         if let Some(requests) = self.transfer.browser.directory_requests.as_mut() {
             requests.push((id, remote_file_path));
@@ -424,7 +432,7 @@ impl ZzClawTermApp {
             session_id: self.session.active_id_owned(),
             kind: TransferJobKind::ResolveHome,
             status: TransferJobStatus::Running,
-            detail: "Resolving remote home".to_string(),
+            detail: rust_i18n::t!("transferDetail.resolvingRemoteHome").into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),

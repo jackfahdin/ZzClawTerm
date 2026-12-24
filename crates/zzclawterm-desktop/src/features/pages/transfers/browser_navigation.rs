@@ -316,8 +316,14 @@ impl ZzClawTermApp {
         let rollback = self.prepare_transfer_browser_navigation();
         let path = match self.transfer.browser_history_destination(delta) {
             Ok(path) => path,
-            Err(status) => {
-                self.transfer.set_browser_status(status);
+            Err(error) => {
+                use crate::features::transfers::BrowserHistoryError;
+                self.transfer.set_browser_status(match error {
+                    BrowserHistoryError::Empty => t!("fileTransfer.historyEmpty"),
+                    BrowserHistoryError::NoOlder => t!("fileTransfer.noOlderDirectory"),
+                    BrowserHistoryError::NoNewer => t!("fileTransfer.noNewerDirectory"),
+                    BrowserHistoryError::Unavailable => t!("fileTransfer.historyUnavailable"),
+                });
                 // 浏览器历史由根层的鼠标导航触发时，没有经过 TransferPanel::with_app。
                 self.defer_transfer_panel_snapshot_flush(cx);
                 cx.notify();

@@ -325,7 +325,11 @@ pub(super) fn upload_external_editor_file(
     let _ = transfer_tx.unbounded_send(TransferJobResult {
         id: job_id.to_string(),
         event: TransferJobEvent::Started {
-            detail: format!("Syncing external edit {}", remote_file_path.display_path),
+            detail: rust_i18n::t!(
+                "fileTransfer.syncingExternalEdit",
+                path = remote_file_path.display_path
+            )
+            .into_owned(),
         },
     });
     let progress_id = job_id.to_string();

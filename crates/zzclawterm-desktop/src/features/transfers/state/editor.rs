@@ -576,7 +576,8 @@ impl TransferFeatureState {
                 tab.saving = false;
                 tab.conflict = true;
                 tab.close_after_save = false;
-                tab.error = Some("Remote file changed before save.".to_string());
+                tab.error =
+                    Some(rust_i18n::t!("fileTransfer.remoteChangedBeforeSave").into_owned());
                 workspace.close_after_save_all = false;
                 workspace.close_confirm = true;
                 TransferEditorSaveOutcome::Conflict

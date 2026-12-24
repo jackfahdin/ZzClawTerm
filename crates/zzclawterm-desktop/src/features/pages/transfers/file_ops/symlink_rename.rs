@@ -152,7 +152,12 @@ impl ZzClawTermApp {
                 parent_path: parent_path.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Linking {link_path} -> {target_path}"),
+            detail: rust_i18n::t!(
+                "fileTransfer.linking",
+                path = link_path,
+                target = target_path
+            )
+            .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -434,7 +439,7 @@ impl ZzClawTermApp {
                 parent_path: parent_path.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Renaming {old_display_path}"),
+            detail: rust_i18n::t!("fileTransfer.renaming", path = old_display_path).into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),

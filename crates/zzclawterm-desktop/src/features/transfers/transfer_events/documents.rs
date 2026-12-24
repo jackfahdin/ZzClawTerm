@@ -2,6 +2,7 @@ use super::effects::{TransferEventContext, TransferEventEffects};
 use super::transfer_event_remote_parent_path;
 use crate::features::ZzClawTermApp;
 use crate::features::formatting::format_permissions_octal;
+use crate::features::shell::status::shell_status;
 use crate::features::transfers::state::TransferEditorSaveOutcome;
 use crate::models::{
     AiPreparedRequest, NavItem, TransferJobEvent, TransferJobOutput, TransferJobState,
@@ -30,7 +31,11 @@ impl ZzClawTermApp {
                 properties,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Loaded properties for {remote_path}");
+                job.detail = rust_i18n::t!(
+                    "transferDetail.loadedPropertiesFor",
+                    remote_path = remote_path
+                )
+                .into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -62,9 +67,16 @@ impl ZzClawTermApp {
                     owner_value,
                     group_value,
                 );
-                self.transfer.browser.status = format!("properties loaded for {remote_path}");
-                self.shell
-                    .set_status(format!("remote properties loaded: {remote_path}"));
+                self.transfer.browser.status = rust_i18n::t!(
+                    "fileTransfer.status.propertiesLoadedForRemotePath",
+                    remote_path = remote_path
+                )
+                .into_owned();
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remotePropertiesLoadedRemotePath",
+                    Ready,
+                    remote_path = remote_path
+                ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::PropertiesUpdated {
                 remote_path,
@@ -73,10 +85,15 @@ impl ZzClawTermApp {
                 entries,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Updated properties for {remote_path}");
+                job.detail = rust_i18n::t!(
+                    "transferDetail.updatedPropertiesFor",
+                    remote_path = remote_path
+                )
+                .into_owned();
                 self.transfer.browser.path = parent_path.clone();
                 self.transfer.browser.entries = Arc::new(entries.clone());
-                self.transfer.browser.status = format!("{} item(s)", entries.len());
+                self.transfer.browser.status =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 job.entries = entries;
                 job.summary = None;
                 job.progress = None;
@@ -96,8 +113,11 @@ impl ZzClawTermApp {
                     effects.forget_properties_inputs = true;
                     window.close_zzclaw_dialog(cx);
                 }
-                self.shell.set_status(format!(
-                    "remote properties updated in {parent_path}: {remote_path}"
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remotePropertiesUpdatedInParentPathRemotePath",
+                    Ready,
+                    parent_path = parent_path,
+                    remote_path = remote_path
                 ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::EditorLoaded {
@@ -107,15 +127,23 @@ impl ZzClawTermApp {
                 file,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Opened {remote_path}");
+                job.detail =
+                    rust_i18n::t!("transferDetail.opened", value = remote_path).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
                 self.transfer
                     .complete_encoded_editor_load_tab(&tab_id, generation, file);
-                self.transfer.browser.status = format!("opened text file {remote_path}");
-                self.shell
-                    .set_status(format!("remote text file opened: {remote_path}"));
+                self.transfer.browser.status = rust_i18n::t!(
+                    "fileTransfer.status.openedTextFileRemotePath",
+                    remote_path = remote_path
+                )
+                .into_owned();
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteTextFileOpenedRemotePath",
+                    Ready,
+                    remote_path = remote_path
+                ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::PreviewLoaded {
                 tab_id,
@@ -125,7 +153,9 @@ impl ZzClawTermApp {
                 format,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Previewed {remote_path}");
+                job.detail =
+                    rust_i18n::t!("transferDetail.previewedDetail", remote_path = remote_path)
+                        .into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -133,9 +163,14 @@ impl ZzClawTermApp {
                 // (the user refreshed or closed the tab) is dropped.
                 self.transfer
                     .complete_encoded_preview_tab(&tab_id, generation, content, format);
-                self.transfer.browser.status = format!("previewed {remote_path}");
-                self.shell
-                    .set_status(format!("remote file preview ready: {remote_path}"));
+                self.transfer.browser.status =
+                    rust_i18n::t!("transferDetail.previewed", remote_path = remote_path)
+                        .into_owned();
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteFilePreviewReadyRemotePath",
+                    Ready,
+                    remote_path = remote_path
+                ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::PdfPageRendered {
                 tab_id,
@@ -144,7 +179,9 @@ impl ZzClawTermApp {
                 page,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Rendered PDF page {}", page_index + 1);
+                job.detail =
+                    rust_i18n::t!("transferDetail.renderedPdfPage", value = page_index + 1)
+                        .into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -168,7 +205,12 @@ impl ZzClawTermApp {
                 file,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Prepared AI action {action_name} for {remote_path}");
+                job.detail = rust_i18n::t!(
+                    "transferDetail.preparedAiActionFor",
+                    action_name = action_name,
+                    remote_path = remote_path
+                )
+                .into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -185,17 +227,31 @@ impl ZzClawTermApp {
                     self.set_ai_prompt_draft(prompt, cx);
                     self.ai.prepare_external_request(
                         request,
-                        format!(
-                            "Loaded {} byte(s) from {remote_path} for AI action {action_name}",
-                            file.size
-                        ),
-                        format!("AI file action ready: {action_name} ({action_id})"),
+                        rust_i18n::t!(
+                            "transferDetail.loadedByteSFromForAiAction",
+                            value = file.size,
+                            remote_path = remote_path,
+                            action_name = action_name
+                        )
+                        .into_owned(),
+                        rust_i18n::t!(
+                            "transferDetail.aiFileActionReady",
+                            action_name = action_name,
+                            action_id = action_id
+                        )
+                        .into_owned(),
                         true,
                     );
                     self.ensure_panel_open(NavItem::AiAssistant, cx);
-                    self.transfer.browser.status = format!("AI action ready for {remote_path}");
-                    self.shell.set_status(format!(
-                        "AI assistant opened for remote file: {remote_path}"
+                    self.transfer.browser.status = rust_i18n::t!(
+                        "fileTransfer.status.aiActionReadyForRemotePath",
+                        remote_path = remote_path
+                    )
+                    .into_owned();
+                    self.shell.set_operation(shell_status!(
+                        "fileTransfer.status.aiAssistantOpenedForRemoteFileRemotePath",
+                        Ready,
+                        remote_path = remote_path
                     ));
                 }
             }
@@ -206,7 +262,8 @@ impl ZzClawTermApp {
                 result,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Saved {remote_path}");
+                job.detail =
+                    rust_i18n::t!("transferDetail.saved", remote_path = remote_path).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -215,22 +272,31 @@ impl ZzClawTermApp {
                     .complete_editor_save_tab(&tab_id, generation, result)
                 {
                     self.shell.set_status(match outcome {
-                        TransferEditorSaveOutcome::Saved => {
-                            format!("remote text file saved: {remote_path}")
-                        }
+                        TransferEditorSaveOutcome::Saved => rust_i18n::t!(
+                            "fileTransfer.status.remoteTextFileSavedRemotePath",
+                            remote_path = remote_path
+                        )
+                        .into_owned(),
                         TransferEditorSaveOutcome::SavedWithWarning(backup_path) => {
                             t!("fileEditor.backupCleanupWarning", path = backup_path).to_string()
                         }
-                        TransferEditorSaveOutcome::Conflict => {
-                            format!("remote text save conflict: {remote_path}")
-                        }
-                        TransferEditorSaveOutcome::SavedAndClosed => {
-                            format!("remote text file saved and closed: {remote_path}")
-                        }
+                        TransferEditorSaveOutcome::Conflict => rust_i18n::t!(
+                            "fileTransfer.status.remoteTextSaveConflictRemotePath",
+                            remote_path = remote_path
+                        )
+                        .into_owned(),
+                        TransferEditorSaveOutcome::SavedAndClosed => rust_i18n::t!(
+                            "fileTransfer.status.remoteTextFileSavedAndClosedRemotePath",
+                            remote_path = remote_path
+                        )
+                        .into_owned(),
                     });
                 }
-                self.transfer.browser.status =
-                    format!("text editor save finished for {remote_path}");
+                self.transfer.browser.status = rust_i18n::t!(
+                    "fileTransfer.status.textEditorSaveFinishedForRemotePath",
+                    remote_path = remote_path
+                )
+                .into_owned();
             }
             _ => unreachable!("event routed to the wrong transfer domain"),
         }

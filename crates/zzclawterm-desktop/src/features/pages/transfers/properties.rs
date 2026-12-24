@@ -224,7 +224,8 @@ impl ZzClawTermApp {
                 remote_path: remote_display_path.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Loading properties for {remote_display_path}"),
+            detail: rust_i18n::t!("fileTransfer.loadingProperties", path = remote_display_path)
+                .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -233,8 +234,10 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.transfer
-            .set_browser_status(format!("Loading properties for {remote_display_path}"));
+        self.transfer.set_browser_status(
+            rust_i18n::t!("fileTransfer.loadingProperties", path = remote_display_path)
+                .into_owned(),
+        );
         let transfer_tx = self.transfer.transfer_event_sender();
         self.submit_transfer_blocking_job(
             "sftp-load-properties",
@@ -410,7 +413,11 @@ impl ZzClawTermApp {
                 parent_path: parent_path.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!("Updating properties for {remote_display_path}"),
+            detail: rust_i18n::t!(
+                "fileTransfer.updatingProperties",
+                path = remote_display_path
+            )
+            .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -419,8 +426,13 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.transfer
-            .set_browser_status(format!("Updating properties for {remote_display_path}"));
+        self.transfer.set_browser_status(
+            rust_i18n::t!(
+                "fileTransfer.updatingProperties",
+                path = remote_display_path
+            )
+            .into_owned(),
+        );
         let transfer_tx = self.transfer.transfer_event_sender();
         self.submit_transfer_blocking_job(
             "sftp-update-properties",

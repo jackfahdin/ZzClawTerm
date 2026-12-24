@@ -578,7 +578,11 @@ impl ZzClawTermApp {
         }
         if let Some((snapshot, error)) = effects.browser_navigation_rollback {
             self.restore_transfer_browser_navigation(snapshot);
-            self.transfer.browser.status = format!("directory load failed: {error}");
+            self.transfer.browser.status = rust_i18n::t!(
+                "fileTransfer.status.directoryLoadFailedError",
+                error = error
+            )
+            .into_owned();
             if self.transfer.browser.entries.is_empty() {
                 self.transfer.browser.error = Some(error);
             }

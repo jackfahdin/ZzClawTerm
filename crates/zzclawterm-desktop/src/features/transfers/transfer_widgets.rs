@@ -40,7 +40,7 @@ pub(in crate::features) fn format_transfer_progress(progress: &SftpTransferProgr
                 format_file_size(Some(total))
             )
         }
-        None => format!("{transferred} transferred"),
+        None => rust_i18n::t!("transferDetail.transferred", transferred = transferred).into_owned(),
     }
 }
 

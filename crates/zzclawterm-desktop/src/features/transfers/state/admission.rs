@@ -91,7 +91,7 @@ impl TransferAdmission {
         work: Box<dyn FnOnce() + Send>,
     ) {
         job.status = TransferJobStatus::Queued;
-        job.detail = "Queued".to_string();
+        job.detail = rust_i18n::t!("fileTransfer.queued").into_owned();
         self.order.push_back(job.id.clone());
         self.tasks.insert(
             job.id.clone(),
@@ -166,7 +166,7 @@ impl TransferAdmission {
                         // Remain non-retryable until the terminal event is consumed;
                         // otherwise that event could cancel a retry using the same id.
                         job.status = TransferJobStatus::Cancelling;
-                        job.detail = "Cancelling".to_string();
+                        job.detail = rust_i18n::t!("fileTransfer.cancelling").into_owned();
                         job.control = None;
                         let _ = task.tx.unbounded_send(TransferJobResult {
                             id: id.clone(),
@@ -237,7 +237,7 @@ impl TransferAdmission {
                 )
                 .to_string()
             } else {
-                "Transferring".to_string()
+                rust_i18n::t!("fileTransfer.transferring").into_owned()
             };
             if let Some(control) = &job.control {
                 control.resume();

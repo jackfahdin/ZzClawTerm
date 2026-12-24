@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::rc::Rc;
@@ -198,8 +199,11 @@ fn open_remote_file_editor_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &
         }
         Err(error) => {
             app.transfer.clear_editor_window_tracking();
-            app.shell
-                .set_status(format!("failed to open remote editor window: {error}"));
+            app.shell.set_operation(shell_status!(
+                "fileTransfer.status.failedToOpenRemoteEditorWindowError",
+                Attention,
+                error = error
+            ));
             cx.notify();
         }
     });

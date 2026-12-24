@@ -1,6 +1,7 @@
 use super::effects::{TransferEventContext, TransferEventEffects};
 use super::transfer_event_paths_match;
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::features::transfers::transfer_widgets::format_file_size;
 use crate::models::{
     TransferBrowserChildrenMenuStatus, TransferBrowserPathMenuKind, TransferBrowserPathMenuState,
@@ -31,7 +32,8 @@ impl ZzClawTermApp {
             })) => {
                 effects.browser_listing_completed = true;
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("{} item(s)", entries.len());
+                job.detail =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 self.transfer.set_remote_path(path.clone());
                 self.transfer.browser.path = path.clone();
                 self.transfer.browser.home_dir = if path == "/" {
@@ -56,7 +58,8 @@ impl ZzClawTermApp {
                     _ => (self.transfer.browser.path.clone(), None),
                 };
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("{} item(s)", entries.len());
+                job.detail =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 self.transfer.browser.path = listed_path;
                 self.transfer.browser.entries = Arc::new(entries.clone());
                 self.transfer.browser.loading = false;
@@ -96,8 +99,11 @@ impl ZzClawTermApp {
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
-                self.shell
-                    .set_status(format!("remote file list completed: {}", job.detail));
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteFileListCompleted",
+                    Ready,
+                    arg0 = job.detail
+                ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::TreeEntries(_))) => {}
             TransferJobEvent::Finished(Ok(TransferJobOutput::ChildEntries {
@@ -119,9 +125,10 @@ impl ZzClawTermApp {
                 });
                 job.status = TransferJobStatus::Completed;
                 job.detail = if entries.len() == 1 {
-                    "1 child directory".to_string()
+                    rust_i18n::t!("transferDetail.childDirectory").into_owned()
                 } else {
-                    format!("{} child directories", entries.len())
+                    rust_i18n::t!("transferDetail.childDirectories", value = entries.len())
+                        .into_owned()
                 };
                 job.entries = entries.clone();
                 job.summary = None;
@@ -150,19 +157,25 @@ impl ZzClawTermApp {
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::HomeDir(home_dir))) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Home {home_dir}");
+                job.detail = rust_i18n::t!("transferDetail.home", home_dir = home_dir).into_owned();
                 self.transfer.browser.home_dir = home_dir.clone();
                 self.transfer.browser.home_dir_pending = false;
                 // Metadata replies must not settle a directory request started afterwards.
                 if !self.transfer.browser.loading {
-                    self.transfer.browser.status =
-                        format!("remote home resolved: {}", truncate_preview(&home_dir, 72));
+                    self.transfer.browser.status = rust_i18n::t!(
+                        "fileTransfer.status.remoteHomeResolvedVariant",
+                        arg0 = truncate_preview(&home_dir, 72)
+                    )
+                    .into_owned();
                 }
                 job.entries.clear();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
-                self.shell.set_status("remote home resolved".to_string());
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteHomeResolved",
+                    Ready
+                ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::CwdSynced {
                 remote_path,
@@ -170,7 +183,8 @@ impl ZzClawTermApp {
             })) => {
                 effects.browser_listing_completed = true;
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Synced cwd {remote_path}");
+                job.detail = rust_i18n::t!("transferDetail.syncedCwd", remote_path = remote_path)
+                    .into_owned();
                 effects.remote_path_to_set = Some(remote_path.clone());
                 let path_changed = self.transfer.browser.path != remote_path;
                 let entries_changed = self.transfer.browser.entries.as_ref() != &entries;
@@ -193,7 +207,9 @@ impl ZzClawTermApp {
                 if was_loading || path_changed || entries_changed {
                     self.transfer.browser.loading = false;
                     self.transfer.browser.error = None;
-                    self.transfer.browser.status = format!("{} item(s)", entries.len());
+                    self.transfer.browser.status =
+                        rust_i18n::t!("fileExplorer.totalItems", count = entries.len())
+                            .into_owned();
                 } else {
                     // Redundant results must preserve selection and scroll state.
                     effects.dirty = false;
@@ -203,8 +219,10 @@ impl ZzClawTermApp {
                 job.progress = None;
                 job.control = None;
                 if was_loading || path_changed || entries_changed {
-                    self.shell
-                        .set_status("remote cwd sync completed".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "fileTransfer.status.remoteCwdSyncCompleted",
+                        Ready
+                    ));
                 }
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::Renamed {
@@ -214,10 +232,16 @@ impl ZzClawTermApp {
                 entries,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Renamed {old_path} -> {new_path}");
+                job.detail = rust_i18n::t!(
+                    "transferDetail.renamed",
+                    old_path = old_path,
+                    new_path = new_path
+                )
+                .into_owned();
                 self.transfer.browser.path = parent_path.clone();
                 self.transfer.browser.entries = Arc::new(entries.clone());
-                self.transfer.browser.status = format!("{} item(s)", entries.len());
+                self.transfer.browser.status =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 job.entries = entries;
                 job.summary = None;
                 job.progress = None;
@@ -232,8 +256,11 @@ impl ZzClawTermApp {
                     .selected_remote_paths
                     .insert(new_path.clone());
                 self.transfer.set_remote_path(new_path.clone());
-                self.shell.set_status(format!(
-                    "remote rename completed in {parent_path}: {new_path}"
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteRenameCompletedInParentPathNewPath",
+                    Ready,
+                    parent_path = parent_path,
+                    new_path = new_path
                 ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::Moved {
@@ -243,10 +270,16 @@ impl ZzClawTermApp {
                 entries,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Moved {old_path} -> {new_path}");
+                job.detail = rust_i18n::t!(
+                    "transferDetail.moved",
+                    old_path = old_path,
+                    new_path = new_path
+                )
+                .into_owned();
                 self.transfer.browser.path = parent_path.clone();
                 self.transfer.browser.entries = Arc::new(entries.clone());
-                self.transfer.browser.status = format!("{} item(s)", entries.len());
+                self.transfer.browser.status =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 job.entries = entries;
                 job.summary = None;
                 job.progress = None;
@@ -261,8 +294,11 @@ impl ZzClawTermApp {
                     .selected_remote_paths
                     .insert(new_path.clone());
                 self.transfer.set_remote_path(new_path.clone());
-                self.shell.set_status(format!(
-                    "remote move completed from {parent_path}: {new_path}"
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteMoveCompletedFromParentPathNewPath",
+                    Ready,
+                    parent_path = parent_path,
+                    new_path = new_path
                 ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::Deleted)) => {}
@@ -279,7 +315,9 @@ impl ZzClawTermApp {
                 entries,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("{} sent", format_file_size(Some(bytes)));
+                job.detail =
+                    rust_i18n::t!("transferDetail.sent", value = format_file_size(Some(bytes)))
+                        .into_owned();
                 // Keep the row's kind pointing at the resolved destination so a
                 // subsequent read shows where it actually landed.
                 job.kind = TransferJobKind::SendTo {
@@ -331,20 +369,28 @@ impl ZzClawTermApp {
                     &target_parent_path,
                     entries,
                 );
-                let staging_note = if used_local_staging { " (staged)" } else { "" };
-                self.transfer.browser.status = format!(
-                    "sent {} to {}{}",
-                    truncate_preview(&source_path, 48),
-                    truncate_preview(&target_path, 48),
-                    staging_note,
-                );
-                self.shell.set_status(format!(
-                    "remote send completed: {source_path} -> {target_path}{}{}",
-                    staging_note,
-                    if refreshed {
-                        " · target refreshed"
+                let staging_note = if used_local_staging {
+                    rust_i18n::t!("transferDetail.staged").into_owned()
+                } else {
+                    String::new()
+                };
+                self.transfer.browser.status = rust_i18n::t!(
+                    "transferDetail.sentTo",
+                    value = truncate_preview(&source_path, 48),
+                    value2 = truncate_preview(&target_path, 48),
+                    value3 = staging_note
+                )
+                .into_owned();
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteSendCompletedSourcePathTargetPath",
+                    Ready,
+                    source_path = source_path,
+                    target_path = target_path,
+                    arg0 = staging_note,
+                    arg1 = if refreshed {
+                        rust_i18n::t!("transferDetail.targetRefreshed").into_owned()
                     } else {
-                        ""
+                        String::new()
                     }
                 ));
             }
@@ -355,14 +401,16 @@ impl ZzClawTermApp {
                 open_after_create,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Created {remote_path}");
+                job.detail =
+                    rust_i18n::t!("transferDetail.created", remote_path = remote_path).into_owned();
                 self.transfer.browser.path = if open_after_create {
                     remote_path.clone()
                 } else {
                     parent_path.clone()
                 };
                 self.transfer.browser.entries = Arc::new(entries.clone());
-                self.transfer.browser.status = format!("{} item(s)", entries.len());
+                self.transfer.browser.status =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 job.entries = entries;
                 job.summary = None;
                 job.progress = None;
@@ -374,8 +422,11 @@ impl ZzClawTermApp {
                     .selected_remote_paths
                     .insert(remote_path.clone());
                 self.transfer.set_remote_path(remote_path.clone());
-                self.shell.set_status(format!(
-                    "remote directory created in {parent_path}: {remote_path}"
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteDirectoryCreatedInParentPathRemotePath",
+                    Ready,
+                    parent_path = parent_path,
+                    remote_path = remote_path
                 ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::CreatedFile {
@@ -385,10 +436,12 @@ impl ZzClawTermApp {
                 open_after_create: should_open,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Created {remote_path}");
+                job.detail =
+                    rust_i18n::t!("transferDetail.created", remote_path = remote_path).into_owned();
                 self.transfer.browser.path = parent_path.clone();
                 self.transfer.browser.entries = Arc::new(entries.clone());
-                self.transfer.browser.status = format!("{} item(s)", entries.len());
+                self.transfer.browser.status =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 job.entries = entries.clone();
                 job.summary = None;
                 job.progress = None;
@@ -400,8 +453,11 @@ impl ZzClawTermApp {
                     .selected_remote_paths
                     .insert(remote_path.clone());
                 self.transfer.set_remote_path(remote_path.clone());
-                self.shell.set_status(format!(
-                    "remote file created in {parent_path}: {remote_path}"
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteFileCreatedInParentPathRemotePath",
+                    Ready,
+                    parent_path = parent_path,
+                    remote_path = remote_path
                 ));
                 if should_open && job_session_id.as_deref() == self.session.active_id() {
                     effects.open_after_create = Some(
@@ -436,10 +492,16 @@ impl ZzClawTermApp {
                 entries,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("Linked {link_path} -> {target_path}");
+                job.detail = rust_i18n::t!(
+                    "transferDetail.linked",
+                    link_path = link_path,
+                    target_path = target_path
+                )
+                .into_owned();
                 self.transfer.browser.path = parent_path.clone();
                 self.transfer.browser.entries = Arc::new(entries.clone());
-                self.transfer.browser.status = format!("{} item(s)", entries.len());
+                self.transfer.browser.status =
+                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 job.entries = entries;
                 job.summary = None;
                 job.progress = None;
@@ -451,8 +513,11 @@ impl ZzClawTermApp {
                     .selected_remote_paths
                     .insert(link_path.clone());
                 self.transfer.set_remote_path(link_path.clone());
-                self.shell.set_status(format!(
-                    "remote symlink created in {parent_path}: {link_path}"
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteSymlinkCreatedInParentPathLinkPath",
+                    Ready,
+                    parent_path = parent_path,
+                    link_path = link_path
                 ));
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::Uploaded {
@@ -461,7 +526,11 @@ impl ZzClawTermApp {
                 entries,
             })) => {
                 job.status = TransferJobStatus::Completed;
-                job.detail = format!("{} uploaded", format_file_size(Some(summary.bytes)));
+                job.detail = rust_i18n::t!(
+                    "transferDetail.uploaded",
+                    value = format_file_size(Some(summary.bytes))
+                )
+                .into_owned();
                 job.progress = Some(SftpTransferProgress {
                     phase: None,
                     remote_path: summary.remote_path.clone(),
@@ -487,7 +556,9 @@ impl ZzClawTermApp {
                     effects.browser_listing_completed = true;
                     self.transfer.browser.path = parent_path.clone();
                     self.transfer.browser.entries = Arc::new(entries.clone());
-                    self.transfer.browser.status = format!("{} item(s)", entries.len());
+                    self.transfer.browser.status =
+                        rust_i18n::t!("fileExplorer.totalItems", count = entries.len())
+                            .into_owned();
                     self.transfer.browser.selected_remote_path = Some(summary.remote_path.clone());
                     self.transfer.browser.selected_remote_paths.clear();
                     self.transfer
@@ -501,9 +572,11 @@ impl ZzClawTermApp {
                 }
 
                 job.entries = entries;
-                self.shell.set_status(format!(
-                    "remote upload completed in {parent_path}: {}",
-                    job.detail
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteUploadCompletedInParentPath",
+                    Ready,
+                    parent_path = parent_path,
+                    arg0 = job.detail
                 ));
             }
             _ => unreachable!("event routed to the wrong transfer domain"),

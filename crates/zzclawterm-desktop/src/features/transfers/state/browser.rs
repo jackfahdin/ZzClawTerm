@@ -1,5 +1,13 @@
 //! SFTP browser navigation, selection, menu and column-layout transitions.
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::features) enum BrowserHistoryError {
+    Empty,
+    NoOlder,
+    NoNewer,
+    Unavailable,
+}
+
 use crate::models::transfer_ui::{browser_sort_column_label, browser_sort_direction_marker};
 use gpui::{Pixels, ScrollHandle, ScrollStrategy};
 use std::collections::{HashSet, VecDeque};
@@ -467,11 +475,12 @@ impl TransferFeatureState {
         self.browser
             .horizontal_scroll
             .set_offset(Default::default());
-        let status = format!(
-            "sorted by {} {}",
-            browser_sort_column_label(self.browser.sort_column).to_lowercase(),
-            browser_sort_direction_marker(self.browser.sort_direction)
-        );
+        let status = rust_i18n::t!(
+            "fileTransfer.status.sortedBy",
+            arg0 = browser_sort_column_label(self.browser.sort_column).to_lowercase(),
+            arg1 = browser_sort_direction_marker(self.browser.sort_direction)
+        )
+        .into_owned();
         self.browser.status = status.clone();
         status
     }
@@ -482,12 +491,14 @@ impl TransferFeatureState {
         self.browser.upload_menu = None;
         self.browser.path_draft = path;
         self.browser.path_editing = true;
-        self.browser.status = "editing remote directory path".to_string();
+        self.browser.status =
+            rust_i18n::t!("fileTransfer.status.editingRemoteDirectoryPath").into_owned();
     }
 
     pub(in crate::features) fn update_browser_path_draft(&mut self, path: String) {
         self.browser.path_draft = path;
-        self.browser.status = "editing remote directory path".to_string();
+        self.browser.status =
+            rust_i18n::t!("fileTransfer.status.editingRemoteDirectoryPath").into_owned();
     }
 
     pub(in crate::features) fn finish_browser_path_edit(&mut self) {
@@ -524,7 +535,7 @@ impl TransferFeatureState {
         self.browser.favorites_menu = None;
         self.browser.path_menu = None;
         self.browser.upload_menu = Some(menu);
-        self.browser.status = "upload menu opened".to_string();
+        self.browser.status = rust_i18n::t!("fileTransfer.status.uploadMenuOpened").into_owned();
     }
 
     pub(in crate::features) fn close_browser_upload_menu(&mut self) {
@@ -569,10 +580,11 @@ impl TransferFeatureState {
         self.browser.entries = cache.entries;
         self.browser.loading = false;
         self.browser.error = None;
-        self.browser.status = format!(
-            "restored cached directory · {} item(s)",
-            self.browser.entries.len()
-        );
+        self.browser.status = rust_i18n::t!(
+            "fileTransfer.status.restoredCachedDirectoryItemS",
+            arg0 = self.browser.entries.len()
+        )
+        .into_owned();
         self.browser.history = cache.history;
         self.browser.history_index = cache
             .history_index
@@ -602,9 +614,9 @@ impl TransferFeatureState {
         self.browser.loading = false;
         self.browser.error = None;
         self.browser.status = if browser_available {
-            "List a directory to browse files.".to_string()
+            rust_i18n::t!("fileTransfer.status.listADirectoryToBrowseFiles").into_owned()
         } else {
-            "Start a local or SSH session to browse files.".to_string()
+            rust_i18n::t!("fileTransfer.status.startALocalOrSSHSessionToBrowseFiles").into_owned()
         };
         self.browser.history.clear();
         self.browser.history_index = 0;
@@ -677,16 +689,16 @@ impl TransferFeatureState {
     pub(in crate::features) fn browser_history_destination(
         &mut self,
         delta: isize,
-    ) -> Result<String, &'static str> {
+    ) -> Result<String, BrowserHistoryError> {
         if self.browser.history.is_empty() {
-            return Err("directory history is empty");
+            return Err(BrowserHistoryError::Empty);
         }
         let next = self.browser.history_index as isize + delta;
         if next < 0 || next as usize >= self.browser.history.len() {
             return Err(if delta > 0 {
-                "no older directory history"
+                BrowserHistoryError::NoOlder
             } else {
-                "no newer directory history"
+                BrowserHistoryError::NoNewer
             });
         }
         self.browser.history_index = next as usize;
@@ -694,7 +706,7 @@ impl TransferFeatureState {
             .history
             .get(self.browser.history_index)
             .cloned()
-            .ok_or("directory history entry is unavailable")
+            .ok_or(BrowserHistoryError::Unavailable)
     }
 
     pub(in crate::features) fn record_browser_history(&mut self, path: String) {
@@ -1041,7 +1053,8 @@ impl TransferBrowserState {
         self.path_draft.clear();
         self.path_editing = false;
         self.completion.reset();
-        self.status = "remote directory path edit cancelled".to_string();
+        self.status =
+            rust_i18n::t!("fileTransfer.status.remoteDirectoryPathEditCancelled").into_owned();
     }
 
     fn start_column_resize(
@@ -1055,10 +1068,11 @@ impl TransferBrowserState {
             start_x: position_x,
             start_width,
         });
-        self.status = format!(
-            "resizing {} column",
-            browser_sort_column_label(column).to_lowercase()
-        );
+        self.status = rust_i18n::t!(
+            "fileTransfer.resizingColumn",
+            arg0 = browser_sort_column_label(column).to_lowercase()
+        )
+        .into_owned();
     }
 
     /// Returns false when no resize is in flight, so the caller can skip the redraw.
@@ -1075,10 +1089,12 @@ impl TransferBrowserState {
         }
         self.column_widths.set(state.column, next_width);
         let width = f32::from(self.column_widths.get(state.column)).round();
-        self.status = format!(
-            "{} column: {width}px",
-            browser_sort_column_label(state.column).to_lowercase()
-        );
+        self.status = rust_i18n::t!(
+            "fileTransfer.columnWidth",
+            arg0 = browser_sort_column_label(state.column).to_lowercase(),
+            width = width
+        )
+        .into_owned();
         true
     }
 
@@ -1087,7 +1103,7 @@ impl TransferBrowserState {
         if self.column_resize.take().is_none() {
             return false;
         }
-        self.status = "file column width updated".to_string();
+        self.status = rust_i18n::t!("fileTransfer.status.fileColumnWidthUpdated").into_owned();
         true
     }
 }

@@ -1,5 +1,6 @@
 use crate::features::ZzClawTermApp;
 use crate::features::session::UploadBatchDuplicateResolver;
+use crate::features::shell::status::shell_status;
 use crate::features::transfers::FileTransferSession;
 use crate::models::{TransferPathPromptKind, TransferPathPromptResult};
 use gpui::{Context, PathPromptOptions, Window};
@@ -66,8 +67,10 @@ impl ZzClawTermApp {
                     this.reset_text_input("settings.transfer.download-path", &path, cx);
                     this.save_transfer_settings("transfer download path saved", cx);
                 } else {
-                    this.shell
-                        .set_status("download path selection cancelled".to_string());
+                    this.shell.set_operation(shell_status!(
+                        "fileTransfer.status.downloadPathSelectionCancelled",
+                        Ready
+                    ));
                     cx.notify();
                 }
             });
@@ -98,8 +101,10 @@ impl ZzClawTermApp {
                     this.reset_text_input("settings.recording.path", &path, cx);
                     this.save_recording_settings(cx);
                 } else {
-                    this.shell
-                        .set_status("recording path selection cancelled".to_string());
+                    this.shell.set_operation(shell_status!(
+                        "fileTransfer.status.recordingPathSelectionCancelled",
+                        Running
+                    ));
                     cx.notify();
                 }
             });
@@ -133,8 +138,10 @@ impl ZzClawTermApp {
                     this.reset_text_input("settings.transfer.default-editor", &path, cx);
                     this.save_transfer_settings("transfer editor path saved", cx);
                 } else {
-                    this.shell
-                        .set_status("editor path selection cancelled".to_string());
+                    this.shell.set_operation(shell_status!(
+                        "fileTransfer.status.editorPathSelectionCancelled",
+                        Ready
+                    ));
                     cx.notify();
                 }
             });
@@ -153,8 +160,10 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn reveal_transfer_download_dir(&mut self, cx: &mut Context<Self>) {
         let Some(path) = self.resolved_transfer_download_dir() else {
-            self.shell
-                .set_status("cannot determine system download directory".to_string());
+            self.shell.set_operation(shell_status!(
+                "fileTransfer.status.cannotDetermineSystemDownloadDirectory",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -168,12 +177,17 @@ impl ZzClawTermApp {
                 match result {
                     Ok(path) => {
                         cx.reveal_path(&path);
-                        this.shell
-                            .set_status(format!("opened download directory {}", path.display()));
+                        this.shell.set_operation(shell_status!(
+                            "fileTransfer.status.openedDownloadDirectory",
+                            Ready,
+                            arg0 = path.display()
+                        ));
                     }
-                    Err(error) => this
-                        .shell
-                        .set_status(format!("failed to prepare download directory: {error}")),
+                    Err(error) => this.shell.set_operation(shell_status!(
+                        "fileTransfer.status.failedToPrepareDownloadDirectoryError",
+                        Attention,
+                        error = error
+                    )),
                 }
                 cx.notify();
             });
@@ -433,7 +447,7 @@ impl ZzClawTermApp {
         match result {
             TransferPathPromptResult::Selected(paths) => {
                 let Some(directory) = paths.into_iter().next() else {
-                    this.shell.set_status("path picker cancelled".to_string());
+                    this.shell.set_operation(shell_status!("fileTransfer.status.pathPickerCancelled", Ready));
                     return;
                 };
                 let total = remote_paths.len();
@@ -470,14 +484,14 @@ impl ZzClawTermApp {
                     );
                 }
                 this.shell
-                    .set_status(format!("{total} remote download job(s) started"));
+                    .set_operation(shell_status!("fileTransfer.status.totalRemoteDownloadJobSStarted", Ready, total = total));
                 this.transfer.browser.status =
-                    format!("Downloading {total} item(s) to {}", directory.display());
+                    rust_i18n::t!("fileTransfer.downloading", total = total, arg0 = directory.display()).into_owned();
             }
             TransferPathPromptResult::Cancelled => {
                 this.shell
-                    .set_status("download directory selection cancelled".to_string());
-                this.transfer.browser.status = "download selection cancelled".to_string();
+                    .set_operation(shell_status!("fileTransfer.status.downloadDirectorySelectionCancelled", Ready));
+                this.transfer.browser.status = rust_i18n::t!("fileTransfer.status.downloadSelectionCancelled").into_owned();
             }
             TransferPathPromptResult::Failed(_) => {
                 this.report_transfer_entry_error(
@@ -735,16 +749,19 @@ impl ZzClawTermApp {
         if session_id.as_deref() == self.session.active_id() {
             self.transfer.set_remote_path(remote_path.clone());
             self.transfer.browser.status = if total == 1 {
-                format!(
-                    "Uploading {} to {}",
-                    paths[0].display(),
-                    truncate_preview(&remote_path, 48)
+                rust_i18n::t!(
+                    "fileTransfer.uploading",
+                    arg0 = paths[0].display(),
+                    arg1 = truncate_preview(&remote_path, 48)
                 )
+                .into_owned()
             } else {
-                format!(
-                    "Uploading {total} items to {}",
-                    truncate_preview(&remote_path, 48)
+                rust_i18n::t!(
+                    "fileTransfer.status.uploadingTotalItemsTo",
+                    total = total,
+                    arg0 = truncate_preview(&remote_path, 48)
                 )
+                .into_owned()
             };
         }
         let session = FileTransferSession {

@@ -162,7 +162,11 @@ impl ZzClawTermApp {
                                                 snapshot.entries.len()
                                             )
                                         } else {
-                                            format!("{} item(s)", snapshot.entries.len())
+                                            rust_i18n::t!(
+                                                "fileExplorer.totalItems",
+                                                count = snapshot.entries.len()
+                                            )
+                                            .into_owned()
                                         };
                                     app.transfer.browser.error = snapshot.error.clone();
                                     if snapshot.error.is_some() && !snapshot.entries.is_empty() {

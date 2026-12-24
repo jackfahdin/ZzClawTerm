@@ -37,7 +37,7 @@ impl ZzClawTermApp {
             self.request_missing_expanded_tree_listings(cx);
         }
         self.shell.set_status(if outcome.errors.is_empty() {
-            format!("Deleted {} item(s)", outcome.deleted.len())
+            rust_i18n::t!("fileTransfer.deletedItems", arg0 = outcome.deleted.len()).into_owned()
         } else {
             format!(
                 "{}: {}",

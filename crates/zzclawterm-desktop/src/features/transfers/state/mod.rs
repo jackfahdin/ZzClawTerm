@@ -10,7 +10,7 @@ mod browser;
 mod clipboard;
 mod delete;
 mod privilege;
-pub(in crate::features) use browser::TransferSessionTransferBundle;
+pub(in crate::features) use browser::{BrowserHistoryError, TransferSessionTransferBundle};
 pub(in crate::features) use clipboard::TransferFileClipboard;
 pub(super) use delete::TransferDeleteOutcome;
 mod browser_logic;
@@ -874,7 +874,7 @@ impl TransferFeatureState {
                 && job.status == TransferJobStatus::Paused
             {
                 job.status = TransferJobStatus::Queued;
-                job.detail = "Queued".into();
+                job.detail = rust_i18n::t!("fileTransfer.queued").into_owned();
                 queued += 1;
             }
         }
@@ -2063,7 +2063,7 @@ impl TransferQueueState {
                 control.pause();
                 job.status = TransferJobStatus::Paused;
                 job.speed.reset();
-                job.detail = "Paused".to_string();
+                job.detail = rust_i18n::t!("fileTransfer.paused").into_owned();
                 changed += 1;
             }
         }
@@ -2080,7 +2080,7 @@ impl TransferQueueState {
                 control.resume();
                 job.status = TransferJobStatus::Running;
                 job.speed.reset();
-                job.detail = "Resuming".to_string();
+                job.detail = rust_i18n::t!("transferDetail.resuming").into_owned();
                 changed += 1;
             }
         }
@@ -2101,7 +2101,7 @@ impl TransferQueueState {
             {
                 control.cancel();
                 job.status = TransferJobStatus::Cancelling;
-                job.detail = "Cancelling".to_string();
+                job.detail = rust_i18n::t!("fileTransfer.cancelling").into_owned();
                 changed += 1;
             }
         }
