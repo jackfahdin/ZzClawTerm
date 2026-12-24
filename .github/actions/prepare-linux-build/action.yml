@@ -7,7 +7,11 @@ runs:
       shell: bash
       run: |
         # Avoid optimizing several large single-unit crates at the same time.
-        echo 'CARGO_BUILD_JOBS=2' >> "$GITHUB_ENV"
+        # The focal compatibility build compiles the generated i18n catalog and
+        # can exceed the hosted runner cgroup when two rustc processes overlap.
+        # Serialize release compilation; the extra wall time is preferable to
+        # a SIGKILL that leaves the release without a glibc231 artifact.
+        echo 'CARGO_BUILD_JOBS=1' >> "$GITHUB_ENV"
         echo 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' >> "$GITHUB_ENV"
         # The image already has a small swap file. Keep it and add headroom
         # for LLVM on this disposable runner only.

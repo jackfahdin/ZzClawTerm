@@ -96,8 +96,8 @@ def select(run: dict, workflow_id: int, artifacts: list[dict], jobs: list[dict],
                 if item["name"].startswith(("ZzClawTerm-", "provenance-"))]
     missing = missing_platforms(selected)
     if repair_sha and missing:
-        if run["head_sha"] != repair_sha or run.get("event") != "push":
-            raise ValueError("partial recovery requires the original tag push SHA")
+        if run["head_sha"] != repair_sha or run.get("event") not in {"push", "workflow_dispatch"}:
+            raise ValueError("partial recovery requires the original frozen release source SHA")
         if not selected:
             raise ValueError("no packages available for partial recovery")
         # Never discard partial uploads, expired packages or duplicate records.
