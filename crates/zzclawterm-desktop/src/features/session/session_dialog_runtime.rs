@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, Window};
@@ -29,8 +30,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(current_name) = self.session.tab_action_display_name(&target) else {
-            self.shell
-                .set_status("session no longer exists".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionNoLongerExists",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -45,7 +48,8 @@ impl ZzClawTermApp {
             TextInputSetup::placeholder(t!("tabCtx.renamePlaceholder")),
             cx,
         );
-        self.shell.set_status("rename tab opened".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.renameTabOpened", Ready));
         let handle = self.open_tracked_form_dialog(
             (
                 t!("tabCtx.renameTitle").to_string(),
@@ -127,7 +131,8 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_rename_session(&mut self, cx: &mut Context<Self>) {
         self.session.dialogs.cancel_rename();
         self.forget_text_inputs("session.rename");
-        self.shell.set_status("rename tab cancelled".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.renameTabCancelled", Ready));
         cx.notify();
     }
 
@@ -143,7 +148,8 @@ impl ZzClawTermApp {
         }
         let (target, trimmed) = match self.session.dialogs.take_rename_submission() {
             RenameSessionSubmission::Inactive => {
-                self.shell.set_status("no tab rename is active".to_string());
+                self.shell
+                    .set_operation(shell_status!("sessionStatus.noTabRenameIsActive", Ready));
                 cx.notify();
                 return true;
             }
@@ -157,7 +163,11 @@ impl ZzClawTermApp {
         };
         self.forget_text_inputs("session.rename");
         if self.session.rename_tab_target(&target, trimmed.clone()) {
-            self.shell.set_status(format!("renamed tab to {trimmed}"));
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.renamedTabTo",
+                Ready,
+                trimmed = trimmed
+            ));
         } else {
             self.shell.set_status("tab no longer exists".to_string());
         }
@@ -183,11 +193,13 @@ impl ZzClawTermApp {
             self.shell.set_status(
                 match action {
                     StartupCommandAction::Duplicate => {
-                        "select a session before duplicating with a command"
+                        rust_i18n::t!("sessionStatus.selectASessionBeforeDuplicatingWithACommand")
+                            .into_owned()
                     }
-                    StartupCommandAction::Multiplex => {
-                        "select an SSH session before multiplexing with a command"
-                    }
+                    StartupCommandAction::Multiplex => rust_i18n::t!(
+                        "sessionStatus.selectAnSshSessionBeforeMultiplexingWithACommand"
+                    )
+                    .into_owned(),
                 }
                 .to_string(),
             );
@@ -204,7 +216,7 @@ impl ZzClawTermApp {
                 })
         {
             self.shell
-                .set_status("active session is not SSH".to_string());
+                .set_operation(shell_status!("sessionStatus.activeSessionIsNotSsh", Ready));
             cx.notify();
             return;
         }
@@ -258,8 +270,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> bool {
         let Some((action, startup_command)) = self.session.dialogs.take_startup_command() else {
-            self.shell
-                .set_status("startup command cannot be empty".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.startupCommandCannotBeEmpty",
+                Attention
+            ));
             cx.notify();
             return false;
         };
@@ -338,7 +352,11 @@ impl ZzClawTermApp {
                         "failed to persist session monitoring asset snapshot"
                     );
                     this.settings.update_store_status(
-                        format!("failed to save monitoring snapshot: {error}"),
+                        rust_i18n::t!(
+                            "sessionStatus.failedToSaveMonitoringSnapshot",
+                            error = error
+                        )
+                        .into_owned(),
                         false,
                     );
                     cx.notify();

@@ -1,6 +1,7 @@
 use super::errors::format_rdp_error;
 use crate::features::ZzClawTermApp;
 use crate::features::shell::status::ShellStatus;
+use crate::features::shell::status::shell_status;
 use gpui::Bounds;
 use gpui::Context;
 use gpui::Modifiers;
@@ -234,9 +235,10 @@ impl ZzClawTermApp {
             .get(session_id)
             .is_some_and(|session| matches!(session.state, RemoteDesktopViewState::Connected))
         {
-            self.shell.set_status(
-                "Remote desktop text input is unavailable while disconnected".to_string(),
-            );
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.remoteDesktopTextInputIsUnavailableWhileDisconnected",
+                Attention
+            ));
             return false;
         }
         let is_vnc = self.session.metadata(session_id).is_some_and(|metadata| {

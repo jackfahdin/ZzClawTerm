@@ -552,7 +552,9 @@ fn xymodem_job_failure(error: XymodemError) -> XymodemJobFailure {
         XymodemError::NoFiles => t!("terminalCtx.xymodemNoFiles"),
         XymodemError::InvalidFilename => t!("terminalCtx.xymodemInvalidFilename"),
         XymodemError::OpenFailed => t!("terminalCtx.xymodemOpenFailed"),
-        XymodemError::WriteFailed => "Unable to write transfer data".into(),
+        XymodemError::WriteFailed => {
+            rust_i18n::t!("sessionStatus.unableToWriteTransferData")
+        }
         XymodemError::ReadFailed => t!("terminalCtx.xymodemReadFailed"),
         XymodemError::SizeOverflow => t!("terminalCtx.xymodemSizeOverflow"),
         XymodemError::TimedOut => t!("terminalCtx.xymodemTimedOut"),

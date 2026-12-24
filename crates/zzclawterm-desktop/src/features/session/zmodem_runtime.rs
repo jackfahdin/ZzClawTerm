@@ -1,5 +1,6 @@
 use crate::features::ZzClawTermApp;
 use crate::features::formatting::short_id;
+use crate::features::shell::status::shell_status;
 use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
     TransferJobStatus,
@@ -271,15 +272,19 @@ impl ZzClawTermApp {
             return;
         }
         if self.session.is_disconnected(&session_id) {
-            self.shell
-                .set_status("session disconnected — reconnect before ZMODEM upload".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionDisconnectedReconnectBeforeZmodemUpload",
+                Ready
+            ));
             cx.notify();
             return;
         }
         let state = self.zmodem_state_mut(&session_id);
         if state.worker.is_some() {
-            self.shell
-                .set_status("ZMODEM transfer already active".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.zmodemTransferAlreadyActive",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -322,10 +327,12 @@ impl ZzClawTermApp {
                 remote_dir: remote_dir.clone(),
             },
             status: TransferJobStatus::Running,
-            detail: format!(
-                "Probing remote conflicts in {remote_dir} ({} file(s))",
-                files.len()
-            ),
+            detail: rust_i18n::t!(
+                "sessionStatus.probingRemoteConflictsInFileS",
+                remote_dir = remote_dir,
+                value = files.len()
+            )
+            .into_owned(),
             created_at_ms: TransferJobState::now_ms(),
             display_name: String::new(),
             entries: Vec::new(),
@@ -334,9 +341,10 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.shell.set_status(format!(
-            "ZMODEM preparing upload ({} file(s)) — probing remote conflicts",
-            files.len()
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.zmodemPreparingUploadFileSProbingRemoteConflicts",
+            Attention,
+            value = files.len()
         ));
         let transfer_tx = self.transfer.transfer_event_sender();
         let probe_session_id = session_id.clone();
@@ -386,22 +394,29 @@ impl ZzClawTermApp {
         }
         if files.is_empty() {
             self.shell.set_status(
-                "ZMODEM upload cancelled — no files remaining after conflict resolution"
-                    .to_string(),
+                rust_i18n::t!(
+                    "sessionStatus.zmodemUploadCancelledNoFilesRemainingAfterConflictResolution"
+                )
+                .into_owned()
+                .to_string(),
             );
             cx.notify();
             return;
         }
         if self.session.is_disconnected(&session_id) {
-            self.shell
-                .set_status("session disconnected — reconnect before ZMODEM upload".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionDisconnectedReconnectBeforeZmodemUpload",
+                Ready
+            ));
             cx.notify();
             return;
         }
         let state = self.zmodem_state_mut(&session_id);
         if state.worker.is_some() {
-            self.shell
-                .set_status("ZMODEM transfer already active".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.zmodemTransferAlreadyActive",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -411,15 +426,19 @@ impl ZzClawTermApp {
         let cmd = zzclawterm_transport::zmodem::receive_command(overwrite);
         match self.write_session_input_recorded(&session_id, &cmd) {
             Ok(()) => {
-                self.shell.set_status(format!(
-                    "ZMODEM upload prepared ({} file(s)) — waiting for remote rz",
-                    files.len()
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.zmodemUploadPreparedFileSWaitingForRemoteRz",
+                    Ready,
+                    value = files.len()
                 ));
             }
             Err(error) => {
                 self.zmodem_state_mut(&session_id).pending_upload = None;
-                self.shell
-                    .set_status(format!("ZMODEM upload failed to start: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.zmodemUploadFailedToStart",
+                    Attention,
+                    error = error
+                ));
             }
         }
         cx.notify();
@@ -660,11 +679,15 @@ impl ZzClawTermApp {
                 // Surface detection event status before opening a path picker.
                 self.shell.set_status(match direction {
                     ZmodemDirection::Upload if prompt_for_upload => {
-                        "ZMODEM upload detected — choose local files".to_string()
+                        rust_i18n::t!("sessionStatus.zmodemUploadDetectedChooseLocalFiles")
+                            .into_owned()
                     }
-                    ZmodemDirection::Upload => "ZMODEM upload detected".to_string(),
+                    ZmodemDirection::Upload => {
+                        rust_i18n::t!("sessionStatus.zmodemUploadDetected").into_owned()
+                    }
                     ZmodemDirection::Download => {
-                        "ZMODEM download detected — choose save folder".to_string()
+                        rust_i18n::t!("sessionStatus.zmodemDownloadDetectedChooseSaveFolder")
+                            .into_owned()
                     }
                 });
                 match direction {
@@ -756,8 +779,11 @@ impl ZzClawTermApp {
             match action {
                 ZmodemAction::SendToRemote(bytes) => {
                     if let Err(error) = self.write_session_protocol_response(session_id, &bytes) {
-                        self.shell
-                            .set_status(format!("ZMODEM write failed: {error}"));
+                        self.shell.set_operation(shell_status!(
+                            "sessionStatus.zmodemWriteFailed",
+                            Attention,
+                            error = error
+                        ));
                         root_chrome_dirty = true;
                     }
                 }
@@ -778,8 +804,12 @@ impl ZzClawTermApp {
         match event {
             ZmodemEvent::Detected { direction } => {
                 self.shell.set_status(match direction {
-                    ZmodemDirection::Upload => "ZMODEM upload in progress".to_string(),
-                    ZmodemDirection::Download => "ZMODEM download in progress".to_string(),
+                    ZmodemDirection::Upload => {
+                        rust_i18n::t!("sessionStatus.zmodemUploadInProgress").into_owned()
+                    }
+                    ZmodemDirection::Download => {
+                        rust_i18n::t!("sessionStatus.zmodemDownloadInProgress").into_owned()
+                    }
                 });
             }
             ZmodemEvent::Progress {
@@ -797,12 +827,22 @@ impl ZzClawTermApp {
                     .checked_div(total_size)
                     .map(|pct| pct.min(100))
                 {
-                    self.shell.set_status(format!(
-                        "ZMODEM {dir} {file_name}: {pct}% ({bytes_transferred}/{total_size})"
+                    self.shell.set_operation(shell_status!(
+                        "sessionStatus.zmodemProgress",
+                        Ready,
+                        dir = dir,
+                        file_name = file_name,
+                        pct = pct,
+                        bytes_transferred = bytes_transferred,
+                        total_size = total_size
                     ));
                 } else {
-                    self.shell.set_status(format!(
-                        "ZMODEM {dir} {file_name}: {bytes_transferred} bytes"
+                    self.shell.set_operation(shell_status!(
+                        "sessionStatus.zmodemBytes",
+                        Ready,
+                        dir = dir,
+                        file_name = file_name,
+                        bytes_transferred = bytes_transferred
                     ));
                 }
                 self.upsert_zmodem_transfer_job(
@@ -824,11 +864,15 @@ impl ZzClawTermApp {
                 file_count,
             } => {
                 let dir = match direction {
-                    ZmodemDirection::Upload => "upload",
-                    ZmodemDirection::Download => "download",
+                    ZmodemDirection::Upload => rust_i18n::t!("zmodem.directionUpload"),
+                    ZmodemDirection::Download => rust_i18n::t!("zmodem.directionDownload"),
                 };
-                self.shell.set_status(format!(
-                    "ZMODEM {dir} complete ({file_count} file(s)) [{session_id}]"
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.zmodemCompleteFileS",
+                    Ready,
+                    dir = dir,
+                    file_count = file_count,
+                    session_id = session_id
                 ));
                 // Surface completion in the top-right notification stack; the
                 // transfer queue row alone is easy to miss when it is collapsed.
@@ -871,7 +915,11 @@ impl ZzClawTermApp {
                         false,
                     );
                 } else {
-                    self.shell.set_status(format!("ZMODEM failed: {reason}"));
+                    self.shell.set_operation(shell_status!(
+                        "sessionStatus.zmodemFailed",
+                        Attention,
+                        reason = reason
+                    ));
                     self.notify_background_operation(
                         "zmodem-transfer-failed",
                         zzclawterm_ui::notification::ZzClawNotificationKind::Error,
@@ -1001,7 +1049,8 @@ impl ZzClawTermApp {
                     (bytes_transferred as f64 / total_size as f64 * 100.).clamp(0., 100.)
                 )
             } else {
-                format!("{bytes_transferred} bytes")
+                rust_i18n::t!("sessionStatus.bytes", bytes_transferred = bytes_transferred)
+                    .into_owned()
             };
             if completed {
                 job.status = TransferJobStatus::Completed;
@@ -1025,14 +1074,14 @@ impl ZzClawTermApp {
             TransferJobStatus::Running
         };
         let detail = fail_reason
-            .map(|reason| format!("Failed: {reason}"))
+            .map(|reason| rust_i18n::t!("sessionStatus.failed", reason = reason).into_owned())
             .unwrap_or_else(|| {
                 if completed {
                     rust_i18n::t!("fileTransfer.completed").to_string()
                 } else if cancelling {
                     rust_i18n::t!("fileTransfer.cancelling").to_string()
                 } else {
-                    format!("Transferring {file_name}")
+                    rust_i18n::t!("sessionStatus.transferring", file_name = file_name).into_owned()
                 }
             });
         self.transfer.enqueue_transfer_job(TransferJobState {

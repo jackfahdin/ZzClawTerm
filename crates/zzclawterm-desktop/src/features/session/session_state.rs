@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::borrow::Cow;
@@ -16,7 +17,7 @@ impl ZzClawTermApp {
         let endpoint = self
             .session
             .endpoint(session_id)
-            .unwrap_or_else(|| "unknown endpoint".to_string());
+            .unwrap_or_else(|| rust_i18n::t!("sessionStatus.unknownEndpoint").into_owned());
         Some(format!(
             "{} · {} · {} · {}x{} · {}",
             name,
@@ -38,7 +39,7 @@ impl ZzClawTermApp {
         let endpoint = self
             .session
             .endpoint(session_id)
-            .unwrap_or_else(|| "unknown endpoint".to_string());
+            .unwrap_or_else(|| rust_i18n::t!("sessionStatus.unknownEndpoint").into_owned());
 
         let mut details = vec![
             (t!("sessionInfo.name"), name),
@@ -525,8 +526,10 @@ impl ZzClawTermApp {
         let known = self.session.has_session(&session_id);
         let disconnected = self.session.is_disconnected(&session_id);
         if !known && !disconnected {
-            self.shell
-                .set_status("session no longer exists".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionNoLongerExists",
+                Attention
+            ));
             self.remove_session_state(&session_id, cx);
             cx.notify();
             return;
@@ -543,9 +546,9 @@ impl ZzClawTermApp {
         let disconnected = self.session.is_disconnected(&focus_id) || disconnected;
         self.activate_session_id_with_surface_sync(&focus_id, cx);
         self.shell.set_status(if disconnected {
-            format!("disconnected {}", short_id(&focus_id))
+            rust_i18n::t!("sessionStatus.disconnected", value = short_id(&focus_id)).into_owned()
         } else {
-            format!("active {}", short_id(&focus_id))
+            rust_i18n::t!("sessionStatus.active", value = short_id(&focus_id)).into_owned()
         });
         self.shell.select_nav(NavItem::Workspace);
         cx.notify();
@@ -616,7 +619,8 @@ impl ZzClawTermApp {
             return;
         }
         self.session.dialogs.open_tab_actions(tab_root, anchor);
-        self.shell.set_status("tab actions opened".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.tabActionsOpened", Ready));
         window.focus(self.session.dialogs.tab_actions_focus(), cx);
         cx.notify();
     }
@@ -635,7 +639,8 @@ impl ZzClawTermApp {
             })
             .detach();
         }
-        self.shell.set_status("tab actions closed".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.tabActionsClosed", Ready));
         cx.notify();
     }
 
@@ -645,8 +650,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(name) = self.session.display_name(session_id) else {
-            self.shell
-                .set_status("active session name is unavailable".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.activeSessionNameIsUnavailable",
+                Attention
+            ));
             self.notify_operation(
                 "copy-session-name",
                 zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
@@ -657,14 +664,18 @@ impl ZzClawTermApp {
             return;
         };
         self.copy_text_with_feedback("copy-session-name", name.clone(), cx);
-        self.shell.set_status(format!("copied tab name '{name}'"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.copiedTabName",
+            Ready,
+            name = name
+        ));
         cx.notify();
     }
 
     pub(in crate::features) fn copy_active_session_ssh_host(&mut self, cx: &mut Context<Self>) {
         let Some(session_id) = self.session.active_id() else {
             self.shell
-                .set_status("no active SSH host to copy".to_string());
+                .set_operation(shell_status!("sessionStatus.noActiveSshHostToCopy", Ready));
             self.notify_operation(
                 "copy-session-host",
                 zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
@@ -676,7 +687,7 @@ impl ZzClawTermApp {
         };
         let Some(host) = self.session.ssh_host(session_id) else {
             self.shell
-                .set_status("active session is not SSH".to_string());
+                .set_operation(shell_status!("sessionStatus.activeSessionIsNotSsh", Ready));
             self.notify_operation(
                 "copy-session-host",
                 zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
@@ -687,7 +698,11 @@ impl ZzClawTermApp {
             return;
         };
         self.copy_text_with_feedback("copy-session-host", host.clone(), cx);
-        self.shell.set_status(format!("copied SSH host '{host}'"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.copiedSshHost",
+            Ready,
+            host = host
+        ));
         cx.notify();
     }
 
@@ -697,14 +712,15 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.session.active_id().is_none() {
-            self.shell.set_status("no active session info".to_string());
+            self.shell
+                .set_operation(shell_status!("sessionStatus.noActiveSessionInfo", Ready));
             cx.notify();
             return;
         }
         self.session.dialogs.open_session_info();
         self.shell.set_status(
             self.active_session_info_line()
-                .unwrap_or_else(|| "session info opened".to_string()),
+                .unwrap_or_else(|| rust_i18n::t!("sessionStatus.sessionInfoOpened").into_owned()),
         );
         window.focus(self.session.dialogs.session_info_focus(), cx);
         cx.notify();
@@ -712,14 +728,17 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn close_active_session_info(&mut self, cx: &mut Context<Self>) {
         self.session.dialogs.close_session_info();
-        self.shell.set_status("session info closed".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.sessionInfoClosed", Ready));
         cx.notify();
     }
 
     pub(in crate::features) fn copy_active_session_info(&mut self, cx: &mut Context<Self>) {
         let Some(details) = self.active_session_info_details() else {
-            self.shell
-                .set_status("no active session info to copy".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.noActiveSessionInfoToCopy",
+                Ready
+            ));
             self.notify_operation(
                 "copy-session-info",
                 zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
@@ -741,13 +760,15 @@ impl ZzClawTermApp {
             .collect::<Vec<_>>()
             .join("\n");
         self.copy_text_with_feedback("copy-session-info", text, cx);
-        self.shell.set_status("copied session info".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.copiedSessionInfo", Ready));
         cx.notify();
     }
 
     pub(in crate::features) fn close_tab_color_picker(&mut self, cx: &mut Context<Self>) {
         self.session.dialogs.close_color_picker();
-        self.shell.set_status("tab color picker closed".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.tabColorPickerClosed", Ready));
         cx.notify();
     }
 
@@ -757,17 +778,19 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(session_id) = self.session.active_id_owned() else {
-            self.shell
-                .set_status("no active session color to set".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.noActiveSessionColorToSet",
+                Ready
+            ));
             cx.notify();
             return;
         };
         let tab_root = self.tab_root_for_session(&session_id);
         self.session.set_tab_color(&tab_root, color);
         self.shell.set_status(if color.is_some() {
-            "tab color updated".to_string()
+            rust_i18n::t!("sessionStatus.tabColorUpdated").into_owned()
         } else {
-            "tab color reset".to_string()
+            rust_i18n::t!("sessionStatus.tabColorReset").into_owned()
         });
         self.session.dialogs.close_color_picker();
         self.persist_open_tabs();

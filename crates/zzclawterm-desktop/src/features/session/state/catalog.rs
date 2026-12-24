@@ -196,30 +196,39 @@ impl SessionFeatureState {
             .flatten()
     }
 
-    pub(crate) fn can_transfer_sessions(&self, session_ids: &[String]) -> Result<(), &'static str> {
+    pub(crate) fn can_transfer_sessions(&self, session_ids: &[String]) -> Result<(), String> {
         if session_ids
             .iter()
             .any(|id| self.encoding_change_is_pending(id))
         {
-            return Err("wait for the terminal encoding change to finish");
+            return Err(rust_i18n::t!("sessionStatus.waitEncoding").into_owned());
         }
         if self.start.has_pending() {
-            return Err("wait for the session connection attempt to finish");
+            return Err(
+                rust_i18n::t!("sessionStatus.waitForTheSessionConnectionAttemptToFinish")
+                    .into_owned(),
+            );
         }
         if self.prompts.has_blocking_prompt() {
-            return Err("finish the active authentication or security prompt first");
+            return Err(rust_i18n::t!(
+                "sessionStatus.finishTheActiveAuthenticationOrSecurityPromptFirst"
+            )
+            .into_owned());
         }
         if session_ids
             .iter()
             .any(|session_id| self.busy_actions.contains_key(session_id))
         {
-            return Err("wait for the active session operation to finish");
+            return Err(
+                rust_i18n::t!("sessionStatus.waitForTheActiveSessionOperationToFinish")
+                    .into_owned(),
+            );
         }
         if session_ids
             .iter()
             .any(|session_id| !self.metadata.contains_key(session_id))
         {
-            return Err("the tab no longer exists");
+            return Err(rust_i18n::t!("sessionStatus.theTabNoLongerExists").into_owned());
         }
         Ok(())
     }
@@ -1024,12 +1033,14 @@ impl SessionFeatureState {
             lines.push(address);
         }
         if self.is_disconnected(session_id) {
-            lines.push("Disconnected — press Enter to reconnect".to_string());
+            lines.push(
+                rust_i18n::t!("sessionStatus.disconnectedPressEnterToReconnect").into_owned(),
+            );
         }
         if let Some(cwd) = self.cwd(session_id)
             && !cwd.trim().is_empty()
         {
-            lines.push(format!("cwd {cwd}"));
+            lines.push(rust_i18n::t!("sessionStatus.cwd", cwd = cwd).into_owned());
         }
         lines
     }

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::sync::Arc;
@@ -29,7 +30,8 @@ impl ZzClawTermApp {
     ) {
         self.session.dialogs.open_temporary_ssh_link();
         self.forget_text_inputs("temporary-ssh.");
-        self.shell.set_status("temporary link opened".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.temporaryLinkOpened", Ready));
         self.open_form_dialog(
             (
                 t!("temporarySsh.title").to_string(),
@@ -52,7 +54,7 @@ impl ZzClawTermApp {
             self.sync_android_discovery();
         }
         self.shell
-            .set_status("temporary link cancelled".to_string());
+            .set_operation(shell_status!("sessionStatus.temporaryLinkCancelled", Ready));
         cx.notify();
     }
 
@@ -275,8 +277,10 @@ impl ZzClawTermApp {
                 self.session
                     .dialogs
                     .reject_temporary_ssh_link(error.locale_key());
-                self.shell
-                    .set_status("temporary SSH link is invalid".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.temporarySshLinkIsInvalid",
+                    Attention
+                ));
                 cx.notify();
                 return false;
             }
@@ -302,8 +306,10 @@ impl ZzClawTermApp {
                     self.session
                         .dialogs
                         .reject_temporary_ssh_link(error.locale_key());
-                    self.shell
-                        .set_status("temporary Telnet link is invalid".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "sessionStatus.temporaryTelnetLinkIsInvalid",
+                        Attention
+                    ));
                     cx.notify();
                     return false;
                 }
@@ -359,8 +365,10 @@ impl ZzClawTermApp {
                 self.session
                     .dialogs
                     .reject_temporary_ssh_link(error.locale_key());
-                self.shell
-                    .set_status("temporary serial link is invalid".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.temporarySerialLinkIsInvalid",
+                    Attention
+                ));
                 cx.notify();
                 return false;
             }

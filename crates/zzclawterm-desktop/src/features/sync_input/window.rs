@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::rc::Rc;
 
 use gpui::{
@@ -176,7 +177,8 @@ fn open_sync_groups_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
         match result {
             Ok(handle) => {
                 app.sync_input.window.finish_open(handle);
-                app.shell.set_status("sync groups opened".to_string());
+                app.shell
+                    .set_operation(shell_status!("statusMessages.syncGroupsOpened", Ready));
             }
             Err(error) => {
                 app.close_sync_groups(cx);

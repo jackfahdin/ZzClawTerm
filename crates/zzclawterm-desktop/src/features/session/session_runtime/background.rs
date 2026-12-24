@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -166,9 +167,10 @@ impl ZzClawTermApp {
         let Some(pending) = self.session.start.close_pending(&request_id) else {
             return;
         };
-        self.shell.set_status(format!(
-            "cancelled connection {}",
-            pending_session_start_display_name(&pending)
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.cancelledConnection",
+            Ready,
+            value = pending_session_start_display_name(&pending)
         ));
         self.settle_session_start_tab_placements_if_idle();
         self.wake_startup_restore_after_preparation(cx);
@@ -200,9 +202,10 @@ impl ZzClawTermApp {
         if !self.session.start.has_failed() {
             self.shell.clear_last_connect_failure();
         }
-        self.shell.set_status(format!(
-            "closed failed connection {}",
-            failed_session_start_display_name(&failed)
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.closedFailedConnection",
+            Attention,
+            value = failed_session_start_display_name(&failed)
         ));
         self.settle_session_start_tab_placements_if_idle();
         self.wake_startup_restore_after_preparation(cx);
@@ -436,7 +439,11 @@ impl ZzClawTermApp {
                 status_message: if kind == zzclawterm_transport::SessionKind::AdbShell {
                     rust_i18n::t!("android.connecting", name = connection_name).into_owned()
                 } else {
-                    format!("connecting to {connection_name}")
+                    rust_i18n::t!(
+                        "sessionStatus.connectingTo",
+                        connection_name = connection_name
+                    )
+                    .into_owned()
                 },
                 append_start_log: true,
             },
@@ -648,7 +655,11 @@ impl ZzClawTermApp {
                 reconnect_session_id,
                 workspace_split,
                 tab_placement,
-                status_message: format!("connecting to {connection_name}"),
+                status_message: rust_i18n::t!(
+                    "sessionStatus.connectingTo",
+                    connection_name = connection_name
+                )
+                .into_owned(),
                 append_start_log: true,
             },
             cx,
@@ -802,7 +813,11 @@ impl ZzClawTermApp {
                 reconnect_session_id,
                 workspace_split,
                 tab_placement,
-                status_message: format!("multiplexing SSH session {connection_name}"),
+                status_message: rust_i18n::t!(
+                    "sessionStatus.multiplexingSshSession",
+                    connection_name = connection_name
+                )
+                .into_owned(),
                 append_start_log: false,
             },
             cx,
@@ -854,13 +869,16 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn send_probe_command(&mut self, cx: &mut Context<Self>) {
         let Some(session_id) = self.session.active_id_owned() else {
-            self.shell.set_status("start a session first".to_string());
+            self.shell
+                .set_operation(shell_status!("sessionStatus.startASessionFirst", Ready));
             cx.notify();
             return;
         };
         if self.session.is_disconnected(&session_id) {
-            self.shell
-                .set_status("session disconnected — reconnect before probing".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionDisconnectedReconnectBeforeProbing",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -872,10 +890,15 @@ impl ZzClawTermApp {
         };
         match self.write_session_input_recorded(&session_id, command.as_bytes()) {
             Ok(()) => {
-                self.shell.set_status("probe command sent".to_string());
+                self.shell
+                    .set_operation(shell_status!("sessionStatus.probeCommandSent", Ready));
             }
             Err(error) => {
-                self.shell.set_status(format!("write failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.writeFailed",
+                    Attention,
+                    error = error
+                ));
             }
         }
         cx.notify();
@@ -1220,11 +1243,12 @@ impl ZzClawTermApp {
                 self.shell.set_status(if kind == SessionKind::AdbShell {
                     rust_i18n::t!("android.connected", name = event.connection_name).into_owned()
                 } else {
-                    format!(
-                        "running {} · {}",
-                        short_id(&session_id),
-                        event.connection_name
+                    rust_i18n::t!(
+                        "sessionStatus.running",
+                        value = short_id(&session_id),
+                        value2 = event.connection_name
                     )
+                    .into_owned()
                 });
                 // Do not append local log text through the full terminal decode path
                 // on connect success — that competes with the first SSH/PTY frames.
@@ -1311,7 +1335,12 @@ impl ZzClawTermApp {
                     )
                     .into_owned()
                 } else {
-                    format!("failed to start {connection_name}: {error}")
+                    rust_i18n::t!(
+                        "sessionStatus.failedToStart",
+                        connection_name = connection_name,
+                        error = error
+                    )
+                    .into_owned()
                 });
                 self.shell.select_nav(NavItem::Workspace);
                 let request_to_ui_duration = requested_at
@@ -1379,7 +1408,7 @@ impl ZzClawTermApp {
                 .set_status(if completion.kind == SessionKind::AdbShell {
                     format!("{}: {error}", rust_i18n::t!("terminal.reconnectFailed"))
                 } else {
-                    format!("reconnect failed: {error}")
+                    rust_i18n::t!("sessionStatus.reconnectFailed", error = error).into_owned()
                 });
             cx.notify();
             return true;
@@ -1414,11 +1443,12 @@ impl ZzClawTermApp {
             .set_status(if completion.kind == SessionKind::AdbShell {
                 rust_i18n::t!("android.connected", name = completion.connection_name).into_owned()
             } else {
-                format!(
-                    "running {} · {}",
-                    short_id(new_id),
-                    completion.connection_name
+                rust_i18n::t!(
+                    "sessionStatus.running",
+                    value = short_id(new_id),
+                    value2 = completion.connection_name
                 )
+                .into_owned()
             });
         self.apply_workspace_split_for_duplicate(cx, completion.workspace_split, new_id);
         if let Some(startup_command) = completion.startup_command {

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::collections::HashSet;
 
 use gpui::{Context, FocusHandle, Window};
@@ -642,7 +643,8 @@ impl ZzClawTermApp {
         self.sync_input.close();
         self.forget_text_inputs("sync.groups.search");
         self.forget_text_inputs("sync.group-name.");
-        self.shell.set_status("sync groups closed".to_string());
+        self.shell
+            .set_operation(shell_status!("statusMessages.syncGroupsClosed", Ready));
         let restore_focus = self.sync_input.restore_focus.take();
         if let Some(parent) = self.shell.main_window() {
             let app = cx.weak_entity();
@@ -664,7 +666,8 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn create_sync_group(&mut self, cx: &mut Context<Self>) {
         self.sync_input.create_group();
-        self.shell.set_status("sync group created".to_string());
+        self.shell
+            .set_operation(shell_status!("statusMessages.syncGroupCreated", Ready));
         cx.notify();
     }
 
@@ -689,7 +692,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if !self.sync_input.request_delete_selected() {
-            self.shell.set_status("no sync group selected".to_string());
+            self.shell
+                .set_operation(shell_status!("statusMessages.noSyncGroupSelected", Ready));
             cx.notify();
             return;
         }
@@ -724,7 +728,8 @@ impl ZzClawTermApp {
         if !self.sync_input.confirm_delete() {
             return;
         }
-        self.shell.set_status("sync group deleted".to_string());
+        self.shell
+            .set_operation(shell_status!("statusMessages.syncGroupDeleted", Ready));
         self.align_command_suggestion_sync_revision(cx);
         cx.notify();
     }
@@ -871,7 +876,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.sync_input.select(group_id) {
-            self.shell.set_status("sync group selected".to_string());
+            self.shell
+                .set_operation(shell_status!("statusMessages.syncGroupSelected", Ready));
             cx.notify();
         }
     }
@@ -881,15 +887,16 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(enabled) = self.sync_input.toggle_selected_enabled() else {
-            self.shell.set_status("no sync group selected".to_string());
+            self.shell
+                .set_operation(shell_status!("statusMessages.noSyncGroupSelected", Ready));
             self.align_command_suggestion_sync_revision(cx);
             cx.notify();
             return;
         };
         self.shell.set_status(if enabled {
-            "sync group enabled".to_string()
+            rust_i18n::t!("statusMessages.syncGroupEnabled").into_owned()
         } else {
-            "sync group disabled".to_string()
+            rust_i18n::t!("statusMessages.syncGroupDisabled").into_owned()
         });
         self.align_command_suggestion_sync_revision(cx);
         cx.notify();
@@ -902,18 +909,24 @@ impl ZzClawTermApp {
     ) {
         self.sync_input.ensure_selected_group();
         let Some(added) = self.sync_input.toggle_selected_session(session_id) else {
-            self.shell
-                .set_status("create or select a sync group first".to_string());
+            self.shell.set_operation(shell_status!(
+                "statusMessages.createOrSelectASyncGroupFirst",
+                Ready
+            ));
             self.align_command_suggestion_sync_revision(cx);
             cx.notify();
             return;
         };
         if added {
-            self.shell
-                .set_status("session added to sync group".to_string());
+            self.shell.set_operation(shell_status!(
+                "statusMessages.sessionAddedToSyncGroup",
+                Ready
+            ));
         } else {
-            self.shell
-                .set_status("session removed from sync group".to_string());
+            self.shell.set_operation(shell_status!(
+                "statusMessages.sessionRemovedFromSyncGroup",
+                Ready
+            ));
         }
         self.align_command_suggestion_sync_revision(cx);
         cx.notify();
@@ -926,10 +939,18 @@ impl ZzClawTermApp {
     ) {
         self.shell.set_status(
             match self.sync_input.toggle_selected_session_paused(session_id) {
-                SyncSessionPauseResult::Paused => "session sync paused",
-                SyncSessionPauseResult::Resumed => "session sync resumed",
-                SyncSessionPauseResult::NotMember => "session is not in the selected sync group",
-                SyncSessionPauseResult::NoGroup => "create or select a sync group first",
+                SyncSessionPauseResult::Paused => {
+                    rust_i18n::t!("statusMessages.sessionSyncPaused").into_owned()
+                }
+                SyncSessionPauseResult::Resumed => {
+                    rust_i18n::t!("statusMessages.sessionSyncResumed").into_owned()
+                }
+                SyncSessionPauseResult::NotMember => {
+                    rust_i18n::t!("statusMessages.sessionIsNotInTheSelectedSyncGroup").into_owned()
+                }
+                SyncSessionPauseResult::NoGroup => {
+                    rust_i18n::t!("statusMessages.createOrSelectASyncGroupFirst").into_owned()
+                }
             }
             .to_string(),
         );
@@ -975,9 +996,9 @@ impl ZzClawTermApp {
     pub(in crate::features) fn toggle_broadcast_to_all(&mut self, cx: &mut Context<Self>) {
         self.shell
             .set_status(if self.sync_input.toggle_broadcast_to_all() {
-                "broadcast to all sessions enabled".to_string()
+                rust_i18n::t!("statusMessages.broadcastToAllSessionsEnabled").into_owned()
             } else {
-                "broadcast to all sessions disabled".to_string()
+                rust_i18n::t!("statusMessages.broadcastToAllSessionsDisabled").into_owned()
             });
         self.align_command_suggestion_sync_revision(cx);
         cx.notify();
@@ -1024,10 +1045,14 @@ impl ZzClawTermApp {
     ) {
         self.shell.set_status(
             match self.sync_input.toggle_active_session_paused(session_id) {
-                SyncSessionPauseResult::Paused => "session sync paused",
-                SyncSessionPauseResult::Resumed => "session sync resumed",
+                SyncSessionPauseResult::Paused => {
+                    rust_i18n::t!("statusMessages.sessionSyncPaused").into_owned()
+                }
+                SyncSessionPauseResult::Resumed => {
+                    rust_i18n::t!("statusMessages.sessionSyncResumed").into_owned()
+                }
                 SyncSessionPauseResult::NoGroup | SyncSessionPauseResult::NotMember => {
-                    "session is not in an active sync group"
+                    rust_i18n::t!("statusMessages.sessionIsNotInAnActiveSyncGroup").into_owned()
                 }
             }
             .to_string(),
@@ -1043,13 +1068,16 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if !self.sync_input.leave_active_group(&session_id) {
-            self.shell
-                .set_status("session is not in an active sync group".to_string());
+            self.shell.set_operation(shell_status!(
+                "statusMessages.sessionIsNotInAnActiveSyncGroup",
+                Ready
+            ));
             self.align_command_suggestion_sync_revision(cx);
             cx.notify();
             return;
         }
-        self.shell.set_status("left sync group".to_string());
+        self.shell
+            .set_operation(shell_status!("statusMessages.leftSyncGroup", Ready));
         self.align_command_suggestion_sync_revision(cx);
         cx.notify();
     }
@@ -1061,13 +1089,16 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if !self.sync_input.close_active_group(&session_id) {
-            self.shell
-                .set_status("session is not in an active sync group".to_string());
+            self.shell.set_operation(shell_status!(
+                "statusMessages.sessionIsNotInAnActiveSyncGroup",
+                Ready
+            ));
             self.align_command_suggestion_sync_revision(cx);
             cx.notify();
             return;
         }
-        self.shell.set_status("sync group closed".to_string());
+        self.shell
+            .set_operation(shell_status!("statusMessages.syncGroupClosed", Ready));
         self.align_command_suggestion_sync_revision(cx);
         cx.notify();
     }

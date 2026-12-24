@@ -306,7 +306,8 @@ impl SessionPromptState {
                 if clear_missing_time_step {
                     state.otp_time_step = None;
                 }
-                state.otp_error = Some("OTP entry not found".to_string());
+                state.otp_error =
+                    Some(rust_i18n::t!("runtimeStatus.otpEntryNotFound").into_owned());
                 false
             }
             Err(error) => {

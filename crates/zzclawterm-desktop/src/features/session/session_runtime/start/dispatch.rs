@@ -6,6 +6,7 @@ use crate::features::session::session_runtime::start::config::credentials::{
     account_auth_error_message, ftp_login_from_auth, inline_connection_password,
     saved_connection_password_id,
 };
+use crate::features::shell::status::shell_status;
 use crate::models::{FtpSessionConfig, SessionLaunchConfig};
 use gpui::{Context, Window};
 use rust_i18n::t;
@@ -341,8 +342,11 @@ impl ZzClawTermApp {
                     .as_ref()
                     .is_some_and(|auth| !auth.uses_account_password());
             let connection_name = connection.name.clone();
-            self.shell
-                .set_status(format!("loading saved credentials for {connection_name}"));
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.loadingSavedCredentialsFor",
+                Running,
+                connection_name = connection_name
+            ));
             self.submit_store_request(
                 0,
                 store_request(StoreDomain::Security, move |store| {
@@ -355,7 +359,9 @@ impl ZzClawTermApp {
                     }
                 }),
                 move |this, event, cx| {
-                    if !this.session.start.request_can_start(&options) { return; }
+                    if !this.session.start.request_can_start(&options) {
+                        return;
+                    }
                     let mut connection = connection;
                     let password = match event.outcome {
                         Ok(Some(entry)) => {
@@ -370,7 +376,8 @@ impl ZzClawTermApp {
                                 // truly empty vault entry is treated as missing.
                                 entry.password.filter(|password| !password.is_empty())
                             } else if let ConnectionType::Telnet { username, .. }
-                            | ConnectionType::Ftp { username, .. } = &mut connection.config
+                            | ConnectionType::Ftp { username, .. } =
+                                &mut connection.config
                             {
                                 let auth = connection.auth.clone().unwrap_or_default();
                                 match auth.resolve_account_auth(username, Some(&entry)) {
@@ -380,12 +387,17 @@ impl ZzClawTermApp {
                                             auth.password = password;
                                             auth.has_password = false;
                                         }
-                                        this.start_saved_connection_ready(connection, options, None, cx);
+                                        this.start_saved_connection_ready(
+                                            connection, options, None, cx,
+                                        );
                                     }
                                     Err(error) => {
                                         let error = account_auth_error_message(error);
                                         this.fail_start_preparation(&options, error.clone(), cx);
-                                        this.complete_mcp_session_open_failure(options.mcp_open_operation_id.as_deref().unwrap_or(""), &error);
+                                        this.complete_mcp_session_open_failure(
+                                            options.mcp_open_operation_id.as_deref().unwrap_or(""),
+                                            &error,
+                                        );
                                         this.shell.set_status(
                                             t!(
                                                 "savedConnections.startFailed",
@@ -399,42 +411,63 @@ impl ZzClawTermApp {
                                 }
                                 return;
                             } else {
-                                entry.password.filter(|password| !password.trim().is_empty())
+                                entry
+                                    .password
+                                    .filter(|password| !password.trim().is_empty())
                             }
-                        },
+                        }
                         Ok(None) => {
-                            this.fail_start_preparation(&options, "saved password was not found".to_string(), cx);
+                            this.fail_start_preparation(
+                                &options,
+                                "saved password was not found".to_string(),
+                                cx,
+                            );
                             this.complete_mcp_session_open_failure(
                                 options.mcp_open_operation_id.as_deref().unwrap_or(""),
                                 "saved password was not found",
                             );
-                            this.shell.set_status(format!(
-                                "failed to start {connection_name}: saved password was not found"
+                            this.shell.set_operation(shell_status!(
+                                "sessionStatus.failedToStartSavedPasswordWasNotFound",
+                                Attention,
+                                connection_name = connection_name
                             ));
                             cx.notify();
                             return;
                         }
                         Err(error) => {
-                            this.fail_start_preparation(&options, format!("could not load saved password: {error}"), cx);
+                            this.fail_start_preparation(
+                                &options,
+                                format!("could not load saved password: {error}"),
+                                cx,
+                            );
                             this.complete_mcp_session_open_failure(
                                 options.mcp_open_operation_id.as_deref().unwrap_or(""),
                                 &format!("could not load saved password: {error}"),
                             );
-                            this.shell.set_status(format!(
-                                "failed to start {connection_name}: could not load saved password: {error}"
+                            this.shell.set_operation(shell_status!(
+                                "sessionStatus.failedToStartCouldNotLoadSavedPassword",
+                                Attention,
+                                connection_name = connection_name,
+                                error = error
                             ));
                             cx.notify();
                             return;
                         }
                     };
                     let Some(password) = password else {
-                        this.fail_start_preparation(&options, "saved password is empty or locked".to_string(), cx);
+                        this.fail_start_preparation(
+                            &options,
+                            "saved password is empty or locked".to_string(),
+                            cx,
+                        );
                         this.complete_mcp_session_open_failure(
                             options.mcp_open_operation_id.as_deref().unwrap_or(""),
                             "saved password is empty or locked",
                         );
-                        this.shell.set_status(format!(
-                            "failed to start {connection_name}: saved password is empty or locked"
+                        this.shell.set_operation(shell_status!(
+                            "sessionStatus.failedToStartSavedPasswordIsEmptyOrLocked",
+                            Attention,
+                            connection_name = connection_name
                         ));
                         cx.notify();
                         return;
@@ -917,9 +950,12 @@ impl ZzClawTermApp {
                     }
                     Ok(None) => {}
                     Err(error) => {
-                        let message = format!(
-                            "failed to record recently used connection '{connection_id}': {error}"
-                        );
+                        let message = rust_i18n::t!(
+                            "sessionStatus.failedToRecordRecentlyUsedConnection",
+                            connection_id = connection_id,
+                            error = error
+                        )
+                        .into_owned();
                         this.shell.set_status(message.clone());
                         this.settings.update_store_status(message, false);
                     }

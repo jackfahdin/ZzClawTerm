@@ -407,7 +407,11 @@ impl ZzClawTermApp {
                 session_id,
                 window,
                 RdpErrorKind::ResourceExhausted,
-                format!("remote desktop texture upload failed: {error}"),
+                rust_i18n::t!(
+                    "runtimeStatus.remoteDesktopTextureUploadFailed",
+                    error = error
+                )
+                .into_owned(),
             );
         }
     }

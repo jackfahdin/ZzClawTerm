@@ -1,6 +1,7 @@
 use super::errors::format_rdp_error;
 use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::RdpCertificatePrompt;
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 use zzclawterm_remote_desktop::CertificateDecision;
 use zzclawterm_remote_desktop::CertificateMatchState;
@@ -212,8 +213,11 @@ impl ZzClawTermApp {
                     if !this.rdp_certificate_is_current(&session_id, &request) {
                         return;
                     }
-                    this.shell
-                        .set_status(format!("RDP certificate verification failed: {error}"));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.rdpCertificateVerificationFailed",
+                        Attention,
+                        error = error
+                    ));
                     let _ = this
                         .remote_desktop
                         .manager
@@ -407,15 +411,13 @@ impl ZzClawTermApp {
                     Ok(true) => RdpCertificateResponse::TrustAndRemember,
                     Ok(false) => {
                         this.shell.set_status(
-                            "RDP certificate changed again before confirmation; connection rejected"
+                            rust_i18n::t!("runtimeStatus.rdpCertificateChangedAgainBeforeConfirmationConnectionRejected").into_owned()
                                 .to_string(),
                         );
                         RdpCertificateResponse::Reject
                     }
                     Err(error) => {
-                        this.shell.set_status(format!(
-                            "RDP certificate could not be remembered: {error}"
-                        ));
+                        this.shell.set_operation(shell_status!("runtimeStatus.rdpCertificateCouldNotBeRemembered", Attention, error = error));
                         RdpCertificateResponse::Reject
                     }
                 };

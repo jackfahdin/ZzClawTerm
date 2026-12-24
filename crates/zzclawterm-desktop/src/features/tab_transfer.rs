@@ -204,9 +204,7 @@ impl ZzClawTermApp {
                     .to_string(),
             );
         }
-        self.session
-            .can_transfer_sessions(&session_ids)
-            .map_err(str::to_string)?;
+        self.session.can_transfer_sessions(&session_ids)?;
         if session_ids.iter().any(|session_id| {
             self.session
                 .session_info(session_id)

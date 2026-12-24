@@ -3,6 +3,7 @@ use super::input::POINTER_MOVE_INTERVAL;
 use super::lifecycle::cancel_rdp_reconnect_schedule;
 use crate::features::ZzClawTermApp;
 use crate::features::remote_desktop::state::resize::should_disable_dynamic_resize_after_state;
+use crate::features::shell::status::shell_status;
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
 use futures::StreamExt as _;
 use gpui::{ClipboardItem, Context, Window};
@@ -789,8 +790,10 @@ impl ZzClawTermApp {
                     session.capability = Some(capability);
                 }
                 if capability == RdpCapability::DynamicResizeUnavailable {
-                    self.shell
-                        .set_status("RDP server does not support dynamic resize".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.rdpServerDoesNotSupportDynamicResize",
+                        Ready
+                    ));
                 }
             }
             RdpRuntimeEvent::Error { error, fatal, .. } => {

@@ -1,6 +1,7 @@
 use super::transfer_wire::TransferWire;
 use crate::features::ZzClawTermApp;
 use crate::features::formatting::short_id;
+use crate::features::shell::status::shell_status;
 use crate::models::{
     TransferJobKind, TransferJobState, TransferJobStatus, TransferPathPromptKind,
     TransferPathPromptResult,
@@ -306,9 +307,9 @@ impl ZzClawTermApp {
                     };
                     let version = trigger.version.as_str();
                     let server = if trigger.remote_is_windows {
-                        " Windows server"
+                        rust_i18n::t!("sessionStatus.windowsServer")
                     } else {
-                        ""
+                        "".into()
                     };
                     if trigger.mode == TrzszMode::Send {
                         let Some(directory) = self.prepare_trzsz_download_dir(cx) else {
@@ -331,10 +332,15 @@ impl ZzClawTermApp {
                             wire,
                         );
                         protocol_responses.push(action_frame);
-                        latest_trigger_status = Some(format!(
-                            "trzsz download accepted (v{version}{server}) -> {}",
-                            directory.display()
-                        ));
+                        latest_trigger_status = Some(
+                            rust_i18n::t!(
+                                "sessionStatus.trzszDownloadAcceptedV",
+                                version = version,
+                                server = server,
+                                value = directory.display()
+                            )
+                            .into_owned(),
+                        );
                     } else if trigger.mode == TrzszMode::Receive {
                         self.trzsz_state_mut(session_id)
                             .begin_upload_path_selection(&trigger);
@@ -344,9 +350,14 @@ impl ZzClawTermApp {
                             false,
                             cx,
                         ) {
-                            latest_trigger_status = Some(format!(
-                                "trzsz upload requested (v{version}{server}) - select local files"
-                            ));
+                            latest_trigger_status = Some(
+                                rust_i18n::t!(
+                                    "sessionStatus.trzszUploadRequestedVSelectLocalFiles",
+                                    version = version,
+                                    server = server
+                                )
+                                .into_owned(),
+                            );
                         } else {
                             protocol_responses.push(trzsz_fail_response(
                                 "trzsz upload file picker is not available",
@@ -355,9 +366,15 @@ impl ZzClawTermApp {
                             if let Some(state) = self.session.trzsz_state_mut(session_id) {
                                 state.finish_transfer();
                             }
-                            latest_trigger_status = Some(format!(
-                                "trzsz {action} trigger rejected (v{version}{server}) - file picker busy"
-                            ));
+                            latest_trigger_status = Some(
+                                rust_i18n::t!(
+                                    "sessionStatus.trzszTriggerRejectedVFilePickerBusy",
+                                    action = action,
+                                    version = version,
+                                    server = server
+                                )
+                                .into_owned(),
+                            );
                         }
                     } else {
                         self.trzsz_state_mut(session_id)
@@ -368,9 +385,7 @@ impl ZzClawTermApp {
                             true,
                             cx,
                         ) {
-                            latest_trigger_status = Some(format!(
-                                "trzsz directory upload requested (v{version}{server}) - select local directories"
-                            ));
+                            latest_trigger_status = Some(rust_i18n::t!("sessionStatus.trzszDirectoryUploadRequestedVSelectLocalDirectories", version = version, server = server).into_owned());
                         } else {
                             protocol_responses.push(trzsz_fail_response(
                                 "trzsz upload file picker is not available",
@@ -379,9 +394,15 @@ impl ZzClawTermApp {
                             if let Some(state) = self.session.trzsz_state_mut(session_id) {
                                 state.finish_transfer();
                             }
-                            latest_trigger_status = Some(format!(
-                                "trzsz {action} trigger rejected (v{version}{server}) - file picker busy"
-                            ));
+                            latest_trigger_status = Some(
+                                rust_i18n::t!(
+                                    "sessionStatus.trzszTriggerRejectedVFilePickerBusy",
+                                    action = action,
+                                    version = version,
+                                    server = server
+                                )
+                                .into_owned(),
+                            );
                         }
                     }
                 }
@@ -390,8 +411,11 @@ impl ZzClawTermApp {
 
         for response in protocol_responses {
             if let Err(error) = self.write_session_protocol_response(session_id, &response) {
-                self.shell
-                    .set_status(format!("trzsz protocol response failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.trzszProtocolResponseFailed",
+                    Attention,
+                    error = error
+                ));
                 response_error = true;
                 root_chrome_dirty = true;
             }
@@ -504,8 +528,11 @@ impl ZzClawTermApp {
         }
         for response in event.responses {
             if let Err(error) = self.write_session_protocol_response(session_id, &response) {
-                self.shell
-                    .set_status(format!("trzsz protocol response failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.trzszProtocolResponseFailed",
+                    Attention,
+                    error = error
+                ));
                 root_chrome_dirty = true;
             }
         }
@@ -517,8 +544,11 @@ impl ZzClawTermApp {
             if let Some(state) = self.session.trzsz_state_mut(session_id) {
                 state.finish_download();
             }
-            self.shell
-                .set_status(format!("trzsz download failed: {reason}"));
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.trzszDownloadFailed",
+                Attention,
+                reason = reason
+            ));
             root_chrome_dirty = true;
         } else if let Some(message) = event.completed {
             self.finish_trzsz_download_jobs(session_id, true, None, cx);
@@ -583,8 +613,11 @@ impl ZzClawTermApp {
         let mut root_chrome_dirty = false;
         for response in event.responses {
             if let Err(error) = self.write_session_protocol_response(session_id, &response) {
-                self.shell
-                    .set_status(format!("trzsz protocol response failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.trzszProtocolResponseFailed",
+                    Attention,
+                    error = error
+                ));
                 root_chrome_dirty = true;
             }
         }
@@ -596,8 +629,11 @@ impl ZzClawTermApp {
             if let Some(state) = self.session.trzsz_state_mut(session_id) {
                 state.finish_upload();
             }
-            self.shell
-                .set_status(format!("trzsz upload failed: {reason}"));
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.trzszUploadFailed",
+                Attention,
+                reason = reason
+            ));
             root_chrome_dirty = true;
         } else if let Some(message) = event.completed {
             self.finish_trzsz_upload_jobs(session_id, true, None, cx);
@@ -630,8 +666,10 @@ impl ZzClawTermApp {
 
     fn prepare_trzsz_download_dir(&mut self, cx: &mut Context<Self>) -> Option<PathBuf> {
         let Some(directory) = self.resolved_transfer_download_dir() else {
-            self.shell
-                .set_status("cannot determine trzsz download directory".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.cannotDetermineTrzszDownloadDirectory",
+                Attention
+            ));
             cx.notify();
             return None;
         };
@@ -646,8 +684,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> bool {
         if self.transfer.path_prompt_is_open() {
-            self.shell
-                .set_status("native path picker is already open".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.nativePathPickerIsAlreadyOpen",
+                Ready
+            ));
             cx.notify();
             return false;
         }
@@ -668,8 +708,10 @@ impl ZzClawTermApp {
             TransferPathPromptKind::UploadFile
         };
         if !self.transfer.begin_path_prompt(prompt_kind) {
-            self.shell
-                .set_status("native path picker is already open".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.nativePathPickerIsAlreadyOpen",
+                Ready
+            ));
             cx.notify();
             return false;
         }
@@ -774,7 +816,8 @@ impl ZzClawTermApp {
             directory_mode,
             remote_is_windows,
         );
-        self.shell.set_status("preparing trzsz upload".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.preparingTrzszUpload", Running));
     }
 
     fn accept_prepared_trzsz_upload(
@@ -798,16 +841,22 @@ impl ZzClawTermApp {
         let action_frame = build_trzsz_action_frame(&action, remote_is_windows);
         match self.write_session_protocol_response(session_id, &action_frame) {
             Ok(()) => {
-                self.shell.set_status(format!(
-                    "trzsz upload accepted ({file_count} file(s)) [{session_id}]"
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.trzszUploadAcceptedFileS",
+                    Ready,
+                    file_count = file_count,
+                    session_id = session_id
                 ));
             }
             Err(error) => {
                 if let Some(state) = self.session.trzsz_state_mut(session_id) {
                     state.finish_upload();
                 }
-                self.shell
-                    .set_status(format!("trzsz upload ACT failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.trzszUploadActFailed",
+                    Attention,
+                    error = error
+                ));
             }
         }
     }
@@ -821,8 +870,11 @@ impl ZzClawTermApp {
     ) {
         let fail = trzsz_fail_response(reason, remote_is_windows);
         if let Err(error) = self.write_session_protocol_response(session_id, &fail) {
-            self.shell
-                .set_status(format!("trzsz upload reject failed: {error}"));
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.trzszUploadRejectFailed",
+                Attention,
+                error = error
+            ));
         } else {
             self.shell.set_status(reason.to_string());
         }
@@ -923,7 +975,10 @@ impl ZzClawTermApp {
                 if let Some(state) = self.session.trzsz_state_mut(session_id) {
                     state.finish_transfer();
                 }
-                *status = Some(format!("trzsz transfer stopped: {message}"));
+                *status = Some(
+                    rust_i18n::t!("sessionStatus.trzszTransferStopped", message = message)
+                        .into_owned(),
+                );
                 return;
             }
             _ => {}
@@ -960,7 +1015,7 @@ impl ZzClawTermApp {
         if let Some(state) = self.session.trzsz_state_mut(session_id) {
             state.upload_worker = Some(worker);
         }
-        *status = Some("trzsz upload starting".to_string());
+        *status = Some(rust_i18n::t!("sessionStatus.trzszUploadStarting").into_owned());
     }
 
     fn handle_trzsz_upload_frame(
@@ -974,7 +1029,7 @@ impl ZzClawTermApp {
             return;
         }
         if self.queue_trzsz_upload_worker_frame(session_id, frame) {
-            *status = Some("trzsz upload in progress".to_string());
+            *status = Some(rust_i18n::t!("sessionStatus.trzszUploadInProgress").into_owned());
         }
     }
 
@@ -996,7 +1051,8 @@ impl ZzClawTermApp {
         if let Some(state) = self.session.trzsz_state_mut(session_id) {
             state.finish_upload();
         }
-        *status = Some(format!("trzsz upload failed: {reason}"));
+        *status =
+            Some(rust_i18n::t!("sessionStatus.trzszUploadFailed", reason = reason).into_owned());
     }
 
     fn update_trzsz_download_job(
@@ -1038,9 +1094,9 @@ impl ZzClawTermApp {
         {
             job.update_progress(progress);
             job.detail = if update.completed {
-                "Complete".to_string()
+                rust_i18n::t!("sessionStatus.complete").into_owned()
             } else if let Some(reason) = update.fail_reason.as_deref() {
-                format!("Failed: {reason}")
+                rust_i18n::t!("sessionStatus.failed", reason = reason).into_owned()
             } else if let Some(total) = update.total_bytes.filter(|total| *total > 0) {
                 format!(
                     "{:.0}%",
@@ -1069,12 +1125,13 @@ impl ZzClawTermApp {
         let detail = update
             .fail_reason
             .as_deref()
-            .map(|reason| format!("Failed: {reason}"))
+            .map(|reason| rust_i18n::t!("sessionStatus.failed", reason = reason).into_owned())
             .unwrap_or_else(|| {
                 if update.completed {
-                    "Complete".to_string()
+                    rust_i18n::t!("sessionStatus.complete").into_owned()
                 } else {
-                    format!("Downloading {}", update.file_name)
+                    rust_i18n::t!("sessionStatus.downloading", value = update.file_name)
+                        .into_owned()
                 }
             });
         self.transfer.enqueue_transfer_job(TransferJobState {
@@ -1137,9 +1194,9 @@ impl ZzClawTermApp {
         {
             job.update_progress(progress);
             job.detail = if update.completed {
-                "Complete".to_string()
+                rust_i18n::t!("sessionStatus.complete").into_owned()
             } else if let Some(reason) = update.fail_reason.as_deref() {
-                format!("Failed: {reason}")
+                rust_i18n::t!("sessionStatus.failed", reason = reason).into_owned()
             } else if let Some(total) = update.total_bytes.filter(|total| *total > 0) {
                 format!(
                     "{:.0}%",
@@ -1168,12 +1225,12 @@ impl ZzClawTermApp {
         let detail = update
             .fail_reason
             .as_deref()
-            .map(|reason| format!("Failed: {reason}"))
+            .map(|reason| rust_i18n::t!("sessionStatus.failed", reason = reason).into_owned())
             .unwrap_or_else(|| {
                 if update.completed {
-                    "Complete".to_string()
+                    rust_i18n::t!("sessionStatus.complete").into_owned()
                 } else {
-                    format!("Uploading {}", update.file_name)
+                    rust_i18n::t!("sessionStatus.uploading", value = update.file_name).into_owned()
                 }
             });
         self.transfer.enqueue_transfer_job(TransferJobState {
@@ -1223,11 +1280,13 @@ impl ZzClawTermApp {
             }
             if success {
                 job.status = TransferJobStatus::Completed;
-                job.detail = "Complete".to_string();
+                job.detail = rust_i18n::t!("sessionStatus.complete").into_owned();
             } else {
                 job.status = TransferJobStatus::Failed;
                 job.detail = fail_reason
-                    .map(|reason| format!("Failed: {reason}"))
+                    .map(|reason| {
+                        rust_i18n::t!("sessionStatus.failed", reason = reason).into_owned()
+                    })
                     .unwrap_or_else(|| "Failed".to_string());
             }
             changed = true;
@@ -1263,11 +1322,13 @@ impl ZzClawTermApp {
             }
             if success {
                 job.status = TransferJobStatus::Completed;
-                job.detail = "Complete".to_string();
+                job.detail = rust_i18n::t!("sessionStatus.complete").into_owned();
             } else {
                 job.status = TransferJobStatus::Failed;
                 job.detail = fail_reason
-                    .map(|reason| format!("Failed: {reason}"))
+                    .map(|reason| {
+                        rust_i18n::t!("sessionStatus.failed", reason = reason).into_owned()
+                    })
                     .unwrap_or_else(|| "Failed".to_string());
             }
             changed = true;

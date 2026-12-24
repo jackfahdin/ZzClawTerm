@@ -3,6 +3,7 @@ use super::{
     CredentialPromptRequest, CredentialPromptState, DuplicatePromptAction, HostKeyPromptChoice,
     KeyboardInteractivePromptState, unix_seconds_now,
 };
+use crate::features::shell::status::shell_status;
 use crate::features::{
     ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
     transfers::duplicate_decision_label,
@@ -33,14 +34,18 @@ impl ZzClawTermApp {
     ) {
         let request = match self.session.prompts.take_agent_resolution(&request_id) {
             PromptResolution::Inactive => {
-                self.shell
-                    .set_status("no SSH Agent prompt is active".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.noSshAgentPromptIsActive",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
             PromptResolution::Changed => {
-                self.shell
-                    .set_status("SSH Agent prompt changed before response".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.sshAgentPromptChangedBeforeResponse",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
@@ -49,12 +54,16 @@ impl ZzClawTermApp {
         let target = request.target();
         let _ = request.response_tx.send(action);
         self.shell.set_status(match action {
-            SshAgentPromptAction::Retry => {
-                format!("retrying SSH Agent authentication for {target}")
-            }
-            SshAgentPromptAction::Cancel => {
-                format!("cancelled SSH Agent authentication for {target}")
-            }
+            SshAgentPromptAction::Retry => rust_i18n::t!(
+                "sessionStatus.retryingSshAgentAuthenticationFor",
+                target = target
+            )
+            .into_owned(),
+            SshAgentPromptAction::Cancel => rust_i18n::t!(
+                "sessionStatus.cancelledSshAgentAuthenticationFor",
+                target = target
+            )
+            .into_owned(),
         });
         cx.notify();
     }
@@ -68,14 +77,18 @@ impl ZzClawTermApp {
     ) {
         let request = match self.session.prompts.take_host_key_resolution(&request_id) {
             PromptResolution::Inactive => {
-                self.shell
-                    .set_status("no SSH host key prompt is active".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.noSshHostKeyPromptIsActive",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
             PromptResolution::Changed => {
-                self.shell
-                    .set_status("SSH host key prompt changed before response".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.sshHostKeyPromptChangedBeforeResponse",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
@@ -85,8 +98,12 @@ impl ZzClawTermApp {
         let host = request.host_key.host_identifier.clone();
         let _ = request.response_tx.send(choice);
         self.shell.set_status(match choice {
-            HostKeyPromptChoice::Accept => format!("accepted SSH host key for {host}"),
-            HostKeyPromptChoice::Reject => format!("rejected SSH host key for {host}"),
+            HostKeyPromptChoice::Accept => {
+                rust_i18n::t!("sessionStatus.acceptedSshHostKeyFor", host = host).into_owned()
+            }
+            HostKeyPromptChoice::Reject => {
+                rust_i18n::t!("sessionStatus.rejectedSshHostKeyFor", host = host).into_owned()
+            }
         });
         self.focus_active_workspace_surface(window, cx);
         cx.notify();
@@ -113,15 +130,18 @@ impl ZzClawTermApp {
     ) {
         let prompt = match self.session.prompts.take_duplicate_resolution(&request_id) {
             PromptResolution::Inactive => {
-                self.shell
-                    .set_status("no remote transfer duplicate prompt is active".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.noRemoteTransferDuplicatePromptIsActive",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
             PromptResolution::Changed => {
-                self.shell.set_status(
-                    "remote transfer duplicate prompt changed before response".to_string(),
-                );
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.remoteTransferDuplicatePromptChangedBeforeResponse",
+                    Ready
+                ));
                 cx.notify();
                 return;
             }
@@ -141,9 +161,11 @@ impl ZzClawTermApp {
                 return;
             }
         };
-        self.shell.set_status(format!(
-            "remote transfer duplicate decision for {target}: {}",
-            duplicate_decision_label(decision)
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.remoteTransferDuplicateDecisionFor",
+            Ready,
+            target = target,
+            value = duplicate_decision_label(decision)
         ));
         cx.notify();
     }
@@ -168,8 +190,11 @@ impl ZzClawTermApp {
         let host = credential_prompt_target(&state.prompt);
         let _ = state.response_tx.send(Some(state.value));
         self.forget_text_inputs("ssh.credential.");
-        self.shell
-            .set_status(format!("submitted SSH credential for {host}"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.submittedSshCredentialFor",
+            Ready,
+            host = host
+        ));
         self.focus_active_workspace_surface(window, cx);
         cx.notify();
     }
@@ -188,8 +213,11 @@ impl ZzClawTermApp {
         let host = credential_prompt_target(&state.prompt);
         let _ = state.response_tx.send(None);
         self.forget_text_inputs("ssh.credential.");
-        self.shell
-            .set_status(format!("cancelled SSH credential prompt for {host}"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.cancelledSshCredentialPromptFor",
+            Ready,
+            host = host
+        ));
         self.focus_active_workspace_surface(window, cx);
         cx.notify();
     }
@@ -212,8 +240,11 @@ impl ZzClawTermApp {
         let target = keyboard_interactive_prompt_target(&state.request);
         let _ = state.response_tx.send(Some(state.responses));
         self.forget_text_inputs("ssh.keyboard-interactive.");
-        self.shell
-            .set_status(format!("submitted SSH verification for {target}"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.submittedSshVerificationFor",
+            Ready,
+            target = target
+        ));
         self.focus_active_workspace_surface(window, cx);
         cx.notify();
     }
@@ -229,8 +260,11 @@ impl ZzClawTermApp {
         let target = keyboard_interactive_prompt_target(&state.request);
         let _ = state.response_tx.send(None);
         self.forget_text_inputs("ssh.keyboard-interactive.");
-        self.shell
-            .set_status(format!("cancelled SSH verification for {target}"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.cancelledSshVerificationFor",
+            Ready,
+            target = target
+        ));
         self.focus_active_workspace_surface(window, cx);
         cx.notify();
     }
@@ -293,7 +327,8 @@ impl ZzClawTermApp {
                     matches!(purpose, KeyboardInteractiveOtpPreview::Refresh),
                 );
                 if ready && matches!(purpose, KeyboardInteractiveOtpPreview::Generate) {
-                    this.shell.set_status("OTP code ready".to_string());
+                    this.shell
+                        .set_operation(shell_status!("sessionStatus.otpCodeReady", Ready));
                 }
                 this.ensure_keyboard_interactive_totp_clock(cx);
                 cx.notify();
@@ -315,8 +350,10 @@ impl ZzClawTermApp {
         };
         let input_id = keyboard_interactive_text_input_id(&prompt_id, 0);
         self.reset_text_input(&input_id, &response, cx);
-        self.shell
-            .set_status("OTP code sent to verification input".to_string());
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.otpCodeSentToVerificationInput",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -329,7 +366,8 @@ impl ZzClawTermApp {
             return;
         };
         self.copy_text_with_feedback("copy-auth-otp", code, cx);
-        self.shell.set_status("OTP code copied".to_string());
+        self.shell
+            .set_operation(shell_status!("sessionStatus.otpCodeCopied", Ready));
         cx.notify();
     }
 
@@ -562,8 +600,11 @@ impl ZzClawTermApp {
         let Some(host) = self.session.prompts.activate_next_host_key() else {
             return false;
         };
-        self.shell
-            .set_status(format!("SSH host key decision required for {host}"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.sshHostKeyDecisionRequiredFor",
+            Ready,
+            host = host
+        ));
         true
     }
 
@@ -573,8 +614,11 @@ impl ZzClawTermApp {
         let Some(target) = self.session.prompts.activate_next_agent() else {
             return changed || reconciled;
         };
-        self.shell
-            .set_status(format!("SSH Agent approval required for {target}"));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.sshAgentApprovalRequiredFor",
+            Ready,
+            target = target
+        ));
         true
     }
 
@@ -646,9 +690,10 @@ impl ZzClawTermApp {
                     response_tx,
                 } => {
                     self.forget_text_inputs("ssh.credential.");
-                    self.shell.set_status(format!(
-                        "SSH credential required for {}",
-                        credential_prompt_target(&prompt)
+                    self.shell.set_operation(shell_status!(
+                        "sessionStatus.sshCredentialRequiredFor",
+                        Ready,
+                        value = credential_prompt_target(&prompt)
                     ));
                     self.session
                         .prompts
@@ -666,9 +711,10 @@ impl ZzClawTermApp {
                     response_tx,
                 } => {
                     self.forget_text_inputs("ssh.keyboard-interactive.");
-                    self.shell.set_status(format!(
-                        "SSH verification required for {}",
-                        keyboard_interactive_prompt_target(&request)
+                    self.shell.set_operation(shell_status!(
+                        "sessionStatus.sshVerificationRequiredFor",
+                        Ready,
+                        value = keyboard_interactive_prompt_target(&request)
                     ));
                     let responses = vec![String::new(); request.prompts.len()];
                     let otp_type = request.otp_id.as_deref().and_then(|otp_id| {
@@ -787,8 +833,10 @@ impl ZzClawTermApp {
         let Some(target) = self.session.prompts.activate_next_duplicate() else {
             return cleared;
         };
-        self.shell.set_status(format!(
-            "remote transfer duplicate decision required for {target}"
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.remoteTransferDuplicateDecisionRequiredFor",
+            Ready,
+            target = target
         ));
         true
     }
@@ -850,10 +898,14 @@ pub(in crate::features) fn sftp_duplicate_prompt_id(request: &SftpDuplicateReque
 }
 
 pub(in crate::features) fn credential_prompt_target(prompt: &SshCredentialPrompt) -> String {
-    format!(
-        "{}@{}:{} (attempt {})",
-        prompt.username, prompt.host, prompt.port, prompt.attempt
+    rust_i18n::t!(
+        "sessionStatus.credentialPromptTarget",
+        value = prompt.username,
+        value2 = prompt.host,
+        value3 = prompt.port,
+        value4 = prompt.attempt
     )
+    .into_owned()
 }
 
 pub(in crate::features) fn keyboard_interactive_prompt_target(

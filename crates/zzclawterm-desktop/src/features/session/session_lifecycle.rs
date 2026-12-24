@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::path::PathBuf;
 
 use gpui::{Context, Window};
@@ -46,20 +47,26 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.session.start_has_active_pending() || self.session.start_has_active_failed() {
-            self.shell
-                .set_status("select a connected session before duplicating".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.selectAConnectedSessionBeforeDuplicating",
+                Ready
+            ));
             cx.notify();
             return;
         }
         let Some(source_session_id) = self.session.active_id_owned() else {
-            self.shell
-                .set_status("no active session to duplicate".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.noActiveSessionToDuplicate",
+                Ready
+            ));
             cx.notify();
             return;
         };
         let Some(metadata) = self.session.metadata(&source_session_id).cloned() else {
-            self.shell
-                .set_status("active session cannot be duplicated".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.activeSessionCannotBeDuplicated",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -213,8 +220,10 @@ impl ZzClawTermApp {
             SessionLaunchConfig::Rdp(_)
             | SessionLaunchConfig::Vnc(_)
             | SessionLaunchConfig::Spice(_) => {
-                self.shell
-                    .set_status("remote desktop duplication is not available".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.remoteDesktopDuplicationIsNotAvailable",
+                    Ready
+                ));
                 self.shell.show_workspace();
                 cx.notify();
                 return;
@@ -258,26 +267,32 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.session.start_has_active_pending() || self.session.start_has_active_failed() {
-            self.shell
-                .set_status("select a connected session before multiplexing".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.selectAConnectedSessionBeforeMultiplexing",
+                Ready
+            ));
             cx.notify();
             return;
         }
         let Some(source_session_id) = self.session.active_id_owned() else {
-            self.shell
-                .set_status("no active SSH session to multiplex".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.noActiveSshSessionToMultiplex",
+                Ready
+            ));
             cx.notify();
             return;
         };
         let Some(metadata) = self.session.metadata(&source_session_id).cloned() else {
-            self.shell
-                .set_status("active session cannot be multiplexed".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.activeSessionCannotBeMultiplexed",
+                Attention
+            ));
             cx.notify();
             return;
         };
         let SessionLaunchConfig::Ssh(config) = metadata.launch_config_for_restart() else {
             self.shell
-                .set_status("active session is not SSH".to_string());
+                .set_operation(shell_status!("sessionStatus.activeSessionIsNotSsh", Ready));
             cx.notify();
             return;
         };
@@ -321,8 +336,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(source_session_id) = self.session.active_id_owned() else {
-            self.shell
-                .set_status("no active session to reconnect".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.noActiveSessionToReconnect",
+                Ready
+            ));
             cx.notify();
             return;
         };
@@ -337,20 +354,26 @@ impl ZzClawTermApp {
     ) {
         self.stop_scripts_for_session(&session_id, cx);
         if self.session.session_is_busy(&session_id) {
-            self.shell
-                .set_status("session action already in progress".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionActionAlreadyInProgress",
+                Ready
+            ));
             cx.notify();
             return;
         }
         if self.session.is_disconnected(&session_id) {
-            self.shell
-                .set_status("session already disconnected".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionAlreadyDisconnected",
+                Ready
+            ));
             cx.notify();
             return;
         }
         if !self.session.has_session(&session_id) {
-            self.shell
-                .set_status("session no longer exists".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionNoLongerExists",
+                Attention
+            ));
             cx.notify();
             return;
         }
@@ -387,8 +410,11 @@ impl ZzClawTermApp {
         self.disconnect_recording_for_session(&session_id);
         self.mark_session_disconnected(&session_id, cx);
         self.session.finish_busy_action(&session_id);
-        self.shell
-            .set_status(format!("disconnected {}", short_id(&session_id)));
+        self.shell.set_operation(shell_status!(
+            "sessionStatus.disconnected",
+            Ready,
+            value = short_id(&session_id)
+        ));
         cx.notify();
     }
 
@@ -487,22 +513,28 @@ impl ZzClawTermApp {
         }
         self.terminal.cancel_pending_automatic_input(&session_id);
         if self.session.session_is_busy(&session_id) {
-            self.shell
-                .set_status("session action already in progress".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionActionAlreadyInProgress",
+                Ready
+            ));
             cx.notify();
             return;
         }
         if self.session.start_reconnect_is_pending(&session_id)
             || self.remote_desktop.start_is_pending(&session_id)
         {
-            self.shell
-                .set_status("session is already reconnecting".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionIsAlreadyReconnecting",
+                Ready
+            ));
             cx.notify();
             return;
         }
         if !self.session.has_session(&session_id) {
-            self.shell
-                .set_status("session cannot be reconnected".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionCannotBeReconnected",
+                Attention
+            ));
             cx.notify();
             return;
         }
@@ -632,8 +664,10 @@ impl ZzClawTermApp {
         self.transfer.clear_file_clipboard_for_session(&old_id);
         let Some(metadata) = self.session.metadata(&old_id).cloned() else {
             self.session.finish_busy_action(&old_id);
-            self.shell
-                .set_status("session cannot be reconnected".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.sessionCannotBeReconnected",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -831,8 +865,10 @@ impl ZzClawTermApp {
             | SessionLaunchConfig::Vnc(_)
             | SessionLaunchConfig::Spice(_) => {
                 self.session.finish_busy_action(&old_id);
-                self.shell
-                    .set_status("Use Retry in the remote desktop view to reconnect".to_string());
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.useRetryInTheRemoteDesktopViewToReconnect",
+                    Ready
+                ));
             }
             SessionLaunchConfig::Ftp(config) => {
                 self.begin_background_session_start(

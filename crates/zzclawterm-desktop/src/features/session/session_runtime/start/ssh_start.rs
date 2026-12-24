@@ -87,7 +87,11 @@ impl ZzClawTermApp {
                 reconnect_session_id,
                 workspace_split,
                 tab_placement,
-                status_message: format!("connecting to {connection_name}"),
+                status_message: rust_i18n::t!(
+                    "sessionStatus.connectingTo",
+                    connection_name = connection_name
+                )
+                .into_owned(),
                 append_start_log: true,
             },
             cx,

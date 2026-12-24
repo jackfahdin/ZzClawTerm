@@ -15,21 +15,23 @@ pub(in crate::features::remote_desktop) fn format_rdp_error(
         return guidance;
     }
     let category = match error.kind {
-        RdpErrorKind::ResourceExhausted => "Remote desktop resources exhausted",
-        RdpErrorKind::Authentication => "Authentication failed",
-        RdpErrorKind::CertificateRejected => "Certificate rejected",
-        RdpErrorKind::Timeout => "Connection timed out",
-        RdpErrorKind::ConnectionRefused => "Connection refused",
-        RdpErrorKind::Tls => "RDP TLS connection failed",
-        RdpErrorKind::Transport => "RDP transport interrupted",
-        RdpErrorKind::Session => "RDP session terminated",
-        RdpErrorKind::Clipboard => "RDP clipboard failed",
-        RdpErrorKind::Negotiation => "RDP negotiation failed",
-        RdpErrorKind::HelperMissing => "RDP helper is missing",
-        RdpErrorKind::HelperCrashed => "RDP helper crashed",
-        RdpErrorKind::Ipc => "RDP helper communication failed",
-        RdpErrorKind::Protocol => "RDP protocol error",
-        RdpErrorKind::Unsupported => "RDP feature is unsupported",
+        RdpErrorKind::ResourceExhausted => {
+            rust_i18n::t!("runtimeStatus.remoteDesktopResourcesExhausted")
+        }
+        RdpErrorKind::Authentication => rust_i18n::t!("runtimeStatus.authenticationFailed"),
+        RdpErrorKind::CertificateRejected => rust_i18n::t!("runtimeStatus.certificateRejected"),
+        RdpErrorKind::Timeout => rust_i18n::t!("runtimeStatus.connectionTimedOut"),
+        RdpErrorKind::ConnectionRefused => rust_i18n::t!("runtimeStatus.connectionRefused"),
+        RdpErrorKind::Tls => rust_i18n::t!("runtimeStatus.rdpTlsConnectionFailed"),
+        RdpErrorKind::Transport => rust_i18n::t!("runtimeStatus.rdpTransportInterrupted"),
+        RdpErrorKind::Session => rust_i18n::t!("remoteDesktop.sessionTerminated"),
+        RdpErrorKind::Clipboard => rust_i18n::t!("runtimeStatus.rdpClipboardFailed"),
+        RdpErrorKind::Negotiation => rust_i18n::t!("runtimeStatus.rdpNegotiationFailed"),
+        RdpErrorKind::HelperMissing => rust_i18n::t!("runtimeStatus.rdpHelperIsMissing"),
+        RdpErrorKind::HelperCrashed => rust_i18n::t!("runtimeStatus.rdpHelperCrashed"),
+        RdpErrorKind::Ipc => rust_i18n::t!("runtimeStatus.rdpHelperCommunicationFailed"),
+        RdpErrorKind::Protocol => rust_i18n::t!("runtimeStatus.rdpProtocolError"),
+        RdpErrorKind::Unsupported => rust_i18n::t!("runtimeStatus.rdpFeatureIsUnsupported"),
     };
     format!("{category}: {}", sanitize_error_message(&error.message))
 }
