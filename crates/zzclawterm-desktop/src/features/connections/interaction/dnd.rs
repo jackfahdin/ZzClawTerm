@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 use zzclawterm_store::StoreDomain;
 
@@ -27,8 +28,11 @@ impl ZzClawTermApp {
                         }
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("move connection tree failed: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "network.status.moveTreeFailed",
+                            Attention,
+                            error = error
+                        ));
                     }
                 }
                 this.defer_app_update(cx, move |this, cx| {
@@ -98,9 +102,11 @@ impl ZzClawTermApp {
                             this.connection_state.expand_list_group(parent);
                         }
                     }
-                    Err(error) => this
-                        .shell
-                        .set_status(format!("move connections failed: {error}")),
+                    Err(error) => this.shell.set_operation(shell_status!(
+                        "network.status.moveFailed",
+                        Attention,
+                        error = error
+                    )),
                 }
                 cx.notify();
             },

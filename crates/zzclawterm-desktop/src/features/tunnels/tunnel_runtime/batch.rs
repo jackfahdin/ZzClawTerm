@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::Context;
@@ -33,27 +34,38 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(label) = self.tunnel_group_name(&group_id) else {
-            self.shell
-                .set_status("tunnel group is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.tunnelGroupIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
         match self.tunnel_state.begin_group_batch(&group_id, action) {
             TunnelBatchBegin::Started => {
                 self.shell.set_status(match action {
-                    TunnelBatchAction::Start => format!("starting tunnels in group '{label}'"),
-                    TunnelBatchAction::Stop => format!("stopping tunnels in group '{label}'"),
+                    TunnelBatchAction::Start => {
+                        rust_i18n::t!("network.status.startGroup", name = label).into_owned()
+                    }
+                    TunnelBatchAction::Stop => {
+                        rust_i18n::t!("network.status.stopGroup", name = label).into_owned()
+                    }
                 });
                 self.pump_tunnel_batches(cx);
             }
             TunnelBatchBegin::AlreadyRunning => {
-                self.shell.set_status(format!(
-                    "tunnel group '{label}' batch operation is already running"
+                self.shell.set_operation(shell_status!(
+                    "network.status.groupBusy",
+                    Ready,
+                    name = label
                 ));
             }
             TunnelBatchBegin::Empty => {
-                self.shell
-                    .set_status(format!("tunnel group '{label}' has no tunnels"));
+                self.shell.set_operation(shell_status!(
+                    "network.status.groupEmpty",
+                    Ready,
+                    name = label
+                ));
             }
         }
         cx.notify();
@@ -82,7 +94,10 @@ impl ZzClawTermApp {
                     TunnelBatchAction::Start => match self.tunnel_state.tunnel(&dispatch.tunnel_id)
                     {
                         Some(tunnel) => self.submit_tunnel_open(tunnel.clone()),
-                        None => Err("tunnel profile is no longer available".to_string()),
+                        None => Err(rust_i18n::t!(
+                            "runtimeStatus.tunnelProfileIsNoLongerAvailable"
+                        )
+                        .into_owned()),
                     },
                     TunnelBatchAction::Stop => self.submit_tunnel_close(dispatch.tunnel_id.clone()),
                 };
@@ -143,9 +158,13 @@ impl ZzClawTermApp {
             ZzClawNotificationKind::Error
         };
         self.notify_background_operation("tunnel-batch", kind, message, cx);
-        self.shell.set_status(format!(
-            "tunnel group '{name}': {} succeeded, {} skipped, {failed} failed",
-            report.succeeded, report.skipped
+        self.shell.set_operation(shell_status!(
+            "network.status.groupResult",
+            Attention,
+            name = name,
+            success = report.succeeded,
+            skipped = report.skipped,
+            failed = failed
         ));
     }
 }

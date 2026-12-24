@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use futures::StreamExt as _;
@@ -36,8 +37,10 @@ impl ZzClawTermApp {
             .tunnel_state
             .tunnels_moved_to_group(&tunnel_id, group_id)
         else {
-            self.shell
-                .set_status("tunnel profile is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.tunnelProfileIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -51,13 +54,22 @@ impl ZzClawTermApp {
                 match event.outcome {
                     Ok(()) => {
                         this.tunnel_state.commit_tunnels(next_tunnels);
-                        this.shell.set_status(format!("tunnel moved to {label}"));
-                        this.settings
-                            .update_store_status("tunnel group saved", true);
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.tunnelMovedTo",
+                            Ready,
+                            label = label
+                        ));
+                        this.settings.update_store_status(
+                            rust_i18n::t!("runtimeStatus.tunnelGroupSavedWith").into_owned(),
+                            true,
+                        );
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to move tunnel: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToMoveTunnel",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                     }
@@ -90,8 +102,10 @@ impl ZzClawTermApp {
             .tunnel_state
             .proxies_moved_to_group(&proxy_id, group_id)
         else {
-            self.shell
-                .set_status("proxy profile is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.proxyProfileIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -105,12 +119,22 @@ impl ZzClawTermApp {
                 match event.outcome {
                     Ok(()) => {
                         this.tunnel_state.commit_proxies(next_proxies);
-                        this.shell.set_status(format!("proxy moved to {label}"));
-                        this.settings.update_store_status("proxy group saved", true);
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.proxyMovedTo",
+                            Ready,
+                            label = label
+                        ));
+                        this.settings.update_store_status(
+                            rust_i18n::t!("runtimeStatus.proxyGroupSavedWith").into_owned(),
+                            true,
+                        );
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to move proxy: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToMoveProxy",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                     }
@@ -129,8 +153,10 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.shell
-            .set_status("network delete confirmation opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.networkDeleteConfirmationOpened",
+            Ready
+        ));
         let type_label = match tab {
             NetworkTab::Tunnels => t!("network.tunnelConfig"),
             NetworkTab::Proxies => t!("network.proxyConfig"),
@@ -167,8 +193,11 @@ impl ZzClawTermApp {
         if self.tunnel_state.is_open(&tunnel_id)
             && let Err(error) = self.tunnel_state.close_now(&tunnel_id)
         {
-            self.shell
-                .set_status(format!("failed to close tunnel before delete: {error}"));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.failedToCloseTunnelBeforeDelete",
+                Attention,
+                error = error
+            ));
             cx.notify();
             return;
         }
@@ -188,16 +217,20 @@ impl ZzClawTermApp {
                         this.connection_state
                             .remove_network_item_references(NetworkTab::Tunnels, &tunnel_id);
                         this.shell.set_status(if deleted {
-                            format!("tunnel '{label}' deleted")
+                            rust_i18n::t!("runtimeStatus.tunnelDeleted", label = label).into_owned()
                         } else {
-                            format!("tunnel '{label}' was already deleted")
+                            rust_i18n::t!("runtimeStatus.tunnelWasAlreadyDeleted", label = label)
+                                .into_owned()
                         });
                         this.settings
                             .update_store_status(this.shell.status().to_string(), deleted);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to delete tunnel: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToDeleteTunnel",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                     }
@@ -228,16 +261,20 @@ impl ZzClawTermApp {
                         this.connection_state
                             .remove_network_item_references(NetworkTab::Proxies, &proxy_id);
                         this.shell.set_status(if deleted {
-                            format!("proxy '{label}' deleted")
+                            rust_i18n::t!("runtimeStatus.proxyDeleted", label = label).into_owned()
                         } else {
-                            format!("proxy '{label}' was already deleted")
+                            rust_i18n::t!("runtimeStatus.proxyWasAlreadyDeleted", label = label)
+                                .into_owned()
                         });
                         this.settings
                             .update_store_status(this.shell.status().to_string(), deleted);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to delete proxy: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToDeleteProxy",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                     }
@@ -282,7 +319,11 @@ impl ZzClawTermApp {
     fn start_tunnel_without_window(&mut self, tunnel: TunnelConfig, cx: &mut Context<Self>) {
         let label = tunnel_name(&tunnel);
         match self.submit_tunnel_open(tunnel) {
-            Ok(()) => self.shell.set_status(format!("opening tunnel {label}")),
+            Ok(()) => self.shell.set_operation(shell_status!(
+                "runtimeStatus.openingTunnel",
+                Running,
+                value1 = label
+            )),
             Err(error) => self.shell.set_status(error),
         }
         cx.notify();
@@ -292,20 +333,26 @@ impl ZzClawTermApp {
     /// `TunnelEvent`; `Err` means nothing was submitted.
     pub(super) fn submit_tunnel_open(&mut self, tunnel: TunnelConfig) -> Result<(), String> {
         if self.tunnel_state.is_pending(&tunnel.id) {
-            return Err(format!(
-                "tunnel {} is already pending",
-                tunnel_name(&tunnel)
-            ));
+            return Err(rust_i18n::t!(
+                "runtimeStatus.tunnelIsAlreadyPending",
+                value1 = tunnel_name(&tunnel)
+            )
+            .into_owned());
         }
         if self.tunnel_state.is_open(&tunnel.id) {
-            return Err(format!("tunnel {} is already open", tunnel_name(&tunnel)));
+            return Err(rust_i18n::t!(
+                "runtimeStatus.tunnelIsAlreadyOpen",
+                value1 = tunnel_name(&tunnel)
+            )
+            .into_owned());
         }
 
         let Some(connection_id) = tunnel.connection_id.as_deref() else {
-            return Err(format!(
-                "tunnel {} has no SSH connection",
-                tunnel_name(&tunnel)
-            ));
+            return Err(rust_i18n::t!(
+                "runtimeStatus.tunnelHasNoSshConnection",
+                value1 = tunnel_name(&tunnel)
+            )
+            .into_owned());
         };
         let Some(connection) = self
             .connection_state
@@ -314,25 +361,28 @@ impl ZzClawTermApp {
             .find(|connection| connection.id == connection_id)
             .cloned()
         else {
-            return Err(format!(
-                "tunnel {} references missing connection {}",
-                tunnel_name(&tunnel),
-                connection_id
-            ));
+            return Err(rust_i18n::t!(
+                "runtimeStatus.tunnelReferencesMissingConnection",
+                value1 = tunnel_name(&tunnel),
+                value2 = connection_id
+            )
+            .into_owned());
         };
         let Some(mode) = tunnel_mode(&tunnel) else {
-            return Err(format!(
-                "tunnel {} mode '{}' is not native yet",
-                tunnel_name(&tunnel),
-                tunnel.tunnel_type
-            ));
+            return Err(rust_i18n::t!(
+                "runtimeStatus.tunnelModeIsNotNativeYet",
+                value1 = tunnel_name(&tunnel),
+                value2 = tunnel.tunnel_type
+            )
+            .into_owned());
         };
         let build_context = self.ssh_session_config_build_context();
         if !self.tunnel_state.begin_job(tunnel.id.clone()) {
-            return Err(format!(
-                "tunnel {} is already pending",
-                tunnel_name(&tunnel)
-            ));
+            return Err(rust_i18n::t!(
+                "runtimeStatus.tunnelIsAlreadyPending",
+                value1 = tunnel_name(&tunnel)
+            )
+            .into_owned());
         }
         let tunnel_manager = self.tunnel_state.manager_for_job();
         let tunnel_tx = self.tunnel_state.job_sender();
@@ -384,7 +434,8 @@ impl ZzClawTermApp {
         tunnel_id: String,
         cx: &mut Context<Self>,
     ) {
-        let status = format!("closing tunnel {tunnel_id}");
+        let status =
+            rust_i18n::t!("runtimeStatus.closingTunnel", tunnel_id = tunnel_id).into_owned();
         match self.submit_tunnel_close(tunnel_id) {
             Ok(()) => self.shell.set_status(status),
             Err(error) => self.shell.set_status(error),
@@ -396,13 +447,21 @@ impl ZzClawTermApp {
     /// `Err` means nothing was submitted.
     pub(super) fn submit_tunnel_close(&mut self, tunnel_id: String) -> Result<(), String> {
         if self.tunnel_state.is_pending(&tunnel_id) {
-            return Err(format!("tunnel {tunnel_id} is already pending"));
+            return Err(
+                rust_i18n::t!("runtimeStatus.tunnelIsAlreadyPending", value1 = tunnel_id)
+                    .into_owned(),
+            );
         }
         if !self.tunnel_state.is_open(&tunnel_id) {
-            return Err(format!("tunnel {tunnel_id} is not open"));
+            return Err(
+                rust_i18n::t!("runtimeStatus.tunnelIsNotOpen", tunnel_id = tunnel_id).into_owned(),
+            );
         }
         if !self.tunnel_state.begin_job(tunnel_id.clone()) {
-            return Err(format!("tunnel {tunnel_id} is already pending"));
+            return Err(
+                rust_i18n::t!("runtimeStatus.tunnelIsAlreadyPending", value1 = tunnel_id)
+                    .into_owned(),
+            );
         }
         let tunnel_manager = self.tunnel_state.manager_for_job();
         let tunnel_tx = self.tunnel_state.job_sender();
@@ -465,9 +524,12 @@ impl ZzClawTermApp {
         );
         match result {
             Ok(TunnelJobOutput::Opened(info)) => {
-                self.shell.set_status(format!(
-                    "tunnel {} open on {}:{}",
-                    tunnel_id, info.bind_host, info.listen_port
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.tunnelOpenOn",
+                    Ready,
+                    value1 = tunnel_id,
+                    value2 = info.bind_host,
+                    value3 = info.listen_port
                 ));
                 // The profile (or its whole group) was deleted while the open
                 // was still running. Close the forward instead of leaving a
@@ -475,14 +537,20 @@ impl ZzClawTermApp {
                 if !self.tunnel_state.has_tunnel(&tunnel_id)
                     && let Err(error) = self.submit_tunnel_close(tunnel_id.clone())
                 {
-                    self.shell.set_status(format!(
-                        "failed to close deleted tunnel {}: {error}",
-                        tunnel_id
+                    self.shell.set_operation(shell_status!(
+                        "network.status.closeDeleted",
+                        Attention,
+                        name = tunnel_id,
+                        error = error
                     ));
                 }
             }
             Ok(TunnelJobOutput::Closed) => {
-                self.shell.set_status(format!("tunnel {tunnel_id} closed"));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.tunnelClosed",
+                    Ready,
+                    value1 = tunnel_id
+                ));
             }
             Err(error) => {
                 // A batch reports its own failures together, by tunnel name.
@@ -494,8 +562,12 @@ impl ZzClawTermApp {
                         cx,
                     );
                 }
-                self.shell
-                    .set_status(format!("tunnel {tunnel_id} failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.tunnelFailed",
+                    Attention,
+                    value1 = tunnel_id,
+                    error = error
+                ));
             }
         }
         self.pump_tunnel_batches(cx);

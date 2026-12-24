@@ -7,10 +7,10 @@ pub(crate) enum NetworkTab {
 }
 
 impl NetworkTab {
-    pub(crate) fn label(self) -> &'static str {
+    pub(crate) fn label(self) -> std::borrow::Cow<'static, str> {
         match self {
-            Self::Tunnels => "Tunnels",
-            Self::Proxies => "Proxies",
+            Self::Tunnels => rust_i18n::t!("network.tunnels"),
+            Self::Proxies => rust_i18n::t!("network.proxyConfig"),
         }
     }
 }

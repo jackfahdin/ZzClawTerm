@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::borrow::Cow;
@@ -125,8 +126,10 @@ impl ZzClawTermApp {
         if self.connection_state.import_path_prompt_active()
             || self.settings.config_path_prompt_active()
         {
-            self.shell
-                .set_status("connection import picker is already open".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.connectionImportPickerIsAlreadyOpen",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -434,7 +437,8 @@ impl ZzClawTermApp {
                     path.as_deref()
                         .ok_or_else(|| {
                             SessionImportError::Config(
-                                "connection import path was not selected".into(),
+                                rust_i18n::t!("runtimeStatus.connectionImportPathNotSelected")
+                                    .into_owned(),
                             )
                         })
                         .and_then(|path| {
@@ -498,7 +502,8 @@ impl ZzClawTermApp {
                         None => ConnectionImportResult::Failed {
                             source,
                             auto_termius,
-                            error: "connection import path was not selected".into(),
+                            error: rust_i18n::t!("runtimeStatus.connectionImportPathNotSelected")
+                                .into_owned(),
                         },
                     },
                     Err(
@@ -971,8 +976,10 @@ impl ZzClawTermApp {
                 self.settings.update_store_status(message, true);
             }
             ConnectionImportResult::Cancelled => {
-                self.shell
-                    .set_status("connection import cancelled".to_string());
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.connectionImportCancelled",
+                    Ready
+                ));
             }
             ConnectionImportResult::Failed {
                 source,
@@ -995,8 +1002,10 @@ impl ZzClawTermApp {
                 self.settings.update_store_status(message, false);
             }
             ConnectionImportResult::Closed => {
-                self.shell
-                    .set_status("connection import picker closed".to_string());
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.connectionImportPickerClosed",
+                    Ready
+                ));
             }
         }
         cx.notify();
@@ -1031,7 +1040,9 @@ fn prepare_windterm_source(
     master_password: Option<&str>,
 ) -> Result<PreparedConnectionImport, SessionImportError> {
     let path = path.ok_or_else(|| {
-        SessionImportError::Config("connection import path was not selected".to_string())
+        SessionImportError::Config(
+            rust_i18n::t!("runtimeStatus.connectionImportPathNotSelected").into_owned(),
+        )
     })?;
     let preview = prepare_windterm_preview(path, master_password)?;
     if preview.accounts.is_empty() {
@@ -1070,7 +1081,9 @@ fn prepare_connection_source(
         }
         _ => {
             let path = path.ok_or_else(|| {
-                SessionImportError::Config("connection import path was not selected".to_string())
+                SessionImportError::Config(
+                    rust_i18n::t!("runtimeStatus.connectionImportPathNotSelected").into_owned(),
+                )
             })?;
             prepare_session_import_with_options(
                 path,
@@ -1106,10 +1119,11 @@ fn load_termius_local_key_secret() -> Result<Vec<u8>, String> {
         }
     }
 
-    Err(format!(
-        "Cannot read Termius localKey from the system keychain. Tried {}",
-        errors.join(", ")
-    ))
+    Err(rust_i18n::t!(
+        "runtimeStatus.cannotReadTermiusLocalKey",
+        attempts = errors.join(", ")
+    )
+    .into_owned())
 }
 
 #[cfg(test)]

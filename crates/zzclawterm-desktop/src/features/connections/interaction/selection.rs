@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 use zzclawterm_core::{SavedConnection, uuid};
 use zzclawterm_store::StoreDomain;
@@ -21,25 +22,29 @@ impl ZzClawTermApp {
             range,
         );
         self.shell.set_status(if count == 0 {
-            "connection selection cleared".to_string()
+            rust_i18n::t!("runtimeStatus.connectionSelectionCleared").into_owned()
         } else {
-            format!("selected {count} connection(s)")
+            rust_i18n::t!("runtimeStatus.selectedConnectionS", count = count).into_owned()
         });
         cx.notify();
     }
 
     pub(in crate::features) fn clear_selected_connections(&mut self, cx: &mut Context<Self>) {
         self.connection_state.clear_list_selection();
-        self.shell
-            .set_status("connection selection cleared".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.connectionSelectionCleared",
+            Ready
+        ));
         cx.notify();
     }
 
     pub(in crate::features) fn copy_selected_connections(&mut self, cx: &mut Context<Self>) {
         let selected = self.connection_state.selected_connections();
         if selected.is_empty() {
-            self.shell
-                .set_status("select saved connections before copying".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.selectSavedConnectionsBeforeCopying",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -85,14 +90,21 @@ impl ZzClawTermApp {
                     if clear_selection {
                         this.connection_state.clear_list_selection();
                     }
-                    this.shell
-                        .set_status(format!("copied {count} saved connection(s)"));
-                    this.settings
-                        .update_store_status("saved connections copied", true);
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.copiedSavedConnectionS",
+                        Ready,
+                        count = count
+                    ));
+                    this.settings.update_store_status(
+                        rust_i18n::t!("runtimeStatus.savedConnectionsCopied").into_owned(),
+                        true,
+                    );
                     cx.notify();
                 }
                 Err(error) => {
-                    let message = format!("copy saved connections failed: {error}");
+                    let message =
+                        rust_i18n::t!("runtimeStatus.copySavedConnectionsFailed", error = error)
+                            .into_owned();
                     this.shell.set_status(message.clone());
                     this.settings.update_store_status(message, false);
                     cx.notify();

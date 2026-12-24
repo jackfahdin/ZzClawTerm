@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use rust_i18n::t;
 
@@ -33,8 +34,10 @@ impl ZzClawTermApp {
         match connections {
             Some(connections) if !connections.is_empty() => Some(connections),
             _ => {
-                self.shell
-                    .set_status("connection is no longer available".to_string());
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.connectionIsNoLongerAvailable",
+                    Attention
+                ));
                 cx.notify();
                 None
             }
@@ -157,8 +160,11 @@ impl ZzClawTermApp {
             self.start_saved_connection(connections.remove(0), window, cx);
         } else {
             let started = self.start_saved_connection_starts(connections, window, cx);
-            self.shell
-                .set_status(format!("starting {started} connection(s)"));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.startingConnectionS",
+                Running,
+                started = started
+            ));
         }
     }
 
@@ -173,13 +179,16 @@ impl ZzClawTermApp {
             .saved_connections_in_group_tree(&group_id);
         if connections.is_empty() {
             self.shell
-                .set_status("group has no connections".to_string());
+                .set_operation(shell_status!("runtimeStatus.groupHasNoConnections", Ready));
             cx.notify();
             return;
         }
         let started = self.start_saved_connection_starts(connections, window, cx);
-        self.shell
-            .set_status(format!("starting {started} connection(s) from group"));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.startingConnectionSFromGroup",
+            Running,
+            started = started
+        ));
     }
 
     pub(in crate::features) fn open_connection_group_open_confirm(

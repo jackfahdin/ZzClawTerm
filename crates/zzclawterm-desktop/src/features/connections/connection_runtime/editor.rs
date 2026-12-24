@@ -1923,7 +1923,7 @@ impl ZzClawTermApp {
                     }
                     let Some(saved) = saved else {
                         this.set_connection_editor_error(
-                            "saved connection was not returned by storage".to_string(),
+                            rust_i18n::t!("runtimeStatus.savedConnectionWasNotReturnedByStorage").into_owned(),
                             cx,
                         );
                         return;

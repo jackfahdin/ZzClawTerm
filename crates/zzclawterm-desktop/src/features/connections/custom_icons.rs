@@ -23,17 +23,19 @@ fn decode_icon(record: &ConnectionCustomIcon) -> Result<Arc<RenderImage>, String
     let (_, encoded) = record
         .data_url
         .split_once(',')
-        .ok_or("Invalid image data URL")?;
+        .ok_or(rust_i18n::t!("runtimeStatus.invalidImageDataUrl").into_owned())?;
     if encoded.len() > MAX_ICON_BYTES * 4 / 3 + 4 {
-        return Err("Icon exceeds 2 MiB".into());
+        return Err(rust_i18n::t!("runtimeStatus.iconExceeds2Mib").into_owned());
     }
     let bytes = STANDARD
         .decode(encoded)
-        .map_err(|_| "Invalid image encoding")?;
+        .map_err(|_| rust_i18n::t!("runtimeStatus.invalidImageEncoding").into_owned())?;
     let raster = icons::decode_icon(&bytes).map_err(|error| match error {
-        IconDecodeError::InvalidFormat => "Invalid image format",
+        IconDecodeError::InvalidFormat => {
+            rust_i18n::t!("runtimeStatus.invalidImageFormat").into_owned()
+        }
         IconDecodeError::UnsupportedFormat | IconDecodeError::InvalidOrOversizedImage => {
-            "Invalid or oversized icon"
+            rust_i18n::t!("runtimeStatus.invalidOrOversizedIcon").into_owned()
         }
     })?;
     render_image_from_bgra(raster.width, raster.height, &raster.pixels)
@@ -102,16 +104,18 @@ impl ZzClawTermApp {
             let result =
                 await_blocking_job(jobs.submit_task("connection-icon-import", move |_| {
                     use std::io::Read as _;
-                    let file = std::fs::File::open(&path).map_err(|_| "Cannot open icon")?;
+                    let file = std::fs::File::open(&path)
+                        .map_err(|_| rust_i18n::t!("runtimeStatus.cannotOpenIcon").into_owned())?;
                     let mut bytes = Vec::new();
                     file.take((MAX_ICON_BYTES + 1) as u64)
                         .read_to_end(&mut bytes)
-                        .map_err(|_| "Cannot read icon")?;
+                        .map_err(|_| rust_i18n::t!("runtimeStatus.cannotReadIcon").into_owned())?;
                     if bytes.len() > MAX_ICON_BYTES {
-                        return Err("Icon exceeds 2 MiB".to_string());
+                        return Err(rust_i18n::t!("runtimeStatus.iconExceeds2Mib").into_owned());
                     }
-                    let mime =
-                        icons::detect_icon_mime(&bytes).map_err(|_| "Unsupported icon format")?;
+                    let mime = icons::detect_icon_mime(&bytes).map_err(|_| {
+                        rust_i18n::t!("runtimeStatus.unsupportedIconFormat").into_owned()
+                    })?;
                     let data_url = format!("data:{mime};base64,{}", STANDARD.encode(bytes));
                     let name = path
                         .file_stem()
@@ -123,7 +127,7 @@ impl ZzClawTermApp {
                         .unwrap_or_default()
                         .as_millis() as u64;
                     let record = ConnectionCustomIcon::from_legacy_data_url(&data_url, name, now)
-                        .ok_or("Invalid icon")?;
+                        .ok_or(rust_i18n::t!("runtimeStatus.invalidIcon").into_owned())?;
                     decode_icon(&record)?;
                     Ok::<_, String>(record)
                 }))

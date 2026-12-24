@@ -5,6 +5,7 @@
 //! auto-detection — a hand-picked icon clears the flag and is never touched.
 
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 use zzclawterm_core::ConnectionType;
 use zzclawterm_remote_ops::stats::SystemInfo;
@@ -121,8 +122,12 @@ impl ZzClawTermApp {
             }),
             move |this, event, cx| match event.outcome {
                 Ok(Some(connection)) => {
-                    this.shell
-                        .set_status(format!("detected {icon_key} icon for {}", connection.name));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.detectedIconFor",
+                        Ready,
+                        icon_key = icon_key,
+                        value1 = connection.name
+                    ));
                     this.connection_state.update_connection(connection);
                     cx.notify();
                 }

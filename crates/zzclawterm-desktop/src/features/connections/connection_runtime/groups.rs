@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, Window};
@@ -29,8 +30,10 @@ impl ZzClawTermApp {
                     .find(|group| group.id == id)
                     .cloned()
                 else {
-                    self.shell
-                        .set_status("connection group is no longer available".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.connectionGroupIsNoLongerAvailable",
+                        Attention
+                    ));
                     cx.notify();
                     return;
                 };
@@ -53,16 +56,20 @@ impl ZzClawTermApp {
                 field.update(cx, |field, cx| field.select_all(window, cx));
             }
         }
-        self.shell
-            .set_status("connection group inline editor opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.connectionGroupInlineEditorOpened",
+            Ready
+        ));
         cx.notify();
     }
 
     pub(in crate::features) fn cancel_connection_group_editor(&mut self, cx: &mut Context<Self>) {
         self.connection_state.close_group_editor();
         self.connection_state.clear_group_editor_field();
-        self.shell
-            .set_status("connection group editor cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.connectionGroupEditorCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -136,16 +143,20 @@ impl ZzClawTermApp {
                 else {
                     self.connection_state.close_group_editor();
                     self.connection_state.clear_group_editor_field();
-                    self.shell
-                        .set_status("connection group is no longer available".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.connectionGroupIsNoLongerAvailable",
+                        Attention
+                    ));
                     cx.notify();
                     return;
                 };
                 if group.name == name {
                     self.connection_state.close_group_editor();
                     self.connection_state.clear_group_editor_field();
-                    self.shell
-                        .set_status("connection group rename unchanged".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.connectionGroupRenameUnchanged",
+                        Ready
+                    ));
                     cx.notify();
                     return;
                 }
@@ -170,8 +181,11 @@ impl ZzClawTermApp {
                     this.apply_loaded_sessions(sessions, cx);
                     this.connection_state.close_group_editor();
                     this.connection_state.clear_group_editor_field();
-                    this.shell
-                        .set_status(format!("saved connection group {}", group.name));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.savedConnectionGroup",
+                        Ready,
+                        value1 = group.name
+                    ));
                     cx.notify();
                 }
                 Err(error) => {

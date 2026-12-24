@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, FocusHandle, KeyDownEvent, Window};
@@ -34,8 +35,10 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.shell
-            .set_status("confirm clearing all saved connections".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.confirmClearingAllSavedConnections",
+            Ready
+        ));
         self.open_confirm_dialog(
             (
                 t!("savedConnections.clearAll").to_string(),
@@ -70,7 +73,9 @@ impl ZzClawTermApp {
                     cx.notify();
                 }
                 Err(error) => {
-                    let message = format!("clear saved connections failed: {error}");
+                    let message =
+                        rust_i18n::t!("runtimeStatus.clearSavedConnectionsFailed", error = error)
+                            .into_owned();
                     this.shell.set_status(message.clone());
                     this.settings.update_store_status(message, false);
                     cx.notify();
@@ -93,14 +98,18 @@ impl ZzClawTermApp {
             .iter()
             .find(|connection| connection.id == connection_id)
         else {
-            self.shell
-                .set_status("connection is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.connectionIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
         let label = connection.name.clone();
-        self.shell
-            .set_status("confirm connection delete".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.confirmConnectionDelete",
+            Ready
+        ));
         self.open_confirm_dialog(
             (
                 t!("savedConnections.delete").to_string(),
@@ -124,8 +133,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let count = selected.len();
-        self.shell
-            .set_status("confirm selected connections delete".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.confirmSelectedConnectionsDelete",
+            Ready
+        ));
         self.open_confirm_dialog(
             (
                 t!("savedConnections.deleteSelected").to_string(),
@@ -160,12 +171,19 @@ impl ZzClawTermApp {
                     this.connection_state
                         .remove_list_connection_references(&connection_id);
                     this.apply_loaded_sessions(sessions, cx);
-                    this.shell.set_status(format!("deleted connection {label}"));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.deletedConnection",
+                        Ready,
+                        label = label
+                    ));
                     cx.notify();
                 }
                 Err(error) => {
-                    this.shell
-                        .set_status(format!("delete connection failed: {error}"));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.deleteConnectionFailed",
+                        Attention,
+                        error = error
+                    ));
                     cx.notify();
                 }
             },
@@ -186,8 +204,10 @@ impl ZzClawTermApp {
             .iter()
             .find(|group| group.id == group_id)
         else {
-            self.shell
-                .set_status("connection group is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.connectionGroupIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -204,8 +224,10 @@ impl ZzClawTermApp {
             .filter(|child| child.parent_id.as_deref() == Some(group_id.as_str()))
             .count();
         let label = group.name.clone();
-        self.shell
-            .set_status("confirm connection group delete".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.confirmConnectionGroupDelete",
+            Ready
+        ));
         let message = t!(
             "savedConnections.deleteFolderConfirm",
             name = label,
@@ -247,13 +269,19 @@ impl ZzClawTermApp {
                     this.connection_state
                         .remove_list_group_references(&group_id);
                     this.apply_loaded_sessions(sessions, cx);
-                    this.shell
-                        .set_status(format!("deleted connection group {label}"));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.deletedConnectionGroup",
+                        Ready,
+                        label = label
+                    ));
                     cx.notify();
                 }
                 Err(error) => {
-                    this.shell
-                        .set_status(format!("delete connection group failed: {error}"));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.deleteConnectionGroupFailed",
+                        Attention,
+                        error = error
+                    ));
                     cx.notify();
                 }
             },
@@ -277,8 +305,11 @@ impl ZzClawTermApp {
         self.settings
             .set_saved_connections_sort_mode(sort_mode.persistence_id().to_string());
         self.persist_ui_layout();
-        self.shell
-            .set_status(format!("connections sorted by {}", sort_mode.label()));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.connectionsSortedBy",
+            Ready,
+            value1 = sort_mode.label()
+        ));
         cx.notify();
     }
 
@@ -424,7 +455,7 @@ impl ZzClawTermApp {
             self.connection_state.collapse_list_search();
             window.focus(restore_focus, cx);
             self.shell
-                .set_status("connection search closed".to_string());
+                .set_operation(shell_status!("runtimeStatus.connectionSearchClosed", Ready));
             cx.notify();
             return;
         }
@@ -434,8 +465,10 @@ impl ZzClawTermApp {
         field.update(cx, |field, cx| field.set_content("", cx));
         self.connection_state.set_list_search_text(String::new());
         window.focus(&field.read(cx).focus_handle(), cx);
-        self.shell
-            .set_status("connection search cleared".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.connectionSearchCleared",
+            Ready
+        ));
         self.sync_connection_keyboard_active(cx);
         cx.notify();
     }
@@ -479,13 +512,19 @@ impl ZzClawTermApp {
                             .remove_list_connection_references(connection_id);
                     }
                     this.apply_loaded_sessions(sessions, cx);
-                    this.shell
-                        .set_status(format!("deleted {} connection(s)", selected.len()));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.deletedConnectionS",
+                        Ready,
+                        value1 = selected.len()
+                    ));
                     cx.notify();
                 }
                 Err(error) => {
-                    this.shell
-                        .set_status(format!("delete selected connections failed: {error}"));
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.deleteSelectedConnectionsFailed",
+                        Attention,
+                        error = error
+                    ));
                     cx.notify();
                 }
             },

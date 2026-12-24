@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::cell::Cell;
 
 use rust_i18n::t;
@@ -34,8 +35,10 @@ impl ZzClawTermApp {
             (_, None) => Some(String::new()),
         };
         let Some(name) = name else {
-            self.shell
-                .set_status("network group is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.networkGroupIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -50,8 +53,10 @@ impl ZzClawTermApp {
         // The box owns its text, so it has to be dropped for the next group to
         // seed from its own name.
         self.forget_text_inputs("network.group-editor.");
-        self.shell
-            .set_status("network group editor opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.networkGroupEditorOpened",
+            Ready
+        ));
         cx.notify();
         let autofocus = Cell::new(true);
         self.open_async_form_dialog(
@@ -89,8 +94,10 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_network_group_editor(&mut self, cx: &mut Context<Self>) {
         self.connection_state.close_network_group_editor();
         self.forget_text_inputs("network.group-editor.");
-        self.shell
-            .set_status("network group editor closed".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.networkGroupEditorClosed",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -111,15 +118,18 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> bool {
         let Some(editor) = self.connection_state.active_network_group_editor() else {
-            self.shell
-                .set_status("no network group editor is active".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.noNetworkGroupEditorIsActive",
+                Ready
+            ));
             cx.notify();
             return false;
         };
         let name = editor.name.trim().to_string();
         if name.is_empty() {
-            self.connection_state
-                .set_network_group_editor_error("Group name is required".to_string());
+            self.connection_state.set_network_group_editor_error(
+                rust_i18n::t!("runtimeStatus.groupNameIsRequired").into_owned(),
+            );
             cx.notify();
             return false;
         }
@@ -141,8 +151,10 @@ impl ZzClawTermApp {
             .tunnel_state
             .tunnel_groups_with_upsert(group_id.as_deref(), name.clone())
         else {
-            self.shell
-                .set_status("tunnel group is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.tunnelGroupIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return false;
         };
@@ -160,14 +172,20 @@ impl ZzClawTermApp {
                         this.tunnel_state.commit_tunnel_groups(groups);
                         this.connection_state.close_network_group_editor();
                         this.forget_text_inputs("network.group-editor.");
-                        this.shell
-                            .set_status(format!("tunnel group '{name}' saved"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.tunnelGroupSaved",
+                            Ready,
+                            name = name
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), true);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to save tunnel group: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToSaveTunnelGroup",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                         this.connection_state
@@ -197,8 +215,10 @@ impl ZzClawTermApp {
             .tunnel_state
             .proxy_groups_with_upsert(group_id.as_deref(), name.clone())
         else {
-            self.shell
-                .set_status("proxy group is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.proxyGroupIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return false;
         };
@@ -216,13 +236,20 @@ impl ZzClawTermApp {
                         this.tunnel_state.commit_proxy_groups(groups);
                         this.connection_state.close_network_group_editor();
                         this.forget_text_inputs("network.group-editor.");
-                        this.shell.set_status(format!("proxy group '{name}' saved"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.proxyGroupSaved",
+                            Ready,
+                            name = name
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), true);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to save proxy group: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToSaveProxyGroup",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                         this.connection_state
@@ -250,8 +277,10 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.shell
-            .set_status("network group delete confirmation opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.networkGroupDeleteConfirmationOpened",
+            Ready
+        ));
         let description = t!(
             "network.deleteGroupConfirm",
             name = label,
@@ -322,20 +351,28 @@ impl ZzClawTermApp {
                             &deleted_tunnel_ids,
                         );
                         if close_failures.is_empty() {
-                            this.shell
-                                .set_status(format!("tunnel group '{label}' deleted"));
+                            this.shell.set_operation(shell_status!(
+                                "runtimeStatus.tunnelGroupDeleted",
+                                Ready,
+                                label = label
+                            ));
                         } else {
-                            this.shell.set_status(format!(
-                                "tunnel group '{label}' deleted; failed to close tunnels: {}",
-                                close_failures.join("; ")
+                            this.shell.set_operation(shell_status!(
+                                "network.status.groupCloseFailed",
+                                Attention,
+                                name = label,
+                                error = close_failures.join("; ")
                             ));
                         }
                         this.settings
                             .update_store_status(this.shell.status().to_string(), true);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to delete tunnel group: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToDeleteTunnelGroup",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                     }
@@ -371,14 +408,20 @@ impl ZzClawTermApp {
                             &group_id,
                             &deleted_proxy_ids,
                         );
-                        this.shell
-                            .set_status(format!("proxy group '{label}' deleted"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.proxyGroupDeleted",
+                            Ready,
+                            label = label
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), true);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to delete proxy group: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToDeleteProxyGroup",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                     }

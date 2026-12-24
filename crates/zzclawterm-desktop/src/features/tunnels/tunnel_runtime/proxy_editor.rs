@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, Window};
@@ -27,8 +28,10 @@ impl ZzClawTermApp {
             None => Some(ProxyConfig::default()),
         };
         let Some(proxy) = proxy else {
-            self.shell
-                .set_status("proxy profile is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.proxyProfileIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -63,7 +66,8 @@ impl ZzClawTermApp {
         // The dialog's boxes own their text, so they have to be dropped for
         // the next proxy to seed from its own values.
         self.forget_text_inputs("network.proxy-editor.");
-        self.shell.set_status("proxy editor opened".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.proxyEditorOpened", Ready));
         cx.notify();
         self.open_async_form_dialog(
             (
@@ -86,7 +90,8 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_network_proxy_editor(&mut self, cx: &mut Context<Self>) {
         self.connection_state.close_network_proxy_editor();
         self.forget_text_inputs("network.proxy-editor.");
-        self.shell.set_status("proxy editor closed".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.proxyEditorClosed", Ready));
         cx.notify();
     }
 
@@ -120,8 +125,11 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Some(protocol) = self.connection_state.set_network_proxy_protocol(protocol) {
-            self.shell
-                .set_status(format!("proxy protocol set to {protocol}"));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.proxyProtocolSetTo",
+                Ready,
+                protocol = protocol
+            ));
         }
         cx.notify();
     }
@@ -138,7 +146,8 @@ impl ZzClawTermApp {
                 .any(|group| group.id == *id)
         });
         if self.connection_state.set_network_proxy_group(group_id) {
-            self.shell.set_status("proxy group changed".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.proxyGroupChanged", Ready));
         }
         cx.notify();
     }
@@ -150,21 +159,27 @@ impl ZzClawTermApp {
     ) -> bool {
         let Some(editor) = self.connection_state.active_network_proxy_editor() else {
             self.shell
-                .set_status("no proxy editor is active".to_string());
+                .set_operation(shell_status!("runtimeStatus.noProxyEditorIsActive", Ready));
             cx.notify();
             return false;
         };
 
         let name = editor.name.trim().to_string();
         if name.is_empty() {
-            self.set_network_proxy_editor_error("Proxy name is required", cx);
+            self.set_network_proxy_editor_error(
+                rust_i18n::t!("runtimeStatus.proxyNameIsRequired").into_owned(),
+                cx,
+            );
             return false;
         }
         let is_command = editor.is_proxy_command();
         let command = if is_command {
             let command = editor.command.trim().to_string();
             if command.is_empty() {
-                self.set_network_proxy_editor_error("ProxyCommand is required", cx);
+                self.set_network_proxy_editor_error(
+                    rust_i18n::t!("runtimeStatus.proxycommandIsRequired").into_owned(),
+                    cx,
+                );
                 return false;
             }
             Some(command)
@@ -176,7 +191,10 @@ impl ZzClawTermApp {
         } else {
             let host = editor.host.trim().to_string();
             if host.is_empty() {
-                self.set_network_proxy_editor_error("Proxy host is required", cx);
+                self.set_network_proxy_editor_error(
+                    rust_i18n::t!("runtimeStatus.proxyHostIsRequired").into_owned(),
+                    cx,
+                );
                 return false;
             }
             host
@@ -185,7 +203,10 @@ impl ZzClawTermApp {
             editor.port.trim().parse::<u16>().unwrap_or(0)
         } else {
             let Some(port) = parse_port(&editor.port) else {
-                self.set_network_proxy_editor_error("Proxy port must be 1-65535", cx);
+                self.set_network_proxy_editor_error(
+                    rust_i18n::t!("runtimeStatus.proxyPortMustBe165535").into_owned(),
+                    cx,
+                );
                 return false;
             };
             port
@@ -237,13 +258,20 @@ impl ZzClawTermApp {
                         this.tunnel_state.commit_proxies(next_proxies);
                         this.connection_state.close_network_proxy_editor();
                         this.forget_text_inputs("network.proxy-editor.");
-                        this.shell.set_status(format!("proxy '{name}' saved"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.proxySaved",
+                            Ready,
+                            name = name
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), true);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to save proxy: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToSaveProxy",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                         this.connection_state

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, Window};
@@ -12,8 +13,11 @@ use crate::models::{NetworkTab, NetworkTunnelEditorField, NetworkTunnelEditorSta
 impl ZzClawTermApp {
     pub(in crate::features) fn set_network_tab(&mut self, tab: NetworkTab, cx: &mut Context<Self>) {
         self.connection_state.set_network_tab(tab);
-        self.shell
-            .set_status(format!("network tab set to {}", tab.label()));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.networkTabSetTo",
+            Ready,
+            value1 = tab.label()
+        ));
         cx.notify();
     }
 
@@ -25,11 +29,17 @@ impl ZzClawTermApp {
     ) {
         let key = network_section_key(tab, &section_id);
         if self.connection_state.toggle_network_section(key) {
-            self.shell
-                .set_status(format!("expanded {} group", tab.label()));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.expandedGroup",
+                Ready,
+                value1 = tab.label()
+            ));
         } else {
-            self.shell
-                .set_status(format!("collapsed {} group", tab.label()));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.collapsedGroup",
+                Ready,
+                value1 = tab.label()
+            ));
         }
         cx.notify();
     }
@@ -51,8 +61,10 @@ impl ZzClawTermApp {
             None => Some(TunnelConfig::default()),
         };
         let Some(tunnel) = tunnel else {
-            self.shell
-                .set_status("tunnel profile is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.tunnelProfileIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -76,8 +88,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(tunnel) = self.tunnel_state.tunnel(&tunnel_id).cloned() else {
-            self.shell
-                .set_status("tunnel profile is no longer available".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.tunnelProfileIsNoLongerAvailable",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -100,7 +114,8 @@ impl ZzClawTermApp {
         // The dialog's boxes own their text, so they have to be dropped for the
         // next tunnel to seed from its own values.
         self.forget_text_inputs("network.tunnel-editor.");
-        self.shell.set_status("tunnel editor opened".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.tunnelEditorOpened", Ready));
         cx.notify();
         self.open_async_form_dialog(
             (
@@ -119,7 +134,8 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_network_tunnel_editor(&mut self, cx: &mut Context<Self>) {
         self.connection_state.close_network_tunnel_editor();
         self.forget_text_inputs("network.tunnel-editor.");
-        self.shell.set_status("tunnel editor closed".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.tunnelEditorClosed", Ready));
         cx.notify();
     }
 
@@ -151,8 +167,11 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Some(tunnel_type) = self.connection_state.set_network_tunnel_type(tunnel_type) {
-            self.shell
-                .set_status(format!("tunnel type set to {tunnel_type}"));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.tunnelTypeSetTo",
+                Ready,
+                tunnel_type = tunnel_type
+            ));
         }
         cx.notify();
     }
@@ -166,8 +185,10 @@ impl ZzClawTermApp {
             .connection_state
             .set_network_tunnel_connection(connection_id)
         {
-            self.shell
-                .set_status("tunnel SSH connection changed".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.tunnelSshConnectionChanged",
+                Ready
+            ));
             cx.notify();
         }
     }
@@ -184,7 +205,8 @@ impl ZzClawTermApp {
                 .any(|group| group.id == *id)
         });
         if self.connection_state.set_network_tunnel_group(group_id) {
-            self.shell.set_status("tunnel group changed".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.tunnelGroupChanged", Ready));
         }
         cx.notify();
     }
@@ -203,9 +225,9 @@ impl ZzClawTermApp {
         if let Some(auto_open) = self.connection_state.toggle_network_tunnel_auto_open() {
             self.shell.set_status(
                 if auto_open {
-                    "tunnel auto-open enabled"
+                    rust_i18n::t!("runtimeStatus.tunnelAutoOpenEnabled").into_owned()
                 } else {
-                    "tunnel auto-open disabled"
+                    rust_i18n::t!("runtimeStatus.tunnelAutoOpenDisabled").into_owned()
                 }
                 .to_string(),
             );
@@ -220,18 +242,24 @@ impl ZzClawTermApp {
     ) -> bool {
         let Some(editor) = self.connection_state.active_network_tunnel_editor() else {
             self.shell
-                .set_status("no tunnel editor is active".to_string());
+                .set_operation(shell_status!("runtimeStatus.noTunnelEditorIsActive", Ready));
             cx.notify();
             return false;
         };
 
         let name = editor.name.trim().to_string();
         if name.is_empty() {
-            self.set_network_tunnel_editor_error("Tunnel name is required", cx);
+            self.set_network_tunnel_editor_error(
+                rust_i18n::t!("runtimeStatus.tunnelNameIsRequired").into_owned(),
+                cx,
+            );
             return false;
         }
         let Some(connection_id) = editor.connection_id.clone() else {
-            self.set_network_tunnel_editor_error("SSH connection is required", cx);
+            self.set_network_tunnel_editor_error(
+                rust_i18n::t!("runtimeStatus.sshConnectionIsRequired").into_owned(),
+                cx,
+            );
             return false;
         };
         if !self
@@ -240,11 +268,17 @@ impl ZzClawTermApp {
             .iter()
             .any(|connection| connection.id == connection_id)
         {
-            self.set_network_tunnel_editor_error("Selected SSH connection is missing", cx);
+            self.set_network_tunnel_editor_error(
+                rust_i18n::t!("runtimeStatus.selectedSshConnectionIsMissing").into_owned(),
+                cx,
+            );
             return false;
         }
         let Some(listen_port) = parse_port(&editor.listen_port) else {
-            self.set_network_tunnel_editor_error("Listen port must be 1-65535", cx);
+            self.set_network_tunnel_editor_error(
+                rust_i18n::t!("runtimeStatus.listenPortMustBe165535").into_owned(),
+                cx,
+            );
             return false;
         };
         let is_dynamic = editor.is_dynamic();
@@ -253,7 +287,10 @@ impl ZzClawTermApp {
         } else {
             let value = editor.target_host.trim().to_string();
             if value.is_empty() {
-                self.set_network_tunnel_editor_error("Target host is required", cx);
+                self.set_network_tunnel_editor_error(
+                    rust_i18n::t!("runtimeStatus.targetHostIsRequired").into_owned(),
+                    cx,
+                );
                 return false;
             }
             value
@@ -262,7 +299,10 @@ impl ZzClawTermApp {
             0
         } else {
             let Some(port) = parse_port(&editor.target_port) else {
-                self.set_network_tunnel_editor_error("Target port must be 1-65535", cx);
+                self.set_network_tunnel_editor_error(
+                    rust_i18n::t!("runtimeStatus.targetPortMustBe165535").into_owned(),
+                    cx,
+                );
                 return false;
             };
             port
@@ -300,13 +340,20 @@ impl ZzClawTermApp {
                         this.tunnel_state.commit_tunnels(next_tunnels);
                         this.connection_state.close_network_tunnel_editor();
                         this.forget_text_inputs("network.tunnel-editor.");
-                        this.shell.set_status(format!("tunnel '{name}' saved"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.tunnelSaved",
+                            Ready,
+                            name = name
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), true);
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to save tunnel: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToSaveTunnel",
+                            Attention,
+                            error = error
+                        ));
                         this.settings
                             .update_store_status(this.shell.status().to_string(), false);
                         this.connection_state
