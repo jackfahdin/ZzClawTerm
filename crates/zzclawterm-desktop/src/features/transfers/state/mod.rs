@@ -423,7 +423,8 @@ impl TransferFeatureState {
                 entries: Arc::new(Vec::new()),
                 loading: false,
                 error: None,
-                status: "List a remote directory to browse files.".to_string(),
+                status: rust_i18n::t!("fileTransfer.status.listADirectoryToBrowseFiles")
+                    .into_owned(),
                 search: String::new(),
                 list_scroll: UniformListScrollHandle::new(),
                 horizontal_scroll: ScrollHandle::new(),

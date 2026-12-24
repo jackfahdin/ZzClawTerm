@@ -2223,7 +2223,26 @@
       "createLinkDialog": "已打开远程符号链接创建窗口",
       "createLinkCancelled": "已取消创建远程符号链接",
       "createLinkInactive": "当前没有远程符号链接创建操作",
-      "createLinkStarted": "正在创建远程符号链接：%{path}"
+      "createLinkStarted": "正在创建远程符号链接：%{path}",
+      "uploadedTo": "已上传到 %{arg0}",
+      "searchClosed": "已关闭文件搜索",
+      "searchCleared": "已清空文件搜索",
+      "favoriteSelect": "请先打开或选择要收藏的远程目录",
+      "favoriteEmpty": "收藏目录的路径为空",
+      "favoriteFirst": "已将收藏目录移到首位：%{path}",
+      "favoriteMissing": "未找到收藏目录：%{path}",
+      "favoriteTemporary": "此收藏仅在本次临时会话中保留",
+      "cwdNeedsConnection": "自动同步目录需要已保存的本地或 SSH 连接",
+      "cwdOn": "已为此连接开启目录自动同步",
+      "cwdOff": "已为此连接关闭目录自动同步",
+      "atRoot": "已到达远程根目录",
+      "parentMissing": "远程上级目录不可用",
+      "hiddenFilesOn": "已显示隐藏文件",
+      "hiddenFilesOff": "已停止显示隐藏文件",
+      "loadingDirectory": "正在加载远程目录…",
+      "loadingParent": "正在加载上级目录…",
+      "resolvingHome": "正在获取远程主目录…",
+      "listingPath": "正在读取目录 %{path}…"
     }
   },
   "fileManager": {

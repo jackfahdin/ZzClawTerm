@@ -2223,7 +2223,26 @@
       "createLinkDialog": "Janela de criação remota aberta: link simbólico",
       "createLinkCancelled": "Criação remota cancelada: link simbólico",
       "createLinkInactive": "Nenhuma criação remota em andamento: link simbólico",
-      "createLinkStarted": "Criando link simbólico remotamente: %{path}"
+      "createLinkStarted": "Criando link simbólico remotamente: %{path}",
+      "uploadedTo": "Enviado para %{arg0}",
+      "searchClosed": "Pesquisa de arquivos fechada",
+      "searchCleared": "Pesquisa de arquivos limpa",
+      "favoriteSelect": "Abra ou selecione o diretório remoto para adicionar aos favoritos",
+      "favoriteEmpty": "O caminho do favorito está vazio",
+      "favoriteFirst": "Diretório movido para o início dos favoritos: %{path}",
+      "favoriteMissing": "Diretório não encontrado nos favoritos: %{path}",
+      "favoriteTemporary": "Favorito mantido apenas nesta sessão temporária",
+      "cwdNeedsConnection": "A sincronização automática de diretório exige uma conexão local ou SSH salva",
+      "cwdOn": "Sincronização automática de diretório ativada nesta conexão",
+      "cwdOff": "Sincronização automática de diretório desativada nesta conexão",
+      "atRoot": "Você já está na raiz remota",
+      "parentMissing": "O diretório pai remoto está indisponível",
+      "hiddenFilesOn": "Arquivos ocultos exibidos",
+      "hiddenFilesOff": "Arquivos ocultos não são exibidos",
+      "loadingDirectory": "Carregando diretório remoto…",
+      "loadingParent": "Carregando diretório pai…",
+      "resolvingHome": "Localizando o diretório pessoal remoto…",
+      "listingPath": "Listando %{path}…"
     }
   },
   "fileManager": {

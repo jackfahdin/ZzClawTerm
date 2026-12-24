@@ -2223,7 +2223,26 @@
       "createLinkDialog": "已開啟遠端符號連結建立視窗",
       "createLinkCancelled": "已取消建立遠端符號連結",
       "createLinkInactive": "目前沒有遠端符號連結建立操作",
-      "createLinkStarted": "正在建立遠端符號連結：%{path}"
+      "createLinkStarted": "正在建立遠端符號連結：%{path}",
+      "uploadedTo": "已上傳到 %{arg0}",
+      "searchClosed": "已關閉檔案搜尋",
+      "searchCleared": "已清除檔案搜尋",
+      "favoriteSelect": "請先開啟或選取要收藏的遠端目錄",
+      "favoriteEmpty": "收藏目錄的路徑為空",
+      "favoriteFirst": "已將收藏目錄移到首位：%{path}",
+      "favoriteMissing": "找不到收藏目錄：%{path}",
+      "favoriteTemporary": "此收藏僅在本次臨時工作階段中保留",
+      "cwdNeedsConnection": "自動同步目錄需要已儲存的本機或 SSH 連線",
+      "cwdOn": "已為此連線開啟目錄自動同步",
+      "cwdOff": "已為此連線關閉目錄自動同步",
+      "atRoot": "已到達遠端根目錄",
+      "parentMissing": "遠端上層目錄無法使用",
+      "hiddenFilesOn": "已顯示隱藏檔案",
+      "hiddenFilesOff": "已停止顯示隱藏檔案",
+      "loadingDirectory": "正在載入遠端目錄…",
+      "loadingParent": "正在載入上層目錄…",
+      "resolvingHome": "正在取得遠端家目錄…",
+      "listingPath": "正在讀取目錄 %{path}…"
     }
   },
   "fileManager": {

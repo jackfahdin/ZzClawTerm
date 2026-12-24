@@ -567,8 +567,11 @@ impl ZzClawTermApp {
                         .insert(summary.remote_path.clone());
                     effects.remote_path_to_set = Some(summary.remote_path.clone());
                 } else {
-                    self.transfer.browser.status =
-                        format!("uploaded to {}", truncate_preview(&parent_path, 48));
+                    self.transfer.browser.status = rust_i18n::t!(
+                        "fileExplorer.status.uploadedTo",
+                        arg0 = truncate_preview(&parent_path, 48)
+                    )
+                    .into_owned();
                 }
 
                 job.entries = entries;

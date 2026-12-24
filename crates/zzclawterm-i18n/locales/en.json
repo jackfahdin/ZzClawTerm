@@ -2223,7 +2223,26 @@
       "createLinkDialog": "remote symlink creation opened",
       "createLinkCancelled": "remote symlink creation cancelled",
       "createLinkInactive": "no remote symlink creation is active",
-      "createLinkStarted": "remote symlink creation started: %{path}"
+      "createLinkStarted": "remote symlink creation started: %{path}",
+      "uploadedTo": "uploaded to %{arg0}",
+      "searchClosed": "file search closed",
+      "searchCleared": "file search cleared",
+      "favoriteSelect": "open or select a remote directory before adding a favorite",
+      "favoriteEmpty": "favorite directory path is empty",
+      "favoriteFirst": "favorite directory moved to front: %{path}",
+      "favoriteMissing": "favorite directory not found: %{path}",
+      "favoriteTemporary": "favorite kept for this temporary session only",
+      "cwdNeedsConnection": "Auto CWD requires a saved local or SSH connection",
+      "cwdOn": "Auto CWD enabled for this connection",
+      "cwdOff": "Auto CWD disabled for this connection",
+      "atRoot": "already at the top remote directory",
+      "parentMissing": "remote parent directory is unavailable",
+      "hiddenFilesOn": "hidden files shown",
+      "hiddenFilesOff": "hidden files hidden",
+      "loadingDirectory": "Loading remote directory…",
+      "loadingParent": "Loading parent directory…",
+      "resolvingHome": "Resolving remote home…",
+      "listingPath": "Listing %{path}…"
     }
   },
   "fileManager": {

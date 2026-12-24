@@ -47,7 +47,7 @@ impl ZzClawTermApp {
     ) {
         if entry.is_directory() {
             self.transfer
-                .set_browser_status("AI file actions require a file");
+                .set_browser_status(rust_i18n::t!("fileExplorer.status.aiDirectory").into_owned());
             self.shell
                 .set_operation(shell_status!("fileExplorer.status.aiDirectory", Attention));
             cx.notify();
@@ -57,8 +57,9 @@ impl ZzClawTermApp {
             .size
             .is_some_and(|size| size > self.ai.settings_config().max_ai_file_size_bytes)
         {
-            self.transfer
-                .set_browser_status("file exceeds AI file size limit");
+            self.transfer.set_browser_status(
+                rust_i18n::t!("fileExplorer.status.aiTooLarge", path = entry.path).into_owned(),
+            );
             self.shell.set_operation(shell_status!(
                 "fileExplorer.status.aiTooLarge",
                 Attention,
@@ -118,8 +119,9 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.transfer
-            .set_browser_status(format!("loading {remote_path} for AI"));
+        self.transfer.set_browser_status(
+            rust_i18n::t!("fileExplorer.status.aiStarted", path = remote_path).into_owned(),
+        );
         self.shell.set_operation(shell_status!(
             "fileExplorer.status.aiStarted",
             Ready,
@@ -267,8 +269,9 @@ impl ZzClawTermApp {
                 self.open_transfer_editor_direct_for_session(entry, session_id, window, cx)
             }
             RemoteFileTextKind::Binary => {
-                self.transfer
-                    .set_browser_status("known binary file opened externally");
+                self.transfer.set_browser_status(
+                    rust_i18n::t!("fileExplorer.binaryOpenExternal").into_owned(),
+                );
                 self.open_transfer_external_for_session(entry, session_id, cx);
             }
             RemoteFileTextKind::Unknown => {
@@ -486,8 +489,10 @@ impl ZzClawTermApp {
                 let _ = this.update(cx, |this, cx| {
                     match result {
                         Ok(()) => {
-                            this.transfer
-                                .set_browser_status(format!("opened {} externally", entry.path));
+                            this.transfer.set_browser_status(
+                                rust_i18n::t!("fileExplorer.status.openedLocal", path = entry.path)
+                                    .into_owned(),
+                            );
                             this.shell.set_operation(shell_status!(
                                 "fileExplorer.status.openedLocal",
                                 Ready,

@@ -2223,7 +2223,26 @@
       "createLinkDialog": "リモートシンボリックリンクの作成画面を開きました",
       "createLinkCancelled": "リモートシンボリックリンクの作成をキャンセルしました",
       "createLinkInactive": "リモートシンボリックリンクの作成は実行されていません",
-      "createLinkStarted": "リモートシンボリックリンクを作成中：%{path}"
+      "createLinkStarted": "リモートシンボリックリンクを作成中：%{path}",
+      "uploadedTo": "%{arg0} にアップロードしました",
+      "searchClosed": "ファイル検索を閉じました",
+      "searchCleared": "ファイル検索をクリアしました",
+      "favoriteSelect": "お気に入りに追加するリモートディレクトリを開くか選択してください",
+      "favoriteEmpty": "お気に入りのパスが空です",
+      "favoriteFirst": "お気に入りの先頭に移動しました：%{path}",
+      "favoriteMissing": "お気に入りが見つかりません：%{path}",
+      "favoriteTemporary": "お気に入りはこの一時セッションのみで保持されます",
+      "cwdNeedsConnection": "ディレクトリの自動同期には保存済みのローカル接続または SSH 接続が必要です",
+      "cwdOn": "この接続でディレクトリの自動同期を有効にしました",
+      "cwdOff": "この接続でディレクトリの自動同期を無効にしました",
+      "atRoot": "すでにリモートのルートディレクトリです",
+      "parentMissing": "リモートの親ディレクトリを利用できません",
+      "hiddenFilesOn": "隠しファイルを表示しました",
+      "hiddenFilesOff": "隠しファイルを非表示にしました",
+      "loadingDirectory": "リモートディレクトリを読み込んでいます…",
+      "loadingParent": "親ディレクトリを読み込んでいます…",
+      "resolvingHome": "リモートのホームディレクトリを取得しています…",
+      "listingPath": "%{path} の一覧を取得しています…"
     }
   },
   "fileManager": {

@@ -82,12 +82,15 @@ impl ZzClawTermApp {
         if self.transfer.browser_view().search.is_empty() {
             self.transfer.close_browser_search();
             self.forget_text_inputs("transfer.browser.search");
-            self.transfer.set_browser_status("file search closed");
+            self.transfer
+                .set_browser_status(rust_i18n::t!("fileExplorer.status.searchClosed").into_owned());
             window.focus(self.transfer.browser_view().focus, cx);
         } else {
             self.transfer.clear_browser_search();
             self.reset_text_input("transfer.browser.search", "", cx);
-            self.transfer.set_browser_status("file search cleared");
+            self.transfer.set_browser_status(
+                rust_i18n::t!("fileExplorer.status.searchCleared").into_owned(),
+            );
         }
         cx.notify();
     }

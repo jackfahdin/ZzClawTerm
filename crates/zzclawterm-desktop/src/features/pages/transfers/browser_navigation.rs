@@ -377,16 +377,17 @@ impl ZzClawTermApp {
     ) {
         let path = normalized_transfer_browser_path(&path);
         if path.is_empty() {
-            self.transfer
-                .set_browser_status("open or select a remote directory before adding a favorite");
+            self.transfer.set_browser_status(
+                rust_i18n::t!("fileExplorer.status.favoriteSelect").into_owned(),
+            );
             cx.notify();
             return;
         }
         let existed = self.transfer.add_browser_favorite(path.clone());
         let status = if existed {
-            format!("favorite directory moved to front: {path}")
+            rust_i18n::t!("fileExplorer.status.favoriteFirst", path = path).into_owned()
         } else {
-            format!("favorite directory added: {path}")
+            rust_i18n::t!("fileExplorer.favoriteAdded", path = path).into_owned()
         };
         self.transfer.set_browser_status(status);
         self.persist_transfer_browser_favorites(cx);
@@ -400,16 +401,17 @@ impl ZzClawTermApp {
     ) {
         let path = normalized_transfer_browser_path(&path);
         if path.is_empty() {
-            self.transfer
-                .set_browser_status("favorite directory path is empty");
+            self.transfer.set_browser_status(
+                rust_i18n::t!("fileExplorer.status.favoriteEmpty").into_owned(),
+            );
             cx.notify();
             return;
         }
         let removed = self.transfer.remove_browser_favorite(&path);
         let status = if removed {
-            format!("favorite directory removed: {path}")
+            rust_i18n::t!("fileExplorer.favoriteRemoved", path = path).into_owned()
         } else {
-            format!("favorite directory not found: {path}")
+            rust_i18n::t!("fileExplorer.status.favoriteMissing", path = path).into_owned()
         };
         self.transfer.set_browser_status(status);
         if removed {
@@ -435,8 +437,9 @@ impl ZzClawTermApp {
             }
         }
         let Some(connection_id) = self.active_transfer_browser_connection_id() else {
-            self.transfer
-                .set_browser_status("Auto CWD requires a saved local or SSH connection");
+            self.transfer.set_browser_status(
+                rust_i18n::t!("fileExplorer.status.cwdNeedsConnection").into_owned(),
+            );
             cx.notify();
             return;
         };
@@ -445,10 +448,10 @@ impl ZzClawTermApp {
             .toggle_file_explorer_auto_sync_cwd(connection_id);
         if enabled {
             self.transfer
-                .set_browser_status("Auto CWD enabled for this connection");
+                .set_browser_status(rust_i18n::t!("fileExplorer.status.cwdOn").into_owned());
         } else {
             self.transfer
-                .set_browser_status("Auto CWD disabled for this connection");
+                .set_browser_status(rust_i18n::t!("fileExplorer.status.cwdOff").into_owned());
         }
         self.persist_transfer_browser_ui_settings(cx);
         if enabled {
@@ -474,9 +477,9 @@ impl ZzClawTermApp {
         }
         self.transfer.scroll_browser_to_item(0);
         let status = if show_hidden_files {
-            "hidden files shown".to_string()
+            rust_i18n::t!("fileExplorer.status.hiddenFilesOn").into_owned()
         } else {
-            "hidden files hidden".to_string()
+            rust_i18n::t!("fileExplorer.status.hiddenFilesOff").into_owned()
         };
         self.transfer.set_browser_status(status);
         self.persist_transfer_browser_ui_settings(cx);
@@ -532,8 +535,9 @@ impl ZzClawTermApp {
                     self.transfer.browser_favorites_owned(),
                 );
             }
-            self.transfer
-                .set_browser_status("favorite kept for this temporary session only");
+            self.transfer.set_browser_status(
+                rust_i18n::t!("fileExplorer.status.favoriteTemporary").into_owned(),
+            );
             return;
         };
         let favorites = self.transfer.browser_favorites_owned();
@@ -582,15 +586,16 @@ impl ZzClawTermApp {
         let current_path = normalized_transfer_browser_path(self.transfer.browser_view().path);
         if current_path == "/" || current_path == "." {
             self.transfer
-                .set_browser_status("already at the top remote directory");
+                .set_browser_status(rust_i18n::t!("fileExplorer.status.atRoot").into_owned());
             cx.notify();
             return;
         }
         let parent_identity = self.transfer_browser_parent(&current_path);
         let parent = parent_identity.display_path.clone();
         if parent == current_path {
-            self.transfer
-                .set_browser_status("remote parent directory is unavailable");
+            self.transfer.set_browser_status(
+                rust_i18n::t!("fileExplorer.status.parentMissing").into_owned(),
+            );
             cx.notify();
             return;
         }

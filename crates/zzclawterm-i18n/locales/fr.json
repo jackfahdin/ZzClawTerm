@@ -2223,7 +2223,26 @@
       "createLinkDialog": "Fenêtre de création à distance ouverte : lien symbolique",
       "createLinkCancelled": "Création à distance annulée : lien symbolique",
       "createLinkInactive": "Aucune création à distance en cours : lien symbolique",
-      "createLinkStarted": "Création à distance (lien symbolique) : %{path}"
+      "createLinkStarted": "Création à distance (lien symbolique) : %{path}",
+      "uploadedTo": "Téléversé vers %{arg0}",
+      "searchClosed": "Recherche de fichiers fermée",
+      "searchCleared": "Recherche de fichiers effacée",
+      "favoriteSelect": "Ouvrez ou sélectionnez le dossier distant à ajouter aux favoris",
+      "favoriteEmpty": "Le chemin du favori est vide",
+      "favoriteFirst": "Dossier placé en tête des favoris : %{path}",
+      "favoriteMissing": "Dossier introuvable dans les favoris : %{path}",
+      "favoriteTemporary": "Favori conservé uniquement pour cette session temporaire",
+      "cwdNeedsConnection": "La synchronisation automatique du dossier nécessite une connexion locale ou SSH enregistrée",
+      "cwdOn": "Synchronisation automatique du dossier activée pour cette connexion",
+      "cwdOff": "Synchronisation automatique du dossier désactivée pour cette connexion",
+      "atRoot": "Vous êtes déjà à la racine distante",
+      "parentMissing": "Le dossier parent distant est indisponible",
+      "hiddenFilesOn": "Fichiers cachés affichés",
+      "hiddenFilesOff": "Fichiers cachés masqués",
+      "loadingDirectory": "Chargement du dossier distant…",
+      "loadingParent": "Chargement du dossier parent…",
+      "resolvingHome": "Recherche du dossier personnel distant…",
+      "listingPath": "Lecture du dossier %{path}…"
     }
   },
   "fileManager": {

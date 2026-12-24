@@ -292,7 +292,8 @@ impl ZzClawTermApp {
         let remote_file_path = self.transfer.browser_remote_file_path();
         let remote_path = remote_file_path.display_path.clone();
         self.transfer.browser.path = remote_path.clone();
-        self.transfer.browser.status = format!("Listing {remote_path}…");
+        self.transfer.browser.status =
+            rust_i18n::t!("fileExplorer.status.listingPath", path = remote_path).into_owned();
         self.transfer.browser.loading = true;
         self.transfer.browser.error = None;
         self.transfer.browser.selected_remote_path = None;
@@ -441,7 +442,8 @@ impl ZzClawTermApp {
             control: None,
             speed: Default::default(),
         });
-        self.transfer.browser.status = "Resolving remote home…".to_string();
+        self.transfer.browser.status =
+            rust_i18n::t!("fileExplorer.status.resolvingHome").into_owned();
         let transfer_tx = self.transfer.transfer_event_sender();
         submit_transfer_blocking_job(
             &self.blocking_jobs,
