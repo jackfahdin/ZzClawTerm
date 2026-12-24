@@ -657,9 +657,9 @@ impl ZzClawTermApp {
             directories: directory_mode,
             multiple: true,
             prompt: Some(SharedString::from(if directory_mode {
-                "Select trzsz upload directories"
+                rust_i18n::t!("pathPicker.protocolUploadDirectories", protocol = "trzsz")
             } else {
-                "Select trzsz upload files"
+                rust_i18n::t!("terminalCtx.serialUploadFilesPrompt", protocol = "trzsz")
             })),
         };
         let prompt_kind = if directory_mode {
@@ -675,9 +675,9 @@ impl ZzClawTermApp {
         }
         let receiver = cx.prompt_for_paths(options);
         self.shell.set_status(if directory_mode {
-            "selecting trzsz upload directories".to_string()
+            rust_i18n::t!("pathPicker.selectingTrzszUploadDirectories")
         } else {
-            "selecting trzsz upload files".to_string()
+            rust_i18n::t!("pathPicker.selectingTrzszUploadFiles")
         });
         cx.spawn(async move |this, cx| {
             let result = match receiver.await {

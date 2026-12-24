@@ -3358,7 +3358,10 @@
     "title": "Comandos rápidos",
     "uncategorized": "Não gato.",
     "view": "Ver",
-    "viewMode": "Modo de visualização"
+    "viewMode": "Modo de visualização",
+    "selectingCommandJson": "Selecionando arquivo JSON de comandos rápidos",
+    "selectingWindTermQuickbar": "Selecionando arquivo da barra rápida do WindTerm",
+    "selectingXshellQuickButtons": "Selecionando arquivo de botões rápidos do Xshell"
   },
   "recording": {
     "sessionRequired": "Inicie uma sessão antes de gravar.",
@@ -3642,7 +3645,16 @@
     "importNoticeVncDefaults": "As configurações de VNC não foram incluídas; padrões foram usados",
     "importPartialCredentials": "%{count} sessões importadas; as credenciais não foram totalmente importadas para %{incomplete} sessões.",
     "windtermHint": ".wind/profiles/default.v10/terminal/user.sessions",
-    "workingDir": "Diretório de trabalho"
+    "workingDir": "Diretório de trabalho",
+    "selectingXshellSessionImportFile": "Selecionando arquivo de sessões do Xshell",
+    "selectingWindTermSessionImportFile": "Selecionando arquivo de sessões do WindTerm",
+    "selectingSecureCRTSessionXML": "Selecionando XML de sessões do SecureCRT",
+    "selectingFinalShellConnDirectory": "Selecionando pasta conn do FinalShell",
+    "selectingTermiusIndexedDBDirectory": "Selecionando pasta IndexedDB do Termius",
+    "selectingElectermBookmarksJSON": "Selecionando favoritos do Electerm em JSON",
+    "selectingZzClawTermSessionJSON": "Selecionando JSON de sessões do ZzClawTerm",
+    "selectingMobaXtermSessionImportFile": "Selecionando arquivo de sessões do MobaXterm",
+    "selectAConnectionImportSource": "Selecione uma origem para importar conexões"
   },
   "secretUnlock": {
     "emptySecret": "(vazio)",
@@ -6549,6 +6561,18 @@
     "selectingDefaultDownloadDirectory": "Selecionando a pasta de download padrão",
     "selectingRecordingDirectory": "Selecionando a pasta de gravações",
     "selectingDefaultEditor": "Selecionando o editor padrão",
-    "selectingDownloadDirectory": "Selecionando a pasta de download"
+    "selectingDownloadDirectory": "Selecionando a pasta de download",
+    "importXshell": "Importar sessões .xts do Xshell",
+    "importWindTerm": "Importar arquivo .sessions do WindTerm",
+    "importSecureCrt": "Importar sessões .xml do SecureCRT",
+    "importFinalShell": "Importar pasta conn do FinalShell",
+    "importTermius": "Importar pasta IndexedDB do Termius",
+    "importElecterm": "Importar favoritos do Electerm em JSON",
+    "importSessionsJson": "Importar sessões do ZzClawTerm em JSON",
+    "protocolUploadDirectories": "Selecionar pastas para envio via %{protocol}",
+    "selectingTrzszUploadDirectories": "Selecionando pastas para envio via trzsz",
+    "selectingTrzszUploadFiles": "Selecionando arquivos para envio via trzsz",
+    "selectingZmodemUploadFiles": "Selecionando arquivos para envio via ZMODEM…",
+    "selectingZmodemDownloadFolder": "Selecionando pasta de download do ZMODEM…"
   }
 }

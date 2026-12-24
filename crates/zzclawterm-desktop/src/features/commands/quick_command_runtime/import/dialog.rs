@@ -147,7 +147,7 @@ impl ZzClawTermApp {
         let receiver = cx.prompt_for_paths(options);
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
-        self.shell.set_status(kind.selecting_status().to_string());
+        self.shell.set_status(kind.selecting_status());
 
         let origin_window = cx
             .active_window()

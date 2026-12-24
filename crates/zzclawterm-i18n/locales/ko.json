@@ -3358,7 +3358,10 @@
     "title": "빠른 명령",
     "uncategorized": "분류 없음",
     "view": "보기",
-    "viewMode": "보기 모드"
+    "viewMode": "보기 모드",
+    "selectingCommandJson": "빠른 명령 JSON 가져오기 파일 선택 중",
+    "selectingWindTermQuickbar": "WindTerm 빠른 실행 표시줄 가져오기 파일 선택 중",
+    "selectingXshellQuickButtons": "Xshell 빠른 버튼 가져오기 파일 선택 중"
   },
   "recording": {
     "sessionRequired": "녹화하기 전에 세션을 시작하세요.",
@@ -3642,7 +3645,16 @@
     "importNoticeVncDefaults": "VNC 설정이 포함되지 않아 기본값을 사용했습니다",
     "importPartialCredentials": "세션 %{count}개를 가져왔습니다. %{incomplete}개 세션의 인증 정보를 완전히 가져오지 못했습니다.",
     "windtermHint": ".wind/profiles/default.v10/terminal/user.sessions",
-    "workingDir": "작업 디렉터리"
+    "workingDir": "작업 디렉터리",
+    "selectingXshellSessionImportFile": "Xshell 세션 가져오기 파일 선택 중",
+    "selectingWindTermSessionImportFile": "WindTerm 세션 가져오기 파일 선택 중",
+    "selectingSecureCRTSessionXML": "SecureCRT 세션 XML 선택 중",
+    "selectingFinalShellConnDirectory": "FinalShell conn 폴더 선택 중",
+    "selectingTermiusIndexedDBDirectory": "Termius IndexedDB 폴더 선택 중",
+    "selectingElectermBookmarksJSON": "Electerm 북마크 JSON 선택 중",
+    "selectingZzClawTermSessionJSON": "ZzClawTerm 세션 JSON 선택 중",
+    "selectingMobaXtermSessionImportFile": "MobaXterm 세션 가져오기 파일 선택 중",
+    "selectAConnectionImportSource": "연결 가져오기 원본을 선택하세요"
   },
   "secretUnlock": {
     "emptySecret": "(비어 있음)",
@@ -6549,6 +6561,18 @@
     "selectingDefaultDownloadDirectory": "기본 다운로드 폴더 선택 중",
     "selectingRecordingDirectory": "녹화 폴더 선택 중",
     "selectingDefaultEditor": "기본 편집기 선택 중",
-    "selectingDownloadDirectory": "다운로드 폴더 선택 중"
+    "selectingDownloadDirectory": "다운로드 폴더 선택 중",
+    "importXshell": "Xshell .xts 세션 가져오기",
+    "importWindTerm": "WindTerm .sessions 파일 가져오기",
+    "importSecureCrt": "SecureCRT .xml 세션 가져오기",
+    "importFinalShell": "FinalShell conn 폴더 가져오기",
+    "importTermius": "Termius IndexedDB 폴더 가져오기",
+    "importElecterm": "Electerm 북마크 JSON 가져오기",
+    "importSessionsJson": "ZzClawTerm 세션 JSON 가져오기",
+    "protocolUploadDirectories": "%{protocol} 업로드 폴더 선택",
+    "selectingTrzszUploadDirectories": "trzsz 업로드 폴더 선택 중",
+    "selectingTrzszUploadFiles": "trzsz 업로드 파일 선택 중",
+    "selectingZmodemUploadFiles": "ZMODEM 업로드 파일 선택 중…",
+    "selectingZmodemDownloadFolder": "ZMODEM 다운로드 폴더 선택 중…"
   }
 }

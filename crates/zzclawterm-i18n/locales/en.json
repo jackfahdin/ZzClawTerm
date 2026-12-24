@@ -3358,7 +3358,10 @@
     "title": "Quick Commands",
     "uncategorized": "Uncat.",
     "view": "View",
-    "viewMode": "View mode"
+    "viewMode": "View mode",
+    "selectingCommandJson": "selecting quick command JSON import file",
+    "selectingWindTermQuickbar": "selecting WindTerm quickbar import file",
+    "selectingXshellQuickButtons": "selecting Xshell quick button import file"
   },
   "recording": {
     "sessionRequired": "Start a session before recording.",
@@ -3642,7 +3645,16 @@
     "importNoticeVncDefaults": "VNC settings were not included; defaults were used",
     "importPartialCredentials": "Imported %{count} sessions; credentials were not fully imported for %{incomplete} sessions.",
     "windtermHint": ".wind/profiles/default.v10/terminal/user.sessions",
-    "workingDir": "Working dir"
+    "workingDir": "Working dir",
+    "selectingXshellSessionImportFile": "selecting Xshell session import file",
+    "selectingWindTermSessionImportFile": "selecting WindTerm session import file",
+    "selectingSecureCRTSessionXML": "selecting SecureCRT session XML",
+    "selectingFinalShellConnDirectory": "selecting FinalShell conn directory",
+    "selectingTermiusIndexedDBDirectory": "selecting Termius IndexedDB directory",
+    "selectingElectermBookmarksJSON": "selecting Electerm bookmarks JSON",
+    "selectingZzClawTermSessionJSON": "selecting ZzClawTerm session JSON",
+    "selectingMobaXtermSessionImportFile": "selecting MobaXterm session import file",
+    "selectAConnectionImportSource": "select a connection import source"
   },
   "secretUnlock": {
     "emptySecret": "(empty)",
@@ -6549,6 +6561,18 @@
     "selectingDefaultDownloadDirectory": "selecting default download directory",
     "selectingRecordingDirectory": "selecting recording directory",
     "selectingDefaultEditor": "selecting default editor",
-    "selectingDownloadDirectory": "selecting download directory"
+    "selectingDownloadDirectory": "selecting download directory",
+    "importXshell": "Import Xshell .xts sessions",
+    "importWindTerm": "Import WindTerm .sessions file",
+    "importSecureCrt": "Import SecureCRT .xml sessions",
+    "importFinalShell": "Import FinalShell conn directory",
+    "importTermius": "Import Termius IndexedDB directory",
+    "importElecterm": "Import Electerm bookmarks JSON",
+    "importSessionsJson": "Import ZzClawTerm sessions JSON",
+    "protocolUploadDirectories": "Select %{protocol} upload directories",
+    "selectingTrzszUploadDirectories": "selecting trzsz upload directories",
+    "selectingTrzszUploadFiles": "selecting trzsz upload files",
+    "selectingZmodemUploadFiles": "selecting ZMODEM upload files…",
+    "selectingZmodemDownloadFolder": "selecting ZMODEM download folder…"
   }
 }

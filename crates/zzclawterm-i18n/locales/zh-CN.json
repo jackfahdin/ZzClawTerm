@@ -3358,7 +3358,10 @@
     "title": "快捷命令",
     "uncategorized": "未分类",
     "view": "查看",
-    "viewMode": "视图模式"
+    "viewMode": "视图模式",
+    "selectingCommandJson": "正在选择快捷命令 JSON 导入文件",
+    "selectingWindTermQuickbar": "正在选择 WindTerm 快捷栏导入文件",
+    "selectingXshellQuickButtons": "正在选择 Xshell 快捷按钮导入文件"
   },
   "recording": {
     "sessionRequired": "请先启动会话再录制。",
@@ -3642,7 +3645,16 @@
     "importNoticeVncDefaults": "VNC 设置未包含，已使用默认值",
     "importPartialCredentials": "已导入 %{count} 个会话，其中 %{incomplete} 个会话的凭据未完整导入。",
     "windtermHint": ".wind/profiles/default.v10/terminal/user.sessions",
-    "workingDir": "工作目录"
+    "workingDir": "工作目录",
+    "selectingXshellSessionImportFile": "正在选择 Xshell 会话导入文件",
+    "selectingWindTermSessionImportFile": "正在选择 WindTerm 会话导入文件",
+    "selectingSecureCRTSessionXML": "正在选择 SecureCRT 会话 XML",
+    "selectingFinalShellConnDirectory": "正在选择 FinalShell conn 目录",
+    "selectingTermiusIndexedDBDirectory": "正在选择 Termius IndexedDB 目录",
+    "selectingElectermBookmarksJSON": "正在选择 Electerm 书签 JSON",
+    "selectingZzClawTermSessionJSON": "正在选择 ZzClawTerm 会话 JSON",
+    "selectingMobaXtermSessionImportFile": "正在选择 MobaXterm 会话导入文件",
+    "selectAConnectionImportSource": "请选择连接导入来源"
   },
   "secretUnlock": {
     "emptySecret": "（空）",
@@ -6549,6 +6561,18 @@
     "selectingDefaultDownloadDirectory": "正在选择默认下载文件夹",
     "selectingRecordingDirectory": "正在选择录制文件夹",
     "selectingDefaultEditor": "正在选择默认编辑器",
-    "selectingDownloadDirectory": "正在选择下载文件夹"
+    "selectingDownloadDirectory": "正在选择下载文件夹",
+    "importXshell": "导入 Xshell .xts 会话",
+    "importWindTerm": "导入 WindTerm .sessions 文件",
+    "importSecureCrt": "导入 SecureCRT .xml 会话",
+    "importFinalShell": "导入 FinalShell conn 目录",
+    "importTermius": "导入 Termius IndexedDB 目录",
+    "importElecterm": "导入 Electerm 书签 JSON",
+    "importSessionsJson": "导入 ZzClawTerm 会话 JSON",
+    "protocolUploadDirectories": "选择 %{protocol} 上传目录",
+    "selectingTrzszUploadDirectories": "正在选择 trzsz 上传目录",
+    "selectingTrzszUploadFiles": "正在选择 trzsz 上传文件",
+    "selectingZmodemUploadFiles": "正在选择 ZMODEM 上传文件…",
+    "selectingZmodemDownloadFolder": "正在选择 ZMODEM 下载文件夹…"
   }
 }

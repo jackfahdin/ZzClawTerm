@@ -12,11 +12,11 @@ impl QuickCommandImportPathPromptKind {
         }
     }
 
-    fn selecting_status(self) -> &'static str {
+    fn selecting_status(self) -> std::borrow::Cow<'static, str> {
         match self {
-            Self::ZzClawTermJson => "selecting quick command JSON import file",
-            Self::WindTermQuickbar => "selecting WindTerm quickbar import file",
-            Self::XshellXts => "selecting Xshell quick button import file",
+            Self::ZzClawTermJson => rust_i18n::t!("quickCommands.selectingCommandJson"),
+            Self::WindTermQuickbar => rust_i18n::t!("quickCommands.selectingWindTermQuickbar"),
+            Self::XshellXts => rust_i18n::t!("quickCommands.selectingXshellQuickButtons"),
         }
     }
 }

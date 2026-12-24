@@ -76,31 +76,31 @@ enum PreparedConnectionImport {
 impl ConnectionImportSource {
     fn prompt_label(self) -> Cow<'static, str> {
         match self {
-            Self::ZzClawTermBackup => Cow::Borrowed("Import ZzClawTerm backup"),
-            Self::Xshell => Cow::Borrowed("Import Xshell .xts sessions"),
-            Self::MobaXterm => Cow::Borrowed("Import MobaXterm .mxtsessions or .ini"),
-            Self::WindTerm => Cow::Borrowed("Import WindTerm .sessions file"),
-            Self::SecureCrt => Cow::Borrowed("Import SecureCRT .xml sessions"),
-            Self::FinalShell => Cow::Borrowed("Import FinalShell conn directory"),
-            Self::Termius => Cow::Borrowed("Import Termius IndexedDB directory"),
+            Self::ZzClawTermBackup => t!("pathPicker.encryptedSnapshot"),
+            Self::Xshell => t!("pathPicker.importXshell"),
+            Self::MobaXterm => t!("savedConnections.mobaxtermSessionFilePrompt"),
+            Self::WindTerm => t!("pathPicker.importWindTerm"),
+            Self::SecureCrt => t!("pathPicker.importSecureCrt"),
+            Self::FinalShell => t!("pathPicker.importFinalShell"),
+            Self::Termius => t!("pathPicker.importTermius"),
             Self::SshConfig => t!("savedConnections.importSshConfigPrompt"),
-            Self::Electerm => Cow::Borrowed("Import Electerm bookmarks JSON"),
-            Self::ZzClawTermJson => Cow::Borrowed("Import ZzClawTerm sessions JSON"),
+            Self::Electerm => t!("pathPicker.importElecterm"),
+            Self::ZzClawTermJson => t!("pathPicker.importSessionsJson"),
         }
     }
 
     fn selecting_status(self) -> Cow<'static, str> {
         match self {
-            Self::ZzClawTermBackup => Cow::Borrowed("selecting ZzClawTerm backup"),
-            Self::Xshell => Cow::Borrowed("selecting Xshell session import file"),
-            Self::MobaXterm => Cow::Borrowed("selecting MobaXterm session import file"),
-            Self::WindTerm => Cow::Borrowed("selecting WindTerm session import file"),
-            Self::SecureCrt => Cow::Borrowed("selecting SecureCRT session XML"),
-            Self::FinalShell => Cow::Borrowed("selecting FinalShell conn directory"),
-            Self::Termius => Cow::Borrowed("selecting Termius IndexedDB directory"),
+            Self::ZzClawTermBackup => t!("settings.zzclawSelectingSnapshot"),
+            Self::Xshell => t!("savedConnections.selectingXshellSessionImportFile"),
+            Self::MobaXterm => t!("savedConnections.selectingMobaXtermSessionImportFile"),
+            Self::WindTerm => t!("savedConnections.selectingWindTermSessionImportFile"),
+            Self::SecureCrt => t!("savedConnections.selectingSecureCRTSessionXML"),
+            Self::FinalShell => t!("savedConnections.selectingFinalShellConnDirectory"),
+            Self::Termius => t!("savedConnections.selectingTermiusIndexedDBDirectory"),
             Self::SshConfig => t!("savedConnections.importSshConfigSelecting"),
-            Self::Electerm => Cow::Borrowed("selecting Electerm bookmarks JSON"),
-            Self::ZzClawTermJson => Cow::Borrowed("selecting ZzClawTerm session JSON"),
+            Self::Electerm => t!("savedConnections.selectingElectermBookmarksJSON"),
+            Self::ZzClawTermJson => t!("savedConnections.selectingZzClawTermSessionJSON"),
         }
     }
 
@@ -132,7 +132,7 @@ impl ZzClawTermApp {
         }
 
         self.shell
-            .set_status("select a connection import source".to_string());
+            .set_status(t!("savedConnections.selectAConnectionImportSource"));
         self.open_content_dialog(
             t!("settings.importConfig").to_string(),
             480.,
@@ -983,8 +983,6 @@ impl ZzClawTermApp {
                     && auto_termius
                     && error.contains("Termius IndexedDB directory was not found")
                 {
-                    self.shell
-                        .set_status("select Termius IndexedDB directory".to_string());
                     self.prompt_connection_session_import(
                         ConnectionImportSource::Termius,
                         window,

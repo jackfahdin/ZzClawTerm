@@ -4,7 +4,7 @@ use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobState,
     TransferJobStatus,
 };
-use gpui::{Context, PathPromptOptions, SharedString};
+use gpui::{Context, PathPromptOptions};
 use std::{collections::HashSet, path::PathBuf, time::Instant};
 use zzclawterm_files::sftp::SftpService;
 use zzclawterm_files::sftp_transfer_types::{
@@ -1128,10 +1128,10 @@ impl ZzClawTermApp {
             files: true,
             directories: false,
             multiple: true,
-            prompt: Some(SharedString::from("Select ZMODEM upload files")),
+            prompt: Some(rust_i18n::t!("zmodem.selectFiles").into()),
         });
         self.shell
-            .set_status("selecting ZMODEM upload files…".to_string());
+            .set_status(rust_i18n::t!("pathPicker.selectingZmodemUploadFiles"));
         cx.spawn(async move |this, cx| {
             let result = match receiver.await {
                 Ok(Ok(Some(paths))) if !paths.is_empty() => Some(paths),
@@ -1153,11 +1153,11 @@ impl ZzClawTermApp {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some(SharedString::from("Select ZMODEM download folder")),
+            prompt: Some(rust_i18n::t!("zmodem.selectSaveDir").into()),
         };
         let receiver = cx.prompt_for_paths(options);
         self.shell
-            .set_status("selecting ZMODEM download folder…".to_string());
+            .set_status(rust_i18n::t!("pathPicker.selectingZmodemDownloadFolder"));
         cx.spawn(async move |this, cx| {
             let result = match receiver.await {
                 Ok(Ok(Some(paths))) => paths.into_iter().next(),

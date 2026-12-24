@@ -3358,7 +3358,10 @@
     "title": "快捷命令",
     "uncategorized": "未分類",
     "view": "檢視",
-    "viewMode": "檢視模式"
+    "viewMode": "檢視模式",
+    "selectingCommandJson": "正在選擇快捷命令 JSON 導入檔案",
+    "selectingWindTermQuickbar": "正在選擇 WindTerm 快捷欄導入檔案",
+    "selectingXshellQuickButtons": "正在選擇 Xshell 快捷按鈕導入檔案"
   },
   "recording": {
     "sessionRequired": "請先啟動工作階段再錄製。",
@@ -3642,7 +3645,16 @@
     "importNoticeVncDefaults": "未包含 VNC 設定，已使用預設值",
     "importPartialCredentials": "已匯入 %{count} 個工作階段，其中 %{incomplete} 個工作階段的認證資料未完整匯入。",
     "windtermHint": ".wind/profiles/default.v10/terminal/user.sessions",
-    "workingDir": "工作目錄"
+    "workingDir": "工作目錄",
+    "selectingXshellSessionImportFile": "正在選擇 Xshell 工作階段導入檔案",
+    "selectingWindTermSessionImportFile": "正在選擇 WindTerm 工作階段導入檔案",
+    "selectingSecureCRTSessionXML": "正在選擇 SecureCRT 工作階段 XML",
+    "selectingFinalShellConnDirectory": "正在選擇 FinalShell conn 目錄",
+    "selectingTermiusIndexedDBDirectory": "正在選擇 Termius IndexedDB 目錄",
+    "selectingElectermBookmarksJSON": "正在選擇 Electerm 書簽 JSON",
+    "selectingZzClawTermSessionJSON": "正在選擇 ZzClawTerm 工作階段 JSON",
+    "selectingMobaXtermSessionImportFile": "正在選擇 MobaXterm 工作階段導入檔案",
+    "selectAConnectionImportSource": "請選擇連接導入來源"
   },
   "secretUnlock": {
     "emptySecret": "（空）",
@@ -6549,6 +6561,18 @@
     "selectingDefaultDownloadDirectory": "正在選擇默認下載檔案夾",
     "selectingRecordingDirectory": "正在選擇錄制檔案夾",
     "selectingDefaultEditor": "正在選擇默認編輯器",
-    "selectingDownloadDirectory": "正在選擇下載檔案夾"
+    "selectingDownloadDirectory": "正在選擇下載檔案夾",
+    "importXshell": "匯入 Xshell .xts 工作階段",
+    "importWindTerm": "匯入 WindTerm .sessions 檔案",
+    "importSecureCrt": "匯入 SecureCRT .xml 工作階段",
+    "importFinalShell": "匯入 FinalShell conn 目錄",
+    "importTermius": "匯入 Termius IndexedDB 目錄",
+    "importElecterm": "匯入 Electerm 書籤 JSON",
+    "importSessionsJson": "匯入 ZzClawTerm 工作階段 JSON",
+    "protocolUploadDirectories": "選擇 %{protocol} 上傳目錄",
+    "selectingTrzszUploadDirectories": "正在選擇 trzsz 上傳目錄",
+    "selectingTrzszUploadFiles": "正在選擇 trzsz 上傳檔案",
+    "selectingZmodemUploadFiles": "正在選擇 ZMODEM 上傳檔案…",
+    "selectingZmodemDownloadFolder": "正在選擇 ZMODEM 下載資料夾…"
   }
 }

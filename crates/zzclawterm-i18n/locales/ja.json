@@ -3358,7 +3358,10 @@
     "title": "クイックコマンド",
     "uncategorized": "未分類",
     "view": "表示",
-    "viewMode": "表示モード"
+    "viewMode": "表示モード",
+    "selectingCommandJson": "クイックコマンドの JSON インポートファイルを選択中",
+    "selectingWindTermQuickbar": "WindTerm クイックバーのインポートファイルを選択中",
+    "selectingXshellQuickButtons": "Xshell クイックボタンのインポートファイルを選択中"
   },
   "recording": {
     "sessionRequired": "録画する前にセッションを開始してください。",
@@ -3642,7 +3645,16 @@
     "importNoticeVncDefaults": "VNC 設定が含まれていないため、既定値を使用しました",
     "importPartialCredentials": "%{count} 件のセッションをインポートしました。うち %{incomplete} 件の認証情報は完全にインポートされませんでした。",
     "windtermHint": ".wind/profiles/default.v10/terminal/user.sessions",
-    "workingDir": "作業ディレクトリ"
+    "workingDir": "作業ディレクトリ",
+    "selectingXshellSessionImportFile": "Xshell セッションのインポートファイルを選択中",
+    "selectingWindTermSessionImportFile": "WindTerm セッションのインポートファイルを選択中",
+    "selectingSecureCRTSessionXML": "SecureCRT セッション XML を選択中",
+    "selectingFinalShellConnDirectory": "FinalShell conn フォルダーを選択中",
+    "selectingTermiusIndexedDBDirectory": "Termius IndexedDB フォルダーを選択中",
+    "selectingElectermBookmarksJSON": "Electerm ブックマーク JSON を選択中",
+    "selectingZzClawTermSessionJSON": "ZzClawTerm セッション JSON を選択中",
+    "selectingMobaXtermSessionImportFile": "MobaXterm セッションのインポートファイルを選択中",
+    "selectAConnectionImportSource": "接続のインポート元を選択してください"
   },
   "secretUnlock": {
     "emptySecret": "（空）",
@@ -6549,6 +6561,18 @@
     "selectingDefaultDownloadDirectory": "既定のダウンロードフォルダーを選択中",
     "selectingRecordingDirectory": "録画フォルダーを選択中",
     "selectingDefaultEditor": "既定のエディターを選択中",
-    "selectingDownloadDirectory": "ダウンロードフォルダーを選択中"
+    "selectingDownloadDirectory": "ダウンロードフォルダーを選択中",
+    "importXshell": "Xshell の .xts セッションをインポート",
+    "importWindTerm": "WindTerm の .sessions ファイルをインポート",
+    "importSecureCrt": "SecureCRT の .xml セッションをインポート",
+    "importFinalShell": "FinalShell の conn フォルダーをインポート",
+    "importTermius": "Termius の IndexedDB フォルダーをインポート",
+    "importElecterm": "Electerm のブックマーク JSON をインポート",
+    "importSessionsJson": "ZzClawTerm のセッション JSON をインポート",
+    "protocolUploadDirectories": "%{protocol} でアップロードするフォルダーを選択",
+    "selectingTrzszUploadDirectories": "trzsz のアップロードフォルダーを選択中",
+    "selectingTrzszUploadFiles": "trzsz のアップロードファイルを選択中",
+    "selectingZmodemUploadFiles": "ZMODEM のアップロードファイルを選択中…",
+    "selectingZmodemDownloadFolder": "ZMODEM のダウンロード先を選択中…"
   }
 }
