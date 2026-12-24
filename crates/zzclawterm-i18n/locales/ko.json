@@ -3661,7 +3661,9 @@
       "scriptActive": "스크립트가 이 터미널을 사용 중입니다",
       "sentSegments": "빠른 명령 “%{label}” 분할 전송 완료",
       "sending": "빠른 명령 “%{label}” 전송 중",
-      "stopped": "빠른 명령 전송 중지됨"
+      "stopped": "빠른 명령 전송 중지됨",
+      "copyFailed": "빠른 명령 복제 실패: %{error}",
+      "categoryUpdateFailed": "빠른 명령 분류 업데이트 실패: %{error}"
     }
   },
   "recording": {
@@ -7028,7 +7030,8 @@
     "tmuxDetachFailed": "tmux 분리 실패: %{error}",
     "usernameFilled": "'%{name}'의 사용자 이름 입력됨",
     "passwordFilled": "'%{name}'의 비밀번호 입력됨",
-    "inputUnavailable": "지금은 터미널에 입력할 수 없습니다"
+    "inputUnavailable": "지금은 터미널에 입력할 수 없습니다",
+    "completionUnavailable": "명령 자동 완성을 사용할 수 없습니다"
   },
   "viewStatus": {
     "aiDisabled": "AI 도우미가 비활성화되어 있습니다",
@@ -7172,7 +7175,25 @@
     "localReconnectBefore": "%{action} 전에 로컬 셸에 다시 연결하세요",
     "hostToolsAction": "호스트 도구 열기",
     "cpuExpanded": "코어별 CPU 사용량을 펼쳤습니다",
-    "cpuCollapsed": "코어별 CPU 사용량을 접었습니다"
+    "cpuCollapsed": "코어별 CPU 사용량을 접었습니다",
+    "aiQuoteCleared": "AI 인용을 지웠습니다",
+    "newAiChat": "새 AI 채팅",
+    "agentModeReady": "에이전트 모드 준비됨",
+    "credentialEnabled": "AI 자격 증명 %{name}을(를) 활성화했습니다",
+    "credentialDisabled": "AI 자격 증명 %{name}을(를) 비활성화했습니다",
+    "aiCredentialSaved": "AI 자격 증명을 저장했습니다",
+    "aiHeaderAdded": "AI 사용자 지정 헤더를 추가했습니다",
+    "aiHeaderRemoved": "AI 사용자 지정 헤더를 삭제했습니다",
+    "aiEnabled": "AI를 활성화했습니다",
+    "aiTurnedOff": "AI를 비활성화했습니다",
+    "agentBackgroundOn": "에이전트 백그라운드 실행을 활성화했습니다",
+    "agentBackgroundOff": "에이전트 백그라운드 실행을 비활성화했습니다",
+    "aiDetectionUpdated": "AI 터미널 오류 감지 설정을 업데이트했습니다",
+    "manualModelsOnly": "직접 추가한 모델만 삭제할 수 있습니다",
+    "aiFocused": "AI 도우미에 포커스를 옮겼습니다",
+    "agentCorrecting": "에이전트가 잘못된 응답을 수정하는 중입니다(재시도 1/1)",
+    "aiSessionUpdated": "AI 세션 %{id}을(를) 업데이트했습니다",
+    "aiSessionStreamingTool": "AI 세션 %{id}에서 도구 호출을 수신 중"
   },
   "transferDetail": {
     "resuming": "다시 시작 중",

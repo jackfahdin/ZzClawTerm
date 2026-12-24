@@ -3661,7 +3661,9 @@
       "scriptActive": "A script owns this terminal",
       "sentSegments": "sent quick command '%{label}' in segments",
       "sending": "sending quick command '%{label}'",
-      "stopped": "quick command send stopped"
+      "stopped": "quick command send stopped",
+      "copyFailed": "quick command duplicate failed: %{error}",
+      "categoryUpdateFailed": "quick command category update failed: %{error}"
     }
   },
   "recording": {
@@ -7028,7 +7030,8 @@
     "tmuxDetachFailed": "tmux detach failed: %{error}",
     "usernameFilled": "filled username from '%{name}'",
     "passwordFilled": "filled password from '%{name}'",
-    "inputUnavailable": "Terminal input is currently unavailable"
+    "inputUnavailable": "Terminal input is currently unavailable",
+    "completionUnavailable": "completion worker is unavailable"
   },
   "viewStatus": {
     "aiDisabled": "AI assistant is disabled",
@@ -7172,7 +7175,25 @@
     "localReconnectBefore": "reconnect the local shell before %{action}",
     "hostToolsAction": "opening host tools",
     "cpuExpanded": "showing per-core CPU usage",
-    "cpuCollapsed": "collapsed per-core CPU usage"
+    "cpuCollapsed": "collapsed per-core CPU usage",
+    "aiQuoteCleared": "AI quote cleared",
+    "newAiChat": "new AI chat",
+    "agentModeReady": "Agent mode ready",
+    "credentialEnabled": "AI credential %{name} enabled",
+    "credentialDisabled": "AI credential %{name} disabled",
+    "aiCredentialSaved": "AI credential saved",
+    "aiHeaderAdded": "AI custom header added",
+    "aiHeaderRemoved": "AI custom header removed",
+    "aiEnabled": "AI enabled",
+    "aiTurnedOff": "AI disabled",
+    "agentBackgroundOn": "Agent background execution enabled",
+    "agentBackgroundOff": "Agent background execution disabled",
+    "aiDetectionUpdated": "AI terminal error detection updated",
+    "manualModelsOnly": "Only manual models can be deleted",
+    "aiFocused": "AI assistant focused",
+    "agentCorrecting": "AI Agent correcting an invalid response (retry 1/1)",
+    "aiSessionUpdated": "AI session %{id} updated",
+    "aiSessionStreamingTool": "AI session %{id} streaming Agent tool call"
   },
   "transferDetail": {
     "resuming": "Resuming",

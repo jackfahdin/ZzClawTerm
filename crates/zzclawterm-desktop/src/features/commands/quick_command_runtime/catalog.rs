@@ -353,7 +353,9 @@ impl ZzClawTermApp {
                         this.shell.set_status(message);
                     }
                     Err(error) => {
-                        let message = format!("quick command duplicate failed: {error}");
+                        let message =
+                            rust_i18n::t!("quickCommands.status.copyFailed", error = error)
+                                .into_owned();
                         this.settings.update_store_status(message.clone(), false);
                         this.shell.set_error(message);
                         this.refresh_quick_commands(cx);
@@ -385,7 +387,8 @@ impl ZzClawTermApp {
             |this, event, cx| {
                 if let Err(error) = event.outcome {
                     this.settings.update_store_status(
-                        format!("quick command category update failed: {error}"),
+                        rust_i18n::t!("quickCommands.status.categoryUpdateFailed", error = error)
+                            .into_owned(),
                         false,
                     );
                     this.refresh_quick_commands(cx);

@@ -3661,7 +3661,9 @@
       "scriptActive": "脚本正在使用此终端",
       "sentSegments": "已分段发送快捷命令“%{label}”",
       "sending": "正在发送快捷命令“%{label}”",
-      "stopped": "已停止发送快捷命令"
+      "stopped": "已停止发送快捷命令",
+      "copyFailed": "复制快捷命令失败：%{error}",
+      "categoryUpdateFailed": "更新快捷命令分类失败：%{error}"
     }
   },
   "recording": {
@@ -7028,7 +7030,8 @@
     "tmuxDetachFailed": "tmux 分离失败：%{error}",
     "usernameFilled": "已填充“%{name}”中的用户名",
     "passwordFilled": "已填充“%{name}”中的密码",
-    "inputUnavailable": "终端输入暂不可用"
+    "inputUnavailable": "终端输入暂不可用",
+    "completionUnavailable": "命令补全服务暂不可用"
   },
   "viewStatus": {
     "aiDisabled": "AI 助手已禁用",
@@ -7172,7 +7175,25 @@
     "localReconnectBefore": "请先重新连接本地终端，再%{action}",
     "hostToolsAction": "打开主机工具",
     "cpuExpanded": "已展开各核心的 CPU 使用率",
-    "cpuCollapsed": "已收起各核心的 CPU 使用率"
+    "cpuCollapsed": "已收起各核心的 CPU 使用率",
+    "aiQuoteCleared": "AI 引用已清除",
+    "newAiChat": "新的 AI 聊天",
+    "agentModeReady": "智能体模式已就绪",
+    "credentialEnabled": "AI 凭据 %{name} 已启用",
+    "credentialDisabled": "AI 凭据 %{name} 已禁用",
+    "aiCredentialSaved": "AI 凭据已保存",
+    "aiHeaderAdded": "已添加 AI 自定义请求头",
+    "aiHeaderRemoved": "已移除 AI 自定义请求头",
+    "aiEnabled": "已启用 AI",
+    "aiTurnedOff": "已关闭 AI",
+    "agentBackgroundOn": "已启用智能体后台执行",
+    "agentBackgroundOff": "已关闭智能体后台执行",
+    "aiDetectionUpdated": "已更新 AI 终端错误检测设置",
+    "manualModelsOnly": "只能删除手动添加的模型",
+    "aiFocused": "已聚焦 AI 助手",
+    "agentCorrecting": "智能体正在修正无效回复（重试 1/1）",
+    "aiSessionUpdated": "已更新 AI 会话 %{id}",
+    "aiSessionStreamingTool": "AI 会话 %{id} 正在接收智能体工具调用"
   },
   "transferDetail": {
     "resuming": "正在恢复",

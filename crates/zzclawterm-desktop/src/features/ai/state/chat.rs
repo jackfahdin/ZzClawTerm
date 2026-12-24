@@ -81,7 +81,7 @@ impl AiChatState {
             mention_query: String::new(),
             mention_index: 0,
             prepared_request: None,
-            response_preview: "Ask mode ready".to_string(),
+            response_preview: rust_i18n::t!("viewStatus.askModeReady").into_owned(),
             response_preview_placeholder: false,
             messages: Vec::new(),
             streaming_assistant_id: None,
@@ -540,6 +540,6 @@ impl AiFeatureState {
 
     pub(in crate::features) fn clear_quote(&mut self) {
         self.chat.quoted_text = None;
-        self.panel.status = "AI quote cleared".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiQuoteCleared").into_owned();
     }
 }

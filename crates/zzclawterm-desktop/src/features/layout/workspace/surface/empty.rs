@@ -71,7 +71,9 @@ impl ZzClawTermApp {
                                 cx.listener(|this, _, window, cx| {
                                     this.ensure_panel_open(NavItem::AiAssistant, cx);
                                     window.focus(this.ai.chat_focus(), cx);
-                                    this.ai.set_panel_status("AI assistant focused");
+                                    this.ai.set_panel_status(
+                                        rust_i18n::t!("viewStatus.aiFocused").into_owned(),
+                                    );
                                     cx.notify();
                                 }),
                             ))

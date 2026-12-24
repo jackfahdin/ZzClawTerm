@@ -3661,7 +3661,9 @@
       "scriptActive": "スクリプトがこの端末を使用中です",
       "sentSegments": "クイックコマンド「%{label}」を分割送信しました",
       "sending": "クイックコマンド「%{label}」を送信中",
-      "stopped": "クイックコマンドの送信を停止しました"
+      "stopped": "クイックコマンドの送信を停止しました",
+      "copyFailed": "クイックコマンドの複製に失敗しました：%{error}",
+      "categoryUpdateFailed": "クイックコマンドのカテゴリを更新できませんでした：%{error}"
     }
   },
   "recording": {
@@ -7028,7 +7030,8 @@
     "tmuxDetachFailed": "tmux 切断失敗：%{error}",
     "usernameFilled": "「%{name}」のユーザー名を入力しました",
     "passwordFilled": "「%{name}」のパスワードを入力しました",
-    "inputUnavailable": "現在、端末に入力できません"
+    "inputUnavailable": "現在、端末に入力できません",
+    "completionUnavailable": "コマンド補完を利用できません"
   },
   "viewStatus": {
     "aiDisabled": "AI アシスタントは無効です",
@@ -7172,7 +7175,25 @@
     "localReconnectBefore": "%{action}には、先にローカルシェルに再接続してください",
     "hostToolsAction": "ホストツールを開く",
     "cpuExpanded": "CPU 使用率をコア別に表示しました",
-    "cpuCollapsed": "コア別の CPU 使用率を折りたたみました"
+    "cpuCollapsed": "コア別の CPU 使用率を折りたたみました",
+    "aiQuoteCleared": "AI の引用を消去しました",
+    "newAiChat": "新しい AI チャット",
+    "agentModeReady": "エージェントモードの準備完了",
+    "credentialEnabled": "AI の認証情報 %{name} を有効にしました",
+    "credentialDisabled": "AI の認証情報 %{name} を無効にしました",
+    "aiCredentialSaved": "AI の認証情報を保存しました",
+    "aiHeaderAdded": "AI のカスタムヘッダーを追加しました",
+    "aiHeaderRemoved": "AI のカスタムヘッダーを削除しました",
+    "aiEnabled": "AI を有効にしました",
+    "aiTurnedOff": "AI を無効にしました",
+    "agentBackgroundOn": "エージェントのバックグラウンド実行を有効にしました",
+    "agentBackgroundOff": "エージェントのバックグラウンド実行を無効にしました",
+    "aiDetectionUpdated": "AI の端末エラー検出設定を更新しました",
+    "manualModelsOnly": "手動で追加したモデルのみ削除できます",
+    "aiFocused": "AI アシスタントにフォーカスしました",
+    "agentCorrecting": "エージェントが無効な応答を修正しています（再試行 1/1）",
+    "aiSessionUpdated": "AI セッション %{id} を更新しました",
+    "aiSessionStreamingTool": "AI セッション %{id} でツール呼び出しを受信中"
   },
   "transferDetail": {
     "resuming": "再開中",

@@ -3661,7 +3661,9 @@
       "scriptActive": "Um script está usando este terminal",
       "sentSegments": "Comando rápido “%{label}” enviado em segmentos",
       "sending": "Enviando comando rápido “%{label}”",
-      "stopped": "Envio do comando rápido interrompido"
+      "stopped": "Envio do comando rápido interrompido",
+      "copyFailed": "Falha ao duplicar o comando rápido: %{error}",
+      "categoryUpdateFailed": "Falha ao atualizar a categoria de comandos rápidos: %{error}"
     }
   },
   "recording": {
@@ -7028,7 +7030,8 @@
     "tmuxDetachFailed": "Falha ao desconectar do tmux: %{error}",
     "usernameFilled": "Nome de usuário preenchido de “%{name}”",
     "passwordFilled": "Senha preenchida de “%{name}”",
-    "inputUnavailable": "A entrada do terminal não está disponível no momento"
+    "inputUnavailable": "A entrada do terminal não está disponível no momento",
+    "completionUnavailable": "O serviço de conclusão de comandos está indisponível"
   },
   "viewStatus": {
     "aiDisabled": "O assistente de IA está desativado",
@@ -7172,7 +7175,25 @@
     "localReconnectBefore": "Reconecte o shell local antes de %{action}",
     "hostToolsAction": "abrir as ferramentas do host",
     "cpuExpanded": "Uso da CPU por núcleo expandido",
-    "cpuCollapsed": "Uso da CPU por núcleo recolhido"
+    "cpuCollapsed": "Uso da CPU por núcleo recolhido",
+    "aiQuoteCleared": "Citação da IA removida",
+    "newAiChat": "Nova conversa com a IA",
+    "agentModeReady": "Modo Agente pronto",
+    "credentialEnabled": "Credencial de IA %{name} ativada",
+    "credentialDisabled": "Credencial de IA %{name} desativada",
+    "aiCredentialSaved": "Credencial de IA salva",
+    "aiHeaderAdded": "Cabeçalho personalizado da IA adicionado",
+    "aiHeaderRemoved": "Cabeçalho personalizado da IA removido",
+    "aiEnabled": "IA ativada",
+    "aiTurnedOff": "IA desativada",
+    "agentBackgroundOn": "Execução do agente em segundo plano ativada",
+    "agentBackgroundOff": "Execução do agente em segundo plano desativada",
+    "aiDetectionUpdated": "Detecção de erros do terminal por IA atualizada",
+    "manualModelsOnly": "Apenas modelos adicionados manualmente podem ser excluídos",
+    "aiFocused": "Foco no assistente de IA",
+    "agentCorrecting": "O agente está corrigindo uma resposta inválida (tentativa 1/1)",
+    "aiSessionUpdated": "Sessão de IA %{id} atualizada",
+    "aiSessionStreamingTool": "Recebendo uma chamada de ferramenta do agente na sessão de IA %{id}"
   },
   "transferDetail": {
     "resuming": "Retomando",

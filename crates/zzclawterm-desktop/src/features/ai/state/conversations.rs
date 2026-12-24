@@ -218,9 +218,9 @@ impl AiFeatureState {
         self.chat.quoted_text = None;
         self.chat.close_mention();
         self.chat.response_preview = if self.chat.run_mode == AiMode::Agent {
-            "Agent mode ready".to_string()
+            rust_i18n::t!("viewStatus.agentModeReady").into_owned()
         } else {
-            "Ask mode ready".to_string()
+            rust_i18n::t!("viewStatus.askModeReady").into_owned()
         };
         self.chat.command_cards.clear();
         self.chat.messages.clear();
@@ -254,6 +254,6 @@ impl AiFeatureState {
         self.panel.detected_error = None;
         self.panel.execution_menu_open = false;
         self.panel.reasoning_menu_open = false;
-        self.panel.status = "new AI chat".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.newAiChat").into_owned();
     }
 }

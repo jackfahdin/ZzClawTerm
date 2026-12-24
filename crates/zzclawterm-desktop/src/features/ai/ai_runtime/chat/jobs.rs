@@ -916,7 +916,8 @@ impl ZzClawTermApp {
                 {
                     dirty = true;
                     self.settings.update_store_status(
-                        format!("AI session {session_id} streaming Agent tool call"),
+                        rust_i18n::t!("viewStatus.aiSessionStreamingTool", id = session_id)
+                            .into_owned(),
                         true,
                     );
                 }
@@ -945,7 +946,8 @@ impl ZzClawTermApp {
                     }
                     self.settings.update_store_status(
                         if effect.succeeded {
-                            format!("AI session {} updated", effect.session_id)
+                            rust_i18n::t!("viewStatus.aiSessionUpdated", id = effect.session_id)
+                                .into_owned()
                         } else {
                             self.ai.panel_status().to_string()
                         },

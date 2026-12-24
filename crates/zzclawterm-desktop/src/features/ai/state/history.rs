@@ -255,7 +255,8 @@ impl AiFeatureState {
                     self.chat.response_phase = AiResponsePhase::Ended;
                     self.chat.quoted_text = None;
                     self.chat.session_id = format!("ai-session-{}", uuid());
-                    self.chat.response_preview = "Ask mode ready".to_string();
+                    self.chat.response_preview =
+                        rust_i18n::t!("viewStatus.askModeReady").into_owned();
                     self.agent = AiAgentState::fresh();
                 }
                 self.history
@@ -306,9 +307,9 @@ impl AiFeatureState {
                     self.clear_detected_error();
                     self.chat.session_id = format!("ai-session-{}", uuid());
                     self.chat.response_preview = if self.chat.run_mode == AiMode::Agent {
-                        "Agent mode ready".to_string()
+                        rust_i18n::t!("viewStatus.agentModeReady").into_owned()
                     } else {
-                        "Ask mode ready".to_string()
+                        rust_i18n::t!("viewStatus.askModeReady").into_owned()
                     };
                     self.agent = AiAgentState::fresh();
                 }

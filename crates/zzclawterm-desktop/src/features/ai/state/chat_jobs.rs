@@ -357,7 +357,7 @@ impl AiFeatureState {
         if !self.reset_agent_response_for_retry(job_id) {
             return false;
         }
-        self.panel.status = "AI Agent correcting an invalid response (retry 1/1)".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.agentCorrecting").into_owned();
         true
     }
 

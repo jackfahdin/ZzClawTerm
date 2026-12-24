@@ -619,7 +619,7 @@ impl AiFeatureState {
         let id = header.id.clone();
         credential.extra_headers.push(header);
         self.invalidate_provider_jobs();
-        self.panel.status = "AI custom header added".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiHeaderAdded").into_owned();
         Some(id)
     }
 
@@ -648,7 +648,7 @@ impl AiFeatureState {
             .credential_header_secret_drafts
             .remove(&(credential_id.to_string(), header_id.to_string()));
         self.invalidate_provider_jobs();
-        self.panel.status = "AI custom header removed".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiHeaderRemoved").into_owned();
         true
     }
 
@@ -747,11 +747,10 @@ impl AiFeatureState {
         self.invalidate_provider_jobs();
         self.settings.config.enabled = !self.settings.config.enabled;
         self.panel.status = if self.settings.config.enabled {
-            "AI enabled"
+            rust_i18n::t!("viewStatus.aiEnabled").into_owned()
         } else {
-            "AI disabled"
-        }
-        .to_string();
+            rust_i18n::t!("viewStatus.aiTurnedOff").into_owned()
+        };
     }
 
     pub(in crate::features) fn set_settings_reasoning_effort(&mut self, effort: AiReasoningEffort) {
@@ -772,11 +771,10 @@ impl AiFeatureState {
         self.settings.config.agent_background_execution_enabled =
             !self.settings.config.agent_background_execution_enabled;
         self.panel.status = if self.settings.config.agent_background_execution_enabled {
-            "Agent background execution enabled"
+            rust_i18n::t!("viewStatus.agentBackgroundOn").into_owned()
         } else {
-            "Agent background execution disabled"
-        }
-        .to_string();
+            rust_i18n::t!("viewStatus.agentBackgroundOff").into_owned()
+        };
     }
 
     pub(in crate::features) fn toggle_settings_redaction(&mut self) {
@@ -807,7 +805,7 @@ impl AiFeatureState {
             self.panel.detected_error = None;
             self.panel.error_notice_at.clear();
         }
-        self.panel.status = "AI terminal error detection updated".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiDetectionUpdated").into_owned();
         self.settings.config.terminal_error_detection_enabled
     }
 
@@ -933,7 +931,7 @@ impl AiFeatureState {
             return AiSettingsMutation::Ignored;
         };
         if model.source != AiModelSource::Manual {
-            self.panel.status = "Only manual models can be deleted".to_string();
+            self.panel.status = rust_i18n::t!("viewStatus.manualModelsOnly").into_owned();
             return AiSettingsMutation::Notify;
         }
         self.settings
@@ -943,7 +941,7 @@ impl AiFeatureState {
         if self.settings.config.default_model_id.as_deref() == Some(model_id) {
             self.select_first_enabled_model();
         }
-        self.panel.status = format!("Deleted manual model {}", model.name);
+        self.panel.status = rust_i18n::t!("ai.manualModelDeleted", model = model.name).into_owned();
         AiSettingsMutation::Persist
     }
 
@@ -1131,10 +1129,11 @@ impl AiFeatureState {
                 }
             }
         }
-        self.panel.status = format!(
-            "AI credential {name} {}",
-            if enabled { "enabled" } else { "disabled" }
-        );
+        self.panel.status = if enabled {
+            rust_i18n::t!("viewStatus.credentialEnabled", name = name).into_owned()
+        } else {
+            rust_i18n::t!("viewStatus.credentialDisabled", name = name).into_owned()
+        };
         AiSettingsMutation::Persist
     }
 
@@ -1299,7 +1298,7 @@ impl AiFeatureState {
                     .remove(&(credential_id.to_string(), header.id.clone()));
             }
         }
-        self.panel.status = "AI credential saved".to_string();
+        self.panel.status = rust_i18n::t!("viewStatus.aiCredentialSaved").into_owned();
     }
 
     pub(in crate::features) fn remove_settings_credential(

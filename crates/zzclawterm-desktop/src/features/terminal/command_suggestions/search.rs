@@ -147,8 +147,10 @@ impl ZzClawTermApp {
                     let _ = this.update(cx, |this, cx| {
                         if this.terminal.assist.commands.search_generation == request.request_id {
                             this.dismiss_command_suggestions(cx);
-                            this.settings
-                                .update_store_status("completion worker is unavailable", false);
+                            this.settings.update_store_status(
+                                rust_i18n::t!("terminalStatus.completionUnavailable").into_owned(),
+                                false,
+                            );
                         }
                     });
                     return;

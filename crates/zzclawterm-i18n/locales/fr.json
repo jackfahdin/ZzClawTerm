@@ -3661,7 +3661,9 @@
       "scriptActive": "Un script utilise ce terminal",
       "sentSegments": "Commande rapide « %{label} » envoyée par segments",
       "sending": "Envoi de la commande rapide « %{label} »",
-      "stopped": "Envoi de la commande rapide arrêté"
+      "stopped": "Envoi de la commande rapide arrêté",
+      "copyFailed": "Échec de la duplication de la commande rapide : %{error}",
+      "categoryUpdateFailed": "Échec de la mise à jour de la catégorie de commandes rapides : %{error}"
     }
   },
   "recording": {
@@ -7028,7 +7030,8 @@
     "tmuxDetachFailed": "Échec du détachement tmux : %{error}",
     "usernameFilled": "Nom d’utilisateur rempli depuis « %{name} »",
     "passwordFilled": "Mot de passe rempli depuis « %{name} »",
-    "inputUnavailable": "La saisie dans le terminal est momentanément indisponible"
+    "inputUnavailable": "La saisie dans le terminal est momentanément indisponible",
+    "completionUnavailable": "Le service de complétion des commandes est indisponible"
   },
   "viewStatus": {
     "aiDisabled": "L’assistant IA est désactivé",
@@ -7172,7 +7175,25 @@
     "localReconnectBefore": "Reconnectez le shell local avant de %{action}",
     "hostToolsAction": "ouvrir les outils de l’hôte",
     "cpuExpanded": "Utilisation du processeur par cœur affichée",
-    "cpuCollapsed": "Utilisation du processeur par cœur masquée"
+    "cpuCollapsed": "Utilisation du processeur par cœur masquée",
+    "aiQuoteCleared": "Citation IA effacée",
+    "newAiChat": "nouvelle discussion IA",
+    "agentModeReady": "Mode agent prêt",
+    "credentialEnabled": "Identifiant IA %{name} activé",
+    "credentialDisabled": "Identifiant IA %{name} désactivé",
+    "aiCredentialSaved": "Identifiant IA enregistré",
+    "aiHeaderAdded": "En-tête personnalisé de l’IA ajouté",
+    "aiHeaderRemoved": "En-tête personnalisé de l’IA supprimé",
+    "aiEnabled": "IA activée",
+    "aiTurnedOff": "IA désactivée",
+    "agentBackgroundOn": "Exécution de l’agent en arrière-plan activée",
+    "agentBackgroundOff": "Exécution de l’agent en arrière-plan désactivée",
+    "aiDetectionUpdated": "Détection des erreurs du terminal par l’IA mise à jour",
+    "manualModelsOnly": "Seuls les modèles ajoutés manuellement peuvent être supprimés",
+    "aiFocused": "Focus sur l’assistant IA",
+    "agentCorrecting": "L’agent corrige une réponse non valide (tentative 1/1)",
+    "aiSessionUpdated": "Session IA %{id} mise à jour",
+    "aiSessionStreamingTool": "Réception d’un appel d’outil de l’agent dans la session IA %{id}"
   },
   "transferDetail": {
     "resuming": "Reprise en cours",

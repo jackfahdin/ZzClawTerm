@@ -325,8 +325,10 @@ impl ZzClawTermApp {
                         recorded.insert(command.clone());
                         learning = CommandHistoryLearning::Scoped;
                     } else {
-                        self.settings
-                            .update_store_status("completion worker is unavailable", false);
+                        self.settings.update_store_status(
+                            rust_i18n::t!("terminalStatus.completionUnavailable").into_owned(),
+                            false,
+                        );
                     }
                 } else {
                     fallback.insert(command.clone());
