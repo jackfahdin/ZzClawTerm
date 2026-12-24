@@ -186,7 +186,7 @@ Rust 和 Docs 工作流先运行轻量的 `orchestrate`，验证筛选规则：P
 
 普通 CI 与发布共用根目录 `rust-toolchain.toml` 固定的 Rust 1.99.1。Python 脚本测试通过 `python scripts/ci/test_scripts.py` 自动发现；Windows 资源、WiX 和诊断原生测试分别通过 `--suite windows-resources`、`--suite windows-msi`、`--suite diagnostic` 执行，指定套件缺少必需工具会失败。每个平台的跳过数量写入 Job Summary。
 
-Release 和 Snapshot 共用六平台打包流程，来源记录绑定实际源码、target/variant、编译器、锁文件、构建配置与文件哈希。旧来源记录可用 `release_provenance.py verify --legacy` 验证；正式发布要求完整版本 2 记录及全部兼容包，信息不完整时重建全部产物。发布后的结构化回执供 Gitee 和 Nix 共用；渠道失败可单独重试。恢复步骤见 [Release 工具说明](https://github.com/jackfahdin/ZzClawTerm/blob/master/scripts/release/README.md)。
+Release 和 Snapshot 共用六平台打包流程，来源记录绑定实际源码、target/variant、编译器、锁文件、构建配置与文件哈希。旧来源记录可用 `release_provenance.py verify --legacy` 验证；正式发布要求完整版本 2 记录及全部兼容包，信息不完整时重建全部产物。恢复步骤见 [Release 工具说明](https://github.com/jackfahdin/ZzClawTerm/blob/master/scripts/release/README.md)。
 
 稳定版、预发布版和 `verify_release=true` 签名演练均包含 glibc 2.31；普通 Linux 安装包保持 glibc 2.35 基线。在对应 GitHub Release 附件获取 `_linux_x64_glibc231.tar.gz` 或 `.deb`，并核对 `SHA256SUMS`。每日构建在六平台原生包之外，还提供 x64 和 ARM64 的 glibc 2.31 兼容包（DEB 和 tar.gz），共 18 个包，保留 `continuous-build` 固定下载链接；稳定版生成 Windows MSI，预发布版与 Snapshot 不生成 MSI。
 

@@ -320,8 +320,8 @@ reviewed candidate revision with `source_ref` set to that same full SHA,
 `verify_release=true`, `upload_release=false`, and `self_hosted_linux=true`.
 The runner choice covers preflight, tests, native packages and focal packages.
 A tag still automatically builds, verifies and publishes; rehearsals do not move
-tags, alter the existing draft or publish downstream channels. After a rehearsal
-passes, the existing `source_run_id` flow can publish the identical signed bytes.
+tags, alter the existing draft or publish to GitHub. After a rehearsal passes,
+the existing `source_run_id` flow can publish the identical signed bytes.
 
 `python scripts/ci/test_scripts.py` discovers script tests. Real Cargo/WiX
 integration classes are excluded from this common suite and run explicitly on
@@ -347,39 +347,17 @@ Publication validates the candidate and reads back each staged GitHub asset.
 Existing bytes must match; changed bytes require a new version. Stable and
 preview publication jobs have separate non-cancelling locks. Under the lock,
 the workflow checks tag identity, release notes, asset inventory and SemVer
-progression. Only stable releases are marked Latest. The workflow confirms
-publication before issuing a receipt.
-
-A successful run uploads `published-release/release-receipt.json` with schema,
-tag, frozen source SHA, channel, run ID and `SHA256SUMS` digest. Nix
-and Gitee use the shared resolver and verify the actual published release. During
-migration the resolver also accepts the old `published-release-tag` artifact.
-Signing rehearsals and build-only runs have no publication receipt and cannot
-start distribution. Nix accepts stable versions; Gitee also accepts
-previews. Each channel retains its manual retry input; no package rebuild is
-needed when just one distributor fails. Gitee automatic publishing requires `GITEE_AUTO_PUBLISH=true` and a configured release runner. Gitee's `upload_small_assets=false`
-remains false on manual runs.
-
-Set the repository variable `NIX_UPDATE_REPO` to `owner/repository` to enable
-`Publish Nix update`. It dispatches `update.yml` on the target's `main` branch
-after a stable publication. Without this variable the job is skipped. Configure the source repository secret
-`NIX_UPDATE_TOKEN` with a fine-grained token granting **Actions: write** on
-the configured Nix repository; the source repository's `GITHUB_TOKEN` cannot dispatch
-workflows in another repository. For retries, run `Publish Nix update` manually
-with the published version. The downstream updater selects the latest stable
-release in its supported major line, builds both Linux architectures and opens
-or refreshes an update PR. Follow that workflow for build results; dispatch
-success means the update was requested, and the PR still needs review and merge.
-Its weekly schedule remains a fallback.
+progression. After publication, it checks that the release is public in the
+expected channel. For stable releases, it also verifies that GitHub Latest
+points to the new tag.
 
 ## Channel interruption and recovery
 
 Prefer **Re-run failed jobs** on the original Release run. A partial GitHub
-upload can resume with the same verified candidate; a published GitHub release
-can finish a failed receipt upload without changing its bytes. For a new
-publication run, use `source_run_id` from a complete signed rehearsal or an
-interrupted publication, and the same frozen `source_ref`. If interruption
-occurred before candidate creation, the raw recovery requirements above apply.
+upload can resume with the same verified candidate. For a new publication run,
+use `source_run_id` from a complete signed rehearsal or an interrupted
+publication, and the same frozen `source_ref`. If the run stopped before
+candidate creation, the raw recovery requirements above apply.
 The source run must have completed; its overall conclusion may be failed or
 cancelled. Keep repository build variables unchanged; build configuration
 identity is checked during reuse. Keep the existing tag and draft release.
@@ -399,7 +377,7 @@ the original package provenance and, for publication, the existing version tag.
 
 If publication fails after the release becomes public, confirm that the
 published assets still match the candidate and that GitHub Latest points to
-the correct stable tag. Retry the same candidate to complete the receipt.
+the correct stable tag. Retry the same candidate to repeat verification.
 Publish a new version to correct a faulty public package.
 
 ## Fixed Snapshot recovery

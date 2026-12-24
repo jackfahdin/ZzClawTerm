@@ -35,7 +35,7 @@ on:
         required: false
         type: string
       upload_release:
-        description: Publish GitHub and downstream release channels
+        description: Publish the verified release on GitHub
         required: false
         default: false
         type: boolean
@@ -595,23 +595,3 @@ jobs:
           name: release-candidate
       - name: Commit channel and publish verified draft
         run: python scripts/release/release_channel.py commit --version "$VERSION"
-      - name: Create published release receipt
-        run: >-
-          python scripts/release/release_receipt.py create --version "$VERSION"
-          --source-sha "$SOURCE_SHA" --run-id "$GITHUB_RUN_ID"
-      - name: Save downstream publication receipt
-        uses: actions/upload-artifact@v4
-        with:
-          name: published-release
-          path: release-receipt.json
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 90
-      - name: Save downstream release tag
-        uses: actions/upload-artifact@v4
-        with:
-          name: published-release-tag
-          path: published-release-tag.txt
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 90

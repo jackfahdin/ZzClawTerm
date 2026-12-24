@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 
 
@@ -17,6 +18,23 @@ def command(args: list[str]) -> str:
 
 def gh(*args: str) -> str:
     return command(["gh", *args, "--repo", os.environ["GITHUB_REPOSITORY"]])
+
+
+def api(path: str, *args: str) -> str:
+    return command(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{path}", *args])
+
+
+def tag_sha(tag: str) -> str:
+    value = json.loads(api(f"git/ref/tags/{tag}"))["object"]
+    for _ in range(8):
+        if value["type"] == "commit":
+            if not re.fullmatch(r"[0-9a-f]{40}", value["sha"]):
+                raise ValueError("invalid tag SHA")
+            return value["sha"]
+        if value["type"] != "tag":
+            break
+        value = json.loads(api(f"git/tags/{value['sha']}"))["object"]
+    raise ValueError("tag does not resolve to a commit")
 
 
 def release(tag: str) -> dict:

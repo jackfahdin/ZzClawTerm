@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -17,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "release"))
 import artifact_catalog
 import generate_release_metadata
 import release_channel
+import release_io
 import release_provenance
-import release_receipt
 import snapshot_release
 import verify_candidate
 
@@ -254,65 +253,21 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(crlf, artifact_catalog.text_sha256(path))
 
 
-class ReceiptTests(unittest.TestCase):
-    def test_structured_and_legacy_receipts_support_independent_idempotent_distribution(self):
-        for structured in (True, False):
-            with self.subTest(structured=structured):
-                receipt = {"schema_version": 1, "tag": "v2.1.0", "version": "2.1.0", "source_sha": "a" * 40,
-                           "channel": "stable", "run_id": "123", "sha256sums_sha256": hashlib.sha256(b"checksums").hexdigest()}
-                def api(path, *args):
-                    if path == "actions/runs/123":
-                        return '{"workflow_id":5,"status":"completed","conclusion":"success"}'
-                    if path == "actions/workflows/release.yml":
-                        return '{"id":5}'
-                    return "published-release\n" if structured else "published-release-tag\n"
-                def gh(*args):
-                    out = Path(args[args.index("--dir") + 1])
-                    if args[0] == "run":
-                        if structured:
-                            (out / "release-receipt.json").write_text(json.dumps(receipt))
-                        else:
-                            (out / "published-release-tag.txt").write_text("v2.1.0\n")
-                    else:
-                        (out / "SHA256SUMS").write_bytes(b"checksums")
-                with patch.object(release_receipt, "api", side_effect=api), patch.object(release_receipt, "gh", side_effect=gh), \
-                        patch.object(release_receipt, "tag_sha", return_value="a" * 40), \
-                        patch.object(release_receipt, "release", return_value={"tagName": "v2.1.0", "isDraft": False, "isPrerelease": False}):
-                    for channel in ("gitee", "nix"):
-                        for _ in range(2):
-                            self.assertEqual(release_receipt.resolve(channel, run_id="123")["tag"], "v2.1.0")
-                    if structured:
-                        receipt["source_sha"] = "b" * 40
-                        with self.assertRaises(ValueError):
-                            release_receipt.resolve("nix", run_id="123")
+class ReleaseTagTests(unittest.TestCase):
+    def test_lightweight_and_annotated_tags_resolve_to_the_source_commit(self):
+        sha = "a" * 40
+        commit = json.dumps({"object": {"type": "commit", "sha": sha}})
+        annotated = json.dumps({"object": {"type": "tag", "sha": "b" * 40}})
+        for responses in ([commit], [annotated, commit]):
+            with self.subTest(depth=len(responses)), patch.object(release_io, "api", side_effect=responses):
+                self.assertEqual(release_io.tag_sha("v2.1.0"), sha)
 
-    def test_mismatched_receipt_identity_and_checksum_are_rejected(self):
-        value = {"schema_version": 1, "tag": "v2.1.0", "version": "2.1.0", "source_sha": "a" * 40,
-                 "channel": "stable", "run_id": "123", "sha256sums_sha256": "b" * 64}
-        expected = dict(run_id="123", tag="v2.1.0", source_sha="a" * 40, checksum="b" * 64)
-        release_receipt.validate_receipt(value, **expected)
-        for key in value:
-            wrong = {**value, key: "wrong"}
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                release_receipt.validate_receipt(wrong, **expected)
-
-    def test_rehearsal_has_no_downstream_release_and_wrong_workflow_is_rejected(self):
-        run = {"workflow_id": 5, "status": "completed", "conclusion": "success"}
-        with patch.object(release_receipt, "api", side_effect=(json.dumps(run), '{"id":5}', "release-candidate\n")):
-            self.assertEqual(release_receipt.resolve("nix", run_id="123")["publish"], "false")
-        run["workflow_id"] = 6
-        with patch.object(release_receipt, "api", side_effect=(json.dumps(run), '{"id":5}')):
-            with self.assertRaises(ValueError):
-                release_receipt.resolve("nix", run_id="123")
-
-    def test_manual_prerelease_only_reaches_gitee_and_draft_is_rejected(self):
-        info = {"tagName": "v2.1.0-beta.1", "isDraft": False, "isPrerelease": True}
-        with patch.object(release_receipt, "release", return_value=info), patch.object(release_receipt, "gh"):
-            self.assertEqual(release_receipt.resolve("nix", version="2.1.0-beta.1")["publish"], "false")
-            self.assertEqual(release_receipt.resolve("gitee", version="2.1.0-beta.1")["publish"], "true")
-            info["isDraft"] = True
-            with self.assertRaises(ValueError):
-                release_receipt.resolve("gitee", version="2.1.0-beta.1")
+    def test_release_tag_requires_a_full_commit_sha(self):
+        for kind, sha in (("tree", "a" * 40), ("commit", "abc1234")):
+            response = json.dumps({"object": {"type": kind, "sha": sha}})
+            with self.subTest(kind=kind), patch.object(release_io, "api", return_value=response):
+                with self.assertRaises(ValueError):
+                    release_io.tag_sha("v2.1.0")
 
 
 class SnapshotTests(unittest.TestCase):

@@ -204,21 +204,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("uses: ./.github/workflows/native-package.yml", snapshot)
         self.assertIn("cancel-in-progress: false", snapshot)
 
-    def test_downstream_channels_use_the_shared_published_release_resolver(self) -> None:
+    def test_publication_lock_covers_channel_commit(self) -> None:
         publication = jobs()["publish"]
-        self.assertLess(publication.index("release_channel.py commit"), publication.index("release_receipt.py create"))
-        self.assertLess(publication.index("release_receipt.py create"), publication.index("name: published-release"))
-        self.assertIn("name: published-release-tag", publication)
-        for filename, channel in (("gitee-release", "gitee"), ("nix", "nix")):
-            workflow = WORKFLOW.with_name(f"publish-{filename}.yml").read_text(encoding="utf-8")
-            self.assertIn(f"release_receipt.py resolve --channel {channel}", workflow)
-            self.assertIn("ref: ${{ github.workflow_sha }}", workflow)
-            self.assertNotIn("Publish Cloudflare R2 mirror", workflow)
-        gitee = WORKFLOW.with_name("publish-gitee-release.yml").read_text(encoding="utf-8")
-        self.assertIn("github.event_name != 'workflow_dispatch' || inputs.upload_small_assets", gitee)
-
-    def test_publication_lock_covers_channel_commit_and_receipt(self) -> None:
-        publication = jobs()["publish"]
+        self.assertIn("release_channel.py commit", publication)
         self.assertIn("group: release-channel-", publication)
         self.assertIn("cancel-in-progress: false", publication)
         self.assertNotIn("R2_", WORKFLOW.read_text(encoding="utf-8"))

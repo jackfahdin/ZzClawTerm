@@ -12,8 +12,7 @@ import artifact_catalog
 import generate_release_metadata
 import package_native
 import release_notes
-from release_io import gh, release
-from release_receipt import api, tag_sha
+from release_io import api, gh, release, tag_sha
 import verify_release_metadata
 
 
