@@ -54,32 +54,47 @@ fn execute_and_legacy_modes_execute() {
 
 #[test]
 fn staged_delivery_reports_broadcast_reach() {
+    crate::preload_i18n().unwrap();
+    use crate::features::shell::status::StatusKind;
     assert_eq!(
-        quick_command_delivery_status("Login", true, false, true, 4, 0),
+        quick_command_delivery_status("error", true, false, true, 4, 0).kind(),
+        StatusKind::Ready
+    );
+    assert_eq!(
+        quick_command_delivery_status("Login", true, false, true, 2, 1).kind(),
+        StatusKind::Attention
+    );
+    assert_eq!(
+        quick_command_delivery_status("Login", true, false, true, 4, 0).message("en"),
         "sent quick command 'Login' to 4 session(s)"
     );
     assert_eq!(
-        quick_command_delivery_status("Login", true, false, true, 2, 1),
+        quick_command_delivery_status("Login", true, false, true, 2, 1).message("en"),
         "sent quick command 'Login' to 2 session(s), 1 failed"
     );
 }
 
 #[test]
 fn staged_delivery_keeps_the_single_session_wording() {
+    crate::preload_i18n().unwrap();
     assert_eq!(
-        quick_command_delivery_status("Login", true, false, false, 1, 0),
+        quick_command_delivery_status("Login", true, true, false, 1, 0).message("zh-CN"),
+        "已分段发送快捷命令“Login”"
+    );
+    assert_eq!(
+        quick_command_delivery_status("Login", true, false, false, 1, 0).message("en"),
         "ran quick command 'Login'"
     );
     assert_eq!(
-        quick_command_delivery_status("Login", false, false, false, 1, 0),
+        quick_command_delivery_status("Login", false, false, false, 1, 0).message("en"),
         "inserted quick command 'Login'"
     );
     assert_eq!(
-        quick_command_delivery_status("Login", true, true, false, 1, 0),
+        quick_command_delivery_status("Login", true, true, false, 1, 0).message("en"),
         "sent quick command 'Login' in segments"
     );
     assert_eq!(
-        quick_command_delivery_status("Login", true, false, false, 0, 1),
+        quick_command_delivery_status("Login", true, false, false, 0, 1).message("en"),
         "quick command 'Login' failed on 1 session(s)"
     );
 }

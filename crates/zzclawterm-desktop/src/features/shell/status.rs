@@ -53,9 +53,9 @@ pub(in crate::features) enum InputAction {
 
 /// Only capture display arguments; resolve the message using the current locale.
 macro_rules! shell_status {
-    ($key:literal, $kind:ident $(, $name:ident = $value:expr)* $(,)?) => {
+    ($key:literal, $kind:ident $(($count:expr))? $(, $name:ident = $value:expr)* $(,)?) => {
         $crate::features::shell::status::ShellStatus::Localized {
-            kind: $crate::features::shell::status::StatusKind::$kind,
+            kind: $crate::features::shell::status::StatusKind::$kind $(($count))?,
             key: $key,
             names: &[$(stringify!($name)),*],
             values: Box::new([$(( $value ).to_string()),*]),
@@ -72,6 +72,14 @@ pub(in crate::features) enum StatusKind {
 }
 
 impl StatusKind {
+    pub(in crate::features) fn from_failures(count: usize) -> Self {
+        if count == 0 {
+            Self::Ready
+        } else {
+            Self::Attention
+        }
+    }
+
     pub(super) fn label(self) -> String {
         match self {
             Self::Ready => t!("appShell.sessionReady"),
@@ -83,7 +91,7 @@ impl StatusKind {
 }
 
 impl ShellStatus {
-    pub(super) fn kind(&self) -> StatusKind {
+    pub(in crate::features) fn kind(&self) -> StatusKind {
         match self {
             Self::Localized { kind, .. } => *kind,
             Self::TerminalInput { failed: 0, .. } | Self::TerminalFocused => StatusKind::Ready,
@@ -115,7 +123,7 @@ impl ShellStatus {
         }
     }
 
-    pub(super) fn message(&self, locale: &str) -> Cow<'_, str> {
+    pub(in crate::features) fn message(&self, locale: &str) -> Cow<'_, str> {
         match self {
             Self::Text(text) => Cow::Borrowed(text),
             Self::TerminalInput {

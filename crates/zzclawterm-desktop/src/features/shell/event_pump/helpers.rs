@@ -1,3 +1,4 @@
+use crate::features::shell::status::{ShellStatus, shell_status};
 use std::fmt::Write as _;
 use std::time::{Duration, Instant};
 
@@ -82,21 +83,33 @@ pub(super) fn terminal_cell_metrics_refresh_needed(metrics: Option<(f32, f32)>) 
     metrics.is_none()
 }
 
-pub(super) fn pending_session_status_message(
+pub(super) fn pending_session_status(
     name: &str,
     auth_wait: Option<&PendingSessionAuthWait>,
-) -> String {
+) -> ShellStatus {
     match auth_wait {
         Some(PendingSessionAuthWait::Credential { target }) => {
-            rust_i18n::t!("runtimeStatus.waitingForSshCredential", target = target).into_owned()
+            shell_status!(
+                "runtimeStatus.waitingForSshCredential",
+                Running,
+                target = target
+            )
         }
         Some(PendingSessionAuthWait::HostKey { host }) => {
-            rust_i18n::t!("runtimeStatus.waitingForSshHostKeyDecision", host = host).into_owned()
+            shell_status!(
+                "runtimeStatus.waitingForSshHostKeyDecision",
+                Running,
+                host = host
+            )
         }
         Some(PendingSessionAuthWait::Agent { target }) => {
-            rust_i18n::t!("runtimeStatus.waitingForSshAgentApproval", target = target).into_owned()
+            shell_status!(
+                "runtimeStatus.waitingForSshAgentApproval",
+                Running,
+                target = target
+            )
         }
-        None => rust_i18n::t!("runtimeStatus.stillConnectingTo", name = name).into_owned(),
+        None => shell_status!("runtimeStatus.stillConnectingTo", Running, name = name),
     }
 }
 
@@ -360,7 +373,7 @@ mod tests {
         SESSION_EVENT_DRAIN_SLOW_CHUNK, SESSION_EVENT_DRAIN_SLOW_TOTAL,
         SESSION_EVENT_DRAIN_WALL_BUDGET, TERMINAL_FRAME_APPLY_PRESSURE_INTERVAL,
         WINDOW_GEOMETRY_CHURN_HOLD, connect_settle_active, connect_settle_deadline,
-        pending_session_status_message, remote_refresh_should_defer,
+        pending_session_status, remote_refresh_should_defer,
         runtime_background_should_defer_terminal_frames, runtime_data_plane_wake_delay,
         runtime_output_pressure_active_from_counts, session_event_backlog_active,
         session_event_drain_budget, session_event_drain_is_slow, session_event_drain_should_yield,
@@ -403,35 +416,42 @@ mod tests {
 
     #[test]
     fn pending_session_status_reports_auth_wait_reason() {
+        crate::preload_i18n().unwrap();
+        let connecting = pending_session_status("server", None);
         assert_eq!(
-            pending_session_status_message("server", None),
-            "still connecting to server"
+            connecting.kind(),
+            crate::features::shell::status::StatusKind::Running
         );
+        assert_eq!(connecting.message("zh-CN"), "仍在连接 server");
+        assert_eq!(connecting.message("en"), "still connecting to server");
         assert_eq!(
-            pending_session_status_message(
+            pending_session_status(
                 "server",
                 Some(&PendingSessionAuthWait::Credential {
                     target: "user@example:22 (attempt 1)".to_string(),
                 }),
-            ),
+            )
+            .message("en"),
             "waiting for SSH credential for user@example:22 (attempt 1)"
         );
         assert_eq!(
-            pending_session_status_message(
+            pending_session_status(
                 "server",
                 Some(&PendingSessionAuthWait::HostKey {
                     host: "example:22".to_string(),
                 }),
-            ),
+            )
+            .message("en"),
             "waiting for SSH host key decision for example:22"
         );
         assert_eq!(
-            pending_session_status_message(
+            pending_session_status(
                 "server",
                 Some(&PendingSessionAuthWait::Agent {
                     target: "user@example:22".to_string(),
                 }),
-            ),
+            )
+            .message("en"),
             "waiting for SSH Agent approval for user@example:22"
         );
     }

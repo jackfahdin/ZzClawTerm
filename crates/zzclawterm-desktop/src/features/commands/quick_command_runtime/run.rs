@@ -1,4 +1,4 @@
-use crate::features::shell::status::shell_status;
+use crate::features::shell::status::{ShellStatus, shell_status};
 use crate::features::terminal::terminal_runtime::StagedCommandInput;
 use futures::{FutureExt as _, StreamExt as _};
 use gpui::Context;
@@ -477,22 +477,9 @@ impl ZzClawTermApp {
             }
             let session_refs: Vec<&str> = ok_sessions.iter().map(String::as_str).collect();
             self.record_command_history_for_sessions(&session_refs, &command_bytes);
-            self.shell.set_status(if failed == 0 {
-                rust_i18n::t!(
-                    "quickCommands.status.sentQuickCommandLabelToSentSessionS",
-                    label = label,
-                    sent = sent
-                )
-                .into_owned()
-            } else {
-                rust_i18n::t!(
-                    "quickCommands.status.sentQuickCommandLabelToSentSessionSFailedFailed",
-                    label = label,
-                    sent = sent,
-                    failed = failed
-                )
-                .into_owned()
-            });
+            self.shell.set_operation(quick_command_delivery_status(
+                &label, execute, segmented, true, sent, failed,
+            ));
             cx.notify();
             return;
         }
@@ -513,18 +500,9 @@ impl ZzClawTermApp {
             self.send_terminal_input(command_bytes, cx)
         };
         if sent {
-            self.shell.set_status(if segmented {
-                rust_i18n::t!("quickCommands.status.sentSegments", label = label).into_owned()
-            } else if execute {
-                rust_i18n::t!("quickCommands.status.ranQuickCommandLabel", label = label)
-                    .into_owned()
-            } else {
-                rust_i18n::t!(
-                    "quickCommands.status.insertedQuickCommandLabel",
-                    label = label
-                )
-                .into_owned()
-            });
+            self.shell.set_operation(quick_command_delivery_status(
+                &label, execute, segmented, false, 1, 0,
+            ));
             cx.notify();
         }
     }
@@ -694,7 +672,7 @@ impl ZzClawTermApp {
                 }
                 this.commands.staged.end_run(run_id);
                 if !cancelled {
-                    this.shell.set_status(quick_command_delivery_status(
+                    this.shell.set_operation(quick_command_delivery_status(
                         &label,
                         execute,
                         segmented,
@@ -851,43 +829,46 @@ fn quick_command_delivery_status(
     send_to_all: bool,
     delivered: usize,
     failed: usize,
-) -> String {
+) -> ShellStatus {
     if send_to_all {
         return if failed == 0 {
-            rust_i18n::t!(
+            shell_status!(
                 "quickCommands.status.sentQuickCommandLabelToSentSessionS",
+                Ready,
                 label = label,
                 sent = delivered
             )
-            .into_owned()
         } else {
-            rust_i18n::t!(
+            shell_status!(
                 "quickCommands.status.sentQuickCommandLabelToSentSessionSFailedFailed",
+                Attention,
                 label = label,
                 sent = delivered,
                 failed = failed
             )
-            .into_owned()
         };
     }
     if failed > 0 {
-        return rust_i18n::t!(
+        shell_status!(
             "quickCommands.status.quickCommandDeliveryFailed",
+            Attention,
             label = label,
             failed = failed
         )
-        .into_owned();
-    }
-    if segmented {
-        format!("sent quick command '{label}' in segments")
+    } else if segmented {
+        shell_status!("quickCommands.status.sentSegments", Ready, label = label)
     } else if execute {
-        rust_i18n::t!("quickCommands.status.ranQuickCommandLabel", label = label).into_owned()
-    } else {
-        rust_i18n::t!(
-            "quickCommands.status.insertedQuickCommandLabel",
+        shell_status!(
+            "quickCommands.status.ranQuickCommandLabel",
+            Ready,
             label = label
         )
-        .into_owned()
+    } else {
+        shell_status!(
+            "quickCommands.status.insertedQuickCommandLabel",
+            Ready,
+            label = label
+        )
     }
 }
 

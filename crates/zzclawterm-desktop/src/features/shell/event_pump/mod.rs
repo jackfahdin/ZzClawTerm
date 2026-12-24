@@ -8,7 +8,7 @@ use crate::features::shell::event_pump::helpers::{
     PENDING_SESSION_STILL_CONNECTING_AFTER, PendingSessionAuthWait, RUNTIME_DATA_PLANE_DRAIN_SLOW,
     RuntimeDataPlaneDrain, RuntimeOutputPressureCounts, SLOW_DIAGNOSTIC_THROTTLE,
     TITLE_DRAG_ACTIVE_HOLD, TerminalFrameApplyDecision, connect_settle_active,
-    connect_settle_deadline, pending_session_status_message, remote_refresh_should_defer,
+    connect_settle_deadline, pending_session_status, remote_refresh_should_defer,
     runtime_background_should_defer_terminal_frames, runtime_data_plane_wake_delay,
     runtime_output_pressure_active_from_counts, terminal_cell_metrics_refresh_needed,
     terminal_frame_apply_should_defer, terminal_input_idle_remaining_delay,
@@ -528,12 +528,8 @@ impl ZzClawTermApp {
             return false;
         }
         self.shell.runtime.last_pending_session_status_at = Some(now);
-        let message = pending_session_status_message(&name, auth_wait.as_ref());
-        if self.shell.status() == message {
-            return false;
-        }
-        self.shell.set_status(message);
-        true
+        self.shell
+            .set_operation_if_changed(pending_session_status(&name, auth_wait.as_ref()))
     }
 
     /// Whether a due remote refresh must wait for the app to fall calm.

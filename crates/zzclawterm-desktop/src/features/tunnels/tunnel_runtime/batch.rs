@@ -160,7 +160,7 @@ impl ZzClawTermApp {
         self.notify_background_operation("tunnel-batch", kind, message, cx);
         self.shell.set_operation(shell_status!(
             "network.status.groupResult",
-            Attention,
+            from_failures(failed),
             name = name,
             success = report.succeeded,
             skipped = report.skipped,
