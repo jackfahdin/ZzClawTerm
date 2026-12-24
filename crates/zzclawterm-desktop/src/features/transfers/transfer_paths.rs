@@ -103,7 +103,7 @@ impl ZzClawTermApp {
                 } else {
                     this.shell.set_operation(shell_status!(
                         "fileTransfer.status.recordingPathSelectionCancelled",
-                        Running
+                        Ready
                     ));
                     cx.notify();
                 }

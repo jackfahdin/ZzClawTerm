@@ -7050,7 +7050,10 @@
     "usernameFilled": "已填入「%{name}」中的使用者名稱",
     "passwordFilled": "已填入「%{name}」中的密碼",
     "inputUnavailable": "終端機輸入暫時無法使用",
-    "completionUnavailable": "命令補全服務暫時無法使用"
+    "completionUnavailable": "命令補全服務暫時無法使用",
+    "unitsSendingAll": "正在傳送 %{count} 個單元",
+    "roundsCompleteAll": "已完成 %{rounds} 輪傳送",
+    "targetsFailedOnly": "%{failed} 個目標傳送失敗"
   },
   "viewStatus": {
     "aiDisabled": "AI 助手已停用",

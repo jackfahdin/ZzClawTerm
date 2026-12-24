@@ -7050,7 +7050,10 @@
     "usernameFilled": "已填充“%{name}”中的用户名",
     "passwordFilled": "已填充“%{name}”中的密码",
     "inputUnavailable": "终端输入暂不可用",
-    "completionUnavailable": "命令补全服务暂不可用"
+    "completionUnavailable": "命令补全服务暂不可用",
+    "unitsSendingAll": "正在发送 %{count} 个单元",
+    "roundsCompleteAll": "已完成 %{rounds} 轮发送",
+    "targetsFailedOnly": "%{failed} 个目标发送失败"
   },
   "viewStatus": {
     "aiDisabled": "AI 助手已禁用",

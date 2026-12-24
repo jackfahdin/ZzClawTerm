@@ -428,7 +428,7 @@ impl ZzClawTermApp {
             Ok(()) => {
                 self.shell.set_operation(shell_status!(
                     "sessionStatus.zmodemUploadPreparedFileSWaitingForRemoteRz",
-                    Ready,
+                    Running,
                     value = files.len()
                 ));
             }

@@ -7050,7 +7050,10 @@
     "usernameFilled": "Nom d’utilisateur rempli depuis « %{name} »",
     "passwordFilled": "Mot de passe rempli depuis « %{name} »",
     "inputUnavailable": "La saisie dans le terminal est momentanément indisponible",
-    "completionUnavailable": "Le service de complétion des commandes est indisponible"
+    "completionUnavailable": "Le service de complétion des commandes est indisponible",
+    "unitsSendingAll": "Unités en cours d’envoi : %{count}",
+    "roundsCompleteAll": "Envois terminés : %{rounds}",
+    "targetsFailedOnly": "Échecs : %{failed}"
   },
   "viewStatus": {
     "aiDisabled": "L’assistant IA est désactivé",

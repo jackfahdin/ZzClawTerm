@@ -7050,7 +7050,10 @@
     "usernameFilled": "filled username from '%{name}'",
     "passwordFilled": "filled password from '%{name}'",
     "inputUnavailable": "Terminal input is currently unavailable",
-    "completionUnavailable": "completion worker is unavailable"
+    "completionUnavailable": "completion worker is unavailable",
+    "unitsSendingAll": "sending %{count} unit(s)",
+    "roundsCompleteAll": "command send completed: %{rounds} round(s)",
+    "targetsFailedOnly": "command send failed on %{failed} target(s)"
   },
   "viewStatus": {
     "aiDisabled": "AI assistant is disabled",

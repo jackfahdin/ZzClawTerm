@@ -7050,7 +7050,10 @@
     "usernameFilled": "'%{name}'의 사용자 이름 입력됨",
     "passwordFilled": "'%{name}'의 비밀번호 입력됨",
     "inputUnavailable": "지금은 터미널에 입력할 수 없습니다",
-    "completionUnavailable": "명령 자동 완성을 사용할 수 없습니다"
+    "completionUnavailable": "명령 자동 완성을 사용할 수 없습니다",
+    "unitsSendingAll": "%{count}개 단위 전송 중",
+    "roundsCompleteAll": "전송 %{rounds}회 완료",
+    "targetsFailedOnly": "대상 %{failed}개 전송 실패"
   },
   "viewStatus": {
     "aiDisabled": "AI 도우미가 비활성화되어 있습니다",

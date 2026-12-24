@@ -356,7 +356,7 @@ impl ZzClawTermApp {
         if self.session.session_is_busy(&session_id) {
             self.shell.set_operation(shell_status!(
                 "sessionStatus.sessionActionAlreadyInProgress",
-                Ready
+                Running
             ));
             cx.notify();
             return;
@@ -517,7 +517,7 @@ impl ZzClawTermApp {
         if self.session.session_is_busy(&session_id) {
             self.shell.set_operation(shell_status!(
                 "sessionStatus.sessionActionAlreadyInProgress",
-                Ready
+                Running
             ));
             cx.notify();
             return;
@@ -527,7 +527,7 @@ impl ZzClawTermApp {
         {
             self.shell.set_operation(shell_status!(
                 "sessionStatus.sessionIsAlreadyReconnecting",
-                Ready
+                Running
             ));
             cx.notify();
             return;

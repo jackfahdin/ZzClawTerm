@@ -1,7 +1,7 @@
 use crate::features::commands::staged::{
     StagedCommandDelay, StagedCommandHistory, StagedQuickCommandTarget,
 };
-use crate::features::shell::status::shell_status;
+use crate::features::shell::status::{ShellStatus, shell_status};
 use crate::features::terminal::terminal_runtime::StagedCommandInput;
 use futures::{FutureExt as _, StreamExt as _};
 use std::sync::atomic::Ordering;
@@ -184,12 +184,8 @@ impl ZzClawTermApp {
         );
         let skipped = resolution.unavailable();
         let interval = Duration::from_millis(run.interval_ms);
-        self.shell.set_operation(shell_status!(
-            "terminalStatus.unitsSending",
-            Attention,
-            count = units_per_round,
-            skipped = skipped
-        ));
+        self.shell
+            .set_operation(send_started_status(units_per_round, skipped));
         cx.notify();
         cx.spawn(async move |this, cx| {
             let mut plans = plans;
@@ -327,28 +323,16 @@ impl ZzClawTermApp {
                     this.reset_text_input(&tab_id.input_id("draft"), "", cx);
                 }
                 this.send_command.finish_send(tab_id, run_id);
-                this.shell
-                    .set_status(if run.cancel.load(Ordering::Acquire) {
-                        rust_i18n::t!("terminalStatus.unitsStopped", count = progress.completed)
-                            .into_owned()
-                    } else if failed > 0 {
-                        rust_i18n::t!(
-                            "terminalStatus.targetsFailed",
-                            failed = failed,
-                            skipped = skipped
-                        )
-                        .into_owned()
-                    } else if aborted {
-                        rust_i18n::t!("terminalStatus.unitsStopped", count = progress.completed)
-                            .into_owned()
-                    } else {
-                        rust_i18n::t!(
-                            "terminalStatus.roundsComplete",
-                            rounds = round,
-                            skipped = skipped
-                        )
-                        .into_owned()
-                    });
+                let stopped = run.cancel.load(Ordering::Acquire) || (aborted && failed == 0);
+                this.shell.set_operation(if stopped {
+                    shell_status!(
+                        "terminalStatus.unitsStopped",
+                        Ready,
+                        count = progress.completed
+                    )
+                } else {
+                    send_finished_status(round, failed, skipped)
+                });
                 cx.notify();
             });
         })
@@ -527,6 +511,42 @@ impl ZzClawTermApp {
     }
 }
 
+fn send_started_status(count: u64, skipped: usize) -> ShellStatus {
+    if skipped == 0 {
+        shell_status!("terminalStatus.unitsSendingAll", Running, count = count)
+    } else {
+        shell_status!(
+            "terminalStatus.unitsSending",
+            Attention,
+            count = count,
+            skipped = skipped
+        )
+    }
+}
+
+fn send_finished_status(rounds: u32, failed: usize, skipped: usize) -> ShellStatus {
+    match (failed, skipped) {
+        (0, 0) => shell_status!("terminalStatus.roundsCompleteAll", Ready, rounds = rounds),
+        (0, _) => shell_status!(
+            "terminalStatus.roundsComplete",
+            Attention,
+            rounds = rounds,
+            skipped = skipped
+        ),
+        (_, 0) => shell_status!(
+            "terminalStatus.targetsFailedOnly",
+            Attention,
+            failed = failed
+        ),
+        (_, _) => shell_status!(
+            "terminalStatus.targetsFailed",
+            Attention,
+            failed = failed,
+            skipped = skipped
+        ),
+    }
+}
+
 fn normalize_send_command_control_input(control: SendCommandControlFocus, text: &str) -> String {
     match control {
         SendCommandControlFocus::Count => text
@@ -537,6 +557,30 @@ fn normalize_send_command_control_input(control: SendCommandControlFocus, text: 
             .collect(),
         // Keep invalid drafts visible so validation rejects them rather than changing their value.
         SendCommandControlFocus::Interval => text.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod send_status_tests {
+    use super::{send_finished_status, send_started_status};
+    use crate::features::shell::status::StatusKind;
+
+    #[test]
+    fn only_unavailable_or_failed_targets_need_attention() {
+        crate::preload_i18n().unwrap();
+        let start = send_started_status(3, 0);
+        assert_eq!(start.kind(), StatusKind::Running);
+        assert_eq!(start.message("zh-CN"), "正在发送 3 个单元");
+        assert_eq!(send_started_status(3, 1).kind(), StatusKind::Attention);
+        let complete = send_finished_status(2, 0, 0);
+        assert_eq!(complete.kind(), StatusKind::Ready);
+        assert_eq!(complete.message("en"), "command send completed: 2 round(s)");
+        for (failed, skipped) in [(1, 0), (0, 2), (1, 2)] {
+            let status = send_finished_status(3, failed, skipped);
+            assert_eq!(status.kind(), StatusKind::Attention);
+            assert_eq!(status.message("zh-CN").contains("跳过"), skipped > 0);
+            assert_eq!(status.message("en").contains("failed"), failed > 0);
+        }
     }
 }
 

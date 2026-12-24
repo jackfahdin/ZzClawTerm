@@ -7050,7 +7050,10 @@
     "usernameFilled": "「%{name}」のユーザー名を入力しました",
     "passwordFilled": "「%{name}」のパスワードを入力しました",
     "inputUnavailable": "現在、端末に入力できません",
-    "completionUnavailable": "コマンド補完を利用できません"
+    "completionUnavailable": "コマンド補完を利用できません",
+    "unitsSendingAll": "%{count} 単位を送信中",
+    "roundsCompleteAll": "送信完了：%{rounds} 回",
+    "targetsFailedOnly": "送信失敗 %{failed} 件"
   },
   "viewStatus": {
     "aiDisabled": "AI アシスタントは無効です",

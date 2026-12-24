@@ -7050,7 +7050,10 @@
     "usernameFilled": "Nome de usuário preenchido de “%{name}”",
     "passwordFilled": "Senha preenchida de “%{name}”",
     "inputUnavailable": "A entrada do terminal não está disponível no momento",
-    "completionUnavailable": "O serviço de conclusão de comandos está indisponível"
+    "completionUnavailable": "O serviço de conclusão de comandos está indisponível",
+    "unitsSendingAll": "Enviando %{count} unidade(s)",
+    "roundsCompleteAll": "Envio concluído: %{rounds} rodada(s)",
+    "targetsFailedOnly": "Falha em %{failed} destino(s)"
   },
   "viewStatus": {
     "aiDisabled": "O assistente de IA está desativado",
