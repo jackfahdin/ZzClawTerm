@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::borrow::Cow;
@@ -220,7 +221,7 @@ impl ZzClawTermApp {
                                         cx.listener(move |this, _, window, cx| {
                                             this.terminal.close_actions();
                                             if visible_for_translate.trim().is_empty() {
-                                                this.shell.set_status("terminal visible screen is empty".to_string());
+                                                this.shell.set_operation(shell_status!("fileTransfer.status.terminalVisibleScreenIsEmpty", Ready));
                                             } else {
                                                 let provider =
                                                     this.translation.provider().to_string();
@@ -260,7 +261,7 @@ impl ZzClawTermApp {
                                             this.terminal.close_actions();
                                             if visible_for_ai.trim().is_empty() {
                                                 this.ai.set_panel_status(
-                                                    "terminal visible screen is empty",
+                                                    rust_i18n::t!("fileTransfer.status.terminalVisibleScreenIsEmpty").into_owned(),
                                                 );
                                             } else {
                                                 this.set_ai_prompt_draft(format!(
@@ -268,7 +269,7 @@ impl ZzClawTermApp {
                                                     visible_for_ai
                                                 ), cx);
                                                 this.ai.set_panel_status(
-                                                    "terminal output loaded into AI prompt",
+                                                    rust_i18n::t!("fileTransfer.status.terminalOutputLoadedIntoAIPrompt").into_owned(),
                                                 );
                                                 window.focus(this.ai.chat_focus(), cx);
                                             }
@@ -288,14 +289,14 @@ impl ZzClawTermApp {
                                             this.terminal.close_actions();
                                             if buffer_for_ai.trim().is_empty() {
                                                 this.ai
-                                                    .set_panel_status("terminal buffer is empty");
+                                                    .set_panel_status(rust_i18n::t!("fileTransfer.status.terminalBufferIsEmpty").into_owned());
                                             } else {
                                                 this.set_ai_prompt_draft(format!(
                                                     "Review this terminal buffer and summarize issues or next actions:\n\n{}",
                                                     buffer_for_ai
                                                 ), cx);
                                                 this.ai.set_panel_status(
-                                                    "terminal buffer loaded into AI prompt",
+                                                    rust_i18n::t!("fileTransfer.status.terminalBufferLoadedIntoAIPrompt").into_owned(),
                                                 );
                                                 window.focus(this.ai.chat_focus(), cx);
                                             }

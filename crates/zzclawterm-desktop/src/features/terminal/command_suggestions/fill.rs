@@ -2,6 +2,7 @@
 use super::paste::SuggestionPasteContext;
 use super::state::command_suggestion_item_for_selection;
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::features::terminal::editing_payload::shell_edit_payload_with_backend;
 use crate::features::terminal::editing_state::{SnapshotEvidence, SuggestionFillRequest};
 use gpui::Context;
@@ -168,7 +169,11 @@ impl ZzClawTermApp {
                     Err(error) => {
                         self.dismiss_command_suggestions(cx);
                         self.terminal.editing.state_mut().invalidate();
-                        self.shell.set_status(format!("input failed: {error}"));
+                        self.shell.set_operation(shell_status!(
+                            "terminalStatus.inputFailed",
+                            Attention,
+                            error = error
+                        ));
                         cx.notify();
                         return SuggestionSubmitResult::WriteFailed;
                     }
@@ -182,7 +187,11 @@ impl ZzClawTermApp {
                     self.write_session_wire_input_recorded_as(&popup.session_id, &wire, &logical)
                 {
                     self.terminal.editing.state_mut().invalidate();
-                    self.shell.set_status(format!("input failed: {error}"));
+                    self.shell.set_operation(shell_status!(
+                        "terminalStatus.inputFailed",
+                        Attention,
+                        error = error
+                    ));
                     cx.notify();
                     return SuggestionSubmitResult::WriteFailed;
                 }

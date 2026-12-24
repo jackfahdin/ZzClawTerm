@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::time::{Duration, Instant};
 
 use gpui::{
@@ -420,7 +421,8 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_action_link_menu(&mut self, cx: &mut Context<Self>) {
         let mut changed = false;
         if self.terminal.menus.action_link_menu.take().is_some() {
-            self.shell.set_status("action link menu closed".to_string());
+            self.shell
+                .set_operation(shell_status!("terminalStatus.actionLinkMenuClosed", Ready));
             changed = true;
         }
         changed |= self.clear_action_link_tooltip_state();
@@ -477,8 +479,11 @@ impl ZzClawTermApp {
             value: item.value,
             actions: menu_actions,
         });
-        self.shell
-            .set_status(format!("action link menu: {}", item.kind.label()));
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.actionLinkMenu",
+            Ready,
+            value = item.kind.label()
+        ));
         cx.notify();
         true
     }
@@ -530,8 +535,11 @@ impl ZzClawTermApp {
             || lower.starts_with("https://")
             || lower.starts_with("mailto:"))
         {
-            self.shell
-                .set_status(format!("blocked OSC 8 scheme: {url}"));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.blockedOsc8Scheme",
+                Attention,
+                url = url
+            ));
             cx.notify();
             return true;
         }

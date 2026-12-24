@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::{borrow::Cow, cell::RefCell, rc::Rc};
@@ -378,8 +379,7 @@ impl ZzClawTermApp {
                                                     "",
                                                     cx,
                                                 );
-                                                this.shell.set_status(
-                                                    "quick command filters cleared".to_string(),
+                                                this.shell.set_operation(shell_status!("fileTransfer.status.quickCommandFiltersCleared", Ready),
                                                 );
                                                 cx.notify();
                                             }

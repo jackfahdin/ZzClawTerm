@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::{ClipboardItem, Context};
 use zzclawterm_ui::notification::ZzClawNotificationKind;
 
@@ -276,8 +277,10 @@ impl ZzClawTermApp {
         match &self.terminal.selection.text.status {
             TerminalSelectionTextStatus::Ready(Some(text)) => {
                 cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
-                self.shell
-                    .set_status("copied terminal selection".to_string());
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.copiedTerminalSelection",
+                    Ready
+                ));
                 self.terminal.menus.actions_open = false;
                 if feedback
                     && self

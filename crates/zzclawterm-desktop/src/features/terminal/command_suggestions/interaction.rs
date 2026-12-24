@@ -1,6 +1,7 @@
 //! Popup key ownership, dismissal and history deletion adapters.
 use super::state::command_suggestion_item_for_selection;
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use gpui::{Context, KeyDownEvent};
 impl ZzClawTermApp {
     pub(in crate::features) fn dismiss_command_suggestions(&mut self, cx: &mut Context<Self>) {
@@ -150,9 +151,11 @@ impl ZzClawTermApp {
                         this.shell.set_status("History command deleted");
                         this.refresh_command_suggestions(cx);
                     }
-                    Err(error) => this
-                        .shell
-                        .set_status(format!("failed to delete history: {error}")),
+                    Err(error) => this.shell.set_operation(shell_status!(
+                        "terminalStatus.failedToDeleteHistory",
+                        Attention,
+                        error = error
+                    )),
                 }
                 cx.notify();
             });

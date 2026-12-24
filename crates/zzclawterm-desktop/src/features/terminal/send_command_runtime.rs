@@ -1,6 +1,7 @@
 use crate::features::commands::staged::{
     StagedCommandDelay, StagedCommandHistory, StagedQuickCommandTarget,
 };
+use crate::features::shell::status::shell_status;
 use crate::features::terminal::terminal_runtime::StagedCommandInput;
 use futures::{FutureExt as _, StreamExt as _};
 use std::sync::atomic::Ordering;
@@ -132,7 +133,8 @@ impl ZzClawTermApp {
         }
         let units_per_round: u64 = plans.iter().map(|(_, plan)| plan.unit_count()).sum();
         if units_per_round == 0 {
-            self.shell.set_status("command send is empty");
+            self.shell
+                .set_operation(shell_status!("terminalStatus.commandSendIsEmpty", Ready));
             cx.notify();
             return;
         }
@@ -333,7 +335,8 @@ impl ZzClawTermApp {
             if let Some(run_id) = self.send_command.run_id() {
                 self.commands.staged.cancel_run(run_id);
             }
-            self.shell.set_status("stopping command send…".to_string());
+            self.shell
+                .set_operation(shell_status!("terminalStatus.stoppingCommandSend", Running));
             cx.notify();
         }
     }
@@ -416,11 +419,14 @@ impl ZzClawTermApp {
                 .groups()
                 .iter()
                 .find(|group| &group.id == id)
-                .map(|group| format!("Group: {}", group.name))
+                .map(|group| rust_i18n::t!("terminalStatus.group", value = group.name).into_owned())
                 .unwrap_or_else(|| "Group".to_string()),
         };
-        self.shell
-            .set_status(format!("command send target: {label}"));
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.commandSendTarget",
+            Ready,
+            label = label
+        ));
         cx.notify();
     }
 
@@ -462,9 +468,10 @@ impl ZzClawTermApp {
             return;
         };
         self.reset_text_input(&self.send_command.input_id("interval"), &interval, cx);
-        self.shell.set_status(format!(
-            "command send data: {}",
-            match data_type {
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.commandSendData",
+            Ready,
+            value = match data_type {
                 SendCommandDataType::Text => "Text",
                 SendCommandDataType::Hex => "Hex",
             }

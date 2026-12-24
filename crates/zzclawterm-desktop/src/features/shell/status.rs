@@ -2,7 +2,14 @@ use rust_i18n::t;
 use std::borrow::Cow;
 
 /// Keep operation arguments until display so language changes also update pending work.
+#[derive(PartialEq, Eq)]
 pub(in crate::features) enum ShellStatus {
+    TerminalInput {
+        action: InputAction,
+        byte_count: usize,
+        synced: usize,
+        failed: usize,
+    },
     Text(String),
     TerminalFocused,
     Localized {
@@ -36,6 +43,12 @@ pub(in crate::features) enum ShellStatus {
         max: u32,
     },
     Resuming,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::features) enum InputAction {
+    Sent,
+    Pasted,
 }
 
 /// Only capture display arguments; resolve the message using the current locale.
@@ -73,7 +86,8 @@ impl ShellStatus {
     pub(super) fn kind(&self) -> StatusKind {
         match self {
             Self::Localized { kind, .. } => *kind,
-            Self::TerminalFocused => StatusKind::Ready,
+            Self::TerminalInput { failed: 0, .. } | Self::TerminalFocused => StatusKind::Ready,
+            Self::TerminalInput { .. } => StatusKind::Attention,
             // Preserve the existing classification only for legacy free-form callers.
             Self::Text(text) if text.starts_with("running") => StatusKind::Running,
             Self::Text(text) if text.contains("failed") || text.contains("error") => {
@@ -104,6 +118,49 @@ impl ShellStatus {
     pub(super) fn message(&self, locale: &str) -> Cow<'_, str> {
         match self {
             Self::Text(text) => Cow::Borrowed(text),
+            Self::TerminalInput {
+                action,
+                byte_count,
+                synced,
+                failed,
+            } => match (action, *synced, *failed) {
+                (InputAction::Sent, 0, 0) => t!(
+                    "terminalStatus.sentBytes",
+                    locale = locale,
+                    byte_count = byte_count
+                ),
+                (InputAction::Pasted, 0, 0) => t!(
+                    "terminalStatus.pastedBytes",
+                    locale = locale,
+                    byte_count = byte_count
+                ),
+                (InputAction::Sent, _, 0) => t!(
+                    "terminalStatus.sentSynced",
+                    locale = locale,
+                    byte_count = byte_count,
+                    synced = synced
+                ),
+                (InputAction::Pasted, _, 0) => t!(
+                    "terminalStatus.pastedSynced",
+                    locale = locale,
+                    byte_count = byte_count,
+                    synced = synced
+                ),
+                (InputAction::Sent, _, _) => t!(
+                    "terminalStatus.sentPartial",
+                    locale = locale,
+                    byte_count = byte_count,
+                    synced = synced,
+                    failed = failed
+                ),
+                (InputAction::Pasted, _, _) => t!(
+                    "terminalStatus.pastedPartial",
+                    locale = locale,
+                    byte_count = byte_count,
+                    synced = synced,
+                    failed = failed
+                ),
+            },
             Self::TerminalFocused => t!("terminalStatus.focused", locale = locale),
             Self::Localized {
                 key, names, values, ..
@@ -176,7 +233,29 @@ impl ShellStatus {
 
 #[cfg(test)]
 mod tests {
-    use super::{ShellStatus, StatusKind};
+    use super::{InputAction, ShellStatus, StatusKind};
+
+    #[test]
+    fn input_summary_tracks_partial_failure_without_parsing_display_text() {
+        crate::preload_i18n().unwrap();
+        for (action, verb) in [(InputAction::Sent, "sent"), (InputAction::Pasted, "pasted")] {
+            for (synced, failed) in [(0, 0), (2, 0), (0, 3), (2, 3)] {
+                let status = ShellStatus::TerminalInput {
+                    action,
+                    byte_count: 16,
+                    synced,
+                    failed,
+                };
+                assert_eq!(status.kind() == StatusKind::Attention, failed > 0);
+                assert_eq!(
+                    status.message("en"),
+                    zzclawterm_core::terminal_input_fanout_status(verb, 16, synced, failed)
+                );
+                assert!(status.message("zh-CN").contains("16"));
+                assert_ne!(status.message("zh-CN"), status.message("en"));
+            }
+        }
+    }
 
     #[test]
     fn message_parameters_are_preserved_and_do_not_decide_severity() {

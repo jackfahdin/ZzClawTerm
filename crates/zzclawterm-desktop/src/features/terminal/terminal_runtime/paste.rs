@@ -1,11 +1,12 @@
 use super::clipboard_files::{ClipboardContent, clipboard_content};
+use crate::features::shell::status::shell_status;
+use crate::features::shell::status::{InputAction, ShellStatus};
 use gpui::{AppContext as _, Context, KeyDownEvent, Keystroke, Window};
 use rust_i18n::t;
 use std::time::Instant;
 use zzclawterm_core::completion::types::supports_full_command_fill;
 use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
 use zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place;
-use zzclawterm_core::terminal_input_fanout_status;
 use zzclawterm_transport::SessionKind;
 use zzclawterm_ui::{ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
 
@@ -72,8 +73,10 @@ impl ZzClawTermApp {
             return;
         }
         if text.is_empty() {
-            self.shell
-                .set_status("clipboard does not contain text".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.clipboardDoesNotContainText",
+                Ready
+            ));
             cx.notify();
             return;
         };
@@ -84,7 +87,8 @@ impl ZzClawTermApp {
         {
             let text = strip_bracketed_paste_markers(&text);
             if text.is_empty() {
-                self.shell.set_status("clipboard text is empty".to_string());
+                self.shell
+                    .set_operation(shell_status!("terminalStatus.clipboardTextIsEmpty", Ready));
                 cx.notify();
                 return;
             }
@@ -112,7 +116,8 @@ impl ZzClawTermApp {
         let text = normalize_paste_newlines(&text);
         let text = strip_bracketed_paste_markers(&text);
         if text.is_empty() {
-            self.shell.set_status("clipboard text is empty".to_string());
+            self.shell
+                .set_operation(shell_status!("terminalStatus.clipboardTextIsEmpty", Ready));
             cx.notify();
             return;
         }
@@ -157,8 +162,10 @@ impl ZzClawTermApp {
             }
         });
         self.terminal.paste.open(editor.clone(), subscription);
-        self.shell
-            .set_status("multi-line paste confirmation opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.multiLinePasteConfirmationOpened",
+            Ready
+        ));
         editor.update(cx, |editor, cx| {
             editor.move_cursor_to_end(cx);
         });
@@ -360,14 +367,24 @@ impl ZzClawTermApp {
             return;
         }
         let Some(session_id) = self.session.active_id_owned() else {
-            if self.set_terminal_status_if_changed("no active session for paste") {
+            if self
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.noActiveSessionForPaste",
+                    Attention
+                ))
+            {
                 cx.notify();
             }
             return;
         };
         if self.session.is_disconnected(&session_id) {
             if self
-                .set_terminal_status_if_changed("session disconnected — press Enter to reconnect")
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.sessionDisconnectedPressEnterToReconnect",
+                    Attention
+                ))
             {
                 cx.notify();
             }
@@ -394,7 +411,12 @@ impl ZzClawTermApp {
         let primary_bytes = match self.wrap_terminal_paste_bytes_for_session(&session_id, &text) {
             Ok(bytes) => bytes,
             Err(error) => {
-                self.set_terminal_status_if_changed(format!("paste failed: {error}"));
+                self.shell
+                    .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                        "terminalStatus.pasteFailed",
+                        Attention,
+                        error = error
+                    ));
                 cx.notify();
                 return;
             }
@@ -414,7 +436,13 @@ impl ZzClawTermApp {
         ) {
             Ok(()) => ok_sessions.push(session_id),
             Err(error) => {
-                if self.set_terminal_status_if_changed(format!("paste failed: {error}")) {
+                if self.shell.set_operation_if_changed(
+                    crate::features::shell::status::shell_status!(
+                        "terminalStatus.pasteFailed",
+                        Attention,
+                        error = error
+                    ),
+                ) {
                     cx.notify();
                 }
                 return;
@@ -447,9 +475,15 @@ impl ZzClawTermApp {
         let session_refs: Vec<&str> = ok_sessions.iter().map(String::as_str).collect();
         self.record_command_history_for_sessions(&session_refs, history_bytes);
 
-        if self.set_terminal_status_if_changed(terminal_input_fanout_status(
-            "pasted", byte_count, synced, failed,
-        )) {
+        if self
+            .shell
+            .set_operation_if_changed(ShellStatus::TerminalInput {
+                action: InputAction::Pasted,
+                byte_count,
+                synced,
+                failed,
+            })
+        {
             cx.notify();
         }
     }
@@ -460,8 +494,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.terminal.paste.clear();
-        self.shell
-            .set_status("multi-line paste cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.multiLinePasteCancelled",
+            Ready
+        ));
         self.focus_active_workspace_surface(window, cx);
         cx.notify();
     }
@@ -472,14 +508,18 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(text) = self.multi_line_paste_text(cx) else {
-            self.shell
-                .set_status("no multi-line paste is active".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.noMultiLinePasteIsActive",
+                Ready
+            ));
             cx.notify();
             return;
         };
         let Some(text) = normalized_review_text(&text) else {
-            self.shell
-                .set_status("multi-line paste text is empty".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.multiLinePasteTextIsEmpty",
+                Ready
+            ));
             cx.notify();
             return;
         };
@@ -540,14 +580,18 @@ impl ZzClawTermApp {
             return;
         }
         let Some(text) = self.multi_line_paste_text(cx) else {
-            self.shell
-                .set_status("no multi-line paste is active".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.noMultiLinePasteIsActive",
+                Ready
+            ));
             cx.notify();
             return;
         };
         let Some(text) = normalized_review_text(&text) else {
-            self.shell
-                .set_status("multi-line paste text is empty".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.multiLinePasteTextIsEmpty",
+                Ready
+            ));
             cx.notify();
             return;
         };
@@ -656,7 +700,11 @@ impl ZzClawTermApp {
         let insertion_wire = match insertion_wire {
             Ok(bytes) => bytes,
             Err(error) => {
-                self.shell.set_status(format!("paste failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.pasteFailed",
+                    Attention,
+                    error = error
+                ));
                 cx.notify();
                 return false;
             }
@@ -678,7 +726,11 @@ impl ZzClawTermApp {
         };
         if let Err(error) = result {
             self.terminal.editing.state_mut().invalidate();
-            self.shell.set_status(format!("paste failed: {error}"));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.pasteFailed",
+                Attention,
+                error = error
+            ));
             cx.notify();
             return false;
         }

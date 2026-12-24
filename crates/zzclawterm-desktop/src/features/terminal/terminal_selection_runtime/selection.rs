@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::time::Duration;
 
 use gpui::{App, Context, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
@@ -149,8 +150,10 @@ impl ZzClawTermApp {
         self.terminal.selection.selection = Some(TerminalSelection::all_buffer(cols));
         self.terminal.selection.session_id = self.session.active_id_owned();
         self.ensure_terminal_selection_text(cx);
-        self.shell
-            .set_status("selected all terminal text".to_string());
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.selectedAllTerminalText",
+            Ready
+        ));
         self.notify_terminal_selection_owner_surface(cx);
         cx.notify();
     }
@@ -400,8 +403,11 @@ impl ZzClawTermApp {
             self.terminal.selection.session_id = selection_session_id;
             self.terminal.selection.dragging = false;
             self.terminal.selection.block_gesture = None;
-            self.shell
-                .set_status(format!("selected line {}", cell.row + 1));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.selectedLine",
+                Ready,
+                value = cell.row + 1
+            ));
             self.notify_terminal_selection_owner_surface(cx);
             // Discrete click: status bar update is fine (not a high-frequency path).
             cx.notify();
@@ -436,7 +442,8 @@ impl ZzClawTermApp {
             self.terminal.selection.session_id = selection_session_id;
             self.terminal.selection.dragging = false;
             self.terminal.selection.block_gesture = None;
-            self.shell.set_status("selected word".to_string());
+            self.shell
+                .set_operation(shell_status!("terminalStatus.selectedWord", Ready));
             self.notify_terminal_selection_owner_surface(cx);
             cx.notify();
             return;
@@ -709,7 +716,8 @@ impl ZzClawTermApp {
         } else if !self.settings.summary().interaction_copy_on_select
             && self.terminal.selection.selection.is_some()
         {
-            self.shell.set_status("selection ready".to_string());
+            self.shell
+                .set_operation(shell_status!("terminalStatus.selectionReady", Ready));
             cx.notify();
         }
         self.complete_terminal_selection_reading(cx);
@@ -750,7 +758,8 @@ impl ZzClawTermApp {
                 if copy_on_select && self.settings.summary().interaction_copy_on_select {
                     let _ = self.copy_terminal_selection(cx);
                 } else {
-                    self.shell.set_status("selection ready".to_string());
+                    self.shell
+                        .set_operation(shell_status!("terminalStatus.selectionReady", Ready));
                     cx.notify();
                 }
                 self.schedule_terminal_selected_occurrence_search(cx);

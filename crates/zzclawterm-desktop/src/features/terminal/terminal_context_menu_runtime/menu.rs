@@ -2,6 +2,7 @@ use super::helpers::{available_translation_providers, search_engine_url};
 use super::quick_highlight::{
     CUSTOM_HIGHLIGHT_SWATCH_INDEX, VISIBLE_QUICK_COLOR_COUNT, quick_color, quick_color_tooltip,
 };
+use crate::features::shell::status::shell_status;
 use crate::features::terminal::state::TerminalContextWord;
 use crate::features::{ZzClawTermApp, session::SerialUploadProtocol};
 use crate::models::{AiPreparedRequest, NavItem, SettingsTab};
@@ -47,8 +48,10 @@ impl ZzClawTermApp {
         self.clear_action_link_tooltip(cx);
         self.terminal.assist.commands.popup = None;
         self.terminal.assist.credential_suggestions = None;
-        self.shell
-            .set_status("terminal context menu opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.terminalContextMenuOpened",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -163,8 +166,10 @@ impl ZzClawTermApp {
                             selected_for_copy.clone(),
                             cx,
                         );
-                        this.shell
-                            .set_status("copied terminal selection".to_string());
+                        this.shell.set_operation(shell_status!(
+                            "terminalStatus.copiedTerminalSelection",
+                            Ready
+                        ));
                         cx.notify();
                     })),
             );
@@ -630,8 +635,11 @@ impl ZzClawTermApp {
                     ZzClawMenuItem::action(name).on_click(cx.listener(move |this, _, _, cx| {
                         let url = search_engine_url(&template, &query);
                         this.open_external_url_for_ui(&url, cx);
-                        this.shell
-                            .set_status(format!("opened online search: {status_name}"));
+                        this.shell.set_operation(shell_status!(
+                            "terminalStatus.openedOnlineSearch",
+                            Ready,
+                            status_name = status_name
+                        ));
                     }));
                 match icon {
                     Some((path, Some(color))) => item.icon(path).icon_color(color),
@@ -674,8 +682,10 @@ impl ZzClawTermApp {
                     this.set_ai_prompt_draft(prompt.clone(), cx);
                     this.ai.prepare_external_request(
                         request,
-                        format!("Starting AI action: {status_name}"),
-                        format!("AI action started: {status_name}"),
+                        rust_i18n::t!("terminalStatus.startingAiAction", status_name = status_name)
+                            .into_owned(),
+                        rust_i18n::t!("terminalStatus.aiActionStarted", status_name = status_name)
+                            .into_owned(),
                         false,
                     );
                     this.ensure_panel_open(NavItem::AiAssistant, cx);

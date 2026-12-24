@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::time::{Duration, Instant};
@@ -587,7 +588,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.terminal.menus.actions_open = true;
-        self.shell.set_status("terminal actions opened".to_string());
+        self.shell
+            .set_operation(shell_status!("terminalStatus.terminalActionsOpened", Ready));
         window.focus(&self.terminal.menus.actions_focus, cx);
         cx.notify();
     }
@@ -598,7 +600,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.terminal.menus.actions_open = false;
-        self.shell.set_status("terminal actions closed".to_string());
+        self.shell
+            .set_operation(shell_status!("terminalStatus.terminalActionsClosed", Ready));
         window.focus(&self.terminal.input.focus, cx);
         cx.notify();
     }
@@ -723,13 +726,17 @@ impl ZzClawTermApp {
     pub(in crate::features) fn copy_terminal_visible_text(&mut self, cx: &mut Context<Self>) {
         let text = self.active_terminal_visible_text();
         if text.trim().is_empty() {
-            self.shell
-                .set_status("visible terminal text is empty".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.visibleTerminalTextIsEmpty",
+                Ready
+            ));
             self.copy_text_with_feedback("copy-terminal-visible", String::new(), cx);
         } else {
             self.copy_text_with_feedback("copy-terminal-visible", text, cx);
-            self.shell
-                .set_status("copied visible terminal text".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.copiedVisibleTerminalText",
+                Ready
+            ));
         }
         self.terminal.menus.actions_open = false;
         cx.notify();
@@ -739,8 +746,10 @@ impl ZzClawTermApp {
         self.terminal.menus.actions_open = false;
         self.clear_terminal_selection(cx);
         if self.send_terminal_input(vec![0x0c], cx) {
-            self.shell
-                .set_status("clear screen command sent".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.clearScreenCommandSent",
+                Ready
+            ));
             cx.notify();
         }
     }

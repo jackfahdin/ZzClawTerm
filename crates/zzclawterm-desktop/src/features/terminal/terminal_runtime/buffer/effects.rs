@@ -1,4 +1,5 @@
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use gpui::{ClipboardItem, Context};
 use zzclawterm_core::terminal::dynamic_title::sanitize_dynamic_title;
 use zzclawterm_terminal::{TerminalClipboardLoad, TerminalEffects};
@@ -14,8 +15,11 @@ impl ZzClawTermApp {
                 continue;
             }
             if let Err(error) = self.write_session_protocol_response(session_id, &response) {
-                self.shell
-                    .set_status(format!("terminal response failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.terminalResponseFailed",
+                    Attention,
+                    error = error
+                ));
                 break;
             }
         }
@@ -95,11 +99,15 @@ impl ZzClawTermApp {
                     .interaction_allow_osc52_clipboard_write
                 {
                     cx.write_to_clipboard(ClipboardItem::new_string(text));
-                    self.shell
-                        .set_status("OSC 52 clipboard updated".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "terminalStatus.osc52ClipboardUpdated",
+                        Ready
+                    ));
                 } else {
-                    self.shell
-                        .set_status("OSC 52 clipboard write blocked by settings".to_string());
+                    self.shell.set_operation(shell_status!(
+                        "terminalStatus.osc52ClipboardWriteBlockedBySettings",
+                        Attention
+                    ));
                 }
             }
             if !clipboard_loads.is_empty() {
@@ -115,8 +123,10 @@ impl ZzClawTermApp {
             }
         } else {
             if clipboard_store.take().is_some() {
-                self.shell
-                    .set_status("OSC 52 clipboard update skipped: UI unavailable".to_string());
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.osc52ClipboardUpdateSkippedUiUnavailable",
+                    Attention
+                ));
             }
             if !clipboard_loads.is_empty() {
                 queue_osc52_clipboard_load_replies(clipboard_loads, "", pending_pty_writes);

@@ -1,4 +1,6 @@
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
+use crate::features::shell::status::{InputAction, ShellStatus};
 use crate::models::recording::ExecutionRecordingEvent;
 use crate::terminal::{
     TerminalKeyMode, terminal_key_bytes_with_mode, terminal_key_release_bytes_with_mode,
@@ -7,8 +9,8 @@ use gpui::{Context, KeyDownEvent, KeyUpEvent, MouseButton, MouseMoveEvent, Mouse
 use std::borrow::Cow;
 use std::time::{Duration, Instant};
 use zzclawterm_core::{
-    TerminalMouseReportEligibility, TerminalWireWriteKind, terminal_input_fanout_status,
-    terminal_mouse_report_should_send, terminal_wire_write_disposition,
+    TerminalMouseReportEligibility, TerminalWireWriteKind, terminal_mouse_report_should_send,
+    terminal_wire_write_disposition,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -275,7 +277,13 @@ impl ZzClawTermApp {
             self.stop_terminal_selection_autoscroll();
         }
         let Some(session_id) = self.session.active_id_owned() else {
-            if self.set_terminal_status_if_changed("start a session before typing") {
+            if self
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.startASessionBeforeTyping",
+                    Attention
+                ))
+            {
                 cx.notify();
             }
             return false;
@@ -283,7 +291,11 @@ impl ZzClawTermApp {
         if self.session.is_disconnected(&session_id) {
             // Key handler owns Enter-to-reconnect (needs Window). Block writes here.
             if self
-                .set_terminal_status_if_changed("session disconnected — press Enter to reconnect")
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.sessionDisconnectedPressEnterToReconnect",
+                    Attention
+                ))
             {
                 cx.notify();
             }
@@ -332,7 +344,13 @@ impl ZzClawTermApp {
         match result {
             Ok(()) => ok_sessions.push(session_id),
             Err(error) => {
-                if self.set_terminal_status_if_changed(format!("input failed: {error}")) {
+                if self.shell.set_operation_if_changed(
+                    crate::features::shell::status::shell_status!(
+                        "terminalStatus.inputFailed",
+                        Attention,
+                        error = error
+                    ),
+                ) {
                     cx.notify();
                 }
                 return false;
@@ -383,9 +401,14 @@ impl ZzClawTermApp {
         let should_notify = synced > 0 || failed > 0;
         let notify_started_at = Instant::now();
         if should_notify
-            && self.set_terminal_status_if_changed(terminal_input_fanout_status(
-                "sent", byte_count, synced, failed,
-            ))
+            && self
+                .shell
+                .set_operation_if_changed(ShellStatus::TerminalInput {
+                    action: InputAction::Sent,
+                    byte_count,
+                    synced,
+                    failed,
+                })
         {
             cx.notify();
         }
@@ -427,14 +450,24 @@ impl ZzClawTermApp {
             self.stop_terminal_selection_autoscroll();
         }
         let Some(session_id) = self.session.active_id_owned() else {
-            if self.set_terminal_status_if_changed("start a session before typing") {
+            if self
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.startASessionBeforeTyping",
+                    Attention
+                ))
+            {
                 cx.notify();
             }
             return false;
         };
         if self.session.is_disconnected(&session_id) {
             if self
-                .set_terminal_status_if_changed("session disconnected — press Enter to reconnect")
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.sessionDisconnectedPressEnterToReconnect",
+                    Attention
+                ))
             {
                 cx.notify();
             }
@@ -484,7 +517,13 @@ impl ZzClawTermApp {
         match self.write_session_input_recorded(&session_id, &primary_bytes) {
             Ok(()) => ok_sessions.push(session_id),
             Err(error) => {
-                if self.set_terminal_status_if_changed(format!("input failed: {error}")) {
+                if self.shell.set_operation_if_changed(
+                    crate::features::shell::status::shell_status!(
+                        "terminalStatus.inputFailed",
+                        Attention,
+                        error = error
+                    ),
+                ) {
                     cx.notify();
                 }
                 return false;
@@ -555,9 +594,14 @@ impl ZzClawTermApp {
         let should_notify = synced > 0 || failed > 0;
         let notify_started_at = Instant::now();
         if should_notify
-            && self.set_terminal_status_if_changed(terminal_input_fanout_status(
-                "sent", byte_count, synced, failed,
-            ))
+            && self
+                .shell
+                .set_operation_if_changed(ShellStatus::TerminalInput {
+                    action: InputAction::Sent,
+                    byte_count,
+                    synced,
+                    failed,
+                })
         {
             cx.notify();
         }
@@ -632,7 +676,13 @@ impl ZzClawTermApp {
         match self.write_session_input_recorded(&session_id, &primary_bytes) {
             Ok(()) => {}
             Err(error) => {
-                if self.set_terminal_status_if_changed(format!("input failed: {error}")) {
+                if self.shell.set_operation_if_changed(
+                    crate::features::shell::status::shell_status!(
+                        "terminalStatus.inputFailed",
+                        Attention,
+                        error = error
+                    ),
+                ) {
                     cx.notify();
                 }
                 return false;
@@ -652,9 +702,14 @@ impl ZzClawTermApp {
             }
         }
         if (synced > 0 || failed > 0)
-            && self.set_terminal_status_if_changed(terminal_input_fanout_status(
-                "sent", byte_count, synced, failed,
-            ))
+            && self
+                .shell
+                .set_operation_if_changed(ShellStatus::TerminalInput {
+                    action: InputAction::Sent,
+                    byte_count,
+                    synced,
+                    failed,
+                })
         {
             cx.notify();
         }
@@ -683,7 +738,14 @@ impl ZzClawTermApp {
             return false;
         };
         if let Err(error) = self.write_session_input_recorded(session_id, &payload) {
-            if self.set_terminal_status_if_changed(format!("alternate scroll failed: {error}")) {
+            if self
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.alternateScrollFailed",
+                    Attention,
+                    error = error
+                ))
+            {
                 cx.notify();
             }
             return true;
@@ -704,8 +766,11 @@ impl ZzClawTermApp {
             }
         }
         if failed > 0 {
-            self.shell.set_status(format!(
-                "alternate scroll synced {synced} peer(s), {failed} failed"
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.alternateScrollSyncedPeerSFailed",
+                Attention,
+                synced = synced,
+                failed = failed
             ));
             cx.notify();
         }
@@ -942,7 +1007,14 @@ impl ZzClawTermApp {
             return MouseReportWriteResult::NotHandled;
         }
         if let Err(error) = self.write_session_raw_input_recorded(session_id, &bytes) {
-            if self.set_terminal_status_if_changed(format!("mouse report failed: {error}")) {
+            if self
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.mouseReportFailed",
+                    Attention,
+                    error = error
+                ))
+            {
                 cx.notify();
             }
             return MouseReportWriteResult::Failed;
@@ -1613,8 +1685,10 @@ impl ZzClawTermApp {
                 true
             }
             Err(error) => {
-                self.security
-                    .set_status(format!("sensitive terminal input failed: {error}"));
+                self.security.set_status(
+                    rust_i18n::t!("terminalStatus.sensitiveTerminalInputFailed", error = error)
+                        .into_owned(),
+                );
                 cx.notify();
                 false
             }
@@ -1954,9 +2028,13 @@ impl ZzClawTermApp {
             return false;
         }
         if self.session.is_disconnected(&session_id) {
-            if self.set_terminal_status_if_changed(
-                "session disconnected — reconnect before sending".to_string(),
-            ) {
+            if self
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.sessionDisconnectedReconnectBeforeSending",
+                    Attention
+                ))
+            {
                 cx.notify();
             }
             return false;
@@ -1967,7 +2045,13 @@ impl ZzClawTermApp {
             Ok(()) => {
                 self.record_command_history_from_bytes(Some(&session_id), &bytes);
                 let terminal_status_changed =
-                    self.set_terminal_status_if_changed(format!("sent {} byte(s)", bytes.len()));
+                    self.shell
+                        .set_operation_if_changed(ShellStatus::TerminalInput {
+                            action: InputAction::Sent,
+                            byte_count: bytes.len(),
+                            synced: 0,
+                            failed: 0,
+                        });
                 self.arm_terminal_input_wake(cx);
                 if terminal_status_changed {
                     cx.notify();
@@ -1975,7 +2059,13 @@ impl ZzClawTermApp {
                 true
             }
             Err(error) => {
-                if self.set_terminal_status_if_changed(format!("input failed: {error}")) {
+                if self.shell.set_operation_if_changed(
+                    crate::features::shell::status::shell_status!(
+                        "terminalStatus.inputFailed",
+                        Attention,
+                        error = error
+                    ),
+                ) {
                     cx.notify();
                 }
                 false

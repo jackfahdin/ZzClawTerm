@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use crate::features::terminal::terminal_surface::{
     TerminalOverviewMarker, TerminalOverviewMarkerKind,
 };
@@ -717,8 +718,10 @@ impl ZzClawTermApp {
         let count = self.terminal_buffer_occurrence_ranges().len();
         if count == 0 {
             self.terminal.search.active_index = 0;
-            self.shell
-                .set_status("terminal search has no matches".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.terminalSearchHasNoMatches",
+                Ready
+            ));
             self.notify_active_terminal_surface(cx);
             cx.notify();
             return;

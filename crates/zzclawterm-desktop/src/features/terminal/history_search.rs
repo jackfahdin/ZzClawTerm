@@ -438,7 +438,12 @@ impl ZzClawTermApp {
         self.terminal.view.frame_pipeline.arm_output_event_wake();
         if let Err(error) = self.write_session_wire_input_recorded_as(&id, key, key) {
             self.terminal.editing.state_mut().invalidate();
-            self.set_terminal_status_if_changed(format!("input failed: {error}"));
+            self.shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.inputFailed",
+                    Attention,
+                    error = error
+                ));
             cx.notify();
             return false;
         }

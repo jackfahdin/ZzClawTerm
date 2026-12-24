@@ -292,7 +292,12 @@ impl ZzClawTermApp {
         let insertion_wire = match insertion_wire {
             Ok(bytes) => bytes,
             Err(error) => {
-                self.set_terminal_status_if_changed(format!("input failed: {error}"));
+                self.shell
+                    .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                        "terminalStatus.inputFailed",
+                        Attention,
+                        error = error
+                    ));
                 cx.notify();
                 return true;
             }
@@ -302,7 +307,14 @@ impl ZzClawTermApp {
         self.terminal.view.frame_pipeline.arm_output_event_wake();
         if let Err(error) = self.write_session_wire_input_recorded_as(&id, &wire, &logical) {
             // No state was committed before the synchronous write returned.
-            if self.set_terminal_status_if_changed(format!("input failed: {error}")) {
+            if self
+                .shell
+                .set_operation_if_changed(crate::features::shell::status::shell_status!(
+                    "terminalStatus.inputFailed",
+                    Attention,
+                    error = error
+                ))
+            {
                 cx.notify();
             }
             return true;

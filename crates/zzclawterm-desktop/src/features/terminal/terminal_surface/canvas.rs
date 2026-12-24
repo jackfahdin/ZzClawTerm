@@ -211,9 +211,12 @@ impl ZzClawTermApp {
             {
                 // Ctrl+D closes disconnected tab (Tauri onDisconnectedClose).
                 self.close_session(session_id, cx);
-            } else if self
-                .set_terminal_status_if_changed("session disconnected — press Enter to reconnect")
-            {
+            } else if self.shell.set_operation_if_changed(
+                crate::features::shell::status::shell_status!(
+                    "terminalStatus.sessionDisconnectedPressEnterToReconnect",
+                    Attention
+                ),
+            ) {
                 cx.notify();
             }
             return;

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::borrow::Cow;
@@ -322,7 +323,7 @@ impl ZzClawTermApp {
                                 if this.session.session_is_busy(&multiplex_session_id)
                                     || this.session.is_disconnected(&multiplex_session_id)
                                 {
-                                    this.shell.set_status("SSH multiplex is unavailable for this session".to_string());
+                                    this.shell.set_operation(shell_status!("fileTransfer.status.sshMultiplexIsUnavailableForThisSession", Attention));
                                     cx.notify();
                                     return;
                                 }
@@ -341,7 +342,7 @@ impl ZzClawTermApp {
                                     .session_is_busy(&multiplex_startup_session_id)
                                     || this.session.is_disconnected(&multiplex_startup_session_id)
                                 {
-                                    this.shell.set_status("SSH multiplex is unavailable for this session".to_string());
+                                    this.shell.set_operation(shell_status!("fileTransfer.status.sshMultiplexIsUnavailableForThisSession", Attention));
                                     cx.notify();
                                     return;
                                 }
@@ -366,20 +367,20 @@ impl ZzClawTermApp {
                                     || this.session.is_disconnected(&explain_session_id)
                                 {
                                     this.ai
-                                        .set_panel_status("terminal session unavailable for AI");
+                                        .set_panel_status(rust_i18n::t!("fileTransfer.status.terminalSessionUnavailableForAI").into_owned());
                                     cx.notify();
                                     return;
                                 }
                                 if visible_for_ai.trim().is_empty() {
                                     this.ai
-                                        .set_panel_status("terminal visible screen is empty");
+                                        .set_panel_status(rust_i18n::t!("fileTransfer.status.terminalVisibleScreenIsEmpty").into_owned());
                                 } else {
                                     this.set_ai_prompt_draft(format!(
                                         "Explain this terminal output:\n\n{}",
                                         visible_for_ai
                                     ), cx);
                                     this.ai
-                                        .set_panel_status("terminal output loaded into AI prompt");
+                                        .set_panel_status(rust_i18n::t!("fileTransfer.status.terminalOutputLoadedIntoAIPrompt").into_owned());
                                     window.focus(this.ai.chat_focus(), cx);
                                 }
                                 cx.notify();
@@ -396,19 +397,19 @@ impl ZzClawTermApp {
                                     || this.session.is_disconnected(&analyze_session_id)
                                 {
                                     this.ai
-                                        .set_panel_status("terminal session unavailable for AI");
+                                        .set_panel_status(rust_i18n::t!("fileTransfer.status.terminalSessionUnavailableForAI").into_owned());
                                     cx.notify();
                                     return;
                                 }
                                 if buffer_for_ai.trim().is_empty() {
-                                    this.ai.set_panel_status("terminal buffer is empty");
+                                    this.ai.set_panel_status(rust_i18n::t!("fileTransfer.status.terminalBufferIsEmpty").into_owned());
                                 } else {
                                     this.set_ai_prompt_draft(format!(
                                         "Analyze this terminal buffer for errors, risks, and next actions:\n\n{}",
                                         buffer_for_ai
                                     ), cx);
                                     this.ai
-                                        .set_panel_status("terminal buffer loaded into AI prompt");
+                                        .set_panel_status(rust_i18n::t!("fileTransfer.status.terminalBufferLoadedIntoAIPrompt").into_owned());
                                     window.focus(this.ai.chat_focus(), cx);
                                 }
                                 cx.notify();
@@ -573,8 +574,7 @@ impl ZzClawTermApp {
                                         this.close_tab_actions(cx);
                                         if !this.tab_action_can_spawn_session(&duplicate_session_id)
                                         {
-                                            this.shell.set_status(
-                                                "active session cannot be duplicated".to_string(),
+                                            this.shell.set_operation(shell_status!("fileTransfer.status.activeSessionCannotBeDuplicated", Attention),
                                             );
                                             cx.notify();
                                             return;
@@ -592,8 +592,7 @@ impl ZzClawTermApp {
                                         this.select_session(startup_session_id.clone(), cx);
                                         this.close_tab_actions(cx);
                                         if !this.tab_action_can_spawn_session(&startup_session_id) {
-                                            this.shell.set_status(
-                                                "active session cannot be duplicated".to_string(),
+                                            this.shell.set_operation(shell_status!("fileTransfer.status.activeSessionCannotBeDuplicated", Attention),
                                             );
                                             cx.notify();
                                             return;
@@ -852,7 +851,7 @@ impl ZzClawTermApp {
                                             &split_horizontal_session_id,
                                         ) {
                                             this.shell.set_status(
-                                                "active session cannot be duplicated for split"
+                                                rust_i18n::t!("fileTransfer.status.activeSessionCannotBeDuplicatedForSplit").into_owned()
                                                     .to_string(),
                                             );
                                             cx.notify();
@@ -878,7 +877,7 @@ impl ZzClawTermApp {
                                             &split_vertical_session_id,
                                         ) {
                                             this.shell.set_status(
-                                                "active session cannot be duplicated for split"
+                                                rust_i18n::t!("fileTransfer.status.activeSessionCannotBeDuplicatedForSplit").into_owned()
                                                     .to_string(),
                                             );
                                             cx.notify();
@@ -949,7 +948,7 @@ impl ZzClawTermApp {
                                             .map(ToOwned::to_owned)
                                         else {
                                             this.shell.set_status(
-                                                "session has no saved connection to edit"
+                                                rust_i18n::t!("fileTransfer.status.sessionHasNoSavedConnectionToEdit").into_owned()
                                                     .to_string(),
                                             );
                                             cx.notify();

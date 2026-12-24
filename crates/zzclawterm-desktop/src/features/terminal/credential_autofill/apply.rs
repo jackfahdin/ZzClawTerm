@@ -1,5 +1,6 @@
 use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
+use crate::features::shell::status::shell_status;
 use crate::features::terminal::credential_autofill::PENDING_PASSWORD_TTL_MS;
 use crate::features::terminal::credential_autofill::detection::credential_autofill_prompt_text_from_visible;
 use crate::models::{
@@ -133,9 +134,10 @@ impl ZzClawTermApp {
             return;
         }
         if self.session.is_disconnected(session_id) {
-            self.shell.set_status(
-                "session disconnected - reconnect before filling credentials".to_string(),
-            );
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.sessionDisconnectedReconnectBeforeFillingCredentials",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -186,7 +188,7 @@ impl ZzClawTermApp {
                         }
                         if this.session.active_id() != Some(session_id.as_str()) {
                             this.shell.set_status(
-                                "credential fill cancelled because the active session changed"
+                                rust_i18n::t!("terminalStatus.credentialFillCancelledBecauseTheActiveSessionChanged").into_owned()
                                     .to_string(),
                             );
                             cx.notify();
@@ -194,7 +196,7 @@ impl ZzClawTermApp {
                         }
                         if this.session.is_disconnected(&session_id) {
                             this.shell.set_status(
-                                "session disconnected - reconnect before filling credentials"
+                                rust_i18n::t!("terminalStatus.sessionDisconnectedReconnectBeforeFillingCredentials").into_owned()
                                     .to_string(),
                             );
                             cx.notify();
@@ -227,18 +229,19 @@ impl ZzClawTermApp {
                             }
                             Ok(None) => this
                                 .shell
-                                .set_status(format!("credential '{closure_name}' was not found")),
-                            Err(error) => this.shell.set_status(format!(
-                                "failed to load credential '{closure_name}': {error}"
-                            )),
+                                .set_operation(shell_status!("terminalStatus.credentialWasNotFound", Attention, closure_name = closure_name)),
+                            Err(error) => this.shell.set_operation(shell_status!("terminalStatus.failedToLoadCredential", Attention, closure_name = closure_name, error = error)),
                         }
                         cx.notify();
                     },
                     cx,
                 );
                 if submitted {
-                    self.shell
-                        .set_status(format!("loading password from '{credential_name}'"));
+                    self.shell.set_operation(shell_status!(
+                        "terminalStatus.loadingPasswordFrom",
+                        Running,
+                        credential_name = credential_name
+                    ));
                 }
             }
             (CredentialPromptKind::Password, CredentialAutofillTarget::Otp(otp)) => {

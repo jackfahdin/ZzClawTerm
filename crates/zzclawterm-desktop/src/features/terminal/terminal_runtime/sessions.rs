@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::time::Duration;
@@ -61,9 +62,10 @@ impl ZzClawTermApp {
             return;
         }
         let delay_ms = startup_command.delay_ms.min(60_000);
-        self.shell.set_status(format!(
-            "scheduled startup command for {}",
-            short_id(&session_id)
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.scheduledStartupCommandFor",
+            Ready,
+            value = short_id(&session_id)
         ));
         cx.spawn(async move |this, cx| {
             if delay_ms > 0 {
@@ -94,7 +96,8 @@ impl ZzClawTermApp {
                     return;
                 }
                 if this.send_terminal_input_to_session(session_id, command.into_bytes(), cx) {
-                    this.shell.set_status("startup command sent".to_string());
+                    this.shell
+                        .set_operation(shell_status!("terminalStatus.startupCommandSent", Ready));
                     cx.notify();
                 }
             });
@@ -177,7 +180,8 @@ impl ZzClawTermApp {
             }
         }
         let Some(session_id) = self.session.active_id_owned() else {
-            self.shell.set_status("no active session".to_string());
+            self.shell
+                .set_operation(shell_status!("terminalStatus.noActiveSession", Ready));
             cx.notify();
             return;
         };
@@ -296,7 +300,11 @@ impl ZzClawTermApp {
             closed_any = true;
         }
         if !closed_any && let Some(error) = close_error.take() {
-            self.shell.set_status(format!("close failed: {error}"));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.closeFailed",
+                Attention,
+                error = error
+            ));
             cx.notify();
             return;
         }
@@ -314,7 +322,8 @@ impl ZzClawTermApp {
                 .or_else(|| self.workspace_tab_ids().first().cloned())
             {
                 self.activate_workspace_tab(&next_tab, cx);
-                self.shell.set_status("session closed".to_string());
+                self.shell
+                    .set_operation(shell_status!("terminalStatus.sessionClosed", Ready));
             } else {
                 self.session.clear_active_session();
                 self.sync_ai_active_scope(cx);
@@ -330,11 +339,15 @@ impl ZzClawTermApp {
                     self.shell
                         .set_status(crate::features::terminal::encoding_error_text(error));
                 }
-                self.shell.set_status("session closed".to_string());
+                self.shell
+                    .set_operation(shell_status!("terminalStatus.sessionClosed", Ready));
             }
         } else {
-            self.shell
-                .set_status(format!("closed {}", short_id(&session_id)));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.closed",
+                Ready,
+                value = short_id(&session_id)
+            ));
         }
         // Failed start requests own their retry tabs independently of established
         // remote-desktop sessions. Only dismiss a residual summary when no failed
@@ -357,7 +370,11 @@ impl ZzClawTermApp {
             self.sync_ai_active_scope(cx);
         }
         if let Some(error) = close_error {
-            self.shell.set_status(format!("close failed: {error}"));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.closeFailed",
+                Attention,
+                error = error
+            ));
         }
         cx.notify();
     }
@@ -376,7 +393,11 @@ impl ZzClawTermApp {
             // Pane-close is destructive; tab-close, detach and teardown are not.
             // Let the confirmed remote layout remove the local terminal state.
             if let Err(error) = self.session.manager().tmux_close_pane(&pane_id) {
-                self.shell.set_status(format!("close failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.closeFailed",
+                    Attention,
+                    error = error
+                ));
             }
             cx.notify();
             return;
@@ -442,7 +463,11 @@ impl ZzClawTermApp {
             Ok(()) => {}
             Err(_) if disconnected => {}
             Err(error) if !disconnected && !self.session.has_session(&pane_id) => {
-                self.shell.set_status(format!("close failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.closeFailed",
+                    Attention,
+                    error = error
+                ));
                 cx.notify();
                 return;
             }
@@ -466,8 +491,11 @@ impl ZzClawTermApp {
                 self.sync_ai_active_scope(cx);
             }
         }
-        self.shell
-            .set_status(format!("closed {}", short_id(&pane_id)));
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.closed",
+            Ready,
+            value = short_id(&pane_id)
+        ));
         cx.notify();
     }
 
@@ -534,8 +562,10 @@ impl ZzClawTermApp {
             }
             self.session.dialog_request_quit_after_close_all();
             self.open_close_all_sessions_confirm(window, cx);
-            self.shell.set_status(format!(
-                "confirm close: {open_sessions} session(s) still open"
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.confirmCloseSessionSStillOpen",
+                Ready,
+                open_sessions = open_sessions
             ));
             cx.notify();
             return;
@@ -566,13 +596,16 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.session.ordered_sessions().is_empty() {
-            self.shell.set_status("no sessions to close".to_string());
+            self.shell
+                .set_operation(shell_status!("terminalStatus.noSessionsToClose", Ready));
             cx.notify();
             return;
         }
         self.session.dialog_open_close_all_sessions_confirm();
-        self.shell
-            .set_status("close all sessions confirmation opened".to_string());
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.closeAllSessionsConfirmationOpened",
+            Ready
+        ));
         let title_key = if self.session.dialog_should_quit_after_close_all() {
             "dialog.confirmClose"
         } else {
@@ -614,8 +647,10 @@ impl ZzClawTermApp {
         self.update
             .update(cx, |update, _| update.install_requested = false);
         self.session.dialog_cancel_close_all_sessions_confirm();
-        self.shell
-            .set_status("close all sessions cancelled".to_string());
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.closeAllSessionsCancelled",
+            Ready
+        ));
         cx.notify();
     }
 
@@ -700,8 +735,10 @@ impl ZzClawTermApp {
                 .frame_pipeline
                 .clear_session_except_input(session_id.to_string());
             self.terminal.view.frame_pipeline.arm_event_wakes();
-            self.shell
-                .set_status("terminal clear requested".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.terminalClearRequested",
+                Ready
+            ));
         }
         cx.notify();
     }

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
 
@@ -953,8 +954,10 @@ impl ZzClawTermApp {
             return;
         }
         if self.session.is_disconnected(&session_id) {
-            self.shell
-                .set_status("session disconnected — reconnect before dropping files".to_string());
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.sessionDisconnectedReconnectBeforeDroppingFiles",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -1013,9 +1016,10 @@ impl ZzClawTermApp {
                 cx.notify();
             }
             Some(SessionKind::Rdp | SessionKind::Vnc | SessionKind::Spice) => {
-                self.shell.set_status(
-                    "file drop is not supported for remote desktop sessions".to_string(),
-                );
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.fileDropIsNotSupportedForRemoteDesktopSessions",
+                    Attention
+                ));
                 cx.notify();
             }
         }

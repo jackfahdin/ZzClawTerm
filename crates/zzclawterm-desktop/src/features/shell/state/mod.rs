@@ -188,6 +188,14 @@ impl ShellFeatureState {
         true
     }
 
+    pub(in crate::features) fn set_operation_if_changed(&mut self, status: ShellStatus) -> bool {
+        if self.status == status {
+            return false;
+        }
+        self.status = status;
+        true
+    }
+
     pub(in crate::features) fn set_operation(&mut self, status: ShellStatus) {
         self.status = status;
     }
