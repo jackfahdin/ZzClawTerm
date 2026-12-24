@@ -192,36 +192,42 @@ pub(in crate::features::pages::tunnels) fn proxy_editor_input(
     cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let caption: SharedString = caption.into();
-    if field == NetworkProxyEditorField::Port {
-        let palette = app.theme_palette();
-        return div()
-            .min_w_0()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(rgb(palette.text_muted))
-                    .child(caption),
-            )
-            .child(app.number_input_box(
-                format!("network.proxy-editor.{}", proxy_editor_field_key(field)),
+    let id = format!("network.proxy-editor.{}", proxy_editor_field_key(field));
+    let input = match field {
+        NetworkProxyEditorField::Port => app
+            .number_input_box(
+                id,
                 &value,
                 ZzClawNumberInputOptions::default().range(1.0, 65535.0),
                 cx,
-            ))
-            .into_any_element();
-    }
-
-    app.text_input_field(
-        format!("network.proxy-editor.{}", proxy_editor_field_key(field)),
-        caption,
-        &value,
-        setup,
-        cx,
-    )
-    .into_any_element()
+            )
+            .into_any_element(),
+        NetworkProxyEditorField::Command => {
+            let terminal = zzclawterm_ui::typography::TerminalTypography::current(cx);
+            app.text_input_box(id, &value, setup, cx)
+                .terminal_content()
+                .height(px(88.).max(terminal.size * 1.5 + px(16.)))
+                .into_any_element()
+        }
+        _ => {
+            return app
+                .text_input_field(id, caption, &value, setup, cx)
+                .into_any_element();
+        }
+    };
+    div()
+        .min_w_0()
+        .flex()
+        .flex_col()
+        .gap_1()
+        .child(
+            div()
+                .text_xs()
+                .text_color(rgb(app.theme_palette().text_muted))
+                .child(caption),
+        )
+        .child(input)
+        .into_any_element()
 }
 
 /// The stable part of a proxy field's input id.

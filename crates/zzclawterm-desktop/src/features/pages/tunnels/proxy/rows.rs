@@ -1,4 +1,5 @@
 use rust_i18n::t;
+use zzclawterm_ui::typography::TerminalText as _;
 
 use std::borrow::Cow;
 
@@ -20,11 +21,12 @@ pub(in crate::features::pages::tunnels) fn proxy_network_row(
 ) -> impl IntoElement {
     let palette = app.theme_palette();
     let is_command = proxy.protocol == "proxycommand";
+    let command = proxy
+        .command
+        .as_deref()
+        .filter(|command| is_command && !command.trim().is_empty());
     let address = if is_command {
-        proxy
-            .command
-            .as_deref()
-            .filter(|command| !command.trim().is_empty())
+        command
             .map(Cow::Borrowed)
             .unwrap_or_else(|| t!("network.proxyCommand"))
             .to_string()
@@ -69,6 +71,7 @@ pub(in crate::features::pages::tunnels) fn proxy_network_row(
                     div()
                         .mt(px(1.))
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                        .when(command.is_some(), |this| this.terminal_text(cx))
                         .text_color(rgb(palette.text_dimmed))
                         .truncate()
                         .child(truncate_preview(&address, 92)),

@@ -461,27 +461,31 @@ impl ZzClawTermApp {
                     )
                     .into_any_element()
             } else {
+                // The batch command uses a single-line input. Give its frame
+                // enough height without opting into the textarea layout.
                 let multi_line = matches!(
                     field,
-                    BatchFieldKey::Description
-                        | BatchFieldKey::PostLoginCommand
-                        | BatchFieldKey::SpiceCaPem
+                    BatchFieldKey::Description | BatchFieldKey::SpiceCaPem
                 );
+                let command = field == BatchFieldKey::PostLoginCommand;
+                let height = if command {
+                    let terminal = zzclawterm_ui::typography::TerminalTypography::current(cx);
+                    px(80.).max(terminal.size * 1.5 + px(16.))
+                } else if multi_line {
+                    px(80.)
+                } else {
+                    px(32.)
+                };
+                let id = super::field_policy::batch_field_text_input_id(field);
                 div()
                     .w_full()
-                    .h(px(if multi_line { 80. } else { 32. }))
-                    .children(
-                        self.existing_text_input(crate::features::assets::batch_edit::field_policy::batch_field_text_input_id(field))
-                            .map(|entity| {
-                                let shell = ZzClawInputShell::new(crate::features::assets::batch_edit::field_policy::batch_field_text_input_id(field), &entity)
-                                    .height(px(if multi_line { 80. } else { 32. }));
-                                if multi_line {
-                                    shell.multi_line()
-                                } else {
-                                    shell
-                                }
-                            }),
-                    )
+                    .h(height)
+                    .children(self.existing_text_input(id.clone()).map(|entity| {
+                        ZzClawInputShell::new(id, &entity)
+                            .height(height)
+                            .when(multi_line, |input| input.multi_line())
+                            .when(command, |input| input.terminal_content())
+                    }))
                     .into_any_element()
             }
         } else {

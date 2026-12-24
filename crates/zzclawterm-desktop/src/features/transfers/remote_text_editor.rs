@@ -155,15 +155,13 @@ impl Render for RemoteTextEditor {
         let Some(app) = self.app.upgrade() else {
             return div().into_any_element();
         };
-        let (font_size, font) = app.read_with(cx, |app, _| {
-            (
-                app.settings
-                    .summary()
-                    .transfer_internal_editor_font_size
-                    .clamp(8, 72) as f32,
-                app.gpui_terminal_font().font(),
-            )
-        });
+        let font_size = app
+            .read(cx)
+            .settings
+            .summary()
+            .transfer_internal_editor_font_size
+            .clamp(8, 72) as f32;
+        let font = zzclawterm_ui::typography::TerminalTypography::current(cx).font;
         self.document.update(cx, |document, cx| {
             document.set_read_only(self.read_only, cx);
             document.set_font_size(font_size, cx);

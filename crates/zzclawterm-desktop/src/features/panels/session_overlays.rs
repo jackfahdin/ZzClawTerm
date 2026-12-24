@@ -458,6 +458,7 @@ impl ZzClawTermApp {
                 TextInputSetup::placeholder(t!("tabCtx.commandRequired")),
                 cx,
             )
+            .terminal_content()
             .into_any_element();
         let delay_ms = self.session.dialog_startup_command_delay_ms();
 

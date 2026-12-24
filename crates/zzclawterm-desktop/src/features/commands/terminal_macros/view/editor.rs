@@ -231,7 +231,15 @@ impl ZzClawTermApp {
                         },
                         cx,
                     )
-                    .height(px(if multiline { 156. } else { 32. }));
+                    .map(|input| {
+                        if multiline {
+                            input.terminal_content().height(px(156.))
+                        } else if matches!(step, MacroStep::WaitText { .. }) {
+                            input.terminal_content()
+                        } else {
+                            input.height(px(32.))
+                        }
+                    });
                 detail = detail.child(
                     div()
                         .flex()
