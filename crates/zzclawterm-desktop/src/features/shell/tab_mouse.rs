@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{
@@ -609,14 +610,18 @@ impl ZzClawTermApp {
         }
         let tabs = self.ordered_tab_sessions();
         if !tabs.iter().any(|session| session.id == target_session_id) {
-            self.shell
-                .set_status("drop target session no longer exists".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.dropTargetSessionNoLongerExists",
+                Attention
+            ));
             self.clear_session_tab_drag(cx);
             return;
         }
         if !tabs.iter().any(|session| session.id == dragged_session_id) {
-            self.shell
-                .set_status("dragged session no longer exists".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.draggedSessionNoLongerExists",
+                Attention
+            ));
             self.clear_session_tab_drag(cx);
             return;
         }
@@ -631,11 +636,20 @@ impl ZzClawTermApp {
         }
         self.session.clear_tab_drag();
         self.shell.request_session_tab_scroll_into_view();
-        self.shell.set_status(format!(
-            "moved tab {} {}",
-            if insert_after { "after" } else { "before" },
-            short_id(&target_session_id)
-        ));
+        let target = short_id(&target_session_id);
+        self.shell.set_operation(if insert_after {
+            crate::features::shell::status::shell_status!(
+                "appShell.tabAfter",
+                Ready,
+                target = target
+            )
+        } else {
+            crate::features::shell::status::shell_status!(
+                "appShell.tabBefore",
+                Ready,
+                target = target
+            )
+        });
         if self.session.restore_is_complete() {
             self.persist_open_tabs();
         } else if self.terminal_windows_is_multi_leaf() {
@@ -662,8 +676,10 @@ impl ZzClawTermApp {
             .iter()
             .position(|session| session.id == dragged_session_id)
         else {
-            self.shell
-                .set_status("dragged session no longer exists".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.draggedSessionNoLongerExists",
+                Attention
+            ));
             self.session.clear_tab_drag();
             cx.notify();
             return;
@@ -679,7 +695,8 @@ impl ZzClawTermApp {
         }
         self.session.clear_tab_drag();
         self.shell.request_session_tab_scroll_into_view();
-        self.shell.set_status("moved tab to end".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.movedTabToEnd", Ready));
         if self.session.restore_is_complete() {
             self.persist_open_tabs();
         } else if self.terminal_windows_is_multi_leaf() {
@@ -765,8 +782,11 @@ impl ZzClawTermApp {
             "reconnect_session" => self.reconnect_active_session(window, cx),
             "disconnect_session" => self.disconnect_session(active_pane_id, cx),
             _ => {
-                self.shell
-                    .set_status(format!("unknown tab action '{action}'"));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.unknownTabAction",
+                    Ready,
+                    action = action
+                ));
                 cx.notify();
             }
         }

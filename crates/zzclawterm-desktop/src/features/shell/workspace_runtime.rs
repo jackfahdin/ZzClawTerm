@@ -1,4 +1,5 @@
 use crate::features::shell::status::ShellStatus;
+use crate::features::shell::status::shell_status;
 use crate::features::{
     ZzClawTermApp, formatting::short_id, view_widgets::horizontal_resize_handle_visual,
     view_widgets::vertical_resize_handle_visual,
@@ -190,8 +191,11 @@ impl ZzClawTermApp {
         self.tmux_sync_active_pane(&session_id);
         self.sync_workspace_split_from_active_tab();
         self.shell.navigation.selected_nav = NavItem::Workspace;
-        self.shell
-            .set_status(format!("focused pane {}", short_id(&session_id)));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.focusedPane",
+            Ready,
+            value1 = short_id(&session_id)
+        ));
         cx.notify();
     }
 
@@ -202,20 +206,26 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.session.start_has_active_pending() || self.session.start_has_active_failed() {
-            self.shell
-                .set_status("select a connected session before splitting".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.selectAConnectedSessionBeforeSplitting",
+                Ready
+            ));
             cx.notify();
             return;
         }
         let Some(source_session_id) = self.session.active_id_owned() else {
-            self.shell
-                .set_status("start a session before splitting".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.startASessionBeforeSplitting",
+                Ready
+            ));
             cx.notify();
             return;
         };
         if !self.session.has_session(&source_session_id) {
-            self.shell
-                .set_status("active session cannot be duplicated for split".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.activeSessionCannotBeDuplicatedForSplit",
+                Attention
+            ));
             cx.notify();
             return;
         }
@@ -223,8 +233,10 @@ impl ZzClawTermApp {
         if let Some(group) = self.current_terminal_group()
             && !self.terminal_group_can_split(&group, direction)
         {
-            self.shell
-                .set_status("not enough space to split this group".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.notEnoughSpaceToSplitThisGroup",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -244,9 +256,13 @@ impl ZzClawTermApp {
         };
         if self.attach_workspace_split(cx, direction, source_session_id, new_session_id.to_string())
         {
-            self.shell.set_status(format!(
-                "split {} pane duplicated",
-                direction.label().to_lowercase()
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.splitPaneDuplicated",
+                Ready,
+                value1 = match direction {
+                    WorkspaceSplitDirection::Horizontal => rust_i18n::t!("appShell.horizontal"),
+                    WorkspaceSplitDirection::Vertical => rust_i18n::t!("appShell.vertical"),
+                }
             ));
         }
     }
@@ -259,7 +275,8 @@ impl ZzClawTermApp {
             self.sync_terminal_windows_active_tab(&active);
         }
         self.shell.workspace.split_resize = None;
-        self.shell.set_status("workspace groups merged".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.workspaceGroupsMerged", Ready));
         self.persist_open_tabs();
         self.sync_terminal_frame_snapshot_priority();
         cx.notify();
@@ -306,8 +323,10 @@ impl ZzClawTermApp {
                 .unwrap_or(0.)
                 - 4.,
         });
-        self.shell
-            .set_status("resizing workspace split".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.resizingWorkspaceSplit",
+            Running
+        ));
         cx.notify();
     }
 
@@ -358,7 +377,11 @@ impl ZzClawTermApp {
             self.write_back_active_tab_pane_root();
         }
         if applied {
-            self.shell.set_status(format!("split ratio {next}%"));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.splitRatio",
+                Ready,
+                next = next
+            ));
             cx.notify();
         }
     }
@@ -377,8 +400,11 @@ impl ZzClawTermApp {
                         .and_then(|root| root.ratio_for_split(&state.split_id))
                 });
             if let Some(ratio) = ratio {
-                self.shell
-                    .set_status(format!("split ratio set to {ratio}%"));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.splitRatioSetTo",
+                    Ready,
+                    ratio = ratio
+                ));
             }
             if self.terminal_windows_is_multi_leaf() {
                 self.persist_terminal_window_layout();

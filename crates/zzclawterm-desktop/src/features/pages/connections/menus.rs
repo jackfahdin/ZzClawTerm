@@ -72,7 +72,11 @@ impl ZzClawTermApp {
             .connection_by_id(&connection_id)
             .cloned()
         else {
-            self.shell.set_status("connection is no longer available");
+            self.shell
+                .set_operation(crate::features::shell::status::shell_status!(
+                    "runtimeStatus.connectionIsNoLongerAvailable",
+                    Attention
+                ));
             cx.notify();
             return Vec::new();
         };

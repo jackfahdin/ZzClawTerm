@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, PathPromptOptions, SharedString, Window};
@@ -72,11 +73,18 @@ impl ZzClawTermApp {
                         }
                         this.settings.replace_keyword_config(config.clone());
                         this.settings.finish_keyword_persistence(&config);
-                        this.settings
-                            .update_store_status("keyword highlight settings saved", true);
+                        this.settings.update_store_status(
+                            rust_i18n::t!("runtimeStatus.keywordHighlightSettingsSaved")
+                                .into_owned(),
+                            true,
+                        );
                     }
                     Err(error) => this.settings.update_store_status(
-                        format!("keyword highlight settings save failed: {error}"),
+                        rust_i18n::t!(
+                            "runtimeStatus.keywordHighlightSettingsSaveFailed",
+                            error = error
+                        )
+                        .into_owned(),
                         false,
                     ),
                 }
@@ -458,8 +466,10 @@ impl ZzClawTermApp {
             "escape" => {
                 self.settings.clear_keyword_highlight_edit();
                 window.focus(self.settings.keyword_highlight_focus(), cx);
-                self.shell
-                    .set_status("keyword rule edit cancelled".to_string());
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.keywordRuleEditCancelled",
+                    Ready
+                ));
                 cx.notify();
             }
             "tab" => {
@@ -553,11 +563,12 @@ fn normalize_keyword_highlight_color(value: &str) -> String {
 fn read_keyword_highlight_import_text(path: &std::path::Path) -> Result<String, String> {
     let metadata = std::fs::metadata(path).map_err(|error| error.to_string())?;
     if metadata.len() > MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES {
-        return Err(format!(
-            "import file is too large to import ({} bytes > {} bytes)",
-            metadata.len(),
-            MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES
-        ));
+        return Err(rust_i18n::t!(
+            "runtimeStatus.importFileTooLarge",
+            bytes = metadata.len(),
+            limit = MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES
+        )
+        .into_owned());
     }
     std::fs::read_to_string(path).map_err(|error| error.to_string())
 }

@@ -292,9 +292,9 @@ impl ZzClawTermApp {
     pub(crate) fn resize_all_known_terminal_surfaces_for_menu(&mut self, cx: &mut Context<Self>) {
         let changed = self.resize_all_known_terminal_surfaces();
         self.shell.set_status(if changed {
-            "terminal sizes reset".to_string()
+            rust_i18n::t!("appShell.sizesReset").into_owned()
         } else {
-            "terminal sizes already current".to_string()
+            rust_i18n::t!("appShell.sizesCurrent").into_owned()
         });
         cx.notify();
     }

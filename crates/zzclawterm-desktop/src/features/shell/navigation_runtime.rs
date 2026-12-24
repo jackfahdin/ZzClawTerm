@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 
 use crate::features::ZzClawTermApp;
@@ -66,7 +67,8 @@ impl ZzClawTermApp {
         self.shell.navigation.selected_nav = NavItem::Settings;
         self.transfer_browser_visibility_changed(browser_was_visible, cx);
         self.sync_host_tools(cx);
-        self.shell.set_status("settings opened".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.settingsOpened", Ready));
         self.open_settings_workspace_tab(cx);
     }
 
@@ -111,11 +113,19 @@ impl ZzClawTermApp {
                 if already_open {
                     self.shell.panels.left_collapsed = true;
                     self.shell.panels.active_left = None;
-                    self.shell.set_status(format!("{} closed", item.label()));
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.closed",
+                        Ready,
+                        value1 = item.display_label()
+                    ));
                 } else {
                     self.shell.panels.active_left = Some(item);
                     self.shell.panels.left_collapsed = false;
-                    self.shell.set_status(format!("{} opened", item.label()));
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.opened",
+                        Ready,
+                        value1 = item.display_label()
+                    ));
                 }
             }
             Some(PanelSide::Right) => {
@@ -125,11 +135,19 @@ impl ZzClawTermApp {
                     self.shell.panels.right_collapsed = true;
                     self.shell.panels.active_right = None;
                     self.shell.panels.right_focus = RightFocus::Default;
-                    self.shell.set_status(format!("{} closed", item.label()));
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.closed",
+                        Ready,
+                        value1 = item.display_label()
+                    ));
                 } else {
                     self.shell.panels.active_right = Some(item);
                     self.shell.panels.right_collapsed = false;
-                    self.shell.set_status(format!("{} opened", item.label()));
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.opened",
+                        Ready,
+                        value1 = item.display_label()
+                    ));
                 }
             }
             None => {
@@ -188,7 +206,8 @@ impl ZzClawTermApp {
                 self.shell.panels.left_open.clear();
                 self.shell.panels.active_left = None;
                 self.shell.panels.left_collapsed = true;
-                self.shell.set_status("left sidebar collapsed".to_string());
+                self.shell
+                    .set_operation(shell_status!("runtimeStatus.leftSidebarCollapsed", Ready));
             } else if let Some(panel) = self.first_side_panel_on_side(PanelSide::Left) {
                 self.shell.panels.active_left = Some(panel);
                 self.shell.panels.left_open.clear();
@@ -199,16 +218,19 @@ impl ZzClawTermApp {
                         .push(panel.persistence_id().to_string());
                 }
                 self.shell.panels.left_collapsed = false;
-                self.shell.set_status("left sidebar expanded".to_string());
+                self.shell
+                    .set_operation(shell_status!("runtimeStatus.leftSidebarExpanded", Ready));
             }
         } else if self.shell.panels.left_collapsed || self.shell.panels.active_left.is_none() {
             self.shell.panels.active_left = self.first_side_panel_on_side(PanelSide::Left);
             self.shell.panels.left_collapsed = false;
-            self.shell.set_status("left sidebar expanded".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.leftSidebarExpanded", Ready));
         } else {
             self.shell.panels.active_left = None;
             self.shell.panels.left_collapsed = true;
-            self.shell.set_status("left sidebar collapsed".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.leftSidebarCollapsed", Ready));
         }
         self.persist_ui_layout();
         self.ensure_visible_notes_loaded(cx);
@@ -224,7 +246,8 @@ impl ZzClawTermApp {
                 self.shell.panels.right_open.clear();
                 self.shell.panels.active_right = None;
                 self.shell.panels.right_collapsed = true;
-                self.shell.set_status("right sidebar collapsed".to_string());
+                self.shell
+                    .set_operation(shell_status!("runtimeStatus.rightSidebarCollapsed", Ready));
             } else if let Some(panel) = self.first_side_panel_on_side(PanelSide::Right) {
                 self.shell.panels.active_right = Some(panel);
                 self.shell.panels.right_open.clear();
@@ -235,16 +258,19 @@ impl ZzClawTermApp {
                         .push(panel.persistence_id().to_string());
                 }
                 self.shell.panels.right_collapsed = false;
-                self.shell.set_status("right sidebar expanded".to_string());
+                self.shell
+                    .set_operation(shell_status!("runtimeStatus.rightSidebarExpanded", Ready));
             }
         } else if self.shell.panels.right_collapsed || self.shell.panels.active_right.is_none() {
             self.shell.panels.active_right = self.first_side_panel_on_side(PanelSide::Right);
             self.shell.panels.right_collapsed = false;
-            self.shell.set_status("right sidebar expanded".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.rightSidebarExpanded", Ready));
         } else {
             self.shell.panels.active_right = None;
             self.shell.panels.right_collapsed = true;
-            self.shell.set_status("right sidebar collapsed".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.rightSidebarCollapsed", Ready));
         }
         self.persist_ui_layout();
         self.ensure_visible_notes_loaded(cx);

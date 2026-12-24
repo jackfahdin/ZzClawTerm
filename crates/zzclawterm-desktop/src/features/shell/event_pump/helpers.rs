@@ -88,15 +88,15 @@ pub(super) fn pending_session_status_message(
 ) -> String {
     match auth_wait {
         Some(PendingSessionAuthWait::Credential { target }) => {
-            format!("waiting for SSH credential for {target}")
+            rust_i18n::t!("runtimeStatus.waitingForSshCredential", target = target).into_owned()
         }
         Some(PendingSessionAuthWait::HostKey { host }) => {
-            format!("waiting for SSH host key decision for {host}")
+            rust_i18n::t!("runtimeStatus.waitingForSshHostKeyDecision", host = host).into_owned()
         }
         Some(PendingSessionAuthWait::Agent { target }) => {
-            format!("waiting for SSH Agent approval for {target}")
+            rust_i18n::t!("runtimeStatus.waitingForSshAgentApproval", target = target).into_owned()
         }
-        None => format!("still connecting to {name}"),
+        None => rust_i18n::t!("runtimeStatus.stillConnectingTo", name = name).into_owned(),
     }
 }
 

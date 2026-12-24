@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::collections::HashMap;
 
 use gpui::{Context, KeyDownEvent, Window};
@@ -67,10 +68,7 @@ impl ZzClawTermApp {
     ) {
         self.settings.begin_keybinding_recording(shortcut_id, mode);
         self.shell
-            .set_operation(crate::features::shell::status::shell_status!(
-                "settings.recordingShortcut",
-                Running
-            ));
+            .set_operation(shell_status!("settings.recordingShortcut", Running));
         window.focus(self.settings.keybinding_focus(), cx);
         cx.notify();
     }
@@ -78,20 +76,16 @@ impl ZzClawTermApp {
     pub(in crate::features) fn cancel_keybinding_recording(&mut self, cx: &mut Context<Self>) {
         self.settings.cancel_keybinding_recording();
         self.shell
-            .set_operation(crate::features::shell::status::shell_status!(
-                "settings.shortcutRecordingCancelled",
-                Ready
-            ));
+            .set_operation(shell_status!("settings.shortcutRecordingCancelled", Ready));
         cx.notify();
     }
 
     pub(in crate::features) fn confirm_keybinding_recording(&mut self, cx: &mut Context<Self>) {
         let Some(recording) = self.settings.keybinding_recording() else {
-            self.shell
-                .set_operation(crate::features::shell::status::shell_status!(
-                    "settings.noShortcutRecordingIsActive",
-                    Attention
-                ));
+            self.shell.set_operation(shell_status!(
+                "settings.noShortcutRecordingIsActive",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -234,9 +228,9 @@ impl ZzClawTermApp {
         };
         let status =
             if recording.shortcut_id == ShortcutId::SwitchToTab && !binding.is_indexed_template() {
-                "tab switch shortcut must end with number 1"
+                rust_i18n::t!("runtimeStatus.tabSwitchShortcutMustEndWithNumber1").into_owned()
             } else {
-                "Shortcut captured. Press Enter or click OK"
+                t!("settings.shortcutCaptured").into_owned()
             };
         self.settings.set_pending_keybinding(binding);
         self.shell.set_status(status.to_string());

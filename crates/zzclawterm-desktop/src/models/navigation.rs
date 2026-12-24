@@ -75,6 +75,12 @@ pub(crate) enum NavItem {
 }
 
 impl NavItem {
+    pub(crate) fn display_label(self) -> std::borrow::Cow<'static, str> {
+        self.i18n_key()
+            .map(|key| rust_i18n::t!(key))
+            .unwrap_or_else(|| rust_i18n::t!("settings.groupWorkspace"))
+    }
+
     pub(crate) fn i18n_key(self) -> Option<&'static str> {
         Some(match self {
             NavItem::Connections => "panel.savedConnections",
@@ -304,15 +310,6 @@ impl ActivityBarZone {
             Self::LeftBottom => "left_bottom",
             Self::RightTop => "right_top",
             Self::RightBottom => "right_bottom",
-        }
-    }
-
-    pub(crate) fn label(self) -> &'static str {
-        match self {
-            Self::LeftTop => "Left Top",
-            Self::LeftBottom => "Left Bottom",
-            Self::RightTop => "Right Top",
-            Self::RightBottom => "Right Bottom",
         }
     }
 

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use std::borrow::Cow;
@@ -161,9 +162,9 @@ impl ZzClawTermApp {
             }
         }
         self.shell.set_status(if next {
-            "multi-open panels enabled"
+            rust_i18n::t!("runtimeStatus.multiOpenPanelsEnabled").into_owned()
         } else {
-            "multi-open panels disabled"
+            rust_i18n::t!("runtimeStatus.multiOpenPanelsDisabled").into_owned()
         });
         self.persist_ui_layout();
         self.transfer_browser_visibility_changed(browser_was_visible, cx);
@@ -194,9 +195,9 @@ impl ZzClawTermApp {
             self.shell.panels.right_collapsed = true;
         }
         self.shell.set_status(if mode.is_floating() {
-            "floating panels enabled"
+            rust_i18n::t!("runtimeStatus.floatingPanelsEnabled").into_owned()
         } else {
-            "docked panels enabled"
+            rust_i18n::t!("runtimeStatus.dockedPanelsEnabled").into_owned()
         });
         self.persist_ui_layout();
         self.transfer_browser_visibility_changed(browser_was_visible, cx);
@@ -214,9 +215,17 @@ impl ZzClawTermApp {
         let next = (self.shell.panels.floating_panel(side) != Some(item)).then_some(item);
         self.shell.panels.set_floating_panel(side, next);
         self.shell.set_status(if next.is_some() {
-            format!("{} floating panel opened", item.persistence_id())
+            rust_i18n::t!(
+                "runtimeStatus.floatingPanelOpened",
+                value1 = item.display_label()
+            )
+            .into_owned()
         } else {
-            format!("{} floating panel closed", item.persistence_id())
+            rust_i18n::t!(
+                "runtimeStatus.floatingPanelClosed",
+                value1 = item.display_label()
+            )
+            .into_owned()
         });
         self.transfer_browser_visibility_changed(browser_was_visible, cx);
         self.sync_host_tools(cx);
@@ -654,7 +663,11 @@ impl ZzClawTermApp {
                         self.shell.panels.right_collapsed = fallback.is_none();
                     }
                 }
-                self.shell.set_status(format!("{} closed", item.label()));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.closed",
+                    Ready,
+                    value1 = item.display_label()
+                ));
             } else {
                 match side {
                     PanelSide::Left => {
@@ -666,7 +679,11 @@ impl ZzClawTermApp {
                         self.shell.panels.right_collapsed = false;
                     }
                 }
-                self.shell.set_status(format!("{} opened", item.label()));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.opened",
+                    Ready,
+                    value1 = item.display_label()
+                ));
             }
             self.persist_ui_layout();
             self.transfer_browser_visibility_changed(browser_was_visible, cx);
@@ -701,7 +718,11 @@ impl ZzClawTermApp {
                     self.shell.panels.right_collapsed = false;
                 }
             }
-            self.shell.set_status(format!("{} focused", item.label()));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.focused",
+                Ready,
+                value1 = item.display_label()
+            ));
             self.persist_ui_layout();
             self.transfer_browser_visibility_changed(browser_was_visible, cx);
             self.sync_host_tools(cx);
@@ -735,7 +756,11 @@ impl ZzClawTermApp {
                         next_active.is_none() && self.shell.panels.right_open.is_empty();
                 }
             }
-            self.shell.set_status(format!("{} closed", item.label()));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.closed",
+                Ready,
+                value1 = item.display_label()
+            ));
         } else {
             open_list.push(id);
             match side {
@@ -748,7 +773,11 @@ impl ZzClawTermApp {
                     self.shell.panels.right_collapsed = false;
                 }
             }
-            self.shell.set_status(format!("{} opened", item.label()));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.opened",
+                Ready,
+                value1 = item.display_label()
+            ));
         }
         self.persist_ui_layout();
         self.transfer_browser_visibility_changed(browser_was_visible, cx);
@@ -828,7 +857,8 @@ impl ZzClawTermApp {
         ) {
             return;
         }
-        self.shell.set_status("resizing panel stack".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.resizingPanelStack", Running));
         cx.notify();
     }
 
@@ -845,7 +875,8 @@ impl ZzClawTermApp {
     pub(in crate::features) fn finish_panel_stack_resize(&mut self, cx: &mut Context<Self>) {
         if self.shell.panels.finish_stack_resize() {
             self.persist_ui_layout();
-            self.shell.set_status("panel stack sizes saved".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.panelStackSizesSaved", Ready));
             cx.notify();
         }
     }
@@ -1157,7 +1188,13 @@ impl ZzClawTermApp {
                 let Some(version) = self.remote_ops.docker_engine_version() else {
                     return SharedString::from("");
                 };
-                SharedString::from(format!("Engine {}", truncate_preview(&version, 24)))
+                SharedString::from(
+                    rust_i18n::t!(
+                        "runtimeStatus.engineVersion",
+                        version = truncate_preview(&version, 24)
+                    )
+                    .into_owned(),
+                )
             }
             NavItem::Recording => SharedString::from(""),
             NavItem::SyncBackupHistory => SharedString::from(""),
@@ -1628,8 +1665,10 @@ impl ZzClawTermApp {
                             true,
                             cx.listener(|this, _, _, cx| {
                                 this.queue_cloud_sync_history_refresh(None, cx);
-                                this.shell
-                                    .set_status("refreshing cloud sync history".to_string());
+                                this.shell.set_operation(shell_status!(
+                                    "runtimeStatus.refreshingCloudSyncHistory",
+                                    Running
+                                ));
                                 cx.notify();
                             }),
                         ))

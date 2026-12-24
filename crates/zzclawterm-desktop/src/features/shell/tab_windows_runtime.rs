@@ -1,9 +1,10 @@
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 use zzclawterm_store::{StoreDomain, store_request};
 
 use crate::features::shell::TerminalWindowDockResult;
 use crate::features::{ZzClawTermApp, formatting::short_id};
-use crate::models::{NavItem, SmartSplitMode, TabDockZone};
+use crate::models::{NavItem, SmartSplitMode, TabDockEdge, TabDockZone};
 
 impl ZzClawTermApp {
     /// Ensure every live session appears in the multi-leaf layout once it is enabled.
@@ -132,8 +133,10 @@ impl ZzClawTermApp {
         if let TabDockZone::Edge(edge) = zone
             && !self.terminal_group_can_split(&target_leaf_id, edge.direction())
         {
-            self.shell
-                .set_status("not enough space to split this group".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.notEnoughSpaceToSplitThisGroup",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -147,13 +150,17 @@ impl ZzClawTermApp {
                     return;
                 }
                 TerminalWindowDockResult::UnknownTab => {
-                    self.shell
-                        .set_status(format!("unknown tab {}", short_id(&tab_id)));
+                    self.shell.set_operation(shell_status!(
+                        "runtimeStatus.unknownTab",
+                        Ready,
+                        value1 = short_id(&tab_id)
+                    ));
                     cx.notify();
                     return;
                 }
                 TerminalWindowDockResult::NoEffect => {
-                    self.shell.set_status("tab dock had no effect".to_string());
+                    self.shell
+                        .set_operation(shell_status!("runtimeStatus.tabDockHadNoEffect", Ready));
                     cx.notify();
                     return;
                 }
@@ -163,11 +170,21 @@ impl ZzClawTermApp {
         self.activate_workspace_tab(&tab_id, cx);
         self.shell.navigation.selected_nav = NavItem::Workspace;
         let zone_label = match zone {
-            TabDockZone::Center => "merged into leaf".to_string(),
-            TabDockZone::Edge(edge) => format!("split to {}", edge.label()),
+            TabDockZone::Center => rust_i18n::t!("runtimeStatus.mergedIntoLeaf").into_owned(),
+            TabDockZone::Edge(edge) => match edge {
+                TabDockEdge::Top => rust_i18n::t!("tabActions.dockTop"),
+                TabDockEdge::Bottom => rust_i18n::t!("tabActions.dockBottom"),
+                TabDockEdge::Left => rust_i18n::t!("tabActions.dockLeft"),
+                TabDockEdge::Right => rust_i18n::t!("tabActions.dockRight"),
+            }
+            .into_owned(),
         };
-        self.shell
-            .set_status(format!("docked tab {} ({})", short_id(&tab_id), zone_label));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.dockedTab",
+            Ready,
+            value1 = short_id(&tab_id),
+            value2 = zone_label
+        ));
         self.persist_terminal_window_layout();
         cx.notify();
     }
@@ -183,7 +200,8 @@ impl ZzClawTermApp {
         }
         let tab_ids = self.workspace_tab_ids();
         if tab_ids.len() < 2 {
-            self.shell.set_status("no tabs to tile".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.noTabsToTile", Ready));
             cx.notify();
             return;
         }
@@ -196,8 +214,10 @@ impl ZzClawTermApp {
             self.shell
                 .tile_terminal_groups(&tab_ids, mode, size, active.as_deref())
         else {
-            self.shell
-                .set_status("unable to build tile layout".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.unableToBuildTileLayout",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -207,8 +227,15 @@ impl ZzClawTermApp {
         self.sync_terminal_frame_snapshot_priority();
         self.shell.workspace.focused_group = focused_leaf_id;
         self.shell.navigation.selected_nav = NavItem::Workspace;
-        self.shell
-            .set_status(format!("applied {}", mode.label().to_ascii_lowercase()));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.applied",
+            Ready,
+            value1 = match mode {
+                SmartSplitMode::Auto => rust_i18n::t!("tabActions.smartSplit"),
+                SmartSplitMode::Horizontal => rust_i18n::t!("tabActions.tileHorizontal"),
+                SmartSplitMode::Vertical => rust_i18n::t!("tabActions.tileVertical"),
+            }
+        ));
         self.persist_terminal_window_layout();
         // Global pane layout is obsolete while multi-leaf is active.
         self.persist_workspace_pane_layout();
@@ -304,8 +331,10 @@ impl ZzClawTermApp {
                 {
                     self.select_session(tab, cx);
                 }
-                self.shell
-                    .set_status("restored multi-leaf window layout".to_string());
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.restoredMultiLeafWindowLayout",
+                    Ready
+                ));
             }
             self.normalize_legacy_terminal_groups();
             cx.notify();
@@ -347,15 +376,20 @@ impl ZzClawTermApp {
                             {
                                 this.select_session(tab, cx);
                             }
-                            this.shell
-                                .set_status("restored multi-leaf window layout".to_string());
+                            this.shell.set_operation(shell_status!(
+                                "runtimeStatus.restoredMultiLeafWindowLayout",
+                                Ready
+                            ));
                         }
                     }
                     Ok(None) => {}
                     Err(error) => {
                         this.shell.preserve_unread_terminal_layout();
-                        this.shell
-                            .set_status(format!("failed to restore terminal layout: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToRestoreTerminalLayout",
+                            Attention,
+                            error = error
+                        ));
                     }
                 }
                 this.normalize_legacy_terminal_groups();

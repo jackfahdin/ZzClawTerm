@@ -933,7 +933,7 @@ impl ZzClawTermApp {
     pub(super) fn begin_cloud_sync_snapshot_job(&mut self, cx: &mut Context<Self>) -> bool {
         if !matches!(self.cloud_sync.settings().protocol_version, 3 | 4) {
             self.cloud_sync
-                .set_status("Unsupported cloud sync protocol");
+                .set_status(rust_i18n::t!("appShell.unsupportedSync").into_owned());
             self.request_settings_panel_refresh(cx);
             cx.notify();
             return false;

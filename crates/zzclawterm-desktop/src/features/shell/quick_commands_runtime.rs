@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::{Context, Window};
 use rust_i18n::t;
 
@@ -46,7 +47,7 @@ impl ZzClawTermApp {
                 self.persist_ui_layout();
                 self.focus_active_workspace_surface(window, cx);
                 self.shell
-                    .set_status("quick command bar opened".to_string());
+                    .set_operation(shell_status!("appShell.commandBarOpen", Ready));
                 cx.notify();
             }
             QuickCommandViewMode::Sidebar => {
@@ -58,7 +59,7 @@ impl ZzClawTermApp {
                 self.persist_ui_layout();
                 self.focus_quick_command_search(window, cx);
                 self.shell
-                    .set_status("quick commands sidebar opened".to_string());
+                    .set_operation(shell_status!("appShell.commandSidebarOpen", Ready));
                 cx.notify();
             }
         }
@@ -86,9 +87,9 @@ impl ZzClawTermApp {
                 self.persist_ui_layout();
                 self.focus_active_workspace_surface(window, cx);
                 self.shell.set_status(if next {
-                    "quick command bar opened".to_string()
+                    rust_i18n::t!("appShell.commandBarOpen").into_owned()
                 } else {
-                    "quick command bar hidden".to_string()
+                    rust_i18n::t!("appShell.commandBarHidden").into_owned()
                 });
                 cx.notify();
             }
@@ -98,13 +99,13 @@ impl ZzClawTermApp {
                     self.persist_ui_layout();
                     self.focus_active_workspace_surface(window, cx);
                     self.shell
-                        .set_status("quick commands sidebar hidden".to_string());
+                        .set_operation(shell_status!("appShell.commandSidebarHidden", Ready));
                 } else {
                     self.open_quick_commands_sidebar_surface(cx);
                     self.persist_ui_layout();
                     self.focus_quick_command_search(window, cx);
                     self.shell
-                        .set_status("quick commands sidebar opened".to_string());
+                        .set_operation(shell_status!("appShell.commandSidebarOpen", Ready));
                 }
                 cx.notify();
             }
@@ -122,7 +123,7 @@ impl ZzClawTermApp {
         }
         self.focus_active_workspace_surface(window, cx);
         self.shell
-            .set_status("quick command bar hidden".to_string());
+            .set_operation(shell_status!("appShell.commandBarHidden", Ready));
         cx.notify();
     }
 
@@ -163,10 +164,12 @@ impl ZzClawTermApp {
     fn finish_quick_commands_panel_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.shell.bottom_panel_mode() == BottomPanelMode::QuickCommands {
             self.focus_quick_command_search(window, cx);
-            self.shell.set_status("quick commands opened".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.quickCommandsOpened", Ready));
         } else {
             self.focus_active_workspace_surface(window, cx);
-            self.shell.set_status("quick commands hidden".to_string());
+            self.shell
+                .set_operation(shell_status!("appShell.commandsHidden", Ready));
         }
         cx.notify();
     }

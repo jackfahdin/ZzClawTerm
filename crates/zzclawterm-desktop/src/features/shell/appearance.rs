@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 pub(in crate::features) use zzclawterm_ui::presentation::gpui_code_font_family;
 
@@ -261,8 +262,10 @@ impl ZzClawTermApp {
                         }
                     }
                     Err(()) if this.shell.wallpaper_is_requested(&path) => {
-                        this.shell
-                            .set_status("wallpaper image could not be loaded".to_string());
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.wallpaperImageCouldNotBeLoaded",
+                            Attention
+                        ));
                     }
                     Err(()) => {}
                 }
@@ -558,8 +561,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if !self.settings.summary().interaction_terminal_zoom_enabled {
-            self.shell
-                .set_status("Terminal zoom is disabled in Settings".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.terminalZoomIsDisabledInSettings",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -593,8 +598,10 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn reset_terminal_font_size(&mut self, cx: &mut Context<Self>) {
         if !self.settings.summary().interaction_terminal_zoom_enabled {
-            self.shell
-                .set_status("Terminal zoom is disabled in Settings".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.terminalZoomIsDisabledInSettings",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -612,8 +619,11 @@ impl ZzClawTermApp {
         };
         self.settings.set_cursor_style(normalized.to_string());
         self.save_appearance_settings(cx);
-        self.shell
-            .set_status(format!("cursor style → {normalized}"));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.cursorStyle",
+            Ready,
+            normalized = normalized
+        ));
     }
 
     pub(in crate::features) fn toggle_cursor_blink(&mut self, cx: &mut Context<Self>) {
@@ -623,9 +633,9 @@ impl ZzClawTermApp {
         // on its next tick and leave the caret visible.
         self.ensure_cursor_blink_clock(cx);
         self.shell.set_status(if cursor_blink {
-            "cursor blink on".to_string()
+            rust_i18n::t!("runtimeStatus.cursorBlinkOn").into_owned()
         } else {
-            "cursor blink off".to_string()
+            rust_i18n::t!("runtimeStatus.cursorBlinkOff").into_owned()
         });
     }
 
@@ -645,8 +655,8 @@ impl ZzClawTermApp {
         self.save_appearance_settings(cx);
         self.shell
             .set_status(match self.settings.summary().terminal_theme.as_deref() {
-                Some(id) => format!("terminal theme → {id}"),
-                None => "terminal theme → follow UI".to_string(),
+                Some(id) => rust_i18n::t!("runtimeStatus.terminalTheme", id = id).into_owned(),
+                None => rust_i18n::t!("runtimeStatus.terminalThemeFollowUi").into_owned(),
             });
     }
 
@@ -663,7 +673,11 @@ impl ZzClawTermApp {
             return;
         }
         self.save_appearance_settings(cx);
-        self.shell.set_status(format!("minimum contrast → {ratio}"));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.minimumContrast",
+            Ready,
+            ratio = ratio
+        ));
     }
 
     pub(in crate::features) fn update_ui_font_family(
@@ -886,8 +900,10 @@ impl ZzClawTermApp {
             prompt: Some(SharedString::from(t!("settings.selectBackgroundImage"))),
         };
         let receiver = cx.prompt_for_paths(options);
-        self.shell
-            .set_status("selecting wallpaper image".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.selectingWallpaperImage",
+            Running
+        ));
         cx.spawn(async move |this, cx| {
             let path = match receiver.await {
                 Ok(Ok(Some(paths))) => paths.into_iter().next(),
@@ -899,11 +915,15 @@ impl ZzClawTermApp {
                         .select_background_image(path.display().to_string());
                     this.queue_wallpaper_refresh(cx);
                     this.save_appearance_settings(cx);
-                    this.shell
-                        .set_status("wallpaper image selected".to_string());
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.wallpaperImageSelected",
+                        Ready
+                    ));
                 } else {
-                    this.shell
-                        .set_status("wallpaper selection cancelled".to_string());
+                    this.shell.set_operation(shell_status!(
+                        "runtimeStatus.wallpaperSelectionCancelled",
+                        Ready
+                    ));
                     cx.notify();
                 }
             });
@@ -916,7 +936,8 @@ impl ZzClawTermApp {
         self.settings.clear_background_image();
         self.queue_wallpaper_refresh(cx);
         self.save_appearance_settings(cx);
-        self.shell.set_status("wallpaper cleared".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.wallpaperCleared", Ready));
     }
 
     pub(in crate::features) fn set_background_image_fit(
@@ -933,8 +954,11 @@ impl ZzClawTermApp {
         self.settings
             .set_background_image_fit(normalized.to_string());
         self.save_appearance_settings(cx);
-        self.shell
-            .set_status(format!("wallpaper fit → {normalized}"));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.wallpaperFit",
+            Ready,
+            normalized = normalized
+        ));
     }
 
     pub(in crate::features) fn set_background_image_opacity(

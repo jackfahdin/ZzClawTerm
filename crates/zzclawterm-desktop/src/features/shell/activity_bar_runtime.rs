@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::{
     Context, IntoElement, MouseDownEvent, ParentElement as _, Render, Styled as _, Window, div, px,
     rgb, rgba,
@@ -10,6 +11,13 @@ use crate::models::{
     ActivityBarContextMenuState, ActivityBarContextTarget, ActivityBarEntry,
     ActivityBarLayoutState, ActivityBarZone, BottomPanelMode, NavItem, PanelSide,
 };
+
+fn activity_label(id: &str) -> std::borrow::Cow<'_, str> {
+    ActivityBarEntry::from_persistence_id(id)
+        .and_then(ActivityBarEntry::i18n_key)
+        .map(|key| t!(key))
+        .unwrap_or_else(|| id.into())
+}
 
 #[derive(Clone, Debug)]
 pub(in crate::features) struct ActivityBarDragPayload {
@@ -226,9 +234,9 @@ impl ZzClawTermApp {
             !self.shell.chrome.activity_bar_layout.show_labels;
         self.shell
             .set_status(if self.shell.chrome.activity_bar_layout.show_labels {
-                "activity labels shown".to_string()
+                rust_i18n::t!("runtimeStatus.activityLabelsShown").into_owned()
             } else {
-                "activity labels hidden".to_string()
+                rust_i18n::t!("runtimeStatus.activityLabelsHidden").into_owned()
             });
         self.persist_ui_layout();
         cx.notify();
@@ -304,7 +312,11 @@ impl ZzClawTermApp {
             }
         }
         self.shell.chrome.activity_bar_context_menu = None;
-        self.shell.set_status(format!("{entry_id} hidden"));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.hidden",
+            Ready,
+            entry_id = activity_label(&entry_id)
+        ));
         self.sync_host_tools(cx);
         self.persist_ui_layout();
         cx.notify();
@@ -322,7 +334,11 @@ impl ZzClawTermApp {
             return;
         }
         self.shell.chrome.activity_bar_context_menu = None;
-        self.shell.set_status(format!("{entry_id} shown"));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.shown",
+            Ready,
+            entry_id = activity_label(&entry_id)
+        ));
         self.sync_host_tools(cx);
         self.persist_ui_layout();
         cx.notify();
@@ -342,7 +358,8 @@ impl ZzClawTermApp {
         self.shell.panels.left_collapsed = true;
         self.shell.panels.right_collapsed = true;
         self.shell.chrome.activity_bar_context_menu = None;
-        self.shell.set_status("activity bar reset".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.activityBarReset", Ready));
         self.sync_host_tools(cx);
         self.persist_ui_layout();
         cx.notify();
@@ -392,7 +409,10 @@ impl ZzClawTermApp {
         let Some((source_zone, source_index)) =
             self.shell.chrome.activity_bar_layout.find_entry(&entry_id)
         else {
-            self.shell.set_status("activity item not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.activityItemNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
@@ -505,10 +525,11 @@ impl ZzClawTermApp {
         }
 
         self.shell.chrome.activity_bar_context_menu = None;
-        self.shell.set_status(format!(
-            "moved {} to {}",
-            entry_id,
-            target_zone.label().to_lowercase()
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.movedTo",
+            Ready,
+            value1 = activity_label(&entry_id),
+            value2 = t!(target_zone.i18n_key())
         ));
         self.sync_host_tools(cx);
         self.persist_ui_layout();

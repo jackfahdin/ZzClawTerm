@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::{
     App, Context, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
     MouseMoveEvent, Pixels, SharedString, StatefulInteractiveElement as _, Styled as _, deferred,
@@ -78,8 +79,10 @@ impl ZzClawTermApp {
     ) {
         self.shell.panels.start_resize(side, event.position.x);
         self.shell.set_status(match side {
-            PanelResizeSide::Left => "resizing left panel".to_string(),
-            PanelResizeSide::Right => "resizing right panel".to_string(),
+            PanelResizeSide::Left => rust_i18n::t!("runtimeStatus.resizingLeftPanel").into_owned(),
+            PanelResizeSide::Right => {
+                rust_i18n::t!("runtimeStatus.resizingRightPanel").into_owned()
+            }
         });
         cx.notify();
     }
@@ -102,13 +105,19 @@ impl ZzClawTermApp {
         }
         match side {
             PanelResizeSide::Left => {
-                self.shell
-                    .set_status(format!("left panel: {:.0}px", width.round()));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.leftPanelPx",
+                    Ready,
+                    value1 = format!("{:.0}", width.round())
+                ));
             }
             PanelResizeSide::Right => {
                 // Right handle sits on the left edge of the right panel: drag left grows width.
-                self.shell
-                    .set_status(format!("right panel: {:.0}px", width.round()));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.rightPanelPx",
+                    Ready,
+                    value1 = format!("{:.0}", width.round())
+                ));
             }
         }
         self.defer_transfer_panel_snapshot_flush(cx);
@@ -118,10 +127,11 @@ impl ZzClawTermApp {
     pub(in crate::features) fn finish_panel_resize(&mut self, cx: &mut Context<Self>) {
         if self.shell.panels.finish_resize() {
             self.persist_panel_widths();
-            self.shell.set_status(format!(
-                "panel sizes L{:.0}/R{:.0}",
-                self.shell.panels.left_width.round(),
-                self.shell.panels.right_width.round()
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.panelSizesLR",
+                Ready,
+                value1 = format!("{:.0}", self.shell.panels.left_width.round()),
+                value2 = format!("{:.0}", self.shell.panels.right_width.round())
             ));
             cx.notify();
         }
@@ -251,7 +261,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.transfer.start_panel_height_resize(event.position.y);
-        self.shell.set_status("resizing transfer queue".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.resizingTransferQueue",
+            Running
+        ));
         cx.notify();
     }
 
@@ -263,8 +276,11 @@ impl ZzClawTermApp {
         let Some(height) = self.transfer.update_panel_height_resize(event.position.y) else {
             return;
         };
-        self.shell
-            .set_status(format!("transfer queue: {:.0}px", height.round()));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.transferQueuePx",
+            Ready,
+            value1 = format!("{:.0}", height.round())
+        ));
         self.defer_transfer_panel_snapshot_flush(cx);
         cx.notify();
     }
@@ -272,9 +288,10 @@ impl ZzClawTermApp {
     pub(in crate::features) fn finish_transfer_height_resize(&mut self, cx: &mut Context<Self>) {
         if self.transfer.finish_panel_height_resize() {
             self.persist_ui_layout();
-            self.shell.set_status(format!(
-                "transfer queue {:.0}px",
-                self.transfer.panel_height().round()
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.transferQueuePxWithValue1",
+                Ready,
+                value1 = format!("{:.0}", self.transfer.panel_height().round())
             ));
             self.defer_transfer_panel_snapshot_flush(cx);
             cx.notify();
@@ -304,7 +321,8 @@ impl ZzClawTermApp {
         }
         self.ai
             .start_composer_resize(event.position.y, start_height);
-        self.shell.set_status("resizing AI composer".to_string());
+        self.shell
+            .set_operation(shell_status!("appShell.resizingComposer", Running));
         self.defer_ai_panel_snapshot_flush(cx);
         cx.notify();
     }
@@ -322,8 +340,11 @@ impl ZzClawTermApp {
         else {
             return;
         };
-        self.shell
-            .set_status(format!("AI composer: {:.0}px", height.round()));
+        self.shell.set_operation(shell_status!(
+            "appShell.composerHeight",
+            Ready,
+            height = format!("{:.0}", height.round())
+        ));
         self.defer_ai_panel_snapshot_flush(cx);
         cx.notify();
     }
@@ -345,7 +366,8 @@ impl ZzClawTermApp {
         if !self.shell.bottom_panel.start_resize(event.position.y) {
             return;
         }
-        self.shell.set_status("resizing bottom panel".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.resizingBottomPanel", Running));
         cx.notify();
     }
 
@@ -357,15 +379,19 @@ impl ZzClawTermApp {
         let Some(next) = self.shell.bottom_panel.update_resize(event.position.y) else {
             return;
         };
-        self.shell
-            .set_status(format!("bottom panel: {:.0}px", next.round()));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.bottomPanelPx",
+            Ready,
+            value1 = format!("{:.0}", next.round())
+        ));
         cx.notify();
     }
 
     pub(in crate::features) fn finish_bottom_panel_resize(&mut self, cx: &mut Context<Self>) {
         if self.shell.bottom_panel.finish_resize() {
             self.persist_ui_layout();
-            self.shell.set_status("bottom panel size saved".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.bottomPanelSizeSaved", Ready));
             cx.notify();
         }
     }

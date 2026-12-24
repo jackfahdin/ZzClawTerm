@@ -9,6 +9,7 @@ use crate::features::shell::event_pump::helpers::{
     terminal_frame_backlog_active_from_counts, terminal_log_plain_text,
     terminal_output_dropped_marker,
 };
+use crate::features::shell::status::shell_status;
 use crate::features::{ZzClawTermApp, formatting::short_id};
 use crate::models::recording::ExecutionRecordingEvent;
 use gpui::Context;
@@ -405,7 +406,8 @@ impl ZzClawTermApp {
                         };
                         if !queued {
                             self.settings.update_store_status(
-                                "command history worker is unavailable",
+                                rust_i18n::t!("runtimeStatus.commandHistoryWorkerIsUnavailable")
+                                    .into_owned(),
                                 false,
                             );
                             self.request_settings_panel_refresh(cx);
@@ -459,8 +461,11 @@ impl ZzClawTermApp {
                             self.handle_session_exited_event(session_id, reason, cx);
                     }
                     SessionEvent::CleanupFailed { operation, .. } => {
-                        self.shell
-                            .set_status(format!("Local session cleanup failed: {operation:?}"));
+                        self.shell.set_operation(shell_status!(
+                            "runtimeStatus.localSessionCleanupFailed",
+                            Attention,
+                            operation = format!("{:?}", operation)
+                        ));
                         root_chrome_dirty = true;
                     }
                     SessionEvent::Notice { session_id, notice } => {
@@ -660,9 +665,10 @@ impl ZzClawTermApp {
         root_chrome_dirty |=
             self.publish_session_notice(&session_id, SessionNoticeKind::OutputDropped(bytes));
         if self.session.active_id() == Some(session_id.as_str()) {
-            self.shell.set_status(format!(
-                "terminal output overloaded; dropped {} queued byte(s)",
-                bytes
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.terminalOutputOverloadedDroppedQueuedByteS",
+                Ready,
+                value1 = bytes
             ));
             root_chrome_dirty = true;
         }
@@ -728,12 +734,19 @@ impl ZzClawTermApp {
                 }) {
                     rust_i18n::t!("android.errors.disconnected").into_owned()
                 } else {
-                    format!("session disconnected {}", short_id(&session_id))
+                    rust_i18n::t!(
+                        "runtimeStatus.sessionDisconnected",
+                        value1 = short_id(&session_id)
+                    )
+                    .into_owned()
                 },
             );
         } else {
-            self.shell
-                .set_status(format!("session exited {}", short_id(&session_id)));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.sessionExited",
+                Ready,
+                value1 = short_id(&session_id)
+            ));
         }
         true
     }

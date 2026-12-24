@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{AppContext as _, Context, Focusable as _, Window};
@@ -69,13 +70,15 @@ impl ZzClawTermApp {
             true
         });
         command_state.update(cx, |state, cx| state.focus(window, cx));
-        self.shell.set_status("quick switch opened".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.quickSwitchOpened", Ready));
         cx.notify();
     }
 
     pub(in crate::features) fn close_quick_switch(&mut self, cx: &mut Context<Self>) {
         self.update_quick_switch_state(cx, |store| store.close_quick_switch());
-        self.shell.set_status("quick switch closed".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.quickSwitchClosed", Ready));
         cx.notify();
     }
 
