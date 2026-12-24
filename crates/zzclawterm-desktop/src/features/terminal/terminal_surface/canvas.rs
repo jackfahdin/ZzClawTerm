@@ -842,7 +842,7 @@ impl ZzClawTermApp {
                                 .child(small_button(
                                     palette,
                                     "terminal-start-local",
-                                    "Start Local",
+                                    rust_i18n::t!("terminalActions.startLocal"),
                                     cx.listener(|this, _, window, cx| {
                                         this.start_local_session(window, cx);
                                     }),
@@ -850,7 +850,7 @@ impl ZzClawTermApp {
                                 .child(small_button(
                                     palette,
                                     "terminal-actions",
-                                    "Actions",
+                                    rust_i18n::t!("terminalActions.title"),
                                     cx.listener(|this, _, window, cx| {
                                         this.open_terminal_actions(window, cx);
                                     }),

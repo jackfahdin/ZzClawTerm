@@ -271,7 +271,17 @@
     "diagnosticsExported": "Diagnostics exportés vers %{path}",
     "diagnosticsExportFailed": "Échec de l'exportation des diagnostics : %{error}",
     "loadingData": "Chargement des données de ZzClawTerm…",
-    "dataLoadFailed": "ZzClawTerm n'a pas pu charger ses données"
+    "dataLoadFailed": "ZzClawTerm n'a pas pu charger ses données",
+    "saveChangesFailed": "ZzClawTerm n’a pas pu enregistrer toutes les modifications",
+    "forceQuitWarning": "Forcer la fermeture supprimera les modifications non enregistrées.",
+    "returnToApp": "Revenir à l’application",
+    "forceQuit": "Forcer la fermeture",
+    "storageUnavailable": "Le service de stockage est indisponible ; les modifications en attente ne peuvent pas être vérifiées.",
+    "appStateUnavailable": "L’état de l’application est indisponible ; les modifications en attente ne peuvent pas être récupérées.",
+    "windowNotClosed": "La fenêtre n’a pas été fermée ; réessayez de la charger ou de la fermer.",
+    "start": "DÉMARRER",
+    "probe": "Tester",
+    "configStore": "Stockage de configuration"
   },
   "documentEditor": {
     "fold": "Replier au curseur",
@@ -761,7 +771,7 @@
       "auto": "Auto",
       "confirm": "Confirm",
       "desc": "Full Access always requires a separate high-risk confirmation.",
-      "fullAccess": "Full Access",
+      "fullAccess": "Accès complet",
       "observer": "Observer",
       "title": "Permission mode"
     },
@@ -1151,7 +1161,13 @@
     "seconds": "secondes",
     "unknownWindowType": "Type de fenêtre inconnu",
     "weeks": "semaines",
-    "years": "années"
+    "years": "années",
+    "localDirectory": "Dossier local",
+    "justNow": "À l’instant",
+    "minutesAgo": "Il y a %{count} min",
+    "hoursAgo": "Il y a %{count} h",
+    "daysAgo": "Il y a %{count} j",
+    "monthsAgo": "Il y a %{count} mois"
   },
   "connection": {
     "encoding": "Encodage",
@@ -2459,9 +2475,9 @@
     "tunnelRetrying": "Nouvelle tentative",
     "tunnelOpen": "Ouvert",
     "tunnelPreview": "Aperçu",
-    "tunnelPreviewDynamic": "SOCKS5 sur %{bindHost}:%{listenPort}",
-    "tunnelPreviewLocal": "%{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
-    "tunnelPreviewRemote": "distant (%{bindHost}):%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewDynamic": "SOCKS sur %{bindHost}:%{listenPort}",
+    "tunnelPreviewLocal": "Local %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewRemote": "Distant %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
     "tunnelSectionDescription": "Gérez le transfert de ports pour une connexion.",
     "tunnelTargetRequired": "Saisissez l'hôte et le port cibles.",
     "tunnelType": "Type de tunnel",
@@ -3654,7 +3670,9 @@
     "selectingElectermBookmarksJSON": "Sélection du JSON des favoris Electerm",
     "selectingZzClawTermSessionJSON": "Sélection du JSON des sessions ZzClawTerm",
     "selectingMobaXtermSessionImportFile": "Sélection du fichier d’importation des sessions MobaXterm",
-    "selectAConnectionImportSource": "Sélectionnez une source d’importation des connexions"
+    "selectAConnectionImportSource": "Sélectionnez une source d’importation des connexions",
+    "connDirectory": "Dossier conn",
+    "localIndexedDb": "IndexedDB local"
   },
   "secretUnlock": {
     "emptySecret": "(vide)",
@@ -3905,7 +3923,8 @@
     "textPlaceholder": "Saisissez le texte à envoyer…",
     "title": "Envoi de commande",
     "unavailable": "Aucune session active disponible",
-    "unavailableDesc": "Passez à un onglet série, SSH, terminal local ou Telnet connecté pour envoyer des données."
+    "unavailableDesc": "Passez à un onglet série, SSH, terminal local ou Telnet connecté pour envoyer des données.",
+    "hexOffset": "DÉCALAGE"
   },
   "sessionQuickSwitcher": {
     "active": "Active",
@@ -4109,7 +4128,7 @@
     "altAsMetaDesc": "Sur macOS, Option envoie des séquences ESC au lieu de caractères spéciaux. Sans protocole clavier Kitty, Option+←/→ déplace par mot.",
     "apiKey": "Clé API",
     "appId": "ID d'application",
-    "appKey": "Clé d'application",
+    "appKey": "Clé d’application",
     "appVersionLabel": "Version de l'application",
     "appearance": "Apparence",
     "applyBlocked": "Application des paramètres bloquée : %{detail}",
@@ -4273,13 +4292,13 @@
     "downloadRemoteVersion": "Télécharger la version distante",
     "downloadThreads": "Fils de téléchargement",
     "downloadThreadsDesc": "Taille de la file de téléchargement (1–10). Les tâches en arrière-plan utilisent une place de moins, avec un minimum de 1. Les pipelines et le parallélisme des dossiers sont automatiques.",
-    "driveAccessToken": "Jeton d'accès",
+    "driveAccessToken": "Jeton d’accès",
     "driveAccessTokenDesc": "Jeton d'accès OAuth à courte durée de vie facultatif. Le jeton d'actualisation est recommandé pour une synchronisation à long terme.",
     "driveClientId": "ID client",
     "driveClientIdRequired": "L'ID client OAuth est requis.",
     "driveClientSecret": "Secret client",
     "driveClientSecretRequired": "Le secret client OAuth est requis.",
-    "driveRefreshToken": "Jeton d'actualisation",
+    "driveRefreshToken": "Jeton d’actualisation",
     "driveRefreshTokenRequired": "Le jeton d'actualisation OAuth est requis.",
     "duplicateSessionCommandDelay": "Délai de commande de duplication (ms)",
     "duplicateSessionCommandDelayDesc": "Délai par défaut avant d'exécuter une commande dans une session dupliquée. Vous pouvez le remplacer dans la boîte de dialogue de commande.",
@@ -4332,7 +4351,7 @@
     "fontWeight_700": "700 - Bold",
     "fontWeight_800": "800 - ExtraBold",
     "general": "Général",
-    "giteeSnippetAccessToken": "Jeton d'accès",
+    "giteeSnippetAccessToken": "Jeton d’accès",
     "giteeSnippetAccessTokenDesc": "Jeton d'accès personnel autorisé à lire et mettre à jour l'extrait de code Gitee sélectionné.",
     "giteeSnippetApiEndpoint": "Point de terminaison de l'API Gitee",
     "giteeSnippetApiEndpointDesc": "Utilisez le point de terminaison par défaut, sauf si vous vous connectez à un déploiement compatible Gitee.",
@@ -4702,14 +4721,14 @@
     "enableStartupLockDesc": "Verrouiller l'application au démarrage.",
     "enableIdleLock": "Verrouiller après inactivité",
     "enableIdleLockDesc": "Verrouiller après la durée d'inactivité définie.",
-    "s3AccessKeyId": "ID de clé d'accès",
+    "s3AccessKeyId": "ID de clé d’accès",
     "s3Bucket": "Compartiment",
     "s3BucketRequired": "Le compartiment S3 est requis.",
     "s3CredentialsIncomplete": "L'ID de clé d'accès et la clé d'accès secrète doivent tous deux être définis ensemble.",
     "s3Endpoint": "Point de terminaison S3",
     "s3EndpointRequired": "Le point de terminaison S3 est requis.",
     "s3Region": "Région",
-    "s3SecretAccessKey": "Clé d'accès secrète",
+    "s3SecretAccessKey": "Clé d’accès secrète",
     "s3SessionToken": "Jeton de session",
     "s3VirtualHostStyle": "Style d'hôte virtuel",
     "s3VirtualHostStyleDesc": "Activer les requêtes de style hôte virtuel lorsque votre fournisseur compatible S3 l'exige.",
@@ -5658,7 +5677,8 @@
     "tempSsh": "SSH temporaire",
     "title": "Actions du terminal",
     "visibleGrid": "grille visible du terminal",
-    "visibleScreen": "écran visible"
+    "visibleScreen": "écran visible",
+    "startLocal": "Démarrer un terminal local"
   },
   "translation": {
     "ali": "Alibaba",
@@ -6574,5 +6594,9 @@
     "selectingTrzszUploadFiles": "Sélection des fichiers à envoyer avec trzsz",
     "selectingZmodemUploadFiles": "Sélection des fichiers à envoyer avec ZMODEM…",
     "selectingZmodemDownloadFolder": "Sélection du dossier de téléchargement ZMODEM…"
+  },
+  "terminalStatus": {
+    "protectingOutputSkipped": "Protection de la sortie · caractères ignorés : %{count}",
+    "renderRecovered": "Rendu rétabli"
   }
 }

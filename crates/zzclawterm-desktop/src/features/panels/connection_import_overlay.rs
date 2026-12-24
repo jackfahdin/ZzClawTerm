@@ -274,7 +274,7 @@ impl ZzClawTermApp {
                         "connection-import-finalshell",
                         "color/brand/finalshell.png",
                         "FinalShell",
-                        "conn directory",
+                        rust_i18n::t!("savedConnections.connDirectory"),
                         cx.listener(|this, _, window, cx| {
                             this.select_connection_import_source(
                                 ConnectionImportSource::FinalShell,
@@ -288,7 +288,7 @@ impl ZzClawTermApp {
                         "connection-import-termius",
                         "color/brand/termius.png",
                         "Termius",
-                        "local IndexedDB",
+                        rust_i18n::t!("savedConnections.localIndexedDb"),
                         cx.listener(|this, _, window, cx| {
                             this.select_connection_import_source(
                                 ConnectionImportSource::Termius,

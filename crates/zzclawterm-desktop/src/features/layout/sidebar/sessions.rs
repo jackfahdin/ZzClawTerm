@@ -196,7 +196,7 @@ impl ZzClawTermApp {
             .search_input_box(
                 "sessions.filter",
                 &search_draft,
-                TextInputSetup::placeholder("Search sessions"),
+                TextInputSetup::placeholder(t!("activeSessions.searchPlaceholder")),
                 cx,
             )
             .into_any_element();
@@ -204,7 +204,7 @@ impl ZzClawTermApp {
         let mut visible_count = 0usize;
         if sessions.is_empty() {
             active_session_rows = active_session_rows.child(empty_panel(
-                "No active runtime sessions.",
+                t!("panel.noActiveSessions"),
                 self.theme_palette(),
             ));
         } else {
@@ -227,7 +227,7 @@ impl ZzClawTermApp {
             }
             if visible_count == 0 {
                 active_session_rows = active_session_rows.child(empty_panel(
-                    "No matching active sessions.",
+                    t!("activeSessions.noMatches"),
                     self.theme_palette(),
                 ));
             }
@@ -249,26 +249,26 @@ impl ZzClawTermApp {
                             .text_xs()
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(palette.text_muted))
-                            .child("WORKSPACE"),
+                            .child(t!("settings.groupWorkspace").into_owned()),
                     )
                     .child(capability_line(
                         palette,
-                        "Active Sessions",
+                        t!("panel.activeSessions"),
                         session_count.to_string(),
                     ))
                     .child(capability_line(
                         palette,
-                        "Profiles",
+                        t!("panel.savedConnections"),
                         self.connection_state.connections().len().to_string(),
                     ))
                     .child(capability_line(
                         palette,
-                        "Quick Commands",
+                        t!("quickCommands.title"),
                         self.commands.quick_commands().len().to_string(),
                     ))
                     .child(capability_line(
                         palette,
-                        "Tunnels",
+                        t!("network.tunnels"),
                         self.tunnel_state.tunnels().len().to_string(),
                     )),
             )
@@ -290,7 +290,7 @@ impl ZzClawTermApp {
                                     .text_xs()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(rgb(palette.text_muted))
-                                    .child("ACTIVE SESSIONS"),
+                                    .child(t!("panel.activeSessions").into_owned()),
                             )
                             .child(
                                 div()
@@ -327,7 +327,7 @@ impl ZzClawTermApp {
                                     .text_xs()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(rgb(palette.text_muted))
-                                    .child("START"),
+                                    .child(t!("appShell.start").into_owned()),
                             )
                             .child(status_pill(
                                 self.shell.status_label(),
@@ -343,7 +343,7 @@ impl ZzClawTermApp {
                             .child(small_button(
                                 palette,
                                 "left-start-local",
-                                "Local",
+                                t!("dialog.localTerminal"),
                                 cx.listener(|this, _, window, cx| {
                                     this.start_local_session(window, cx);
                                 }),
@@ -351,7 +351,7 @@ impl ZzClawTermApp {
                             .child(small_button(
                                 palette,
                                 "left-probe",
-                                "Probe",
+                                t!("appShell.probe"),
                                 cx.listener(|this, _, _, cx| {
                                     this.send_probe_command(cx);
                                 }),
@@ -369,11 +369,11 @@ impl ZzClawTermApp {
                         div()
                             .text_xs()
                             .text_color(rgb(palette.text_muted))
-                            .child("Runtime"),
+                            .child(t!("about.runtime").into_owned()),
                     )
                     .child(div().mt_1().text_sm().child(match self.runtime.mode() {
-                        RuntimeMode::Portable => "Portable",
-                        RuntimeMode::Installed => "Installed",
+                        RuntimeMode::Portable => t!("about.portable").into_owned(),
+                        RuntimeMode::Installed => t!("about.installed").into_owned(),
                     }))
                     .child(
                         div()
@@ -394,7 +394,7 @@ impl ZzClawTermApp {
                         div()
                             .text_xs()
                             .text_color(rgb(palette.text_muted))
-                            .child("Config Store"),
+                            .child(t!("appShell.configStore").into_owned()),
                     )
                     .child(
                         div()

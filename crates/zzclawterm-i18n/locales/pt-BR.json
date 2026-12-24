@@ -271,7 +271,17 @@
     "diagnosticsExported": "Diagnósticos exportados para %{path}",
     "diagnosticsExportFailed": "Falha ao exportar diagnósticos: %{error}",
     "loadingData": "Carregando dados do ZzClawTerm…",
-    "dataLoadFailed": "O ZzClawTerm não conseguiu carregar seus dados"
+    "dataLoadFailed": "O ZzClawTerm não conseguiu carregar seus dados",
+    "saveChangesFailed": "O ZzClawTerm não pôde salvar todas as alterações",
+    "forceQuitWarning": "Forçar o encerramento descartará as alterações que não foram salvas.",
+    "returnToApp": "Voltar ao aplicativo",
+    "forceQuit": "Forçar encerramento",
+    "storageUnavailable": "O serviço de armazenamento está indisponível. Não é possível verificar as alterações pendentes.",
+    "appStateUnavailable": "O estado do aplicativo está indisponível. Não é possível obter as alterações pendentes.",
+    "windowNotClosed": "A janela não foi fechada. Tente carregá-la ou fechá-la novamente.",
+    "start": "INICIAR",
+    "probe": "Testar",
+    "configStore": "Armazenamento de configurações"
   },
   "documentEditor": {
     "fold": "Dobre no cursor",
@@ -1151,7 +1161,13 @@
     "seconds": "segundos",
     "unknownWindowType": "Tipo de janela desconhecido",
     "weeks": "semanas",
-    "years": "anos"
+    "years": "anos",
+    "localDirectory": "Pasta local",
+    "justNow": "Agora mesmo",
+    "minutesAgo": "há %{count} min",
+    "hoursAgo": "há %{count} h",
+    "daysAgo": "há %{count} d",
+    "monthsAgo": "há %{count} meses"
   },
   "connection": {
     "encoding": "Codificação",
@@ -2459,9 +2475,9 @@
     "tunnelRetrying": "Tentando novamente",
     "tunnelOpen": "Abrir",
     "tunnelPreview": "Visualização",
-    "tunnelPreviewDynamic": "SOCKS5 em %{bindHost}:%{listenPort}",
-    "tunnelPreviewLocal": "%{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
-    "tunnelPreviewRemote": "remoto (%{bindHost}):%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewDynamic": "SOCKS em %{bindHost}:%{listenPort}",
+    "tunnelPreviewLocal": "Local %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewRemote": "Remoto %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
     "tunnelSectionDescription": "Gerencie o encaminhamento de porta para uma conexão.",
     "tunnelTargetRequired": "Insira o host e a porta de destino.",
     "tunnelType": "Tipo de túnel",
@@ -3654,7 +3670,9 @@
     "selectingElectermBookmarksJSON": "Selecionando favoritos do Electerm em JSON",
     "selectingZzClawTermSessionJSON": "Selecionando JSON de sessões do ZzClawTerm",
     "selectingMobaXtermSessionImportFile": "Selecionando arquivo de sessões do MobaXterm",
-    "selectAConnectionImportSource": "Selecione uma origem para importar conexões"
+    "selectAConnectionImportSource": "Selecione uma origem para importar conexões",
+    "connDirectory": "Pasta conn",
+    "localIndexedDb": "IndexedDB local"
   },
   "secretUnlock": {
     "emptySecret": "(vazio)",
@@ -3905,7 +3923,8 @@
     "textPlaceholder": "Digite o texto para enviar…",
     "title": "Envio de comando",
     "unavailable": "Nenhuma sessão ativa disponível",
-    "unavailableDesc": "Mude para uma guia serial, SSH, terminal local ou Telnet conectada para enviar dados."
+    "unavailableDesc": "Mude para uma guia serial, SSH, terminal local ou Telnet conectada para enviar dados.",
+    "hexOffset": "DESLOC."
   },
   "sessionQuickSwitcher": {
     "active": "Ativo",
@@ -4279,7 +4298,7 @@
     "driveClientIdRequired": "O ID do cliente OAuth é obrigatório.",
     "driveClientSecret": "Segredo do cliente",
     "driveClientSecretRequired": "O segredo do cliente OAuth é obrigatório.",
-    "driveRefreshToken": "Atualizar token",
+    "driveRefreshToken": "Token de atualização",
     "driveRefreshTokenRequired": "O token de atualização OAuth é obrigatório.",
     "duplicateSessionCommandDelay": "Atraso de comando duplicado (ms)",
     "duplicateSessionCommandDelayDesc": "Atraso padrão antes de executar um comando em uma sessão duplicada. Você pode substituí-lo na caixa de diálogo de comando.",
@@ -5658,7 +5677,8 @@
     "tempSsh": "SSH temporário",
     "title": "Ações terminais",
     "visibleGrid": "grade terminal visível",
-    "visibleScreen": "tela visível"
+    "visibleScreen": "tela visível",
+    "startLocal": "Abrir terminal local"
   },
   "translation": {
     "ali": "Alibaba",
@@ -6574,5 +6594,9 @@
     "selectingTrzszUploadFiles": "Selecionando arquivos para envio via trzsz",
     "selectingZmodemUploadFiles": "Selecionando arquivos para envio via ZMODEM…",
     "selectingZmodemDownloadFolder": "Selecionando pasta de download do ZMODEM…"
+  },
+  "terminalStatus": {
+    "protectingOutputSkipped": "Protegendo a saída · caracteres ignorados: %{count}",
+    "renderRecovered": "Renderização recuperada"
   }
 }

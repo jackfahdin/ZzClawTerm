@@ -271,7 +271,17 @@
     "diagnosticsExported": "診断情報を %{path} にエクスポートしました",
     "diagnosticsExportFailed": "診断情報のエクスポートに失敗しました: %{error}",
     "loadingData": "ZzClawTerm のデータを読み込み中…",
-    "dataLoadFailed": "ZzClawTerm はデータを読み込めませんでした"
+    "dataLoadFailed": "ZzClawTerm はデータを読み込めませんでした",
+    "saveChangesFailed": "ZzClawTerm はすべての変更を保存できませんでした",
+    "forceQuitWarning": "強制終了すると、保存できなかった変更は失われます。",
+    "returnToApp": "アプリに戻る",
+    "forceQuit": "強制終了",
+    "storageUnavailable": "ストレージサービスを利用できないため、保留中の変更を確認できません。",
+    "appStateUnavailable": "アプリの状態を取得できないため、保留中の変更を記録できません。",
+    "windowNotClosed": "ウィンドウは閉じられませんでした。読み込みまたは終了を再試行してください。",
+    "start": "開始",
+    "probe": "疎通確認",
+    "configStore": "設定ストア"
   },
   "documentEditor": {
     "fold": "カーソル位置を折りたたむ",
@@ -761,7 +771,7 @@
       "auto": "Auto",
       "confirm": "Confirm",
       "desc": "Full Access always requires a separate high-risk confirmation.",
-      "fullAccess": "Full Access",
+      "fullAccess": "フルアクセス",
       "observer": "Observer",
       "title": "Permission mode"
     },
@@ -1151,7 +1161,13 @@
     "seconds": "秒",
     "unknownWindowType": "不明なウィンドウの種類",
     "weeks": "週間",
-    "years": "年"
+    "years": "年",
+    "localDirectory": "ローカルディレクトリ",
+    "justNow": "たった今",
+    "minutesAgo": "%{count} 分前",
+    "hoursAgo": "%{count} 時間前",
+    "daysAgo": "%{count} 日前",
+    "monthsAgo": "%{count} か月前"
   },
   "connection": {
     "encoding": "エンコーディング",
@@ -2459,9 +2475,9 @@
     "tunnelRetrying": "再試行中",
     "tunnelOpen": "開いています",
     "tunnelPreview": "プレビュー",
-    "tunnelPreviewDynamic": "%{bindHost}:%{listenPort} の SOCKS5",
-    "tunnelPreviewLocal": "%{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
-    "tunnelPreviewRemote": "リモート (%{bindHost}):%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewDynamic": "SOCKS 待受先: %{bindHost}:%{listenPort}",
+    "tunnelPreviewLocal": "ローカル %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewRemote": "リモート %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
     "tunnelSectionDescription": "接続のポート転送を管理します。",
     "tunnelTargetRequired": "ターゲットのホストとポートを入力してください。",
     "tunnelType": "トンネルの種類",
@@ -3654,7 +3670,9 @@
     "selectingElectermBookmarksJSON": "Electerm ブックマーク JSON を選択中",
     "selectingZzClawTermSessionJSON": "ZzClawTerm セッション JSON を選択中",
     "selectingMobaXtermSessionImportFile": "MobaXterm セッションのインポートファイルを選択中",
-    "selectAConnectionImportSource": "接続のインポート元を選択してください"
+    "selectAConnectionImportSource": "接続のインポート元を選択してください",
+    "connDirectory": "conn ディレクトリ",
+    "localIndexedDb": "ローカル IndexedDB"
   },
   "secretUnlock": {
     "emptySecret": "（空）",
@@ -3905,7 +3923,8 @@
     "textPlaceholder": "送信するテキストを入力…",
     "title": "コマンド送信",
     "unavailable": "利用可能なアクティブセッションがありません",
-    "unavailableDesc": "接続済みのシリアル・SSH・ローカルターミナル・Telnet タブに切り替えてデータを送信してください。"
+    "unavailableDesc": "接続済みのシリアル・SSH・ローカルターミナル・Telnet タブに切り替えてデータを送信してください。",
+    "hexOffset": "オフセット"
   },
   "sessionQuickSwitcher": {
     "active": "アクティブ",
@@ -5018,7 +5037,7 @@
     "x11ServerPrimaryDesc": "X11 で文字を選択すると Windows のクリップボードも更新します。クリップボード共有が必要です。",
     "x11ServerOpenGl": "ネイティブ OpenGL（WGL）",
     "x11ServerOpenGlDesc": "GLX に Windows OpenGL を使用します。描画に問題がある場合は無効にしてください。",
-    "x11ServerDpi": "X Server DPI",
+    "x11ServerDpi": "X サーバー DPI",
     "x11ServerDpiDesc": "X11 アプリに通知する DPI を設定します。端末の文字サイズには影響しません。",
     "x11ServerDpiAuto": "自動",
     "x11ServerCurrentArgs": "現在の起動引数",
@@ -5658,7 +5677,8 @@
     "tempSsh": "一時 SSH",
     "title": "ターミナルアクション",
     "visibleGrid": "表示中のターミナルグリッド",
-    "visibleScreen": "表示中の画面"
+    "visibleScreen": "表示中の画面",
+    "startLocal": "ローカル端末を起動"
   },
   "translation": {
     "ali": "Alibaba",
@@ -6574,5 +6594,9 @@
     "selectingTrzszUploadFiles": "trzsz のアップロードファイルを選択中",
     "selectingZmodemUploadFiles": "ZMODEM のアップロードファイルを選択中…",
     "selectingZmodemDownloadFolder": "ZMODEM のダウンロード先を選択中…"
+  },
+  "terminalStatus": {
+    "protectingOutputSkipped": "出力を保護中 · スキップした文字数：%{count}",
+    "renderRecovered": "描画が復旧しました"
   }
 }

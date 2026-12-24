@@ -465,7 +465,12 @@ pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String
         listen_port
     };
     if editor.is_dynamic() {
-        return format!("SOCKS {bind_host}:{listen_port}");
+        return t!(
+            "network.tunnelPreviewDynamic",
+            bindHost = bind_host,
+            listenPort = listen_port
+        )
+        .into_owned();
     }
 
     let target_host = editor.target_host.trim();
@@ -481,9 +486,23 @@ pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String
         target_port
     };
     if editor.tunnel_type == "remote" {
-        format!("remote {bind_host}:{listen_port} -> {target_host}:{target_port}")
+        t!(
+            "network.tunnelPreviewRemote",
+            bindHost = bind_host,
+            listenPort = listen_port,
+            targetHost = target_host,
+            targetPort = target_port
+        )
+        .into_owned()
     } else {
-        format!("local {bind_host}:{listen_port} -> {target_host}:{target_port}")
+        t!(
+            "network.tunnelPreviewLocal",
+            bindHost = bind_host,
+            listenPort = listen_port,
+            targetHost = target_host,
+            targetPort = target_port
+        )
+        .into_owned()
     }
 }
 
@@ -492,7 +511,30 @@ mod tests {
     use zzclawterm_core::{ConnectionType, Group, SavedConnection};
     use zzclawterm_ui::ZzClawSelectOption;
 
-    use super::ssh_connection_select_options;
+    use super::{NetworkTunnelEditorState, ssh_connection_select_options, tunnel_editor_preview};
+    use zzclawterm_core::models::network::TunnelConfig;
+
+    #[test]
+    fn tunnel_preview_preserves_direction_placeholders_and_bind_address() {
+        let mut editor = NetworkTunnelEditorState::from_tunnel(TunnelConfig::default(), None);
+        editor.bind_localhost = true;
+        editor.listen_port.clear();
+        editor.target_host = " db.local ".into();
+        editor.target_port = " 5432 ".into();
+        editor.tunnel_type = "local".into();
+        let local = tunnel_editor_preview(&editor);
+        assert!(local.contains("127.0.0.1:? → db.local:5432"));
+        editor.tunnel_type = "remote".into();
+        let remote = tunnel_editor_preview(&editor);
+        assert_ne!(local, remote);
+        assert!(remote.contains("127.0.0.1:? → db.local:5432"));
+        editor.tunnel_type = "dynamic".into();
+        editor.bind_localhost = false;
+        editor.listen_port = " 1080 ".into();
+        let dynamic = tunnel_editor_preview(&editor);
+        assert!(dynamic.contains("SOCKS") && dynamic.contains("0.0.0.0:1080"));
+        assert!(!dynamic.contains("db.local"));
+    }
 
     fn connection(id: &str, name: &str) -> SavedConnection {
         SavedConnection {

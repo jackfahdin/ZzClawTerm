@@ -3073,14 +3073,20 @@ impl Render for TerminalSurface {
                                 .border_color(rgb(palette.border))
                                 .text_xs()
                                 .text_color(rgb(palette.text_muted))
-                                .child(match overlay {
-                                    TerminalPerformanceOverlay::Overloaded => {
-                                        format!("protecting output… skipped={skipped_output_chars}")
+                                .child(
+                                    match overlay {
+                                        TerminalPerformanceOverlay::Overloaded => {
+                                            rust_i18n::t!(
+                                                "terminalStatus.protectingOutputSkipped",
+                                                count = skipped_output_chars
+                                            )
+                                        }
+                                        TerminalPerformanceOverlay::Recovered => {
+                                            rust_i18n::t!("terminalStatus.renderRecovered")
+                                        }
                                     }
-                                    TerminalPerformanceOverlay::Recovered => {
-                                        "render recovered".to_string()
-                                    }
-                                }),
+                                    .into_owned(),
+                                ),
                         )
                     }),
             )

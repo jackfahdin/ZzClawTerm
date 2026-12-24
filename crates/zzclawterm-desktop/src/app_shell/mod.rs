@@ -921,10 +921,8 @@ impl AppShell {
         let Some(store_runtime) = &self.store_runtime else {
             self.controller
                 .update(cx, |controller, cx| controller.cancel_process_quit(cx));
-            self.lifecycle = AppShellLifecycle::FlushFailed(
-                "The storage runtime is unavailable; pending changes cannot be verified."
-                    .to_string(),
-            );
+            self.lifecycle =
+                AppShellLifecycle::FlushFailed(t!("appShell.storageUnavailable").to_string());
             cx.notify();
             return;
         };
@@ -941,10 +939,8 @@ impl AppShell {
             store_runtime.resume_after_failed_shutdown();
             self.controller
                 .update(cx, |controller, cx| controller.cancel_process_quit(cx));
-            self.lifecycle = AppShellLifecycle::FlushFailed(
-                "The application state is unavailable; pending changes cannot be captured."
-                    .to_string(),
-            );
+            self.lifecycle =
+                AppShellLifecycle::FlushFailed(t!("appShell.appStateUnavailable").to_string());
             cx.notify();
             return;
         };
@@ -1050,7 +1046,7 @@ impl AppShell {
             AppShellLifecycle::Recovery(RecoveryState {
                 data_directory: None,
                 category: "close_failed".to_string(),
-                message: "The window was not closed; retry loading or closing it.".to_string(),
+                message: t!("appShell.windowNotClosed").to_string(),
                 diagnostics_status: None,
             })
         };
@@ -1235,66 +1231,80 @@ impl AppShell {
                     )
                     .into_any_element()
             }
-            AppShellLifecycle::FlushFailed(message) => {
-                div()
-                    .size_full()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(rgb(0x101214))
-                    .text_color(rgb(0xe7e9ea))
-                    .child(
-                        div()
-                            .w(px(560.))
-                            .max_w_full()
-                            .p_6()
-                            .flex()
-                            .flex_col()
-                            .gap_3()
-                            .child(
-                                div()
-                                    .text_xl()
-                                    .child("ZzClawTerm could not save all changes"),
-                            )
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .text_color(rgb(0xaeb4b8))
-                                    .child(message.clone()),
-                            )
-                            .child(
-                                div().text_sm().text_color(rgb(0xd6a85f)).child(
-                                    "Force Quit will discard changes that could not be saved.",
+            AppShellLifecycle::FlushFailed(message) => div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(rgb(0x101214))
+                .text_color(rgb(0xe7e9ea))
+                .child(
+                    div()
+                        .w(px(560.))
+                        .max_w_full()
+                        .p_6()
+                        .flex()
+                        .flex_col()
+                        .gap_3()
+                        .child(
+                            div()
+                                .text_xl()
+                                .child(t!("appShell.saveChangesFailed").into_owned()),
+                        )
+                        .child(
+                            div()
+                                .text_sm()
+                                .text_color(rgb(0xaeb4b8))
+                                .child(message.clone()),
+                        )
+                        .child(
+                            div()
+                                .text_sm()
+                                .text_color(rgb(0xd6a85f))
+                                .child(t!("appShell.forceQuitWarning").into_owned()),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .gap_2()
+                                .child(
+                                    ZzClawButton::new(
+                                        "shutdown-retry",
+                                        t!("common.retry").into_owned(),
+                                    )
+                                    .variant(ZzClawButtonVariant::Primary)
+                                    .on_click(cx.listener(
+                                        |this, _, window, cx| {
+                                            this.retry_close(window, cx);
+                                        },
+                                    )),
+                                )
+                                .child(
+                                    ZzClawButton::new(
+                                        "shutdown-return",
+                                        t!("appShell.returnToApp").into_owned(),
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _, _, cx| {
+                                            this.return_to_app_after_flush_failure(cx);
+                                        },
+                                    )),
+                                )
+                                .child(
+                                    ZzClawButton::new(
+                                        "shutdown-force",
+                                        t!("appShell.forceQuit").into_owned(),
+                                    )
+                                    .variant(ZzClawButtonVariant::Danger)
+                                    .on_click(cx.listener(
+                                        |this, _, _, cx| {
+                                            this.quit_after_worker_shutdown(false, cx);
+                                        },
+                                    )),
                                 ),
-                            )
-                            .child(
-                                div()
-                                    .flex()
-                                    .gap_2()
-                                    .child(
-                                        ZzClawButton::new("shutdown-retry", "Retry")
-                                            .variant(ZzClawButtonVariant::Primary)
-                                            .on_click(cx.listener(|this, _, window, cx| {
-                                                this.retry_close(window, cx);
-                                            })),
-                                    )
-                                    .child(
-                                        ZzClawButton::new("shutdown-return", "Return to App")
-                                            .on_click(cx.listener(|this, _, _, cx| {
-                                                this.return_to_app_after_flush_failure(cx);
-                                            })),
-                                    )
-                                    .child(
-                                        ZzClawButton::new("shutdown-force", "Force Quit")
-                                            .variant(ZzClawButtonVariant::Danger)
-                                            .on_click(cx.listener(|this, _, _, cx| {
-                                                this.quit_after_worker_shutdown(false, cx);
-                                            })),
-                                    ),
-                            ),
-                    )
-                    .into_any_element()
-            }
+                        ),
+                )
+                .into_any_element(),
             AppShellLifecycle::Ready => div().size_full().into_any_element(),
         }
     }

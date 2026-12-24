@@ -86,7 +86,7 @@ pub(in crate::features) fn recent_terminal_output(output: &str, max_lines: usize
 pub(in crate::features) fn format_cloud_provider(provider: &str) -> String {
     match provider.trim() {
         "" => "Unknown".to_string(),
-        "local_directory" => "Local directory".to_string(),
+        "local_directory" => rust_i18n::t!("common.localDirectory").into_owned(),
         "webdav" => "WebDAV".to_string(),
         "s3" => "S3".to_string(),
         "gitee_snippet" => "Gitee snippet".to_string(),
@@ -100,7 +100,7 @@ pub(in crate::features) fn format_cloud_provider(provider: &str) -> String {
 
 pub(in crate::features) fn format_history_timestamp_ms(timestamp_ms: u64) -> String {
     if timestamp_ms == 0 {
-        return "never".to_string();
+        return rust_i18n::t!("settings.never").into_owned();
     }
     // Timestamps are UTC epoch milliseconds; render them as local wall-clock like the
     // terminal gutter formatter, otherwise sync rows display UTC and shift by the
@@ -251,26 +251,26 @@ pub(in crate::features) fn trim_terminal_output_to(output: &mut String, max_byte
 
 pub(in crate::features) fn format_last_used_ms(last_used_at_ms: Option<u64>) -> String {
     let Some(ms) = last_used_at_ms.filter(|value| *value > 0) else {
-        return "never".to_string();
+        return rust_i18n::t!("settings.never").into_owned();
     };
     let now_ms = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|duration| duration.as_millis() as u64)
         .unwrap_or(ms);
     if now_ms < ms {
-        return "just now".to_string();
+        return rust_i18n::t!("common.justNow").into_owned();
     }
     let secs = (now_ms - ms) / 1000;
     if secs < 60 {
-        "just now".to_string()
+        rust_i18n::t!("common.justNow").into_owned()
     } else if secs < 3600 {
-        format!("{}m ago", secs / 60)
+        rust_i18n::t!("common.minutesAgo", count = secs / 60).into_owned()
     } else if secs < 86_400 {
-        format!("{}h ago", secs / 3600)
+        rust_i18n::t!("common.hoursAgo", count = secs / 3600).into_owned()
     } else if secs < 86_400 * 30 {
-        format!("{}d ago", secs / 86_400)
+        rust_i18n::t!("common.daysAgo", count = secs / 86_400).into_owned()
     } else {
-        format!("{}mo ago", secs / (86_400 * 30))
+        rust_i18n::t!("common.monthsAgo", count = secs / (86_400 * 30)).into_owned()
     }
 }
 
@@ -287,7 +287,10 @@ mod tests {
 
     #[test]
     fn history_timestamp_is_local_wall_clock_not_utc() {
-        assert_eq!(format_history_timestamp_ms(0), "never");
+        assert_eq!(
+            format_history_timestamp_ms(0),
+            rust_i18n::t!("settings.never")
+        );
 
         let timestamp_ms = 1_600_000_000_000;
         let offset = time::UtcOffset::current_local_offset().unwrap_or(time::UtcOffset::UTC);

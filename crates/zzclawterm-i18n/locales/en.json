@@ -271,7 +271,17 @@
     "diagnosticsExported": "Diagnostics exported to %{path}",
     "diagnosticsExportFailed": "Diagnostics export failed: %{error}",
     "loadingData": "Loading ZzClawTerm data…",
-    "dataLoadFailed": "ZzClawTerm could not load its data"
+    "dataLoadFailed": "ZzClawTerm could not load its data",
+    "saveChangesFailed": "ZzClawTerm could not save all changes",
+    "forceQuitWarning": "Force Quit will discard changes that could not be saved.",
+    "returnToApp": "Return to App",
+    "forceQuit": "Force Quit",
+    "storageUnavailable": "The storage runtime is unavailable; pending changes cannot be verified.",
+    "appStateUnavailable": "The application state is unavailable; pending changes cannot be captured.",
+    "windowNotClosed": "The window was not closed; retry loading or closing it.",
+    "start": "START",
+    "probe": "Probe",
+    "configStore": "Config Store"
   },
   "documentEditor": {
     "fold": "Fold at cursor",
@@ -1151,7 +1161,13 @@
     "seconds": "seconds",
     "unknownWindowType": "Unknown window type",
     "weeks": "weeks",
-    "years": "years"
+    "years": "years",
+    "localDirectory": "Local directory",
+    "justNow": "Just now",
+    "minutesAgo": "%{count}m ago",
+    "hoursAgo": "%{count}h ago",
+    "daysAgo": "%{count}d ago",
+    "monthsAgo": "%{count}mo ago"
   },
   "connection": {
     "encoding": "Encoding",
@@ -2459,9 +2475,9 @@
     "tunnelRetrying": "Retrying",
     "tunnelOpen": "Open",
     "tunnelPreview": "Preview",
-    "tunnelPreviewDynamic": "SOCKS5 on %{bindHost}:%{listenPort}",
-    "tunnelPreviewLocal": "%{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
-    "tunnelPreviewRemote": "remote (%{bindHost}):%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewDynamic": "SOCKS on %{bindHost}:%{listenPort}",
+    "tunnelPreviewLocal": "Local %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
+    "tunnelPreviewRemote": "Remote %{bindHost}:%{listenPort} → %{targetHost}:%{targetPort}",
     "tunnelSectionDescription": "Manage port forwarding for a connection.",
     "tunnelTargetRequired": "Enter target host and port.",
     "tunnelType": "Tunnel Type",
@@ -3654,7 +3670,9 @@
     "selectingElectermBookmarksJSON": "selecting Electerm bookmarks JSON",
     "selectingZzClawTermSessionJSON": "selecting ZzClawTerm session JSON",
     "selectingMobaXtermSessionImportFile": "selecting MobaXterm session import file",
-    "selectAConnectionImportSource": "select a connection import source"
+    "selectAConnectionImportSource": "select a connection import source",
+    "connDirectory": "conn directory",
+    "localIndexedDb": "Local IndexedDB"
   },
   "secretUnlock": {
     "emptySecret": "(empty)",
@@ -3905,7 +3923,8 @@
     "textPlaceholder": "Enter text to send…",
     "title": "Command Send",
     "unavailable": "No active session available",
-    "unavailableDesc": "Switch to a connected serial, SSH, local terminal, or Telnet tab to send data."
+    "unavailableDesc": "Switch to a connected serial, SSH, local terminal, or Telnet tab to send data.",
+    "hexOffset": "OFFSET"
   },
   "sessionQuickSwitcher": {
     "active": "Active",
@@ -5658,7 +5677,8 @@
     "tempSsh": "Temporary SSH",
     "title": "Terminal Actions",
     "visibleGrid": "visible terminal grid",
-    "visibleScreen": "visible screen"
+    "visibleScreen": "visible screen",
+    "startLocal": "Start Local"
   },
   "translation": {
     "ali": "Alibaba",
@@ -6574,5 +6594,9 @@
     "selectingTrzszUploadFiles": "selecting trzsz upload files",
     "selectingZmodemUploadFiles": "selecting ZMODEM upload files…",
     "selectingZmodemDownloadFolder": "selecting ZMODEM download folder…"
+  },
+  "terminalStatus": {
+    "protectingOutputSkipped": "Protecting output · skipped characters: %{count}",
+    "renderRecovered": "render recovered"
   }
 }

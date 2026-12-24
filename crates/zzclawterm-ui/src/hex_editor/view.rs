@@ -14,6 +14,7 @@ pub struct ZzClawHexEditor {
     palette: ThemePalette,
     compact: bool,
     placeholder: Option<gpui::SharedString>,
+    offset_label: gpui::SharedString,
     labels: [gpui::SharedString; 7],
 }
 
@@ -35,6 +36,7 @@ impl ZzClawHexEditor {
             palette,
             compact: false,
             placeholder: None,
+            offset_label: "OFFSET".into(),
             labels: [
                 "Copy Hex".into(),
                 "Copy Compact Hex".into(),
@@ -60,6 +62,11 @@ impl ZzClawHexEditor {
 
     pub fn id(mut self, id: impl Into<gpui::SharedString>) -> Self {
         self.id = id.into();
+        self
+    }
+
+    pub fn offset_label(mut self, label: impl Into<gpui::SharedString>) -> Self {
+        self.offset_label = label.into();
         self
     }
 
@@ -186,7 +193,12 @@ impl RenderOnce for ZzClawHexEditor {
                         .border_b_1()
                         .border_color(rgb(palette.border))
                         .when(offset, |row| {
-                            row.child(div().w(px(72.)).flex_none().child("OFFSET"))
+                            row.child(
+                                div()
+                                    .w(px(72.))
+                                    .flex_none()
+                                    .child(self.offset_label.clone()),
+                            )
                         })
                         .child(
                             div()

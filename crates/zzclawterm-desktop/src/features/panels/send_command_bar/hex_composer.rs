@@ -10,6 +10,7 @@ impl ZzClawTermApp {
         state: &SendCommandBarViewState,
     ) -> gpui::AnyElement {
         ZzClawHexEditor::new(&state.send.hex, state.palette)
+            .offset_label(rust_i18n::t!("serialSend.hexOffset"))
             .id(state.send.tab_id.input_id("hex"))
             .compact(matches!(
                 state.density,
