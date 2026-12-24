@@ -87,17 +87,17 @@ pub(super) fn card(
                                         .gap_2()
                                         .child(
                                             div()
-                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(
+                                                    zzclawterm_ui::typography::UI_CAPTION_REMS,
+                                                )
                                                 .text_color(rgb(palette.text_muted))
                                                 .child("RAM"),
                                         )
                                         .child(
                                             div()
-                                                .font_family(
-                                                    zzclawterm_ui::presentation::gpui_code_font_family(
-                                                    ),
+                                                .text_size(
+                                                    zzclawterm_ui::typography::UI_COMPACT_REMS,
                                                 )
-                                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                                 .font_weight(FontWeight::MEDIUM)
                                                 .text_color(usage_color(
                                                     palette,
@@ -112,9 +112,6 @@ pub(super) fn card(
                                 ))
                                 .child(
                                     div()
-                                        .font_family(
-                                            zzclawterm_ui::presentation::gpui_code_font_family(),
-                                        )
                                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_muted))
                                         .child(format!(

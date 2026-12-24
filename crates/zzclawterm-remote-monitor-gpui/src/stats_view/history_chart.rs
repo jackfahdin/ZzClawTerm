@@ -5,7 +5,6 @@ use std::sync::Arc;
 use std::time::Duration;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLinePoint, ZzClawLineSeries};
-use zzclawterm_ui::presentation::gpui_code_font_family;
 
 const AXIS_WIDTH: f32 = 28.;
 
@@ -74,7 +73,6 @@ pub(super) fn percent_chart(
                 .text_color(rgb(palette.text_muted))
                 .child(
                     div()
-                        .font_family(gpui_code_font_family())
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                         .text_color(usage_color(palette, current.unwrap_or_default() / 100.))
@@ -114,7 +112,6 @@ pub(super) fn chart_frame(
         .flex()
         .flex_col()
         .justify_between()
-        .font_family(gpui_code_font_family())
         .text_right()
         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(palette.text_dimmed))

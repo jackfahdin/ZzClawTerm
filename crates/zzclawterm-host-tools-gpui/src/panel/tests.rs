@@ -854,7 +854,6 @@ fn panels_render_with_injected_appearance_without_an_application_entity() {
                             metrics: zzclawterm_ui::sizing::UiMetrics::new(density),
                             palette,
                             transparent_surface: rgb(palette.surface),
-                            code_font_family: "Consolas",
                         },
                         cx,
                     )

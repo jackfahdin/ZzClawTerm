@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px, rgb};
 use zzclawterm_ui::ZzClawCheckbox;
 
-use crate::features::{ZzClawTermApp, shell::gpui_code_font_family, text_inputs::TextInputSetup};
+use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{
     TransferNewFileState, TransferNewFolderState, TransferNewSymlinkState,
     TransferPermissionTarget, TransferSymlinkField,
@@ -258,7 +258,6 @@ impl ZzClawTermApp {
                     .child(t!("fileExplorer.octal"))
                     .child(
                         div()
-                            .font_family(gpui_code_font_family())
                             .text_color(rgb(palette.text))
                             .child(format_permissions_octal(mode)),
                     ),

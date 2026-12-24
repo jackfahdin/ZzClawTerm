@@ -1,7 +1,5 @@
 use super::{DockerLabels, docker_labels};
-use crate::features::{
-    ZzClawTermApp, formatting::docker_state_color, shell::gpui_code_font_family,
-};
+use crate::features::{ZzClawTermApp, formatting::docker_state_color};
 use crate::theme::ThemePalette;
 use crate::widgets::{small_button, status_pill};
 use gpui::{
@@ -411,7 +409,6 @@ fn docker_metric(
             div()
                 .min_w_0()
                 .whitespace_normal()
-                .font_family(gpui_code_font_family())
                 .text_sm()
                 .text_color(rgb(palette.text))
                 .child(value),
@@ -470,7 +467,6 @@ fn docker_detail_line(
                 .w_full()
                 .min_w_0()
                 .whitespace_normal()
-                .font_family(gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .line_height(gpui::rems(1.125))
                 .text_color(rgb(palette.text))

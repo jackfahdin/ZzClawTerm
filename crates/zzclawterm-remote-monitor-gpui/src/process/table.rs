@@ -245,7 +245,6 @@ where
                     .justify_between()
                     .gap_1()
                     .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                    .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                     .text_color(rgb(palette.text_muted))
                     .child(format!("PID {}", process.pid))
                     .child(
@@ -401,7 +400,6 @@ pub(crate) fn process_table_cell(
     // Tauri ProcessManager numeric columns are mono + right-aligned.
     div()
         .min_w_0()
-        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
         .text_xs()
         .when(numeric, |this| this.text_right())
         .text_color(color.unwrap_or_else(|| rgb(palette.text).into()))

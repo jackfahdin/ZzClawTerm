@@ -71,12 +71,6 @@ pub fn entry_cells(
             if column == FileBrowserSortColumn::Size {
                 cell = cell.justify_end();
             }
-            if matches!(
-                column,
-                FileBrowserSortColumn::Modified | FileBrowserSortColumn::Permissions
-            ) {
-                cell = cell.font_family(zzclawterm_ui::presentation::gpui_code_font_family());
-            }
             cell = cell.child(div().min_w_0().truncate().child(text));
         }
         cells.push(cell.into_any_element());

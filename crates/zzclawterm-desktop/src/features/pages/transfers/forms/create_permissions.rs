@@ -4,7 +4,7 @@ use gpui::{
 use rust_i18n::t;
 use zzclawterm_ui::ZzClawCheckbox;
 
-use crate::features::{ZzClawTermApp, shell::gpui_code_font_family};
+use crate::features::ZzClawTermApp;
 use crate::models::TransferPermissionTarget;
 use crate::theme::ThemePalette;
 
@@ -115,7 +115,6 @@ impl ZzClawTermApp {
                                     .py_1()
                                     .rounded_md()
                                     .bg(rgb(palette.surface_elevated))
-                                    .font_family(gpui_code_font_family())
                                     .text_color(rgb(palette.text))
                                     .debug_selector(|| "transfer-create-permissions-octal".into())
                                     .child(format_permissions_octal(mode)),

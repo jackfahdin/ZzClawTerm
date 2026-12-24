@@ -146,7 +146,6 @@ impl FileManagerWorkspace {
                 .px_1()
                 .rounded_sm()
                 .bg(rgb(palette.input_surface()))
-                .font_family(crate::features::shell::gpui_code_font_family())
                 .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
                     window.focus(&focus, cx)
                 })
@@ -188,7 +187,6 @@ impl FileManagerWorkspace {
                 .min_w_0()
                 .flex_1()
                 .flex()
-                .font_family(crate::features::shell::gpui_code_font_family())
                 .child(breadcrumb_row(
                     BreadcrumbRow {
                         prefix: format!("fm-{}", pane.as_str()),

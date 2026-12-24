@@ -157,7 +157,6 @@ pub(in crate::features::pages::transfers) fn transfer_browser_path_row(
                             .min_w_0()
                             .flex()
                             .items_center()
-                            .font_family(crate::features::shell::gpui_code_font_family())
                             .children(path_input),
                     )
                 })
@@ -717,64 +716,56 @@ fn transfer_browser_breadcrumb_row(
         metrics,
     } = presentation;
     let overflow_segments = all_segments.clone();
-    div()
-        .min_w_0()
-        .flex_1()
-        .flex()
-        .font_family(crate::features::shell::gpui_code_font_family())
-        .child(breadcrumb_row(
-            BreadcrumbRow {
-                prefix: "transfer-browser".into(),
-                palette,
-                display_path,
-                segments: all_segments
-                    .into_iter()
-                    .map(|segment| Breadcrumb {
-                        children_tooltip: t!(
-                            "fileExplorer.showChildDirectories",
-                            path = segment.path
-                        )
+    div().min_w_0().flex_1().flex().child(breadcrumb_row(
+        BreadcrumbRow {
+            prefix: "transfer-browser".into(),
+            palette,
+            display_path,
+            segments: all_segments
+                .into_iter()
+                .map(|segment| Breadcrumb {
+                    children_tooltip: t!("fileExplorer.showChildDirectories", path = segment.path)
                         .to_string(),
-                        id: segment.path.clone(),
-                        key: segment.path,
-                        label: segment.label,
-                    })
-                    .collect(),
-                expanded: expanded_children_path,
-                overflow_label,
-                width: available_width,
-                metrics,
-            },
-            |panel: &mut TransferPanel, _, window, cx| {
-                panel.with_app(cx, |app, cx| {
-                    app.begin_transfer_browser_path_edit(window, cx)
-                });
-            },
-            |panel, path, window, cx| {
-                panel.with_app(cx, |app, cx| {
-                    app.open_transfer_browser_directory(path, window, cx)
-                });
-            },
-            move |panel, action, event, window, cx| {
-                panel.with_app(cx, |app, cx| {
-                    window.focus(app.transfer.browser_view().focus, cx);
-                    match action {
-                        BreadcrumbMenu::Children(path, branch) => {
-                            app.open_transfer_browser_children_menu(path, branch, event, cx)
-                        }
-                        BreadcrumbMenu::Overflow(paths) => {
-                            let segments = overflow_segments
-                                .iter()
-                                .filter(|s| paths.contains(&s.path))
-                                .cloned()
-                                .collect();
-                            app.open_transfer_browser_breadcrumb_overflow(segments, event, cx);
-                        }
+                    id: segment.path.clone(),
+                    key: segment.path,
+                    label: segment.label,
+                })
+                .collect(),
+            expanded: expanded_children_path,
+            overflow_label,
+            width: available_width,
+            metrics,
+        },
+        |panel: &mut TransferPanel, _, window, cx| {
+            panel.with_app(cx, |app, cx| {
+                app.begin_transfer_browser_path_edit(window, cx)
+            });
+        },
+        |panel, path, window, cx| {
+            panel.with_app(cx, |app, cx| {
+                app.open_transfer_browser_directory(path, window, cx)
+            });
+        },
+        move |panel, action, event, window, cx| {
+            panel.with_app(cx, |app, cx| {
+                window.focus(app.transfer.browser_view().focus, cx);
+                match action {
+                    BreadcrumbMenu::Children(path, branch) => {
+                        app.open_transfer_browser_children_menu(path, branch, event, cx)
                     }
-                });
-            },
-            cx,
-        ))
+                    BreadcrumbMenu::Overflow(paths) => {
+                        let segments = overflow_segments
+                            .iter()
+                            .filter(|s| paths.contains(&s.path))
+                            .cloned()
+                            .collect();
+                        app.open_transfer_browser_breadcrumb_overflow(segments, event, cx);
+                    }
+                }
+            });
+        },
+        cx,
+    ))
 }
 
 struct TransferBrowserBreadcrumbRowPresentation {
@@ -1065,7 +1056,6 @@ fn transfer_browser_path_history_list(
                 .px_2()
                 .flex()
                 .items_center()
-                .font_family(crate::features::shell::gpui_code_font_family())
                 .text_size(px(metrics.font_size))
                 .line_height(px(metrics.line_height))
                 .text_color(if is_current {

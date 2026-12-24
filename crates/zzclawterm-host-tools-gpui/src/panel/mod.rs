@@ -127,7 +127,6 @@ pub struct HostToolsAppearance {
     pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: zzclawterm_ui::ThemePalette,
     pub transparent_surface: gpui::Rgba,
-    pub code_font_family: &'static str,
 }
 
 pub struct HostToolsPanel {
@@ -179,11 +178,6 @@ pub struct HostToolsPanel {
 }
 
 impl HostToolsPanel {
-    fn code_font_family(&self) -> &'static str {
-        self.chrome
-            .map_or("monospace", |chrome| chrome.code_font_family)
-    }
-
     fn confirmation_request(
         &self,
         pid: u32,

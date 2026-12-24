@@ -44,11 +44,8 @@ impl TransferBrowserColumnWidths {
         use FileBrowserSortColumn::{Group, Modified, Name, Owner, Permissions, Size};
         let rem = window.rem_size();
         let size = zzclawterm_ui::typography::UI_CAPTION_REMS.to_pixels(rem);
-        let measure = |text: String, code: bool| {
-            let mut run = window.text_style().to_run(text.len());
-            if code {
-                run.font.family = zzclawterm_ui::presentation::gpui_code_font_family().into();
-            }
+        let measure = |text: String| {
+            let run = window.text_style().to_run(text.len());
             window
                 .text_system()
                 .shape_line(text.into(), size, &[run], None)
@@ -60,11 +57,11 @@ impl TransferBrowserColumnWidths {
                 continue;
             }
             // Both headers reserve a 14px sort icon, gap, and divider.
-            let title = measure(header(column), false) + rem * 0.25 + px(16.);
+            let title = measure(header(column)) + rem * 0.25 + px(16.);
             let value = match column {
-                Modified => measure("2026/12/19 23:59".into(), true),
-                Size => measure("1023.9 GiB".into(), false),
-                Permissions => measure("0777".into(), true),
+                Modified => measure("2026/12/19 23:59".into()),
+                Size => measure("1023.9 GiB".into()),
+                Permissions => measure("0777".into()),
                 _ => px(0.),
             };
             self.set(

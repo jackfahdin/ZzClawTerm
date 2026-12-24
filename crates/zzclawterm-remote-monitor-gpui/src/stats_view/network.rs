@@ -17,7 +17,6 @@ use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::icons::mono_icon;
-use zzclawterm_ui::presentation::gpui_code_font_family;
 
 const NETWORK_INTERFACE_ROW_HEIGHT_PX: f32 = 24.;
 const NETWORK_INTERFACE_VISIBLE_ROWS: usize = 5;
@@ -120,7 +119,6 @@ fn network_metric(
         )
         .child(
             div()
-                .font_family(gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(color)
@@ -394,7 +392,6 @@ fn network_interface_row(
                 .w(px(72.))
                 .flex_none()
                 .text_right()
-                .font_family(gpui_code_font_family())
                 .text_color(rx_color)
                 .child(rate_text(
                     traffic.as_ref().map(|rate| rate.rx_bytes_per_sec),
@@ -405,7 +402,6 @@ fn network_interface_row(
                 .w(px(72.))
                 .flex_none()
                 .text_right()
-                .font_family(gpui_code_font_family())
                 .text_color(tx_color)
                 .child(rate_text(
                     traffic.as_ref().map(|rate| rate.tx_bytes_per_sec),

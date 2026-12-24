@@ -98,10 +98,9 @@ fn chip(
         .into_any_element()
 }
 
-fn badge(code_font_family: &'static str, label: impl Into<SharedString>, color: u32) -> AnyElement {
+fn badge(label: impl Into<SharedString>, color: u32) -> AnyElement {
     div()
         .flex_none()
-        .font_family(code_font_family)
         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .font_weight(FontWeight(600.))
         .text_color(rgb(color))
@@ -664,7 +663,6 @@ fn port_row(
             div()
                 .w(px(58.))
                 .flex_none()
-                .font_family(panel.code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_SUBTITLE_REMS)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(palette.text))
@@ -696,11 +694,7 @@ fn port_row(
                         .child(detail),
                 ),
         )
-        .child(badge(
-            panel.code_font_family(),
-            exposure_label,
-            exposure_color,
-        ))
+        .child(badge(exposure_label, exposure_color))
         .child(div().flex_none().child(port_menu(panel, &entry, cx)))
         .into_any_element();
     card(palette, selected, header, details)
@@ -929,7 +923,6 @@ fn service_row(
                 .child(
                     div()
                         .truncate()
-                        .font_family(panel.code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(rgb(palette.text))
@@ -1040,7 +1033,6 @@ fn logs_drawer(
                 .overflow_y_scrollbar()
                 .px_2()
                 .py_1()
-                .font_family(panel.code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.terminal_fg))
                 .children(if loading {
@@ -1076,10 +1068,6 @@ fn kv(palette: ThemePalette, label: String, value: impl IntoElement) -> AnyEleme
                 .child(value),
         )
         .into_any_element()
-}
-
-fn mono(code_font_family: &'static str, text: impl Into<SharedString>) -> gpui::Div {
-    div().font_family(code_font_family).child(text.into())
 }
 
 /// A list row and, when selected, its details. Flat like the Processes rows: a
@@ -1393,7 +1381,8 @@ fn port_details_block(panel: &HostToolsPanel, palette: ThemePalette) -> Option<A
         body.push(kv(
             palette,
             t!("hostTools.detailCommand").to_string(),
-            mono(panel.code_font_family(), command.clone())
+            div()
+                .child(command.clone())
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS),
         ));
     } else if loading {
@@ -1422,7 +1411,8 @@ fn port_details_block(panel: &HostToolsPanel, palette: ThemePalette) -> Option<A
                 .flex()
                 .flex_col()
                 .child(
-                    mono(panel.code_font_family(), format!("{shown}:{}", row.port))
+                    div()
+                        .child(format!("{shown}:{}", row.port))
                         .font_weight(FontWeight::SEMIBOLD),
                 )
                 .child(
@@ -1460,7 +1450,9 @@ fn service_details_block(
     let mut body = vec![kv(
         palette,
         t!("hostTools.sortName").to_string(),
-        mono(panel.code_font_family(), entry.name.clone()).font_weight(FontWeight::SEMIBOLD),
+        div()
+            .child(entry.name.clone())
+            .font_weight(FontWeight::SEMIBOLD),
     )];
     if !entry.description.is_empty() {
         body.push(kv(
@@ -1502,7 +1494,7 @@ fn service_details_block(
         body.push(kv(
             palette,
             t!("hostTools.detailDomain").to_string(),
-            mono(panel.code_font_family(), entry.scope.clone()),
+            div().child(entry.scope.clone()),
         ));
     }
 

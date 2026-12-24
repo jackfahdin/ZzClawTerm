@@ -8,7 +8,6 @@ use gpui::{
 use std::collections::HashSet;
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::icons::transfer_entry_icon;
-use zzclawterm_ui::presentation::gpui_code_font_family;
 use zzclawterm_ui::{ThemePalette, ZzClawHoverCard};
 
 pub struct EntryPresentation<'a> {
@@ -341,7 +340,6 @@ pub fn transfer_browser_entry_row<H: BrowserViewHost>(
                             )))
                             .min_w_0()
                             .flex_1()
-                            .font_family(gpui_code_font_family())
                             .on_mouse_down(
                                 MouseButton::Left,
                                 cx.listener(move |panel, event: &MouseDownEvent, window, cx| {
@@ -425,7 +423,6 @@ pub fn transfer_browser_entry_row<H: BrowserViewHost>(
                 .px_2()
                 .truncate()
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                .font_family(gpui_code_font_family())
                 .text_color(rgb(palette.text_muted))
                 .child(modified_display),
         )
@@ -447,7 +444,6 @@ pub fn transfer_browser_entry_row<H: BrowserViewHost>(
                 .px_2()
                 .truncate()
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                .font_family(gpui_code_font_family())
                 .text_color(rgb(palette.text_muted))
                 .child(permissions_display),
         )

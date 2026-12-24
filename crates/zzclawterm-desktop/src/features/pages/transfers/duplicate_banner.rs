@@ -195,7 +195,6 @@ impl Render for DuplicatePromptDialogContent {
                     .border_color(rgb(self.palette.border))
                     .px_2()
                     .py_1()
-                    .font_family(crate::features::shell::gpui_code_font_family())
                     .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(self.palette.text_muted))
                     .child(self.prompt.request.target_path.clone()),

@@ -190,7 +190,6 @@ impl ZzClawTermApp {
             metrics: self.effective_ui_metrics(),
             palette: chrome.palette,
             transparent_surface: chrome.transparent_surface,
-            code_font_family: crate::features::shell::gpui_code_font_family(),
         };
         for kind in HostToolPanels::ALL {
             let panel = self.host_tool_panels.entity(kind).clone();

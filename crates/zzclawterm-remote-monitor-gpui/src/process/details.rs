@@ -120,7 +120,6 @@ pub(crate) fn process_details(
                         )
                         .child(
                             div()
-                                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.text_dimmed))
                                 .whitespace_normal()
@@ -166,7 +165,6 @@ pub(crate) fn process_details(
                         .min_w_0()
                         .w_full()
                         .whitespace_normal()
-                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .line_height(gpui::rems(1.))
                         .text_color(rgb(palette.text_muted))
@@ -253,7 +251,6 @@ fn process_metric(
         )
         .child(
             div()
-                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(color)

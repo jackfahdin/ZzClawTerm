@@ -1700,7 +1700,12 @@ mod tests {
                 let measured = f32::from(
                     window
                         .text_system()
-                        .shape_line(label.into(), px(12.), &[run], None)
+                        .shape_line(
+                            label.into(),
+                            zzclawterm_ui::typography::UI_COMPACT_REMS.to_pixels(window.rem_size()),
+                            &[run],
+                            None,
+                        )
                         .width,
                 );
                 (measured.ceil() + 88.)

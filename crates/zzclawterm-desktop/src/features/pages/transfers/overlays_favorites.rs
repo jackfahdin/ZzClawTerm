@@ -67,7 +67,12 @@ impl ZzClawTermApp {
                 f32::from(
                     window
                         .text_system()
-                        .shape_line(label.into(), px(12.), &[run], None)
+                        .shape_line(
+                            label.into(),
+                            zzclawterm_ui::typography::UI_COMPACT_REMS.to_pixels(window.rem_size()),
+                            &[run],
+                            None,
+                        )
                         .width,
                 )
             })
@@ -77,7 +82,7 @@ impl ZzClawTermApp {
             f32::from(state.x),
             f32::from(state.y),
             menu_width,
-            42. + favorite_paths.len().max(1) as f32 * 32.,
+            10. + (favorite_paths.len().max(1) + 1) as f32 * f32::from(window.rem_size()) * 2.,
             viewport_w,
             viewport_h,
         );

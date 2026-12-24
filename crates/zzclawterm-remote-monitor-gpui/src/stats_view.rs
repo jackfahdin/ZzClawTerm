@@ -16,7 +16,7 @@ use zzclawterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuP
 use zzclawterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
 use zzclawterm_remote_ops::stats::{CpuCoreUsage, MemoryInfo};
 use zzclawterm_ui::plot::ZzClawRingGauge;
-use zzclawterm_ui::presentation::{gpui_code_font_family, resource_progress_bar};
+use zzclawterm_ui::presentation::resource_progress_bar;
 use zzclawterm_ui::{
     ZzClawButton, ZzClawButtonVariant, ZzClawInputState, ZzClawPopover, ZzClawPopoverAlign,
     ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSearchInput, ZzClawSelectState, ZzClawTooltip,
@@ -523,7 +523,6 @@ fn accelerator_summary_grid(
                         .mt_1()
                         .min_w_0()
                         .overflow_hidden()
-                        .font_family(gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(palette.text))
@@ -580,7 +579,6 @@ fn gpu_card(
                             div()
                                 .min_w_0()
                                 .overflow_hidden()
-                                .font_family(gpui_code_font_family())
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                 .text_color(rgb(palette.text))
@@ -684,7 +682,6 @@ fn npu_card(
                             div()
                                 .min_w_0()
                                 .overflow_hidden()
-                                .font_family(gpui_code_font_family())
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                 .text_color(rgb(palette.text))
@@ -807,7 +804,6 @@ fn accelerator_badge(
         })
         .px_1()
         .py(px(2.))
-        .font_family(gpui_code_font_family())
         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .font_weight(FontWeight::MEDIUM)
         .text_color(if primary {
@@ -858,7 +854,6 @@ fn accelerator_metric_bar(
                 )
                 .child(
                     div()
-                        .font_family(gpui_code_font_family())
                         .text_color(rgb(palette.text_muted))
                         .min_w_0()
                         .whitespace_normal()
@@ -1006,7 +1001,6 @@ fn accelerator_detail_grid(
                         .min_w_0()
                         .w_full()
                         .whitespace_normal()
-                        .font_family(gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text))
                         .child(value),
@@ -1177,7 +1171,6 @@ fn accelerator_process_row(
                         .flex_wrap()
                         .justify_between()
                         .gap_x_2()
-                        .font_family(gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(meta)
@@ -1691,7 +1684,6 @@ fn resource_info_cell(
         )
         .child(
             div()
-                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight(600.))
                 .text_color(rgb(palette.text))
@@ -1726,7 +1718,6 @@ fn resource_ring_gauge(
         )
         .child(
             div()
-                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(usage_color(palette, ratio))
@@ -1750,7 +1741,6 @@ fn resource_load_badge(
         .text_center()
         .child(
             div()
-                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(rgb(palette.text))
@@ -1784,7 +1774,6 @@ fn resource_metric_chip(
         )
         .child(
             div()
-                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(value),
@@ -1891,12 +1880,7 @@ fn memory_details(palette: zzclawterm_ui::ThemePalette, memory: &MemoryInfo) -> 
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(label)
-                .child(
-                    div()
-                        .font_family(gpui_code_font_family())
-                        .text_right()
-                        .child(value),
-                )
+                .child(div().text_right().child(value))
         }))
         .child(
             div()
@@ -1913,12 +1897,7 @@ fn memory_details(palette: zzclawterm_ui::ThemePalette, memory: &MemoryInfo) -> 
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("resourceMonitor.memorySwap").to_string())
-                        .child(
-                            div()
-                                .font_family(gpui_code_font_family())
-                                .text_right()
-                                .child(memory_swap_value(memory)),
-                        ),
+                        .child(div().text_right().child(memory_swap_value(memory))),
                 )
                 .when_some(
                     memory
@@ -1943,7 +1922,6 @@ fn cpu_core_row(palette: zzclawterm_ui::ThemePalette, index: u32, usage: f64) ->
             div()
                 .w(gpui::rems(2.75))
                 .text_right()
-                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(format!("cpu{index}")),
@@ -1959,7 +1937,6 @@ fn cpu_core_row(palette: zzclawterm_ui::ThemePalette, index: u32, usage: f64) ->
             div()
                 .w(gpui::rems(3.))
                 .text_right()
-                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(format!("{usage:.1}%")),

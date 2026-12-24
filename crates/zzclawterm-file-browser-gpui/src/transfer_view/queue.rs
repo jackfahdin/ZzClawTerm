@@ -7,7 +7,7 @@ use gpui::{
 };
 use rust_i18n::t;
 use std::time::Duration;
-use zzclawterm_ui::presentation::{gpui_code_font_family, panel_header_with_actions_with_metrics};
+use zzclawterm_ui::presentation::panel_header_with_actions_with_metrics;
 use zzclawterm_ui::sizing::UiMetrics;
 use zzclawterm_ui::{ThemePalette, ZzClawScrollable, ZzClawTooltip};
 
@@ -144,9 +144,6 @@ pub fn transfer_job_row<H: TransferQueueHost>(
                         .flex_none()
                         .min_w(px(68.))
                         .whitespace_nowrap()
-                        .when(job.status == QueueStatus::Running, |this| {
-                            this.font_family(zzclawterm_ui::presentation::gpui_code_font_family())
-                        })
                         .text_align(gpui::TextAlign::Right)
                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .line_height(gpui::relative(1.35))
@@ -331,7 +328,6 @@ pub fn transfer_queue_shell<H: TransferQueueHost>(
                         .min_w_0()
                         .flex_1()
                         .truncate()
-                        .font_family(gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .cursor_pointer()

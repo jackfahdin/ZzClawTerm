@@ -13,7 +13,6 @@ use super::{
 use crate::actions::RemoteMonitorAction;
 use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
-use zzclawterm_ui::presentation::gpui_code_font_family;
 
 pub(super) fn card(
     palette: ThemePalette,
@@ -102,7 +101,6 @@ pub(super) fn card(
                                         )
                                         .child(
                                             div()
-                                                .font_family(gpui_code_font_family())
                                                 .text_size(
                                                     zzclawterm_ui::typography::UI_COMPACT_REMS,
                                                 )
@@ -121,9 +119,6 @@ pub(super) fn card(
                                 .child(
                                     div()
                                         .text_right()
-                                        .font_family(
-                                            zzclawterm_ui::presentation::gpui_code_font_family(),
-                                        )
                                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_dimmed))
                                         .child(if cpu_usage.is_some() {

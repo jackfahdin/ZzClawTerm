@@ -189,7 +189,6 @@ impl ZzClawTermApp {
                                     .bg(rgb(palette.input))
                                     .px_3()
                                     .py_2()
-                                    .font_family(crate::features::shell::gpui_code_font_family())
                                     .text_xs()
                                     .text_color(rgb(palette.text_muted))
                                     .child(truncate_preview(&prompt.remote_path, 120)),

@@ -126,7 +126,7 @@ impl ZzClawTermApp {
         let narrow_left = compact_layout && self.shell.viewport_size().0 < 1024.;
         let narrow_right = compact_layout && self.shell.viewport_size().0 < 768.;
         let header_status_visible = self.settings.summary().ui_header_status_visible;
-        let header_status = self.header_status_content(cx);
+        let header_status = self.header_status_content(window, cx);
         let integrated_tabs = self.workspace_title_tabs_integrated();
         let dense = self.workspace_focus_active()
             || self.workspace_layout_mode()
@@ -439,7 +439,6 @@ impl ZzClawTermApp {
                         .flex()
                         .flex_col()
                         .gap(px(2.))
-                        .font_family("monospace")
                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .child(
                             div()
@@ -495,8 +494,8 @@ impl ZzClawTermApp {
                                 .hover(|this| this.bg(rgb(palette.hover)))
                                 .child(svg().size(px(10.)).path("icons/chevron-up.svg"))
                                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    this.cycle_header_hardware_page(previous_mode, -1, cx);
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.cycle_header_hardware_page(window, previous_mode, -1, cx);
                                 })),
                         )
                         .child(
@@ -515,8 +514,8 @@ impl ZzClawTermApp {
                                 .hover(|this| this.bg(rgb(palette.hover)))
                                 .child(svg().size(px(10.)).path("icons/chevron-down.svg"))
                                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    this.cycle_header_hardware_page(next_mode, 1, cx);
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.cycle_header_hardware_page(window, next_mode, 1, cx);
                                 })),
                         ),
                 );
@@ -597,7 +596,7 @@ impl ZzClawTermApp {
             .into_any_element()
     }
 
-    fn header_status_content(&self, cx: &gpui::App) -> HeaderStatusContent {
+    fn header_status_content(&self, window: &Window, cx: &gpui::App) -> HeaderStatusContent {
         let mode = self.session_toolbar_context().effective_mode();
         match mode {
             HeaderStatusMode::Session => self.header_session_content(cx),
@@ -608,8 +607,8 @@ impl ZzClawTermApp {
             HeaderStatusMode::Resources | HeaderStatusMode::Host => {
                 self.remote_stats_header_content(mode)
             }
-            HeaderStatusMode::Gpu => self.gpu_header_content(),
-            HeaderStatusMode::Npu => self.npu_header_content(),
+            HeaderStatusMode::Gpu => self.gpu_header_content(window),
+            HeaderStatusMode::Npu => self.npu_header_content(window),
         }
     }
 
@@ -665,7 +664,7 @@ impl ZzClawTermApp {
         self.session.active_has_inspectable_host()
     }
 
-    fn gpu_header_content(&self) -> HeaderStatusContent {
+    fn gpu_header_content(&self, window: &Window) -> HeaderStatusContent {
         let icon = header_status_mode_icon(HeaderStatusMode::Gpu);
         let fallback = |label| HeaderStatusContent::simple(icon, label);
         if !self.header_status_has_host() {
@@ -697,10 +696,10 @@ impl ZzClawTermApp {
             })
             .collect::<Vec<_>>();
         cards.sort_by_key(|card| card.index.parse::<u32>().unwrap_or(u32::MAX));
-        self.paginate_header_hardware(HeaderStatusMode::Gpu, icon, cards)
+        self.paginate_header_hardware(window, HeaderStatusMode::Gpu, icon, cards)
     }
 
-    fn npu_header_content(&self) -> HeaderStatusContent {
+    fn npu_header_content(&self, window: &Window) -> HeaderStatusContent {
         let icon = header_status_mode_icon(HeaderStatusMode::Npu);
         let fallback = |label| HeaderStatusContent::simple(icon, label);
         if !self.header_status_has_host() {
@@ -736,7 +735,7 @@ impl ZzClawTermApp {
             })
             .collect::<Vec<_>>();
         cards.sort_by_key(|card| card.index.parse::<u32>().unwrap_or(u32::MAX));
-        self.paginate_header_hardware(HeaderStatusMode::Npu, icon, cards)
+        self.paginate_header_hardware(window, HeaderStatusMode::Npu, icon, cards)
     }
 
     fn remote_stats_header_content(&self, mode: HeaderStatusMode) -> HeaderStatusContent {
@@ -841,11 +840,24 @@ impl ZzClawTermApp {
 
     fn paginate_header_hardware(
         &self,
+        window: &Window,
         mode: HeaderStatusMode,
         icon: IconDef,
         cards: Vec<HeaderHardwareCard>,
     ) -> HeaderStatusContent {
-        let limit = hardware_card_limit(self.shell.viewport_size().0, &cards);
+        let size = zzclawterm_ui::typography::UI_MICRO_REMS.to_pixels(window.rem_size());
+        let font = self.gpui_ui_font().font();
+        let limit = hardware_card_limit(self.shell.viewport_size().0, &cards, |label| {
+            let mut run = window.text_style().to_run(label.len());
+            run.font = font.clone();
+            f32::from(
+                window
+                    .text_system()
+                    .shape_line(label.to_owned().into(), size, &[run], None)
+                    .width,
+            )
+            .ceil()
+        });
         let total = cards.len();
         let page_count = total.div_ceil(limit).max(1);
         let page = self
@@ -881,6 +893,7 @@ impl ZzClawTermApp {
 
     fn cycle_header_hardware_page(
         &mut self,
+        window: &Window,
         mode: HeaderStatusMode,
         delta: i32,
         cx: &mut Context<Self>,
@@ -888,8 +901,8 @@ impl ZzClawTermApp {
         // Use the same content-aware capacity as rendering so navigation
         // never disagrees with the number of pages on screen.
         let page_count = match mode {
-            HeaderStatusMode::Gpu => self.gpu_header_content(),
-            HeaderStatusMode::Npu => self.npu_header_content(),
+            HeaderStatusMode::Gpu => self.gpu_header_content(window),
+            HeaderStatusMode::Npu => self.npu_header_content(window),
             _ => return,
         }
         .hardware
@@ -1156,7 +1169,11 @@ fn format_memory_mb_compact(used: u64, total: u64) -> String {
     }
 }
 
-fn hardware_card_limit(width: f32, cards: &[HeaderHardwareCard]) -> usize {
+fn hardware_card_limit(
+    width: f32,
+    cards: &[HeaderHardwareCard],
+    measure: impl Fn(&str) -> f32,
+) -> usize {
     let viewport_limit = if width >= 1180. {
         4
     } else if width >= 920. {
@@ -1167,15 +1184,12 @@ fn hardware_card_limit(width: f32, cards: &[HeaderHardwareCard]) -> usize {
         1
     };
 
-    // Card labels use 10px monospace text. Reserve a conservative 7px
-    // per character, plus the index, progress bar, and their gaps.
-    // Use the longest label across *all* cards to keep page sizes stable.
-    let longest_label = cards
+    // The widest label on any page sets the capacity, even with a proportional UI font.
+    let label_width = cards
         .iter()
-        .map(|card| card.memory_text.chars().count())
-        .max()
-        .unwrap_or(0);
-    let card_width = (52. + longest_label as f32 * 7.).max(92.);
+        .map(|card| measure(&card.memory_text))
+        .fold(measure("100%"), f32::max);
+    let card_width = (52. + label_width).max(92.);
 
     // The center status is capped at 680px and shares the title bar with
     // menus and window controls. Leave room for those and the card pager.
@@ -1380,17 +1394,22 @@ mod tests {
             })
             .collect::<Vec<_>>();
 
-        assert_eq!(hardware_card_limit(699., &cards), 1);
-        assert_eq!(hardware_card_limit(700., &cards), 2);
-        assert_eq!(hardware_card_limit(920., &cards), 3);
-        assert_eq!(hardware_card_limit(1180., &cards), 3);
-        assert_eq!(hardware_card_limit(1400., &cards), 4);
+        let measure = |label: &str| label.len() as f32 * 7.;
+        assert_eq!(
+            hardware_card_limit(920., &cards, |label| measure(label) * 1.5),
+            2
+        );
+        assert_eq!(hardware_card_limit(699., &cards, measure), 1);
+        assert_eq!(hardware_card_limit(700., &cards, measure), 2);
+        assert_eq!(hardware_card_limit(920., &cards, measure), 3);
+        assert_eq!(hardware_card_limit(1180., &cards, measure), 3);
+        assert_eq!(hardware_card_limit(1400., &cards, measure), 4);
 
         // A longer label on a later page must reduce the capacity of all
         // pages, not change the layout only when navigating to that card.
         cards[3].memory_text = "123456GiB/123456GiB".to_string();
-        assert_eq!(hardware_card_limit(920., &cards), 2);
-        assert_eq!(hardware_card_limit(1400., &cards), 3);
+        assert_eq!(hardware_card_limit(920., &cards, measure), 2);
+        assert_eq!(hardware_card_limit(1400., &cards, measure), 3);
     }
 
     #[test]

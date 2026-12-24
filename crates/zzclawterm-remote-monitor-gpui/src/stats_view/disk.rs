@@ -131,7 +131,6 @@ fn resource_disk_row(
                     div()
                         .min_w_0()
                         .flex_1()
-                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(palette.text))
@@ -140,7 +139,6 @@ fn resource_disk_row(
                 )
                 .child(
                     div()
-                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(usage_color(palette, ratio))
@@ -156,7 +154,6 @@ fn resource_disk_row(
                 .gap_y_1()
                 .child(
                     div()
-                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(format_resource_bytes(total)),
