@@ -5065,7 +5065,9 @@
     "restoredWorkspacePaneLayout": "已還原工作區窗格版面",
     "restoreSkippedMissingConnection": "還原時略過缺少的連線 %{id}",
     "restoreSkippedUnsupportedTab": "還原時略過不支援的分頁 %{title}（%{kind}）",
-    "restorePaneLayoutFailed": "無法還原窗格版面：%{error}"
+    "restorePaneLayoutFailed": "無法還原窗格版面：%{error}",
+    "selectingCertificateFile": "正在選擇證書檔案",
+    "selectingPrivateKeyFile": "正在選擇私鑰檔案"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "所選 SSH Agent 登入身分無法使用或無效",
@@ -6537,5 +6539,16 @@
     "authorizationRequired": "Podman 需要 sudo 授權。",
     "composeUnsupported": "目前版本暫不支援 Podman Compose。",
     "unavailable": "無法使用"
+  },
+  "pathPicker": {
+    "defaultDownloadDirectory": "選擇預設下載目錄",
+    "recordingDirectory": "選擇錄製目錄",
+    "defaultEditorExecutable": "選擇預設編輯器執行檔",
+    "downloadDirectory": "選擇下載目錄",
+    "encryptedSnapshot": "選擇加密的 .zz 快照",
+    "selectingDefaultDownloadDirectory": "正在選擇默認下載檔案夾",
+    "selectingRecordingDirectory": "正在選擇錄制檔案夾",
+    "selectingDefaultEditor": "正在選擇默認編輯器",
+    "selectingDownloadDirectory": "正在選擇下載檔案夾"
   }
 }

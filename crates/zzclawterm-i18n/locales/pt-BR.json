@@ -5065,7 +5065,9 @@
     "restoredWorkspacePaneLayout": "Layout dos painéis do espaço de trabalho restaurado",
     "restoreSkippedMissingConnection": "Conexão ausente %{id} ignorada na restauração",
     "restoreSkippedUnsupportedTab": "Aba não suportada %{title} (%{kind}) ignorada na restauração",
-    "restorePaneLayoutFailed": "Não foi possível restaurar o layout dos painéis: %{error}"
+    "restorePaneLayoutFailed": "Não foi possível restaurar o layout dos painéis: %{error}",
+    "selectingCertificateFile": "Selecionando o arquivo de certificado",
+    "selectingPrivateKeyFile": "Selecionando o arquivo de chave privada"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "As identidades de login do SSH Agent selecionadas estão indisponíveis ou são inválidas",
@@ -6537,5 +6539,16 @@
     "authorizationRequired": "O Podman requer autorização sudo.",
     "composeUnsupported": "Podman Compose não é compatível com esta versão.",
     "unavailable": "Indisponível"
+  },
+  "pathPicker": {
+    "defaultDownloadDirectory": "Selecionar pasta de download padrão",
+    "recordingDirectory": "Selecionar pasta de gravações",
+    "defaultEditorExecutable": "Selecionar executável do editor padrão",
+    "downloadDirectory": "Selecionar pasta de download",
+    "encryptedSnapshot": "Selecionar backup .zz criptografado",
+    "selectingDefaultDownloadDirectory": "Selecionando a pasta de download padrão",
+    "selectingRecordingDirectory": "Selecionando a pasta de gravações",
+    "selectingDefaultEditor": "Selecionando o editor padrão",
+    "selectingDownloadDirectory": "Selecionando a pasta de download"
   }
 }

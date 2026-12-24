@@ -2,7 +2,7 @@ use crate::features::ZzClawTermApp;
 use crate::features::session::UploadBatchDuplicateResolver;
 use crate::features::transfers::FileTransferSession;
 use crate::models::{TransferPathPromptKind, TransferPathPromptResult};
-use gpui::{Context, PathPromptOptions, SharedString, Window};
+use gpui::{Context, PathPromptOptions, Window};
 use rust_i18n::t;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -49,11 +49,11 @@ impl ZzClawTermApp {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some(SharedString::from("Select default download directory")),
+            prompt: Some(t!("pathPicker.defaultDownloadDirectory").into()),
         };
         let receiver = cx.prompt_for_paths(options);
         self.shell
-            .set_status("selecting default download directory".to_string());
+            .set_status(t!("pathPicker.selectingDefaultDownloadDirectory"));
         cx.spawn(async move |this, cx| {
             let path = match receiver.await {
                 Ok(Ok(Some(paths))) => paths.into_iter().next(),
@@ -81,11 +81,11 @@ impl ZzClawTermApp {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some(SharedString::from("Select recording directory")),
+            prompt: Some(t!("pathPicker.recordingDirectory").into()),
         };
         let receiver = cx.prompt_for_paths(options);
         self.shell
-            .set_status("selecting recording directory".to_string());
+            .set_status(t!("pathPicker.selectingRecordingDirectory"));
         cx.spawn(async move |this, cx| {
             let path = match receiver.await {
                 Ok(Ok(Some(paths))) => paths.into_iter().next(),
@@ -116,11 +116,11 @@ impl ZzClawTermApp {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some(SharedString::from("Select default editor executable")),
+            prompt: Some(t!("pathPicker.defaultEditorExecutable").into()),
         };
         let receiver = cx.prompt_for_paths(options);
         self.shell
-            .set_status("selecting default editor".to_string());
+            .set_status(t!("pathPicker.selectingDefaultEditor"));
         cx.spawn(async move |this, cx| {
             let path = match receiver.await {
                 Ok(Ok(Some(paths))) => paths.into_iter().next(),
@@ -243,7 +243,7 @@ impl ZzClawTermApp {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some(SharedString::from("Select download directory")),
+            prompt: Some(t!("pathPicker.downloadDirectory").into()),
         };
         if !self
             .transfer
@@ -258,7 +258,7 @@ impl ZzClawTermApp {
         }
         let receiver = cx.prompt_for_paths(options);
         self.shell
-            .set_status("selecting download directory".to_string());
+            .set_status(t!("pathPicker.selectingDownloadDirectory"));
         cx.spawn(async move |this, cx| {
             let result = match receiver.await {
                 Ok(Ok(Some(paths))) => {
@@ -1199,6 +1199,7 @@ mod tests {
         input_id: &str,
         tab: SettingsTab,
         directories: bool,
+        label: &str,
         prompt: fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>),
         value: fn(&AppSettingsSummary) -> &str,
     ) {
@@ -1234,6 +1235,7 @@ mod tests {
             cx.update_entity(&app, prompt);
             assert!(cx.did_prompt_for_paths());
             cx.simulate_path_prompt_response(|options| {
+                assert_eq!(options.prompt.as_deref(), Some(label));
                 assert_eq!(options.directories, directories);
                 assert_eq!(options.files, !directories);
                 assert!(!options.multiple);
@@ -1257,6 +1259,7 @@ mod tests {
             "settings.transfer.download-path",
             SettingsTab::Transfer,
             true,
+            &rust_i18n::t!("pathPicker.defaultDownloadDirectory"),
             ZzClawTermApp::prompt_transfer_download_path_setting,
             |summary| &summary.transfer_download_path,
         );
@@ -1268,6 +1271,7 @@ mod tests {
             "settings.recording.path",
             SettingsTab::TerminalGeneral,
             true,
+            &rust_i18n::t!("pathPicker.recordingDirectory"),
             ZzClawTermApp::prompt_recording_path_setting,
             |summary| &summary.recording_path,
         );
@@ -1279,6 +1283,7 @@ mod tests {
             "settings.transfer.default-editor",
             SettingsTab::Transfer,
             false,
+            &rust_i18n::t!("pathPicker.defaultEditorExecutable"),
             ZzClawTermApp::prompt_transfer_default_editor_setting,
             |summary| &summary.transfer_default_editor,
         );

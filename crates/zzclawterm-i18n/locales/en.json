@@ -5065,7 +5065,9 @@
     "restoredWorkspacePaneLayout": "Restored workspace pane layout",
     "restoreSkippedMissingConnection": "Restore skipped missing connection %{id}",
     "restoreSkippedUnsupportedTab": "Restore skipped unsupported tab %{title} (%{kind})",
-    "restorePaneLayoutFailed": "Could not restore pane layout: %{error}"
+    "restorePaneLayoutFailed": "Could not restore pane layout: %{error}",
+    "selectingCertificateFile": "selecting certificate file",
+    "selectingPrivateKeyFile": "selecting private key file"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "Selected SSH Agent login identities are unavailable or invalid",
@@ -6537,5 +6539,16 @@
     "authorizationRequired": "Podman requires sudo authorization.",
     "composeUnsupported": "Podman Compose is not supported in this version.",
     "unavailable": "Unavailable"
+  },
+  "pathPicker": {
+    "defaultDownloadDirectory": "Select default download directory",
+    "recordingDirectory": "Select recording directory",
+    "defaultEditorExecutable": "Select default editor executable",
+    "downloadDirectory": "Select download directory",
+    "encryptedSnapshot": "Select encrypted .zz snapshot",
+    "selectingDefaultDownloadDirectory": "selecting default download directory",
+    "selectingRecordingDirectory": "selecting recording directory",
+    "selectingDefaultEditor": "selecting default editor",
+    "selectingDownloadDirectory": "selecting download directory"
   }
 }

@@ -8,7 +8,7 @@ use crate::models::{
     TranslationSecretDraft,
 };
 use gpui::{
-    AnyElement, Context, FontWeight, KeyDownEvent, PathPromptOptions, SharedString, Window, div,
+    AnyElement, Context, FontWeight, KeyDownEvent, PathPromptOptions, Window, div,
     prelude::*, rgb,
 };
 use rust_i18n::t;
@@ -454,7 +454,7 @@ impl ZzClawTermApp {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some(SharedString::from("Select encrypted .zz snapshot")),
+            prompt: Some(t!("pathPicker.encryptedSnapshot").into()),
         };
         let receiver = cx.prompt_for_paths(options);
         let origin = window.window_handle();

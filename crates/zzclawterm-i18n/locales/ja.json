@@ -5065,7 +5065,9 @@
     "restoredWorkspacePaneLayout": "ワークスペースのペインレイアウトを復元しました",
     "restoreSkippedMissingConnection": "復元時に接続 %{id} が見つからないためスキップしました",
     "restoreSkippedUnsupportedTab": "復元時に未対応のタブ %{title}（%{kind}）をスキップしました",
-    "restorePaneLayoutFailed": "ペインレイアウトを復元できませんでした: %{error}"
+    "restorePaneLayoutFailed": "ペインレイアウトを復元できませんでした: %{error}",
+    "selectingCertificateFile": "証明書ファイルを選択中",
+    "selectingPrivateKeyFile": "秘密鍵ファイルを選択中"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "選択した SSH Agent のログイン用の鍵が利用できないか無効です",
@@ -6537,5 +6539,16 @@
     "authorizationRequired": "Podman には sudo 認証が必要です。",
     "composeUnsupported": "このバージョンでは Podman Compose は未対応です。",
     "unavailable": "利用不可"
+  },
+  "pathPicker": {
+    "defaultDownloadDirectory": "既定のダウンロードフォルダーを選択",
+    "recordingDirectory": "録画フォルダーを選択",
+    "defaultEditorExecutable": "既定のエディターの実行ファイルを選択",
+    "downloadDirectory": "ダウンロードフォルダーを選択",
+    "encryptedSnapshot": "暗号化された .zz スナップショットを選択",
+    "selectingDefaultDownloadDirectory": "既定のダウンロードフォルダーを選択中",
+    "selectingRecordingDirectory": "録画フォルダーを選択中",
+    "selectingDefaultEditor": "既定のエディターを選択中",
+    "selectingDownloadDirectory": "ダウンロードフォルダーを選択中"
   }
 }

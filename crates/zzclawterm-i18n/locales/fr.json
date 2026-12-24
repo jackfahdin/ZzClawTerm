@@ -5065,7 +5065,9 @@
     "restoredWorkspacePaneLayout": "Disposition des volets de l'espace de travail restaurée",
     "restoreSkippedMissingConnection": "Connexion manquante %{id} ignorée lors de la restauration",
     "restoreSkippedUnsupportedTab": "Onglet non pris en charge %{title} (%{kind}) ignoré lors de la restauration",
-    "restorePaneLayoutFailed": "Impossible de restaurer la disposition des volets : %{error}"
+    "restorePaneLayoutFailed": "Impossible de restaurer la disposition des volets : %{error}",
+    "selectingCertificateFile": "Sélection du fichier de certificat",
+    "selectingPrivateKeyFile": "Sélection du fichier de clé privée"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "Les identités de connexion SSH Agent sélectionnées sont indisponibles ou invalides",
@@ -6537,5 +6539,16 @@
     "authorizationRequired": "Podman nécessite une autorisation sudo.",
     "composeUnsupported": "Podman Compose n’est pas pris en charge dans cette version.",
     "unavailable": "Indisponible"
+  },
+  "pathPicker": {
+    "defaultDownloadDirectory": "Sélectionner le dossier de téléchargement par défaut",
+    "recordingDirectory": "Sélectionner le dossier des enregistrements",
+    "defaultEditorExecutable": "Sélectionner l’exécutable de l’éditeur par défaut",
+    "downloadDirectory": "Sélectionner le dossier de téléchargement",
+    "encryptedSnapshot": "Sélectionner un instantané .zz chiffré",
+    "selectingDefaultDownloadDirectory": "Sélection du dossier de téléchargement par défaut",
+    "selectingRecordingDirectory": "Sélection du dossier d’enregistrement",
+    "selectingDefaultEditor": "Sélection de l’éditeur par défaut",
+    "selectingDownloadDirectory": "Sélection du dossier de téléchargement"
   }
 }

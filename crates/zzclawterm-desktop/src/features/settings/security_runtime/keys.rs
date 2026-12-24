@@ -823,16 +823,16 @@ impl ZzClawTermApp {
             directories: false,
             multiple: false,
             prompt: Some(SharedString::from(if is_cert {
-                "Select certificate file"
+                t!("settings.selectCertFileTitle")
             } else {
-                "Select private key file"
+                t!("settings.selectKeyFileTitle")
             })),
         };
         let receiver = cx.prompt_for_paths(options);
         self.security.set_status(if is_cert {
-            "selecting certificate file"
+            t!("settings.selectingCertificateFile")
         } else {
-            "selecting private key file"
+            t!("settings.selectingPrivateKeyFile")
         });
         cx.spawn(async move |this, cx| {
             let selected = match receiver.await {
