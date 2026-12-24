@@ -295,7 +295,10 @@
     "tabAfter": "moved tab after %{target}",
     "tabBefore": "moved tab before %{target}",
     "horizontal": "Horizontal",
-    "vertical": "Vertical"
+    "vertical": "Vertical",
+    "closeSaveError": "Could not save before closing: %{error}",
+    "retrySaveBeforeClose": "Storage is available again. Retry saving before closing ZzClawTerm.",
+    "storeQueueError": "Storage request was not queued: %{error}"
   },
   "documentEditor": {
     "fold": "Fold at cursor",
@@ -6045,7 +6048,9 @@
     "nativeEndedUnexpectedly": "The remote session ended unexpectedly.",
     "nativeDisconnectedReason": "The remote session was disconnected (reason %{code}).",
     "nativeEndedReason": "The remote session ended (reason %{code}).",
-    "sessionTerminated": "RDP session terminated"
+    "sessionTerminated": "RDP session terminated",
+    "runtimeGone": "The remote desktop runtime is no longer available for this tab.",
+    "disconnecting": "Disconnecting Remote Desktop session…"
   },
   "updater": {
     "packageAuthorizing": "Waiting for system authorization or installing the update…",
@@ -7328,7 +7333,13 @@
     "zmodemCompleteFileS": "ZMODEM %{dir} complete (%{file_count} file(s)) [%{session_id}]",
     "zmodemFailed": "ZMODEM failed: %{reason}",
     "bytes": "%{bytes_transferred} bytes",
-    "transferring": "Transferring %{file_name}"
+    "transferring": "Transferring %{file_name}",
+    "duplicateAndRunCommandOpened": "duplicate and run command opened",
+    "multiplexAndRunCommandOpened": "multiplex and run command opened",
+    "duplicateAndRunCommandCancelled": "duplicate and run command cancelled",
+    "multiplexAndRunCommandCancelled": "multiplex and run command cancelled",
+    "systemShell": "system shell",
+    "shellLocation": "%{shell} in %{directory}"
   },
   "runtimeStatus": {
     "remoteDesktopResourcesExhausted": "Remote desktop resources exhausted",

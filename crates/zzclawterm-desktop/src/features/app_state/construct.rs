@@ -499,7 +499,7 @@ impl ZzClawTermApp {
             text_inputs: TextInputRegistry::default(),
             selects: SelectRegistry::default(),
             shell: ShellFeatureState::new(ShellFeatureInit {
-                status: "idle".to_string(),
+                status: rust_i18n::t!("viewStatus.ready").into_owned(),
                 selected_nav,
                 bottom_panel_mode: if settings.ui_serial_send_visible {
                     BottomPanelMode::CommandSend

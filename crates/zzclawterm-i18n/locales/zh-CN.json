@@ -295,7 +295,10 @@
     "tabAfter": "已将标签页移到 %{target} 之后",
     "tabBefore": "已将标签页移到 %{target} 之前",
     "horizontal": "水平",
-    "vertical": "垂直"
+    "vertical": "垂直",
+    "closeSaveError": "关闭前保存失败：%{error}",
+    "retrySaveBeforeClose": "存储已恢复，请重新保存后再关闭 ZzClawTerm。",
+    "storeQueueError": "存储请求未能加入队列：%{error}"
   },
   "documentEditor": {
     "fold": "折叠光标处代码",
@@ -6045,7 +6048,9 @@
     "nativeEndedUnexpectedly": "远程会话意外结束。",
     "nativeDisconnectedReason": "远程会话已断开（原因 %{code}）。",
     "nativeEndedReason": "远程会话已结束（原因 %{code}）。",
-    "sessionTerminated": "RDP 会话已终止"
+    "sessionTerminated": "RDP 会话已终止",
+    "runtimeGone": "此标签页的远程桌面服务已不可用。",
+    "disconnecting": "正在断开远程桌面会话…"
   },
   "updater": {
     "packageAuthorizing": "正在等待系统授权或安装更新…",
@@ -7328,7 +7333,13 @@
     "zmodemCompleteFileS": "ZMODEM %{dir}完成（%{file_count} 个文件）[%{session_id}]",
     "zmodemFailed": "ZMODEM 失败：%{reason}",
     "bytes": "%{bytes_transferred} 字节",
-    "transferring": "正在传输 %{file_name}"
+    "transferring": "正在传输 %{file_name}",
+    "duplicateAndRunCommandOpened": "已打开复制并运行命令",
+    "multiplexAndRunCommandOpened": "已打开复用并运行命令",
+    "duplicateAndRunCommandCancelled": "已取消复制并运行命令",
+    "multiplexAndRunCommandCancelled": "已取消复用并运行命令",
+    "systemShell": "系统 Shell",
+    "shellLocation": "%{shell} 位于 %{directory}"
   },
   "runtimeStatus": {
     "remoteDesktopResourcesExhausted": "远程桌面资源耗尽",

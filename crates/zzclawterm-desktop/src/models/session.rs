@@ -114,22 +114,6 @@ pub(crate) enum StartupCommandAction {
     Multiplex,
 }
 
-impl StartupCommandAction {
-    pub(crate) fn status_opened(self) -> &'static str {
-        match self {
-            Self::Duplicate => "duplicate and run command opened",
-            Self::Multiplex => "multiplex and run command opened",
-        }
-    }
-
-    pub(crate) fn status_cancelled(self) -> &'static str {
-        match self {
-            Self::Duplicate => "duplicate and run command cancelled",
-            Self::Multiplex => "multiplex and run command cancelled",
-        }
-    }
-}
-
 #[derive(Clone)]
 pub(crate) enum SessionLaunchConfig {
     Mosh(Box<zzclawterm_transport::mosh::MoshSessionConfig>),

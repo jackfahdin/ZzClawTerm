@@ -937,10 +937,16 @@ impl SessionFeatureState {
                     .shell_path
                     .as_deref()
                     .filter(|value| !value.trim().is_empty())
-                    .unwrap_or("system shell");
+                    .map(std::borrow::Cow::Borrowed)
+                    .unwrap_or_else(|| rust_i18n::t!("sessionStatus.systemShell"));
                 Some(match &config.working_dir {
-                    Some(dir) => format!("{shell} in {}", dir.display()),
-                    None => shell.to_string(),
+                    Some(dir) => rust_i18n::t!(
+                        "sessionStatus.shellLocation",
+                        shell = shell,
+                        directory = dir.display()
+                    )
+                    .into_owned(),
+                    None => shell.into_owned(),
                 })
             }
             SessionLaunchConfig::Et(config) => Some(format!(

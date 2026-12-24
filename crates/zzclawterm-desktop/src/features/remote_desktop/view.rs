@@ -1,7 +1,5 @@
 use rust_i18n::t;
 
-use std::borrow::Cow;
-
 use gpui::{
     Bounds, ClipboardItem, Context, CursorStyle, FontWeight, HoverListenerMode, IntoElement,
     KeyDownEvent, KeyUpEvent, ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
@@ -69,8 +67,8 @@ impl ZzClawTermApp {
         let Some(session) = self.remote_desktop.sessions.get(&session_id) else {
             return self
                 .rdp_status_view(
-                    "Remote Desktop",
-                    "The remote desktop runtime is no longer available for this tab.",
+                    t!("sessionInfo.remoteDesktop"),
+                    t!("remoteDesktop.runtimeGone"),
                 )
                 .into_any_element();
         };
@@ -444,16 +442,16 @@ impl ZzClawTermApp {
             let detail = match session.state {
                 RemoteDesktopViewState::Connecting => t!("remoteDesktop.connecting"),
                 RemoteDesktopViewState::Disconnecting => {
-                    Cow::Borrowed("Disconnecting Remote Desktop session…")
+                    t!("remoteDesktop.disconnecting")
                 }
                 RemoteDesktopViewState::Disconnected => {
-                    Cow::Borrowed("Remote Desktop session is disconnected.")
+                    t!("remoteDesktop.disconnected")
                 }
                 _ => t!("remoteDesktop.waitingFrame"),
             };
             return rdp_viewport_probe(
                 session_id,
-                self.rdp_status_view("Remote Desktop", detail),
+                self.rdp_status_view(t!("sessionInfo.remoteDesktop"), detail),
                 cx.entity(),
             )
             .into_any_element();
@@ -1021,9 +1019,10 @@ impl ZzClawTermApp {
 
     fn rdp_status_view(
         &self,
-        title: &'static str,
+        title: impl Into<SharedString>,
         detail: impl Into<SharedString>,
     ) -> impl IntoElement {
+        let title: SharedString = title.into();
         let detail: SharedString = detail.into();
         let palette = self.theme_palette();
         div()

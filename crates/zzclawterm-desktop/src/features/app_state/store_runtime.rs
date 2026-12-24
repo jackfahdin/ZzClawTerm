@@ -158,7 +158,7 @@ impl ZzClawTermApp {
     }
 
     pub(crate) fn report_close_save_failed(&mut self, error: String, cx: &mut Context<Self>) {
-        let message = format!("Could not save before closing: {error}");
+        let message = rust_i18n::t!("appShell.closeSaveError", error = error).into_owned();
         self.settings.update_store_status(message.clone(), false);
         self.shell.set_error(message);
         cx.notify();
@@ -268,8 +268,7 @@ impl ZzClawTermApp {
     }
 
     pub(crate) fn report_shutdown_retry_required(&mut self, cx: &mut Context<Self>) {
-        let message =
-            "storage is available again; retry the failed save, then close ZzClawTerm".to_string();
+        let message = rust_i18n::t!("appShell.retrySaveBeforeClose").into_owned();
         self.settings.update_store_status(message.clone(), false);
         self.shell.set_error(message);
         cx.notify();
@@ -320,7 +319,7 @@ impl ZzClawTermApp {
                 true
             }
             Err(error) => {
-                let message = format!("storage request was not queued: {error}");
+                let message = rust_i18n::t!("appShell.storeQueueError", error = error).into_owned();
                 self.settings.update_store_status(message.clone(), false);
                 self.shell.set_error(message);
                 cx.notify();

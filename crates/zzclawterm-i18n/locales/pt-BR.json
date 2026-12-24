@@ -295,7 +295,10 @@
     "tabAfter": "Aba movida após %{target}",
     "tabBefore": "Aba movida antes de %{target}",
     "horizontal": "horizontal",
-    "vertical": "vertical"
+    "vertical": "vertical",
+    "closeSaveError": "Falha ao salvar antes de fechar: %{error}",
+    "retrySaveBeforeClose": "O armazenamento voltou a funcionar. Tente salvar novamente antes de fechar o ZzClawTerm.",
+    "storeQueueError": "Não foi possível enfileirar a solicitação de armazenamento: %{error}"
   },
   "documentEditor": {
     "fold": "Dobre no cursor",
@@ -6045,7 +6048,9 @@
     "nativeEndedUnexpectedly": "A sessão remota terminou inesperadamente.",
     "nativeDisconnectedReason": "A sessão remota foi desconectada (motivo %{code}).",
     "nativeEndedReason": "A sessão remota terminou (motivo %{code}).",
-    "sessionTerminated": "Sessão RDP encerrada"
+    "sessionTerminated": "Sessão RDP encerrada",
+    "runtimeGone": "O serviço de área de trabalho remota não está mais disponível nesta aba.",
+    "disconnecting": "Desconectando a sessão de área de trabalho remota…"
   },
   "updater": {
     "packageAuthorizing": "Aguardando autorização do sistema ou instalando a atualização…",
@@ -7328,7 +7333,13 @@
     "zmodemCompleteFileS": "ZMODEM: %{dir} concluído (%{file_count} arquivo(s)) [%{session_id}]",
     "zmodemFailed": "Falha no ZMODEM: %{reason}",
     "bytes": "%{bytes_transferred} bytes",
-    "transferring": "Transferindo %{file_name}"
+    "transferring": "Transferindo %{file_name}",
+    "duplicateAndRunCommandOpened": "Aberta a opção de duplicar a sessão e executar um comando",
+    "multiplexAndRunCommandOpened": "Aberta a opção de reutilizar a conexão e executar um comando",
+    "duplicateAndRunCommandCancelled": "Duplicação da sessão e execução do comando canceladas",
+    "multiplexAndRunCommandCancelled": "Reutilização da conexão e execução do comando canceladas",
+    "systemShell": "Shell do sistema",
+    "shellLocation": "%{shell} em %{directory}"
   },
   "runtimeStatus": {
     "remoteDesktopResourcesExhausted": "Recursos da área de trabalho remota esgotados",

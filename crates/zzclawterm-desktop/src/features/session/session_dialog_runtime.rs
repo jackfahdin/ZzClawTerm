@@ -230,7 +230,14 @@ impl ZzClawTermApp {
         );
         self.session.dialogs.open_startup_command(action, delay_ms);
         self.forget_text_inputs("session.startup-command");
-        self.shell.set_status(action.status_opened().to_string());
+        self.shell.set_operation(match action {
+            StartupCommandAction::Duplicate => {
+                shell_status!("sessionStatus.duplicateAndRunCommandOpened", Ready)
+            }
+            StartupCommandAction::Multiplex => {
+                shell_status!("sessionStatus.multiplexAndRunCommandOpened", Ready)
+            }
+        });
         let title = t!(match action {
             StartupCommandAction::Duplicate => "tabCtx.runCommandTitle",
             StartupCommandAction::Multiplex => "tabCtx.multiplexSshWithCommand",
@@ -254,7 +261,14 @@ impl ZzClawTermApp {
     pub(in crate::features) fn close_startup_command_dialog(&mut self, cx: &mut Context<Self>) {
         let action = self.session.dialogs.cancel_startup_command();
         self.forget_text_inputs("session.startup-command");
-        self.shell.set_status(action.status_cancelled().to_string());
+        self.shell.set_operation(match action {
+            StartupCommandAction::Duplicate => {
+                shell_status!("sessionStatus.duplicateAndRunCommandCancelled", Ready)
+            }
+            StartupCommandAction::Multiplex => {
+                shell_status!("sessionStatus.multiplexAndRunCommandCancelled", Ready)
+            }
+        });
         cx.notify();
     }
 

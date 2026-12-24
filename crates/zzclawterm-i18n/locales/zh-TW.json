@@ -295,7 +295,10 @@
     "tabAfter": "已將分頁移至 %{target} 之後",
     "tabBefore": "已將分頁移至 %{target} 之前",
     "horizontal": "水平",
-    "vertical": "垂直"
+    "vertical": "垂直",
+    "closeSaveError": "關閉前儲存失敗：%{error}",
+    "retrySaveBeforeClose": "儲存功能已恢復，請重新儲存後再關閉 ZzClawTerm。",
+    "storeQueueError": "儲存請求未能加入佇列：%{error}"
   },
   "documentEditor": {
     "fold": "摺疊游標處程式碼",
@@ -6045,7 +6048,9 @@
     "nativeEndedUnexpectedly": "遠端工作階段意外結束。",
     "nativeDisconnectedReason": "遠端工作階段已中斷（原因 %{code}）。",
     "nativeEndedReason": "遠端工作階段已結束（原因 %{code}）。",
-    "sessionTerminated": "RDP 工作階段已終止"
+    "sessionTerminated": "RDP 工作階段已終止",
+    "runtimeGone": "此分頁的遠端桌面服務已無法使用。",
+    "disconnecting": "正在中斷遠端桌面工作階段…"
   },
   "updater": {
     "packageAuthorizing": "正在等待系統授權或安裝更新…",
@@ -7328,7 +7333,13 @@
     "zmodemCompleteFileS": "ZMODEM %{dir}完成（%{file_count} 個檔案）[%{session_id}]",
     "zmodemFailed": "ZMODEM 失敗：%{reason}",
     "bytes": "%{bytes_transferred} 位元組",
-    "transferring": "正在傳輸 %{file_name}"
+    "transferring": "正在傳輸 %{file_name}",
+    "duplicateAndRunCommandOpened": "已開啟複製並執行命令",
+    "multiplexAndRunCommandOpened": "已開啟多工連線並執行命令",
+    "duplicateAndRunCommandCancelled": "已取消複製並執行命令",
+    "multiplexAndRunCommandCancelled": "已取消多工連線並執行命令",
+    "systemShell": "系統 Shell",
+    "shellLocation": "%{shell} 位於 %{directory}"
   },
   "runtimeStatus": {
     "remoteDesktopResourcesExhausted": "遠程桌面資源耗盡",

@@ -295,7 +295,10 @@
     "tabAfter": "タブを %{target} の後に移動しました",
     "tabBefore": "タブを %{target} の前に移動しました",
     "horizontal": "水平",
-    "vertical": "垂直"
+    "vertical": "垂直",
+    "closeSaveError": "終了前に保存できませんでした：%{error}",
+    "retrySaveBeforeClose": "ストレージが復旧しました。保存を再試行してから ZzClawTerm を閉じてください。",
+    "storeQueueError": "ストレージ要求をキューに追加できませんでした：%{error}"
   },
   "documentEditor": {
     "fold": "カーソル位置を折りたたむ",
@@ -6045,7 +6048,9 @@
     "nativeEndedUnexpectedly": "リモートセッションが予期せず終了しました。",
     "nativeDisconnectedReason": "リモートセッションが切断されました（理由 %{code}）。",
     "nativeEndedReason": "リモートセッションが終了しました（理由 %{code}）。",
-    "sessionTerminated": "RDP セッションが終了しました"
+    "sessionTerminated": "RDP セッションが終了しました",
+    "runtimeGone": "このタブのリモートデスクトップは利用できなくなりました。",
+    "disconnecting": "リモートデスクトップの接続を切断しています…"
   },
   "updater": {
     "packageAuthorizing": "システムの認証を待機中、または更新をインストール中…",
@@ -7328,7 +7333,13 @@
     "zmodemCompleteFileS": "ZMODEM %{dir}完了（%{file_count} ファイル）[%{session_id}]",
     "zmodemFailed": "ZMODEM に失敗：%{reason}",
     "bytes": "%{bytes_transferred} バイト",
-    "transferring": "%{file_name} を転送中"
+    "transferring": "%{file_name} を転送中",
+    "duplicateAndRunCommandOpened": "複製してコマンド実行を開きました",
+    "multiplexAndRunCommandOpened": "多重化してコマンド実行を開きました",
+    "duplicateAndRunCommandCancelled": "複製してコマンド実行をキャンセルしました",
+    "multiplexAndRunCommandCancelled": "多重化してコマンド実行をキャンセルしました",
+    "systemShell": "システムシェル",
+    "shellLocation": "%{directory} 内の %{shell}"
   },
   "runtimeStatus": {
     "remoteDesktopResourcesExhausted": "リモートデスクトップのリソースが不足しています",

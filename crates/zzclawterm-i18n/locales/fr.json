@@ -295,7 +295,10 @@
     "tabAfter": "Onglet déplacé après %{target}",
     "tabBefore": "Onglet déplacé avant %{target}",
     "horizontal": "Horizontal",
-    "vertical": "Vertical"
+    "vertical": "Vertical",
+    "closeSaveError": "Échec de l’enregistrement avant la fermeture : %{error}",
+    "retrySaveBeforeClose": "Le stockage est de nouveau disponible. Réessayez d’enregistrer avant de fermer ZzClawTerm.",
+    "storeQueueError": "Impossible de mettre la demande de stockage en file d’attente : %{error}"
   },
   "documentEditor": {
     "fold": "Replier au curseur",
@@ -6045,7 +6048,9 @@
     "nativeEndedUnexpectedly": "La session distante s'est terminée de manière inattendue.",
     "nativeDisconnectedReason": "La session distante a été déconnectée (raison %{code}).",
     "nativeEndedReason": "La session distante s'est terminée (raison %{code}).",
-    "sessionTerminated": "Session RDP terminée"
+    "sessionTerminated": "Session RDP terminée",
+    "runtimeGone": "Le service de bureau à distance n’est plus disponible pour cet onglet.",
+    "disconnecting": "Déconnexion de la session de bureau à distance…"
   },
   "updater": {
     "packageAuthorizing": "En attente de l’authentification système ou installation de la mise à jour…",
@@ -7328,7 +7333,13 @@
     "zmodemCompleteFileS": "ZMODEM %{dir} terminé (%{file_count} fichiers) [%{session_id}]",
     "zmodemFailed": "Échec ZMODEM : %{reason}",
     "bytes": "%{bytes_transferred} octets",
-    "transferring": "Transfert de %{file_name}"
+    "transferring": "Transfert de %{file_name}",
+    "duplicateAndRunCommandOpened": "Duplication avec exécution de commande ouverte",
+    "multiplexAndRunCommandOpened": "Multiplexage avec exécution de commande ouvert",
+    "duplicateAndRunCommandCancelled": "Duplication avec exécution de commande annulée",
+    "multiplexAndRunCommandCancelled": "Multiplexage avec exécution de commande annulé",
+    "systemShell": "Shell système",
+    "shellLocation": "%{shell} dans %{directory}"
   },
   "runtimeStatus": {
     "remoteDesktopResourcesExhausted": "Ressources du bureau distant épuisées",

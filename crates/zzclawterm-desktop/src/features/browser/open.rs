@@ -205,20 +205,33 @@ impl ZzClawTermApp {
         cx.spawn(async move |this, cx| {
             let result = crate::features::runtime_jobs::await_blocking_job(task).await;
             let _ = this.update(cx, |app, cx| {
-                let Some(tab) = app.browser.get_mut(&id).filter(|tab| tab.instance == instance) else { return; };
+                let Some(tab) = app
+                    .browser
+                    .get_mut(&id)
+                    .filter(|tab| tab.instance == instance)
+                else {
+                    return;
+                };
                 tab.native_pending = false;
                 match result {
                     Ok(Ok(())) => {
                         app.close_browser_tab(&id, cx);
-                        let message = "Embedded browser is unavailable on this system; opened in the system browser. ZzClawTerm certificate settings do not apply.".to_string();
+                        let message =
+                            rust_i18n::t!("connection.browserExternalLimited").into_owned();
                         app.shell.set_status(message.clone());
-                        app.notify_operation("browser-connection", zzclawterm_ui::notification::ZzClawNotificationKind::Warning, message, cx);
+                        app.notify_operation(
+                            "browser-connection",
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
+                            message,
+                            cx,
+                        );
                     }
                     Ok(Err(error)) | Err(error) => tab.error = Some(error),
                 }
                 cx.notify();
             });
-        }).detach();
+        })
+        .detach();
     }
 
     /// Focuses a browser tab and hands keyboard focus to the page.

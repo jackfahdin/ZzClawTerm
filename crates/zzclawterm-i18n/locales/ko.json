@@ -295,7 +295,10 @@
     "tabAfter": "탭을 %{target} 뒤로 이동했습니다",
     "tabBefore": "탭을 %{target} 앞으로 이동했습니다",
     "horizontal": "가로",
-    "vertical": "縦"
+    "vertical": "縦",
+    "closeSaveError": "닫기 전에 저장하지 못했습니다: %{error}",
+    "retrySaveBeforeClose": "저장소가 복구되었습니다. 다시 저장한 후 ZzClawTerm을 닫으세요.",
+    "storeQueueError": "저장 요청을 대기열에 추가하지 못했습니다: %{error}"
   },
   "documentEditor": {
     "fold": "커서 위치 접기",
@@ -6045,7 +6048,9 @@
     "nativeEndedUnexpectedly": "원격 세션이 예기치 않게 종료되었습니다.",
     "nativeDisconnectedReason": "원격 세션이 끊어졌습니다(이유 %{code}).",
     "nativeEndedReason": "원격 세션이 종료되었습니다(이유 %{code}).",
-    "sessionTerminated": "RDP 세션이 종료되었습니다"
+    "sessionTerminated": "RDP 세션이 종료되었습니다",
+    "runtimeGone": "이 탭의 원격 데스크톱 서비스를 더 이상 사용할 수 없습니다.",
+    "disconnecting": "원격 데스크톱 세션 연결을 끊는 중…"
   },
   "updater": {
     "packageAuthorizing": "시스템 인증 대기 또는 업데이트 설치 중…",
@@ -7328,7 +7333,13 @@
     "zmodemCompleteFileS": "ZMODEM %{dir} 완료 (%{file_count}개 파일) [%{session_id}]",
     "zmodemFailed": "ZMODEM 실패: %{reason}",
     "bytes": "%{bytes_transferred}바이트",
-    "transferring": "%{file_name} 전송 중"
+    "transferring": "%{file_name} 전송 중",
+    "duplicateAndRunCommandOpened": "복제 후 명령 실행을 열었습니다",
+    "multiplexAndRunCommandOpened": "다중화 후 명령 실행을 열었습니다",
+    "duplicateAndRunCommandCancelled": "복제 후 명령 실행 취소됨",
+    "multiplexAndRunCommandCancelled": "다중화 후 명령 실행 취소됨",
+    "systemShell": "시스템 셸",
+    "shellLocation": "%{directory}의 %{shell}"
   },
   "runtimeStatus": {
     "remoteDesktopResourcesExhausted": "원격 데스크톱 리소스가 소진되었습니다",
