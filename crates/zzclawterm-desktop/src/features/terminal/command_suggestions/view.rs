@@ -14,6 +14,7 @@ use zzclawterm_core::completion::types::{
     CandidateKind, CandidateSource, CompletionCandidate, CompletionMode,
 };
 use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::typography::TerminalText as _;
 use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip};
 pub(in crate::features) const SUGGESTION_OVERLAY_HEADER_HEIGHT: f32 = 24.0;
 const SUGGESTION_OVERLAY_MAX_HEIGHT: f32 = 272.0;
@@ -92,7 +93,10 @@ impl ZzClawTermApp {
             return div().into_any_element();
         };
         let metrics = self.effective_ui_metrics();
-        let layout = SuggestionLayout::commands(metrics);
+        let layout = SuggestionLayout::commands(
+            metrics,
+            f32::from(zzclawterm_ui::typography::TerminalTypography::current(cx).size),
+        );
         let menu_w = metrics.menu_default_width(380.);
         let menu_h = layout.desired_height(state.items.len());
         let title = t!("suggestions.title");
@@ -214,7 +218,7 @@ impl ZzClawTermApp {
                         .min_w_0()
                         .flex_1()
                         .when(show_description, |this| this.min_w(px(140.)))
-                        .font_family(crate::features::shell::gpui_code_font_family())
+                        .terminal_text(cx)
                         .flex()
                         .items_center()
                         .overflow_hidden()
@@ -363,8 +367,7 @@ impl ZzClawTermApp {
                         .border_color(rgb(palette.border))
                         .bg(rgb(palette.surface_elevated))
                         .shadow_lg()
-                        .font_family(crate::features::shell::gpui_code_font_family())
-                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                        .terminal_text(cx)
                         .text_color(rgb(palette.text))
                         .whitespace_normal()
                         .child(
@@ -535,9 +538,11 @@ pub(in crate::features::terminal) struct SuggestionLayout {
 }
 
 impl SuggestionLayout {
-    fn commands(metrics: zzclawterm_ui::sizing::UiMetrics) -> Self {
+    fn commands(metrics: zzclawterm_ui::sizing::UiMetrics, code_size: f32) -> Self {
         Self {
-            row: metrics.text_height(COMMAND_SUGGESTION_ROW_HEIGHT, 1),
+            row: metrics
+                .text_height(COMMAND_SUGGESTION_ROW_HEIGHT, 1)
+                .max((code_size * 1.5).ceil() + 4.),
             bar: metrics.text_height(SUGGESTION_OVERLAY_HEADER_HEIGHT, 1),
         }
     }
@@ -547,7 +552,7 @@ impl SuggestionLayout {
     ) -> Self {
         Self {
             row: metrics.text_height(36., 2),
-            ..Self::commands(metrics)
+            bar: metrics.text_height(SUGGESTION_OVERLAY_HEADER_HEIGHT, 1),
         }
     }
 
@@ -914,7 +919,7 @@ mod overlay_position_tests {
     }
 
     fn command_suggestion_desired_height(count: usize) -> f32 {
-        SuggestionLayout::commands(Default::default()).desired_height(count)
+        SuggestionLayout::commands(Default::default(), 16.).desired_height(count)
     }
 
     #[test]
@@ -922,7 +927,8 @@ mod overlay_position_tests {
         for size in 12..=24 {
             let metrics = zzclawterm_ui::sizing::UiMetrics::default().with_ui_font_size(size);
             for layout in [
-                SuggestionLayout::commands(metrics),
+                SuggestionLayout::commands(metrics, 16.),
+                SuggestionLayout::commands(metrics, 72.),
                 SuggestionLayout::credentials(metrics),
             ] {
                 assert_eq!(layout.desired_height(1), layout.row + 2. * layout.bar + 2.);

@@ -602,6 +602,7 @@ impl ZzClawTermApp {
                 format!("quick-command-bar-hover-{command_id}"),
                 chip_trigger,
                 quick_command_hover_card(
+                    cx,
                     palette,
                     card_surface,
                     &command,
@@ -898,6 +899,7 @@ impl ZzClawTermApp {
                 format!("quick-command-bar-popup-hover-{command_id}"),
                 row_trigger,
                 quick_command_hover_card(
+                    cx,
                     palette,
                     popover_bg,
                     &command,

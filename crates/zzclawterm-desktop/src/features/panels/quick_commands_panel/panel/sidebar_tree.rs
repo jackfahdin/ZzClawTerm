@@ -1103,6 +1103,7 @@ impl ZzClawTermApp {
             format!("quick-command-sidebar-hover-{section_prefix}-{command_id}"),
             inner_row,
             quick_command_hover_card(
+                cx,
                 palette,
                 card_surface,
                 &command,

@@ -9,6 +9,7 @@
 
 use crate::features::shell::status::shell_status;
 use std::collections::HashMap;
+use zzclawterm_ui::typography::TerminalText as _;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
 use rust_i18n::t;
@@ -556,7 +557,8 @@ impl ZzClawTermApp {
             .or_else(|| windows.iter().find(|w| w.active).map(|w| w.id.clone()));
 
         let mut strip = div()
-            .h(px(36.))
+            .min_h(px(36.))
+            .flex_none()
             .flex()
             .items_center()
             .gap_0p5()
@@ -766,7 +768,6 @@ impl ZzClawTermApp {
             .id(SharedString::from(format!("tmux-command-box-{host_id}")))
             .relative()
             .w(px(224.))
-            .font_family(crate::features::shell::gpui_code_font_family())
             // Clicking into the box opens the suggestion list — v1 hooked the
             // same behavior to the input's focus event.
             .on_mouse_down(
@@ -778,7 +779,7 @@ impl ZzClawTermApp {
                     }
                 }),
             )
-            .child(input);
+            .child(input.terminal_content());
         if suggestions_open {
             let query = draft.trim();
             let suggestions: Vec<&str> = TMUX_COMMON_COMMANDS
@@ -823,7 +824,7 @@ impl ZzClawTermApp {
                             .px_2()
                             .py_1p5()
                             .cursor_pointer()
-                            .text_xs()
+                            .terminal_text(cx)
                             .text_color(rgb(palette.text))
                             .hover(|style| style.bg(rgb(palette.hover)))
                             // Picking a suggestion fires the command at mouse

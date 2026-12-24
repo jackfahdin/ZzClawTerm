@@ -1,6 +1,7 @@
 //! Shared command preview for hover cards and detail popovers.
 
 use std::borrow::Cow;
+use zzclawterm_ui::typography::TerminalText as _;
 
 use gpui::{
     AnyElement, FontWeight, IntoElement, SharedString, WeakEntity, div, prelude::*, px, rgb, rgba,
@@ -28,6 +29,7 @@ pub(in crate::features) struct QuickCommandCardExecutionMode {
 }
 
 pub(in crate::features) fn quick_command_detail_card(
+    cx: &gpui::App,
     palette: crate::theme::ThemePalette,
     content: QuickCommandCardContent<'_>,
 ) -> impl IntoElement {
@@ -147,9 +149,7 @@ pub(in crate::features) fn quick_command_detail_card(
                                 .bg(rgba((palette.bg << 8) | 0x80))
                                 .p(px(10.))
                                 .when(copy_button.is_some(), |this| this.pr(px(36.)))
-                                .font_family(crate::features::shell::gpui_code_font_family())
-                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                                .line_height(gpui::rems(1.0625))
+                                .terminal_text(cx)
                                 .text_color(rgb(palette.text))
                                 .child(command.command.clone())
                                 .overflow_y_scrollbar(),
@@ -161,6 +161,7 @@ pub(in crate::features) fn quick_command_detail_card(
 
 /// The hover-card wrapper owns opening and dismissal; this content owns no state.
 pub(in crate::features) fn quick_command_hover_card(
+    cx: &gpui::App,
     palette: crate::theme::ThemePalette,
     surface: gpui::Rgba,
     command: &QuickCommand,
@@ -214,6 +215,7 @@ pub(in crate::features) fn quick_command_hover_card(
         .bg(surface)
         .shadow_lg()
         .child(quick_command_detail_card(
+            cx,
             palette,
             QuickCommandCardContent {
                 command,

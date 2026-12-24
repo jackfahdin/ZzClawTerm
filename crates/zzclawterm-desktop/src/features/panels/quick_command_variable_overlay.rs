@@ -1,4 +1,5 @@
 use rust_i18n::t;
+use zzclawterm_ui::typography::TerminalText as _;
 
 use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, SharedString, Window, div, prelude::*, px, rgb,
@@ -182,11 +183,7 @@ impl ZzClawTermApp {
                                         // look before it runs, so nothing is cut off.
                                         div()
                                             .mt_1()
-                                            .font_family(
-                                                crate::features::shell::gpui_code_font_family(),
-                                            )
-                                            .text_xs()
-                                            .line_height(gpui::rems(1.125))
+                                            .terminal_text(cx)
                                             .text_color(rgb(palette.text_muted))
                                             .child(if preview.trim().is_empty() {
                                                 t!("quickCommands.emptyCommand").to_string()

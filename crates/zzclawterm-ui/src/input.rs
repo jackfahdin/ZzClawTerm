@@ -1201,6 +1201,7 @@ pub struct ZzClawInputShell {
     accessibility_label: Option<SharedString>,
     size: Size,
     multi_line: bool,
+    terminal_content: bool,
     search: bool,
     framed: bool,
     height: Option<gpui::Pixels>,
@@ -1235,6 +1236,7 @@ impl ZzClawInputShell {
             accessibility_label: None,
             size: Size::Medium,
             multi_line: false,
+            terminal_content: false,
             search: false,
             framed: true,
             height: None,
@@ -1278,6 +1280,12 @@ impl ZzClawInputShell {
     /// Intercept non-text clipboard content; false delegates to the ordinary editor.
     pub fn on_paste(mut self, handler: impl Fn(&mut Window, &mut App) -> bool + 'static) -> Self {
         self.on_paste = Some(Box::new(handler));
+        self
+    }
+
+    /// Use terminal typography without changing the field's input or key handling.
+    pub fn terminal_content(mut self) -> Self {
+        self.terminal_content = true;
         self
     }
 
@@ -1431,6 +1439,7 @@ impl RenderOnce for ZzClawInputShell {
             accessibility_label,
             size,
             multi_line,
+            terminal_content,
             search,
             framed,
             mut height,
@@ -1458,7 +1467,12 @@ impl RenderOnce for ZzClawInputShell {
         let (state, disabled, readonly, state_multi_line) =
             prepare_input_component(&state, window, cx);
         if height.is_none() && !multi_line && !state_multi_line && matches!(size, Size::Medium) {
-            height = Some(px(metrics.form_control_height()));
+            let mut control_height = px(metrics.form_control_height());
+            if terminal_content {
+                let terminal = crate::typography::TerminalTypography::current(cx);
+                control_height = control_height.max(terminal.size * 1.5 + px(6.));
+            }
+            height = Some(control_height);
         }
         let height_limits = height_limits.filter(|_| {
             owner.read(cx).auto_grow.is_some() && matches!(&state, ComponentState::Textarea(_))
@@ -1498,6 +1512,7 @@ impl RenderOnce for ZzClawInputShell {
                 let mut input = Input::new(&state)
                     .when_some(accessibility_label, |input, label| input.aria_label(label))
                     .with_size(size)
+                    .when(terminal_content, |input| input.terminal_text(cx))
                     .appearance(framed)
                     .bordered(framed)
                     .focus_bordered(framed)
@@ -1557,6 +1572,7 @@ impl RenderOnce for ZzClawInputShell {
                     .child(
                         div().flex_1().min_h_0().min_w_0().overflow_hidden().child(
                             Textarea::new(&state)
+                                .when(terminal_content, |input| input.terminal_text(cx))
                                 .appearance(false)
                                 .bordered(false)
                                 .disabled(disabled)
@@ -1598,6 +1614,7 @@ impl RenderOnce for ZzClawInputShell {
                             .pb(px(CORNER_CONTROL_STRIP_PX))
                             .child(
                                 Textarea::new(&state)
+                                    .when(terminal_content, |input| input.terminal_text(cx))
                                     .appearance(false)
                                     .bordered(false)
                                     .disabled(disabled)
@@ -1608,6 +1625,7 @@ impl RenderOnce for ZzClawInputShell {
                     .into_any_element()
             }
             ComponentState::Textarea(state) if content_height => Textarea::new(&state)
+                .when(terminal_content, |input| input.terminal_text(cx))
                 .appearance(framed)
                 .bordered(framed)
                 .disabled(disabled)
@@ -1615,6 +1633,7 @@ impl RenderOnce for ZzClawInputShell {
                 .when(framed, |this| this.bg(input_surface))
                 .into_any_element(),
             ComponentState::Textarea(state) => Textarea::new(&state)
+                .when(terminal_content, |input| input.terminal_text(cx))
                 .appearance(framed)
                 .bordered(framed)
                 .disabled(disabled)

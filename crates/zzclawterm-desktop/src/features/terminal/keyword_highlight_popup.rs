@@ -5,6 +5,7 @@ mod list;
 mod session_draft;
 
 use self::session_draft::{MatchInput, SessionValidation};
+use zzclawterm_ui::typography::TerminalText as _;
 
 use self::draft::RuleDraftIndex;
 use self::list::{DropPosition, KeywordListDelegate};
@@ -1506,10 +1507,9 @@ impl KeywordHighlightWindow {
             .border_color(rgb(palette.border))
             .bg(rgb(bg))
             .text_color(rgb(text))
-            .font_family(crate::features::shell::gpui_code_font_family())
+            .terminal_text(cx)
             .px_2()
             .py_1()
-            .text_xs()
             .text_center()
             .child(t!("settings.keywordHighlightPreviewSample"))
             .into_any_element()

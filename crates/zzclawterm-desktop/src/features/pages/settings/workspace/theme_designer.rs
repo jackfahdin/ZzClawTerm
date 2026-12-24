@@ -6,6 +6,7 @@ use gpui::{
 use rust_i18n::t;
 use zzclawterm_core::themes::management::ThemeApplyTarget;
 use zzclawterm_core::themes::{COLOR_FIELDS, ThemeColorField, ThemeConfig, builtins, parse_color};
+use zzclawterm_ui::typography::TerminalText as _;
 use zzclawterm_ui::{
     ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawColorPicker, ZzClawColorPickerEvent,
     ZzClawColorPickerState, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem,
@@ -503,7 +504,7 @@ impl SettingsPanel {
         };
         column = column.child(self.theme_toolbar(theme, state, palette, cx));
 
-        let preview = self.theme_preview_block(theme, state, palette);
+        let preview = self.theme_preview_block(theme, state, palette, cx);
         let mut scroll = div().flex().flex_col().gap_5().p_4().w_full().min_w_0();
         if narrow {
             scroll = scroll.child(preview);
@@ -674,10 +675,11 @@ impl SettingsPanel {
         theme: &ThemeConfig,
         state: &ThemeDesignerState,
         palette: ThemePalette,
+        cx: &gpui::App,
     ) -> AnyElement {
         let mut block = div().flex().flex_col().gap_2().w_full().min_w_0();
         if let Some(preview) = state.preview {
-            block = block.child(theme_preview(preview, &theme.name));
+            block = block.child(theme_preview(preview, &theme.name, cx));
         }
         let mut warnings: Vec<String> = Vec::new();
         if !state.errors.is_empty() {
@@ -1282,7 +1284,7 @@ fn field_group(
         .child(rows)
 }
 
-fn theme_preview(p: ThemePalette, name: &str) -> AnyElement {
+fn theme_preview(p: ThemePalette, name: &str, cx: &gpui::App) -> AnyElement {
     let label = |key: &str| t!(format!("themeDesigner.colors.{key}")).to_string();
     let ui = div()
         .flex()
@@ -1421,8 +1423,7 @@ fn theme_preview(p: ThemePalette, name: &str) -> AnyElement {
         .rounded_sm()
         .bg(rgb(p.terminal_bg))
         .text_color(rgb(p.terminal_fg))
-        .font_family(crate::features::shell::gpui_code_font_family())
-        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+        .terminal_text(cx)
         .child(
             div()
                 .flex()

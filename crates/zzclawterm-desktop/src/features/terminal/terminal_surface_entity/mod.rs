@@ -462,7 +462,8 @@ impl TerminalSurface {
             selection_visual_history: Default::default(),
             local_mode_cursor: None,
             palette: crate::theme::theme_palette("github-dark"),
-            font_family: "monospace".to_string(),
+            // The first frame supplies its measured font and session zoom.
+            font_family: crate::features::shell::gpui_terminal_font_fallback().to_string(),
             font_fallbacks: None,
             font_size: 14.0,
             normal_weight: 400.0,

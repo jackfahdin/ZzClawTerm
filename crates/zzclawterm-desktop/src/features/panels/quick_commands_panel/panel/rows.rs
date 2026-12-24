@@ -1,4 +1,5 @@
 use std::{cell::RefCell, rc::Rc};
+use zzclawterm_ui::typography::TerminalText as _;
 
 use rust_i18n::t;
 
@@ -136,6 +137,7 @@ impl ZzClawTermApp {
                         format!("quick-command-hover-{command_id}"),
                         trigger,
                         quick_command_hover_card(
+                            cx,
                             palette,
                             card_surface,
                             &command,
@@ -176,87 +178,87 @@ impl ZzClawTermApp {
                     );
 
                     div()
-                            .id(SharedString::from(format!(
-                                "quick-command-compact-{command_id}"
-                            )))
-                            .relative()
-                            .h(px(self.effective_ui_metrics().form_control_height()))
-                            .w_full()
-                            .rounded_sm()
-                            .px(px(6.))
-                            .flex()
-                            .items_center()
-                            .gap(px(6.))
-                            .hover(move |this| {
-                                this.bg(rgba((palette.surface_elevated << 8) | 0x73))
-                            })
-                            .child(
-                                div()
-                                    .id(SharedString::from(format!(
-                                        "quick-command-compact-run-area-{command_id}"
-                                    )))
-                                    .min_w_0()
-                                    .flex_1()
-                                    .h_full()
-                                    .px(px(2.))
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(6.))
-                                    .cursor_pointer()
-                                    .on_click(cx.listener(move |this, _, _, cx| {
-                                        this.run_quick_command_by_id(
-                                            compact_click_command_id.clone(),
-                                            cx,
-                                        );
-                                    }))
-                                    .child(quick_command_icon_slot(
-                                        16.,
-                                        quick_command_icon_mark(
-                                            palette,
-                                            command.icon_tag.as_deref(),
-                                            command.color_tag.as_deref(),
-                                            12.8,
-                                        ),
-                                    ))
-                                    .when(command.pinned.unwrap_or_default(), |this| {
-                                        this.child(quick_command_pin_mark(palette, 10.4))
-                                    })
-                                    .child(
-                                        // Tauri `min-w-[4rem] max-w-[38%]`: the label grows
-                                        // with the panel instead of stopping at a fixed
-                                        // width and handing the rest to the command.
-                                        div()
-                                            .min_w(px(64.))
-                                            .max_w(relative(0.38))
-                                            .text_xs()
-                                            .font_weight(FontWeight(500.))
-                                            .text_color(rgb(palette.text))
-                                            .truncate()
-                                            .child(command.label.clone())
-                                .when(command.shortcut.is_some(), |this| {
-                                    this.child(
-                                        div()
-                                            .text_xs()
-                                            .text_color(rgb(palette.text_muted))
-                                            .child(command.shortcut.clone().unwrap_or_default()),
-                                    )
-                                }),
-                                    )
-                                    .child(
-                                        div()
-                                            .min_w_0()
-                                            .flex_1()
-                                            .font_family(
-                                                crate::features::shell::gpui_code_font_family(),
-                                            )
-                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                                            .text_color(rgb(palette.text_muted))
-                                            .truncate()
-                                            .child(command_preview.clone()),
+                        .id(SharedString::from(format!(
+                            "quick-command-compact-{command_id}"
+                        )))
+                        .relative()
+                        .min_h(px(self.effective_ui_metrics().form_control_height()))
+                        .w_full()
+                        .rounded_sm()
+                        .px(px(6.))
+                        .flex()
+                        .items_center()
+                        .gap(px(6.))
+                        .hover(move |this| this.bg(rgba((palette.surface_elevated << 8) | 0x73)))
+                        .child(
+                            div()
+                                .id(SharedString::from(format!(
+                                    "quick-command-compact-run-area-{command_id}"
+                                )))
+                                .min_w_0()
+                                .flex_1()
+                                .h_full()
+                                .px(px(2.))
+                                .flex()
+                                .items_center()
+                                .gap(px(6.))
+                                .cursor_pointer()
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.run_quick_command_by_id(
+                                        compact_click_command_id.clone(),
+                                        cx,
+                                    );
+                                }))
+                                .child(quick_command_icon_slot(
+                                    16.,
+                                    quick_command_icon_mark(
+                                        palette,
+                                        command.icon_tag.as_deref(),
+                                        command.color_tag.as_deref(),
+                                        12.8,
                                     ),
-                            )
-                            .child(actions)
-                    .into_any_element()
+                                ))
+                                .when(command.pinned.unwrap_or_default(), |this| {
+                                    this.child(quick_command_pin_mark(palette, 10.4))
+                                })
+                                .child(
+                                    // Tauri `min-w-[4rem] max-w-[38%]`: the label grows
+                                    // with the panel instead of stopping at a fixed
+                                    // width and handing the rest to the command.
+                                    div()
+                                        .min_w(px(64.))
+                                        .max_w(relative(0.38))
+                                        .text_xs()
+                                        .font_weight(FontWeight(500.))
+                                        .text_color(rgb(palette.text))
+                                        .truncate()
+                                        .child(command.label.clone())
+                                        .when(command.shortcut.is_some(), |this| {
+                                            this.child(
+                                                div()
+                                                    .text_xs()
+                                                    .text_color(rgb(palette.text_muted))
+                                                    .child(
+                                                        command
+                                                            .shortcut
+                                                            .clone()
+                                                            .unwrap_or_default(),
+                                                    ),
+                                            )
+                                        }),
+                                )
+                                .child(
+                                    div()
+                                        .min_w_0()
+                                        .flex_1()
+                                        .terminal_text(cx)
+                                        .text_color(rgb(palette.text_muted))
+                                        .truncate()
+                                        .child(command_preview.clone()),
+                                ),
+                        )
+                        .child(actions)
+                        .into_any_element()
                 }
                 QuickCommandViewMode::List
                 | QuickCommandViewMode::CommandBar
@@ -381,13 +383,7 @@ impl ZzClawTermApp {
                                         .child(
                                             div()
                                                 .min_w_0()
-                                                .font_family(
-                                                    crate::features::shell::gpui_code_font_family(),
-                                                )
-                                                .text_size(
-                                                    zzclawterm_ui::typography::UI_CAPTION_REMS,
-                                                )
-                                                .line_height(gpui::rems(0.875))
+                                                .terminal_text(cx)
                                                 .text_color(rgb(palette.text_muted))
                                                 .truncate()
                                                 .child(command_preview.clone()),

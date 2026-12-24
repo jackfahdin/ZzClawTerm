@@ -106,6 +106,7 @@ impl ZzClawTermApp {
                         cx.notify();
                     }))
                     .child(quick_command_detail_card(
+                        cx,
                         palette,
                         QuickCommandCardContent {
                             command: &command,

@@ -1,4 +1,5 @@
 use rust_i18n::t;
+use zzclawterm_ui::typography::TerminalText as _;
 
 use gpui::{ClickEvent, Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::truncate_preview;
@@ -76,7 +77,7 @@ impl ZzClawTermApp {
                         entry.id
                     )))
                     .px_2()
-                    .h(px(34.))
+                    .min_h(px(34.))
                     .rounded_md()
                     .border_1()
                     .border_color(rgb(palette.border))
@@ -96,8 +97,7 @@ impl ZzClawTermApp {
                         div()
                             .flex_1()
                             .min_w_0()
-                            .font_family(crate::features::shell::gpui_code_font_family())
-                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
+                            .terminal_text(cx)
                             .text_color(rgb(palette.text))
                             .truncate()
                             .child(truncate_preview(

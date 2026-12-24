@@ -1,6 +1,5 @@
 use crate::features::shell::status::shell_status;
 use rust_i18n::t;
-pub(in crate::features) use zzclawterm_ui::presentation::gpui_code_font_family;
 use zzclawterm_ui::typography::TerminalTypography;
 
 use std::sync::Arc;
@@ -1218,7 +1217,7 @@ fn windows_gpui_font_should_fallback(family: &str, _monospace: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        appearance_font_stack, configured_appearance_font_stack, gpui_code_font_family,
+        appearance_font_stack, configured_appearance_font_stack,
         gpui_platform_font_family_for_target, gpui_platform_font_for_target,
         unused_appearance_fallback_font,
     };
@@ -1290,13 +1289,6 @@ mod tests {
             promoted.fallback_families,
             ["Maple Mono CN".to_string(), "Consolas".to_string()]
         );
-    }
-
-    #[test]
-    fn windows_code_font_uses_installed_platform_default() {
-        if cfg!(target_os = "windows") {
-            assert_eq!(gpui_code_font_family(), "Consolas");
-        }
     }
 
     #[test]

@@ -663,14 +663,6 @@ pub fn format_file_size(size: Option<u64>) -> String {
     }
 }
 
-pub fn gpui_code_font_family() -> &'static str {
-    if cfg!(target_os = "windows") {
-        "Consolas"
-    } else {
-        "JetBrains Mono"
-    }
-}
-
 pub fn compact_id(value: &str) -> String {
     let trimmed = value.trim();
     if trimmed.chars().count() <= 12 {

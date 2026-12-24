@@ -38,8 +38,8 @@ pub(in crate::features) use activity_bar_runtime::{
     ActivityBarDragPayload, ActivityBarDragPreview,
 };
 pub(in crate::features) use appearance::{
-    appearance_font_stack, configured_appearance_font_stack, gpui_code_font_family,
-    gpui_terminal_font_fallback, gpui_ui_font_fallback, ui_font_preference,
+    appearance_font_stack, configured_appearance_font_stack, gpui_terminal_font_fallback,
+    gpui_ui_font_fallback, ui_font_preference,
 };
 #[cfg(test)]
 pub(in crate::features) use state::ResizeHandleHoverState;

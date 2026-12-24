@@ -1,6 +1,7 @@
 use gpui::{Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_core::mac_address::{MacAddressCase, MacAddressFormat};
 use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::typography::TerminalText as _;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTooltip};
 
 use crate::action_links::ActionLinkTarget;
@@ -84,14 +85,12 @@ impl ZzClawTermApp {
                     .child(
                         div()
                             .mt_1()
-                            .font_family(crate::features::shell::gpui_code_font_family())
                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text))
                             .child(truncate_preview(&menu.value, 42)),
                     ),
             );
         if is_mac {
-            let mono = crate::features::shell::gpui_code_font_family();
             for (index, format) in MacAddressFormat::ALL.into_iter().enumerate() {
                 let actions = menu
                     .actions
@@ -123,7 +122,6 @@ impl ZzClawTermApp {
                     .debug_selector(move || format!("mac-sample-runs-{index}"));
                 for (chunk, is_separator) in mac_sample_runs(&sample) {
                     let run = div()
-                        .font_family(mono)
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .when(is_separator, |run| {
                             run.text_color(rgb(palette.danger))
@@ -147,7 +145,6 @@ impl ZzClawTermApp {
                 .width(px(MAC_SAMPLE_WIDTH))
                 .label_left()
                 .cursor_pointer()
-                .font_family(mono)
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text))
                 .rich_label(sample_runs)
@@ -175,7 +172,6 @@ impl ZzClawTermApp {
                         .variant(ZzClawButtonVariant::Ghost)
                         .icon("icons/copy.svg")
                         .cursor_pointer()
-                        .font_family(mono)
                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .accessibility_label(lower_hint.clone())
@@ -244,12 +240,12 @@ impl ZzClawTermApp {
                 .when_some(command_preview, |row, command| {
                     row.tooltip(move |window, cx| {
                         let command = command.clone();
-                        ZzClawTooltip::element(move |window, _| {
+                        ZzClawTooltip::element(move |window, cx| {
                             div()
                                 .max_w(px(
                                     (f32::from(window.viewport_size().width) - 48.).clamp(0., 420.)
                                 ))
-                                .font_family(crate::features::shell::gpui_code_font_family())
+                                .terminal_text(cx)
                                 .whitespace_normal()
                                 .child(command.clone())
                         })

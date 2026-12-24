@@ -1,5 +1,6 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use rust_i18n::t;
+use zzclawterm_ui::typography::TerminalText as _;
 
 use gpui::{
     AnyElement, App, ClickEvent, Context, Entity, FontWeight, IntoElement, KeyDownEvent,
@@ -229,7 +230,7 @@ impl SettingsPanel {
             }
             return control.child(color_select).into_any_element();
         }
-        keyword_highlight_static_input(self.ui_metrics(), palette, value, false, true, 96.)
+        keyword_highlight_static_input(self.ui_metrics(), palette, value, false, 96.)
             .into_any_element()
     }
 
@@ -483,7 +484,6 @@ impl SettingsPanel {
                                         palette,
                                         &rule.name,
                                         false,
-                                        false,
                                         160.,
                                     )
                                 };
@@ -526,7 +526,6 @@ impl SettingsPanel {
                                             "settings-keyword-rule-patterns-{}",
                                             rule.id
                                         )))
-                                        .font_family(crate::features::shell::gpui_code_font_family())
                                         .on_click(cx.listener({
                                             let rule_id = rule_id.clone();
                                             move |this, _, window, cx| {
@@ -544,7 +543,6 @@ impl SettingsPanel {
                                     keyword_highlight_static_input(self.ui_metrics(),
                                         palette,
                                         &patterns_value,
-                                        true,
                                         true,
                                         0.,
                                     )
@@ -817,6 +815,7 @@ impl SettingsPanel {
                                                                             palette,
                                                                             t!("settings.keywordHighlightPreviewLight"),
                                                                             keyword_highlight_preview_panel(
+                                                                                cx,
                                                                                 palette,
                                                                                 &rule,
                                                                                 false,
@@ -827,6 +826,7 @@ impl SettingsPanel {
                                                                             palette,
                                                                             t!("settings.keywordHighlightPreviewDark"),
                                                                             keyword_highlight_preview_panel(
+                                                                                cx,
                                                                                 palette,
                                                                                 &rule,
                                                                                 true,
@@ -965,7 +965,6 @@ fn keyword_highlight_static_input(
     palette: ThemePalette,
     value: &str,
     multi_line: bool,
-    code_font: bool,
     min_width: f32,
 ) -> AnyElement {
     div()
@@ -983,9 +982,6 @@ fn keyword_highlight_static_input(
         .flex()
         .text_xs()
         .text_color(rgb(palette.text_muted))
-        .when(code_font, |this| {
-            this.font_family(crate::features::shell::gpui_code_font_family())
-        })
         .child(if value.is_empty() { " " } else { value }.to_string())
         .into_any_element()
 }
@@ -1065,6 +1061,7 @@ fn keyword_highlight_preview_cell(
 /// colour over the rule's background, or over that theme's terminal background
 /// when the rule does not set one.
 fn keyword_highlight_preview_panel(
+    cx: &gpui::App,
     palette: ThemePalette,
     rule: &zzclawterm_core::KeywordHighlightRule,
     is_dark: bool,
@@ -1090,10 +1087,9 @@ fn keyword_highlight_preview_panel(
         .border_color(rgb(palette.border))
         .bg(rgb(background))
         .text_color(rgb(text))
-        .font_family(crate::features::shell::gpui_code_font_family())
+        .terminal_text(cx)
         .px_2()
         .py_1()
-        .text_xs()
         .text_center()
         .child(t!("settings.keywordHighlightPreviewSample"))
         .into_any_element()

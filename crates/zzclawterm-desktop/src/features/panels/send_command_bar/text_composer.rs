@@ -17,6 +17,7 @@ impl ZzClawTermApp {
                 TextInputSetup::multi_line(state.input_hint.clone()),
                 cx,
             )
+            .terminal_content()
             .fill_height()
             .bare()
             .on_secondary_enter(move |_, cx| {
@@ -34,7 +35,6 @@ impl ZzClawTermApp {
             .py(px(2.))
             .flex()
             .flex_col()
-            .font_family(crate::features::shell::gpui_code_font_family())
             .child(input)
             .into_any_element()
     }
