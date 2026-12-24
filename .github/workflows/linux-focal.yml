@@ -35,7 +35,7 @@ jobs:
       ${{ matrix.arch == 'arm64' &&
           (inputs.self_hosted_linux && fromJSON('["self-hosted", "Linux", "ARM64", "zzclawterm-arm64"]') || 'ubuntu-24.04-arm') ||
           (inputs.self_hosted_linux && fromJSON('["self-hosted", "Linux", "X64", "zzclawterm-x64"]') || 'ubuntu-24.04') }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -78,6 +78,9 @@ jobs:
           PY
       - name: Test ABI gate and renderer selection
         run: python3 -m unittest scripts.tests.test_linux_focal scripts.tests.test_linux_focal_launcher
+      - name: Limit peak memory on hosted Linux builders
+        if: runner.environment == 'github-hosted'
+        uses: ./.github/actions/prepare-linux-build
       - name: Build focal toolchain image
         env:
           RUST_VERSION: ${{ steps.identity.outputs.rust }}
@@ -94,6 +97,8 @@ jobs:
         # Expand UID/GID before sudo so build outputs remain owned by the runner.
         run: >-
           sudo -n docker run --rm --user "$(id -u):$(id -g)"
+          -e "CARGO_BUILD_JOBS=$CARGO_BUILD_JOBS"
+          -e "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-1}"
           -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" -e "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
           -e "ZZCLAWTERM_FOCAL_DEB=$ZZCLAWTERM_FOCAL_DEB"
           -e "ZZCLAWTERM_GITHUB_GIST_CLIENT_ID=$ZZCLAWTERM_GITHUB_GIST_CLIENT_ID"

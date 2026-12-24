@@ -1,0 +1,21 @@
+name: Prepare hosted Linux release builder
+description: Bound Cargo parallelism and reserve swap for LLVM on ephemeral runners
+runs:
+  using: composite
+  steps:
+    - name: Configure hosted Linux memory
+      shell: bash
+      run: |
+        # Avoid optimizing several large single-unit crates at the same time.
+        echo 'CARGO_BUILD_JOBS=2' >> "$GITHUB_ENV"
+        echo 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' >> "$GITHUB_ENV"
+        # The image already has a small swap file. Keep it and add headroom
+        # for LLVM on this disposable runner only.
+        if (( $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) < 8388608 )); then
+          swap_file=$(sudo mktemp /swap-zzclawterm.XXXXXXXX)
+          sudo fallocate -l 16G "$swap_file"
+          sudo mkswap "$swap_file"
+          sudo swapon "$swap_file"
+        fi
+        free -h
+        df -h .
