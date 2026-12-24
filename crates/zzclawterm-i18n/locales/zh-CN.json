@@ -4907,7 +4907,7 @@
     "masterPasswordSwitchDesc": "开启后可保护锁屏和本地敏感数据；云同步启用时必须保持开启。",
     "maxTransferRetries": "最大重试次数",
     "maxTransferRetriesDesc": "传输失败时的重试次数 (0-10)。",
-    "launchAtLogin": "随 Windows 登录启动 ZzClawTerm",
+    "launchAtLogin": "开机自启",
     "launchAtLoginDesc": "当前 Windows 用户登录后自动启动 ZzClawTerm。",
     "launchAtLoginFailed": "无法更新 Windows 启动项：%{error}",
     "minimumContrastRatio": "最小对比度",

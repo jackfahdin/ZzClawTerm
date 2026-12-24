@@ -4907,7 +4907,7 @@
     "masterPasswordSwitchDesc": "Protege a tela de bloqueio e os segredos locais. Ele deve permanecer ativado enquanto a sincronização na nuvem estiver ativada.",
     "maxTransferRetries": "Máximo de tentativas",
     "maxTransferRetriesDesc": "Tente novamente após falha na transferência (0-10).",
-    "launchAtLogin": "Iniciar o ZzClawTerm ao entrar no Windows",
+    "launchAtLogin": "Iniciar com o Windows",
     "launchAtLoginDesc": "Iniciar o ZzClawTerm automaticamente depois que o usuário atual entrar no Windows.",
     "launchAtLoginFailed": "Não foi possível atualizar a inicialização do Windows: %{error}",
     "minimumContrastRatio": "Contraste Mínimo",

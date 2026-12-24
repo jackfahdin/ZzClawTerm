@@ -4907,7 +4907,7 @@
     "masterPasswordSwitchDesc": "Protects the lock screen and local secrets. It must stay enabled while cloud sync is enabled.",
     "maxTransferRetries": "Max Retries",
     "maxTransferRetriesDesc": "Retry attempts after transfer failure (0-10).",
-    "launchAtLogin": "Launch ZzClawTerm at Windows sign-in",
+    "launchAtLogin": "Start with Windows",
     "launchAtLoginDesc": "Start ZzClawTerm automatically after the current Windows user signs in.",
     "launchAtLoginFailed": "Could not update Windows startup: %{error}",
     "minimumContrastRatio": "Minimum Contrast",

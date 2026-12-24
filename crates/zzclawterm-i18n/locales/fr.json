@@ -4907,7 +4907,7 @@
     "masterPasswordSwitchDesc": "Protège l'écran de verrouillage et les secrets locaux. Il doit rester activé tant que la synchronisation cloud est activée.",
     "maxTransferRetries": "Nombre maximal de tentatives",
     "maxTransferRetriesDesc": "Tentatives de reprise après un échec de transfert (0-10).",
-    "launchAtLogin": "Lancer ZzClawTerm à la connexion Windows",
+    "launchAtLogin": "Lancer au démarrage",
     "launchAtLoginDesc": "Démarrer automatiquement ZzClawTerm après la connexion de l’utilisateur Windows actuel.",
     "launchAtLoginFailed": "Impossible de mettre à jour le démarrage de Windows : %{error}",
     "minimumContrastRatio": "Contraste minimal",
