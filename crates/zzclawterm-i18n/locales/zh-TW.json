@@ -5098,7 +5098,16 @@
     "restoreSkippedUnsupportedTab": "還原時略過不支援的分頁 %{title}（%{kind}）",
     "restorePaneLayoutFailed": "無法還原窗格版面：%{error}",
     "selectingCertificateFile": "正在選擇證書檔案",
-    "selectingPrivateKeyFile": "正在選擇私鑰檔案"
+    "selectingPrivateKeyFile": "正在選擇私鑰檔案",
+    "shortcutStaged": "已暫存快捷鍵：%{name}",
+    "shortcutResetStaged": "已暫存快速鍵重設：%{name}",
+    "allShortcutsResetStaged": "已暫存所有快速鍵的重設",
+    "shortcutSaving": "正在儲存快速鍵：%{name}",
+    "shortcutResetSaving": "正在重設快速鍵：%{name}",
+    "allShortcutsResetSaving": "正在重設所有快速鍵",
+    "recordingShortcut": "正在錄制快捷鍵",
+    "shortcutRecordingCancelled": "快捷鍵錄制已取消",
+    "noShortcutRecordingIsActive": "當前未在錄制快捷鍵"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "所選 SSH Agent 登入身分無法使用或無效",
@@ -6597,6 +6606,7 @@
   },
   "terminalStatus": {
     "protectingOutputSkipped": "正在保護輸出 · 已略過字元數：%{count}",
-    "renderRecovered": "繪製已恢復"
+    "renderRecovered": "繪製已恢復",
+    "focused": "終端已取得焦點"
   }
 }

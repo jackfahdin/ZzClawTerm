@@ -180,6 +180,14 @@ impl ShellFeatureState {
         self.status.kind().label()
     }
 
+    pub(in crate::features) fn mark_terminal_focused(&mut self) -> bool {
+        if matches!(self.status, ShellStatus::TerminalFocused) {
+            return false;
+        }
+        self.status = ShellStatus::TerminalFocused;
+        true
+    }
+
     pub(in crate::features) fn set_operation(&mut self, status: ShellStatus) {
         self.status = status;
     }

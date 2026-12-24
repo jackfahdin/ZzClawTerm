@@ -5098,7 +5098,16 @@
     "restoreSkippedUnsupportedTab": "恢复时跳过不支持的标签页 %{title}（%{kind}）",
     "restorePaneLayoutFailed": "无法恢复窗格布局：%{error}",
     "selectingCertificateFile": "正在选择证书文件",
-    "selectingPrivateKeyFile": "正在选择私钥文件"
+    "selectingPrivateKeyFile": "正在选择私钥文件",
+    "shortcutStaged": "已暂存快捷键：%{name}",
+    "shortcutResetStaged": "已暂存快捷键重置：%{name}",
+    "allShortcutsResetStaged": "已暂存所有快捷键的重置",
+    "shortcutSaving": "正在保存快捷键：%{name}",
+    "shortcutResetSaving": "正在重置快捷键：%{name}",
+    "allShortcutsResetSaving": "正在重置所有快捷键",
+    "recordingShortcut": "正在录制快捷键",
+    "shortcutRecordingCancelled": "快捷键录制已取消",
+    "noShortcutRecordingIsActive": "当前未在录制快捷键"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "所选 SSH Agent 登录身份不可用或无效",
@@ -6597,6 +6606,7 @@
   },
   "terminalStatus": {
     "protectingOutputSkipped": "正在保护输出 · 已跳过字符数：%{count}",
-    "renderRecovered": "渲染已恢复"
+    "renderRecovered": "渲染已恢复",
+    "focused": "终端已获得焦点"
   }
 }

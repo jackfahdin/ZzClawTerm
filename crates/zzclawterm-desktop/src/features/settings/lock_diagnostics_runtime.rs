@@ -1,5 +1,4 @@
 use crate::app_shell::idle_lock::ScreenLockReason;
-use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, Window};
 use zzclawterm_core::{
@@ -158,8 +157,7 @@ impl ZzClawTermApp {
                         if this.security.screen_lock_password_draft()
                             == password.expose_secret() =>
                     {
-                        let status = t!("lockScreen.wrongPassword").to_string();
-                        this.security.clear_screen_lock_password_with_status(status);
+                        this.security.reject_screen_lock_password(None);
                         this.clear_lock_password_input(cx);
                         this.shell.set_status("screen unlock rejected".to_string());
                     }
@@ -168,8 +166,8 @@ impl ZzClawTermApp {
                         if this.security.screen_lock_password_draft()
                             == password.expose_secret() =>
                     {
-                        let status = format!("{}: {error}", t!("lockScreen.unlockFailed"));
-                        this.security.clear_screen_lock_password_with_status(status);
+                        this.security
+                            .reject_screen_lock_password(Some(error.to_string()));
                         this.clear_lock_password_input(cx);
                         this.shell.set_status("screen unlock failed".to_string());
                     }
@@ -197,7 +195,7 @@ impl ZzClawTermApp {
             "escape" if self.security.screen_lock_unlock_busy() => {}
             "escape" => {
                 self.security
-                    .clear_screen_lock_password_with_status(String::new());
+                    .set_screen_lock_password_draft(String::new(), String::new());
                 self.clear_lock_password_input(cx);
                 cx.notify();
             }

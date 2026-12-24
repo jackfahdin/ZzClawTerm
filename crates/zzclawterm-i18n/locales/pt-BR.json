@@ -5098,7 +5098,16 @@
     "restoreSkippedUnsupportedTab": "Aba não suportada %{title} (%{kind}) ignorada na restauração",
     "restorePaneLayoutFailed": "Não foi possível restaurar o layout dos painéis: %{error}",
     "selectingCertificateFile": "Selecionando o arquivo de certificado",
-    "selectingPrivateKeyFile": "Selecionando o arquivo de chave privada"
+    "selectingPrivateKeyFile": "Selecionando o arquivo de chave privada",
+    "shortcutStaged": "Atalho pendente: %{name}",
+    "shortcutResetStaged": "Redefinição de atalho pendente: %{name}",
+    "allShortcutsResetStaged": "Redefinição de todos os atalhos pendente",
+    "shortcutSaving": "Salvando atalho: %{name}",
+    "shortcutResetSaving": "Redefinindo atalho: %{name}",
+    "allShortcutsResetSaving": "Redefinindo todos os atalhos",
+    "recordingShortcut": "Gravando atalho",
+    "shortcutRecordingCancelled": "Gravação de atalho cancelada",
+    "noShortcutRecordingIsActive": "Nenhuma gravação de atalho ativa"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "As identidades de login do SSH Agent selecionadas estão indisponíveis ou são inválidas",
@@ -6597,6 +6606,7 @@
   },
   "terminalStatus": {
     "protectingOutputSkipped": "Protegendo a saída · caracteres ignorados: %{count}",
-    "renderRecovered": "Renderização recuperada"
+    "renderRecovered": "Renderização recuperada",
+    "focused": "Terminal em foco"
   }
 }

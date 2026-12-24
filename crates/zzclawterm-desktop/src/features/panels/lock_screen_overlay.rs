@@ -65,8 +65,7 @@ impl ZzClawTermApp {
         } else {
             self.security.screen_lock_status().to_string()
         };
-        let status_is_error = lock_status == t!("lockScreen.wrongPassword")
-            || lock_status.starts_with(t!("lockScreen.unlockFailed").as_ref());
+        let status_is_error = self.security.screen_lock_has_error();
 
         let password_field = div()
             .w_full()
@@ -551,9 +550,7 @@ mod tests {
         input.update(cx, |input, cx| input.set_content_silent("draft", cx));
         draw(cx);
         app.update(cx, |app, cx| {
-            app.security.clear_screen_lock_password_with_status(
-                rust_i18n::t!("lockScreen.wrongPassword").to_string(),
-            );
+            app.security.reject_screen_lock_password(None);
             app.clear_lock_password_input(cx);
             cx.notify();
         });

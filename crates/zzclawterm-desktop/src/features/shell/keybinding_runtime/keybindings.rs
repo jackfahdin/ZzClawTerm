@@ -9,6 +9,37 @@ use crate::shortcuts::{
 };
 use rust_i18n::t;
 
+enum ShortcutChange {
+    Update(ShortcutId),
+    Reset(ShortcutId),
+    ResetAll,
+}
+
+impl ShortcutChange {
+    fn message(self, staged: bool) -> std::borrow::Cow<'static, str> {
+        match (self, staged) {
+            (Self::Update(id), true) => t!(
+                "settings.shortcutStaged",
+                name = t!(id.definition().label_key)
+            ),
+            (Self::Reset(id), true) => t!(
+                "settings.shortcutResetStaged",
+                name = t!(id.definition().label_key)
+            ),
+            (Self::ResetAll, true) => t!("settings.allShortcutsResetStaged"),
+            (Self::Update(id), false) => t!(
+                "settings.shortcutSaving",
+                name = t!(id.definition().label_key)
+            ),
+            (Self::Reset(id), false) => t!(
+                "settings.shortcutResetSaving",
+                name = t!(id.definition().label_key)
+            ),
+            (Self::ResetAll, false) => t!("settings.allShortcutsResetSaving"),
+        }
+    }
+}
+
 impl ZzClawTermApp {
     /// First display chord for empty-workspace / UI labels (Tauri-style chips).
     pub(in crate::features) fn display_shortcut_for(&self, id: &str, fallback: &str) -> String {
@@ -35,7 +66,11 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.settings.begin_keybinding_recording(shortcut_id, mode);
-        self.shell.set_status("recording shortcut".to_string());
+        self.shell
+            .set_operation(crate::features::shell::status::shell_status!(
+                "settings.recordingShortcut",
+                Running
+            ));
         window.focus(self.settings.keybinding_focus(), cx);
         cx.notify();
     }
@@ -43,14 +78,20 @@ impl ZzClawTermApp {
     pub(in crate::features) fn cancel_keybinding_recording(&mut self, cx: &mut Context<Self>) {
         self.settings.cancel_keybinding_recording();
         self.shell
-            .set_status("shortcut recording cancelled".to_string());
+            .set_operation(crate::features::shell::status::shell_status!(
+                "settings.shortcutRecordingCancelled",
+                Ready
+            ));
         cx.notify();
     }
 
     pub(in crate::features) fn confirm_keybinding_recording(&mut self, cx: &mut Context<Self>) {
         let Some(recording) = self.settings.keybinding_recording() else {
             self.shell
-                .set_status("no shortcut recording is active".to_string());
+                .set_operation(crate::features::shell::status::shell_status!(
+                    "settings.noShortcutRecordingIsActive",
+                    Attention
+                ));
             cx.notify();
             return;
         };
@@ -94,11 +135,7 @@ impl ZzClawTermApp {
         } else {
             keybindings.remove(shortcut_id.as_str());
         }
-        self.save_keybindings(
-            keybindings,
-            format!("shortcut {} saved", shortcut_id.as_str()),
-            cx,
-        );
+        self.save_keybindings(keybindings, ShortcutChange::Update(shortcut_id), cx);
     }
 
     pub(in crate::features) fn reset_keybinding(
@@ -113,22 +150,21 @@ impl ZzClawTermApp {
         ) {
             return;
         }
-        let shortcut_id = shortcut_id.as_str();
         let mut keybindings = self.settings.summary().keybindings.clone();
-        keybindings.remove(shortcut_id);
-        self.save_keybindings(keybindings, format!("shortcut {shortcut_id} reset"), cx);
+        keybindings.remove(shortcut_id.as_str());
+        self.save_keybindings(keybindings, ShortcutChange::Reset(shortcut_id), cx);
     }
 
     pub(in crate::features) fn reset_all_keybindings(&mut self, cx: &mut Context<Self>) {
         let mut keybindings = self.settings.summary().keybindings.clone();
         crate::shortcuts::reset_known_overrides(&mut keybindings);
-        self.save_keybindings(keybindings, "all shortcuts reset".to_string(), cx);
+        self.save_keybindings(keybindings, ShortcutChange::ResetAll, cx);
     }
 
     fn save_keybindings(
         &mut self,
         keybindings: HashMap<String, String>,
-        success_message: String,
+        change: ShortcutChange,
         cx: &mut Context<Self>,
     ) {
         crate::shortcuts::rebuild_keymap(&keybindings, cx);
@@ -138,12 +174,11 @@ impl ZzClawTermApp {
             cx,
         ) {
             self.settings.finish_keybinding_recording();
-            self.shell
-                .set_status(success_message.replace("saved", "staged"));
+            self.shell.set_status(change.message(true));
             return;
         }
         self.settings.finish_keybinding_recording();
-        self.shell.set_status(success_message);
+        self.shell.set_status(change.message(false));
         self.queue_settings_save(crate::features::settings::SettingsSaveKind::Keybindings, cx);
         cx.notify();
     }

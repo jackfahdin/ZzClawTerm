@@ -47,7 +47,7 @@ fn every_literal_translation_key_in_shared_catalog_consumers_exists_in_every_loc
     // This is a literal-call check, not Rust name resolution. Dynamic keys need
     // domain tests (for example desktop's shortcut registry test). Do not use
     // this scan to decide which translations are safe to delete.
-    let pattern = Regex::new(r#"\bt!\s*[({\[]\s*"([^"]+)""#).unwrap();
+    let pattern = Regex::new(r#"\b(?:t|shell_status)!\s*[({\[]\s*"([^"]+)""#).unwrap();
     let mut consumers = BTreeSet::new();
     let mut missing = BTreeSet::new();
     for entry in fs::read_dir(crates).expect("workspace crates must be readable") {

@@ -1104,9 +1104,8 @@ impl ZzClawTermApp {
                                                 .terminal
                                                 .local_mode
                                                 .is_active_for(Some(session_id.as_str()))
-                                            && this.shell.status() != "terminal focused"
+                                            && this.shell.mark_terminal_focused()
                                         {
-                                            this.shell.set_status("terminal focused".to_string());
                                             cx.notify();
                                         }
                                     })

@@ -4,6 +4,13 @@ use std::borrow::Cow;
 /// Keep operation arguments until display so language changes also update pending work.
 pub(in crate::features) enum ShellStatus {
     Text(String),
+    TerminalFocused,
+    Localized {
+        kind: StatusKind,
+        key: &'static str,
+        names: &'static [&'static str],
+        values: Box<[String]>,
+    },
     SavingConnection,
     SavingDefaults,
     RestoringTabs(usize),
@@ -31,8 +38,21 @@ pub(in crate::features) enum ShellStatus {
     Resuming,
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub(super) enum StatusKind {
+/// Only capture display arguments; resolve the message using the current locale.
+macro_rules! shell_status {
+    ($key:literal, $kind:ident $(, $name:ident = $value:expr)* $(,)?) => {
+        $crate::features::shell::status::ShellStatus::Localized {
+            kind: $crate::features::shell::status::StatusKind::$kind,
+            key: $key,
+            names: &[$(stringify!($name)),*],
+            values: Box::new([$(( $value ).to_string()),*]),
+        }
+    };
+}
+pub(in crate::features) use shell_status;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::features) enum StatusKind {
     Ready,
     Running,
     Attention,
@@ -52,6 +72,8 @@ impl StatusKind {
 impl ShellStatus {
     pub(super) fn kind(&self) -> StatusKind {
         match self {
+            Self::Localized { kind, .. } => *kind,
+            Self::TerminalFocused => StatusKind::Ready,
             // Preserve the existing classification only for legacy free-form callers.
             Self::Text(text) if text.starts_with("running") => StatusKind::Running,
             Self::Text(text) if text.contains("failed") || text.contains("error") => {
@@ -82,6 +104,17 @@ impl ShellStatus {
     pub(super) fn message(&self, locale: &str) -> Cow<'_, str> {
         match self {
             Self::Text(text) => Cow::Borrowed(text),
+            Self::TerminalFocused => t!("terminalStatus.focused", locale = locale),
+            Self::Localized {
+                key, names, values, ..
+            } => {
+                let template = t!(*key, locale = locale);
+                if names.is_empty() {
+                    template
+                } else {
+                    Cow::Owned(rust_i18n::replace_patterns(&template, names, values))
+                }
+            }
             Self::SavingConnection => t!("dialog.savingConnection", locale = locale),
             Self::SavingDefaults => t!("dialog.savingDefaultSessionSettings", locale = locale),
             Self::RestoringTabs(count) => t!(
@@ -144,6 +177,16 @@ impl ShellStatus {
 #[cfg(test)]
 mod tests {
     use super::{ShellStatus, StatusKind};
+
+    #[test]
+    fn message_parameters_are_preserved_and_do_not_decide_severity() {
+        crate::preload_i18n().unwrap();
+        let message =
+            super::shell_status!("settings.shortcutStaged", Ready, name = "error %{name}");
+        assert_eq!(message.kind(), StatusKind::Ready);
+        assert_eq!(message.message("en"), "Shortcut staged: error %{name}");
+        assert_eq!(message.message("zh-CN"), "已暂存快捷键：error %{name}");
+    }
 
     #[test]
     fn localized_status_preserves_severity_and_arguments_across_languages() {

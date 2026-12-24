@@ -5098,7 +5098,16 @@
     "restoreSkippedUnsupportedTab": "Onglet non pris en charge %{title} (%{kind}) ignoré lors de la restauration",
     "restorePaneLayoutFailed": "Impossible de restaurer la disposition des volets : %{error}",
     "selectingCertificateFile": "Sélection du fichier de certificat",
-    "selectingPrivateKeyFile": "Sélection du fichier de clé privée"
+    "selectingPrivateKeyFile": "Sélection du fichier de clé privée",
+    "shortcutStaged": "Raccourci en attente : %{name}",
+    "shortcutResetStaged": "Réinitialisation du raccourci en attente : %{name}",
+    "allShortcutsResetStaged": "Réinitialisation de tous les raccourcis en attente",
+    "shortcutSaving": "Enregistrement du raccourci : %{name}",
+    "shortcutResetSaving": "Réinitialisation du raccourci : %{name}",
+    "allShortcutsResetSaving": "Réinitialisation de tous les raccourcis",
+    "recordingShortcut": "Enregistrement du raccourci",
+    "shortcutRecordingCancelled": "Annulé : enregistrement du raccourci",
+    "noShortcutRecordingIsActive": "Aucun enregistrement de raccourci en cours"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "Les identités de connexion SSH Agent sélectionnées sont indisponibles ou invalides",
@@ -6597,6 +6606,7 @@
   },
   "terminalStatus": {
     "protectingOutputSkipped": "Protection de la sortie · caractères ignorés : %{count}",
-    "renderRecovered": "Rendu rétabli"
+    "renderRecovered": "Rendu rétabli",
+    "focused": "Terminal au premier plan"
   }
 }

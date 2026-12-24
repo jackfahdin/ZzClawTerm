@@ -180,6 +180,12 @@ struct SecurityUnlockState {
     dialog: Option<ZzClawDialogHandle>,
 }
 
+enum ScreenLockStatus {
+    Notice(String),
+    WrongPassword,
+    Failed(String),
+}
+
 /// Whole-application idle/manual lock screen.
 ///
 /// This is distinct from `SecurityUnlockState`, which gates access to stored
@@ -189,7 +195,7 @@ struct SecurityScreenLockState {
     idle: bool,
     restore_focus: Option<FocusHandle>,
     password_draft: SecretString,
-    status: String,
+    status: ScreenLockStatus,
     unlock_request_id: u64,
     unlock_busy: bool,
     focus: FocusHandle,
@@ -264,7 +270,7 @@ impl SecurityFeatureState {
                 idle: false,
                 restore_focus: None,
                 password_draft: SecretString::default(),
-                status: String::new(),
+                status: ScreenLockStatus::Notice(String::new()),
                 unlock_request_id: 0,
                 unlock_busy: false,
                 focus: focus.screen_lock,
@@ -578,8 +584,18 @@ impl SecurityFeatureState {
         self.screen_lock.password_draft.expose_secret()
     }
 
-    pub(in crate::features) fn screen_lock_status(&self) -> &str {
-        &self.screen_lock.status
+    pub(in crate::features) fn screen_lock_status(&self) -> std::borrow::Cow<'_, str> {
+        match &self.screen_lock.status {
+            ScreenLockStatus::Notice(s) => s.as_str().into(),
+            ScreenLockStatus::WrongPassword => rust_i18n::t!("lockScreen.wrongPassword"),
+            ScreenLockStatus::Failed(error) => {
+                format!("{}: {error}", rust_i18n::t!("lockScreen.unlockFailed")).into()
+            }
+        }
+    }
+
+    pub(in crate::features) fn screen_lock_has_error(&self) -> bool {
+        !matches!(self.screen_lock.status, ScreenLockStatus::Notice(_))
     }
 
     pub(in crate::features) fn screen_lock_is_idle(&self) -> bool {
@@ -596,7 +612,7 @@ impl SecurityFeatureState {
         }
         self.screen_lock.unlock_request_id = self.screen_lock.unlock_request_id.wrapping_add(1);
         self.screen_lock.unlock_busy = true;
-        self.screen_lock.status.clear();
+        self.screen_lock.status = ScreenLockStatus::Notice(String::new());
         Some((
             self.screen_lock.unlock_request_id,
             self.screen_lock.password_draft.clone(),
@@ -621,7 +637,7 @@ impl SecurityFeatureState {
         self.screen_lock.idle = false;
         self.screen_lock.unlock_busy = false;
         self.screen_lock.password_draft.expose_secret_mut().clear();
-        self.screen_lock.status = status;
+        self.screen_lock.status = ScreenLockStatus::Notice(status);
     }
 
     pub(in crate::features) fn activate_idle_screen_lock(&mut self) {
@@ -644,7 +660,7 @@ impl SecurityFeatureState {
         self.screen_lock.idle = false;
         self.screen_lock.unlock_busy = false;
         self.screen_lock.password_draft.expose_secret_mut().clear();
-        self.screen_lock.status.clear();
+        self.screen_lock.status = ScreenLockStatus::Notice(String::new());
     }
 
     pub(in crate::features) fn set_screen_lock_password_draft(
@@ -653,12 +669,15 @@ impl SecurityFeatureState {
         status: String,
     ) {
         self.screen_lock.password_draft = text.into();
-        self.screen_lock.status = status;
+        self.screen_lock.status = ScreenLockStatus::Notice(status);
     }
 
-    pub(in crate::features) fn clear_screen_lock_password_with_status(&mut self, status: String) {
+    pub(in crate::features) fn reject_screen_lock_password(&mut self, error: Option<String>) {
         self.screen_lock.password_draft.expose_secret_mut().clear();
-        self.screen_lock.status = status;
+        self.screen_lock.status = match error {
+            None => ScreenLockStatus::WrongPassword,
+            Some(error) => ScreenLockStatus::Failed(error),
+        };
     }
 
     pub(in crate::features) fn revealed_password(&self, id: &str) -> Option<&str> {

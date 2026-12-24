@@ -5098,7 +5098,16 @@
     "restoreSkippedUnsupportedTab": "復元時に未対応のタブ %{title}（%{kind}）をスキップしました",
     "restorePaneLayoutFailed": "ペインレイアウトを復元できませんでした: %{error}",
     "selectingCertificateFile": "証明書ファイルを選択中",
-    "selectingPrivateKeyFile": "秘密鍵ファイルを選択中"
+    "selectingPrivateKeyFile": "秘密鍵ファイルを選択中",
+    "shortcutStaged": "ショートカットの変更を保留中：%{name}",
+    "shortcutResetStaged": "ショートカットのリセットを保留中：%{name}",
+    "allShortcutsResetStaged": "すべてのショートカットのリセットを保留中",
+    "shortcutSaving": "ショートカットを保存中：%{name}",
+    "shortcutResetSaving": "ショートカットをリセット中：%{name}",
+    "allShortcutsResetSaving": "すべてのショートカットをリセット中",
+    "recordingShortcut": "ショートカットを記録中",
+    "shortcutRecordingCancelled": "ショートカットの記録をキャンセルしました",
+    "noShortcutRecordingIsActive": "記録中のショートカットはありません"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "選択した SSH Agent のログイン用の鍵が利用できないか無効です",
@@ -6597,6 +6606,7 @@
   },
   "terminalStatus": {
     "protectingOutputSkipped": "出力を保護中 · スキップした文字数：%{count}",
-    "renderRecovered": "描画が復旧しました"
+    "renderRecovered": "描画が復旧しました",
+    "focused": "ターミナルにフォーカスしました"
   }
 }

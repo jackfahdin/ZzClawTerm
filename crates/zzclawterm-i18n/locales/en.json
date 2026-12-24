@@ -5098,7 +5098,16 @@
     "restoreSkippedUnsupportedTab": "Restore skipped unsupported tab %{title} (%{kind})",
     "restorePaneLayoutFailed": "Could not restore pane layout: %{error}",
     "selectingCertificateFile": "selecting certificate file",
-    "selectingPrivateKeyFile": "selecting private key file"
+    "selectingPrivateKeyFile": "selecting private key file",
+    "shortcutStaged": "Shortcut staged: %{name}",
+    "shortcutResetStaged": "Shortcut reset staged: %{name}",
+    "allShortcutsResetStaged": "Reset of all shortcuts staged",
+    "shortcutSaving": "Saving shortcut: %{name}",
+    "shortcutResetSaving": "Resetting shortcut: %{name}",
+    "allShortcutsResetSaving": "Resetting all shortcuts",
+    "recordingShortcut": "recording shortcut",
+    "shortcutRecordingCancelled": "shortcut recording cancelled",
+    "noShortcutRecordingIsActive": "no shortcut recording is active"
   },
   "sshAuth": {
     "agentSelectedIdentitiesUnavailable": "Selected SSH Agent login identities are unavailable or invalid",
@@ -6597,6 +6606,7 @@
   },
   "terminalStatus": {
     "protectingOutputSkipped": "Protecting output · skipped characters: %{count}",
-    "renderRecovered": "render recovered"
+    "renderRecovered": "render recovered",
+    "focused": "terminal focused"
   }
 }
