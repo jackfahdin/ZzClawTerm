@@ -1,5 +1,6 @@
 mod worker;
 use crate::features::ZzClawTermApp;
+use crate::features::shell::status::shell_status;
 use crate::models::TransferJobKind;
 use crate::models::TransferJobStatus;
 use gpui::Context;
@@ -46,7 +47,8 @@ impl ZzClawTermApp {
             match ClipboardWorker::new(self.remote_desktop.manager.clone()) {
                 Ok(worker) => self.remote_desktop.clipboard_worker = Some(worker),
                 Err(_) => {
-                    self.shell.set_status("Cannot start RDP clipboard worker");
+                    self.shell
+                        .set_operation(shell_status!("terminalStatus.clipboardWorker", Attention));
                     return;
                 }
             }

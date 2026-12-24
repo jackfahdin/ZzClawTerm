@@ -106,9 +106,9 @@ impl ZzClawTermApp {
             SuggestionFill::NoChange => {
                 self.dismiss_command_suggestions(cx);
                 self.shell.set_status(if execute_requested {
-                    "Command already filled; press Enter again to execute"
+                    rust_i18n::t!("terminalStatus.alreadyFilledEnter").into_owned()
                 } else {
-                    "Command already filled"
+                    rust_i18n::t!("terminalStatus.alreadyFilled").into_owned()
                 });
                 cx.notify();
                 return SuggestionSubmitResult::NoChange;
@@ -218,9 +218,9 @@ impl ZzClawTermApp {
             sync_revision: popup.sync_revision,
         });
         self.shell.set_status(if execute_requested {
-            "Suggestion filled; waiting for echo. Press Enter again to execute"
+            rust_i18n::t!("terminalStatus.awaitEchoEnter").into_owned()
         } else {
-            "Suggestion filled; waiting for echo"
+            rust_i18n::t!("terminalStatus.awaitEcho").into_owned()
         });
         cx.notify();
         SuggestionSubmitResult::Submitted

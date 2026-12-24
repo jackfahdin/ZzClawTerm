@@ -1,5 +1,6 @@
 //! GPUI coordination for shell input evidence and predictions.
 
+use crate::features::shell::status::shell_status;
 use std::time::Instant;
 use zeroize::Zeroize;
 use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
@@ -220,7 +221,10 @@ impl ZzClawTermApp {
                     if this.session.active_id() == Some(id.as_str()) {
                         this.dismiss_command_suggestions(cx);
                         if suggestion_expired {
-                            this.shell.set_status("Suggestion confirmation timed out; inspect the input before executing");
+                            this.shell.set_operation(shell_status!(
+                                "terminalStatus.echoTimeout",
+                                Attention
+                            ));
                         }
                     }
                     cx.notify();
@@ -512,9 +516,8 @@ impl ZzClawTermApp {
             // suggestion. Ordinary typing reconciliation may continue, but the
             // cancelled request must never be revived by a later matching frame.
             if state.suggestion_fill.take().is_some() {
-                self.shell.set_status(
-                    "Suggestion echo is not confirmed; inspect the input before executing",
-                );
+                self.shell
+                    .set_operation(shell_status!("terminalStatus.echoUnknown", Ready));
                 cx.notify();
             }
             if state.model.phase == EditPhase::Ready {
@@ -554,9 +557,9 @@ impl ZzClawTermApp {
             // Echo proves the fill only. No current capability proves that the
             // foreground program would interpret a synthetic Enter as intended.
             self.shell.set_status(if execute_requested {
-                "Suggestion confirmed; press Enter again to execute"
+                rust_i18n::t!("terminalStatus.confirmedEnter").into_owned()
             } else {
-                "Suggestion fill confirmed"
+                rust_i18n::t!("terminalStatus.fillConfirmed").into_owned()
             });
             // Accepting a directory leaves the cursor right after its `/`, so
             // offer its entries at once instead of waiting for another key.

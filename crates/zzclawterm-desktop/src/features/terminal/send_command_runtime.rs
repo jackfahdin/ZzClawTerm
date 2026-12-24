@@ -115,7 +115,7 @@ impl ZzClawTermApp {
         let ids = resolution.ids();
         if ids.is_empty() {
             self.shell
-                .set_status("start a connected terminal session before sending");
+                .set_operation(shell_status!("terminalStatus.connectedRequired", Ready));
             cx.notify();
             return;
         }
@@ -184,8 +184,11 @@ impl ZzClawTermApp {
         );
         let skipped = resolution.unavailable();
         let interval = Duration::from_millis(run.interval_ms);
-        self.shell.set_status(format!(
-            "sending {units_per_round} unit(s), {skipped} unavailable target(s) skipped"
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.unitsSending",
+            Attention,
+            count = units_per_round,
+            skipped = skipped
         ));
         cx.notify();
         cx.spawn(async move |this, cx| {
@@ -209,8 +212,9 @@ impl ZzClawTermApp {
                     .map(|(id, plan)| {
                         let mut plan = plan.clone();
                         let pending = plan.next_batch(16 * 1024);
-                        let initial_delay = pending.as_ref().map_or(Duration::ZERO, |batch| batch.delay)
-                            + if round > 1 { interval } else { Duration::ZERO };
+                        let initial_delay =
+                            pending.as_ref().map_or(Duration::ZERO, |batch| batch.delay)
+                                + if round > 1 { interval } else { Duration::ZERO };
                         StagedQuickCommandTarget {
                             source_session_id: current.then(|| id.clone()),
                             session_id: id.clone(),
@@ -223,7 +227,9 @@ impl ZzClawTermApp {
                     })
                     .collect::<Vec<_>>();
                 let _ = this.update(cx, |this, cx| {
-                    if !this.send_command.matches_run(tab_id, run_id) { return; }
+                    if !this.send_command.matches_run(tab_id, run_id) {
+                        return;
+                    }
                     this.send_command.set_progress_round(tab_id, run_id, round);
                     cx.notify();
                 });
@@ -244,7 +250,8 @@ impl ZzClawTermApp {
                         }
                         let result =
                             this.poll_quick_command_targets(&mut targets, run_id, input, false, cx);
-                        this.send_command.complete_progress_units(tab_id, run_id, result.3);
+                        this.send_command
+                            .complete_progress_units(tab_id, run_id, result.3);
                         if result.3 > 0 {
                             cx.notify();
                         }
@@ -297,10 +304,15 @@ impl ZzClawTermApp {
                 }
                 this.commands.staged.end_run(run_id);
                 aborted |= interrupted_any;
-                if !this.send_command.matches_run(tab_id, run_id) { return; }
-                let Some(progress) = this.send_command.progress_result(tab_id, run_id) else { return; };
+                if !this.send_command.matches_run(tab_id, run_id) {
+                    return;
+                }
+                let Some(progress) = this.send_command.progress_result(tab_id, run_id) else {
+                    return;
+                };
                 if this.send_command.clear_sent_tab(
-                    tab_id, run_id,
+                    tab_id,
+                    run_id,
                     clear_after_send,
                     !aborted
                         && failed == 0
@@ -310,19 +322,32 @@ impl ZzClawTermApp {
                         && progress.completed == progress.total,
                     &sent_draft,
                     cx,
-                ) && !run.raw_units {
+                ) && !run.raw_units
+                {
                     this.reset_text_input(&tab_id.input_id("draft"), "", cx);
                 }
                 this.send_command.finish_send(tab_id, run_id);
                 this.shell
                     .set_status(if run.cancel.load(Ordering::Acquire) {
-                        format!("command send stopped at {} unit(s)", progress.completed)
+                        rust_i18n::t!("terminalStatus.unitsStopped", count = progress.completed)
+                            .into_owned()
                     } else if failed > 0 {
-                        format!("command send failed on {failed} target(s), {skipped} unavailable target(s) skipped")
+                        rust_i18n::t!(
+                            "terminalStatus.targetsFailed",
+                            failed = failed,
+                            skipped = skipped
+                        )
+                        .into_owned()
                     } else if aborted {
-                        format!("command send stopped at {} unit(s)", progress.completed)
+                        rust_i18n::t!("terminalStatus.unitsStopped", count = progress.completed)
+                            .into_owned()
                     } else {
-                        format!("command send completed: {round} round(s), {skipped} unavailable target(s) skipped")
+                        rust_i18n::t!(
+                            "terminalStatus.roundsComplete",
+                            rounds = round,
+                            skipped = skipped
+                        )
+                        .into_owned()
                     });
                 cx.notify();
             });

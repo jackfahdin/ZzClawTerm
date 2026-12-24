@@ -155,7 +155,7 @@ impl ZzClawTermApp {
             .credential_fill_is_current(self.credential_autofill_enabled(), generation)
         {
             self.shell
-                .set_status("credential fill cancelled because the prompt changed");
+                .set_operation(shell_status!("terminalStatus.promptChanged", Ready));
             cx.notify();
             return;
         }
@@ -182,7 +182,7 @@ impl ZzClawTermApp {
                             )
                         {
                             this.shell
-                                .set_status("credential fill cancelled because the prompt changed");
+                                .set_operation(shell_status!("terminalStatus.promptChanged", Ready));
                             cx.notify();
                             return;
                         }
@@ -217,14 +217,11 @@ impl ZzClawTermApp {
                                                     .saturating_add(PENDING_PASSWORD_TTL_MS),
                                             });
                                     }
-                                    this.shell.set_status(format!(
-                                        "filled {} from '{closure_name}'",
-                                        if kind == CredentialPromptKind::Username {
-                                            "username"
-                                        } else {
-                                            "password"
-                                        }
-                                    ));
+                                    this.shell.set_operation(if kind == CredentialPromptKind::Username {
+                                        shell_status!("terminalStatus.usernameFilled", Ready, name = closure_name)
+                                    } else {
+                                        shell_status!("terminalStatus.passwordFilled", Ready, name = closure_name)
+                                    });
                                 }
                             }
                             Ok(None) => this
@@ -257,60 +254,79 @@ impl ZzClawTermApp {
                         })
                 };
                 let mut task = submit(self);
-                self.shell
-                    .set_status(format!("generating code from '{credential_name}'"));
+                self.shell.set_operation(shell_status!(
+                    "terminalStatus.generating",
+                    Running,
+                    name = credential_name
+                ));
                 cx.spawn(async move |this, cx| {
                     // Refresh an expired TOTP without renewing the original
                     // authorization. HOTP consumes a counter and never retries.
                     for attempt in 0..3 {
                         let result = await_blocking_job(task).await.and_then(|result| result);
-                        let retry = this.update(cx, |this, cx| {
-                            this.sync_credential_autofill_from_active_snapshot(cx);
-                            if this.credential_access_stamp() != access_stamp || !this.terminal.assist.credential_fill_is_current(
-                                this.credential_autofill_enabled(),
-                                generation,
-                            ) || this.session.active_id() != Some(session_id.as_str())
-                                || this.session.is_disconnected(&session_id)
-                            {
-                                this.shell.set_status(
-                                    "credential fill cancelled because the prompt or session changed",
-                                );
-                                cx.notify();
-                                return None;
-                            }
-                            match result {
-                                Ok(Some(preview)) => {
-                                    if !preview.is_current_at(Self::now_unix_ms() / 1000) {
-                                        if attempt < 2 {
-                                            return Some(submit(this));
-                                        }
-                                        this.shell.set_status(
-                                            "OTP code expired before it could be sent; select the entry again"
-                                                .to_string(),
-                                        );
-                                        this.terminal.assist.credential_autofill_recent = None;
-                                        this.terminal.assist.credential_autofill_detection_pending = true;
-                                        cx.notify();
-                                        return None;
-                                    }
-                                    let mut payload = preview.code.into_bytes();
-                                    payload.push(b'\r');
-                                    if this.send_credential_input(payload, cx) {
-                                        this.shell.set_status(format!(
-                                            "filled code from '{credential_name}'"
-                                        ));
-                                    }
+                        let retry = this
+                            .update(cx, |this, cx| {
+                                this.sync_credential_autofill_from_active_snapshot(cx);
+                                if this.credential_access_stamp() != access_stamp
+                                    || !this.terminal.assist.credential_fill_is_current(
+                                        this.credential_autofill_enabled(),
+                                        generation,
+                                    )
+                                    || this.session.active_id() != Some(session_id.as_str())
+                                    || this.session.is_disconnected(&session_id)
+                                {
+                                    this.shell.set_operation(shell_status!(
+                                        "terminalStatus.sessionChanged",
+                                        Ready
+                                    ));
+                                    cx.notify();
+                                    return None;
                                 }
-                                Ok(None) => this.shell.set_status(format!(
-                                    "OTP entry '{credential_name}' was not found"
-                                )),
-                                Err(error) => this.shell.set_status(format!(
-                                    "failed to generate code from '{credential_name}': {error}"
-                                )),
-                            }
-                            cx.notify();
-                            None
-                        }).ok().flatten();
+                                match result {
+                                    Ok(Some(preview)) => {
+                                        if !preview.is_current_at(Self::now_unix_ms() / 1000) {
+                                            if attempt < 2 {
+                                                return Some(submit(this));
+                                            }
+                                            this.shell.set_status(
+                                                rust_i18n::t!("terminalStatus.otpExpired")
+                                                    .into_owned()
+                                                    .to_string(),
+                                            );
+                                            this.terminal.assist.credential_autofill_recent = None;
+                                            this.terminal
+                                                .assist
+                                                .credential_autofill_detection_pending = true;
+                                            cx.notify();
+                                            return None;
+                                        }
+                                        let mut payload = preview.code.into_bytes();
+                                        payload.push(b'\r');
+                                        if this.send_credential_input(payload, cx) {
+                                            this.shell.set_operation(shell_status!(
+                                                "terminalStatus.filledOtp",
+                                                Ready,
+                                                name = credential_name
+                                            ));
+                                        }
+                                    }
+                                    Ok(None) => this.shell.set_operation(shell_status!(
+                                        "terminalStatus.otpMissing",
+                                        Attention,
+                                        name = credential_name
+                                    )),
+                                    Err(error) => this.shell.set_operation(shell_status!(
+                                        "terminalStatus.otpFailed",
+                                        Attention,
+                                        name = credential_name,
+                                        error = error
+                                    )),
+                                }
+                                cx.notify();
+                                None
+                            })
+                            .ok()
+                            .flatten();
                         let Some(next) = retry else {
                             break;
                         };

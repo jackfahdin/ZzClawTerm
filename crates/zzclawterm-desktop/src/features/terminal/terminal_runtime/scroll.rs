@@ -1012,7 +1012,7 @@ impl ZzClawTermApp {
             }
             Some(SessionKind::Ftp) => {
                 self.shell
-                    .set_status("use the FTP file browser to upload files".to_string());
+                    .set_operation(shell_status!("terminalStatus.ftpUpload", Ready));
                 cx.notify();
             }
             Some(SessionKind::Rdp | SessionKind::Vnc | SessionKind::Spice) => {

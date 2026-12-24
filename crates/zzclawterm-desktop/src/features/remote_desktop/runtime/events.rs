@@ -718,7 +718,7 @@ impl ZzClawTermApp {
                 {
                     self.revoke_rdp_clipboard(Some(session_id), cx);
                     self.shell
-                        .set_status("RDP clipboard queue is full; copy again to retry");
+                        .set_operation(shell_status!("terminalStatus.clipboardQueue", Ready));
                 }
             }
             RdpRuntimeEvent::Clipboard { .. } => {

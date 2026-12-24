@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 use zzclawterm_core::{MoveTabDockEdge, MoveTabPlacement, MoveTabTreeRequest, WorkspaceId};
 use zzclawterm_transport::SessionKind;
@@ -43,8 +44,11 @@ impl ZzClawTermApp {
     }
 
     pub(crate) fn report_tab_move_failure(&mut self, error: String, cx: &mut Context<Self>) {
-        self.shell
-            .set_status(format!("Could not move tab: {error}"));
+        self.shell.set_operation(shell_status!(
+            "terminalStatus.moveFailed",
+            Attention,
+            error = error
+        ));
         cx.notify();
     }
     pub(in crate::features) fn request_tab_tree_move(
@@ -83,9 +87,8 @@ impl ZzClawTermApp {
                     .iter()
                     .any(|id| self.workspace_references_session(id, cx)))
         {
-            self.shell.set_status(
-                "Close the referencing file editors before moving this session to another window",
-            );
+            self.shell
+                .set_operation(shell_status!("terminalStatus.closeEditors", Ready));
             cx.notify();
             return;
         }
@@ -112,7 +115,11 @@ impl ZzClawTermApp {
                 Err(error) => error.to_string(),
             };
             let _ = source_app.update(cx, |app, cx| {
-                app.shell.set_status(format!("Could not move tab: {error}"));
+                app.shell.set_operation(shell_status!(
+                    "terminalStatus.moveFailed",
+                    Attention,
+                    error = error
+                ));
                 cx.notify();
             });
         });
@@ -432,7 +439,7 @@ impl ZzClawTermApp {
         self.persist_terminal_window_layout();
         self.persist_workspace_pane_layout();
         self.shell
-            .set_status("tab moved from another window".to_string());
+            .set_operation(shell_status!("terminalStatus.moved", Ready));
         cx.notify();
         Ok(())
     }

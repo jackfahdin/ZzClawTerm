@@ -367,25 +367,19 @@ impl ZzClawTermApp {
             return;
         }
         let Some(session_id) = self.session.active_id_owned() else {
-            if self
-                .shell
-                .set_operation_if_changed(crate::features::shell::status::shell_status!(
-                    "terminalStatus.noActiveSessionForPaste",
-                    Attention
-                ))
-            {
+            if self.shell.set_operation_if_changed(shell_status!(
+                "terminalStatus.noActiveSessionForPaste",
+                Attention
+            )) {
                 cx.notify();
             }
             return;
         };
         if self.session.is_disconnected(&session_id) {
-            if self
-                .shell
-                .set_operation_if_changed(crate::features::shell::status::shell_status!(
-                    "terminalStatus.sessionDisconnectedPressEnterToReconnect",
-                    Attention
-                ))
-            {
+            if self.shell.set_operation_if_changed(shell_status!(
+                "terminalStatus.sessionDisconnectedPressEnterToReconnect",
+                Attention
+            )) {
                 cx.notify();
             }
             return;
@@ -411,12 +405,11 @@ impl ZzClawTermApp {
         let primary_bytes = match self.wrap_terminal_paste_bytes_for_session(&session_id, &text) {
             Ok(bytes) => bytes,
             Err(error) => {
-                self.shell
-                    .set_operation_if_changed(crate::features::shell::status::shell_status!(
-                        "terminalStatus.pasteFailed",
-                        Attention,
-                        error = error
-                    ));
+                self.shell.set_operation_if_changed(shell_status!(
+                    "terminalStatus.pasteFailed",
+                    Attention,
+                    error = error
+                ));
                 cx.notify();
                 return;
             }
@@ -436,13 +429,11 @@ impl ZzClawTermApp {
         ) {
             Ok(()) => ok_sessions.push(session_id),
             Err(error) => {
-                if self.shell.set_operation_if_changed(
-                    crate::features::shell::status::shell_status!(
-                        "terminalStatus.pasteFailed",
-                        Attention,
-                        error = error
-                    ),
-                ) {
+                if self.shell.set_operation_if_changed(shell_status!(
+                    "terminalStatus.pasteFailed",
+                    Attention,
+                    error = error
+                )) {
                     cx.notify();
                 }
                 return;
@@ -647,7 +638,7 @@ impl ZzClawTermApp {
             || (!state.model.input.value.is_empty() && !state.allows_editing())
         {
             self.shell
-                .set_status("Cannot safely paste this suggestion; select it again");
+                .set_operation(shell_status!("terminalStatus.unsafePaste", Attention));
             cx.notify();
             return false;
         }
@@ -657,9 +648,10 @@ impl ZzClawTermApp {
         if !by_line
             && (!state.allows_editing() || (text.contains(['\r', '\n', '\t']) && !bracketed))
         {
-            self.shell.set_status(
-                "Direct suggestion paste requires a shell with bracketed paste enabled",
-            );
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.requiresBracketedPaste",
+                Ready
+            ));
             cx.notify();
             return false;
         }
@@ -688,7 +680,8 @@ impl ZzClawTermApp {
             )
         };
         let Some(mut plan) = plan else {
-            self.shell.set_status("Cannot plan this suggestion paste");
+            self.shell
+                .set_operation(shell_status!("terminalStatus.pastePlanFailed", Attention));
             cx.notify();
             return false;
         };
@@ -753,9 +746,9 @@ impl ZzClawTermApp {
         self.arm_terminal_input_wake(cx);
         self.schedule_shell_edit_confirmation_timeout(cx);
         self.shell.set_status(if by_line {
-            "Suggestion sent line by line"
+            rust_i18n::t!("terminalStatus.sentLines").into_owned()
         } else {
-            "Suggestion pasted; press Enter to execute"
+            rust_i18n::t!("terminalStatus.pastedEnter").into_owned()
         });
         cx.notify();
         true

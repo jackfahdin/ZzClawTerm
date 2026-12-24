@@ -153,7 +153,7 @@ impl ZzClawTermApp {
                     this.terminal.view.frame_pipeline.arm_output_event_wake();
                     this.arm_terminal_input_wake(cx);
                     this.shell
-                        .set_status("enter sent to serial device".to_string());
+                        .set_operation(shell_status!("terminalStatus.serialEnter", Ready));
                     cx.notify();
                 }
             });

@@ -924,8 +924,11 @@ impl ZzClawTermApp {
                     self.activate_session_id(&session_id, cx);
                 }
                 self.apply_workspace_split_for_duplicate(cx, workspace_split, &session_id);
-                self.shell
-                    .set_status(format!("connecting {}", connection.name));
+                self.shell.set_operation(shell_status!(
+                    "sessionStatus.connectingTo",
+                    Running,
+                    connection_name = connection.name
+                ));
                 self.settle_session_start_tab_placements_if_idle();
                 cx.notify();
             }

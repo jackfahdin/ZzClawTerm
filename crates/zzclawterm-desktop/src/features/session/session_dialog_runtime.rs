@@ -155,7 +155,7 @@ impl ZzClawTermApp {
             }
             RenameSessionSubmission::Empty => {
                 self.shell
-                    .set_status("tab name cannot be empty".to_string());
+                    .set_operation(shell_status!("terminalStatus.tabNameRequired", Attention));
                 cx.notify();
                 return false;
             }
@@ -169,7 +169,10 @@ impl ZzClawTermApp {
                 trimmed = trimmed
             ));
         } else {
-            self.shell.set_status("tab no longer exists".to_string());
+            self.shell.set_operation(shell_status!(
+                "sessionStatus.theTabNoLongerExists",
+                Attention
+            ));
         }
         cx.notify();
         true

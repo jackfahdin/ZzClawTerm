@@ -400,9 +400,11 @@ impl ZzClawTermApp {
             self.ftp.remove_session(&session_id);
         } else if let Err(error) = self.session.manager().close_detached(&session_id) {
             self.session.finish_busy_action(&session_id);
-            self.shell.set_status(format!(
-                "could not disconnect {}: {error}",
-                short_id(&session_id)
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.disconnectFailed",
+                Attention,
+                name = short_id(&session_id),
+                error = error
             ));
             cx.notify();
             return;

@@ -182,8 +182,11 @@ fn open_sync_groups_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
             }
             Err(error) => {
                 app.close_sync_groups(cx);
-                app.shell
-                    .set_status(format!("failed to open sync groups window: {error}"));
+                app.shell.set_operation(shell_status!(
+                    "terminalStatus.syncWindowFailed",
+                    Attention,
+                    error = error
+                ));
             }
         }
         cx.notify();

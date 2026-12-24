@@ -7,6 +7,7 @@
 //! layout is mirrored into the host tab's `WorkspacePaneNode` tree, so the
 //! existing pane renderer, input routing, and close paths apply unchanged.
 
+use crate::features::shell::status::shell_status;
 use std::collections::HashMap;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
@@ -458,8 +459,11 @@ impl ZzClawTermApp {
     /// mode, so a command can never leak into a plain shell.
     pub(in crate::features) fn tmux_send_command(&mut self, session_id: &str, line: &str) {
         if let Err(error) = self.session.manager().tmux_send_command(session_id, line) {
-            self.shell
-                .set_status(format!("tmux command failed: {error}"));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.tmuxFailed",
+                Attention,
+                error = error
+            ));
         }
     }
 
@@ -477,8 +481,11 @@ impl ZzClawTermApp {
     /// and the channel returns to the interactive shell.
     pub(in crate::features) fn tmux_detach(&mut self, session_id: &str) {
         if let Err(error) = self.session.manager().tmux_detach(session_id) {
-            self.shell
-                .set_status(format!("tmux detach failed: {error}"));
+            self.shell.set_operation(shell_status!(
+                "terminalStatus.tmuxDetachFailed",
+                Attention,
+                error = error
+            ));
         }
     }
 

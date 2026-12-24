@@ -638,7 +638,7 @@ impl ZzClawTermApp {
                         self.insert_action_link_command(command, cx);
                     } else {
                         self.shell
-                            .set_status("action link requires an empty, ready shell prompt");
+                            .set_operation(shell_status!("terminalStatus.promptRequired", Ready));
                         cx.notify();
                     }
                 } else {

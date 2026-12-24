@@ -148,7 +148,8 @@ impl ZzClawTermApp {
                     Ok(history) => {
                         this.commands.replace_command_history(history);
                         this.session.remove_command_from_all_history(&command);
-                        this.shell.set_status("History command deleted");
+                        this.shell
+                            .set_operation(shell_status!("terminalStatus.historyDeleted", Ready));
                         this.refresh_command_suggestions(cx);
                     }
                     Err(error) => this.shell.set_operation(shell_status!(
