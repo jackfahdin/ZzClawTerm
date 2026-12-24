@@ -3,6 +3,7 @@ mod input;
 #[cfg(test)]
 mod tests;
 
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use crate::models::security::SecurityPasswordSendRequest;
@@ -53,7 +54,9 @@ impl ZzClawTermApp {
                 .find(|entry| entry.id == password_id)
                 .cloned()
             else {
-                self.security.set_status("password is no longer available");
+                self.security.set_status(
+                    rust_i18n::t!("runtimeStatus.passwordIsNoLongerAvailable").into_owned(),
+                );
                 cx.notify();
                 return;
             };
@@ -79,8 +82,10 @@ impl ZzClawTermApp {
                 error: None,
             }
         };
-        self.security
-            .open_password_editor(editor, "password editor opened".to_string());
+        self.security.open_password_editor(
+            editor,
+            rust_i18n::t!("runtimeStatus.passwordEditorOpened").into_owned(),
+        );
         self.bind_account_password_keys(cx);
         let title = self.reactive_dialog_content(
             |app, _, _| {
@@ -254,10 +259,10 @@ impl ZzClawTermApp {
                             crate::app_shell::SharedStateDomain::Security,
                             cx,
                         );
-                        this.security.finish_password_editor(format!(
-                            "password saved ({})",
-                            compact_id(&id)
-                        ));
+                        this.security.finish_password_editor(
+                            rust_i18n::t!("runtimeStatus.passwordSaved", value1 = compact_id(&id))
+                                .into_owned(),
+                        );
                         if is_new
                             && origin.is_some()
                             && this.connection_state.editor_token() == origin
@@ -279,7 +284,8 @@ impl ZzClawTermApp {
                             this.connection_state.set_editor_credential_overlay(None);
                         }
                         this.reconcile_open_editor_password_source();
-                        this.shell.set_status("password saved".to_string());
+                        this.shell
+                            .set_operation(shell_status!("runtimeStatus.passwordSavedWith", Ready));
                         close = true;
                     }
                     Err(error) => {
@@ -356,7 +362,8 @@ impl ZzClawTermApp {
     ) {
         // Tauri PasswordManagementTab: eye toggles reveal; hide does not need unlock.
         if self.security.hide_revealed_password(&password_id) {
-            self.security.set_status("password hidden");
+            self.security
+                .set_status(rust_i18n::t!("runtimeStatus.passwordHidden").into_owned());
             cx.notify();
             return;
         }
@@ -390,7 +397,8 @@ impl ZzClawTermApp {
             .map(str::to_string)
         {
             if value.is_empty() {
-                self.security.set_status("password has no secret");
+                self.security
+                    .set_status(rust_i18n::t!("runtimeStatus.passwordHasNoSecret").into_owned());
                 self.notify_operation(
                     "copy-password",
                     zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
@@ -399,7 +407,8 @@ impl ZzClawTermApp {
                 );
             } else {
                 self.copy_text_with_feedback("copy-password", value, cx);
-                self.security.set_status("password copied");
+                self.security
+                    .set_status(rust_i18n::t!("runtimeStatus.passwordCopied").into_owned());
             }
             cx.notify();
             return;
@@ -457,7 +466,9 @@ impl ZzClawTermApp {
                     Ok(Some(entry)) => {
                         let value = entry.password.unwrap_or_default().into_secret();
                         if value.is_empty() {
-                            this.security.set_status("password has no secret");
+                            this.security.set_status(
+                                rust_i18n::t!("runtimeStatus.passwordHasNoSecret").into_owned(),
+                            );
                             if action == SecurityPasswordLoadAction::Copy {
                                 this.notify_operation_at(
                                     origin_window,
@@ -474,7 +485,10 @@ impl ZzClawTermApp {
                                         request_password_id.clone(),
                                         value.clone(),
                                     );
-                                    this.security.set_status("password revealed");
+                                    this.security.set_status(
+                                        rust_i18n::t!("runtimeStatus.passwordRevealed")
+                                            .into_owned(),
+                                    );
                                 }
                                 SecurityPasswordLoadAction::Copy => {
                                     this.copy_text_with_feedback_at(
@@ -483,7 +497,10 @@ impl ZzClawTermApp {
                                         value,
                                         cx,
                                     );
-                                    this.security.set_status("password revealed and copied");
+                                    this.security.set_status(
+                                        rust_i18n::t!("runtimeStatus.passwordRevealedAndCopied")
+                                            .into_owned(),
+                                    );
                                 }
                                 SecurityPasswordLoadAction::Send(_)
                                 | SecurityPasswordLoadAction::Edit(_) => {
@@ -495,7 +512,9 @@ impl ZzClawTermApp {
                         }
                     }
                     Ok(None) => {
-                        this.security.set_status("password not found");
+                        this.security.set_status(
+                            rust_i18n::t!("runtimeStatus.passwordNotFound").into_owned(),
+                        );
                         if action == SecurityPasswordLoadAction::Copy {
                             this.notify_operation_at(
                                 origin_window,

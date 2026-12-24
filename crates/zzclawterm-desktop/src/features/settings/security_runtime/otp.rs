@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
@@ -83,8 +84,9 @@ impl ZzClawTermApp {
 }
 
 fn decode_security_otp_qr(path: &std::path::Path) -> Result<SecurityOtpEditorState, String> {
-    let reader =
-        image::ImageReader::open(path).map_err(|error| format!("failed to open image: {error}"))?;
+    let reader = image::ImageReader::open(path).map_err(|error| {
+        rust_i18n::t!("runtimeStatus.failedToOpenImage", error = error).into_owned()
+    })?;
     let format = reader.format();
     let payload = zzclawterm_preview::qr::decode_first_qr(reader.into_inner(), format)
         .map_err(|error| error.to_string())?;
@@ -93,8 +95,9 @@ fn decode_security_otp_qr(path: &std::path::Path) -> Result<SecurityOtpEditorSta
 
 fn security_otp_from_uri(uri: &str) -> Result<SecurityOtpEditorState, String> {
     if uri.starts_with("otpauth://totp/") {
-        let totp = zzclawterm_otp::Totp::from_uri(uri)
-            .map_err(|error| format!("invalid TOTP URI: {error}"))?;
+        let totp = zzclawterm_otp::Totp::from_uri(uri).map_err(|error| {
+            rust_i18n::t!("runtimeStatus.invalidTotpUri", error = error).into_owned()
+        })?;
         Ok(SecurityOtpEditorState {
             id: None,
             otp_type: "totp".to_string(),
@@ -110,8 +113,9 @@ fn security_otp_from_uri(uri: &str) -> Result<SecurityOtpEditorState, String> {
             error: None,
         })
     } else if uri.starts_with("otpauth://hotp/") {
-        let hotp = zzclawterm_otp::Hotp::from_uri(uri)
-            .map_err(|error| format!("invalid HOTP URI: {error}"))?;
+        let hotp = zzclawterm_otp::Hotp::from_uri(uri).map_err(|error| {
+            rust_i18n::t!("runtimeStatus.invalidHotpUri", error = error).into_owned()
+        })?;
         Ok(SecurityOtpEditorState {
             id: None,
             otp_type: "hotp".to_string(),
@@ -127,7 +131,7 @@ fn security_otp_from_uri(uri: &str) -> Result<SecurityOtpEditorState, String> {
             error: None,
         })
     } else {
-        Err("QR image does not contain an otpauth URI".to_string())
+        Err(rust_i18n::t!("runtimeStatus.qrImageDoesNotContainAnOtpauthUri").into_owned())
     }
 }
 
@@ -139,8 +143,10 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.forget_text_inputs("security.editor.otp-");
-        self.security
-            .open_otp_editor(editor, "OTP editor opened".to_string());
+        self.security.open_otp_editor(
+            editor,
+            rust_i18n::t!("runtimeStatus.otpEditorOpened").into_owned(),
+        );
         window.focus(self.security.otp_editor_focus(), cx);
         self.open_security_otp_dialog(window, cx);
     }
@@ -160,7 +166,9 @@ impl ZzClawTermApp {
                 .find(|entry| entry.id == otp_id)
                 .cloned()
             else {
-                self.security.set_status("OTP entry is no longer available");
+                self.security.set_status(
+                    rust_i18n::t!("runtimeStatus.otpEntryIsNoLongerAvailable").into_owned(),
+                );
                 cx.notify();
                 return;
             };
@@ -194,8 +202,10 @@ impl ZzClawTermApp {
                 error: None,
             }
         };
-        self.security
-            .open_otp_editor(editor, "OTP editor opened".to_string());
+        self.security.open_otp_editor(
+            editor,
+            rust_i18n::t!("runtimeStatus.otpEditorOpened").into_owned(),
+        );
         window.focus(self.security.otp_editor_focus(), cx);
         self.open_security_otp_dialog(window, cx);
         if let Some(otp_id) = self
@@ -307,7 +317,8 @@ impl ZzClawTermApp {
         };
         if editor.id.is_none() && editor.secret.trim().is_empty() {
             if let Some(editor) = self.security.otp_editor_mut() {
-                editor.error = Some("OTP secret is required".to_string());
+                editor.error =
+                    Some(rust_i18n::t!("runtimeStatus.otpSecretIsRequired").into_owned());
             }
             cx.notify();
             return;
@@ -372,9 +383,12 @@ impl ZzClawTermApp {
                             crate::app_shell::SharedStateDomain::Security,
                             cx,
                         );
-                        this.security
-                            .finish_otp_editor(format!("OTP entry saved ({})", compact_id(&id)));
-                        this.shell.set_status("OTP entry saved".to_string());
+                        this.security.finish_otp_editor(
+                            rust_i18n::t!("runtimeStatus.otpEntrySaved", value1 = compact_id(&id))
+                                .into_owned(),
+                        );
+                        this.shell
+                            .set_operation(shell_status!("runtimeStatus.otpEntrySavedWith", Ready));
                         close = true;
                     }
                     Err(error) => {
@@ -546,11 +560,17 @@ impl ZzClawTermApp {
                             .reveal_otp_code(request_otp_id.clone(), code.clone());
                         match action {
                             SecurityOtpCodeAction::Display => {
-                                this.security.set_status(format!(
-                                    "OTP code ready for {}",
-                                    compact_id(&request_otp_id)
+                                this.security.set_status(
+                                    rust_i18n::t!(
+                                        "runtimeStatus.otpCodeReadyFor",
+                                        value1 = compact_id(&request_otp_id)
+                                    )
+                                    .into_owned(),
+                                );
+                                this.shell.set_operation(shell_status!(
+                                    "runtimeStatus.otpCodeReady",
+                                    Ready
                                 ));
-                                this.shell.set_status("OTP code ready".to_string());
                             }
                             SecurityOtpCodeAction::Copy => {
                                 this.copy_text_with_feedback_at(
@@ -559,17 +579,25 @@ impl ZzClawTermApp {
                                     code,
                                     cx,
                                 );
-                                this.security.set_status(format!(
-                                    "OTP code copied ({})",
-                                    compact_id(&request_otp_id)
+                                this.security.set_status(
+                                    rust_i18n::t!(
+                                        "runtimeStatus.otpCodeCopied",
+                                        value1 = compact_id(&request_otp_id)
+                                    )
+                                    .into_owned(),
+                                );
+                                this.shell.set_operation(shell_status!(
+                                    "runtimeStatus.otpCodeCopiedWith",
+                                    Ready
                                 ));
-                                this.shell.set_status("OTP code copied".to_string());
                             }
                             SecurityOtpCodeAction::Send => send_code = Some(code),
                         }
                     }
                     Ok(None) => {
-                        this.security.set_status("OTP entry not found");
+                        this.security.set_status(
+                            rust_i18n::t!("runtimeStatus.otpEntryNotFound").into_owned(),
+                        );
                         if matches!(action, SecurityOtpCodeAction::Copy) {
                             this.notify_operation_at(
                                 origin_window,
@@ -602,8 +630,9 @@ impl ZzClawTermApp {
                 let _ = cx.update(|window, cx| {
                     let _ = this.update(cx, |this, cx| {
                         if this.send_sensitive_input_to_active_session(code.into_bytes(), cx) {
-                            this.security
-                                .set_status("OTP code sent to terminal".to_string());
+                            this.security.set_status(
+                                rust_i18n::t!("runtimeStatus.otpCodeSentToTerminal").into_owned(),
+                            );
                             this.focus_terminal_input(window, cx);
                         } else {
                             this.security
@@ -659,9 +688,12 @@ impl ZzClawTermApp {
             && !code.trim().is_empty()
         {
             self.copy_text_with_feedback("copy-otp", code, cx);
-            self.security
-                .set_status(format!("OTP code copied ({})", compact_id(&otp_id)));
-            self.shell.set_status("OTP code copied".to_string());
+            self.security.set_status(
+                rust_i18n::t!("runtimeStatus.otpCodeCopied", value1 = compact_id(&otp_id))
+                    .into_owned(),
+            );
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.otpCodeCopiedWith", Ready));
             cx.notify();
             return;
         }
@@ -691,7 +723,10 @@ impl ZzClawTermApp {
                 };
                 match result {
                     Ok(Some(entry)) => editor.secret = entry.secret.unwrap_or_default(),
-                    Ok(None) => editor.error = Some("OTP entry not found".to_string()),
+                    Ok(None) => {
+                        editor.error =
+                            Some(rust_i18n::t!("runtimeStatus.otpEntryNotFound").into_owned())
+                    }
                     Err(error) => editor.error = Some(error),
                 }
                 cx.notify();

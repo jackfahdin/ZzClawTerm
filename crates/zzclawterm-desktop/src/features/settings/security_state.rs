@@ -432,7 +432,8 @@ impl SecurityFeatureState {
         self.panel.drop_target = None;
         self.panel.pending_request = None;
         self.clear_editors();
-        self.status = format!("{} tab", tab.label().to_lowercase());
+        self.status =
+            rust_i18n::t!("runtimeStatus.tab", value1 = rust_i18n::t!(tab.i18n_key())).into_owned();
     }
 
     pub(in crate::features) fn set_status(&mut self, status: impl Into<String>) {
@@ -509,7 +510,7 @@ impl SecurityFeatureState {
         self.unlock.master_required_prompt_open = true;
         self.unlock.draft.expose_secret_mut().clear();
         self.unlock.error = None;
-        self.status = "master password required".to_string();
+        self.status = rust_i18n::t!("runtimeStatus.masterPasswordRequired").into_owned();
     }
 
     pub(in crate::features) fn show_unlock_prompt(&mut self) {
@@ -518,7 +519,8 @@ impl SecurityFeatureState {
         self.unlock.prompt_open = true;
         self.unlock.draft.expose_secret_mut().clear();
         self.unlock.error = None;
-        self.status = "enter master password to unlock secrets".to_string();
+        self.status =
+            rust_i18n::t!("runtimeStatus.enterMasterPasswordToUnlockSecrets").into_owned();
     }
 
     pub(in crate::features) fn cancel_unlock_prompt(&mut self) {
@@ -539,15 +541,15 @@ impl SecurityFeatureState {
     pub(in crate::features) fn complete_unlock(&mut self) -> Option<SecurityUnlockAction> {
         let pending_action = self.unlock.pending_action.take();
         self.unlock.secrets_unlocked = true;
-        self.status = "secrets unlocked".to_string();
+        self.status = rust_i18n::t!("runtimeStatus.secretsUnlocked").into_owned();
         self.close_unlock_prompt();
         pending_action
     }
 
-    pub(in crate::features) fn reject_unlock(&mut self, error: String, status: &'static str) {
+    pub(in crate::features) fn reject_unlock(&mut self, error: String, status: impl Into<String>) {
         self.unlock.draft.expose_secret_mut().clear();
         self.unlock.error = Some(error);
-        self.status = status.to_string();
+        self.status = status.into();
     }
 
     pub(in crate::features) fn apply_unlock_input(&mut self, text: String) {
@@ -1520,12 +1522,12 @@ impl SecurityFeatureState {
     pub(in crate::features) fn close_key_editor(&mut self) {
         self.editors.key_active.store(false, Ordering::Release);
         self.editors.key = None;
-        self.status = "SSH key editor closed".to_string();
+        self.status = rust_i18n::t!("runtimeStatus.sshKeyEditorClosed").into_owned();
     }
 
     pub(in crate::features) fn close_otp_editor(&mut self) {
         self.editors.otp = None;
-        self.status = "OTP editor closed".to_string();
+        self.status = rust_i18n::t!("runtimeStatus.otpEditorClosed").into_owned();
     }
 
     pub(in crate::features) fn close_password_editor(&mut self) {
@@ -1535,12 +1537,12 @@ impl SecurityFeatureState {
         self.editors.password = None;
         self.editors.password_input = AccountPasswordInputState::default();
         self.revealed.passwords.clear();
-        self.status = "password editor closed".to_string();
+        self.status = rust_i18n::t!("runtimeStatus.passwordEditorClosed").into_owned();
     }
 
     pub(in crate::features) fn close_credential_editor(&mut self) {
         self.editors.credential = None;
-        self.status = "credential editor closed".to_string();
+        self.status = rust_i18n::t!("runtimeStatus.credentialEditorClosed").into_owned();
     }
 
     pub(in crate::features) fn set_otp_algorithm(&mut self, algorithm: &str) {
@@ -1590,7 +1592,7 @@ impl SecurityFeatureState {
         self.unlock.pending_action = None;
         self.close_unlock_prompt();
         self.unlock.master_required_prompt_open = false;
-        self.status = "secrets locked".to_string();
+        self.status = rust_i18n::t!("runtimeStatus.secretsLocked").into_owned();
     }
 }
 

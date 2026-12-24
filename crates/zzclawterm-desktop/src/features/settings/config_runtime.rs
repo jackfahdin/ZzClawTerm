@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use crate::features::{
     ZzClawTermApp,
     runtime_jobs::{await_blocking_job, await_blocking_result},
@@ -8,8 +9,7 @@ use crate::models::{
     TranslationSecretDraft,
 };
 use gpui::{
-    AnyElement, Context, FontWeight, KeyDownEvent, PathPromptOptions, Window, div,
-    prelude::*, rgb,
+    AnyElement, Context, FontWeight, KeyDownEvent, PathPromptOptions, Window, div, prelude::*, rgb,
 };
 use rust_i18n::t;
 use std::sync::Arc;
@@ -710,7 +710,9 @@ impl ZzClawTermApp {
                     cx.notify();
                 }
                 Err(error) => {
-                    let message = format!("store refresh after import failed: {error}");
+                    let message =
+                        rust_i18n::t!("runtimeStatus.storeRefreshAfterImportFailed", error = error)
+                            .into_owned();
                     tracing::warn!(error = %error, "portable snapshot import refresh failed");
                     this.settings.update_store_status(message.clone(), false);
                     this.shell.set_status(message);
@@ -765,7 +767,9 @@ impl ZzClawTermApp {
                         cx.notify();
                     }
                     Err(error) => {
-                        let message = format!("store refresh failed: {error}");
+                        let message =
+                            rust_i18n::t!("runtimeStatus.storeRefreshFailed", error = error)
+                                .into_owned();
                         this.settings.update_store_status(message.clone(), false);
                         this.shell.set_status(message);
                         cx.notify();
@@ -870,9 +874,10 @@ impl ZzClawTermApp {
                     | SharedStateDomain::All
             );
         if settings_blocked {
-            self.shell.set_status(format!(
-                "shared settings changed at revision {}; reload before applying",
-                event.revision
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.sharedSettingsChangedAtRevisionReloadBeforeApplying",
+                Ready,
+                value1 = event.revision
             ));
         }
 

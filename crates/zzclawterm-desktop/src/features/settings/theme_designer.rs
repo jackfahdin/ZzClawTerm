@@ -675,7 +675,7 @@ fn read_theme(path: &std::path::Path) -> Result<ThemeConfig, String> {
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
     if bytes.len() > 1024 * 1024 {
-        return Err("Theme JSON exceeds 1 MiB".into());
+        return Err(rust_i18n::t!("runtimeStatus.themeJsonExceeds1Mib").into_owned());
     }
     let theme: ThemeConfig = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
     Ok(theme)
@@ -687,7 +687,9 @@ fn write_theme(path: &std::path::Path, theme: &ThemeConfig) -> Result<(), String
     if !errors.is_empty() {
         return Err(errors.join(", "));
     }
-    let parent = path.parent().ok_or("Invalid theme path")?;
+    let parent = path
+        .parent()
+        .ok_or(rust_i18n::t!("runtimeStatus.invalidThemePath").into_owned())?;
     let mut file = tempfile::NamedTempFile::new_in(parent).map_err(|e| e.to_string())?;
     serde_json::to_writer_pretty(&mut file, theme).map_err(|e| e.to_string())?;
     file.write_all(b"\n").map_err(|e| e.to_string())?;

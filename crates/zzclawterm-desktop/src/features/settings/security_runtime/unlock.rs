@@ -295,7 +295,10 @@ impl ZzClawTermApp {
                     Ok(_) => t!("secretUnlock.wrongPassword").to_string(),
                     Err(error) => error,
                 };
-                self.security.reject_unlock(error, "unlock rejected");
+                self.security.reject_unlock(
+                    error,
+                    rust_i18n::t!("runtimeStatus.unlockRejected").into_owned(),
+                );
                 if let Some(input) = self.existing_text_input("security.unlock.password") {
                     input.update(cx, |input, cx| {
                         input.set_content_silent("", cx);

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use std::sync::Arc;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
@@ -62,7 +63,9 @@ impl ZzClawTermApp {
                 .find(|key| key.id == key_id)
                 .cloned()
             else {
-                self.security.set_status("SSH key is no longer available");
+                self.security.set_status(
+                    rust_i18n::t!("runtimeStatus.sshKeyIsNoLongerAvailable").into_owned(),
+                );
                 cx.notify();
                 return;
             };
@@ -72,8 +75,10 @@ impl ZzClawTermApp {
         };
         let is_editing = editor.id.is_some();
         let initial_name = editor.name.clone();
-        self.security
-            .open_key_editor(editor, "SSH key editor opened".to_string());
+        self.security.open_key_editor(
+            editor,
+            rust_i18n::t!("runtimeStatus.sshKeyEditorOpened").into_owned(),
+        );
 
         let name_input = self.text_input(
             "security.editor.key-name",
@@ -467,8 +472,10 @@ impl ZzClawTermApp {
                             crate::app_shell::SharedStateDomain::Security,
                             cx,
                         );
-                        this.security
-                            .finish_key_editor(format!("SSH key saved ({})", compact_id(&id)));
+                        this.security.finish_key_editor(
+                            rust_i18n::t!("runtimeStatus.sshKeySaved", value1 = compact_id(&id))
+                                .into_owned(),
+                        );
                         if is_new
                             && origin.is_some()
                             && this.connection_state.editor_token() == origin
@@ -480,7 +487,8 @@ impl ZzClawTermApp {
                             );
                             this.connection_state.set_editor_credential_overlay(None);
                         }
-                        this.shell.set_status("SSH key saved".to_string());
+                        this.shell
+                            .set_operation(shell_status!("runtimeStatus.sshKeySavedWith", Ready));
                         this.session.prompt_restore_credential_focus();
                         close = true;
                     }
@@ -611,8 +619,11 @@ impl ZzClawTermApp {
                             cx,
                         );
                         if let Some(id) = generated_id.as_deref() {
-                            this.shell
-                                .set_status(format!("SSH key generated ({})", compact_id(id)));
+                            this.shell.set_operation(shell_status!(
+                                "settings.sshKeyGenerated",
+                                Ready,
+                                id = compact_id(id)
+                            ));
                             if origin.is_some() && this.connection_state.editor_token() == origin {
                                 this.set_connection_editor_select_value(
                                     ConnectionEditorSelect::SshKey,
@@ -877,10 +888,14 @@ impl ZzClawTermApp {
                         if let Some(stem) = auto_named {
                             this.reset_text_input("security.editor.key-name", &stem, cx);
                         }
-                        this.security.set_status("key file selected");
+                        this.security.set_status(
+                            rust_i18n::t!("runtimeStatus.keyFileSelected").into_owned(),
+                        );
                     }
                 } else {
-                    this.security.set_status("key file selection cancelled");
+                    this.security.set_status(
+                        rust_i18n::t!("runtimeStatus.keyFileSelectionCancelled").into_owned(),
+                    );
                 }
                 cx.notify();
             });
@@ -911,7 +926,8 @@ impl ZzClawTermApp {
             .find(|key| key.id == key_id)
             .map(|key| key.name.clone())
         else {
-            self.security.set_status("SSH key is no longer available");
+            self.security
+                .set_status(rust_i18n::t!("runtimeStatus.sshKeyIsNoLongerAvailable").into_owned());
             cx.notify();
             return;
         };
@@ -1006,7 +1022,10 @@ impl ZzClawTermApp {
                             editor.source_mode = SecurityKeySourceMode::Content;
                             editor.cert_content_mode = true;
                         }
-                        Ok(None) => editor.error = Some("SSH key not found".to_string()),
+                        Ok(None) => {
+                            editor.error =
+                                Some(rust_i18n::t!("runtimeStatus.sshKeyNotFound").into_owned())
+                        }
                         Err(error) => editor.error = Some(error),
                     }
                 }

@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, Window};
@@ -40,8 +41,9 @@ impl ZzClawTermApp {
                 .find(|entry| entry.id == credential_id)
                 .cloned()
             else {
-                self.security
-                    .set_status("credential is no longer available");
+                self.security.set_status(
+                    rust_i18n::t!("runtimeStatus.credentialIsNoLongerAvailable").into_owned(),
+                );
                 cx.notify();
                 return;
             };
@@ -85,8 +87,10 @@ impl ZzClawTermApp {
                 error: None,
             }
         };
-        self.security
-            .open_credential_editor(editor, "credential editor opened".to_string());
+        self.security.open_credential_editor(
+            editor,
+            rust_i18n::t!("runtimeStatus.credentialEditorOpened").into_owned(),
+        );
         window.focus(self.security.credential_editor_focus(), cx);
         let title = if self
             .security
@@ -247,7 +251,8 @@ impl ZzClawTermApp {
             .find(|entry| entry.id == credential_id)
             .cloned()
         else {
-            self.security.set_status("credential not found");
+            self.security
+                .set_status(rust_i18n::t!("runtimeStatus.credentialNotFound").into_owned());
             cx.notify();
             return;
         };
@@ -282,10 +287,11 @@ impl ZzClawTermApp {
                             crate::app_shell::SharedStateDomain::Security,
                             cx,
                         );
-                        this.security.set_status(format!(
-                            "credential {name} {}",
-                            if enabled { "enabled" } else { "disabled" }
-                        ));
+                        this.security.set_status(if enabled {
+                            t!("credentialManager.enabledNotice", name = name)
+                        } else {
+                            t!("credentialManager.disabledNotice", name = name)
+                        });
                     }
                     Err(error) => this.security.set_status(error),
                 }
@@ -362,18 +368,31 @@ impl ZzClawTermApp {
         let name = editor.name.trim().to_string();
         if name.is_empty() {
             if let Some(editor) = self.security.credential_editor_mut() {
-                editor.error = Some("credential name is required".to_string());
+                editor.error =
+                    Some(rust_i18n::t!("runtimeStatus.credentialNameIsRequired").into_owned());
             }
             cx.notify();
             return;
         }
         for (label, pattern) in [
-            ("username", editor.username_prompt_regex.trim()),
-            ("password", editor.password_prompt_regex.trim()),
+            (
+                rust_i18n::t!("runtimeStatus.usernameLabel"),
+                editor.username_prompt_regex.trim(),
+            ),
+            (
+                rust_i18n::t!("runtimeStatus.passwordLabel"),
+                editor.password_prompt_regex.trim(),
+            ),
         ] {
             if !pattern.is_empty() && !validate_prompt_regex(pattern) {
                 if let Some(editor) = self.security.credential_editor_mut() {
-                    editor.error = Some(format!("invalid {label} prompt regular expression"));
+                    editor.error = Some(
+                        rust_i18n::t!(
+                            "runtimeStatus.invalidPromptRegularExpression",
+                            label = label
+                        )
+                        .into_owned(),
+                    );
                 }
                 cx.notify();
                 return;
@@ -453,11 +472,17 @@ impl ZzClawTermApp {
                             crate::app_shell::SharedStateDomain::Security,
                             cx,
                         );
-                        this.security.finish_credential_editor(format!(
-                            "credential saved ({})",
-                            compact_id(&id)
+                        this.security.finish_credential_editor(
+                            rust_i18n::t!(
+                                "runtimeStatus.credentialSaved",
+                                value1 = compact_id(&id)
+                            )
+                            .into_owned(),
+                        );
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.credentialSavedWith",
+                            Ready
                         ));
-                        this.shell.set_status("credential saved".to_string());
                         close = true;
                     }
                     Err(error) => {
@@ -515,7 +540,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.security.hide_revealed_credential(&credential_id) {
-            self.security.set_status("credential password hidden");
+            self.security
+                .set_status(rust_i18n::t!("runtimeStatus.credentialPasswordHidden").into_owned());
             cx.notify();
             return;
         }
@@ -566,7 +592,9 @@ impl ZzClawTermApp {
                     Ok(Some(entry)) => {
                         let value = entry.password.unwrap_or_default().into_secret();
                         if value.is_empty() {
-                            this.security.set_status("credential has no password");
+                            this.security.set_status(
+                                rust_i18n::t!("runtimeStatus.credentialHasNoPassword").into_owned(),
+                            );
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-credential-password",
@@ -583,12 +611,16 @@ impl ZzClawTermApp {
                                 value,
                                 cx,
                             );
-                            this.security
-                                .set_status("credential password revealed and copied");
+                            this.security.set_status(
+                                rust_i18n::t!("runtimeStatus.credentialPasswordRevealedAndCopied")
+                                    .into_owned(),
+                            );
                         }
                     }
                     Ok(None) => {
-                        this.security.set_status("credential not found");
+                        this.security.set_status(
+                            rust_i18n::t!("runtimeStatus.credentialNotFound").into_owned(),
+                        );
                         this.notify_operation_at(
                             origin_window,
                             "copy-credential-password",
@@ -696,7 +728,10 @@ impl ZzClawTermApp {
                         editor.password = entry.password.unwrap_or_default()
                     }
                     Ok(Some(_)) => {}
-                    Ok(None) => editor.error = Some("credential not found".to_string()),
+                    Ok(None) => {
+                        editor.error =
+                            Some(rust_i18n::t!("runtimeStatus.credentialNotFound").into_owned())
+                    }
                     Err(error) => editor.error = Some(error),
                 }
                 cx.notify();

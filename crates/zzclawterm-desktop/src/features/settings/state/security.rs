@@ -20,7 +20,7 @@ impl SettingsFeatureState {
     pub(in crate::features) fn toggle_master_password(
         &mut self,
         cloud_sync_enabled: bool,
-    ) -> Result<bool, &'static str> {
+    ) -> Result<bool, String> {
         self.master_password.toggle(cloud_sync_enabled)
     }
     pub(in crate::features) fn edit_master_password_draft(&mut self, text: String) -> bool {

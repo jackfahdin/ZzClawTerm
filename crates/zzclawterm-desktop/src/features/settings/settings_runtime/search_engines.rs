@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 use rust_i18n::t;
 
@@ -60,7 +61,8 @@ impl ZzClawTermApp {
         // Persist as it is typed, the way every other settings control does.
         // Trimming waits for the row to close, so a space mid-word survives.
         self.save_terminal_settings(cx);
-        self.shell.set_status("search engine edited".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.searchEngineEdited", Ready));
         cx.notify();
     }
 
@@ -77,7 +79,8 @@ impl ZzClawTermApp {
         self.forget_text_inputs("settings.search-engine.");
         self.ensure_expanded_search_engine_inputs(cx);
         self.save_terminal_settings(cx);
-        self.shell.set_status("search engine added".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.searchEngineAdded", Ready));
     }
 
     /// Close the engine editor so the list shows summary rows.
@@ -111,7 +114,8 @@ impl ZzClawTermApp {
         self.forget_text_inputs("settings.search-engine.");
         self.ensure_expanded_search_engine_inputs(cx);
         self.save_terminal_settings(cx);
-        self.shell.set_status("search engine removed".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.searchEngineRemoved", Ready));
     }
 
     pub(in crate::features) fn set_search_engine_icon(
@@ -124,8 +128,10 @@ impl ZzClawTermApp {
             return;
         }
         self.save_terminal_settings(cx);
-        self.shell
-            .set_status("search engine icon updated".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.searchEngineIconUpdated",
+            Ready
+        ));
     }
 
     pub(in crate::features) fn toggle_search_engine_in_menu(
@@ -161,13 +167,18 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn test_search_engine(&mut self, index: usize, cx: &mut Context<Self>) {
         let Some(engine) = self.settings.summary().search_custom_engines.get(index) else {
-            self.shell.set_status("search engine not found".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.searchEngineNotFound",
+                Attention
+            ));
             cx.notify();
             return;
         };
         if !engine.url_template.contains("%s") {
-            self.shell
-                .set_status("search engine URL must include %s".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.searchEngineUrlMustIncludeS",
+                Attention
+            ));
             cx.notify();
             return;
         }
@@ -176,8 +187,11 @@ impl ZzClawTermApp {
             .replace("%s", &urlencoding_query("zzclawterm"));
         let name = engine.name.clone();
         self.open_external_url_for_ui(&url, cx);
-        self.shell
-            .set_status(format!("tested search engine: {name}"));
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.testedSearchEngine",
+            Ready,
+            name = name
+        ));
     }
 
     pub(in crate::features) fn toggle_terminal_action_links(&mut self, cx: &mut Context<Self>) {
@@ -212,7 +226,7 @@ impl ZzClawTermApp {
         let bytes = action_link_command_bytes(command);
         if self.send_terminal_input_to_active_only(bytes, cx) {
             self.shell
-                .set_status("action link command sent".to_string());
+                .set_operation(shell_status!("runtimeStatus.actionLinkCommandSent", Ready));
             cx.notify();
         }
     }
@@ -229,7 +243,7 @@ impl ZzClawTermApp {
         }
         if self.send_terminal_input_to_active_only(bytes, cx) {
             self.shell
-                .set_status("action link command inserted".to_string());
+                .set_operation(shell_status!("settings.actionLinkInserted", Ready));
             cx.notify();
         }
     }

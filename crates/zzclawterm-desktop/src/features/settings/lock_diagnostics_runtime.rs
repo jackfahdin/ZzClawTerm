@@ -1,4 +1,5 @@
 use crate::app_shell::idle_lock::ScreenLockReason;
+use crate::features::shell::status::shell_status;
 
 use gpui::{Context, KeyDownEvent, Window};
 use zzclawterm_core::{
@@ -40,7 +41,8 @@ impl ZzClawTermApp {
             self.security.deactivate_screen_lock();
             let restore_focus = self.security.take_screen_lock_restore_focus();
             self.forget_text_inputs("lock-screen.password");
-            self.shell.set_status("screen unlocked".to_string());
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.screenUnlocked", Ready));
             self.networktools_resume_after_unlock(cx);
             if let Some(focus) = restore_focus {
                 window.focus(&focus, cx);
@@ -73,7 +75,8 @@ impl ZzClawTermApp {
         self.dismiss_snapshot_prompts(cx);
         window.close_all_zzclaw_dialogs(cx);
         self.forget_text_inputs("lock-screen.password");
-        self.shell.set_status("screen locked".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.screenLocked", Ready));
         if self.settings.summary().has_master_password {
             let field = self.text_input("lock-screen.password", "", TextInputSetup::masked(), cx);
             window.focus(&field.read(cx).focus_handle(), cx);
@@ -87,7 +90,8 @@ impl ZzClawTermApp {
         self.security.deactivate_screen_lock();
         let restore_focus = self.security.take_screen_lock_restore_focus();
         self.forget_text_inputs("lock-screen.password");
-        self.shell.set_status("screen unlocked".to_string());
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.screenUnlocked", Ready));
         self.networktools_resume_after_unlock(cx);
         self.broadcast_screen_lock(false, cx);
         cx.spawn(async move |this, cx| {
@@ -159,7 +163,10 @@ impl ZzClawTermApp {
                     {
                         this.security.reject_screen_lock_password(None);
                         this.clear_lock_password_input(cx);
-                        this.shell.set_status("screen unlock rejected".to_string());
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.screenUnlockRejected",
+                            Attention
+                        ));
                     }
                     Ok(false) => {}
                     Err(error)
@@ -169,7 +176,10 @@ impl ZzClawTermApp {
                         this.security
                             .reject_screen_lock_password(Some(error.to_string()));
                         this.clear_lock_password_input(cx);
-                        this.shell.set_status("screen unlock failed".to_string());
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.screenUnlockFailed",
+                            Attention
+                        ));
                     }
                     Err(_) => {}
                 }
@@ -235,12 +245,18 @@ impl ZzClawTermApp {
                 match result {
                     Ok(()) => {
                         cx.reveal_path(&log_dir);
-                        this.shell
-                            .set_status(format!("opened log directory {}", log_dir.display()));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.openedLogDirectory",
+                            Ready,
+                            value1 = log_dir.display()
+                        ));
                     }
                     Err(error) => {
-                        this.shell
-                            .set_status(format!("failed to prepare log directory: {error}"));
+                        this.shell.set_operation(shell_status!(
+                            "runtimeStatus.failedToPrepareLogDirectory",
+                            Attention,
+                            error = error
+                        ));
                     }
                 }
                 cx.notify();
@@ -251,8 +267,10 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn prompt_diagnostics_export(&mut self, cx: &mut Context<Self>) {
         if !self.settings.begin_diagnostics_path_prompt() {
-            self.shell
-                .set_status("diagnostics path picker is already open".to_string());
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.diagnosticsPathPickerIsAlreadyOpen",
+                Ready
+            ));
             cx.notify();
             return;
         }
@@ -262,8 +280,10 @@ impl ZzClawTermApp {
         let runtime = self.runtime.clone();
         let options = self.diagnostics_export_options();
         let scheduler = self.blocking_jobs.clone();
-        self.shell
-            .set_status("selecting diagnostics export destination".to_string());
+        self.shell.set_operation(shell_status!(
+            "runtimeStatus.selectingDiagnosticsExportDestination",
+            Running
+        ));
         cx.spawn(async move |this, cx| {
             let result = match receiver.await {
                 Ok(Ok(Some(path))) => {
@@ -299,24 +319,32 @@ impl ZzClawTermApp {
         }
         match result {
             DiagnosticsPathPromptResult::Exported(info) => {
-                self.shell.set_status(format!(
-                    "diagnostics exported to {} ({} log file(s), {} bytes)",
-                    info.output_path.display(),
-                    info.log_files,
-                    info.bytes
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.diagnosticsExportedToLogFileSBytes",
+                    Ready,
+                    value1 = info.output_path.display(),
+                    value2 = info.log_files,
+                    value3 = info.bytes
                 ));
             }
             DiagnosticsPathPromptResult::Cancelled => {
-                self.shell
-                    .set_status("diagnostics export cancelled".to_string());
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.diagnosticsExportCancelled",
+                    Ready
+                ));
             }
             DiagnosticsPathPromptResult::Failed(error) => {
-                self.shell
-                    .set_status(format!("diagnostics export failed: {error}"));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.diagnosticsExportFailed",
+                    Attention,
+                    error = error
+                ));
             }
             DiagnosticsPathPromptResult::Closed => {
-                self.shell
-                    .set_status("diagnostics path picker closed before returning".to_string());
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.diagnosticsPathPickerClosedBeforeReturning",
+                    Ready
+                ));
             }
         }
     }

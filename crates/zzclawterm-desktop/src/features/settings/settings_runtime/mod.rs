@@ -1,3 +1,4 @@
+use crate::features::shell::status::shell_status;
 use gpui::Context;
 
 use crate::features::ZzClawTermApp;
@@ -25,11 +26,16 @@ impl ZzClawTermApp {
         match url::Url::parse(url) {
             Ok(parsed) if matches!(parsed.scheme(), "http" | "https" | "mailto") => {
                 cx.open_url(parsed.as_str());
-                self.shell.set_status(format!("opened URL: {url}"));
+                self.shell.set_operation(shell_status!(
+                    "runtimeStatus.openedUrl",
+                    Ready,
+                    url = url
+                ));
             }
-            _ => self
-                .shell
-                .set_status("failed to open URL: unsupported or invalid URL".to_string()),
+            _ => self.shell.set_operation(shell_status!(
+                "runtimeStatus.failedToOpenUrlUnsupportedOrInvalidUrl",
+                Attention
+            )),
         }
         cx.notify();
     }

@@ -1,4 +1,5 @@
 use super::general_interaction::SettingsSaveKind;
+use crate::features::shell::status::shell_status;
 use crate::features::{ZzClawTermApp, transfers::duplicate_policy_label};
 use gpui::Context;
 use zzclawterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
@@ -15,8 +16,11 @@ impl ZzClawTermApp {
             crate::features::settings::SettingsPersistenceDomain::HostKey,
             cx,
         ) {
-            self.shell
-                .set_status(format!("host key policy staged as {policy}"));
+            self.shell.set_operation(shell_status!(
+                "runtimeStatus.hostKeyPolicyStagedAs",
+                Ready,
+                policy = policy
+            ));
             return;
         }
         self.queue_settings_save(SettingsSaveKind::HostKey, cx);

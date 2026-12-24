@@ -18,9 +18,12 @@ impl SettingsMasterPasswordState {
         self.draft.expose_secret_mut().clear();
     }
 
-    pub fn toggle(&mut self, cloud_sync_enabled: bool) -> Result<bool, &'static str> {
+    pub fn toggle(&mut self, cloud_sync_enabled: bool) -> Result<bool, String> {
         if cloud_sync_enabled && self.enabled {
-            return Err("disable cloud sync before removing the master password");
+            return Err(rust_i18n::t!(
+                "runtimeStatus.disableCloudSyncBeforeRemovingMasterPassword"
+            )
+            .into_owned());
         }
         self.enabled = !self.enabled;
         self.draft.expose_secret_mut().clear();
@@ -66,7 +69,7 @@ mod tests {
 
         assert_eq!(
             state.toggle(true),
-            Err("disable cloud sync before removing the master password")
+            Err("disable cloud sync before removing the master password".into())
         );
         assert!(state.enabled);
         assert_eq!(state.draft.expose_secret(), "staged secret");

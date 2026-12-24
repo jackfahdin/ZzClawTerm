@@ -43,22 +43,24 @@ impl SettingsSaveKind {
         }
     }
 
-    fn label(self) -> &'static str {
+    fn label(self) -> std::borrow::Cow<'static, str> {
         match self {
-            Self::Diagnostics => "diagnostics settings",
-            Self::General => "general settings",
-            Self::Interaction => "interaction settings",
-            Self::ScreenLock => "screen lock settings",
-            Self::HostKey => "host key policy",
-            Self::Recording => "recording settings",
-            Self::Transfer => "transfer settings",
-            Self::Terminal => "terminal settings",
-            Self::QuickCommands => "quick command UI settings",
-            Self::Appearance => "appearance settings",
-            Self::UiLayout => "UI layout settings",
-            Self::HeaderStatus => "header status settings",
-            Self::Keybindings => "keybindings",
-            Self::FileExplorer => "file explorer settings",
+            Self::Diagnostics => rust_i18n::t!("runtimeStatus.settingsLabelDiagnosticsSettings"),
+            Self::General => rust_i18n::t!("runtimeStatus.settingsLabelGeneralSettings"),
+            Self::Interaction => rust_i18n::t!("runtimeStatus.settingsLabelInteractionSettings"),
+            Self::ScreenLock => rust_i18n::t!("runtimeStatus.settingsLabelScreenLockSettings"),
+            Self::HostKey => rust_i18n::t!("runtimeStatus.settingsLabelHostKeyPolicy"),
+            Self::Recording => rust_i18n::t!("runtimeStatus.settingsLabelRecordingSettings"),
+            Self::Transfer => rust_i18n::t!("runtimeStatus.settingsLabelTransferSettings"),
+            Self::Terminal => rust_i18n::t!("runtimeStatus.settingsLabelTerminalSettings"),
+            Self::QuickCommands => {
+                rust_i18n::t!("runtimeStatus.settingsLabelQuickCommandUiSettings")
+            }
+            Self::Appearance => rust_i18n::t!("runtimeStatus.settingsLabelAppearanceSettings"),
+            Self::UiLayout => rust_i18n::t!("runtimeStatus.settingsLabelUiLayoutSettings"),
+            Self::HeaderStatus => rust_i18n::t!("settings.headerStatusLabel"),
+            Self::Keybindings => rust_i18n::t!("runtimeStatus.settingsLabelKeybindings"),
+            Self::FileExplorer => rust_i18n::t!("runtimeStatus.settingsLabelFileExplorerSettings"),
         }
     }
 }
@@ -190,7 +192,9 @@ impl ZzClawTermApp {
                 }),
                 |this, event, cx| {
                     if let Err(error) = event.outcome {
-                        let message = format!("failed to clear saved layouts: {error}");
+                        let message =
+                            rust_i18n::t!("runtimeStatus.failedToClearSavedLayouts", error = error)
+                                .into_owned();
                         this.settings.update_store_status(message.clone(), false);
                         this.shell.set_status(message);
                     }
@@ -512,15 +516,19 @@ impl ZzClawTermApp {
     ) {
         if self.settings.has_settings_draft() && !matches!(kind, SettingsSaveKind::UiLayout) {
             self.settings.mark_draft_domain_dirty(kind.domain());
-            self.settings
-                .update_store_status(format!("{} changes staged", kind.label()), true);
+            self.settings.update_store_status(
+                rust_i18n::t!("runtimeStatus.changesStaged", value1 = kind.label()).into_owned(),
+                true,
+            );
             self.request_settings_panel_refresh(cx);
             cx.notify();
             return;
         }
         let Some((generation, snapshot)) = self.settings.queue_persistence(kind.domain()) else {
-            self.settings
-                .update_store_status(format!("{} changes queued", kind.label()), false);
+            self.settings.update_store_status(
+                rust_i18n::t!("runtimeStatus.changesQueued", value1 = kind.label()).into_owned(),
+                false,
+            );
             cx.notify();
             return;
         };
@@ -581,15 +589,23 @@ impl ZzClawTermApp {
             Err(error) => {
                 self.settings
                     .finish_persistence(kind.domain(), generation, false);
-                let message = format!("{} save was not queued: {error}", kind.label());
-                self.settings.update_store_status(message.clone(), false);
-                self.shell.set_status(message);
+                self.shell
+                    .set_operation(crate::features::shell::status::shell_status!(
+                        "runtimeStatus.saveWasNotQueued",
+                        Attention,
+                        value1 = kind.label(),
+                        error = error
+                    ));
+                self.settings
+                    .update_store_status(self.shell.status().into_owned(), false);
                 cx.notify();
                 return;
             }
         };
-        self.settings
-            .update_store_status(format!("saving {}", kind.label()), false);
+        self.settings.update_store_status(
+            rust_i18n::t!("runtimeStatus.saving", value1 = kind.label()).into_owned(),
+            false,
+        );
         cx.spawn(async move |this, cx| {
             let event = task.await;
             let _ = this.update(cx, |this, cx| {
@@ -617,14 +633,27 @@ impl ZzClawTermApp {
                 if completion.report_result {
                     match event.outcome {
                         Ok(_) => {
-                            let message = format!("{} saved", kind.label());
-                            this.settings.update_store_status(message.clone(), true);
-                            this.shell.set_status(message);
+                            this.shell.set_operation(
+                                crate::features::shell::status::shell_status!(
+                                    "runtimeStatus.saved",
+                                    Ready,
+                                    value1 = kind.label()
+                                ),
+                            );
+                            this.settings
+                                .update_store_status(this.shell.status().into_owned(), true);
                         }
                         Err(error) => {
-                            let message = format!("{} save failed: {error}", kind.label());
-                            this.settings.update_store_status(message.clone(), false);
-                            this.shell.set_status(message);
+                            this.shell.set_operation(
+                                crate::features::shell::status::shell_status!(
+                                    "runtimeStatus.saveFailed",
+                                    Attention,
+                                    value1 = kind.label(),
+                                    error = error
+                                ),
+                            );
+                            this.settings
+                                .update_store_status(this.shell.status().into_owned(), false);
                         }
                     }
                 }

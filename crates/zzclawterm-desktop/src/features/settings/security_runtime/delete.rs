@@ -131,7 +131,8 @@ impl ZzClawTermApp {
                             crate::app_shell::SharedStateDomain::Security,
                             cx,
                         );
-                        let status = format!("{label} deleted");
+                        let status =
+                            rust_i18n::t!("runtimeStatus.deleted", label = label).into_owned();
                         this.security.set_status(status.clone());
                         this.shell.set_status(status);
                         this.notify_operation_at(
