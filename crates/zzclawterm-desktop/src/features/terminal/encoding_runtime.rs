@@ -55,7 +55,7 @@ impl ZzClawTermApp {
         let encoding = match encoding {
             Ok(encoding) => encoding,
             Err(error) => {
-                self.shell.set_status(super::encoding_error_text(error));
+                self.shell.set_error(super::encoding_error_text(error));
                 cx.notify();
                 return;
             }
@@ -93,7 +93,7 @@ impl ZzClawTermApp {
                                 "terminalCtx.encodingUnavailable"
                             }
                         };
-                        this.shell.set_status(rust_i18n::t!(key).to_string());
+                        this.shell.set_error(rust_i18n::t!(key).to_string());
                         this.sync_session_event_bridge_session_policy(&id);
                         cx.notify();
                     }

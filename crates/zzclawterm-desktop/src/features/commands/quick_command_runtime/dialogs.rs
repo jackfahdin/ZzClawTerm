@@ -228,7 +228,7 @@ impl ZzClawTermApp {
                         false,
                     ),
                 };
-                this.shell.set_status(message.clone());
+                this.shell.set_outcome(message.clone(), success);
                 this.settings.update_store_status(message, success);
                 cx.notify();
             },
@@ -327,8 +327,8 @@ impl ZzClawTermApp {
                         false,
                     ),
                 }
-                this.shell
-                    .set_status(this.settings.store_status().message.to_string());
+                let status = this.settings.store_status();
+                this.shell.set_outcome(status.message, status.ready);
                 cx.notify();
             },
             cx,
@@ -463,8 +463,8 @@ impl ZzClawTermApp {
                         false,
                     ),
                 }
-                this.shell
-                    .set_status(this.settings.store_status().message.to_string());
+                let status = this.settings.store_status();
+                this.shell.set_outcome(status.message, status.ready);
                 cx.notify();
             },
             cx,
@@ -626,8 +626,8 @@ impl ZzClawTermApp {
                         );
                     }
                 }
-                this.shell
-                    .set_status(this.settings.store_status().message.to_string());
+                let status = this.settings.store_status();
+                this.shell.set_outcome(status.message, status.ready);
                 cx.notify();
             },
             cx,
@@ -792,8 +792,8 @@ impl ZzClawTermApp {
                         );
                     }
                 }
-                this.shell
-                    .set_status(this.settings.store_status().message.to_string());
+                let status = this.settings.store_status();
+                this.shell.set_outcome(status.message, status.ready);
                 cx.notify();
             },
             cx,

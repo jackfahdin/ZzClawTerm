@@ -75,7 +75,7 @@ impl ZzClawTermApp {
             error_code = code,
             "Android operation failed"
         );
-        self.shell.set_status(message.clone());
+        self.shell.set_error(message.clone());
         self.notify_background_operation(
             "android-operation",
             zzclawterm_ui::notification::ZzClawNotificationKind::Error,
@@ -302,7 +302,7 @@ impl ZzClawTermApp {
             Ok::<_, zzclawterm_android::error::AdbError>((config, files))
         });
         self.shell
-            .set_status(t!("android.connecting", name = name).into_owned());
+            .set_running(t!("android.connecting", name = name).into_owned());
         cx.notify();
         cx.spawn(async move |this, cx| {
             let result = await_blocking_job(task).await.map_err(|_| AndroidError::JobFailed).and_then(|v| v.map_err(AndroidError::Backend));
@@ -319,7 +319,7 @@ impl ZzClawTermApp {
                         if !files.runtime.is_valid() {
                             let error = AndroidError::Backend(zzclawterm_android::error::AdbError::Offline);
                             app.fail_start_preparation(&options, error.message(), cx);
-                            app.shell.set_status(error.message());
+                            app.shell.set_error(error.message());
                             return;
                         }
                         if let Some(old) = app.android.devices.remove(&key) {
@@ -387,7 +387,7 @@ impl ZzClawTermApp {
                     }
                     Err(error) => {
                         app.fail_start_preparation(&options, error.message(), cx);
-                        app.shell.set_status(error.message());
+                        app.shell.set_error(error.message());
                     }
                 }
                 cx.notify();
@@ -460,7 +460,7 @@ impl ZzClawTermApp {
                         app.open_android_view(config, kind, options, cx);
                     }
                     Err(error) => {
-                        app.shell.set_status(error.message);
+                        app.shell.set_error(error.message);
                         cx.notify();
                     }
                 }
@@ -905,7 +905,7 @@ impl ZzClawTermApp {
                         app.android.tracker_start_pending = None;
                         app.android.tracker_retry_after = None;
                         app.android.tracker_error = Some(error.message.clone());
-                        app.shell.set_status(error.message);
+                        app.shell.set_error(error.message);
                         cx.notify();
                     }
                 }
@@ -970,7 +970,7 @@ impl ZzClawTermApp {
                         app.android.tracker_retry_after =
                             Some(std::time::Instant::now() + std::time::Duration::from_secs(2));
                         if first {
-                            app.shell.set_status(error.message());
+                            app.shell.set_error(error.message());
                         }
                     }
                 }

@@ -289,7 +289,7 @@ impl ZzClawTermApp {
         match result {
             Ok(()) => true,
             Err(error) => {
-                self.shell.set_status(error);
+                self.shell.set_error(error);
                 false
             }
         }

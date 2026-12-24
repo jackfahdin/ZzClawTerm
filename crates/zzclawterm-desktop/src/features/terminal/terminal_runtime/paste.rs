@@ -250,7 +250,7 @@ impl ZzClawTermApp {
         };
         if let Err(message) = self.validate_command_suggestion_input(&review.context, cx) {
             self.terminal.paste.clear();
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             cx.notify();
             return;
         }
@@ -608,7 +608,7 @@ impl ZzClawTermApp {
         let snapshot = match self.validate_command_suggestion_input(context, cx) {
             Ok(snapshot) => snapshot,
             Err(message) => {
-                self.shell.set_status(message);
+                self.shell.set_error(message);
                 cx.notify();
                 return;
             }

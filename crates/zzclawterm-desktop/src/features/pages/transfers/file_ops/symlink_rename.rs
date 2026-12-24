@@ -145,7 +145,7 @@ impl ZzClawTermApp {
         let service = match self.active_remote_file_service() {
             Ok(service) => service,
             Err(error) => {
-                self.shell.set_status(error.to_string());
+                self.shell.set_error(error.to_string());
                 cx.notify();
                 return;
             }
@@ -439,7 +439,7 @@ impl ZzClawTermApp {
         let service = match self.active_file_browser_service() {
             Ok(service) => service,
             Err(error) => {
-                self.shell.set_status(error.to_string());
+                self.shell.set_error(error.to_string());
                 cx.notify();
                 return;
             }

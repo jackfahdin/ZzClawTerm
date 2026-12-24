@@ -323,7 +323,7 @@ impl SettingsPanel {
     fn report_data_directory_error(&mut self, error: DataDirectoryError, cx: &mut Context<Self>) {
         let message = data_directory_error_message(&error);
         self.with_app(cx, |app, _| {
-            app.shell.set_status(message);
+            app.shell.set_error(message);
         });
     }
 }

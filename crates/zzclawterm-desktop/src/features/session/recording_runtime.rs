@@ -71,7 +71,7 @@ impl ZzClawTermApp {
         }
         let Some((context, mut profile)) = self.recording_profile_for_session(session_id) else {
             self.recording.finish_action(session_id);
-            self.shell.set_status(format!(
+            self.shell.set_error(format!(
                 "{} {}",
                 t!("recording.startFailed"),
                 t!("recording.sessionUnavailable")
@@ -82,7 +82,7 @@ impl ZzClawTermApp {
         if let Some(mode) = requested_mode {
             profile.mode = mode;
         }
-        self.shell.set_status(t!("recording.starting").to_string());
+        self.shell.set_running(t!("recording.starting").to_string());
         let writer = self.recording.writer();
         let job_session_id = session_id.to_string();
         let memory_limit = self.settings.summary().recording_memory_limit_bytes as usize;
@@ -113,7 +113,7 @@ impl ZzClawTermApp {
                     }
                     Err(error) => {
                         this.shell
-                            .set_status(format!("{} {error}", t!("recording.startFailed")));
+                            .set_error(format!("{} {error}", t!("recording.startFailed")));
                     }
                 }
                 cx.notify();
@@ -133,7 +133,7 @@ impl ZzClawTermApp {
             cx.notify();
             return;
         }
-        self.shell.set_status(t!("recording.stopping").to_string());
+        self.shell.set_running(t!("recording.stopping").to_string());
         let writer = self.recording.writer();
         let job_session_id = session_id.to_string();
         let finish_output = self.terminal.recording_output_fence();
@@ -153,6 +153,7 @@ impl ZzClawTermApp {
                 match result {
                     Ok(completion) => {
                         let path = completion.file_path.display();
+                        let success = completion.error.is_none();
                         let message = match completion.error {
                             Some(error) => {
                                 t!("recording.stoppedWithError", path = path, error = error)
@@ -160,11 +161,11 @@ impl ZzClawTermApp {
                             }
                             None => t!("recording.saved", path = path).to_string(),
                         };
-                        this.shell.set_status(message);
+                        this.shell.set_outcome(message, success);
                     }
                     Err(error) => {
                         this.shell
-                            .set_status(format!("{} {error}", t!("recording.stopFailed")));
+                            .set_error(format!("{} {error}", t!("recording.stopFailed")));
                     }
                 }
                 cx.notify();
@@ -186,7 +187,7 @@ impl ZzClawTermApp {
             cx.notify();
             return;
         }
-        self.shell.set_status(t!("recording.saving").to_string());
+        self.shell.set_running(t!("recording.saving").to_string());
         let writer = self.recording.writer();
         let job_session_id = session_id.to_string();
         let memory_limit = self.settings.summary().recording_memory_limit_bytes as usize;
@@ -218,7 +219,7 @@ impl ZzClawTermApp {
                     }
                     Err(error) => {
                         this.shell
-                            .set_status(format!("{} {error}", t!("recording.saveFailed")));
+                            .set_error(format!("{} {error}", t!("recording.saveFailed")));
                     }
                 }
                 cx.notify();
@@ -234,7 +235,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         let Some(session) = self.session.session_info(session_id) else {
-            self.shell.set_status(format!(
+            self.shell.set_error(format!(
                 "{} {}",
                 t!("recording.saveFailed"),
                 t!("recording.sessionUnavailable")
@@ -250,7 +251,7 @@ impl ZzClawTermApp {
             Ok(path) => path,
             Err(error) => {
                 self.shell
-                    .set_status(format!("{} {error}", t!("recording.saveFailed")));
+                    .set_error(format!("{} {error}", t!("recording.saveFailed")));
                 cx.notify();
                 return;
             }

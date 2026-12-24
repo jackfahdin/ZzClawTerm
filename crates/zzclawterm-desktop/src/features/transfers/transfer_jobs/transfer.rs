@@ -63,7 +63,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Err(error) = self.refresh_manual_transfer_session(&mut session) {
-            self.shell.set_status(error.to_string());
+            self.shell.set_error(error.to_string());
             cx.notify();
             return;
         }
@@ -153,7 +153,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Err(error) = self.refresh_manual_transfer_session(&mut session) {
-            self.shell.set_status(error.to_string());
+            self.shell.set_error(error.to_string());
             cx.notify();
             return;
         }
@@ -504,7 +504,7 @@ impl ZzClawTermApp {
                         .map(Into::into);
                 }
                 Err(error) => {
-                    self.shell.set_status(error.to_string());
+                    self.shell.set_error(error.to_string());
                     cx.notify();
                     return;
                 }

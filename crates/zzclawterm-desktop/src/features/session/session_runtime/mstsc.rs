@@ -66,7 +66,7 @@ impl ZzClawTermApp {
                     .set_status(t!("dialog.rdpMstscLaunched").to_string());
             }
             Err(message) => {
-                self.shell.set_status(message.clone());
+                self.shell.set_error(message.clone());
                 self.notify_operation(
                     "mstsc-launch",
                     zzclawterm_ui::notification::ZzClawNotificationKind::Error,

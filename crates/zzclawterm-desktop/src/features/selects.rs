@@ -490,7 +490,7 @@ impl ZzClawTermApp {
                     Ok(encoding) => self.set_interaction_encoding(encoding.label(), cx),
                     Err(error) => {
                         self.shell
-                            .set_status(crate::features::terminal::encoding_error_text(error));
+                            .set_error(crate::features::terminal::encoding_error_text(error));
                         cx.notify();
                     }
                 }

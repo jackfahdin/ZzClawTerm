@@ -42,7 +42,7 @@ impl ZzClawTermApp {
                         let message =
                             t!("settings.launchAtLoginFailed", error = error.as_str()).to_string();
                         app.settings.update_store_status(message.clone(), false);
-                        app.shell.set_status(message);
+                        app.shell.set_error(message);
                         app.request_settings_panel_refresh(cx);
                         cx.notify();
                     }
@@ -67,7 +67,7 @@ impl ZzClawTermApp {
             self.ai.expand_agent_validation_errors();
             self.settings.update_store_status(error.clone(), false);
             self.shell
-                .set_status(t!("settings.applyBlocked", detail = error));
+                .set_error(t!("settings.applyBlocked", detail = error));
             cx.notify();
             self.request_settings_panel_refresh(cx);
             return;
@@ -141,7 +141,7 @@ impl ZzClawTermApp {
         {
             let message = t!("settings.changedInAnotherWindow").to_string();
             self.settings.update_store_status(message.clone(), false);
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             self.request_settings_panel_refresh(cx);
             cx.notify();
             return;
@@ -171,7 +171,7 @@ impl ZzClawTermApp {
         if password_rotation.is_some() && cloud_changed {
             let message = t!("settings.syncV3RotateSeparately").to_string();
             self.settings.update_store_status(message.clone(), false);
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             self.request_settings_panel_refresh(cx);
             cx.notify();
             return;
@@ -379,7 +379,7 @@ impl ZzClawTermApp {
                         // Keep its draft available instead of overwriting that edit.
                         let message = t!("settings.changedInAnotherWindow").to_string();
                         this.settings.update_store_status(message.clone(), false);
-                        this.shell.set_status(message);
+                        this.shell.set_error(message);
                         this.request_settings_panel_refresh(cx);
                         cx.notify();
                         return;
@@ -401,7 +401,7 @@ impl ZzClawTermApp {
                 Err(error) => {
                     let message = t!("settings.applyFailed", error = error).to_string();
                     this.settings.update_store_status(message.clone(), false);
-                    this.shell.set_status(message);
+                    this.shell.set_error(message);
                     this.request_settings_panel_refresh(cx);
                     cx.notify();
                 }

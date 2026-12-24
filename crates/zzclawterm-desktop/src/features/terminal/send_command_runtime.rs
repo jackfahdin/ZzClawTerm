@@ -125,7 +125,7 @@ impl ZzClawTermApp {
             match self.send_command.build_plan(&draft, kind, cx) {
                 Ok(plan) => plans.push((id.clone(), plan)),
                 Err(error) => {
-                    self.shell.set_status(error);
+                    self.shell.set_error(error);
                     cx.notify();
                     return;
                 }

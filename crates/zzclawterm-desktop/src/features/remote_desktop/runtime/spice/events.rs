@@ -322,7 +322,7 @@ impl ZzClawTermApp {
                     {
                         spice.fail_transfer();
                     }
-                    self.shell.set_status(super::spice_error(error).message);
+                    self.shell.set_error(super::spice_error(error).message);
                     cx.notify();
                 }
             }

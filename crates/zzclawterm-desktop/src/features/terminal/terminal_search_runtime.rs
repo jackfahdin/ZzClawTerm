@@ -673,7 +673,7 @@ impl ZzClawTermApp {
                     zzclawterm_recording::recording::RecordingStatusState::Degraded
                         if previous_state != Some(state) =>
                     {
-                        self.shell.set_status(format!(
+                        self.shell.set_error(format!(
                             "{}: {}",
                             t!("recording.degraded"),
                             last_error.unwrap_or_else(|| t!("recording.degraded").to_string())
@@ -682,7 +682,7 @@ impl ZzClawTermApp {
                     zzclawterm_recording::recording::RecordingStatusState::Failed
                         if previous_state != Some(state) =>
                     {
-                        self.shell.set_status(format!(
+                        self.shell.set_error(format!(
                             "{}: {}",
                             t!("recording.failed"),
                             last_error.unwrap_or_else(|| t!("recording.failed").to_string())
@@ -699,7 +699,7 @@ impl ZzClawTermApp {
             RecordingWriteEvent::PendingStatus { .. } => false,
             RecordingWriteEvent::ShutdownError(error) => {
                 self.shell
-                    .set_status(format!("{}: {error}", t!("recording.failed")));
+                    .set_error(format!("{}: {error}", t!("recording.failed")));
                 true
             }
             RecordingWriteEvent::StatusRemoved { session_id } => {

@@ -36,7 +36,7 @@ impl ZzClawTermApp {
             Err(message) => {
                 self.remote_ops.set_stats_status(message);
                 self.shell
-                    .set_status(self.remote_ops.stats_status().to_string());
+                    .set_error(self.remote_ops.stats_status().to_string());
                 cx.notify();
                 return;
             }
@@ -50,7 +50,7 @@ impl ZzClawTermApp {
                 rust_i18n::t!("viewStatus.networkDeviceStatsUnavailable").into_owned(),
             );
             self.shell
-                .set_status(self.remote_ops.stats_status().to_string());
+                .set_error(self.remote_ops.stats_status().to_string());
             cx.notify();
             return;
         }
@@ -201,7 +201,7 @@ impl ZzClawTermApp {
                 true
             }
             StatsApplyOutcome::Failed { status } => {
-                self.shell.set_status(status);
+                self.shell.set_error(status);
                 true
             }
         }

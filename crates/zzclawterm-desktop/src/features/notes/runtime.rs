@@ -154,7 +154,7 @@ impl ZzClawTermApp {
                     cx.notify();
                 }
                 Err(error) => {
-                    app.shell.set_status(error.to_string());
+                    app.shell.set_error(error.to_string());
                     cx.notify();
                 }
             },
@@ -200,7 +200,7 @@ impl ZzClawTermApp {
                     cx.notify();
                 }
                 Err(error) => {
-                    app.shell.set_status(error.to_string());
+                    app.shell.set_error(error.to_string());
                     cx.notify();
                 }
             },
@@ -241,7 +241,7 @@ impl ZzClawTermApp {
                     cx.notify();
                 }
                 Err(error) => {
-                    app.shell.set_status(error.to_string());
+                    app.shell.set_error(error.to_string());
                     cx.notify();
                 }
             },
@@ -344,7 +344,7 @@ impl ZzClawTermApp {
                     cx.notify();
                 }
                 Err(error) => {
-                    app.shell.set_status(error.to_string());
+                    app.shell.set_error(error.to_string());
                     cx.notify();
                 }
             },
@@ -397,7 +397,7 @@ impl ZzClawTermApp {
                     cx.notify();
                 }
                 Err(error) => {
-                    app.shell.set_status(error.to_string());
+                    app.shell.set_error(error.to_string());
                     cx.notify();
                 }
             },

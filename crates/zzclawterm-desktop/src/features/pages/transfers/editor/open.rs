@@ -78,7 +78,7 @@ impl ZzClawTermApp {
         let service = match self.active_file_browser_service() {
             Ok(service) => service,
             Err(error) => {
-                self.shell.set_status(error.to_string());
+                self.shell.set_error(error.to_string());
                 cx.notify();
                 return;
             }
@@ -471,7 +471,7 @@ impl ZzClawTermApp {
         let service = match self.transfer_file_browser_service(session_id.as_deref()) {
             Ok(service) => service,
             Err(error) => {
-                self.shell.set_status(error.to_string());
+                self.shell.set_error(error.to_string());
                 return;
             }
         };
@@ -494,7 +494,7 @@ impl ZzClawTermApp {
                                 path = entry.path
                             ));
                         }
-                        Err(error) => this.shell.set_status(error),
+                        Err(error) => this.shell.set_error(error),
                     }
                     cx.notify();
                 });

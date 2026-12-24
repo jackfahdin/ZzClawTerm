@@ -507,7 +507,7 @@ impl ZzClawTermApp {
                     self.start_saved_connection(saved, window, cx);
                 } else {
                     self.shell
-                        .set_status(t!("fileManager.sourceUnavailable").to_string());
+                        .set_error(t!("fileManager.sourceUnavailable").to_string());
                 }
             }
             PaneEndpoint::Local => {}

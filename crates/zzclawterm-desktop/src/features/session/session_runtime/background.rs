@@ -280,7 +280,7 @@ impl ZzClawTermApp {
         if !reconnecting {
             self.shell.clear_last_connect_failure();
         }
-        self.shell.set_status(status_message);
+        self.shell.set_running(status_message);
         // Status + connecting tab already show progress; avoid full terminal decode
         // work on the click path before the worker even starts.
         let _ = append_start_log;
@@ -361,7 +361,7 @@ impl ZzClawTermApp {
         {
             let error = crate::features::terminal::encoding_error_text(error);
             self.fail_start_preparation(&options, error.clone(), cx);
-            self.shell.set_status(error);
+            self.shell.set_error(error);
             cx.notify();
             return;
         }
@@ -384,7 +384,7 @@ impl ZzClawTermApp {
                 options.mcp_open_operation_id.as_deref().unwrap_or(""),
                 &message,
             );
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             cx.notify();
             return;
         }
@@ -1240,7 +1240,7 @@ impl ZzClawTermApp {
                 // does not stack full terminal decorations on connect.
                 self.enter_connect_settle();
                 self.terminal.enter_session_render_degraded(&session_id);
-                self.shell.set_status(if kind == SessionKind::AdbShell {
+                self.shell.set_running(if kind == SessionKind::AdbShell {
                     rust_i18n::t!("android.connected", name = event.connection_name).into_owned()
                 } else {
                     rust_i18n::t!(
@@ -1327,7 +1327,7 @@ impl ZzClawTermApp {
                     self.shell
                         .set_last_connect_failure(connection_name.clone(), error.clone());
                 }
-                self.shell.set_status(if kind == SessionKind::AdbShell {
+                self.shell.set_error(if kind == SessionKind::AdbShell {
                     rust_i18n::t!(
                         "savedConnections.startFailed",
                         name = connection_name,
@@ -1405,7 +1405,7 @@ impl ZzClawTermApp {
                 self.complete_mcp_session_open_failure(id, &error);
             }
             self.shell
-                .set_status(if completion.kind == SessionKind::AdbShell {
+                .set_error(if completion.kind == SessionKind::AdbShell {
                     format!("{}: {error}", rust_i18n::t!("terminal.reconnectFailed"))
                 } else {
                     rust_i18n::t!("sessionStatus.reconnectFailed", error = error).into_owned()
@@ -1440,7 +1440,7 @@ impl ZzClawTermApp {
         }
         self.terminal.enter_session_render_degraded(new_id);
         self.shell
-            .set_status(if completion.kind == SessionKind::AdbShell {
+            .set_running(if completion.kind == SessionKind::AdbShell {
                 rust_i18n::t!("android.connected", name = completion.connection_name).into_owned()
             } else {
                 rust_i18n::t!(

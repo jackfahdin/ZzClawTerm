@@ -444,7 +444,7 @@ impl ZzClawTermApp {
                     self.cloud_sync.settings().provider.clone(),
                     true,
                 );
-                self.shell.set_status(message);
+                self.shell.set_error(message);
             }
             _ => return,
         }

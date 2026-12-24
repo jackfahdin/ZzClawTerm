@@ -284,7 +284,7 @@ impl ZzClawTermApp {
                 );
                 self.restore_transfer_browser_navigation(rollback);
                 self.shell
-                    .set_status(crate::features::android::labels::file_error_message(&error));
+                    .set_error(crate::features::android::labels::file_error_message(&error));
                 cx.notify();
                 return;
             }

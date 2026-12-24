@@ -18,7 +18,7 @@ pub(in crate::features) use hover::{RESIZE_HANDLE_HOVER_DELAY, ResizeHandleHover
 pub(super) use panels::{FloatingPressSource, PANEL_STACK_MIN_HEIGHT};
 
 use crate::features::shell::runtime_state::ShellRuntimeState;
-use crate::features::shell::status::ShellStatus;
+use crate::features::shell::status::{ShellStatus, StatusKind};
 use crate::models::{
     ActivityBarLayoutState, BottomPanelMode, HeaderStatusState, NavItem, PanelOpenMode, RightFocus,
     SettingsTab,
@@ -87,7 +87,10 @@ impl ShellFeatureState {
             layout: Default::default(),
             tab_strip_motion: HashMap::new(),
             tab_strip_views: HashMap::new(),
-            status: ShellStatus::Text(init.status),
+            status: ShellStatus::Text {
+                kind: StatusKind::Ready,
+                message: init.status,
+            },
             runtime: ShellRuntimeState::default(),
             bottom_panel: ShellBottomPanelState {
                 mode: init.bottom_panel_mode,
@@ -201,7 +204,32 @@ impl ShellFeatureState {
     }
 
     pub(in crate::features) fn set_status(&mut self, status: impl Into<String>) {
-        self.status = ShellStatus::Text(status.into());
+        self.status = ShellStatus::Text {
+            kind: StatusKind::Ready,
+            message: status.into(),
+        };
+    }
+
+    pub(in crate::features) fn set_error(&mut self, message: impl Into<String>) {
+        self.status = ShellStatus::Text {
+            kind: StatusKind::Attention,
+            message: message.into(),
+        };
+    }
+
+    pub(in crate::features) fn set_running(&mut self, message: impl Into<String>) {
+        self.status = ShellStatus::Text {
+            kind: StatusKind::Running,
+            message: message.into(),
+        };
+    }
+
+    pub(in crate::features) fn set_outcome(&mut self, message: impl Into<String>, success: bool) {
+        if success {
+            self.set_status(message);
+        } else {
+            self.set_error(message);
+        }
     }
 
     /// The window `ZzClawTermApp` renders in, once the first frame has run.

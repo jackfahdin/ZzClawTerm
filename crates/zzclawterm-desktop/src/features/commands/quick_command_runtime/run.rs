@@ -288,7 +288,7 @@ impl ZzClawTermApp {
         if let Some(send) = options.segmented_send.as_ref()
             && let Err(error) = send.validate()
         {
-            self.shell.set_status(error);
+            self.shell.set_error(error);
             cx.notify();
             return;
         }
@@ -399,7 +399,7 @@ impl ZzClawTermApp {
     ) {
         let send = options.segmented_send.clone().expect("segmented options");
         if let Err(error) = send.validate() {
-            self.shell.set_status(error);
+            self.shell.set_error(error);
             cx.notify();
             return;
         }

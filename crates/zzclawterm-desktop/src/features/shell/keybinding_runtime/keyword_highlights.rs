@@ -88,8 +88,8 @@ impl ZzClawTermApp {
                         false,
                     ),
                 }
-                this.shell
-                    .set_status(this.settings.store_status().message.to_string());
+                let status = this.settings.store_status();
+                this.shell.set_outcome(status.message, status.ready);
                 cx.notify();
             },
             cx,
@@ -222,7 +222,7 @@ impl ZzClawTermApp {
                     .set_status(t!("settings.keywordHighlightImportCancelled").to_string());
             }
             KeywordHighlightPathPromptResult::Failed(error) => {
-                self.shell.set_status(
+                self.shell.set_error(
                     t!("settings.keywordHighlightImportFailed", error = error).to_string(),
                 );
                 self.settings

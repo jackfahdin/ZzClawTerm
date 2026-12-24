@@ -186,7 +186,7 @@ impl ZzClawTermApp {
                 let message =
                     rust_i18n::t!("sessionStatus.sessionLayoutSaveWasNotQueued", error = error)
                         .into_owned();
-                self.shell.set_status(message.clone());
+                self.shell.set_error(message.clone());
                 self.settings.update_store_status(message, false);
                 return;
             }
@@ -203,7 +203,7 @@ impl ZzClawTermApp {
                     let message =
                         rust_i18n::t!("sessionStatus.failedToSaveSessionLayout", error = error)
                             .into_owned();
-                    this.shell.set_status(message.clone());
+                    this.shell.set_error(message.clone());
                     this.settings.update_store_status(message, false);
                 }
                 cx.notify();

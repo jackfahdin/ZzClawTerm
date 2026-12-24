@@ -501,7 +501,8 @@ impl ZzClawTermApp {
                     session.set_state(state);
                 }
                 if let Some(message) = message {
-                    self.shell.set_status(message);
+                    self.shell
+                        .set_outcome(message, state != RemoteDesktopViewState::Failed);
                 }
             }
             VncRuntimeEvent::Frame {
@@ -680,7 +681,8 @@ impl ZzClawTermApp {
                     session.set_state(view_state);
                 }
                 if let Some(message) = message {
-                    self.shell.set_status(message);
+                    self.shell
+                        .set_outcome(message, view_state != RemoteDesktopViewState::Failed);
                 }
                 if matches!(
                     state,
@@ -842,7 +844,7 @@ impl ZzClawTermApp {
                 if !should_reconnect && !retried_with_nla {
                     let auth_disabled = self.rdp_session_auth_disabled(session_id);
                     self.shell
-                        .set_status(format_rdp_error(&error, auth_disabled));
+                        .set_error(format_rdp_error(&error, auth_disabled));
                 }
             }
         }

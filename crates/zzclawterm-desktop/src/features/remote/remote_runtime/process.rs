@@ -168,7 +168,7 @@ impl ZzClawTermApp {
             Err(message) => {
                 self.remote_ops.set_process_status(message);
                 self.shell
-                    .set_status(self.remote_ops.process_status().to_string());
+                    .set_error(self.remote_ops.process_status().to_string());
                 cx.notify();
                 return;
             }
@@ -229,7 +229,7 @@ impl ZzClawTermApp {
             Err(message) => {
                 self.remote_ops.set_process_status(message);
                 self.shell
-                    .set_status(self.remote_ops.process_status().to_string());
+                    .set_error(self.remote_ops.process_status().to_string());
                 cx.notify();
                 return;
             }
@@ -301,7 +301,7 @@ impl ZzClawTermApp {
             Err(message) => {
                 self.remote_ops.set_process_status(message);
                 self.shell
-                    .set_status(self.remote_ops.process_status().to_string());
+                    .set_error(self.remote_ops.process_status().to_string());
                 cx.notify();
                 return;
             }
@@ -392,6 +392,10 @@ impl ZzClawTermApp {
         {
             ProcessApplyOutcome::Ignored => false,
             ProcessApplyOutcome::CompletedInactive => true,
+            ProcessApplyOutcome::Failed { status } => {
+                self.shell.set_error(status);
+                true
+            }
             ProcessApplyOutcome::Applied { status } => {
                 self.shell.set_status(status);
                 true

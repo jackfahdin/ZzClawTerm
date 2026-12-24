@@ -337,7 +337,7 @@ impl ZzClawTermApp {
         }
         if finished {
             if append_retained_backup_warning(&mut job) {
-                self.shell.set_status(job.detail.clone());
+                self.shell.set_error(job.detail.clone());
             }
             self.transfer.settle_cut_job(
                 &event.id,

@@ -196,7 +196,7 @@ impl ZzClawTermApp {
                             rust_i18n::t!("runtimeStatus.failedToClearSavedLayouts", error = error)
                                 .into_owned();
                         this.settings.update_store_status(message.clone(), false);
-                        this.shell.set_status(message);
+                        this.shell.set_error(message);
                     }
                     cx.notify();
                 },
@@ -236,7 +236,7 @@ impl ZzClawTermApp {
                         rust_i18n::t!("settings.launchAtLoginFailed", error = error.as_str())
                             .to_string();
                     app.settings.update_store_status(message.clone(), false);
-                    app.shell.set_status(message);
+                    app.shell.set_error(message);
                     app.request_settings_panel_refresh(cx);
                     cx.notify();
                 }
@@ -261,7 +261,7 @@ impl ZzClawTermApp {
                         rust_i18n::t!("settings.launchAtLoginFailed", error = error.as_str())
                             .to_string();
                     app.settings.update_store_status(message.clone(), false);
-                    app.shell.set_status(message);
+                    app.shell.set_error(message);
                     app.request_settings_panel_refresh(cx);
                     cx.notify();
                 });

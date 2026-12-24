@@ -156,7 +156,7 @@ impl ZzClawTermApp {
         {
             Ok(decision) => decision,
             Err(error) => {
-                self.shell.set_status(error);
+                self.shell.set_error(error);
                 cx.notify();
                 return;
             }

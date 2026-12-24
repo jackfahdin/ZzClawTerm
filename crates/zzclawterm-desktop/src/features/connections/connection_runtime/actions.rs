@@ -76,7 +76,7 @@ impl ZzClawTermApp {
                     let message =
                         rust_i18n::t!("runtimeStatus.clearSavedConnectionsFailed", error = error)
                             .into_owned();
-                    this.shell.set_status(message.clone());
+                    this.shell.set_error(message.clone());
                     this.settings.update_store_status(message, false);
                     cx.notify();
                 }

@@ -161,7 +161,7 @@ impl ZzClawTermApp {
             Err(message) => {
                 self.remote_ops.set_docker_status(message);
                 self.shell
-                    .set_status(self.remote_ops.docker_status().to_string());
+                    .set_error(self.remote_ops.docker_status().to_string());
                 cx.notify();
                 None
             }
@@ -456,7 +456,7 @@ impl ZzClawTermApp {
             self.remote_ops
                 .set_docker_status(rust_i18n::t!("viewStatus.dockerNeedsTerminal").into_owned());
             self.shell
-                .set_status(self.remote_ops.docker_status().to_string());
+                .set_error(self.remote_ops.docker_status().to_string());
             cx.notify();
             return;
         }
@@ -917,6 +917,7 @@ impl ZzClawTermApp {
                 self.remote_ops
                     .set_docker_status(docker_overview_status(&overview));
                 self.remote_ops.apply_docker_summary(overview);
+                let success = !matches!(resource, Some(Err(_)));
                 if let Some(resource) = resource {
                     match resource {
                         Ok(resource) => self.remote_ops.apply_docker_resource(resource),
@@ -928,7 +929,7 @@ impl ZzClawTermApp {
                     }
                 }
                 self.shell
-                    .set_status(self.remote_ops.docker_status().to_string());
+                    .set_outcome(self.remote_ops.docker_status(), success);
             }
             Ok(DockerJobOutput::Resource(resource)) => {
                 self.remote_ops.apply_docker_resource(resource);
@@ -1046,7 +1047,7 @@ impl ZzClawTermApp {
                     error,
                 );
                 self.shell
-                    .set_status(self.remote_ops.docker_status().to_string());
+                    .set_error(self.remote_ops.docker_status().to_string());
             }
         }
         true

@@ -124,7 +124,7 @@ impl ZzClawTermApp {
                     Ok(snapshot) => snapshot,
                     Err(error) => {
                         app.notes.finish_export(request);
-                        app.shell.set_status(
+                        app.shell.set_error(
                             t!("notes.exportFailed", error = error.to_string()).to_string(),
                         );
                         cx.notify();
@@ -160,7 +160,7 @@ impl ZzClawTermApp {
                             ),
                             Err(error) => app
                                 .shell
-                                .set_status(t!("notes.exportFailed", error = error).to_string()),
+                                .set_error(t!("notes.exportFailed", error = error).to_string()),
                         }
                         cx.notify();
                     });
@@ -171,7 +171,7 @@ impl ZzClawTermApp {
         );
         if !queued {
             self.notes.finish_export(request);
-            self.shell.set_status(
+            self.shell.set_error(
                 t!("notes.exportFailed", error = t!("notes.exportUnavailable")).to_string(),
             );
         }

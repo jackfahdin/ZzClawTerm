@@ -106,7 +106,7 @@ impl ZzClawTermApp {
         }
         for result in results {
             if let Some(error) = &result.error {
-                self.shell.set_status(error.clone());
+                self.shell.set_error(error.clone());
             }
             if let Some(transfer_id) = result.transfer_id {
                 self.transfer.visit_transfer_jobs_mut(|job| {

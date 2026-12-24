@@ -14,6 +14,7 @@ pub(in crate::features) enum ProcessApplyOutcome {
     Ignored,
     CompletedInactive,
     Applied { status: String },
+    Failed { status: String },
 }
 
 pub(super) struct ProcessPaneState {
@@ -398,7 +399,9 @@ impl ProcessPaneState {
                         self.clear_data();
                     }
                 }
-                rust_i18n::t!("viewStatus.processFailed", error = error).into_owned()
+                let status = rust_i18n::t!("viewStatus.processFailed", error = error).into_owned();
+                self.set_status(status.clone());
+                return ProcessApplyOutcome::Failed { status };
             }
         };
         self.set_status(status.clone());

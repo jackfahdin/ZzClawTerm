@@ -10,7 +10,10 @@ pub(in crate::features) enum ShellStatus {
         synced: usize,
         failed: usize,
     },
-    Text(String),
+    Text {
+        kind: StatusKind,
+        message: String,
+    },
     TerminalFocused,
     Localized {
         kind: StatusKind,
@@ -93,14 +96,9 @@ impl StatusKind {
 impl ShellStatus {
     pub(in crate::features) fn kind(&self) -> StatusKind {
         match self {
-            Self::Localized { kind, .. } => *kind,
-            Self::TerminalInput { failed: 0, .. } | Self::TerminalFocused => StatusKind::Ready,
-            Self::TerminalInput { .. } => StatusKind::Attention,
-            // Preserve the existing classification only for legacy free-form callers.
-            Self::Text(text) if text.starts_with("running") => StatusKind::Running,
-            Self::Text(text) if text.contains("failed") || text.contains("error") => {
-                StatusKind::Attention
-            }
+            Self::Localized { kind, .. } | Self::Text { kind, .. } => *kind,
+            Self::TerminalInput { failed, .. } => StatusKind::from_failures(*failed),
+            Self::TerminalFocused => StatusKind::Ready,
             Self::RestoreFailed(_)
             | Self::RemoteFailed(_)
             | Self::PasswordFailed(_)
@@ -114,8 +112,7 @@ impl ShellStatus {
             | Self::VncReconnecting
             | Self::RdpRetry { .. }
             | Self::Resuming => StatusKind::Running,
-            Self::Text(_)
-            | Self::RestoredWindows
+            Self::RestoredWindows
             | Self::RestoredPanes
             | Self::RestoredTabs
             | Self::RestoredOpenTabs
@@ -125,7 +122,7 @@ impl ShellStatus {
 
     pub(in crate::features) fn message(&self, locale: &str) -> Cow<'_, str> {
         match self {
-            Self::Text(text) => Cow::Borrowed(text),
+            Self::Text { message, .. } => Cow::Borrowed(message),
             Self::TerminalInput {
                 action,
                 byte_count,

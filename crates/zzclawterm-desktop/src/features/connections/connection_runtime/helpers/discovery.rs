@@ -11,7 +11,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.connection_state.set_editor_error(error.clone());
-        self.shell.set_status(error);
+        self.shell.set_error(error);
         cx.notify();
     }
 
@@ -38,7 +38,7 @@ impl ZzClawTermApp {
                         error = error
                     )
                     .into_owned();
-                    this.shell.set_status(message.clone());
+                    this.shell.set_error(message.clone());
                     this.settings.update_store_status(message, false);
                     cx.notify();
                 }

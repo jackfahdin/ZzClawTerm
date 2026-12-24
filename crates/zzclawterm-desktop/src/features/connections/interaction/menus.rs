@@ -133,7 +133,7 @@ impl ZzClawTermApp {
             Some(_) => None,
         };
         if let Some(error) = error {
-            self.shell.set_status(error.to_string());
+            self.shell.set_error(error.to_string());
             cx.notify();
             return;
         }

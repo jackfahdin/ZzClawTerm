@@ -1055,7 +1055,7 @@ impl ZzClawTermApp {
                     }
                     Ok(paths) => this.start_zmodem_upload(session_id, paths, cx),
                     Err(error) => {
-                        this.shell.set_status(error);
+                        this.shell.set_error(error);
                         cx.notify();
                     }
                 }

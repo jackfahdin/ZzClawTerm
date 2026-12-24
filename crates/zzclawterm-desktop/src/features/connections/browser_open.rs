@@ -205,7 +205,7 @@ impl ZzClawTermApp {
                     error = error
                 )
                 .to_string();
-                self.shell.set_status(message.clone());
+                self.shell.set_error(message.clone());
                 self.notify_operation(
                     "browser-connection",
                     zzclawterm_ui::notification::ZzClawNotificationKind::Error,
@@ -255,7 +255,7 @@ impl ZzClawTermApp {
         )
         .to_string();
         self.fail_start_preparation(options, message.clone(), cx);
-        self.shell.set_status(message.clone());
+        self.shell.set_error(message.clone());
         self.notify_operation(
             "browser-connection",
             zzclawterm_ui::notification::ZzClawNotificationKind::Error,

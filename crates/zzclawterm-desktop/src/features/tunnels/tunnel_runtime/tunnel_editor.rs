@@ -380,7 +380,7 @@ impl ZzClawTermApp {
         let error = error.into();
         self.connection_state
             .set_network_tunnel_editor_error(error.clone());
-        self.shell.set_status(error);
+        self.shell.set_error(error);
         cx.notify();
     }
 }

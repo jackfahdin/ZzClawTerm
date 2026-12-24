@@ -149,6 +149,19 @@ fn command_send_restores_legacy_heights_inside_the_current_layout_range() {
 }
 
 #[test]
+fn status_level_is_independent_of_filenames_and_error_language() {
+    use crate::features::shell::status::StatusKind;
+    let mut shell = shell(BottomPanelMode::Hidden);
+    shell.set_status("running/failed/error.log");
+    assert_eq!(shell.status.kind(), StatusKind::Ready);
+    shell.set_error("保存失败");
+    assert_eq!(shell.status.kind(), StatusKind::Attention);
+    assert_eq!(shell.status(), "保存失败");
+    shell.set_running("正在连接");
+    assert_eq!(shell.status.kind(), StatusKind::Running);
+}
+
+#[test]
 fn application_status_changes_only_through_owner_operations() {
     let mut shell = shell(BottomPanelMode::Hidden);
 

@@ -31,7 +31,7 @@ impl ZzClawTermApp {
                                 });
                         if !accepted {
                             this.shell
-                                .set_status(rust_i18n::t!("externalOpen.queueFull").to_string());
+                                .set_error(rust_i18n::t!("externalOpen.queueFull").to_string());
                         }
                         this.ensure_external_activation_clock(cx);
                     }
@@ -68,7 +68,7 @@ impl ZzClawTermApp {
                     }
                     None => this
                         .shell
-                        .set_status(rust_i18n::t!("spice.fileInvalid").to_string()),
+                        .set_error(rust_i18n::t!("spice.fileInvalid").to_string()),
                 }
                 this.ensure_external_activation_clock(cx);
                 cx.notify();
@@ -228,9 +228,8 @@ impl ZzClawTermApp {
                         cx.spawn(async move |this, cx| {
                             if !matches!(await_blocking_job(task).await, Ok(Ok(()))) {
                                 let _ = this.update(cx, |this, cx| {
-                                    this.shell.set_status(
-                                        rust_i18n::t!("spice.deleteFailed").to_string(),
-                                    );
+                                    this.shell
+                                        .set_error(rust_i18n::t!("spice.deleteFailed").to_string());
                                     cx.notify();
                                 });
                             }

@@ -198,7 +198,7 @@ pub(super) fn open_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
                     app.commands.automation.page = app.commands.automation.return_page;
                 }
                 app.shell
-                    .set_status(t!("automation.openFailed").into_owned());
+                    .set_error(t!("automation.openFailed").into_owned());
             }
         }
         cx.notify();

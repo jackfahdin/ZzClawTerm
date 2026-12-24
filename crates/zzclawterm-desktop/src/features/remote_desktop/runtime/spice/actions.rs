@@ -154,7 +154,7 @@ impl ZzClawTermApp {
                 let Some(paths) = paths.filter(|paths| !paths.is_empty() && paths.len() <= 128)
                 else {
                     this.shell
-                        .set_status(rust_i18n::t!("spice.invalidFiles").to_string());
+                        .set_error(rust_i18n::t!("spice.invalidFiles").to_string());
                     cx.notify();
                     return;
                 };
@@ -181,7 +181,7 @@ impl ZzClawTermApp {
                             state: SpiceTransferState::Running,
                         })
                     }
-                    Err(error) => this.shell.set_status(super::spice_error(error).message),
+                    Err(error) => this.shell.set_error(super::spice_error(error).message),
                 }
                 cx.notify();
             });

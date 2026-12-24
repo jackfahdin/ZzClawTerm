@@ -165,7 +165,7 @@ impl ZzClawTermApp {
                     Ok(None) => {}
                     Err(_) => {
                         let message = t!("sshAuth.saveFailed").to_string();
-                        this.shell.set_status(message.clone());
+                        this.shell.set_error(message.clone());
                         this.security.set_status(message.clone());
                         this.notify_operation(
                             "ssh-auth-save",

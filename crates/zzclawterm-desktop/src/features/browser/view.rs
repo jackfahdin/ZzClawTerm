@@ -953,7 +953,7 @@ impl ZzClawTermApp {
                 match result {
                     Err(error) => {
                         this.shell
-                            .set_status(t!("browser.addressInvalid", error = error).to_string());
+                            .set_error(t!("browser.addressInvalid", error = error).to_string());
                     }
                     Ok(()) if proxy_fallback => {
                         this.shell

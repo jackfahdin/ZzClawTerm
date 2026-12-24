@@ -183,7 +183,7 @@ impl ZzClawTermApp {
         }
         let Some(formatted) = self.format_transfer_terminal_path(&path, part) else {
             let message = self.transfer_terminal_path_error(&path, false);
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             cx.notify();
             return;
         };
@@ -246,14 +246,14 @@ impl ZzClawTermApp {
     ) {
         if !self.transfer_context_terminal_available() {
             self.shell
-                .set_status(t!("fileExplorer.directoryTerminalUnavailable").to_string());
+                .set_error(t!("fileExplorer.directoryTerminalUnavailable").to_string());
             cx.notify();
             return;
         }
         let command = self.transfer_directory_command(path);
         let Some(command) = command else {
             let message = self.transfer_terminal_path_error(path, true);
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             cx.notify();
             return;
         };
@@ -272,7 +272,7 @@ impl ZzClawTermApp {
     ) {
         if !self.transfer_context_terminal_available() {
             self.shell
-                .set_status(t!("fileExplorer.directoryTerminalUnavailable").to_string());
+                .set_error(t!("fileExplorer.directoryTerminalUnavailable").to_string());
             cx.notify();
             return;
         }
@@ -300,7 +300,7 @@ impl ZzClawTermApp {
         let Some(launch) = path.and_then(|path| directory_terminal_launch(&path, kind, style))
         else {
             self.shell
-                .set_status(t!("fileExplorer.directoryTerminalInvalidPath").to_string());
+                .set_error(t!("fileExplorer.directoryTerminalInvalidPath").to_string());
             cx.notify();
             return;
         };

@@ -349,7 +349,7 @@ impl ZzClawTermApp {
                     session.error =
                         Some(RdpError::new(RdpErrorKind::Unsupported, message.clone()).into());
                 }
-                self.shell.set_status(message);
+                self.shell.set_error(message);
                 self.settle_remote_desktop_restore(cx);
                 cx.notify();
                 return true;
@@ -419,7 +419,7 @@ impl ZzClawTermApp {
                                 RdpErrorKind::Transport,
                                 error.clone(),
                             );
-                            app.shell.set_status(error);
+                            app.shell.set_error(error);
                             app.settle_remote_desktop_restore(cx);
                             cx.notify();
                         }

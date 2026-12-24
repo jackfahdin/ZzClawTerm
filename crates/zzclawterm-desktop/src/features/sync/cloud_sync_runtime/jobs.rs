@@ -57,7 +57,7 @@ impl ZzClawTermApp {
         self.cloud_sync
             .set_status(t!("settings.syncTestingProvider", provider = provider));
         self.shell
-            .set_status(t!("settings.syncConnectionTestStarted"));
+            .set_running(t!("settings.syncConnectionTestStarted"));
         let control = CloudSyncOperationControl::default();
         let Some(registration) =
             self.cloud_sync
@@ -100,7 +100,7 @@ impl ZzClawTermApp {
                     Err(error) => {
                         let status = t!("settings.syncTestFailed", detail = error).to_string();
                         this.cloud_sync.fail_job_with_status(status);
-                        this.shell.set_status(this.cloud_sync.status().to_string());
+                        this.shell.set_error(this.cloud_sync.status().to_string());
                     }
                 }
                 this.queue_cloud_sync_credentials_refresh(cx);
@@ -142,7 +142,7 @@ impl ZzClawTermApp {
         } else {
             t!("settings.syncPushingLocal")
         });
-        self.shell.set_status(t!("settings.syncPushStarted"));
+        self.shell.set_running(t!("settings.syncPushStarted"));
         let control = CloudSyncOperationControl::default();
         let Some(registration) =
             self.cloud_sync
@@ -240,7 +240,7 @@ impl ZzClawTermApp {
                             "local_directory".to_string(),
                             false,
                         );
-                        this.shell.set_status(this.cloud_sync.status().to_string());
+                        this.shell.set_error(this.cloud_sync.status().to_string());
                         this.handle_cloud_sync_password_error(&error, cx);
                         let mut history = CloudSyncHistoryEntry::sync(
                             status,
@@ -308,7 +308,7 @@ impl ZzClawTermApp {
         } else {
             t!("settings.syncPullingLocal")
         });
-        self.shell.set_status(t!("settings.syncPullStarted"));
+        self.shell.set_running(t!("settings.syncPullStarted"));
         let control = CloudSyncOperationControl::default();
         let Some(registration) =
             self.cloud_sync
@@ -412,7 +412,7 @@ impl ZzClawTermApp {
                             "local_directory".to_string(),
                             false,
                         );
-                        this.shell.set_status(this.cloud_sync.status().to_string());
+                        this.shell.set_error(this.cloud_sync.status().to_string());
                         this.handle_cloud_sync_password_error(&error, cx);
                         let mut history = CloudSyncHistoryEntry::sync(
                             status,
@@ -473,7 +473,7 @@ impl ZzClawTermApp {
             t!("settings.syncPushingProvider", provider = provider)
         });
         self.shell
-            .set_status(t!("settings.syncProviderPushStarted"));
+            .set_running(t!("settings.syncProviderPushStarted"));
         let control = CloudSyncOperationControl::default();
         let Some(registration) =
             self.cloud_sync
@@ -570,7 +570,7 @@ impl ZzClawTermApp {
                             configured_cloud_sync_provider(&result_settings),
                             true,
                         );
-                        this.shell.set_status(this.cloud_sync.status().to_string());
+                        this.shell.set_error(this.cloud_sync.status().to_string());
                         this.handle_cloud_sync_password_error(&error, cx);
                         let mut history = CloudSyncHistoryEntry::sync(
                             status,
@@ -642,7 +642,7 @@ impl ZzClawTermApp {
             t!("settings.syncPullingProvider", provider = provider)
         });
         self.shell
-            .set_status(t!("settings.syncProviderPullStarted"));
+            .set_running(t!("settings.syncProviderPullStarted"));
         let control = CloudSyncOperationControl::default();
         let Some(registration) =
             self.cloud_sync
@@ -744,7 +744,7 @@ impl ZzClawTermApp {
                             configured_cloud_sync_provider(&result_settings),
                             true,
                         );
-                        this.shell.set_status(this.cloud_sync.status().to_string());
+                        this.shell.set_error(this.cloud_sync.status().to_string());
                         this.handle_cloud_sync_password_error(&error, cx);
                         let mut history = CloudSyncHistoryEntry::sync(
                             status,
@@ -806,7 +806,7 @@ impl ZzClawTermApp {
         };
         let started_at = Instant::now();
         self.cloud_sync.set_status(t!("settings.syncRecovering"));
-        self.shell.set_status(t!("settings.syncRecoveryStarted"));
+        self.shell.set_running(t!("settings.syncRecoveryStarted"));
         let control = CloudSyncOperationControl::default();
         let Some(registration) =
             self.cloud_sync
@@ -902,7 +902,7 @@ impl ZzClawTermApp {
                         );
                         history.duration_ms = Some(started_at.elapsed().as_millis() as u64);
                         this.queue_cloud_sync_history_refresh(Some(history), cx);
-                        this.shell.set_status(this.cloud_sync.status().to_string());
+                        this.shell.set_error(this.cloud_sync.status().to_string());
                     }
                 }
                 this.queue_cloud_sync_credentials_refresh(cx);
@@ -926,7 +926,7 @@ impl ZzClawTermApp {
             self.open_settings_page(Some(crate::models::SettingsTab::Security), cx);
             self.cloud_sync
                 .set_status(t!("settings.syncMasterPasswordRequired"));
-            self.shell.set_status(self.cloud_sync.status().to_string());
+            self.shell.set_error(self.cloud_sync.status().to_string());
         }
     }
 
@@ -940,7 +940,7 @@ impl ZzClawTermApp {
         }
         if !self.cloud_sync.settings().enabled {
             self.cloud_sync.set_status(t!("settings.syncEnableFirst"));
-            self.shell.set_status(self.cloud_sync.status().to_string());
+            self.shell.set_error(self.cloud_sync.status().to_string());
             cx.notify();
             return false;
         }
@@ -962,7 +962,7 @@ impl ZzClawTermApp {
         }
         if other_job_running || !self.cloud_sync.begin_job() {
             self.shell
-                .set_status(t!("settings.syncOperationInProgress"));
+                .set_running(t!("settings.syncOperationInProgress"));
             cx.notify();
             return false;
         }

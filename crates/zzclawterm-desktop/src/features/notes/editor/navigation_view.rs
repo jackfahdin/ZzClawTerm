@@ -39,7 +39,7 @@ impl NoteEditor {
             if failed {
                 let _ = app.update(cx, |app, cx| {
                     app.shell
-                        .set_status(t!("notes.layoutSaveFailed").to_string());
+                        .set_error(t!("notes.layoutSaveFailed").to_string());
                     cx.notify();
                 });
             }

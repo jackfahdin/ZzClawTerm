@@ -105,7 +105,7 @@ impl ZzClawTermApp {
                 }
                 Err(_) => {
                     self.shell
-                        .set_status(t!("settings.keybindingsInvalid").into_owned());
+                        .set_error(t!("settings.keybindingsInvalid").into_owned());
                     cx.notify();
                     return;
                 }
@@ -253,7 +253,7 @@ impl ZzClawTermApp {
             shortcut = t!(conflict.definition().label_key)
         )
         .into_owned();
-        self.shell.set_status(message.clone());
+        self.shell.set_error(message.clone());
         self.notify_operation(
             "shortcut-conflict",
             zzclawterm_ui::notification::ZzClawNotificationKind::Warning,

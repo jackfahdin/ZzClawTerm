@@ -39,7 +39,7 @@ impl ZzClawTermApp {
     ) -> bool {
         let Ok(mut config) = self.temporary_local_config(shell, cwd) else {
             let message = t!("dialog.shellArgsUnclosedQuote").to_string();
-            self.shell.set_status(message.clone());
+            self.shell.set_error(message.clone());
             self.notify_operation(
                 "shell-arguments",
                 zzclawterm_ui::notification::ZzClawNotificationKind::Error,
@@ -230,7 +230,7 @@ impl ZzClawTermApp {
                     options.mcp_open_operation_id.as_deref().unwrap_or(""),
                     &message,
                 );
-                self.shell.set_status(message);
+                self.shell.set_error(message);
                 cx.notify();
                 return false;
             }
@@ -297,7 +297,7 @@ impl ZzClawTermApp {
                     options.mcp_open_operation_id.as_deref().unwrap_or(""),
                     &message,
                 );
-                self.shell.set_status(message.clone());
+                self.shell.set_error(message.clone());
                 self.notify_operation(
                     "rdp-backend",
                     zzclawterm_ui::notification::ZzClawNotificationKind::Error,
@@ -324,7 +324,7 @@ impl ZzClawTermApp {
                 &message,
             );
             self.fail_start_preparation(&options, message.clone(), cx);
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             cx.notify();
             return;
         }
@@ -398,7 +398,7 @@ impl ZzClawTermApp {
                                             options.mcp_open_operation_id.as_deref().unwrap_or(""),
                                             &error,
                                         );
-                                        this.shell.set_status(
+                                        this.shell.set_error(
                                             t!(
                                                 "savedConnections.startFailed",
                                                 name = connection_name.as_str(),
@@ -526,7 +526,7 @@ impl ZzClawTermApp {
                         ),
                         Err(error) => {
                             app.fail_start_preparation(&options, error.clone(), cx);
-                            app.shell.set_status(error.clone());
+                            app.shell.set_error(error.clone());
                             app.notify_operation(
                                 "remote-route",
                                 zzclawterm_ui::notification::ZzClawNotificationKind::Error,
@@ -578,7 +578,7 @@ impl ZzClawTermApp {
                                 options.mcp_open_operation_id.as_deref().unwrap_or(""),
                                 &message,
                             );
-                            self.shell.set_status(message);
+                            self.shell.set_error(message);
                             cx.notify();
                             return;
                         }
@@ -597,7 +597,7 @@ impl ZzClawTermApp {
                             options.mcp_open_operation_id.as_deref().unwrap_or(""),
                             &message,
                         );
-                        self.shell.set_status(message);
+                        self.shell.set_error(message);
                         cx.notify();
                         return;
                     }
@@ -654,7 +654,7 @@ impl ZzClawTermApp {
                             options.mcp_open_operation_id.as_deref().unwrap_or(""),
                             &message,
                         );
-                        self.shell.set_status(message.clone());
+                        self.shell.set_error(message.clone());
                         self.notify_operation(
                             "shell-arguments",
                             zzclawterm_ui::notification::ZzClawNotificationKind::Error,
@@ -804,7 +804,7 @@ impl ZzClawTermApp {
                         options.mcp_open_operation_id.as_deref().unwrap_or(""),
                         &message,
                     );
-                    self.shell.set_status(message);
+                    self.shell.set_error(message);
                     cx.notify();
                     return;
                 }
@@ -837,7 +837,7 @@ impl ZzClawTermApp {
                     Ok(config) => config,
                     Err(error) => {
                         self.fail_start_preparation(&options, error.clone(), cx);
-                        self.shell.set_status(error);
+                        self.shell.set_error(error);
                         cx.notify();
                         return;
                     }
@@ -959,7 +959,7 @@ impl ZzClawTermApp {
                             error = error
                         )
                         .into_owned();
-                        this.shell.set_status(message.clone());
+                        this.shell.set_error(message.clone());
                         this.settings.update_store_status(message, false);
                     }
                 }

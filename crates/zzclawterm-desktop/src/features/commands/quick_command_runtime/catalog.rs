@@ -62,8 +62,8 @@ impl ZzClawTermApp {
                             .into_owned(),
                             false,
                         );
-                        this.shell
-                            .set_status(this.settings.store_status().message.to_string());
+                        let status = this.settings.store_status();
+                        this.shell.set_outcome(status.message, status.ready);
                         this.refresh_quick_commands(cx);
                     }
                 }
@@ -355,7 +355,7 @@ impl ZzClawTermApp {
                     Err(error) => {
                         let message = format!("quick command duplicate failed: {error}");
                         this.settings.update_store_status(message.clone(), false);
-                        this.shell.set_status(message);
+                        this.shell.set_error(message);
                         this.refresh_quick_commands(cx);
                     }
                 }

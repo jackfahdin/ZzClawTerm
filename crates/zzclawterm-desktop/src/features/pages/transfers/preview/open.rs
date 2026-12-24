@@ -267,7 +267,7 @@ impl ZzClawTermApp {
                 let error = error.to_string();
                 self.transfer
                     .fail_preview_tab(&tab_id, generation, error.clone());
-                self.shell.set_status(error);
+                self.shell.set_error(error);
                 cx.notify();
                 return;
             }

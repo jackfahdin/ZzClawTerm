@@ -80,7 +80,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> Option<ConfigurationReplacementLease> {
         if let Some(message) = self.configuration_replacement_message(local_key, cx) {
-            self.shell.set_status(message.clone());
+            self.shell.set_error(message.clone());
             self.cloud_sync.set_status(message.clone());
             self.settings.set_store_message(message);
             self.retry_configuration_refresh(cx);

@@ -351,7 +351,7 @@ impl ZzClawTermApp {
             .manager
             .respond_certificate(&prompt.request.request_id, response)
         {
-            self.shell.set_status(format_rdp_error(&error, false));
+            self.shell.set_error(format_rdp_error(&error, false));
         }
     }
 
@@ -426,7 +426,7 @@ impl ZzClawTermApp {
                     .manager
                     .respond_certificate(&request_id, response)
                 {
-                    this.shell.set_status(format_rdp_error(&error, false));
+                    this.shell.set_error(format_rdp_error(&error, false));
                 }
                 cx.notify();
             },

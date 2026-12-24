@@ -65,7 +65,7 @@ impl ZzClawTermApp {
                     Err(error) => {
                         let status = format!("{}: {error}", t!("otpManager.qrImportFailed"));
                         this.security.set_status(status.clone());
-                        this.shell.set_status(status);
+                        this.shell.set_error(status);
                     }
                 }
                 cx.notify();

@@ -135,7 +135,7 @@ impl ZzClawTermApp {
         let source_service = match self.active_file_browser_service() {
             Ok(service) => service,
             Err(error) => {
-                self.shell.set_status(error.to_string());
+                self.shell.set_error(error.to_string());
                 cx.notify();
                 return;
             }
@@ -144,7 +144,7 @@ impl ZzClawTermApp {
         let target_service = match self.file_browser_service_for_session(&target.session_id) {
             Ok(service) => service,
             Err(error) => {
-                self.shell.set_status(error.to_string());
+                self.shell.set_error(error.to_string());
                 cx.notify();
                 return;
             }

@@ -55,7 +55,7 @@ impl ZzClawTermApp {
         }
         if !errors.is_empty() {
             let message = errors.join("\n");
-            self.shell.set_status(message.clone());
+            self.shell.set_error(message.clone());
             self.notify_background_operation(
                 "external-open-errors",
                 zzclawterm_ui::notification::ZzClawNotificationKind::Error,

@@ -67,7 +67,7 @@ impl ZzClawTermApp {
         if let Some(message) =
             self.configuration_replacement_message("settings.closeActiveSessionBeforeImport", cx)
         {
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             self.retry_configuration_refresh(cx);
             cx.notify();
             return;
@@ -198,7 +198,7 @@ impl ZzClawTermApp {
             let field =
                 self.text_input("snapshot-password.value", "", TextInputSetup::masked(), cx);
             window.focus(&field.read(cx).focus_handle(), cx);
-            self.shell.set_status(message);
+            self.shell.set_error(message);
             cx.notify();
             return false;
         }
@@ -656,7 +656,7 @@ impl ZzClawTermApp {
             }
             ConfigPathPromptResult::Failed(error) => {
                 tracing::warn!(operation = ?kind, error = %error, "portable snapshot operation failed");
-                self.shell.set_status(match kind {
+                self.shell.set_error(match kind {
                     ConfigPathPromptKind::EncryptedPortableExport => {
                         format!("{}: {error}", t!("settings.zzclawExportFailed"))
                     }
@@ -715,7 +715,7 @@ impl ZzClawTermApp {
                             .into_owned();
                     tracing::warn!(error = %error, "portable snapshot import refresh failed");
                     this.settings.update_store_status(message.clone(), false);
-                    this.shell.set_status(message);
+                    this.shell.set_error(message);
                     this.request_settings_panel_refresh(cx);
                     cx.notify();
                 }
@@ -771,7 +771,7 @@ impl ZzClawTermApp {
                             rust_i18n::t!("runtimeStatus.storeRefreshFailed", error = error)
                                 .into_owned();
                         this.settings.update_store_status(message.clone(), false);
-                        this.shell.set_status(message);
+                        this.shell.set_error(message);
                         cx.notify();
                     }
                 }

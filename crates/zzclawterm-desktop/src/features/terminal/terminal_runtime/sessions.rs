@@ -337,7 +337,7 @@ impl ZzClawTermApp {
                     .set_encoding(&self.settings.summary().interaction_default_encoding)
                 {
                     self.shell
-                        .set_status(crate::features::terminal::encoding_error_text(error));
+                        .set_error(crate::features::terminal::encoding_error_text(error));
                 }
                 self.shell
                     .set_operation(shell_status!("terminalStatus.sessionClosed", Ready));

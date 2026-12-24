@@ -68,7 +68,7 @@ impl ZzClawTermApp {
                 let error = error.to_string();
                 self.transfer
                     .fail_editor_load_tab(&tab_id, generation, error.clone());
-                self.shell.set_status(error);
+                self.shell.set_error(error);
                 cx.notify();
                 return;
             }
@@ -196,7 +196,7 @@ impl ZzClawTermApp {
             Err(error) => {
                 self.transfer
                     .fail_editor_operation_tab(&tab_id, generation, error.to_string());
-                self.shell.set_status(error.to_string());
+                self.shell.set_error(error.to_string());
                 cx.notify();
                 return;
             }

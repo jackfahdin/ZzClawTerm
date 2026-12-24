@@ -181,7 +181,7 @@ impl ZzClawTermApp {
                     && workspace.read(cx).pane(pane_id).home_dir != path.display_path
                 {
                     app.shell
-                        .set_status(t!("fileManager.directoryMissing").to_string());
+                        .set_error(t!("fileManager.directoryMissing").to_string());
                     app.navigate_file_manager_home(manager_id, pane_id, cx);
                 }
             });
@@ -543,7 +543,7 @@ impl ZzClawTermApp {
                         &name,
                     ) {
                         app.shell
-                            .set_status(t!("fileManager.invalidName").to_string());
+                            .set_error(t!("fileManager.invalidName").to_string());
                         return false;
                     }
                     let mutation = match kind {

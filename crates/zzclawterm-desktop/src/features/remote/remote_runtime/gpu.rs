@@ -53,7 +53,7 @@ impl ZzClawTermApp {
             Err(message) => {
                 self.remote_ops.set_gpu_status(message);
                 self.shell
-                    .set_status(self.remote_ops.gpu_status().to_string());
+                    .set_error(self.remote_ops.gpu_status().to_string());
                 cx.notify();
                 return;
             }
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
                     rust_i18n::t!("viewStatus.gpuRefreshFailed", error = error).into_owned(),
                 );
                 self.shell
-                    .set_status(self.remote_ops.gpu_status().to_string());
+                    .set_error(self.remote_ops.gpu_status().to_string());
             }
         }
         true
@@ -183,7 +183,7 @@ impl ZzClawTermApp {
             Err(message) => {
                 self.remote_ops.set_npu_status(message);
                 self.shell
-                    .set_status(self.remote_ops.npu_status().to_string());
+                    .set_error(self.remote_ops.npu_status().to_string());
                 cx.notify();
                 return;
             }
@@ -287,7 +287,7 @@ impl ZzClawTermApp {
                     rust_i18n::t!("viewStatus.npuRefreshFailed", error = error).into_owned(),
                 );
                 self.shell
-                    .set_status(self.remote_ops.npu_status().to_string());
+                    .set_error(self.remote_ops.npu_status().to_string());
             }
         }
         true

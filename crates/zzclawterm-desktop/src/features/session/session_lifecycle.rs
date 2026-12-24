@@ -745,7 +745,7 @@ impl ZzClawTermApp {
                     );
                 } else {
                     self.shell
-                        .set_status(rust_i18n::t!("android.connectionUnavailable").into_owned());
+                        .set_error(rust_i18n::t!("android.connectionUnavailable").into_owned());
                 }
             }
             SessionLaunchConfig::Local(mut config) => {

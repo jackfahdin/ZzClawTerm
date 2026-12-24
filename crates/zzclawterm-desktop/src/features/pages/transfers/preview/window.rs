@@ -719,7 +719,7 @@ fn open_remote_file_preview_window_now_from_app(app: Entity<ZzClawTermApp>, cx: 
         Err(error) => {
             app.transfer.clear_preview_window_tracking();
             app.shell
-                .set_status(t!("filePreview.statusWindowFailed", error = error).to_string());
+                .set_error(t!("filePreview.statusWindowFailed", error = error).to_string());
             cx.notify();
         }
     });

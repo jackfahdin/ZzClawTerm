@@ -30,7 +30,7 @@ impl ZzClawTermApp {
                             .security
                             .fail_known_hosts_load(generation, error.clone())
                         {
-                            this.shell.set_status(error);
+                            this.shell.set_error(error);
                         }
                     }
                 }
@@ -109,7 +109,7 @@ impl ZzClawTermApp {
                     Err(error) => {
                         this.security
                             .fail_known_hosts_load(generation, error.clone());
-                        this.shell.set_status(error);
+                        this.shell.set_error(error);
                         this.notify_operation_at(
                             origin_window,
                             "known-host-delete",
@@ -184,7 +184,7 @@ impl ZzClawTermApp {
                     Err(error) => {
                         this.security
                             .fail_known_hosts_load(generation, error.clone());
-                        this.shell.set_status(error);
+                        this.shell.set_error(error);
                         this.notify_operation_at(
                             origin_window,
                             "known-hosts-clear",

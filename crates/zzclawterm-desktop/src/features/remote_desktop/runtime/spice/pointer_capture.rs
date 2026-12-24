@@ -51,7 +51,7 @@ impl ZzClawTermApp {
             }
             Err(_) => self
                 .shell
-                .set_status(t!("spice.pointerCaptureUnavailable").to_string()),
+                .set_error(t!("spice.pointerCaptureUnavailable").to_string()),
         }
         cx.notify();
     }
@@ -60,7 +60,7 @@ impl ZzClawTermApp {
         if let Some(capture) = self.remote_desktop.spice_pointer_capture.take() {
             if window.set_pointer_lock(false).is_err() {
                 self.shell
-                    .set_status(t!("spice.pointerReleaseFailed").to_string());
+                    .set_error(t!("spice.pointerReleaseFailed").to_string());
             }
             self.release_remote_keys(&capture.session_id);
             super::super::super::keyboard_capture::set_keyboard_capture(
@@ -149,7 +149,7 @@ impl ZzClawTermApp {
                                     && window.set_pointer_lock(false).is_err()
                                 {
                                     app.shell
-                                        .set_status(t!("spice.pointerReleaseFailed").to_string());
+                                        .set_error(t!("spice.pointerReleaseFailed").to_string());
                                 }
                                 cx.notify();
                             }

@@ -66,7 +66,7 @@ impl ZzClawTermApp {
                     error = crate::features::android::labels::file_error_message(error)
                 )
                 .to_string();
-                self.shell.set_status(message.clone());
+                self.shell.set_error(message.clone());
                 self.notify_background_operation(
                     "file-transfer-refresh-error",
                     zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
@@ -560,7 +560,7 @@ impl ZzClawTermApp {
             }
             job.speed.reset();
             if append_retained_backup_warning(&mut job) {
-                self.shell.set_status(job.detail.clone());
+                self.shell.set_error(job.detail.clone());
             }
         }
         if !cleanup_internal_job {
@@ -626,7 +626,7 @@ impl ZzClawTermApp {
                 baseline,
             )
         {
-            self.shell.set_status(error);
+            self.shell.set_error(error);
         }
         if let Some(ZmodemUploadStart {
             session_id,

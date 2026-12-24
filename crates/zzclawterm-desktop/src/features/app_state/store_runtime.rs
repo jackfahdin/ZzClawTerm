@@ -160,7 +160,7 @@ impl ZzClawTermApp {
     pub(crate) fn report_close_save_failed(&mut self, error: String, cx: &mut Context<Self>) {
         let message = format!("Could not save before closing: {error}");
         self.settings.update_store_status(message.clone(), false);
-        self.shell.set_status(message);
+        self.shell.set_error(message);
         cx.notify();
     }
 
@@ -271,7 +271,7 @@ impl ZzClawTermApp {
         let message =
             "storage is available again; retry the failed save, then close ZzClawTerm".to_string();
         self.settings.update_store_status(message.clone(), false);
-        self.shell.set_status(message);
+        self.shell.set_error(message);
         cx.notify();
     }
 
@@ -322,7 +322,7 @@ impl ZzClawTermApp {
             Err(error) => {
                 let message = format!("storage request was not queued: {error}");
                 self.settings.update_store_status(message.clone(), false);
-                self.shell.set_status(message);
+                self.shell.set_error(message);
                 cx.notify();
                 false
             }

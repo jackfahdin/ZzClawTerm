@@ -78,7 +78,7 @@ impl ZzClawTermApp {
                 outcome => {
                     app.notes.finish_editor_window(id, None);
                     if let Err(error) = outcome {
-                        app.shell.set_status(error.to_string());
+                        app.shell.set_error(error.to_string());
                     }
                     cx.notify();
                 }
@@ -217,7 +217,7 @@ fn create_editor(app: Entity<ZzClawTermApp>, note: NoteDocument, detached: bool,
         }
         Err(error) => app.update(cx, |app, cx| {
             app.notes.finish_editor_window(id, None);
-            app.shell.set_status(error.to_string());
+            app.shell.set_error(error.to_string());
             cx.notify();
         }),
     }
@@ -285,7 +285,7 @@ pub(super) fn mount_editor(
                 });
             }
             Err(error) => {
-                app.update(cx, |app, _| app.shell.set_status(error.to_string()));
+                app.update(cx, |app, _| app.shell.set_error(error.to_string()));
                 mount_editor(app, editor, false, cx);
             }
         }

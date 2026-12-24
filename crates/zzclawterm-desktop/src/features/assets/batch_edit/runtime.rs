@@ -983,7 +983,7 @@ impl ZzClawTermApp {
                         .set_asset_batch_error(Some(message.into()));
                     self.reseed_asset_batch_inputs(cx);
                 } else {
-                    self.shell.set_status(message);
+                    self.shell.set_error(message);
                 }
             }
         }

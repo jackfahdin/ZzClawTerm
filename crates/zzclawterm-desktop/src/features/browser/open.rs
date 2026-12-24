@@ -374,9 +374,8 @@ impl ZzClawTermApp {
         let normalized = match normalize_browser_url(text) {
             Ok(url) => url,
             Err(error) => {
-                self.shell.set_status(
-                    t!("browser.addressInvalid", error = error.to_string()).to_string(),
-                );
+                self.shell
+                    .set_error(t!("browser.addressInvalid", error = error.to_string()).to_string());
                 cx.notify();
                 return;
             }

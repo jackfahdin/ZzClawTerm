@@ -208,7 +208,7 @@ fn open_asset_batch_edit_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mu
         }
         Err(error) => {
             app.start_workspace.clear_asset_batch_window();
-            app.shell.set_status(error.to_string());
+            app.shell.set_error(error.to_string());
             cx.notify();
         }
     });

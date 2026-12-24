@@ -154,7 +154,7 @@ impl ZzClawTermApp {
             ))
         {
             self.shell
-                .set_status(zzclawterm_android::mtp::ErrorCode::Unsupported.to_string());
+                .set_error(zzclawterm_android::mtp::ErrorCode::Unsupported.to_string());
             cx.notify();
             return;
         }
@@ -204,7 +204,7 @@ impl ZzClawTermApp {
             && !matches!(intent.mutation, FileMutation::CreateDirectory(_))
         {
             self.shell
-                .set_status(zzclawterm_android::mtp::ErrorCode::Unsupported.to_string());
+                .set_error(zzclawterm_android::mtp::ErrorCode::Unsupported.to_string());
             cx.notify();
             return;
         }

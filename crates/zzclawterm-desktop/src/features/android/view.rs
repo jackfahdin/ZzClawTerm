@@ -814,7 +814,7 @@ impl ZzClawTermApp {
                 .unwrap_or_else(|| t!("android.errors.inputFailed").into_owned())
         };
         if queue_full {
-            self.shell.set_status(message.clone());
+            self.shell.set_error(message.clone());
             self.notify_background_operation(
                 "android-input",
                 zzclawterm_ui::notification::ZzClawNotificationKind::Warning,

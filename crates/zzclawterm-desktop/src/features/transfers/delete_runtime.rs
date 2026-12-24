@@ -36,18 +36,22 @@ impl ZzClawTermApp {
             }
             self.request_missing_expanded_tree_listings(cx);
         }
-        self.shell.set_status(if outcome.errors.is_empty() {
-            rust_i18n::t!("fileTransfer.deletedItems", arg0 = outcome.deleted.len()).into_owned()
-        } else {
-            format!(
-                "{}: {}",
-                t!(
-                    "fileExplorer.deleteFailedCount",
-                    count = outcome.errors.len()
-                ),
-                outcome.errors[0]
-            )
-        });
+        self.shell.set_outcome(
+            if outcome.errors.is_empty() {
+                rust_i18n::t!("fileTransfer.deletedItems", arg0 = outcome.deleted.len())
+                    .into_owned()
+            } else {
+                format!(
+                    "{}: {}",
+                    t!(
+                        "fileExplorer.deleteFailedCount",
+                        count = outcome.errors.len()
+                    ),
+                    outcome.errors[0]
+                )
+            },
+            outcome.errors.is_empty(),
+        );
         self.notify_background_operation(
             "file-delete-result",
             if outcome.errors.is_empty() {

@@ -99,7 +99,7 @@ impl ZzClawTermApp {
                         let message = t!("settings.applyFailed", error = error).to_string();
                         this.cloud_sync.fail_job_with_status(message.clone());
                         this.settings.update_store_status(message.clone(), false);
-                        this.shell.set_status(message);
+                        this.shell.set_error(message);
                     }
                 }
                 this.request_settings_panel_refresh(cx);
@@ -233,6 +233,7 @@ impl ZzClawTermApp {
                     cx.notify();
                     return;
                 }
+                let success = result.is_ok();
                 match result {
                     Ok((JobResult::Preview(preview), state)) => {
                         this.cloud_sync.set_v4_preview(*preview);
@@ -266,7 +267,7 @@ impl ZzClawTermApp {
                         this.cloud_sync.fail_job_with_status(message.clone());
                     }
                 }
-                this.shell.set_status(this.cloud_sync.status().to_string());
+                this.shell.set_outcome(this.cloud_sync.status(), success);
                 this.request_settings_panel_refresh(cx);
                 cx.notify();
             });

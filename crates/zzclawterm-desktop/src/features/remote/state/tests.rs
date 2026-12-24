@@ -1317,7 +1317,10 @@ fn process_failure_streak_follows_matched_refresh_jobs_not_visible_text() {
             ProcessApplyOutcome::Ignored
         ));
         assert!(state.process_presentation().snapshot_loaded);
-        state.apply_process_event(failure(ticket.job_id, "a"), Some("a"));
+        assert!(matches!(
+            state.apply_process_event(failure(ticket.job_id, "a"), Some("a")),
+            ProcessApplyOutcome::Failed { status } if status.contains("超时")
+        ));
     }
     let snapshot = state.process_presentation();
     assert!(!snapshot.snapshot_loaded);

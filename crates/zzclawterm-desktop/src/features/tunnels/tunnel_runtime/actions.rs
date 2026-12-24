@@ -324,7 +324,7 @@ impl ZzClawTermApp {
                 Running,
                 value1 = label
             )),
-            Err(error) => self.shell.set_status(error),
+            Err(error) => self.shell.set_error(error),
         }
         cx.notify();
     }
@@ -438,7 +438,7 @@ impl ZzClawTermApp {
             rust_i18n::t!("runtimeStatus.closingTunnel", tunnel_id = tunnel_id).into_owned();
         match self.submit_tunnel_close(tunnel_id) {
             Ok(()) => self.shell.set_status(status),
-            Err(error) => self.shell.set_status(error),
+            Err(error) => self.shell.set_error(error),
         }
         cx.notify();
     }

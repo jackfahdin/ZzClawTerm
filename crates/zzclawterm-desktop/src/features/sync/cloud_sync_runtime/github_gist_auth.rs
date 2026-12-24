@@ -135,7 +135,7 @@ impl ZzClawTermApp {
                     error
                 };
                 self.cloud_sync.apply_github_auth_failed(message);
-                self.shell.set_status(self.cloud_sync.status().to_string());
+                self.shell.set_error(self.cloud_sync.status().to_string());
             }
             GithubGistAuthEvent::Cancelled => {
                 self.cloud_sync.apply_github_auth_cancelled();

@@ -420,7 +420,7 @@ impl ZzClawTermApp {
         } = request;
         self.connection_state.begin_session_import_job();
         self.shell
-            .set_status(t!("savedConnections.importInProgress"));
+            .set_running(t!("savedConnections.importInProgress"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         let window = window.window_handle();
@@ -699,7 +699,7 @@ impl ZzClawTermApp {
         self.forget_text_inputs("windterm-account.");
         self.connection_state.begin_session_import_job();
         self.shell
-            .set_status(t!("savedConnections.importInProgress"));
+            .set_running(t!("savedConnections.importInProgress"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         let window = window.window_handle();
@@ -998,7 +998,7 @@ impl ZzClawTermApp {
                     return;
                 }
                 let message = t!("savedConnections.importFailed", error = error);
-                self.shell.set_status(message.clone());
+                self.shell.set_error(message.clone());
                 self.settings.update_store_status(message, false);
             }
             ConnectionImportResult::Closed => {

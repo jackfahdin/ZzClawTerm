@@ -44,7 +44,7 @@ impl ZzClawTermApp {
         let id = self.transfer.next_transfer_job_id("file-request");
         log_file_error(operation, backend, &id, error);
         let message = file_error_message(error);
-        self.shell.set_status(message.clone());
+        self.shell.set_error(message.clone());
         self.transfer.set_browser_status(message.clone());
         self.notify_operation(
             "file-transfer-error",

@@ -461,7 +461,7 @@ impl ZzClawTermApp {
                 .cloned()
             else {
                 self.shell
-                    .set_status(t!("dialog.connectionNotFound").to_string());
+                    .set_error(t!("dialog.connectionNotFound").to_string());
                 cx.notify();
                 return;
             };
