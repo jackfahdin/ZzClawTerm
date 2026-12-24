@@ -122,6 +122,10 @@ fn terminal_zoom_tracks_font_setting_changes_and_refreshes_existing_surfaces() {
         app.adjust_terminal_font_size(2, cx);
         assert_eq!(app.effective_terminal_font_size(), 20);
         assert_eq!(surface.read(cx).font_size, 20.0);
+        let code = zzclawterm_ui::typography::TerminalTypography::current(cx);
+        assert_eq!(code.size, gpui::px(18.));
+        assert_eq!(code.font.family.as_str(), surface.read(cx).font_family);
+        assert_eq!(code.font.fallbacks, surface.read(cx).font_fallbacks);
 
         // Unrelated settings reloads must preserve the window's temporary zoom.
         app.apply_gpui_settings(app.settings.summary().clone(), cx);

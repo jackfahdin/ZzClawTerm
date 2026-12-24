@@ -300,6 +300,7 @@ impl ZzClawTermApp {
         }
         if terminal_cell_metrics_refresh_needed(self.terminal.cell_metrics()) {
             self.refresh_terminal_cell_metrics(cx);
+            self.sync_resolved_terminal_typography(cx);
         }
         if self.terminal.cell_metrics() != before_metrics {
             self.sync_terminal_cell_metrics_to_screens();

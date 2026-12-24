@@ -5,7 +5,42 @@
 //! [`gpui::Rems`] keeps every surface on a single proportional ruler when the
 //! user changes `ui_font_size` or works under fractional Windows DPI scaling.
 
-use gpui::{FontWeight, Pixels, Rems, Window, rems};
+use gpui::{App, Font, FontWeight, Global, Pixels, Rems, Styled, Window, relative, rems};
+
+/// The resolved terminal stack for code outside the terminal grid. Its size
+/// follows the saved preference, never a session's temporary zoom.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TerminalTypography {
+    pub font: Font,
+    pub size: Pixels,
+}
+
+impl Global for TerminalTypography {}
+
+impl TerminalTypography {
+    pub fn current(cx: &App) -> Self {
+        cx.try_global::<Self>().cloned().unwrap_or_else(|| {
+            // Standalone component hosts may not have loaded settings yet.
+            let ui = crate::theme_bridge::component_typography(cx);
+            Self {
+                font: ui.font,
+                size: ui.font_size,
+            }
+        })
+    }
+}
+
+/// Apply the complete font descriptor, including ordered glyph fallbacks.
+pub trait TerminalText: Styled + Sized {
+    fn terminal_text(self, cx: &App) -> Self {
+        let terminal = TerminalTypography::current(cx);
+        self.font(terminal.font)
+            .text_size(terminal.size)
+            .line_height(relative(1.5))
+    }
+}
+
+impl<T: Styled> TerminalText for T {}
 
 /// `11px` at the `16px` baseline. Reserved for dense numeric badges, counters,
 /// and chart axis ticks; never use for primary readable copy.

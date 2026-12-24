@@ -1,6 +1,7 @@
 use crate::features::shell::status::shell_status;
 use rust_i18n::t;
 pub(in crate::features) use zzclawterm_ui::presentation::gpui_code_font_family;
+use zzclawterm_ui::typography::TerminalTypography;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -140,12 +141,35 @@ impl ZzClawTermApp {
                 cx,
             );
         }
+        cx.set_global(self.terminal_typography());
         apply_component_theme(
             self.theme_palette(),
             self.gpui_ui_font().font(),
             px(self.settings.summary().ui_font_size.clamp(12, 24) as f32),
             cx,
         );
+    }
+
+    fn terminal_typography(&self) -> TerminalTypography {
+        let settings = self.settings.summary();
+        let mut font = self.gpui_terminal_font().font();
+        font.weight = FontWeight(settings.terminal_font_weight as f32);
+        TerminalTypography {
+            font,
+            size: px(settings
+                .terminal_font_size
+                .clamp(TERMINAL_FONT_SIZE_MIN, TERMINAL_FONT_SIZE_MAX) as f32),
+        }
+    }
+
+    pub(in crate::features) fn sync_resolved_terminal_typography(&self, cx: &mut App) {
+        // A successful measurement can promote a user fallback after startup.
+        if cx
+            .try_global::<TerminalTypography>()
+            .is_some_and(|old| *old != self.terminal_typography())
+        {
+            self.sync_component_theme(cx);
+        }
     }
 
     pub(in crate::features) fn gpui_terminal_font(&self) -> ResolvedAppearanceFont {
@@ -544,6 +568,7 @@ impl ZzClawTermApp {
         // fallback here would briefly desynchronize app state and the surface, especially
         // while scrolling or dragging a selection.
         self.refresh_terminal_cell_metrics(cx);
+        self.sync_resolved_terminal_typography(cx);
         self.sync_terminal_cell_metrics_to_screens();
         self.terminal.invalidate_all_render_caches();
         self.resize_all_known_terminal_surfaces();

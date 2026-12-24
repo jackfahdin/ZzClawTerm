@@ -39,12 +39,6 @@ impl ZzClawTermApp {
             return div().into_any_element();
         };
         let source = source.clone();
-        let source_font = self.gpui_configured_terminal_font().font();
-        let source_font_size = self.settings.summary().ui_font_size.clamp(12, 24) as f32;
-        source.update(cx, |source, cx| {
-            source.set_font(source_font, cx);
-            source.set_font_size(source_font_size, cx);
-        });
         let (line, column) = source.read(cx).cursor_position(cx);
         let dirty = editor.dirty || editor.expected.is_none();
         let diagnostics = editor.diagnostics.clone();

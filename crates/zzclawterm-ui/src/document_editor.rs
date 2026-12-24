@@ -13,6 +13,7 @@ use crate::document_snapshot::ZzClawDocumentSnapshot;
 use crate::input_focus::{
     preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus,
 };
+use crate::typography::TerminalText as _;
 
 pub mod language;
 
@@ -492,6 +493,7 @@ impl Render for ZzClawDocumentEditorState {
                 .update(cx, |editor, cx| editor.set_value(content, window, cx));
         }
         let mut editor = Editor::new(&self.editor)
+            .terminal_text(cx)
             .appearance(false)
             .bordered(false)
             .readonly(self.read_only)

@@ -8,6 +8,7 @@ use gpui_kit::component::{Theme, ThemeMode, ThemeTokens};
 
 use crate::root::refresh_zzclaw_root_fonts;
 use crate::theme::ThemePalette;
+use crate::typography::TerminalTypography;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ComponentTypography {
@@ -89,6 +90,7 @@ pub fn apply_component_theme(
         Theme::change(mode, None, cx);
     }
 
+    let terminal = cx.try_global::<TerminalTypography>().cloned();
     let ui_font_family = ui_font.family.clone();
     cx.set_global(ComponentTypography {
         font: ui_font.clone(),
@@ -106,6 +108,10 @@ pub fn apply_component_theme(
     component_theme.mode = mode;
     component_theme.font_family = ui_font_family;
     component_theme.font_size = ui_font_size;
+    if let Some(terminal) = terminal {
+        component_theme.mono_font_family = terminal.font.family;
+        component_theme.mono_font_size = terminal.size;
+    }
     component_theme.radius = px(6.);
     component_theme.radius_lg = px(8.);
     component_theme.colors.background = color(palette.bg);
@@ -291,6 +297,31 @@ mod tests {
 
     fn apply_component_theme(palette: crate::theme::ThemePalette, cx: &mut gpui::App) {
         apply_component_theme_with_typography(palette, font("Inter"), px(16.), cx);
+    }
+
+    #[test]
+    fn terminal_stack_and_size_survive_a_theme_change_without_replacing_ui_text() {
+        use crate::typography::{TerminalText as _, TerminalTypography};
+        use gpui::{Styled as _, div};
+        let cx = TestAppContext::single();
+        cx.update(|cx| {
+            let mut code = font("Source Code Pro");
+            code.fallbacks = Some(FontFallbacks::from_fonts(vec!["Fallback Mono".to_owned()]));
+            cx.set_global(TerminalTypography {
+                font: code.clone(),
+                size: px(23.),
+            });
+            for palette in ["github-dark", "github-light"] {
+                apply_component_theme(theme_palette(palette), cx);
+                let base = &gpui_base::Theme::global(cx).tokens.typography;
+                assert_eq!(base.sans.as_str(), "Inter");
+                assert_eq!(base.md.size, px(16.));
+                assert_eq!(base.mono, code.family);
+                assert_eq!(base.mono_md.size, px(23.));
+                let mut styled = div().terminal_text(cx);
+                assert_eq!(styled.style().text.font_fallbacks, code.fallbacks);
+            }
+        });
     }
 
     #[test]

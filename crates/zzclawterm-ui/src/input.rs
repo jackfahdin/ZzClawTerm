@@ -18,6 +18,7 @@ use crate::input_focus::{
 };
 use crate::menu::{ZzClawContextMenu, ZzClawMenuItem};
 use crate::theme_bridge::input_surface_color;
+use crate::typography::TerminalText as _;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -961,6 +962,7 @@ impl Render for ZzClawInputState {
                 .h_full()
                 .into_any_element(),
             ComponentState::Editor(state) => Editor::new(&state)
+                .terminal_text(cx)
                 .disabled(self.disabled)
                 .readonly(self.readonly)
                 .h_full()
@@ -1099,13 +1101,12 @@ impl RenderOnce for ZzClawInput {
                 .when_some(font_size, |this, font_size| this.text_size(font_size))
                 .into_any_element(),
             ComponentState::Editor(state) => Editor::new(&state)
+                .terminal_text(cx)
                 .appearance(false)
                 .bordered(false)
                 .disabled(disabled)
                 .readonly(readonly)
                 .h_full()
-                .text_xs()
-                .when_some(font_size, |this, font_size| this.text_size(font_size))
                 .into_any_element(),
         };
         let container = protect_input_composition(
@@ -1626,6 +1627,7 @@ impl RenderOnce for ZzClawInputShell {
                 })
                 .into_any_element(),
             ComponentState::Editor(state) => Editor::new(&state)
+                .terminal_text(cx)
                 .disabled(disabled)
                 .readonly(readonly)
                 // A script box needs more than the two-line note height a textarea
@@ -1635,7 +1637,6 @@ impl RenderOnce for ZzClawInputShell {
                 } else {
                     height.unwrap_or(px(168.)).into()
                 })
-                .text_size(crate::typography::UI_BODY_REMS)
                 .into_any_element(),
         };
 
