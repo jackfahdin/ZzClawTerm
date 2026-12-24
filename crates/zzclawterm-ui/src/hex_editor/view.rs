@@ -5,6 +5,7 @@ use gpui::{
 use zzclawterm_core::hex_document::{HexCopyFormat, HexCursor, HexNibble};
 
 use super::ZzClawHexEditorState;
+use crate::typography::{TerminalText as _, TerminalTypography, UI_COMPACT_REMS};
 use crate::{ThemePalette, ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable as _};
 
 #[derive(IntoElement)]
@@ -18,14 +19,72 @@ pub struct ZzClawHexEditor {
     labels: [gpui::SharedString; 7],
 }
 
-const CELL_WIDTH: f32 = 22.;
 const CELL_GAP: f32 = 4.;
 const GROUP_GAP: f32 = 8.;
-const ASCII_CELL_WIDTH: f32 = 10.;
 
-fn hex_column_width(per_row: usize) -> f32 {
-    let groups = (per_row / 4) as f32;
-    groups * (4. * CELL_WIDTH + 3. * CELL_GAP) + (groups - 1.) * GROUP_GAP
+#[derive(Clone, Copy)]
+struct HexLayout {
+    per_row: usize,
+    cell_width: f32,
+    cell_height: f32,
+    ascii_width: f32,
+    offset_width: f32,
+    hex_width: f32,
+    ascii: bool,
+    offset: bool,
+}
+
+impl HexLayout {
+    fn measure(width: f32, compact: bool, window: &Window, cx: &App) -> Self {
+        let terminal = TerminalTypography::current(cx);
+        let text = window.text_system();
+        let font = text.resolve_font(&terminal.font);
+        let advance = |c| f32::from(text.layout_width(font, terminal.size, c)).ceil();
+        let digit = "0123456789ABCDEF".chars().map(advance).fold(1., f32::max);
+        let cell_width = 2. * (digit + 2.);
+        let cell_height = (f32::from(terminal.size) * 1.5).ceil() + 2.;
+        let ascii_width = digit.max(advance('W')) + 1.;
+        let offset_width = (8. * digit).max(72.);
+        // Account for px_2 on each side and gap_3 between columns.
+        let rem = f32::from(window.rem_size());
+        let available = width - rem;
+        let gap = rem * 0.75;
+        let hex_width = |count: usize| {
+            let gaps = count - 1;
+            count as f32 * cell_width
+                + gaps as f32 * CELL_GAP
+                + (gaps / 4) as f32 * (GROUP_GAP - CELL_GAP)
+        };
+        let preferred = if width >= 900. {
+            16
+        } else if width >= 600. {
+            12
+        } else {
+            8
+        };
+        let per_row = [16, 12, 8, 4, 2, 1]
+            .into_iter()
+            .find(|&count| count <= preferred && hex_width(count) <= available)
+            .unwrap_or(1);
+        let hex_width = hex_width(per_row);
+        let mut remaining = available - hex_width;
+        let ascii_space = gap * 2. + 1. + per_row as f32 * ascii_width;
+        let ascii = !compact && width >= 430. && remaining >= ascii_space;
+        if ascii {
+            remaining -= ascii_space;
+        }
+        let offset = !compact && width >= 700. && remaining >= offset_width + gap;
+        Self {
+            per_row,
+            cell_width,
+            cell_height,
+            ascii_width,
+            offset_width,
+            hex_width,
+            ascii,
+            offset,
+        }
+    }
 }
 
 impl ZzClawHexEditor {
@@ -77,23 +136,21 @@ impl ZzClawHexEditor {
 }
 
 impl RenderOnce for ZzClawHexEditor {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = &self.state;
         let palette = self.palette;
         let width = state.read(cx).width;
-        let per_row = if width >= 900. {
-            16
-        } else if width >= 600. {
-            12
-        } else {
-            8
-        };
-        let ascii = !self.compact && width >= 430.;
+        let grid = HexLayout::measure(width, self.compact, window, cx);
+        let HexLayout {
+            per_row,
+            ascii,
+            offset,
+            ..
+        } = grid;
         let showing_placeholder = self.placeholder.is_some() && {
             let doc = &state.read(cx).document;
             doc.bytes().is_empty() && doc.pending_nibble().is_none()
         };
-        let offset = !self.compact && width >= 700.;
         let rows = state.read(cx).document.bytes().len() / per_row + 1;
         let scroll = state.read(cx).scroll.clone();
         let focus = state.read(cx).focus_handle(cx);
@@ -104,9 +161,7 @@ impl RenderOnce for ZzClawHexEditor {
             rows,
             move |range: std::ops::Range<usize>, window, cx| {
                 let layout = HexRowLayout {
-                    per_row,
-                    ascii,
-                    offset,
+                    grid,
                     focused: rows_state.read(cx).focus.is_focused(window),
                     palette,
                 };
@@ -139,12 +194,6 @@ impl RenderOnce for ZzClawHexEditor {
             .flex_col()
             .bg(rgb(palette.input))
             .text_color(rgb(palette.text))
-            .text_size(px(12.))
-            .font_family(if cfg!(target_os = "windows") {
-                "Consolas"
-            } else {
-                "JetBrains Mono"
-            })
             .on_key_down(move |event, _, cx| {
                 if key_state.update(cx, |state, cx| state.key_down(event, cx)) {
                     cx.stop_propagation();
@@ -166,7 +215,11 @@ impl RenderOnce for ZzClawHexEditor {
                         let state = bounds_state.clone();
                         window.defer(cx, move |_, cx| {
                             state.update(cx, |state, cx| {
-                                state.bytes_per_row = per_row;
+                                if state.bytes_per_row != per_row {
+                                    state.bytes_per_row = per_row;
+                                    state.reveal_cursor();
+                                    cx.notify();
+                                }
                                 if (state.width - width).abs() > 1. {
                                     state.width = width;
                                     cx.notify();
@@ -195,17 +248,12 @@ impl RenderOnce for ZzClawHexEditor {
                         .when(offset, |row| {
                             row.child(
                                 div()
-                                    .w(px(72.))
+                                    .w(px(grid.offset_width))
                                     .flex_none()
                                     .child(self.offset_label.clone()),
                             )
                         })
-                        .child(
-                            div()
-                                .w(px(hex_column_width(per_row)))
-                                .flex_none()
-                                .child("HEX"),
-                        )
+                        .child(div().w(px(grid.hex_width)).flex_none().child("HEX"))
                         .when(ascii && !showing_placeholder, |row| {
                             row.child(
                                 div()
@@ -260,9 +308,7 @@ impl RenderOnce for ZzClawHexEditor {
 }
 
 struct HexRowLayout {
-    per_row: usize,
-    ascii: bool,
-    offset: bool,
+    grid: HexLayout,
     focused: bool,
     palette: ThemePalette,
 }
@@ -275,12 +321,16 @@ fn hex_row(
     cx: &App,
 ) -> gpui::AnyElement {
     let HexRowLayout {
-        per_row,
-        ascii,
-        offset,
+        grid,
         focused,
         palette,
     } = *layout;
+    let HexLayout {
+        per_row,
+        ascii,
+        offset,
+        ..
+    } = grid;
     let doc = &state.read(cx).document;
     let start = row * per_row;
     let length = doc.bytes().len();
@@ -308,7 +358,7 @@ fn hex_row(
                 .flatten();
             let mut cell = div()
                 .flex()
-                .w(px(CELL_WIDTH))
+                .w(px(grid.cell_width))
                 .flex_none()
                 .rounded(px(2.))
                 .when(selected, |cell| cell.bg(rgb(palette.terminal_selection)));
@@ -325,8 +375,8 @@ fn hex_row(
                 cell = cell.child(
                     div()
                         .id(("nibble", index * 2 + usize::from(nibble == HexNibble::Low)))
-                        .w(px(CELL_WIDTH / 2.))
-                        .h(px(22.))
+                        .w(px(grid.cell_width / 2.))
+                        .h(px(grid.cell_height))
                         .flex_none()
                         .flex()
                         .items_center()
@@ -375,8 +425,8 @@ fn hex_row(
             ascii_row = ascii_row.child(
                 div()
                     .id(("ascii", index))
-                    .w(px(ASCII_CELL_WIDTH))
-                    .h(px(22.))
+                    .w(px(grid.ascii_width))
+                    .h(px(grid.cell_height))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -420,7 +470,8 @@ fn hex_row(
         hex = hex.child(cells);
     }
     div()
-        .h(px(24.))
+        .terminal_text(cx)
+        .h(px(grid.cell_height + 2.))
         .w_full()
         .px_2()
         .flex()
@@ -429,7 +480,7 @@ fn hex_row(
         .when(offset, |r| {
             r.child(
                 div()
-                    .w(px(72.))
+                    .w(px(grid.offset_width))
                     .flex_none()
                     .text_color(rgb(palette.text_dimmed))
                     .child(format!("{start:08X}")),
@@ -441,15 +492,13 @@ fn hex_row(
                     .min_w_0()
                     .overflow_hidden()
                     .text_color(rgb(palette.text_dimmed))
+                    .font(crate::theme_bridge::component_typography(cx).font)
+                    .text_size(UI_COMPACT_REMS)
+                    .truncate()
                     .child(hint.clone()),
             ),
             None => r
-                .child(
-                    div()
-                        .w(px(hex_column_width(per_row)))
-                        .flex_none()
-                        .child(hex),
-                )
+                .child(div().w(px(grid.hex_width)).flex_none().child(hex))
                 .when(ascii, |r| r.child(ascii_row)),
         })
         .into_any_element()

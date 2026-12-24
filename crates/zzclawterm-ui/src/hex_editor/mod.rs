@@ -405,6 +405,42 @@ mod tests {
         }
     }
 
+    #[gpui::test]
+    fn large_terminal_font_reflows_keyboard_navigation_without_editing_bytes(
+        cx: &mut TestAppContext,
+    ) {
+        cx.update(gpui_kit::init);
+        let (fixture, cx) = cx.add_window_view(|_, cx| {
+            let state = cx.new(ZzClawHexEditorState::new);
+            cx.observe(&state, |_, _, cx| cx.notify()).detach();
+            EditorFixture { state, width: 320. }
+        });
+        let state = fixture.read_with(cx, |fixture, _| fixture.state.clone());
+        state.update(cx, |state, cx| state.set_bytes((0..64).collect(), cx));
+        cx.update(|window, cx| {
+            window.focus(&state.read(cx).focus_handle(cx), cx);
+            _ = window.draw(cx);
+        });
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let mut typography = crate::typography::TerminalTypography::current(cx);
+            typography.size = px(72.);
+            cx.set_global(typography);
+            cx.refresh_windows();
+            _ = window.draw(cx);
+        });
+        cx.run_until_parked();
+        let columns = state.read_with(cx, |state, _| state.bytes_per_row);
+        assert!((1..8).contains(&columns));
+        cx.simulate_keystrokes("up home");
+        let start = state.read_with(cx, |state, _| state.document().cursor().byte_index);
+        cx.simulate_keystrokes("down");
+        state.read_with(cx, |state, _| {
+            assert_eq!(state.document().cursor().byte_index, start + columns);
+            assert_eq!(state.document().bytes(), &(0..64).collect::<Vec<u8>>());
+        });
+    }
+
     #[test]
     fn history_budget_retains_latest_large_edit_then_evicts_it_for_small_edits() {
         let mut cx = TestAppContext::single();
