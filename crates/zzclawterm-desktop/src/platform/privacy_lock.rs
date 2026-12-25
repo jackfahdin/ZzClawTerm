@@ -1,0 +1,204 @@
+//! Platform primitives used by the process-wide privacy lock.
+//!
+//! The lock screen is still rendered by the existing workspace overlay. These
+//! helpers take the other top-level windows off screen so a second workspace,
+//! native child, or compositor surface cannot expose private content around
+//! that overlay.
+
+use gpui::Window;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WindowConcealment {
+    Hidden,
+    Minimized,
+    Unsupported,
+}
+
+pub(crate) fn is_on_screen(window: &Window) -> bool {
+    #[cfg(windows)]
+    {
+        return windows::is_on_screen(window);
+    }
+
+    #[cfg(all(target_os = "macos", not(test)))]
+    {
+        return macos::is_on_screen(window);
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        return window.is_visible();
+    }
+
+    #[cfg(not(any(windows, all(target_os = "macos", not(test)), target_os = "linux")))]
+    {
+        window.is_visible()
+    }
+}
+
+pub(crate) fn conceal(window: &mut Window) -> WindowConcealment {
+    #[cfg(windows)]
+    {
+        return windows::conceal(window);
+    }
+
+    #[cfg(all(target_os = "macos", not(test)))]
+    {
+        return macos::conceal(window);
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        if crate::platform::linux::x11_window_id(window).is_some() {
+            crate::platform::linux::unmap_window(window);
+            return WindowConcealment::Hidden;
+        }
+        // Wayland does not expose a withdrawal request to clients. Minimizing
+        // is the only client-side fallback that removes the surface from view.
+        if window.is_minimizable() {
+            window.minimize_window();
+            return WindowConcealment::Minimized;
+        }
+        return WindowConcealment::Unsupported;
+    }
+
+    #[cfg(not(any(windows, all(target_os = "macos", not(test)), target_os = "linux")))]
+    {
+        let _ = window;
+        WindowConcealment::Unsupported
+    }
+}
+
+pub(crate) fn reveal(window: &mut Window, concealment: WindowConcealment) -> bool {
+    match concealment {
+        WindowConcealment::Hidden => {
+            #[cfg(windows)]
+            {
+                return windows::reveal(window);
+            }
+
+            #[cfg(all(target_os = "macos", not(test)))]
+            {
+                return macos::reveal(window);
+            }
+
+            #[cfg(target_os = "linux")]
+            {
+                crate::platform::linux::map_window(window);
+                return true;
+            }
+
+            #[cfg(not(any(windows, all(target_os = "macos", not(test)), target_os = "linux")))]
+            {
+                let _ = window;
+                false
+            }
+        }
+        // The user already had this window minimized. The privacy lock must
+        // not undo that choice when it is released.
+        WindowConcealment::Minimized | WindowConcealment::Unsupported => false,
+    }
+}
+
+#[cfg(windows)]
+mod windows {
+    use gpui::Window;
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        IsIconic, IsWindowVisible, SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow,
+    };
+
+    fn hwnd(window: &Window) -> Option<HWND> {
+        match HasWindowHandle::window_handle(window).ok()?.as_raw() {
+            RawWindowHandle::Win32(handle) => Some(handle.hwnd.get() as HWND),
+            _ => None,
+        }
+    }
+
+    pub(super) fn is_on_screen(window: &Window) -> bool {
+        let Some(hwnd) = hwnd(window) else {
+            return false;
+        };
+        // A minimized window is already out of view and must remain minimized
+        // after the privacy lock is released.
+        unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 }
+    }
+
+    pub(super) fn conceal(window: &mut Window) -> super::WindowConcealment {
+        let Some(hwnd) = hwnd(window) else {
+            return super::WindowConcealment::Unsupported;
+        };
+        if unsafe { IsIconic(hwnd) } != 0 {
+            return super::WindowConcealment::Minimized;
+        }
+        if unsafe { IsWindowVisible(hwnd) } == 0 {
+            return super::WindowConcealment::Unsupported;
+        }
+        unsafe { ShowWindow(hwnd, SW_HIDE) };
+        if unsafe { IsWindowVisible(hwnd) } != 0 {
+            return super::WindowConcealment::Unsupported;
+        }
+        super::WindowConcealment::Hidden
+    }
+
+    pub(super) fn reveal(window: &mut Window) -> bool {
+        let Some(hwnd) = hwnd(window) else {
+            return false;
+        };
+        // Do not steal focus from the window that contains the unlock form.
+        unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
+        unsafe { IsWindowVisible(hwnd) != 0 }
+    }
+}
+
+#[cfg(all(target_os = "macos", not(test)))]
+mod macos {
+    use std::ptr::NonNull;
+
+    use gpui::Window;
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSView, NSWindow};
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+    fn ns_window(window: &Window) -> Option<objc2::rc::Retained<NSWindow>> {
+        let handle = HasWindowHandle::window_handle(window).ok()?;
+        let RawWindowHandle::AppKit(handle) = handle.as_raw() else {
+            return None;
+        };
+        let view = NonNull::new(handle.ns_view.as_ptr().cast::<NSView>())?;
+        unsafe { view.as_ref().window() }
+    }
+
+    pub(super) fn is_on_screen(window: &Window) -> bool {
+        ns_window(window).is_some_and(|window| window.isVisible())
+    }
+
+    pub(super) fn conceal(window: &mut Window) -> super::WindowConcealment {
+        if MainThreadMarker::new().is_none() {
+            return super::WindowConcealment::Unsupported;
+        }
+        let Some(ns_window) = ns_window(window) else {
+            return super::WindowConcealment::Unsupported;
+        };
+        if ns_window.isMiniaturized() {
+            return super::WindowConcealment::Minimized;
+        }
+        if !ns_window.isVisible() {
+            return super::WindowConcealment::Unsupported;
+        }
+        unsafe { ns_window.orderOut(None) };
+        if ns_window.isVisible() {
+            return super::WindowConcealment::Unsupported;
+        }
+        super::WindowConcealment::Hidden
+    }
+
+    pub(super) fn reveal(window: &mut Window) -> bool {
+        let Some(ns_window) = ns_window(window) else {
+            return false;
+        };
+        unsafe { ns_window.orderFront(None) };
+        ns_window.isVisible()
+    }
+}

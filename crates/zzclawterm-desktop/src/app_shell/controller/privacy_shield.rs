@@ -1,0 +1,151 @@
+//! Process-wide window ownership for the application privacy lock.
+
+use gpui::{AnyWindowHandle, App};
+
+use crate::platform::privacy_lock::{self, WindowConcealment};
+
+struct ConcealedWindow {
+    handle: AnyWindowHandle,
+    concealment: WindowConcealment,
+}
+
+#[derive(Default)]
+pub(crate) struct PrivacyShield {
+    host: Option<AnyWindowHandle>,
+    concealed: Vec<ConcealedWindow>,
+}
+
+impl PrivacyShield {
+    pub(crate) fn engaged(&self) -> bool {
+        self.host.is_some()
+    }
+
+    /// The window that remains visible and renders the lock screen.
+    pub(crate) fn lock_window(&self) -> Option<AnyWindowHandle> {
+        self.host
+    }
+
+    pub(crate) fn keeps_window(&self, handle: AnyWindowHandle) -> bool {
+        self.host == Some(handle)
+    }
+
+    pub(crate) fn engage(&mut self, preferred: Option<AnyWindowHandle>, cx: &mut App) {
+        if self.engaged() {
+            return;
+        }
+        // The platform stack includes native child/dialog windows that are not
+        // guaranteed to appear in the registry order returned by `windows()`.
+        // Keep both collections, preserving the native order where available.
+        let mut windows = cx.window_stack().unwrap_or_default();
+        for handle in cx.windows() {
+            if !windows.contains(&handle) {
+                windows.push(handle);
+            }
+        }
+        let visible = windows
+            .iter()
+            .copied()
+            .filter(|handle| {
+                handle
+                    .update(cx, |_, window, _| privacy_lock::is_on_screen(window))
+                    .unwrap_or(false)
+            })
+            .collect::<Vec<_>>();
+        let host = preferred
+            .filter(|handle| visible.contains(handle))
+            .or_else(|| visible.first().copied())
+            .or_else(|| preferred.filter(|handle| windows.contains(handle)))
+            .or_else(|| windows.first().copied());
+        self.host = host;
+        for handle in visible {
+            if Some(handle) == host {
+                continue;
+            }
+            self.conceal(handle, cx);
+        }
+    }
+
+    pub(crate) fn conceal_new_window(&mut self, handle: AnyWindowHandle, cx: &mut App) {
+        if !self.engaged() || self.keeps_window(handle) {
+            return;
+        }
+        if self.concealed.iter().any(|window| window.handle == handle) {
+            return;
+        }
+        self.conceal(handle, cx);
+    }
+
+    fn conceal(&mut self, handle: AnyWindowHandle, cx: &mut App) {
+        let Ok(concealment) = handle.update(cx, |_, window, _| privacy_lock::conceal(window))
+        else {
+            return;
+        };
+        if concealment == WindowConcealment::Unsupported {
+            tracing::warn!("privacy lock could not conceal a window")
+        } else {
+            self.concealed.push(ConcealedWindow {
+                handle,
+                concealment,
+            });
+        }
+    }
+
+    pub(crate) fn release(&mut self, cx: &mut App) {
+        self.host = None;
+        for window in std::mem::take(&mut self.concealed).into_iter().rev() {
+            let concealment = window.concealment;
+            let restored = window
+                .handle
+                .update(cx, |_, window, _| privacy_lock::reveal(window, concealment))
+                .unwrap_or(false);
+            if !restored {
+                tracing::debug!("a locked window was closed or could not be restored");
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PrivacyShield;
+    use gpui::{AnyWindowHandle, AppContext as _, TestAppContext, Window};
+
+    fn window(cx: &mut TestAppContext) -> AnyWindowHandle {
+        cx.add_window(|_, _| Empty).into()
+    }
+
+    #[gpui::test]
+    fn the_preferred_window_remains_the_lock_host(cx: &mut TestAppContext) {
+        let first = window(cx);
+        let second = window(cx);
+        let shield = cx.new(|_| PrivacyShield::default());
+        shield.update(cx, |shield, cx| shield.engage(Some(second), cx));
+        shield.read_with(cx, |shield, _| {
+            assert!(shield.engaged());
+            assert_eq!(shield.lock_window(), Some(second));
+            assert!(shield.keeps_window(second));
+            assert!(!shield.keeps_window(first));
+        });
+        let _ = first;
+    }
+
+    #[gpui::test]
+    fn locking_twice_keeps_the_same_host(cx: &mut TestAppContext) {
+        let host = window(cx);
+        let shield = cx.new(|_| PrivacyShield::default());
+        shield.update(cx, |shield, cx| shield.engage(Some(host), cx));
+        shield.update(cx, |shield, cx| shield.engage(Some(host), cx));
+        shield.read_with(cx, |shield, _| assert_eq!(shield.lock_window(), Some(host)));
+    }
+
+    struct Empty;
+    impl gpui::Render for Empty {
+        fn render(
+            &mut self,
+            _: &mut Window,
+            _: &mut gpui::Context<Self>,
+        ) -> impl gpui::IntoElement {
+            gpui::div()
+        }
+    }
+}

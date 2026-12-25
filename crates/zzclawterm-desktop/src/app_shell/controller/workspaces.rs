@@ -53,6 +53,13 @@ impl DesktopController {
         self.idle_lock.reason = reason;
         self.idle_lock.suspend();
         self.request_idle_lock_refresh(cx);
+        if locked {
+            let preferred = source
+                .and_then(|id| self.windows.get(&id))
+                .map(|entry| entry.handle);
+            self.privacy_lock.engage(preferred, cx);
+            self.focus_lock_window(cx);
+        }
         cx.notify();
         let controller = cx.entity().downgrade();
         cx.defer(move |cx| {
@@ -76,6 +83,23 @@ impl DesktopController {
                 });
             }
         }
+        if !locked {
+            self.privacy_lock.release(cx);
+        }
+    }
+
+    /// Keep the lock screen in front when a background event locked the
+    /// process. Showing the host is safe because it is the one window the
+    /// privacy shield deliberately leaves visible.
+    fn focus_lock_window(&self, cx: &mut Context<Self>) {
+        let Some(handle) = self.privacy_lock.lock_window() else {
+            return;
+        };
+        let _ = handle.update(cx, |_, window, cx| {
+            if window.is_visible() {
+                show_window(window, cx);
+            }
+        });
     }
 
     pub fn open_workspace(
@@ -215,6 +239,9 @@ impl DesktopController {
                 shell,
             },
         );
+        if self.screen_locked {
+            self.privacy_lock.conceal_new_window(handle.into(), cx);
+        }
         self.tab_drag
             .remember_normal_size(workspace_id, placement.window_bounds.get_bounds().size);
         if let Some(process_state) = self.process_state.clone() {
@@ -248,6 +275,9 @@ impl DesktopController {
         if request.actions.is_empty() && request.open_behavior != ActivationOpenBehavior::NewWindow
         {
             return;
+        }
+        if self.screen_locked && request.open_behavior == ActivationOpenBehavior::NewWindow {
+            self.focus_lock_window(cx);
         }
         if request.open_behavior == ActivationOpenBehavior::ReuseMostRecent {
             let target = self
@@ -317,7 +347,8 @@ impl DesktopController {
         {
             return false;
         }
-        let _ = entry.handle.update(cx, |_, window, cx| {
+        let target = self.privacy_lock.lock_window().unwrap_or(entry.handle);
+        let _ = target.update(cx, |_, window, cx| {
             show_window(window, cx);
         });
         self.most_recent_workspace_id = Some(workspace_id);

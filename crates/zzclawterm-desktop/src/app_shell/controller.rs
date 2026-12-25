@@ -37,6 +37,7 @@ mod mcp_attention;
 pub(crate) mod mcp_http;
 pub(crate) mod native_menu;
 mod notes;
+mod privacy_shield;
 mod restart;
 mod shutdown;
 #[cfg(test)]
@@ -116,6 +117,7 @@ pub struct DesktopController {
     settings_owner: Option<WorkspaceId>,
     app_icon: app_icon::IconState,
     screen_locked: bool,
+    privacy_lock: privacy_shield::PrivacyShield,
     idle_lock: idle_lock::IdleLockCoordinator,
     most_recent_workspace_id: Option<WorkspaceId>,
     recent_activations: RecentActivationCache,
@@ -181,6 +183,7 @@ impl DesktopController {
             http_mcp: Default::default(),
             app_icon: Default::default(),
             screen_locked: false,
+            privacy_lock: Default::default(),
             idle_lock: idle_lock::IdleLockCoordinator::new(cx),
             recent_activations: RecentActivationCache::default(),
             recent_connections: Default::default(),

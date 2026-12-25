@@ -165,6 +165,21 @@ pub(crate) fn map_window(window: &(impl HasDisplayHandle + HasWindowHandle)) {
     });
 }
 
+pub(crate) fn unmap_window(window: &(impl HasDisplayHandle + HasWindowHandle)) {
+    with_x11_window(window, |connection, window| {
+        connection.unmap_window(window)?.ignore_error();
+        connection.flush()
+    });
+}
+
+pub(crate) fn x11_window_id(window: &(impl HasDisplayHandle + HasWindowHandle)) -> Option<u32> {
+    let (_, handle) = (window.display_handle().ok()?, window.window_handle().ok()?);
+    let RawWindowHandle::Xcb(handle) = handle.as_raw() else {
+        return None;
+    };
+    Some(handle.window.get())
+}
+
 fn with_x11_window(
     window: &(impl HasDisplayHandle + HasWindowHandle),
     operation: impl FnOnce(&XCBConnection, u32) -> Result<(), ConnectionError>,
