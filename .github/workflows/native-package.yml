@@ -46,7 +46,7 @@ jobs:
     # exceed the hosted runner's 90 minute default while still making steady
     # progress. Keep the timeout long enough to finish a clean build; the
     # package job remains bounded independently from the workflow run.
-    timeout-minutes: ${{ startsWith(matrix.label, 'linux-') && 180 || matrix.label == 'macos-x64' && 120 || 90 }}
+    timeout-minutes: ${{ startsWith(matrix.label, 'linux-') && 180 || matrix.label == 'macos-x64' && 180 || 90 }}
     strategy:
       fail-fast: false
       matrix:
