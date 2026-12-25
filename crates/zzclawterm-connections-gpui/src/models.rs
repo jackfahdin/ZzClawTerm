@@ -260,6 +260,43 @@ mod connection_type_layout_tests {
     }
 }
 
+#[cfg(test)]
+mod account_identity_tests {
+    use super::ConnectionKindTab;
+
+    #[test]
+    fn account_identity_covers_protocols_that_supply_the_password() {
+        for kind in [
+            ConnectionKindTab::Et,
+            ConnectionKindTab::Mosh,
+            ConnectionKindTab::Ssh,
+            ConnectionKindTab::Telnet,
+            ConnectionKindTab::Ftp,
+            ConnectionKindTab::Sftp,
+        ] {
+            assert!(kind.uses_account_identity(), "{kind:?}");
+            assert!(!kind.uses_saved_password_only(), "{kind:?}");
+        }
+        for kind in [
+            ConnectionKindTab::Rdp,
+            ConnectionKindTab::Vnc,
+            ConnectionKindTab::Spice,
+            ConnectionKindTab::Browser,
+        ] {
+            assert!(kind.uses_saved_password_only(), "{kind:?}");
+            assert!(!kind.uses_account_identity(), "{kind:?}");
+        }
+        for kind in [
+            ConnectionKindTab::Local,
+            ConnectionKindTab::Serial,
+            ConnectionKindTab::Adb,
+        ] {
+            assert!(!kind.uses_account_identity(), "{kind:?}");
+            assert!(!kind.uses_saved_password_only(), "{kind:?}");
+        }
+    }
+}
+
 /// Navigation state belongs only to the editor draft, never to saved connections.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ConnectionEditorSection {
