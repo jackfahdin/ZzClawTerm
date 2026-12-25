@@ -59,16 +59,11 @@ impl SftpService {
         self.export_runtime()?.block_on(async {
             // 所有者和组名称只是展示信息，不能因为远端拒绝或限制命令通道而
             // 让目录浏览长时间保持忙碌状态。
-            let (owners, groups) = tokio::time::timeout(IDENTITY_BUDGET, async {
-                tokio::join!(
-                    self.browse
-                        .identities
-                        .resolve(self, "passwd", uids, &cancel),
-                    self.browse.identities.resolve(self, "group", gids, &cancel),
-                )
-            })
-            .await
-            .unwrap_or_default();
+            let (owners, groups) = self
+                .browse
+                .identities
+                .resolve_listing(self, uids, gids, &cancel, IDENTITY_BUDGET)
+                .await;
             cancel.check_cancelled()?;
             sink(BrowseEvent::Identities { owners, groups });
             Ok(())
