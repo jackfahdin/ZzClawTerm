@@ -16,6 +16,9 @@ use crate::sftp::{
     RemoteFilePath, SftpFileEntry, SftpFileType, SftpPathCodec, SftpService, SftpTransferControl,
 };
 
+/// 单次目录浏览中可选的所有者/组名称查询预算。
+const IDENTITY_BUDGET: Duration = Duration::from_secs(3);
+
 #[derive(Default)]
 pub(super) struct BrowseResources {
     pool: Arc<pool::Pool>,
@@ -54,7 +57,9 @@ impl SftpService {
         // Release the compatibility gate before independent exec enrichment.
         sink(BrowseEvent::Complete);
         self.export_runtime()?.block_on(async {
-            let (owners, groups) = tokio::time::timeout(Duration::from_secs(10), async {
+            // 所有者和组名称只是展示信息，不能因为远端拒绝或限制命令通道而
+            // 让目录浏览长时间保持忙碌状态。
+            let (owners, groups) = tokio::time::timeout(IDENTITY_BUDGET, async {
                 tokio::join!(
                     self.browse
                         .identities
