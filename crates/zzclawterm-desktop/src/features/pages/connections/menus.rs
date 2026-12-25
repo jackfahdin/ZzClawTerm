@@ -7,6 +7,7 @@ use zzclawterm_connections_gpui::panel::menus::{
     ConnectionMenuAction as A, ConnectionMenuSource, ConnectionMenus,
 };
 use zzclawterm_core::SavedConnection;
+use zzclawterm_core::connection_tree::NodeKind;
 use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawMenuItem};
 
 impl ZzClawTermApp {
@@ -39,8 +40,11 @@ impl ZzClawTermApp {
             } => self.copy_connections_by_ids(&ids, clear_selection, cx),
             A::MoveToGroup { ids, parent } => {
                 if self.resolve_saved_connection_targets(&ids, cx).is_some() {
-                    self.move_connections_into_group(ids, parent, cx);
+                    self.move_tree_nodes_into_group(NodeKind::Connection, ids, parent, cx);
                 }
+            }
+            A::MoveGroup { id, parent } => {
+                self.move_tree_nodes_into_group(NodeKind::Group, vec![id], parent, cx);
             }
             A::Delete(ids) => self.delete_connections_by_ids(&ids, window, cx),
             A::NewConnection(parent) => {

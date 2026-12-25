@@ -339,10 +339,7 @@ impl ConnectionPanel {
         &self,
         index: usize,
     ) -> Option<zzclawterm_core::connection_tree::NodeId> {
-        match self.drag_rows().get(index)? {
-            drag::DragRow::Item(row) => row.tree_key(),
-            _ => None,
-        }
+        self.pending_rows()?.get(index)?.tree_key()
     }
     pub fn test_drag_busy(&self) -> bool {
         self.tree_drag.busy
