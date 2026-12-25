@@ -177,6 +177,7 @@ impl ZzClawTermApp {
         };
         activity_bar_layout.ensure_plugin_entry();
         activity_bar_layout.ensure_remote_monitor_entries();
+        activity_bar_layout.ensure_performance_monitor_entry();
         activity_bar_layout.ensure_host_tool_entries();
         settings.ui_activity_bar_left_top = activity_bar_layout.left_top.clone();
         settings.ui_activity_bar_right_bottom = activity_bar_layout.right_bottom.clone();

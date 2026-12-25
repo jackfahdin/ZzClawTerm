@@ -1,4 +1,5 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
+use gpui_fps::fps_panel;
 
 use crate::features::ZzClawTermApp;
 use crate::features::pages::remote::{HostToolKind, RemoteMonitorKind};
@@ -91,6 +92,20 @@ impl ZzClawTermApp {
                 .clone()
                 .cached(cached_panel_style())
                 .into_any_element(),
+            NavItem::PerformanceMonitor => {
+                let palette = self.theme_palette();
+                div()
+                    .relative()
+                    .size_full()
+                    .child(fps_panel(window, cx).colors(
+                        rgb(palette.text).into(),
+                        rgb(palette.text_muted).into(),
+                        rgb(palette.success).into(),
+                        rgb(palette.warning).into(),
+                        rgb(palette.danger).into(),
+                    ))
+                    .into_any_element()
+            }
             NavItem::GpuMonitor => self
                 .remote_panels
                 .entity(RemoteMonitorKind::Gpu)

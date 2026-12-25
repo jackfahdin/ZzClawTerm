@@ -4268,7 +4268,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=decb33ab8244ec3c58185a08932ec1a624e8268e#decb33ab8244ec3c58185a08932ec1a624e8268e"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -4310,7 +4310,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=decb33ab8244ec3c58185a08932ec1a624e8268e#decb33ab8244ec3c58185a08932ec1a624e8268e"
 dependencies = [
  "anyhow",
  "core-text",
@@ -4387,7 +4387,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-macros"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=decb33ab8244ec3c58185a08932ec1a624e8268e#decb33ab8244ec3c58185a08932ec1a624e8268e"
 dependencies = [
  "proc-macro-crate 3.5.0",
  "proc-macro2",
@@ -4736,9 +4736,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "gpui-fps"
+version = "1.1.0"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=decb33ab8244ec3c58185a08932ec1a624e8268e#decb33ab8244ec3c58185a08932ec1a624e8268e"
+dependencies = [
+ "core-graphics 0.24.0",
+ "gpui",
+ "libc",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "sysinfo 0.37.2",
+ "uuid",
+ "wayland-client",
+ "web-time",
+ "windows 0.62.2",
+]
+
+[[package]]
 name = "gpui-kit"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=decb33ab8244ec3c58185a08932ec1a624e8268e#decb33ab8244ec3c58185a08932ec1a624e8268e"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -4754,7 +4771,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=decb33ab8244ec3c58185a08932ec1a624e8268e#decb33ab8244ec3c58185a08932ec1a624e8268e"
 dependencies = [
  "anyhow",
  "gpui",
@@ -5925,7 +5942,7 @@ dependencies = [
  "tokio",
  "tower-service",
  "tracing",
- "windows-registry 0.6.1",
+ "windows-registry 0.4.0",
 ]
 
 [[package]]
@@ -11020,7 +11037,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8050abb251097357e24aff63ba2c52a6309ecb7d23a5474023df960a02694d8"
 dependencies = [
  "annotate-snippets",
- "base64 0.23.1",
+ "base64 0.21.7",
  "encoding_rs_io",
  "granit-parser",
  "nohash-hasher",
@@ -11369,7 +11386,7 @@ version = "1.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
 dependencies = [
- "errno 0.3.14",
+ "errno 0.2.8",
  "libc",
 ]
 
@@ -11862,7 +11879,7 @@ version = "0.2.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c2499c2d826531388872b2268718aed907a39bd785ab0dcfe57fab26283f92e"
 dependencies = [
- "skrifa 0.44.0",
+ "skrifa 0.42.1",
  "yazi",
  "zeno",
 ]
@@ -11957,6 +11974,20 @@ dependencies = [
  "ntapi",
  "rayon",
  "windows 0.57.0",
+]
+
+[[package]]
+name = "sysinfo"
+version = "0.37.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "16607d5caffd1c07ce073528f9ed972d88db15dd44023fa57142963be3feb11f"
+dependencies = [
+ "libc",
+ "memchr",
+ "ntapi",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "windows 0.61.3",
 ]
 
 [[package]]
@@ -16284,6 +16315,7 @@ dependencies = [
  "dirs 6.0.0",
  "futures",
  "gpui",
+ "gpui-fps",
  "gpui-kit-assets",
  "gpui_platform",
  "gtk",

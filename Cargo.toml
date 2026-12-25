@@ -109,9 +109,10 @@ same-file = "1"
 tempfile = "3"
 glob = "0.3.4"
 gpui = { version = "=0.3.0", git = "https://github.com/jackfahdinfork/gpui", rev = "1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6" }
-gpui-base = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "051ee6e8928240ef57c335197c720c2a35ff52b9" }
-gpui-kit = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "051ee6e8928240ef57c335197c720c2a35ff52b9" }
-gpui-kit-assets = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "051ee6e8928240ef57c335197c720c2a35ff52b9" }
+gpui-base = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
+gpui-kit = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
+gpui-kit-assets = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
+gpui-fps = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
 gpui_platform = { git = "https://github.com/jackfahdinfork/gpui", rev = "1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6" }
 # Pure-Rust, `#![forbid(unsafe)]` PDF rasterizer (MIT OR Apache-2.0). Pinned
 # exactly: the crate is pre-1.0 and explicitly experimental, so a caret range

@@ -54,6 +54,7 @@ pub(crate) enum NavItem {
     Connections,
     Tunnels,
     Stats,
+    PerformanceMonitor,
     GpuMonitor,
     AscendNpuMonitor,
     Processes,
@@ -86,6 +87,7 @@ impl NavItem {
             NavItem::Connections => "panel.savedConnections",
             NavItem::Tunnels => "panel.network",
             NavItem::Stats => "panel.resourceMonitor",
+            NavItem::PerformanceMonitor => "panel.performanceMonitor",
             NavItem::GpuMonitor => "panel.gpuMonitor",
             NavItem::AscendNpuMonitor => "panel.npuMonitor",
             NavItem::Processes => "panel.processManager",
@@ -114,6 +116,7 @@ impl NavItem {
             Self::Connections => "activityBar.shortLabels.savedConnections",
             Self::Tunnels => "activityBar.shortLabels.network",
             Self::Stats => "activityBar.shortLabels.resourceMonitor",
+            Self::PerformanceMonitor => "activityBar.shortLabels.performanceMonitor",
             Self::GpuMonitor => "activityBar.shortLabels.gpuMonitor",
             Self::AscendNpuMonitor => "activityBar.shortLabels.npuMonitor",
             Self::Processes => "activityBar.shortLabels.processManager",
@@ -141,6 +144,7 @@ impl NavItem {
             Self::Connections => "Connect",
             Self::Tunnels => "Network",
             Self::Stats => "Monitor",
+            Self::PerformanceMonitor => "FPS",
             Self::GpuMonitor => "GPU",
             Self::AscendNpuMonitor => "NPU",
             Self::Processes => "Process",
@@ -168,6 +172,7 @@ impl NavItem {
             NavItem::Connections => "Saved Connections",
             NavItem::Tunnels => "Network",
             NavItem::Stats => "Resource Monitor",
+            NavItem::PerformanceMonitor => "Performance Monitor",
             NavItem::GpuMonitor => "GPU Monitor",
             NavItem::AscendNpuMonitor => "Ascend NPU Monitor",
             NavItem::Processes => "Process Manager",
@@ -201,6 +206,7 @@ impl NavItem {
             NavItem::CommandHistory => "History",
             NavItem::QuickCommands => "Commands",
             NavItem::Stats => "Resources",
+            NavItem::PerformanceMonitor => "FPS",
             NavItem::GpuMonitor => "GPU",
             NavItem::AscendNpuMonitor => "NPU",
             NavItem::Processes => "Processes",
@@ -234,6 +240,7 @@ impl NavItem {
             NavItem::CommandHistory => "icons/history.svg",
             NavItem::QuickCommands => "icons/commands.svg",
             NavItem::Stats => "icons/resources.svg",
+            NavItem::PerformanceMonitor => "icons/stats-gauge.svg",
             NavItem::GpuMonitor => "icons/gpu.svg",
             NavItem::AscendNpuMonitor => "icons/npu.svg",
             NavItem::Processes => "icons/processes.svg",
@@ -268,6 +275,7 @@ impl NavItem {
                 | NavItem::CommandHistory
                 | NavItem::QuickCommands
                 | NavItem::Stats
+                | NavItem::PerformanceMonitor
                 | NavItem::GpuMonitor
                 | NavItem::AscendNpuMonitor
                 | NavItem::Processes
@@ -290,6 +298,7 @@ impl NavItem {
             NavItem::Connections => "savedConnections",
             NavItem::Tunnels => "network",
             NavItem::Stats => "resourceMonitor",
+            NavItem::PerformanceMonitor => "performanceMonitor",
             NavItem::GpuMonitor => "gpuMonitor",
             NavItem::AscendNpuMonitor => "ascendNpuMonitor",
             NavItem::Processes => "processManager",
@@ -317,6 +326,7 @@ impl NavItem {
             "connections" | "savedConnections" => Some(NavItem::Connections),
             "network" | "tunnels" => Some(NavItem::Tunnels),
             "stats" | "resourceMonitor" => Some(NavItem::Stats),
+            "performanceMonitor" | "fpsMonitor" => Some(NavItem::PerformanceMonitor),
             "gpu" | "gpuMonitor" => Some(NavItem::GpuMonitor),
             "npu" | "ascendNpuMonitor" => Some(NavItem::AscendNpuMonitor),
             "processes" | "processManager" => Some(NavItem::Processes),
@@ -491,6 +501,7 @@ impl Default for ActivityBarLayoutState {
                 "activeSessions".to_string(),
                 "commandHistory".to_string(),
                 "resourceMonitor".to_string(),
+                "performanceMonitor".to_string(),
                 "gpuMonitor".to_string(),
                 "ascendNpuMonitor".to_string(),
                 "processManager".to_string(),
@@ -525,6 +536,7 @@ impl ActivityBarLayoutState {
         };
         layout.ensure_plugin_entry();
         layout.ensure_remote_monitor_entries();
+        layout.ensure_performance_monitor_entry();
         layout.ensure_host_tool_entries();
         settings.ui_activity_bar_left_top = layout.left_top;
         settings.ui_activity_bar_left_bottom = layout.left_bottom;
@@ -539,6 +551,7 @@ impl ActivityBarLayoutState {
                 match id.as_str() {
                     "ports" => *id = "portsManager".into(),
                     "services" => *id = "servicesManager".into(),
+                    "fpsMonitor" => *id = "performanceMonitor".into(),
                     _ => {}
                 }
             }
@@ -606,6 +619,34 @@ impl ActivityBarLayoutState {
                 .unwrap_or(self.right_top.len());
             self.right_top.insert(insert_at, id.into());
         }
+    }
+
+    /// Add the performance monitor to the right activity rail while retaining
+    /// every existing user placement and hidden-entry choice.
+    pub(crate) fn ensure_performance_monitor_entry(&mut self) {
+        for zone in ActivityBarZone::all() {
+            for id in self.zone_mut(zone) {
+                if id == "fpsMonitor" {
+                    *id = "performanceMonitor".to_string();
+                }
+            }
+        }
+        for id in &mut self.hidden_items {
+            if id == "fpsMonitor" {
+                *id = "performanceMonitor".to_string();
+            }
+        }
+        if self.find_entry("performanceMonitor").is_some() {
+            return;
+        }
+        let insert_at = self
+            .right_top
+            .iter()
+            .position(|entry| entry == "resourceMonitor")
+            .map(|index| index + 1)
+            .unwrap_or(self.right_top.len());
+        self.right_top
+            .insert(insert_at, "performanceMonitor".to_string());
     }
 
     /// Add the new entry before restoring panels, without changing saved placement.
@@ -871,6 +912,45 @@ mod tests {
     }
 
     #[test]
+    fn performance_monitor_is_a_regular_right_panel_with_legacy_aliases() {
+        assert_eq!(
+            NavItem::from_persistence_id("performanceMonitor"),
+            Some(NavItem::PerformanceMonitor)
+        );
+        assert_eq!(
+            NavItem::from_persistence_id("fpsMonitor"),
+            Some(NavItem::PerformanceMonitor)
+        );
+        assert_eq!(
+            NavItem::PerformanceMonitor.persistence_id(),
+            "performanceMonitor"
+        );
+        assert_eq!(
+            NavItem::PerformanceMonitor.icon_path(),
+            "icons/stats-gauge.svg"
+        );
+        assert!(NavItem::PerformanceMonitor.is_right_panel());
+        assert_eq!(
+            ActivityBarLayoutState::default().side_for_entry("performanceMonitor"),
+            Some(PanelSide::Right)
+        );
+    }
+
+    #[test]
+    fn performance_monitor_alias_is_canonicalized_without_duplicate_rail_entries() {
+        let mut layout = ActivityBarLayoutState {
+            right_top: vec!["resourceMonitor".into(), "fpsMonitor".into()],
+            hidden_items: vec!["fpsMonitor".into()],
+            ..ActivityBarLayoutState::default()
+        };
+
+        layout.ensure_performance_monitor_entry();
+
+        assert_eq!(layout.right_top, ["resourceMonitor", "performanceMonitor"]);
+        assert_eq!(layout.hidden_items, ["performanceMonitor"]);
+    }
+
+    #[test]
     fn legacy_layout_adds_plugins_once_without_reordering_unknown_entries() {
         let mut layout = ActivityBarLayoutState {
             left_bottom: vec![
@@ -976,6 +1056,7 @@ mod tests {
                 "activeSessions",
                 "commandHistory",
                 "resourceMonitor",
+                "performanceMonitor",
                 "gpuMonitor",
                 "ascendNpuMonitor",
                 "processManager",
