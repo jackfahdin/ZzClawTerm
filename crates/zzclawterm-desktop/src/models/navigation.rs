@@ -108,6 +108,60 @@ impl NavItem {
         })
     }
 
+    pub(crate) const fn short_label_i18n_key(self) -> &'static str {
+        match self {
+            Self::Workspace => "activityBar.shortLabels.workspace",
+            Self::Connections => "activityBar.shortLabels.savedConnections",
+            Self::Tunnels => "activityBar.shortLabels.network",
+            Self::Stats => "activityBar.shortLabels.resourceMonitor",
+            Self::GpuMonitor => "activityBar.shortLabels.gpuMonitor",
+            Self::AscendNpuMonitor => "activityBar.shortLabels.npuMonitor",
+            Self::Processes => "activityBar.shortLabels.processManager",
+            Self::Docker => "activityBar.shortLabels.dockerManager",
+            Self::Ports => "activityBar.shortLabels.ports",
+            Self::Services => "activityBar.shortLabels.services",
+            Self::NetworkTools => "activityBar.shortLabels.networktools",
+            Self::Transfers => "activityBar.shortLabels.fileExplorer",
+            Self::Notes => "activityBar.shortLabels.notes",
+            Self::Settings => "activityBar.shortLabels.settings",
+            Self::Plugins => "activityBar.shortLabels.plugins",
+            Self::AiAssistant => "activityBar.shortLabels.aiAssistant",
+            Self::ActiveSessions => "activityBar.shortLabels.activeSessions",
+            Self::CommandHistory => "activityBar.shortLabels.commandHistory",
+            Self::QuickCommands => "activityBar.shortLabels.quickCommands",
+            Self::SecurityAuth => "activityBar.shortLabels.securityAuth",
+            Self::SyncBackupHistory => "activityBar.shortLabels.syncBackupHistory",
+            Self::Recording => "activityBar.shortLabels.recording",
+        }
+    }
+
+    pub(crate) const fn short_label(self) -> &'static str {
+        match self {
+            Self::Workspace => "Space",
+            Self::Connections => "Connect",
+            Self::Tunnels => "Network",
+            Self::Stats => "Monitor",
+            Self::GpuMonitor => "GPU",
+            Self::AscendNpuMonitor => "NPU",
+            Self::Processes => "Process",
+            Self::Docker => "Docker",
+            Self::Ports => "Ports",
+            Self::Services => "Services",
+            Self::NetworkTools => "Net Tools",
+            Self::Transfers => "Files",
+            Self::Notes => "Notes",
+            Self::Settings => "Settings",
+            Self::Plugins => "Plugins",
+            Self::AiAssistant => "AI",
+            Self::ActiveSessions => "Sessions",
+            Self::CommandHistory => "History",
+            Self::QuickCommands => "Quick",
+            Self::SecurityAuth => "Security",
+            Self::SyncBackupHistory => "Sync",
+            Self::Recording => "Record",
+        }
+    }
+
     pub(crate) fn label(self) -> &'static str {
         match self {
             NavItem::Workspace => "Workspace",
@@ -340,6 +394,26 @@ impl ActivityBarEntry {
             Self::CommandSend => Some("panel.serialSend"),
             Self::Recording => Some("recording.panelTitle"),
             Self::Lock => Some("statusBar.lock"),
+        }
+    }
+
+    pub(crate) const fn short_label_i18n_key(self) -> &'static str {
+        match self {
+            Self::Panel(item) => item.short_label_i18n_key(),
+            Self::QuickCommands => "activityBar.shortLabels.quickCommands",
+            Self::CommandSend => "activityBar.shortLabels.serialSend",
+            Self::Recording => "activityBar.shortLabels.recording",
+            Self::Lock => "activityBar.shortLabels.lock",
+        }
+    }
+
+    pub(crate) const fn short_label(self) -> &'static str {
+        match self {
+            Self::Panel(item) => item.short_label(),
+            Self::QuickCommands => "Quick",
+            Self::CommandSend => "Send",
+            Self::Recording => "Record",
+            Self::Lock => "Lock",
         }
     }
 

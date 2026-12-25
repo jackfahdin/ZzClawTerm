@@ -657,6 +657,13 @@ impl ZzClawTermApp {
             .map(|key| t!(key))
             .unwrap_or_else(|| Cow::Borrowed(entry.label()))
             .to_string();
+        let short_key = entry.short_label_i18n_key();
+        let translated_short = t!(short_key);
+        let rail_label = if translated_short.as_ref() == short_key {
+            entry.short_label().to_string()
+        } else {
+            translated_short.into_owned()
+        };
         let palette = self.theme_palette();
         let active_color = rgb(palette.primary);
         let icon_color = if selected {
@@ -677,12 +684,13 @@ impl ZzClawTermApp {
             .when(show_labels, |this| {
                 this.w_full()
                     .min_h(px(self.effective_ui_metrics().activity_item_height(true)))
-                    .px_1()
-                    .py_1()
+                    .px(px(2.))
+                    .py(px(5.))
                     .flex()
                     .flex_col()
                     .items_center()
-                    .gap(px(2.))
+                    .justify_center()
+                    .gap(px(3.))
             })
             .when(!show_labels, |this| {
                 this.w_full()
@@ -717,16 +725,19 @@ impl ZzClawTermApp {
                 this.child(
                     div()
                         .w_full()
-                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_RAIL_LABEL_REMS)
+                        .line_height(zzclawterm_ui::typography::UI_RAIL_LABEL_LINE)
                         .font_weight(FontWeight::MEDIUM)
                         .text_center()
                         .whitespace_normal()
+                        .line_clamp(2)
+                        .text_ellipsis()
                         .text_color(if selected {
                             active_color
                         } else {
                             rgb(palette.text_muted)
                         })
-                        .child(tooltip.clone()),
+                        .child(rail_label),
                 )
             })
             // Every icon represents the insertion slot immediately before it.
