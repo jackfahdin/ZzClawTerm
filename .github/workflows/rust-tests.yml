@@ -32,7 +32,7 @@ jobs:
     runs-on: >-
       ${{ inputs.self_hosted_linux && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) && matrix.label == 'linux-x64' && fromJSON('["self-hosted", "Linux", "X64", "zzclawterm-x64"]') ||
           inputs.self_hosted_linux && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) && matrix.label == 'linux-desktop' && fromJSON('["self-hosted", "Linux", "ARM64", "zzclawterm-arm64"]') ||
-          fromJSON('{"linux-x64":"ubuntu-22.04","linux-desktop":"ubuntu-22.04","macos-arm64":"macos-26","macos-desktop":"macos-26","windows-x64":"windows-2025","windows-desktop":"windows-2025"}')[matrix.label] }}
+          fromJSON('{"linux-x64":"ubuntu-22.04","linux-desktop":"ubuntu-22.04","macos-arm64":"macos-15","macos-desktop":"macos-15","windows-x64":"windows-2025","windows-desktop":"windows-2025"}')[matrix.label] }}
     timeout-minutes: 90
     env:
       # CI test binaries do not need source line tables; disabling debug info
