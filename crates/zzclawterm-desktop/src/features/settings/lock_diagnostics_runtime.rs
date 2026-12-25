@@ -63,6 +63,14 @@ impl ZzClawTermApp {
         } else {
             self.security.activate_screen_lock(String::new());
         }
+        // Native child surfaces and background panel clocks are independent of
+        // the GPUI lock overlay, so stop them explicitly before the root is
+        // replaced by the lock screen.
+        self.request_browser_surface_sync(window, true, cx);
+        self.sync_android_visibility(window, cx);
+        self.sync_remote_panel_demand(cx);
+        #[cfg(windows)]
+        self.hide_native_rdp_for_lock();
         self.sync_terminal_attention(window.is_window_active(), cx);
         self.shell.sync_window_attention(window, false, false);
         if self.commands.automation.window.is_open_or_pending() {
