@@ -29,6 +29,20 @@ use crate::networktools::status::TransferSnapshot;
 /// How long the runtime may take to cancel connection tasks on stop.
 const RUNTIME_SHUTDOWN: Duration = Duration::from_secs(2);
 
+/// How long a rejected authentication attempt is padded with before the reply.
+///
+/// russh defaults to one second for every rejection. That default is meant to
+/// slow down online password guessing, but it is also paid by the initial
+/// `none` probe every OpenSSH-style client sends, so a single connection that
+/// authenticates by password would idle for a full second. `max_auth_attempts`
+/// still bounds guessing, and the padding below keeps a deliberate floor
+/// without turning each connection into a one-second stall.
+const AUTH_REJECTION_TIME: Duration = Duration::from_millis(200);
+
+/// Padding for the very first rejection on a connection, which is normally the
+/// `none` probe rather than a real credential.
+const AUTH_REJECTION_TIME_INITIAL: Duration = Duration::from_millis(20);
+
 pub struct SshServer {
     stop: Arc<AtomicBool>,
     shutdown: tokio::sync::watch::Sender<bool>,
@@ -57,6 +71,12 @@ impl SshServer {
         }
         let root = resolve_root(&settings)?;
         let shell_dir = resolve_shell_dir(&settings, root.as_deref());
+        let root = root
+            .map(|path| {
+                cap_std::fs::Dir::open_ambient_dir(path, cap_std::ambient_authority()).map(Arc::new)
+            })
+            .transpose()
+            .map_err(NetworkToolError::Io)?;
         let host_key_path = if settings.host_key_path.trim().is_empty() {
             default_host_key_path()
         } else {
@@ -81,6 +101,8 @@ impl SshServer {
             keepalive_interval: (settings.keepalive_interval_secs > 0)
                 .then(|| Duration::from_secs(u64::from(settings.keepalive_interval_secs))),
             nodelay: true,
+            auth_rejection_time: AUTH_REJECTION_TIME,
+            auth_rejection_time_initial: Some(AUTH_REJECTION_TIME_INITIAL),
             ..Default::default()
         };
 

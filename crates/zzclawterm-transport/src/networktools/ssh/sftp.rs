@@ -1,15 +1,14 @@
 //! The `sftp` subsystem: a jailed, read-only-by-default file browser.
 //!
-//! Every path is resolved through the FTP path helpers, so the same jail rules
-//! apply: a request can never leave the configured root, not even through a
-//! symbolic link. Uploads, overwrites, directory creation and deletion all sit
-//! behind the same write switch, and every data path runs on the blocking pool
-//! instead of a runtime worker.
+//! Resolve paths relative to the listener's open root directory.
+mod jail;
+use cap_std::fs::{Dir, ReadDir};
+use jail::{attributes, leaf, open_file, parent, relative};
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
-use std::path::{Path, PathBuf};
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -36,7 +35,7 @@ static NEXT_TRANSFER_ID: AtomicU64 = AtomicU64::new(0);
 pub(super) struct SftpHandler {
     context: Arc<SshContext>,
     peer: String,
-    root: PathBuf,
+    root: Arc<Dir>,
     handles: HashMap<SftpHandle, Entry>,
     next_handle: u64,
 }
@@ -54,8 +53,16 @@ struct OpenFile {
     transfer: Option<ActiveTransfer>,
 }
 
+/// A directory being paged out to the client.
+///
+/// The walk is kept between requests instead of being completed up front, so the
+/// first `READDIR` reply waits for one page rather than for every entry in the
+/// directory.
 struct OpenDirectory {
-    pending: VecDeque<SftpFile>,
+    reader: Option<ReadDir>,
+    /// True once the walk reached its end, so a further `READDIR` is EOF instead
+    /// of a second pass over the directory.
+    exhausted: bool,
 }
 
 struct ActiveTransfer {
@@ -244,7 +251,7 @@ fn finish_file_transfer(
 
 impl SftpHandler {
     pub(super) fn new(context: Arc<SshContext>, peer: String) -> Self {
-        let root = context.root.clone().unwrap_or_else(|| PathBuf::from("/"));
+        let root = context.root.clone().expect("subsystem requires open root");
         Self {
             context,
             peer,
@@ -261,12 +268,22 @@ impl SftpHandler {
         key
     }
 
-    /// Resolve a virtual path for reading, honoring the jail root itself.
-    fn read_path(&self, virtual_path: &str) -> Result<PathBuf, SftpError> {
-        if virtual_path == path::ROOT {
-            return Ok(self.root.clone());
-        }
-        Ok(path::file(&self.root, virtual_path)?)
+    async fn rename_file(&mut self, from: String, to: String) -> Result<(), SftpError> {
+        let root = Arc::clone(&self.root);
+        let overwrite = self.context.settings.allow_overwrite;
+        tokio::task::spawn_blocking(move || jail::rename(&root, &from, &to, overwrite))
+            .await
+            .map_err(|error| SftpError::new(StatusCode::Failure, error.to_string()))?
+    }
+
+    /// Normalize a client-supplied path into the virtual tree.
+    ///
+    /// Clients send relative names as often as absolute ones: listing a folder
+    /// right after `realpath` commonly asks for `.`, and a fresh panel may ask
+    /// for `..`. Those names only mean something after normalization, and the
+    /// jail checks reject them verbatim.
+    fn virtual_path(&self, path: &SftpString) -> Result<String, SftpError> {
+        Ok(path::normalize(path::ROOT, &path_string(path))?)
     }
 
     fn write_allowed(&self) -> bool {
@@ -296,45 +313,24 @@ impl Handler for SftpHandler {
         pflags: OpenFlags,
         _attrs: FileAttributes,
     ) -> Result<Handle, Self::Error> {
-        let filename = path_string(&filename);
+        let filename = self.virtual_path(&filename)?;
         let writes = pflags.intersects(
             OpenFlags::WRITE | OpenFlags::CREATE | OpenFlags::TRUNCATE | OpenFlags::APPEND,
         );
-        if writes {
-            if !self.write_allowed() {
-                return Err(SftpError::denied());
-            }
-            // Resolving the target refuses a directory leaf and enforces the
-            // overwrite switch before a single byte is written.
-            let target =
-                path::rename_target(&self.root, &filename, self.context.settings.allow_overwrite)?;
-            let mut options = std::fs::OpenOptions::new();
-            options.write(true);
-            if pflags.contains(OpenFlags::CREATE) {
-                options.create(true);
-            }
-            if pflags.contains(OpenFlags::TRUNCATE) {
-                options.truncate(true);
-            }
-            if pflags.contains(OpenFlags::APPEND) {
-                options.append(true);
-            }
-            let file = options.open(&target).map_err(|error| io_error(&error))?;
-            let handle = self.insert_entry(Entry::File(OpenFile {
-                file,
-                virtual_path: filename,
-                writable: true,
-                transfer: None,
-            }));
-            return Ok(Handle { id, handle });
+        if writes && !self.write_allowed() {
+            return Err(SftpError::denied());
         }
-
-        let target = self.read_path(&filename)?;
-        let file = File::open(&target).map_err(|error| io_error(&error))?;
+        let file = open_file(
+            &self.root,
+            &filename,
+            pflags,
+            writes,
+            self.context.settings.allow_overwrite,
+        )?;
         let handle = self.insert_entry(Entry::File(OpenFile {
             file,
             virtual_path: filename,
-            writable: false,
+            writable: writes,
             transfer: None,
         }));
         Ok(Handle { id, handle })
@@ -458,31 +454,26 @@ impl Handler for SftpHandler {
     }
 
     async fn lstat(&mut self, id: u32, path: SftpString) -> Result<Attrs, Self::Error> {
-        let path = path_string(&path);
-        let target = if path == path::ROOT {
-            self.root.clone()
-        } else {
-            // The leaf is not resolved, so a link is reported as a link.
-            path::entry_path(&self.root, &path)?
-        };
-        let metadata = std::fs::symlink_metadata(&target).map_err(|error| io_error(&error))?;
+        let path = self.virtual_path(&path)?;
+        let metadata = self
+            .root
+            .symlink_metadata(relative(&path))
+            .map_err(|e| io_error(&e))?;
         Ok(Attrs {
             id,
-            attrs: FileAttributes::from(&metadata),
+            attrs: attributes(&metadata),
         })
     }
 
     async fn stat(&mut self, id: u32, path: SftpString) -> Result<Attrs, Self::Error> {
-        let path = path_string(&path);
-        let target = if path == path::ROOT {
-            self.root.clone()
-        } else {
-            path::entry_path(&self.root, &path)?
-        };
-        let metadata = std::fs::metadata(&target).map_err(|error| io_error(&error))?;
+        let path = self.virtual_path(&path)?;
+        let metadata = self
+            .root
+            .metadata(relative(&path))
+            .map_err(|e| io_error(&e))?;
         Ok(Attrs {
             id,
-            attrs: FileAttributes::from(&metadata),
+            attrs: attributes(&metadata),
         })
     }
 
@@ -506,8 +497,14 @@ impl Handler for SftpHandler {
         if !self.write_allowed() {
             return Err(SftpError::denied());
         }
-        let path = path_string(&path);
-        let target = path::entry_path(&self.root, &path)?;
+        let path = self.virtual_path(&path)?;
+        let target = open_file(
+            &self.root,
+            &path,
+            OpenFlags::WRITE,
+            true,
+            self.context.settings.allow_overwrite,
+        )?;
         apply_attributes(&target, &attrs)?;
         Ok(ok_status(id))
     }
@@ -524,25 +521,22 @@ impl Handler for SftpHandler {
         let Some(Entry::File(file)) = self.handles.get(&handle) else {
             return Err(SftpError::unknown_handle());
         };
-        if let Some(size) = attrs.size {
-            file.file.set_len(size).map_err(|error| io_error(&error))?;
+        if !file.writable {
+            return Err(SftpError::denied());
         }
-        apply_permissions(&file.file, &attrs)?;
+        apply_attributes(&file.file, &attrs)?;
         Ok(ok_status(id))
     }
 
     async fn opendir(&mut self, id: u32, path: SftpString) -> Result<Handle, Self::Error> {
-        let path = path_string(&path);
-        let directory = if path == path::ROOT {
-            self.root.clone()
-        } else {
-            path::directory(&self.root, &path)?
-        };
-        let entries = tokio::task::spawn_blocking(move || read_directory(&directory))
-            .await
-            .map_err(|error| SftpError::new(StatusCode::Failure, error.to_string()))??;
+        let path = self.virtual_path(&path)?;
+        let reader = self
+            .root
+            .read_dir(relative(&path))
+            .map_err(|e| io_error(&e))?;
         let handle = self.insert_entry(Entry::Directory(OpenDirectory {
-            pending: entries.into(),
+            reader: Some(reader),
+            exhausted: false,
         }));
         Ok(Handle { id, handle })
     }
@@ -551,11 +545,19 @@ impl Handler for SftpHandler {
         let Some(Entry::Directory(directory)) = self.handles.get_mut(&handle) else {
             return Err(SftpError::unknown_handle());
         };
-        if directory.pending.is_empty() {
+        if directory.exhausted {
             return Err(SftpError::new(StatusCode::Eof, "end of directory"));
         }
-        let take = directory.pending.len().min(READDIR_PAGE);
-        let files: Vec<SftpFile> = directory.pending.drain(..take).collect();
+        let reader = directory
+            .reader
+            .take()
+            .ok_or_else(SftpError::unknown_handle)?;
+        let (files, reader) = directory_page(reader).await?;
+        directory.exhausted = reader.is_none();
+        directory.reader = reader;
+        if files.is_empty() {
+            return Err(SftpError::new(StatusCode::Eof, "end of directory"));
+        }
         Ok(Name { id, files })
     }
 
@@ -563,11 +565,10 @@ impl Handler for SftpHandler {
         if !self.write_allowed() {
             return Err(SftpError::denied());
         }
-        let filename = path_string(&filename);
-        let target = path::existing_file(&self.root, &filename)?;
-        tokio::fs::remove_file(&target)
-            .await
-            .map_err(|error| io_error(&error))?;
+        let filename = self.virtual_path(&filename)?;
+        self.root
+            .remove_file(leaf(&filename)?)
+            .map_err(|e| io_error(&e))?;
         Ok(ok_status(id))
     }
 
@@ -580,12 +581,25 @@ impl Handler for SftpHandler {
         if !self.write_allowed() {
             return Err(SftpError::denied());
         }
-        let path = path_string(&path);
-        let target = path::entry_path(&self.root, &path)?;
-        tokio::fs::create_dir(&target)
-            .await
-            .map_err(|error| io_error(&error))?;
-        apply_directory_permissions(&target, &attrs)?;
+        let path = self.virtual_path(&path)?;
+        #[cfg(unix)]
+        {
+            use cap_std::fs::{DirBuilder, DirBuilderExt};
+            let mut builder = DirBuilder::new();
+            if let Some(mode) = attrs.permissions {
+                builder.mode(mode & 0o777);
+            }
+            self.root
+                .create_dir_with(leaf(&path)?, &builder)
+                .map_err(|e| io_error(&e))?;
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = attrs;
+            self.root
+                .create_dir(leaf(&path)?)
+                .map_err(|e| io_error(&e))?;
+        }
         Ok(ok_status(id))
     }
 
@@ -593,26 +607,23 @@ impl Handler for SftpHandler {
         if !self.write_allowed() {
             return Err(SftpError::denied());
         }
-        let path = path_string(&path);
-        let target = path::directory(&self.root, &path)?;
-        if target == self.root {
-            return Err(SftpError::denied());
-        }
-        tokio::fs::remove_dir(&target)
-            .await
-            .map_err(|error| io_error(&error))?;
+        let path = self.virtual_path(&path)?;
+        self.root
+            .remove_dir(leaf(&path)?)
+            .map_err(|e| io_error(&e))?;
         Ok(ok_status(id))
     }
 
     async fn realpath(&mut self, id: u32, path: SftpString) -> Result<Name, Self::Error> {
-        let path = path_string(&path);
-        let normalized = path::normalize(path::ROOT, &path)?;
-        if normalized != path::ROOT {
-            path::entry_path(&self.root, &normalized)?;
+        let path = self.virtual_path(&path)?;
+        if path != path::ROOT {
+            self.root
+                .open_dir(parent(leaf(&path)?))
+                .map_err(|e| io_error(&e))?;
         }
         Ok(Name {
             id,
-            files: vec![SftpFile::dummy(normalized)],
+            files: vec![SftpFile::dummy(path)],
         })
     }
 
@@ -625,25 +636,22 @@ impl Handler for SftpHandler {
         if !self.write_allowed() {
             return Err(SftpError::denied());
         }
-        let oldpath = path_string(&oldpath);
-        let newpath = path_string(&newpath);
-        let overwrite = self.context.settings.allow_overwrite;
-        let from = path::existing_file(&self.root, &oldpath)?;
-        let to = path::rename_target(&self.root, &newpath, overwrite)?;
-        tokio::task::spawn_blocking(move || path::commit_rename(&from, &to, overwrite))
-            .await
-            .map_err(|error| SftpError::new(StatusCode::Failure, error.to_string()))??;
+        let oldpath = self.virtual_path(&oldpath)?;
+        let newpath = self.virtual_path(&newpath)?;
+        self.rename_file(oldpath, newpath).await?;
         Ok(ok_status(id))
     }
 
     async fn readlink(&mut self, id: u32, path: SftpString) -> Result<Name, Self::Error> {
-        let path = path_string(&path);
-        let target = path::entry_path(&self.root, &path)?;
-        let resolved = std::fs::canonicalize(&target).map_err(|error| io_error(&error))?;
-        path::ensure_inside(&self.root, &resolved)?;
+        let path = self.virtual_path(&path)?;
+        let path = self
+            .root
+            .canonicalize(leaf(&path)?)
+            .map_err(|e| io_error(&e))?;
+        let resolved = format!("/{}", path.to_string_lossy().replace('\\', "/"));
         Ok(Name {
             id,
-            files: vec![SftpFile::dummy(resolved.to_string_lossy().to_string())],
+            files: vec![SftpFile::dummy(resolved)],
         })
     }
 
@@ -663,11 +671,11 @@ impl Handler for SftpHandler {
                     .ok_or_else(|| SftpError::new(StatusCode::BadMessage, "malformed rename"))?;
                 let to = take_string(&data, &mut offset)
                     .ok_or_else(|| SftpError::new(StatusCode::BadMessage, "malformed rename"))?;
-                let from = path::existing_file(&self.root, &from)?;
-                let to = path::rename_target(&self.root, &to, true)?;
-                tokio::task::spawn_blocking(move || path::commit_rename(&from, &to, true))
-                    .await
-                    .map_err(|error| SftpError::new(StatusCode::Failure, error.to_string()))??;
+                self.rename_file(
+                    path::normalize(path::ROOT, &from)?,
+                    path::normalize(path::ROOT, &to)?,
+                )
+                .await?;
                 Ok(Packet::status(id, StatusCode::Ok, "OK", "en-US"))
             }
             "fsync@openssh.com" => {
@@ -690,49 +698,42 @@ impl Handler for SftpHandler {
     }
 }
 
-fn read_directory(directory: &Path) -> Result<Vec<SftpFile>, SftpError> {
-    let mut files = Vec::new();
-    let entries = std::fs::read_dir(directory).map_err(|error| io_error(&error))?;
-    for entry in entries {
-        let entry = entry.map_err(|error| io_error(&error))?;
-        let name = entry.file_name().to_string_lossy().to_string();
-        let metadata = std::fs::symlink_metadata(entry.path()).map_err(|error| io_error(&error))?;
-        files.push(SftpFile::new(name, FileAttributes::from(&metadata)));
-    }
-    Ok(files)
+/// Read one page of a directory walk on the blocking pool.
+///
+/// The walk itself is threaded through the call so a large directory costs one
+/// page of system calls per request instead of one full scan at `OPENDIR`.
+async fn directory_page(
+    mut reader: ReadDir,
+) -> Result<(Vec<SftpFile>, Option<ReadDir>), SftpError> {
+    tokio::task::spawn_blocking(move || {
+        let mut files = Vec::with_capacity(READDIR_PAGE);
+        while files.len() < READDIR_PAGE {
+            let Some(entry) = reader.next() else {
+                return Ok((files, None));
+            };
+            let entry = entry.map_err(|error| io_error(&error))?;
+            let name = entry.file_name().to_string_lossy().to_string();
+            files.push(SftpFile::new(
+                name,
+                attributes(&entry.metadata().map_err(|e| io_error(&e))?),
+            ));
+        }
+        Ok((files, Some(reader)))
+    })
+    .await
+    .map_err(|error| SftpError::new(StatusCode::Failure, error.to_string()))?
 }
 
-fn apply_attributes(target: &Path, attrs: &FileAttributes) -> Result<(), SftpError> {
-    let file = std::fs::OpenOptions::new()
-        .write(true)
-        .open(target)
-        .map_err(|error| io_error(&error))?;
+fn apply_attributes(file: &File, attrs: &FileAttributes) -> Result<(), SftpError> {
     if let Some(size) = attrs.size {
         file.set_len(size).map_err(|error| io_error(&error))?;
     }
-    apply_permissions(&file, attrs)
-}
 
-fn apply_directory_permissions(target: &Path, attrs: &FileAttributes) -> Result<(), SftpError> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;
         if let Some(mode) = attrs.permissions {
-            std::fs::set_permissions(target, std::fs::Permissions::from_mode(mode))
-                .map_err(|error| io_error(&error))?;
-        }
-    }
-    #[cfg(not(unix))]
-    let _ = (target, attrs);
-    Ok(())
-}
-
-fn apply_permissions(file: &File, attrs: &FileAttributes) -> Result<(), SftpError> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt as _;
-        if let Some(mode) = attrs.permissions {
-            file.set_permissions(std::fs::Permissions::from_mode(mode))
+            file.set_permissions(std::fs::Permissions::from_mode(mode & 0o777))
                 .map_err(|error| io_error(&error))?;
         }
     }
