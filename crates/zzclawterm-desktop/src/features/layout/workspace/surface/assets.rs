@@ -382,7 +382,6 @@ impl ZzClawTermApp {
     ) -> gpui::Stateful<gpui::Div> {
         let menu_id = connection_id.to_string();
         let connect_id = connection_id.to_string();
-        let select_id = connection_id.to_string();
         let hover_id = connection_id.to_string();
         let selector = format!("asset-{view}-{connection_id}");
         div()
@@ -407,25 +406,19 @@ impl ZzClawTermApp {
                         }
                         _ => return,
                     };
+                    cx.stop_propagation();
                     if clicks == 2 {
-                        cx.stop_propagation();
                         this.start_saved_connections_by_ids(
                             std::slice::from_ref(&connect_id),
                             window,
                             cx,
                         );
-                        return;
                     }
-                    cx.stop_propagation();
-                    let modifiers = event.modifiers();
-                    let additive = modifiers.control || modifiers.platform;
-                    this.apply_asset_selection_click(&select_id, additive, modifiers.shift, cx);
                 }),
             )
     }
 
-    /// A row/card leading checkbox. Its own mouse-down is swallowed so the
-    /// surrounding row click handler cannot turn the toggle into a selection.
+    /// Keep checkbox clicks isolated from the item’s double-click action.
     fn asset_select_checkbox(
         &self,
         connection_id: &str,
@@ -448,9 +441,21 @@ impl ZzClawTermApp {
             .child(
                 ZzClawCheckbox::new(id)
                     .checked(checked)
-                    .on_click(cx.listener(move |this, _: &bool, _, cx| {
+                    .on_click(cx.listener(move |this, _: &bool, window, cx| {
                         cx.stop_propagation();
-                        this.toggle_asset_selection(&target, cx);
+                        let modifiers = window.modifiers();
+                        if modifiers.shift {
+                            let additive = modifiers.control || modifiers.platform;
+                            let records = this.start_workspace.visible_records().to_vec();
+                            if this
+                                .start_workspace
+                                .select_asset_range(&records, &target, additive)
+                            {
+                                cx.notify();
+                            }
+                        } else {
+                            this.toggle_asset_selection(&target, cx);
+                        }
                     })),
             )
             .into_any_element()
@@ -501,27 +506,6 @@ impl ZzClawTermApp {
                 })),
             )
             .into_any_element()
-    }
-
-    pub(in crate::features) fn apply_asset_selection_click(
-        &mut self,
-        connection_id: &str,
-        additive: bool,
-        range: bool,
-        cx: &mut Context<Self>,
-    ) {
-        let records = self.start_workspace.visible_records().to_vec();
-        let changed = if range {
-            self.start_workspace
-                .select_asset_range(&records, connection_id, additive)
-        } else if additive {
-            self.start_workspace.toggle_asset_selection(connection_id)
-        } else {
-            self.start_workspace.select_asset_only(connection_id)
-        };
-        if changed {
-            cx.notify();
-        }
     }
 
     pub(in crate::features) fn toggle_asset_selection(
