@@ -100,13 +100,63 @@ pub(crate) fn reveal(window: &mut Window, concealment: WindowConcealment) -> boo
     }
 }
 
+/// Re-enable a lock host after a native child window was concealed. Windows
+/// disables an owner while a modal child is open; the child is no longer able
+/// to receive input once hidden, so the lock host must be made interactive.
+/// The return value records the state that existed before this call.
+pub(crate) fn enable_window(window: &Window) -> Option<bool> {
+    #[cfg(windows)]
+    {
+        return windows::enable_window(window);
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        None
+    }
+}
+
+/// Restore a disabled owner after unlocking when its native modal child is
+/// still present.
+pub(crate) fn disable_window(window: &Window) -> bool {
+    #[cfg(windows)]
+    {
+        return windows::disable_window(window);
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        false
+    }
+}
+
+/// Check whether the lock host still owns a visible native popup. A popup can
+/// close while the lock is active; in that case the owner must stay enabled
+/// after unlock instead of being disabled again with no dialog above it.
+pub(crate) fn owned_popup_is_visible(window: &Window) -> bool {
+    #[cfg(windows)]
+    {
+        return windows::owned_popup_is_visible(window);
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        false
+    }
+}
+
 #[cfg(windows)]
 mod windows {
     use gpui::Window;
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, IsWindowEnabled};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        IsIconic, IsWindowVisible, SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow,
+        GW_ENABLEDPOPUP, GetWindow, IsIconic, IsWindowVisible, SW_HIDE, SW_SHOWNOACTIVATE,
+        ShowWindow,
     };
 
     fn hwnd(window: &Window) -> Option<HWND> {
@@ -149,6 +199,29 @@ mod windows {
         // Do not steal focus from the window that contains the unlock form.
         unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
         unsafe { IsWindowVisible(hwnd) != 0 }
+    }
+
+    pub(super) fn enable_window(window: &Window) -> Option<bool> {
+        let hwnd = hwnd(window)?;
+        let was_enabled = unsafe { IsWindowEnabled(hwnd) != 0 };
+        unsafe { EnableWindow(hwnd, 1) };
+        Some(was_enabled)
+    }
+
+    pub(super) fn disable_window(window: &Window) -> bool {
+        let Some(hwnd) = hwnd(window) else {
+            return false;
+        };
+        unsafe { EnableWindow(hwnd, 0) };
+        true
+    }
+
+    pub(super) fn owned_popup_is_visible(window: &Window) -> bool {
+        let Some(hwnd) = hwnd(window) else {
+            return false;
+        };
+        let popup = unsafe { GetWindow(hwnd, GW_ENABLEDPOPUP) };
+        !popup.is_null() && popup != hwnd && unsafe { IsWindowVisible(popup) != 0 }
     }
 }
 

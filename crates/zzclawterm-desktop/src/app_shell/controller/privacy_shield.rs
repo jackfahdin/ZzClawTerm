@@ -12,6 +12,7 @@ struct ConcealedWindow {
 #[derive(Default)]
 pub(crate) struct PrivacyShield {
     host: Option<AnyWindowHandle>,
+    host_was_disabled: bool,
     concealed: Vec<ConcealedWindow>,
 }
 
@@ -63,6 +64,7 @@ impl PrivacyShield {
             }
             self.conceal(handle, cx);
         }
+        self.ensure_host_interactive(cx);
     }
 
     pub(crate) fn conceal_new_window(&mut self, handle: AnyWindowHandle, cx: &mut App) {
@@ -73,6 +75,18 @@ impl PrivacyShield {
             return;
         }
         self.conceal(handle, cx);
+        self.ensure_host_interactive(cx);
+    }
+
+    fn ensure_host_interactive(&mut self, cx: &mut App) {
+        let Some(host) = self.host else {
+            return;
+        };
+        self.host_was_disabled |= host
+            .update(cx, |_, window, _| {
+                privacy_lock::enable_window(window).is_some_and(|enabled| !enabled)
+            })
+            .unwrap_or(false);
     }
 
     fn conceal(&mut self, handle: AnyWindowHandle, cx: &mut App) {
@@ -91,7 +105,8 @@ impl PrivacyShield {
     }
 
     pub(crate) fn release(&mut self, cx: &mut App) {
-        self.host = None;
+        let host = self.host.take();
+        let host_was_disabled = std::mem::take(&mut self.host_was_disabled);
         for window in std::mem::take(&mut self.concealed).into_iter().rev() {
             let concealment = window.concealment;
             let restored = window
@@ -100,6 +115,16 @@ impl PrivacyShield {
                 .unwrap_or(false);
             if !restored {
                 tracing::debug!("a locked window was closed or could not be restored");
+            }
+        }
+        if host_was_disabled && let Some(host) = host {
+            let still_modal = host
+                .update(cx, |_, window, _| {
+                    privacy_lock::owned_popup_is_visible(window)
+                })
+                .unwrap_or(false);
+            if still_modal {
+                let _ = host.update(cx, |_, window, _| privacy_lock::disable_window(window));
             }
         }
     }
