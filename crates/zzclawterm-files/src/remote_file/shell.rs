@@ -6,6 +6,11 @@ use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 const REMOTE_FILE_COMMAND_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// 远端服务器拒绝了当前 Shell exec 通道。
+#[derive(Debug, thiserror::Error)]
+#[error("remote server refused the command channel")]
+pub(super) struct CommandChannelRefused;
+
 pub(super) mod metadata;
 mod transfer;
 
@@ -14,6 +19,8 @@ pub(super) struct ShellOutput {
     pub(super) stdout: Vec<u8>,
     pub(super) stderr: Vec<u8>,
     pub(super) exit_status: Option<u32>,
+    /// 服务器以失败响应拒绝了 exec 请求。
+    pub(super) request_refused: bool,
 }
 
 #[derive(Clone)]
@@ -87,6 +94,9 @@ impl ShellRemote {
                         if !apply_channel_message(&mut output, &mut eof, message) {
                             break;
                         }
+                    }
+                    if output.request_refused {
+                        return Err(CommandChannelRefused.into());
                     }
                     Ok((output, complete))
                 }
@@ -211,26 +221,34 @@ async fn send_stdin_and_collect(
     let mut stderr = Vec::new();
     let mut exit_status = None;
     let mut eof_received = false;
+    let mut request_refused = false;
     loop {
         let message = channel.wait().await;
         let mut output = ShellOutput {
             stdout,
             stderr,
             exit_status,
+            request_refused,
         };
         let keep_collecting = apply_channel_message(&mut output, &mut eof_received, message);
         stdout = output.stdout;
         stderr = output.stderr;
         exit_status = output.exit_status;
+        request_refused = output.request_refused;
         if !keep_collecting {
             break;
         }
     }
     let _ = channel.close().await;
+    if request_refused {
+        // 拒绝是最终响应，不能复用这个通道继续等待。
+        return Err(CommandChannelRefused.into());
+    }
     Ok(ShellOutput {
         stdout,
         stderr,
         exit_status,
+        request_refused,
     })
 }
 
@@ -255,6 +273,12 @@ fn apply_channel_message(
             if output.exit_status.is_some() {
                 return false;
             }
+        }
+        // exec 请求的拒绝会先于 EOF 到达。没有 Shell 的文件服务器通常
+        // 会保持会话打开，继续等待 EOF 会一直拖到操作超时。
+        Some(ChannelMsg::Failure) => {
+            output.request_refused = true;
+            return false;
         }
         Some(ChannelMsg::Close) | None => return false,
         Some(_) => {}
@@ -340,5 +364,18 @@ mod tests {
             Some(ChannelMsg::ExitStatus { exit_status: 0 })
         ));
         assert_eq!(output.exit_status, Some(0));
+    }
+
+    #[test]
+    fn stops_collecting_when_exec_channel_is_refused() {
+        let mut output = ShellOutput::default();
+        let mut eof_received = false;
+
+        assert!(!apply_channel_message(
+            &mut output,
+            &mut eof_received,
+            Some(ChannelMsg::Failure)
+        ));
+        assert!(output.request_refused);
     }
 }

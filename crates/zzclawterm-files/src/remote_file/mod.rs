@@ -643,8 +643,13 @@ impl RemoteFileService {
                 }
             };
         }
-        let output = self.shell(backend).exec_ok("printf '%s' \"$HOME\"", None)?;
-        Ok(String::from_utf8(output)?.trim().to_string())
+        match self.shell(backend).exec_ok("printf '%s' \"$HOME\"", None) {
+            Ok(output) => Ok(String::from_utf8(output)?.trim().to_string()),
+            // 仅支持文件通道的 SSH 服务器没有 Shell，但 SFTP 根目录仍然
+            // 是一个可用的起点。
+            Err(error) if error.is::<shell::CommandChannelRefused>() => Ok("/".to_string()),
+            Err(error) => Err(error),
+        }
     }
 
     pub fn list_dir(&self, path: impl AsRef<str>) -> anyhow::Result<Vec<SftpFileEntry>> {
