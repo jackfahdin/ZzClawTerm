@@ -1369,7 +1369,7 @@ pub(super) const DEFINITIONS: &[Definition] = &[
         description: None,
         parent: "__page__",
         anchor: None,
-        aliases: "logo icon dock taskbar 图标 配色",
+        aliases: "logo icon dock taskbar black gold 图标 配色 黑金",
     },
     Definition {
         tab: SettingsTab::Appearance,
