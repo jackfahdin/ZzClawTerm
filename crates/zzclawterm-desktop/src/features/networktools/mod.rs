@@ -15,6 +15,7 @@ mod panel;
 mod ping;
 mod port_scan;
 mod save;
+mod ssh;
 mod state;
 mod tftp;
 mod window;
@@ -70,6 +71,13 @@ macro_rules! networktools_log {
             NetworkToolKind::Http => {
                 tracing::event!(
                     target: "zzclawterm::networktools::http",
+                    $level,
+                    $($fields)*
+                )
+            }
+            NetworkToolKind::Ssh => {
+                tracing::event!(
+                    target: "zzclawterm::networktools::ssh",
                     $level,
                     $($fields)*
                 )
@@ -554,6 +562,23 @@ impl ZzClawTermApp {
                     "service failed"
                 );
             }
+            NetworkToolEvent::HostKey {
+                kind,
+                generation,
+                fingerprint,
+            } => {
+                if current {
+                    self.networktools
+                        .set_host_key_fingerprint(kind, fingerprint.clone());
+                }
+                networktools_log!(
+                    kind,
+                    tracing::Level::INFO,
+                    service = kind.log_name(),
+                    generation,
+                    "host key ready"
+                );
+            }
         }
         current
     }
@@ -568,6 +593,7 @@ impl ZzClawTermApp {
             NetworkToolKind::Tftp => self.tftp_config_window_view(cx),
             NetworkToolKind::Ftp => self.ftp_config_window_view(cx),
             NetworkToolKind::Http => self.http_config_window_view(cx),
+            NetworkToolKind::Ssh => self.ssh_config_window_view(cx),
         }
     }
 
@@ -581,6 +607,7 @@ impl ZzClawTermApp {
             NetworkToolKind::Tftp => self.save_tftp_config(cx),
             NetworkToolKind::Ftp => self.save_ftp_config(cx),
             NetworkToolKind::Http => self.save_http_config(cx),
+            NetworkToolKind::Ssh => self.save_ssh_config(cx),
         }
     }
 }
@@ -637,6 +664,17 @@ impl ZzClawTermApp {
             && let Some(directory) = default_networktools_share_dir()
         {
             settings.tftp.root_dir = directory.display().to_string();
+        }
+        // Keep the generated SSH host key in the application configuration
+        // directory so it remains stable across listener restarts.
+        if settings.ssh.host_key_path.trim().is_empty() {
+            settings.ssh.host_key_path = self
+                .runtime
+                .config_dir()
+                .join("networktools")
+                .join("ssh_host_ed25519")
+                .display()
+                .to_string();
         }
         settings
     }

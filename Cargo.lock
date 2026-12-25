@@ -16679,6 +16679,7 @@ dependencies = [
  "rand 0.10.3",
  "regex",
  "russh",
+ "russh-sftp",
  "rustls",
  "rustls-native-certs",
  "serde",
