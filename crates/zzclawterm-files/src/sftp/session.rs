@@ -8,11 +8,54 @@ use zzclawterm_transport::ssh_channel::SshChannelConnection;
 use zzclawterm_transport::ssh_execution::sudo::{SudoError, open_sudo_exec};
 use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
+/// Reuse one authenticated SSH connection for dedicated SFTP channels.
+#[derive(Clone, Default)]
+pub(super) struct DedicatedConnectionCache {
+    owner: Arc<Mutex<Option<Arc<SshChannelConnection>>>>,
+}
+
+impl DedicatedConnectionCache {
+    fn cached(&self) -> Option<Arc<SshChannelConnection>> {
+        self.owner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .as_ref()
+            .map(Arc::clone)
+    }
+
+    fn store(&self, owner: &Arc<SshChannelConnection>) {
+        *self
+            .owner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(Arc::clone(owner));
+    }
+
+    fn discard(&self, stale: &Arc<SshChannelConnection>) {
+        let mut cached = self
+            .owner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if cached
+            .as_ref()
+            .is_some_and(|owner| Arc::ptr_eq(owner, stale))
+        {
+            *cached = None;
+        }
+    }
+}
+
+impl std::fmt::Debug for DedicatedConnectionCache {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("DedicatedConnectionCache")
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct SftpSessionFactory {
     pub(super) config: SshSessionConfig,
     pub(super) multiplex: Option<SshMultiplexHandle>,
     pub(super) sudo: Option<SftpSudoLease>,
+    pub(super) dedicated: Option<DedicatedConnectionCache>,
 }
 
 impl SftpSessionFactory {
@@ -20,11 +63,31 @@ impl SftpSessionFactory {
         config: SshSessionConfig,
         multiplex: Option<SshMultiplexHandle>,
         sudo: Option<SftpSudoLease>,
+        dedicated: Option<DedicatedConnectionCache>,
     ) -> Self {
         Self {
             config,
             multiplex,
             sudo,
+            dedicated,
+        }
+    }
+
+    async fn dedicated_owner(&self) -> anyhow::Result<Option<Arc<SshChannelConnection>>> {
+        let Some(cache) = &self.dedicated else {
+            return Ok(None);
+        };
+        if let Some(owner) = cache.cached() {
+            return Ok(Some(owner));
+        }
+        let owner = Arc::new(SshChannelConnection::connect(&self.config, None).await?);
+        cache.store(&owner);
+        Ok(Some(owner))
+    }
+
+    fn discard_dedicated_owner(&self, stale: &Arc<SshChannelConnection>) {
+        if let Some(cache) = &self.dedicated {
+            cache.discard(stale);
         }
     }
 
@@ -105,36 +168,73 @@ impl SftpSessionFactory {
             };
             (sftp, OpenSftpConnection::Multiplex)
         } else {
-            let owner =
-                SshChannelConnection::connect(&self.config, self.multiplex.as_ref()).await?;
-            let channel = open_sftp_channel(&owner, self.config.sftp.compatibility_mode).await?;
-            if channel.request_subsystem(true, "sftp").await.is_err() {
-                drop(channel.into_stream());
-                let _ = owner.close("SFTP startup failed").await;
-                anyhow::bail!("failed to start SFTP subsystem");
-            }
-            let result = tokio::time::timeout(
-                Duration::from_secs(30),
-                SftpSession::new_with_config(channel.into_stream(), config),
-            )
-            .await;
-            let sftp = match result {
-                Ok(Ok(sftp)) => sftp,
-                failure => {
-                    let _ = owner.close("SFTP initialization failed").await;
-                    return match failure {
-                        Err(_) => Err(anyhow::anyhow!("SFTP initialization timed out")),
-                        Ok(Err(error)) => Err(error.into()),
-                        Ok(Ok(_)) => unreachable!(),
+            // Reuse a cached authenticated connection when available. If the
+            // cached peer refuses a channel, discard it and retry once with a
+            // fresh connection before returning the failure.
+            let mut attempt = 0;
+            loop {
+                attempt += 1;
+                let shared = self.dedicated_owner().await?;
+                let owner = match &shared {
+                    Some(owner) => Arc::clone(owner),
+                    None => Arc::new(
+                        SshChannelConnection::connect(&self.config, self.multiplex.as_ref())
+                            .await?,
+                    ),
+                };
+                let channel =
+                    match open_sftp_channel(&owner, self.config.sftp.compatibility_mode).await {
+                        Ok(channel) => channel,
+                        Err(error) => {
+                            let Some(cached) = &shared else {
+                                return Err(error);
+                            };
+                            self.discard_dedicated_owner(cached);
+                            if attempt >= 2 {
+                                return Err(error);
+                            }
+                            continue;
+                        }
                     };
+                if channel.request_subsystem(true, "sftp").await.is_err() {
+                    drop(channel.into_stream());
+                    if let Some(cached) = &shared {
+                        self.discard_dedicated_owner(cached);
+                    } else {
+                        let _ = owner.close("SFTP startup failed").await;
+                    }
+                    if attempt >= 2 {
+                        anyhow::bail!("failed to start SFTP subsystem");
+                    }
+                    continue;
                 }
-            };
-            let connection = if self.multiplex.is_some() {
-                OpenSftpConnection::Multiplex
-            } else {
-                OpenSftpConnection::Dedicated(owner)
-            };
-            (sftp, connection)
+                let result = tokio::time::timeout(
+                    Duration::from_secs(30),
+                    SftpSession::new_with_config(channel.into_stream(), config.clone()),
+                )
+                .await;
+                let sftp = match result {
+                    Ok(Ok(sftp)) => sftp,
+                    failure => {
+                        if let Some(cached) = &shared {
+                            self.discard_dedicated_owner(cached);
+                        } else {
+                            let _ = owner.close("SFTP initialization failed").await;
+                        }
+                        return match failure {
+                            Err(_) => Err(anyhow::anyhow!("SFTP initialization timed out")),
+                            Ok(Err(error)) => Err(error.into()),
+                            Ok(Ok(_)) => unreachable!(),
+                        };
+                    }
+                };
+                let connection = match (&shared, self.multiplex.is_some()) {
+                    (Some(owner), _) => OpenSftpConnection::Shared(Arc::clone(owner)),
+                    (None, true) => OpenSftpConnection::Multiplex,
+                    (None, false) => OpenSftpConnection::Dedicated(owner),
+                };
+                break (sftp, connection);
+            }
         };
         let session = OpenSftpSession {
             sftp: Arc::new(sftp),
