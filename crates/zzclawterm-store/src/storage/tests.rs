@@ -4303,18 +4303,23 @@ fn interaction_toggles_legacy_defaults_and_round_trip_preserve_unknown_settings(
     let mut settings = store.load_app_settings_summary().unwrap();
     assert!(settings.interaction_free_type_enabled);
     assert!(settings.interaction_copy_success_notification);
-    for enabled in [false, true] {
-        settings.interaction_free_type_enabled = enabled;
-        settings.interaction_copy_success_notification = !enabled;
+    assert!(settings.interaction_allow_osc52_clipboard_write);
+    for (free_type, osc52) in [(true, false), (false, true)] {
+        settings.interaction_free_type_enabled = free_type;
+        settings.interaction_allow_osc52_clipboard_write = osc52;
+        settings.interaction_copy_success_notification = !free_type;
         let saved = store.save_interaction_settings(&settings).unwrap();
-        assert_eq!(saved.interaction_free_type_enabled, enabled);
-        assert_eq!(saved.interaction_copy_success_notification, !enabled);
+        assert_eq!(saved.interaction_free_type_enabled, free_type);
+        assert_eq!(saved.interaction_allow_osc52_clipboard_write, osc52);
+        assert_eq!(saved.interaction_copy_success_notification, !free_type);
         let reloaded = store.load_app_settings_summary().unwrap();
-        assert_eq!(reloaded.interaction_free_type_enabled, enabled);
-        assert_eq!(reloaded.interaction_copy_success_notification, !enabled);
+        assert_eq!(reloaded.interaction_free_type_enabled, free_type);
+        assert_eq!(reloaded.interaction_allow_osc52_clipboard_write, osc52);
+        assert_eq!(reloaded.interaction_copy_success_notification, !free_type);
         let raw = store.load_settings_value().unwrap();
-        assert_eq!(raw["interaction"]["free_type_enabled"], enabled);
-        assert_eq!(raw["interaction"]["copy_success_notification"], !enabled);
+        assert_eq!(raw["interaction"]["free_type_enabled"], free_type);
+        assert_eq!(raw["interaction"]["allow_osc52_clipboard_write"], osc52);
+        assert_eq!(raw["interaction"]["copy_success_notification"], !free_type);
         assert_eq!(raw["interaction"]["future_option"]["enabled"], true);
         assert_eq!(raw["future_section"]["value"], 42);
     }
