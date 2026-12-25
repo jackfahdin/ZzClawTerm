@@ -187,6 +187,9 @@ impl ZzClawTermApp {
                         SessionLaunchConfig::Ssh(config) => {
                             Some((config.host.as_str(), config.port))
                         }
+                        SessionLaunchConfig::Sftp(config) => {
+                            Some((config.ssh.host.as_str(), config.ssh.port))
+                        }
                         SessionLaunchConfig::Telnet(config) => {
                             Some((config.host.as_str(), config.port))
                         }

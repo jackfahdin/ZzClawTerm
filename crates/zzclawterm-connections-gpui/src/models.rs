@@ -12,15 +12,28 @@ pub enum ConnectionKindTab {
     Spice,
     Adb,
     Ftp,
+    Sftp,
     Browser,
 }
 
 impl ConnectionKindTab {
     pub fn is_ssh_backed(self) -> bool {
-        matches!(self, Self::Ssh | Self::Mosh | Self::Et)
+        matches!(self, Self::Ssh | Self::Mosh | Self::Et | Self::Sftp)
     }
-    pub const ALL: [Self; 12] = [
+
+    pub fn uses_account_identity(self) -> bool {
+        matches!(
+            self,
+            Self::Et | Self::Mosh | Self::Ssh | Self::Telnet | Self::Ftp | Self::Sftp
+        )
+    }
+
+    pub fn uses_saved_password_only(self) -> bool {
+        matches!(self, Self::Rdp | Self::Vnc | Self::Spice | Self::Browser)
+    }
+    pub const ALL: [Self; 13] = [
         Self::Ssh,
+        Self::Sftp,
         Self::Mosh,
         Self::Et,
         Self::Local,
@@ -47,6 +60,7 @@ impl ConnectionKindTab {
             Self::Spice => "spice",
             Self::Adb => "adb",
             Self::Ftp => "ftp",
+            Self::Sftp => "sftp",
             Self::Browser => "browser",
         }
     }
@@ -105,6 +119,7 @@ impl ConnectionKindTab {
             Self::Spice => "SPICE",
             Self::Adb => "ADB",
             Self::Ftp => "FTP",
+            Self::Sftp => "SFTP",
             Self::Browser => "Browser",
         }
     }
@@ -126,6 +141,7 @@ impl ConnectionKindTab {
             zzclawterm_core::ConnectionType::Spice { .. } => Self::Spice,
             zzclawterm_core::ConnectionType::Adb { .. } => Self::Adb,
             zzclawterm_core::ConnectionType::Ftp { .. } => Self::Ftp,
+            zzclawterm_core::ConnectionType::Sftp { .. } => Self::Sftp,
             zzclawterm_core::ConnectionType::Browser { .. } => Self::Browser,
         }
     }
@@ -144,6 +160,7 @@ impl ConnectionKindTab {
             Self::Spice => ConnectionBatchKind::Spice,
             Self::Adb => ConnectionBatchKind::Adb,
             Self::Ftp => ConnectionBatchKind::Ftp,
+            Self::Sftp => ConnectionBatchKind::Sftp,
             Self::Browser => ConnectionBatchKind::Browser,
         }
     }
@@ -164,6 +181,7 @@ impl ConnectionKindTab {
             ConnectionBatchKind::Spice => Self::Spice,
             ConnectionBatchKind::Adb => Self::Adb,
             ConnectionBatchKind::Ftp => Self::Ftp,
+            ConnectionBatchKind::Sftp => Self::Sftp,
             ConnectionBatchKind::Browser => Self::Browser,
         }
     }
@@ -187,12 +205,11 @@ mod connection_type_layout_tests {
             [
                 ConnectionKindTab::Ftp,
                 ConnectionKindTab::Local,
+                ConnectionKindTab::Sftp,
                 ConnectionKindTab::Mosh,
                 ConnectionKindTab::Et,
                 ConnectionKindTab::Rdp,
                 ConnectionKindTab::Spice,
-                // Not named by the stored layout, so it keeps the catalog order
-                // and lands last.
                 ConnectionKindTab::Browser
             ]
         );
@@ -207,6 +224,7 @@ mod connection_type_layout_tests {
                 ConnectionKindTab::Vnc,
                 ConnectionKindTab::Ssh,
                 ConnectionKindTab::Local,
+                ConnectionKindTab::Sftp,
                 ConnectionKindTab::Mosh,
                 ConnectionKindTab::Et,
                 ConnectionKindTab::Rdp,
@@ -321,6 +339,7 @@ impl ConnectionEditorSection {
             ConnectionKindTab::Serial => &[Self::Basic, Self::Terminal],
             ConnectionKindTab::Local => &[Self::Basic, Self::Terminal],
             ConnectionKindTab::Ftp => &[Self::Basic, Self::Charset, Self::Advanced],
+            ConnectionKindTab::Sftp => &[Self::Basic, Self::Network, Self::Sftp, Self::Algorithms],
             // A browser connection is an address, an optional account and the
             // choice of where it opens. The network page holds the one routing
             // decision it shares with the other connection types: which proxy

@@ -10,6 +10,7 @@ pub(super) fn build(editor: &ConnectionEditorState) -> Option<ConnectionAuth> {
         // shares this arm instead of dropping both on save. Its only modes are
         // `password` and `none`; the arms below filter the rest out by kind.
         ConnectionKindTab::Ssh
+        | ConnectionKindTab::Sftp
         | ConnectionKindTab::Telnet
         | ConnectionKindTab::Rdp
         | ConnectionKindTab::Vnc
@@ -27,20 +28,32 @@ pub(super) fn build(editor: &ConnectionEditorState) -> Option<ConnectionAuth> {
                 };
             let mode = match active_mode {
                 "password" => "password".to_string(),
-                "agent" if editor.kind == ConnectionKindTab::Ssh => "agent".to_string(),
+                "agent"
+                    if matches!(
+                        editor.kind,
+                        ConnectionKindTab::Ssh | ConnectionKindTab::Sftp
+                    ) =>
+                {
+                    "agent".to_string()
+                }
                 "key"
-                    if editor.kind == ConnectionKindTab::Ssh
-                        && editor
-                            .key_id
-                            .as_deref()
-                            .is_some_and(|value| !value.trim().is_empty()) =>
+                    if matches!(
+                        editor.kind,
+                        ConnectionKindTab::Ssh | ConnectionKindTab::Sftp
+                    ) && editor
+                        .key_id
+                        .as_deref()
+                        .is_some_and(|value| !value.trim().is_empty()) =>
                 {
                     "key".to_string()
                 }
                 _ => "none".to_string(),
             };
             // SSH authentication tabs choose what to use, not what to retain.
-            let retain_ssh_credentials = editor.kind == ConnectionKindTab::Ssh;
+            let retain_ssh_credentials = matches!(
+                editor.kind,
+                ConnectionKindTab::Ssh | ConnectionKindTab::Sftp
+            );
             let (password, has_password) = if (mode == "password" || retain_ssh_credentials)
                 && editor.password_source == ConnectionEditorPasswordSource::Direct
             {
@@ -59,25 +72,12 @@ pub(super) fn build(editor: &ConnectionEditorState) -> Option<ConnectionAuth> {
                 (None, false)
             };
             Some(ConnectionAuth {
-                account_id: matches!(
-                    editor.kind,
-                    ConnectionKindTab::Et
-                        | ConnectionKindTab::Mosh
-                        | ConnectionKindTab::Ssh
-                        | ConnectionKindTab::Telnet
-                        | ConnectionKindTab::Ftp
-                )
-                .then(|| editor.account_id.clone())
-                .flatten(),
-                password_source: matches!(
-                    editor.kind,
-                    ConnectionKindTab::Et
-                        | ConnectionKindTab::Mosh
-                        | ConnectionKindTab::Ssh
-                        | ConnectionKindTab::Telnet
-                        | ConnectionKindTab::Ftp
-                )
-                .then_some(
+                account_id: editor
+                    .kind
+                    .uses_account_identity()
+                    .then(|| editor.account_id.clone())
+                    .flatten(),
+                password_source: editor.kind.uses_account_identity().then_some(
                     if (mode == "password" || retain_ssh_credentials)
                         && editor.password_source == ConnectionEditorPasswordSource::Saved
                     {
@@ -89,17 +89,11 @@ pub(super) fn build(editor: &ConnectionEditorState) -> Option<ConnectionAuth> {
                 password_id: (mode == "password" || retain_ssh_credentials)
                     .then(|| editor.password_id.clone())
                     .flatten(),
-                username_source: (matches!(
-                    editor.kind,
-                    ConnectionKindTab::Et
-                        | ConnectionKindTab::Mosh
-                        | ConnectionKindTab::Ssh
-                        | ConnectionKindTab::Telnet
-                        | ConnectionKindTab::Ftp
-                ) && editor
-                    .account_id
-                    .as_ref()
-                    .is_some_and(|id| !id.trim().is_empty())
+                username_source: (editor.kind.uses_account_identity()
+                    && editor
+                        .account_id
+                        .as_ref()
+                        .is_some_and(|id| !id.trim().is_empty())
                     && editor.username_source
                         == zzclawterm_core::ConnectionUsernameSource::Connection)
                     .then_some(zzclawterm_core::ConnectionUsernameSource::Connection),

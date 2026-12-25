@@ -337,6 +337,7 @@ impl SessionStartFeatureState {
             ConnectionType::Vnc { .. } => (SessionKind::Vnc, AiExecutionProfile::Disabled),
             ConnectionType::Spice { .. } => (SessionKind::Spice, AiExecutionProfile::Disabled),
             ConnectionType::Ftp { .. } => (SessionKind::Ftp, AiExecutionProfile::Disabled),
+            ConnectionType::Sftp { .. } => (SessionKind::Ssh, AiExecutionProfile::Disabled),
             // A browser connection opens in another application and never
             // becomes a session. The launcher dispatch returns before this
             // function, so this arm only keeps the match total.

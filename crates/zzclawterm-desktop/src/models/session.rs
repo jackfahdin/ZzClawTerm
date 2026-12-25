@@ -40,10 +40,16 @@ impl SessionRuntimeMetadata {
     /// A launch snapshot; the stored launch policy remains unchanged.
     pub(crate) fn launch_config_for_restart(&self) -> SessionLaunchConfig {
         let mut config = self.launch_config.clone();
-        if let SessionLaunchConfig::Ssh(ssh) = &mut config
-            && let Some(mode) = self.ssh_runtime_mode()
-        {
-            ssh.runtime_mode = mode;
+        match &mut config {
+            SessionLaunchConfig::Ssh(ssh) => {
+                if let Some(mode) = self.ssh_runtime_mode() {
+                    ssh.runtime_mode = mode;
+                }
+            }
+            SessionLaunchConfig::Sftp(sftp) => {
+                sftp.ssh.runtime_mode = zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
+            }
+            _ => {}
         }
         config
     }
@@ -123,6 +129,7 @@ pub(crate) enum SessionLaunchConfig {
     AdbScreen(AndroidSessionConfig),
     Local(LocalSessionConfig),
     Ssh(Box<SshSessionConfig>),
+    Sftp(Box<SftpLaunchConfig>),
     Telnet(TelnetSessionConfig),
     Serial(SerialSessionConfig),
     Rdp(RdpLaunchConfig),
@@ -196,6 +203,15 @@ pub(crate) struct FtpSessionConfig {
     pub(crate) local_initial_directory: String,
     pub(crate) config: zzclawterm_files::ftp::FtpConfig,
     pub(crate) login: zzclawterm_files::ftp::FtpLogin,
+}
+
+/// File-only SSH launch settings. The transport payload is the normal SSH
+/// config; these paths are consumed by the desktop file-browser workspace.
+#[derive(Clone)]
+pub(crate) struct SftpLaunchConfig {
+    pub(crate) ssh: Box<SshSessionConfig>,
+    pub(crate) initial_directory: String,
+    pub(crate) local_initial_directory: String,
 }
 
 #[derive(Clone)]
@@ -276,6 +292,7 @@ impl SessionLaunchConfig {
             Self::AdbScreen(_) => SessionKind::AdbScreen,
             Self::Local(_) => SessionKind::LocalPty,
             Self::Ssh(_) => SessionKind::Ssh,
+            Self::Sftp(_) => SessionKind::Ssh,
             Self::Telnet(config) if config.raw_tcp => SessionKind::RawTcp,
             Self::Telnet(_) => SessionKind::Telnet,
             Self::Serial(_) => SessionKind::Serial,
@@ -311,6 +328,15 @@ impl SessionLaunchConfig {
                 },
             ) => (&old.host, old.port, &old.username) == (host, *port, username),
             (
+                Self::Sftp(old),
+                ConnectionType::Sftp {
+                    host,
+                    port,
+                    username,
+                    ..
+                },
+            ) => (&old.ssh.host, old.ssh.port, &old.ssh.username) == (host, *port, username),
+            (
                 Self::Telnet(old),
                 ConnectionType::Telnet {
                     host,
@@ -330,6 +356,7 @@ impl SessionLaunchConfig {
             Self::AdbFiles(_) | Self::AdbScreen(_) => None,
             Self::Local(config) => Some(&config.encoding),
             Self::Ssh(config) => Some(&config.encoding),
+            Self::Sftp(config) => Some(&config.ssh.encoding),
             Self::Telnet(config) => Some(&config.encoding),
             Self::Serial(config) => Some(&config.encoding),
             Self::Rdp(_) => None,
@@ -348,6 +375,7 @@ pub(crate) fn saved_protocol_matches_kind(config: &ConnectionType, kind: Session
         (config, kind),
         (ConnectionType::LocalTerminal { .. }, SessionKind::LocalPty)
             | (ConnectionType::Ssh { .. }, SessionKind::Ssh)
+            | (ConnectionType::Sftp { .. }, SessionKind::Ssh)
             | (ConnectionType::Et { .. }, SessionKind::Et)
             | (ConnectionType::Mosh { .. }, SessionKind::Mosh)
             | (

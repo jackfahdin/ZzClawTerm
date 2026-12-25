@@ -232,6 +232,7 @@ pub(in crate::features) fn connection_type_name(
         | ConnectionType::Vnc { .. }
         | ConnectionType::Spice { .. }
         | ConnectionType::Ftp { .. }
+        | ConnectionType::Sftp { .. }
         | ConnectionType::Browser { .. } => None,
     }
 }

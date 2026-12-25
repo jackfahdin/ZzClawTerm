@@ -73,6 +73,7 @@ fn new_session_connection_protocol(connection: &SavedConnection) -> &'static str
         ConnectionType::Spice { .. } => "spice",
         ConnectionType::Adb { .. } => "adb",
         ConnectionType::Ftp { .. } => "ftp",
+        ConnectionType::Sftp { .. } => "sftp",
         ConnectionType::Browser { .. } => "browser",
     }
 }

@@ -683,6 +683,38 @@ fn ftp_projection_round_trips_portable_settings_and_preserves_local_extensions()
 }
 
 #[test]
+fn sftp_projection_keeps_remote_directory_but_not_local_startup_path() {
+    let original = json!({
+        "type":"sftp", "id":"sftp", "name":"SFTP", "host":"files.example.com",
+        "port":2222, "username":"deploy", "initial_directory":"/var/www",
+        "local_initial_directory":"D:/private", "sftp":{"enabled":true},
+        "auth":{"mode":"password", "password":"local-secret"},
+        "future_local":{"keep":true}
+    });
+    let projected = project_record("connection", &original).unwrap();
+    assert_eq!(
+        projected["endpoint"],
+        json!({"type":"sftp","host":"files.example.com","port":2222,
+               "username":"deploy","initial_directory":"/var/www"})
+    );
+    assert!(!projected.to_string().contains("D:/private"));
+    assert!(!projected.to_string().contains("local-secret"));
+
+    let applied = apply_record("connection", &original, &projected).unwrap();
+    assert_eq!(applied["local_initial_directory"], "D:/private");
+    assert_eq!(applied["future_local"], original["future_local"]);
+    assert_eq!(project_record("connection", &applied).unwrap(), projected);
+
+    let fresh = apply_record("connection", &serde_json::Value::Null, &projected).unwrap();
+    let restored: crate::models::connection::ConnectionType =
+        serde_json::from_value(fresh).unwrap();
+    assert!(matches!(
+        restored,
+        crate::models::connection::ConnectionType::Sftp { .. }
+    ));
+}
+
+#[test]
 fn legacy_ftp_without_new_settings_stays_compatible_and_rejects_cloud_extensions() {
     let original = json!({"type":"ftp","name":"legacy","host":"example","port":21,"username":"anonymous", "future_ftp":"local"});
     let mut projected = project_record("connection", &original).unwrap();

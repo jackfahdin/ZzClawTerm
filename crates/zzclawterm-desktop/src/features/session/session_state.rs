@@ -123,6 +123,26 @@ impl ZzClawTermApp {
                     ));
                 }
             }
+            SessionLaunchConfig::Sftp(config) => {
+                details.push((t!("sessionInfo.launch"), "SFTP".to_string()));
+                details.push((t!("sessionInfo.host"), config.ssh.host.clone()));
+                details.push((t!("sessionInfo.port"), config.ssh.port.to_string()));
+                if !config.ssh.username.trim().is_empty() {
+                    details.push((t!("sessionInfo.username"), config.ssh.username.clone()));
+                }
+                if !config.initial_directory.trim().is_empty() {
+                    details.push((
+                        t!("dialog.sftpInitialDirectory"),
+                        config.initial_directory.clone(),
+                    ));
+                }
+                if !config.local_initial_directory.trim().is_empty() {
+                    details.push((
+                        t!("dialog.sftpLocalInitialDirectory"),
+                        config.local_initial_directory.clone(),
+                    ));
+                }
+            }
             SessionLaunchConfig::Telnet(config) => {
                 details.push((
                     t!("sessionInfo.launch"),

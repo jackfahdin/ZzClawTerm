@@ -153,6 +153,12 @@ fn endpoint_values(config: &ConnectionType) -> Option<(&str, u16, &str)> {
             username,
             ..
         }
+        | ConnectionType::Sftp {
+            host,
+            port,
+            username,
+            ..
+        }
         | ConnectionType::Vnc {
             host,
             port,
@@ -196,6 +202,23 @@ pub(in crate::features) fn batch_field_in_kind(
     field: BatchFieldKey,
 ) -> bool {
     use ConnectionBatchKind::{LocalTerminal, Rdp, Serial, Ssh, Telnet, Vnc};
+    if kind == ConnectionBatchKind::Sftp {
+        use crate::models::ConnectionEditorSection;
+        return batch_field_in_kind(ConnectionBatchKind::Ssh, field)
+            && matches!(
+                field.section(),
+                ConnectionEditorSection::Basic
+                    | ConnectionEditorSection::Network
+                    | ConnectionEditorSection::Algorithms
+                    | ConnectionEditorSection::Sftp
+            )
+            && !matches!(
+                field,
+                BatchFieldKey::SftpEnabled
+                    | BatchFieldKey::SftpCwdFollow
+                    | BatchFieldKey::SftpShellTimeout
+            );
+    }
     if kind == ConnectionBatchKind::Et {
         if matches!(
             field,
@@ -642,6 +665,10 @@ pub(in crate::features) fn field_display_value(
             | ConnectionType::Ssh {
                 auth_agent_endpoint,
                 ..
+            }
+            | ConnectionType::Sftp {
+                auth_agent_endpoint,
+                ..
             } => Some(match auth_agent_endpoint {
                 None | Some(zzclawterm_core::SshAgentEndpoint::Auto) => "auto".to_string(),
                 Some(zzclawterm_core::SshAgentEndpoint::Environment { .. }) => {
@@ -672,6 +699,10 @@ pub(in crate::features) fn field_display_value(
             | ConnectionType::Ssh {
                 auth_agent_endpoint,
                 ..
+            }
+            | ConnectionType::Sftp {
+                auth_agent_endpoint,
+                ..
             } => Some(match auth_agent_endpoint {
                 Some(zzclawterm_core::SshAgentEndpoint::Environment { variable }) => {
                     variable.clone()
@@ -690,6 +721,10 @@ pub(in crate::features) fn field_display_value(
                 ..
             }
             | ConnectionType::Ssh {
+                auth_agent_endpoint,
+                ..
+            }
+            | ConnectionType::Sftp {
                 auth_agent_endpoint,
                 ..
             } => Some(match auth_agent_endpoint {
@@ -1444,7 +1479,7 @@ pub(super) fn compute_batch_basis_indexed(
     (basis, values, bool_values)
 }
 
-pub(in crate::features) const BATCH_KINDS: [ConnectionBatchKind; 11] = [
+pub(in crate::features) const BATCH_KINDS: [ConnectionBatchKind; 12] = [
     ConnectionBatchKind::Ssh,
     ConnectionBatchKind::Mosh,
     ConnectionBatchKind::Et,
@@ -1454,6 +1489,7 @@ pub(in crate::features) const BATCH_KINDS: [ConnectionBatchKind; 11] = [
     ConnectionBatchKind::Spice,
     ConnectionBatchKind::Adb,
     ConnectionBatchKind::Ftp,
+    ConnectionBatchKind::Sftp,
     ConnectionBatchKind::LocalTerminal,
     ConnectionBatchKind::Serial,
 ];
@@ -1471,6 +1507,7 @@ pub(in crate::features) fn batch_kind_value(kind: ConnectionBatchKind) -> &'stat
         ConnectionBatchKind::LocalTerminal => "local",
         ConnectionBatchKind::Serial => "serial",
         ConnectionBatchKind::Ftp => "ftp",
+        ConnectionBatchKind::Sftp => "sftp",
         ConnectionBatchKind::Browser => "browser",
     }
 }

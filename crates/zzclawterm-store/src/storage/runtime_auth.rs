@@ -63,7 +63,7 @@ impl ConnectionStore {
             .ok_or_else(conflict)?;
         // Mosh and ET bootstrap through the same SSH authentication path. Keep the
         // original protocol in the snapshot so protocol changes still conflict.
-        if !matches!(raw["type"].as_str(), Some("ssh" | "mosh" | "et")) {
+        if !matches!(raw["type"].as_str(), Some("ssh" | "mosh" | "et" | "sftp")) {
             return Err(conflict());
         }
         Ok(RuntimeConnectionSnapshot {

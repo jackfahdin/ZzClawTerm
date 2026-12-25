@@ -272,6 +272,7 @@ impl ZzClawTermApp {
                                     matches!(
                                         draft.kind,
                                         crate::models::ConnectionKindTab::Ssh
+                                            | crate::models::ConnectionKindTab::Sftp
                                             | crate::models::ConnectionKindTab::Telnet
                                     )
                                 },
@@ -306,6 +307,7 @@ impl ZzClawTermApp {
                                     matches!(
                                         draft.kind,
                                         crate::models::ConnectionKindTab::Ssh
+                                            | crate::models::ConnectionKindTab::Sftp
                                             | crate::models::ConnectionKindTab::Telnet
                                     )
                                 },

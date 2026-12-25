@@ -289,6 +289,7 @@ pub(super) fn batch_kind_label(kind: ConnectionBatchKind) -> SharedString {
         ConnectionBatchKind::LocalTerminal => t!("dialog.localTerminal").into(),
         ConnectionBatchKind::Serial => t!("dialog.serial").into(),
         ConnectionBatchKind::Ftp => "FTP".into(),
+        ConnectionBatchKind::Sftp => "SFTP".into(),
         ConnectionBatchKind::Browser => "Browser".into(),
     }
 }

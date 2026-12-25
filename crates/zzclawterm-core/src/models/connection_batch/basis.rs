@@ -57,6 +57,7 @@ pub fn connection_kind_counts(
         ConnectionBatchKind::Spice,
         ConnectionBatchKind::Adb,
         ConnectionBatchKind::Ftp,
+        ConnectionBatchKind::Sftp,
     ]
     .into_iter()
     .filter_map(|kind| counts.get(&kind).map(|count| (kind, *count)))

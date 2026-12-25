@@ -39,6 +39,7 @@ impl ZzClawTermApp {
                     }
                 }
                 ConnectionType::Ftp { .. } => "ftp",
+                ConnectionType::Sftp { .. } => "sftp",
                 ConnectionType::Browser { .. } => "browser",
             };
             tabs.push(RestorableOpenTab::with_leaf_root(

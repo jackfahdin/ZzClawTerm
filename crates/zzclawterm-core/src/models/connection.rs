@@ -776,6 +776,32 @@ pub enum ConnectionType {
         #[serde(default = "default_ftp_connect_timeout_ms")]
         connect_timeout_ms: u64,
     },
+    /// A file-transfer-only SSH session.
+    ///
+    /// The SSH transport is shared with ordinary SSH connections, but the
+    /// session start path forces `SshRuntimeMode::Sftp` so no shell or PTY is
+    /// requested. The two initial directories belong to the connection rather
+    /// than to the global file-manager state.
+    Sftp {
+        host: String,
+        #[serde(default = "default_ssh_port")]
+        port: u16,
+        #[serde(default = "default_ssh_user")]
+        username: String,
+        /// Remote directory opened by the file browser. Empty uses the login
+        /// directory reported by the SFTP server.
+        #[serde(default)]
+        initial_directory: String,
+        /// Local directory opened in the second file-browser pane.
+        #[serde(default)]
+        local_initial_directory: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        auth_agent_endpoint: Option<SshAgentEndpoint>,
+        #[serde(default, skip_serializing_if = "SshAgentAuthPolicy::is_all")]
+        auth_agent_policy: SshAgentAuthPolicy,
+        #[serde(default)]
+        encoding: String,
+    },
     /// A saved web console address.
     ///
     /// Every field except `url` is optional so a record written before a field
@@ -1099,11 +1125,39 @@ pub enum AssetDeviceType {
 
 impl ConnectionType {
     pub fn is_ssh_backed(&self) -> bool {
-        matches!(self, Self::Ssh { .. } | Self::Mosh { .. } | Self::Et { .. })
+        matches!(
+            self,
+            Self::Ssh { .. } | Self::Mosh { .. } | Self::Et { .. } | Self::Sftp { .. }
+        )
     }
 
     /// Authentication view only; never serialize this in place of the saved protocol.
     pub fn ssh_bootstrap_config(&self) -> Self {
+        if let Self::Sftp {
+            host,
+            port,
+            username,
+            auth_agent_endpoint,
+            auth_agent_policy,
+            encoding,
+            ..
+        } = self
+        {
+            return Self::Ssh {
+                host: host.clone(),
+                port: *port,
+                username: username.clone(),
+                backspace_mode: default_backspace_mode_ssh(),
+                ai_execution_profile: AiExecutionProfile::Disabled,
+                auth_agent_endpoint: auth_agent_endpoint.clone(),
+                auth_agent_policy: auth_agent_policy.clone(),
+                dynamic_tab_title: false,
+                encoding: encoding.clone(),
+                x11_forwarding: false,
+                agent_forwarding_config: None,
+                legacy_agent_forwarding: None,
+            };
+        }
         if let Self::Et {
             host,
             port,
@@ -1234,6 +1288,51 @@ impl ConnectionType {
             Self::Browser { username, .. } => Some(username.as_str()),
             _ => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod sftp_connection_type_tests {
+    use super::ConnectionType;
+
+    #[test]
+    fn sftp_defaults_are_applied_when_older_fields_are_missing() {
+        let config: ConnectionType = serde_json::from_value(serde_json::json!({
+            "type": "sftp",
+            "host": "files.example.com"
+        }))
+        .expect("SFTP record");
+        let ConnectionType::Sftp {
+            port,
+            username,
+            initial_directory,
+            local_initial_directory,
+            ..
+        } = config
+        else {
+            panic!("SFTP record");
+        };
+        assert_eq!(port, super::default_ssh_port());
+        assert_eq!(username, super::default_ssh_user());
+        assert!(initial_directory.is_empty());
+        assert!(local_initial_directory.is_empty());
+    }
+
+    #[test]
+    fn sftp_directories_round_trip() {
+        let record = serde_json::json!({
+            "type": "sftp",
+            "host": "files.example.com",
+            "port": 2222,
+            "username": "deploy",
+            "initial_directory": "/var/www",
+            "local_initial_directory": "/srv"
+        });
+        let config: ConnectionType = serde_json::from_value(record.clone()).expect("SFTP record");
+        assert!(config.is_ssh_backed());
+        let mut expected = record;
+        expected["encoding"] = serde_json::json!("");
+        assert_eq!(serde_json::to_value(config).expect("SFTP record"), expected);
     }
 }
 

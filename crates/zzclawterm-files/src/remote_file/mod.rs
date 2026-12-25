@@ -387,6 +387,13 @@ impl RemoteFileService {
         if let Some(backend) = *selected {
             return Ok(backend);
         }
+        // A file-only SSH session has no shell at all. Probing shell-backed
+        // fallbacks would turn a valid SFTP connection into a permission error.
+        if self.config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+            self.probe(RemoteFileBackendKind::Sftp)?;
+            *selected = Some(RemoteFileBackendKind::Sftp);
+            return Ok(RemoteFileBackendKind::Sftp);
+        }
 
         let endpoint_key = self.endpoint_key();
         let cached = self.preference_store.as_ref().and_then(|store| {
@@ -624,6 +631,18 @@ impl RemoteFileService {
 
     pub fn home_dir(&self) -> anyhow::Result<String> {
         let backend = self.backend()?;
+        if backend == RemoteFileBackendKind::Sftp {
+            // Restricted SFTP accounts often reject every shell command, so
+            // resolve the login directory through SFTP REALPATH instead.
+            return match self.sftp()?.canonicalize_path(".") {
+                Ok(path) if !path.trim().is_empty() => Ok(path),
+                Ok(_) => Ok("/".to_string()),
+                Err(error) => {
+                    tracing::warn!(%error, "SFTP home directory is unknown; starting at /");
+                    Ok("/".to_string())
+                }
+            };
+        }
         let output = self.shell(backend).exec_ok("printf '%s' \"$HOME\"", None)?;
         Ok(String::from_utf8(output)?.trim().to_string())
     }

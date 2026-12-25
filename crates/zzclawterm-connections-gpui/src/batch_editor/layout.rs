@@ -282,6 +282,21 @@ const SSH_SFTP: &[BatchRowSpec] = &[
     ),
 ];
 
+const FILE_ONLY_SFTP: &[BatchRowSpec] = &[
+    row(
+        BatchRowLayout::Stack,
+        &[spec(BatchFieldKey::SftpCompatibility)],
+    ),
+    row(
+        BatchRowLayout::Stack,
+        &[spec(BatchFieldKey::SftpFilenameEncoding)],
+    ),
+    row(
+        BatchRowLayout::Stack,
+        &[spec(BatchFieldKey::SftpPipelineDepth)],
+    ),
+];
+
 const SSH_FORWARDING: &[BatchRowSpec] = &[
     row(
         BatchRowLayout::Stack,
@@ -841,9 +856,14 @@ pub fn batch_rows(
     match (kind, section) {
         (ConnectionKindTab::Et, ConnectionEditorSection::Basic) => ET_BASIC,
         (ConnectionKindTab::Mosh, ConnectionEditorSection::Basic) => MOSH_BASIC,
-        (ConnectionKindTab::Ssh, ConnectionEditorSection::Basic) => SSH_BASIC,
+        (ConnectionKindTab::Ssh | ConnectionKindTab::Sftp, ConnectionEditorSection::Basic) => {
+            SSH_BASIC
+        }
         (
-            ConnectionKindTab::Et | ConnectionKindTab::Mosh | ConnectionKindTab::Ssh,
+            ConnectionKindTab::Et
+            | ConnectionKindTab::Mosh
+            | ConnectionKindTab::Ssh
+            | ConnectionKindTab::Sftp,
             ConnectionEditorSection::Network,
         ) => SSH_NETWORK,
         (ConnectionKindTab::Et, ConnectionEditorSection::Terminal) => ET_TERMINAL,
@@ -852,6 +872,7 @@ pub fn batch_rows(
         (ConnectionKindTab::Et | ConnectionKindTab::Mosh, ConnectionEditorSection::Sftp) => {
             MOSH_SFTP
         }
+        (ConnectionKindTab::Sftp, ConnectionEditorSection::Sftp) => FILE_ONLY_SFTP,
         (ConnectionKindTab::Ssh, ConnectionEditorSection::Sftp) => SSH_SFTP,
         (ConnectionKindTab::Ssh, ConnectionEditorSection::Forwarding) => SSH_FORWARDING,
         (
@@ -859,7 +880,10 @@ pub fn batch_rows(
             ConnectionEditorSection::PostLogin,
         ) => SSH_POST_LOGIN,
         (
-            ConnectionKindTab::Et | ConnectionKindTab::Mosh | ConnectionKindTab::Ssh,
+            ConnectionKindTab::Et
+            | ConnectionKindTab::Mosh
+            | ConnectionKindTab::Ssh
+            | ConnectionKindTab::Sftp,
             ConnectionEditorSection::Algorithms,
         ) => SSH_ALGORITHMS,
         (ConnectionKindTab::Local, ConnectionEditorSection::Basic) => LOCAL_BASIC,

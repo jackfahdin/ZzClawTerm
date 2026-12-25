@@ -264,15 +264,7 @@ impl ZzClawTermApp {
         let password_label = editor
             .account_id
             .as_ref()
-            .filter(|_| {
-                matches!(
-                    editor.kind,
-                    ConnectionKindTab::Et
-                        | ConnectionKindTab::Mosh
-                        | ConnectionKindTab::Ssh
-                        | ConnectionKindTab::Telnet
-                )
-            })
+            .filter(|_| editor.kind.uses_account_identity())
             .or(editor.password_id.as_ref())
             .and_then(|id| {
                 self.security
@@ -348,27 +340,10 @@ impl ZzClawTermApp {
         let auth_options = options::ssh_auth_choices(&editor.auth_mode);
         let key_options =
             options::ssh_key_choices(self.security.ssh_keys(), editor.key_id.as_deref());
-        let password_selected = if matches!(
-            editor.kind,
-            ConnectionKindTab::Et
-                | ConnectionKindTab::Mosh
-                | ConnectionKindTab::Ssh
-                | ConnectionKindTab::Telnet
-        ) {
-            editor.account_id.as_deref()
+        let (password_selected, password_reference) = if editor.kind.uses_account_identity() {
+            (editor.account_id.as_deref(), editor.account_id.as_ref())
         } else {
-            editor.password_id.as_deref()
-        };
-        let password_reference = if matches!(
-            editor.kind,
-            ConnectionKindTab::Et
-                | ConnectionKindTab::Mosh
-                | ConnectionKindTab::Ssh
-                | ConnectionKindTab::Telnet
-        ) {
-            editor.account_id.as_ref()
-        } else {
-            editor.password_id.as_ref()
+            (editor.password_id.as_deref(), editor.password_id.as_ref())
         };
         let password_none_selected = editor.account_id.is_none() && editor.password_id.is_none();
         let password_options = options::password_choices(
@@ -727,13 +702,7 @@ impl ZzClawTermApp {
         let heading_anchor = self
             .connection_state
             .editor_anchor(ConnectionEditorFocusTarget::Heading);
-        let account_id = if matches!(
-            editor.kind,
-            ConnectionKindTab::Et
-                | ConnectionKindTab::Mosh
-                | ConnectionKindTab::Ssh
-                | ConnectionKindTab::Telnet
-        ) {
+        let account_id = if editor.kind.uses_account_identity() {
             editor.account_id.as_deref()
         } else {
             editor.password_id.as_deref()

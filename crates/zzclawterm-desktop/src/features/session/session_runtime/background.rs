@@ -412,7 +412,10 @@ impl ZzClawTermApp {
             .then(|| reconnect_session_id.clone().unwrap_or_else(uuid));
         let multiplex_key = matches!(
             launch_config,
-            SessionLaunchConfig::Ssh(_) | SessionLaunchConfig::Mosh(_) | SessionLaunchConfig::Et(_)
+            SessionLaunchConfig::Ssh(_)
+                | SessionLaunchConfig::Sftp(_)
+                | SessionLaunchConfig::Mosh(_)
+                | SessionLaunchConfig::Et(_)
         )
         .then(|| format!("ssh-session:{}", uuid()));
         let request_id = self.register_pending_session_start(
@@ -460,6 +463,9 @@ impl ZzClawTermApp {
         if let SessionLaunchConfig::Ssh(config) = &mut launch_config {
             config.bind_attempt(attempt.clone());
         }
+        if let SessionLaunchConfig::Sftp(config) = &mut launch_config {
+            config.ssh.bind_attempt(attempt.clone());
+        }
         let android_runtime = if let SessionLaunchConfig::AdbShell(config) = &launch_config {
             self.android
                 .file_service(&config.device_key)
@@ -485,6 +491,10 @@ impl ZzClawTermApp {
                 if let SessionLaunchConfig::Ssh(config) = &mut launch_config {
                     config.apply_runtime_policy()?;
                     x11.prepare(config)?;
+                }
+                if let SessionLaunchConfig::Sftp(config) = &mut launch_config {
+                    config.ssh.apply_runtime_policy()?;
+                    x11.prepare(&mut config.ssh)?;
                 }
                 let result = if let SessionLaunchConfig::Telnet(config) = &mut launch_config {
                     if let Some((connection, mut context)) = preparation {
@@ -559,6 +569,10 @@ impl ZzClawTermApp {
                 if let SessionLaunchConfig::Ssh(config) = &mut launch_config {
                     config.x11_connection = None;
                     config.x11_provider = None;
+                }
+                if let SessionLaunchConfig::Sftp(config) = &mut launch_config {
+                    config.ssh.x11_connection = None;
+                    config.ssh.x11_provider = None;
                 }
                 result
                     .map(|success| SessionStartSuccess {
@@ -1044,6 +1058,7 @@ impl ZzClawTermApp {
                     SessionLaunchConfig::Et(config) => Some(config.ssh.clone()),
                     SessionLaunchConfig::Mosh(config) => Some(config.ssh.clone()),
                     SessionLaunchConfig::Ssh(config) => Some(config.as_ref().clone()),
+                    SessionLaunchConfig::Sftp(config) => Some(config.ssh.as_ref().clone()),
                     _ => None,
                 };
                 let ssh_multiplex_key = pending
@@ -1535,6 +1550,22 @@ fn create_session_from_launch_config(
                 ssh_connections.register(multiplex_key.expect("SSH connection key"), multiplex);
             let session_info = session_manager
                 .create_ssh_session_with_multiplex(config, connection.handle())
+                .map_err(|error| error.to_string())?;
+            Ok(SessionStartSuccess::ssh(
+                Arc::clone(session_manager),
+                session_info,
+                connection,
+                None,
+            ))
+        }
+        SessionLaunchConfig::Sftp(config) => {
+            let config = *config;
+            let multiplex = open_ssh_multiplex_handle(config.ssh.as_ref().clone())
+                .map_err(|error| error.to_string())?;
+            let connection = ssh_connections
+                .register(multiplex_key.expect("SFTP SSH connection key"), multiplex);
+            let session_info = session_manager
+                .create_ssh_session_with_multiplex(*config.ssh, connection.handle())
                 .map_err(|error| error.to_string())?;
             Ok(SessionStartSuccess::ssh(
                 Arc::clone(session_manager),

@@ -50,6 +50,14 @@ impl ZzClawTermApp {
         } = options;
         let is_et = matches!(connection.config, ConnectionType::Et { .. });
         let is_mosh = matches!(connection.config, ConnectionType::Mosh { .. });
+        let sftp_initial_directories = match &connection.config {
+            ConnectionType::Sftp {
+                initial_directory,
+                local_initial_directory,
+                ..
+            } => Some((initial_directory.clone(), local_initial_directory.clone())),
+            _ => None,
+        };
         let kind = if is_et {
             SessionKind::Et
         } else if is_mosh {
@@ -156,12 +164,23 @@ impl ZzClawTermApp {
                     &mut Vec::new(),
                     &build_context,
                 )?;
-                if let Some(mode) = ssh_runtime_mode.filter(|_| !is_mosh && !is_et) {
+                if let Some(mode) = ssh_runtime_mode
+                    .filter(|_| !is_mosh && !is_et && sftp_initial_directories.is_none())
+                {
                     config.runtime_mode = mode;
                 }
                 if is_mosh || is_et {
                     config.runtime_mode =
                         zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard;
+                }
+                if sftp_initial_directories.is_some() {
+                    config.runtime_mode =
+                        zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
+                    config.sftp.enabled = true;
+                    config.sftp.cwd_follow_mode = zzclawterm_transport::SftpCwdFollowMode::Off;
+                    config.terminal_shell_integration = false;
+                    config.deferred_pty = false;
+                    config.post_login = None;
                 }
                 config.deferred_pty = true;
                 config.apply_runtime_policy()?;
@@ -218,11 +237,21 @@ impl ZzClawTermApp {
                     .map_err(|error| error.to_string())?;
                 config.x11_connection = None;
                 config.x11_provider = None;
+                let launch_config = match sftp_initial_directories {
+                    Some((initial_directory, local_initial_directory)) => {
+                        SessionLaunchConfig::Sftp(Box::new(crate::models::SftpLaunchConfig {
+                            ssh: Box::new(config),
+                            initial_directory,
+                            local_initial_directory,
+                        }))
+                    }
+                    None => SessionLaunchConfig::Ssh(Box::new(config)),
+                };
                 Ok(SessionStartSuccess::ssh(
                     Arc::clone(&session_manager),
                     session_info,
                     connection,
-                    Some(SessionLaunchConfig::Ssh(Box::new(config))),
+                    Some(launch_config),
                 ))
             },
         );

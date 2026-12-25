@@ -189,6 +189,8 @@ pub(crate) enum ConnectionEditorField {
     FtpInitialDirectory,
     FtpLocalInitialDirectory,
     FtpConnectTimeout,
+    SftpInitialDirectory,
+    SftpLocalInitialDirectory,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -236,7 +238,9 @@ impl ConnectionEditorField {
                 ConnectionEditorSection::Forwarding
             }
             Self::PostLoginCommand | Self::PostLoginDelay => ConnectionEditorSection::PostLogin,
-            Self::SftpShellDetectionTimeout => ConnectionEditorSection::Sftp,
+            Self::SftpShellDetectionTimeout
+            | Self::SftpInitialDirectory
+            | Self::SftpLocalInitialDirectory => ConnectionEditorSection::Sftp,
             Self::TelnetKeepAliveInterval => ConnectionEditorSection::Compatibility,
             Self::TelnetAutoLoginTimeout
             | Self::TelnetAutoLoginUsernamePrompt
@@ -447,6 +451,8 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) terminal_type: Option<zzclawterm_core::SshTerminalType>,
     pub(crate) sftp_enabled: bool,
     pub(crate) sftp_compatibility_mode: bool,
+    pub(crate) sftp_initial_directory: String,
+    pub(crate) sftp_local_initial_directory: String,
     pub(crate) sftp_cwd_follow_mode: String,
     pub(crate) sftp_shell_detection_timeout_ms: String,
     pub(crate) sftp_filename_encoding: String,
@@ -535,7 +541,10 @@ impl ConnectionEditorState {
         self.host = source.host.clone();
         self.username = source.username.clone();
         let standard_port = match source.kind {
-            ConnectionKindTab::Et | ConnectionKindTab::Mosh | ConnectionKindTab::Ssh => "22",
+            ConnectionKindTab::Et
+            | ConnectionKindTab::Mosh
+            | ConnectionKindTab::Ssh
+            | ConnectionKindTab::Sftp => "22",
             ConnectionKindTab::Telnet => "23",
             ConnectionKindTab::Rdp => "3389",
             ConnectionKindTab::Vnc => "5900",
@@ -619,13 +628,12 @@ impl std::fmt::Debug for ConnectionEditorState {
 
 impl ConnectionEditorState {
     pub(crate) fn password_account_id(&self) -> Option<&str> {
-        match self.kind {
-            ConnectionKindTab::Ssh | ConnectionKindTab::Telnet => self.account_id.as_deref(),
-            ConnectionKindTab::Rdp
-            | ConnectionKindTab::Vnc
-            | ConnectionKindTab::Spice
-            | ConnectionKindTab::Browser => self.password_id.as_deref(),
-            _ => None,
+        if self.kind.uses_account_identity() {
+            self.account_id.as_deref()
+        } else if self.kind.uses_saved_password_only() {
+            self.password_id.as_deref()
+        } else {
+            None
         }
         .filter(|id| !id.is_empty())
     }

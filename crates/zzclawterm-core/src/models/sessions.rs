@@ -168,6 +168,7 @@ impl SavedConnection {
             ConnectionType::Vnc { .. } => "VNC",
             ConnectionType::Spice { .. } => "SPICE",
             ConnectionType::Ftp { .. } => "FTP",
+            ConnectionType::Sftp { .. } => "SFTP",
             ConnectionType::Browser { .. } => "Browser",
         }
     }
@@ -188,6 +189,12 @@ impl SavedConnection {
                 ..
             }
             | ConnectionType::Ssh {
+                host,
+                port,
+                username,
+                ..
+            }
+            | ConnectionType::Sftp {
                 host,
                 port,
                 username,

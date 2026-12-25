@@ -108,7 +108,7 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
     }
     let config = match editor.kind {
         ConnectionKindTab::Et | ConnectionKindTab::Mosh => unreachable!("handled above"),
-        ConnectionKindTab::Ssh => ssh::build(editor)?,
+        ConnectionKindTab::Ssh | ConnectionKindTab::Sftp => ssh::build(editor)?,
         ConnectionKindTab::Local | ConnectionKindTab::Telnet | ConnectionKindTab::Serial => {
             terminal::build(editor)?
         }
@@ -130,7 +130,8 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
             | ConnectionType::Telnet { host, port, .. }
             | ConnectionType::Rdp { host, port, .. }
             | ConnectionType::Vnc { host, port, .. }
-            | ConnectionType::Ftp { host, port, .. } => {
+            | ConnectionType::Ftp { host, port, .. }
+            | ConnectionType::Sftp { host, port, .. } => {
                 format!("{host}:{port}")
             }
             ConnectionType::LocalTerminal { .. } => "Local Terminal".to_string(),
@@ -160,6 +161,7 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
 
     let network = match editor.kind {
         ConnectionKindTab::Ssh
+        | ConnectionKindTab::Sftp
         | ConnectionKindTab::Telnet
         | ConnectionKindTab::Rdp
         | ConnectionKindTab::Vnc
@@ -211,7 +213,9 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
     } else {
         None
     };
-    let ssh_algorithms = if editor.kind == ConnectionKindTab::Ssh {
+    let ssh_algorithms = if editor.kind == ConnectionKindTab::Ssh
+        || editor.kind == ConnectionKindTab::Sftp
+    {
         let preferences = SshAlgorithmPreferences {
             mode: parse_ssh_algorithm_mode(&editor.ssh_algorithm_mode),
             kex: editor.ssh_algorithm_kex.clone(),
@@ -243,13 +247,17 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
     } else {
         None
     };
-    let sftp = if editor.kind == ConnectionKindTab::Ssh {
+    let sftp = if editor.kind == ConnectionKindTab::Ssh || editor.kind == ConnectionKindTab::Sftp {
         SftpSettings {
             compatibility_mode: editor.sftp_compatibility_mode,
             pipeline_depth: editor.sftp_pipeline_depth,
             extra: editor.sftp_extra.clone(),
-            enabled: editor.sftp_enabled,
-            cwd_follow_mode: parse_sftp_cwd_follow_mode(&editor.sftp_cwd_follow_mode),
+            enabled: editor.kind == ConnectionKindTab::Sftp || editor.sftp_enabled,
+            cwd_follow_mode: if editor.kind == ConnectionKindTab::Sftp {
+                zzclawterm_core::SftpCwdFollowMode::Off
+            } else {
+                parse_sftp_cwd_follow_mode(&editor.sftp_cwd_follow_mode)
+            },
             shell_detection_timeout_ms: editor
                 .sftp_shell_detection_timeout_ms
                 .trim()
@@ -288,9 +296,11 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
         // remains part of the compatibility-sensitive saved connection.
         recording: editor.recording.clone(),
         ssh_algorithms,
-        allow_short_rsa_host_keys: editor.kind == ConnectionKindTab::Ssh
+        allow_short_rsa_host_keys: (editor.kind == ConnectionKindTab::Ssh
+            || editor.kind == ConnectionKindTab::Sftp)
             && editor.allow_short_rsa_host_keys,
-        ssh_compatibility_mode: editor.kind == ConnectionKindTab::Ssh
+        ssh_compatibility_mode: (editor.kind == ConnectionKindTab::Ssh
+            || editor.kind == ConnectionKindTab::Sftp)
             && editor.ssh_compatibility_mode,
         ssh_profile: if editor.kind == ConnectionKindTab::Ssh {
             editor.ssh_profile

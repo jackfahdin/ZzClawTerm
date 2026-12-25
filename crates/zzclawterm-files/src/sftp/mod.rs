@@ -911,6 +911,22 @@ impl SftpService {
         self.list_dir_path(&RemoteFilePath::new(remote_path.as_ref()))
     }
 
+    /// Resolve a remote path through the server's SFTP REALPATH operation.
+    pub fn canonicalize_path(&self, remote_path: impl AsRef<str>) -> anyhow::Result<String> {
+        let remote_path = RemoteFilePath::new(remote_path.as_ref());
+        let config = self.config.clone();
+        let factory = self.session_factory();
+        self.run_operation("canonicalize_path", async move {
+            let codec = SftpPathCodec::from_ssh_config(&config)?;
+            let remote_path_bytes = remote_file_path_bytes(&codec, &remote_path)?;
+            let session = factory.open().await?;
+            let resolved = session.sftp.canonicalize_bytes(remote_path_bytes).await?;
+            let resolved = codec.decode_path_lossy(&resolved);
+            close_sftp_session(session).await;
+            Ok(resolved)
+        })
+    }
+
     pub fn list_dir_path(
         &self,
         remote_path: &RemoteFilePath,

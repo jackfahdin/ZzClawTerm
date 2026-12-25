@@ -98,6 +98,39 @@ pub(super) fn run_connection_test(
             }
             Ok(ConnectionTestSuccess::SshAuthenticated)
         }
+        ConnectionType::Sftp { host, port, .. } => {
+            let mut draft = connection.clone();
+            draft.id = zzclawterm_core::uuid();
+            let mut config = context.build_config(&draft)?;
+            if config.proxy.is_none() && config.proxy_jump.is_none() {
+                use std::net::ToSocketAddrs as _;
+                match (host.as_str(), *port).to_socket_addrs() {
+                    Ok(addresses) => {
+                        if addresses.count() == 0 {
+                            return Err(format!("could not resolve {host}:{port}").into());
+                        }
+                    }
+                    Err(error) => {
+                        return Err(format!("could not resolve {host}:{port}: {error}").into());
+                    }
+                }
+            }
+            config.runtime_mode = zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
+            config.bind_attempt(attempt.clone());
+            let handle = zzclawterm_transport::open_ssh_multiplex_handle(config.clone())
+                .map_err(|error| classify_ssh_failure(&format!("{error:#}")))?;
+            let service = zzclawterm_files::remote_file::RemoteFileService::with_multiplex(
+                config,
+                handle.clone(),
+            )
+            .map_err(|error| ConnectionTestError::from(error.to_string()))?;
+            service
+                .list_dir(".")
+                .map_err(|error| ConnectionTestError::from(error.to_string()))?;
+            let _ = handle.disconnect();
+            attempt.check()?;
+            Ok(ConnectionTestSuccess::SshAuthenticated)
+        }
         ConnectionType::Telnet { .. } => {
             let config = telnet_config_from_draft(connection, &context)?;
             match zzclawterm_transport::probe_telnet_connection(&config, &attempt)

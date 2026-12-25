@@ -758,6 +758,14 @@ impl ZzClawTermApp {
                     cx,
                 );
             }
+            ConnectionType::Sftp { .. } => {
+                self.begin_background_saved_ssh_start(
+                    connection,
+                    AiExecutionProfile::Disabled,
+                    options,
+                    cx,
+                );
+            }
             ConnectionType::Serial {
                 port_name,
                 baud_rate,
@@ -996,6 +1004,7 @@ pub(in crate::features::session::session_runtime::start) fn session_start_focus_
         | ConnectionType::Telnet { .. }
         | ConnectionType::Serial { .. }
         | ConnectionType::Ftp { .. } => SessionStartFocusTarget::Terminal,
+        ConnectionType::Sftp { .. } => SessionStartFocusTarget::Terminal,
     }
 }
 pub(in crate::features::session::session_runtime::start) fn resolve_effective_connection_encoding(

@@ -292,6 +292,7 @@ fn item_endpoint(item: &QuickSwitchItem) -> Option<(&str, u16)> {
             | ConnectionType::Rdp { host, port, .. }
             | ConnectionType::Vnc { host, port, .. }
             | ConnectionType::Ftp { host, port, .. } => Some((host, *port)),
+            ConnectionType::Sftp { host, port, .. } => Some((host, *port)),
             // A browser target is not a host:port pair this search indexes.
             ConnectionType::Browser { .. } => None,
             ConnectionType::Adb {

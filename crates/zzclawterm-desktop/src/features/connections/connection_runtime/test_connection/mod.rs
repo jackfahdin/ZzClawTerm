@@ -50,6 +50,7 @@ pub(in crate::features) fn connection_kind_supports_test(kind: ConnectionKindTab
         ConnectionKindTab::Ssh
             | ConnectionKindTab::Et
             | ConnectionKindTab::Mosh
+            | ConnectionKindTab::Sftp
             | ConnectionKindTab::Telnet
             | ConnectionKindTab::Serial
             | ConnectionKindTab::Ftp
