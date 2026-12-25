@@ -233,7 +233,8 @@ mod macos {
 
     use gpui::Window;
     use objc2::MainThreadMarker;
-    use objc2_app_kit::{NSView, NSWindow};
+    use objc2::rc::Retained;
+    use objc2_app_kit::{NSApplication, NSView, NSWindow};
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
     fn ns_window(window: &Window) -> Option<objc2::rc::Retained<NSWindow>> {
@@ -266,6 +267,7 @@ mod macos {
         if ns_window.isVisible() {
             return super::WindowConcealment::Unsupported;
         }
+        end_stale_modal_sessions();
         super::WindowConcealment::Hidden
     }
 
@@ -275,5 +277,32 @@ mod macos {
         };
         unsafe { ns_window.orderFront(None) };
         ns_window.isVisible()
+    }
+
+    /// Ordering a dialog out does not end AppKit's modal session. That session
+    /// can keep every other application window disabled while the lock screen
+    /// is visible, so stop stale sessions that belong to concealed dialogs.
+    fn end_stale_modal_sessions() {
+        let Some(marker) = MainThreadMarker::new() else {
+            return;
+        };
+        let app = NSApplication::sharedApplication(marker);
+        let mut stopped: Option<Retained<NSWindow>> = None;
+        for _ in 0..8 {
+            let Some(modal) = app.modalWindow() else {
+                return;
+            };
+            if modal.isVisible() {
+                return;
+            }
+            if stopped
+                .as_ref()
+                .is_some_and(|previous| std::ptr::eq(&**previous, &*modal))
+            {
+                return;
+            }
+            unsafe { app.stopModal() };
+            stopped = Some(modal);
+        }
     }
 }
