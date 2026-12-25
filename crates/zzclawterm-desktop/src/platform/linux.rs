@@ -96,7 +96,7 @@ pub(crate) fn observe_system_power() -> Option<(
 }
 
 use x11rb::errors::ConnectionError;
-use x11rb::protocol::xproto::ConnectionExt;
+use x11rb::protocol::xproto::{ConnectionExt, EventMask, UNMAP_NOTIFY_EVENT, UnmapNotifyEvent};
 use x11rb::wrapper::ConnectionExt as _;
 use x11rb::xcb_ffi::XCBConnection;
 
@@ -165,11 +165,28 @@ pub(crate) fn map_window(window: &(impl HasDisplayHandle + HasWindowHandle)) {
     });
 }
 
-pub(crate) fn unmap_window(window: &(impl HasDisplayHandle + HasWindowHandle)) {
-    with_x11_window(window, |connection, window| {
+pub(crate) fn unmap_window(window: &(impl HasDisplayHandle + HasWindowHandle)) -> bool {
+    with_x11_window_root(window, |connection, window, root| {
         connection.unmap_window(window)?.ignore_error();
+        // ICCCM withdrawal also needs a synthetic UnmapNotify on the root.
+        // Without it, some window managers treat this as a temporary unmap and
+        // may restore the window underneath the lock before it is released.
+        connection
+            .send_event(
+                false,
+                root,
+                EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY,
+                UnmapNotifyEvent {
+                    response_type: UNMAP_NOTIFY_EVENT,
+                    sequence: 0,
+                    event: root,
+                    window,
+                    from_configure: false,
+                },
+            )?
+            .ignore_error();
         connection.flush()
-    });
+    })
 }
 
 pub(crate) fn x11_window_id(window: &(impl HasDisplayHandle + HasWindowHandle)) -> Option<u32> {
@@ -184,25 +201,40 @@ fn with_x11_window(
     window: &(impl HasDisplayHandle + HasWindowHandle),
     operation: impl FnOnce(&XCBConnection, u32) -> Result<(), ConnectionError>,
 ) {
+    let _ = with_x11_window_root(window, |connection, window, _| {
+        operation(connection, window)
+    });
+}
+
+fn with_x11_window_root(
+    window: &(impl HasDisplayHandle + HasWindowHandle),
+    operation: impl FnOnce(&XCBConnection, u32, u32) -> Result<(), ConnectionError>,
+) -> bool {
     let (Ok(display), Ok(handle)) = (window.display_handle(), window.window_handle()) else {
-        return;
+        return false;
     };
     let (RawDisplayHandle::Xcb(display), RawWindowHandle::Xcb(handle)) =
         (display.as_raw(), handle.as_raw())
     else {
-        return;
+        return false;
     };
     let Some(pointer) = display.connection else {
-        return;
+        return false;
     };
     // GPUI owns the connection. This non-owning wrapper lives only while the
     // borrowed handles do; it never reads events or waits for server replies.
     let Ok(connection) =
         (unsafe { XCBConnection::from_raw_xcb_connection(pointer.as_ptr(), false) })
     else {
-        return;
+        return false;
     };
-    let _ = operation(&connection, handle.window.get());
+    let Some(screen) = usize::try_from(display.screen)
+        .ok()
+        .and_then(|screen| connection.setup().roots.get(screen))
+    else {
+        return false;
+    };
+    operation(&connection, handle.window.get(), screen.root).is_ok()
 }
 
 #[cfg(test)]

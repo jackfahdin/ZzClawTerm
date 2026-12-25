@@ -50,8 +50,10 @@ pub(crate) fn conceal(window: &mut Window) -> WindowConcealment {
     #[cfg(target_os = "linux")]
     {
         if crate::platform::linux::x11_window_id(window).is_some() {
-            crate::platform::linux::unmap_window(window);
-            return WindowConcealment::Hidden;
+            if crate::platform::linux::unmap_window(window) {
+                return WindowConcealment::Hidden;
+            }
+            return WindowConcealment::Unsupported;
         }
         // Wayland does not expose a withdrawal request to clients. Minimizing
         // is the only client-side fallback that removes the surface from view.
