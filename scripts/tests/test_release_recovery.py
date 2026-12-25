@@ -92,9 +92,11 @@ class ReleaseRecoveryTests(unittest.TestCase):
         for items in ([], keep[1:], keep[:-1], keep + keep[:1], keep[:-1] + [keep[-1] | {"expired": True}]):
             with self.assertRaises(ValueError):
                 select(items)
-        for change in ({"event": "workflow_dispatch"}, {"head_sha": "b" * 40}):
-            with self.assertRaisesRegex(ValueError, "original tag"):
-                select(keep, run | change)
+        # A manual repair may be dispatched from the original frozen tag, but
+        # it must still point at the exact source SHA that produced the files.
+        self.assertEqual(select(keep, run | {"event": "workflow_dispatch"}), ("repair", keep))
+        with self.assertRaisesRegex(ValueError, "original frozen release source SHA"):
+            select(keep, run | {"head_sha": "b" * 40})
         with self.assertRaisesRegex(ValueError, "test jobs"):
             select(keep, jobs=self.jobs[:-1])
 
