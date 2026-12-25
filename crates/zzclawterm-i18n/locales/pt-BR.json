@@ -3996,7 +3996,7 @@
     "baudRate": "Taxa de transmissão",
     "empty": "Nenhuma conexão salva",
     "emptyGroup": "Pasta vazia",
-    "emptyHint": "Crie uma conexão ou abra um link SSH temporário.",
+    "emptyHint": "Crie uma conexão ou abra uma conexão SSH temporária.",
     "clearAll": "Limpar tudo",
     "clearAllConfirm": "Limpar todas as conexões e pastas? Isso não pode ser desfeito.",
     "clearAllSuccess": "Conexões limpas",
@@ -5285,7 +5285,7 @@
       "resetZoom": "Redefinir zoom",
       "showAllCommands": "Mostrar/ocultar painel de comandos rápidos",
       "switchTab": "Mudar para a guia 1-9",
-      "temporarySshLink": "Link temporário",
+      "temporarySshLink": "Conexão temporária",
       "toggleLeftSidebar": "Alternar barra lateral esquerda",
       "toggleRightSidebar": "Barra lateral direita",
       "zoomIn": "Ampliar",
@@ -5944,8 +5944,8 @@
     "serialPortPlaceholder": "COM1 ou /dev/ttyS0",
     "serialPortRequired": "Porta serial necessária.",
     "telnetPlaceholder": "Telnet 192.168.142.100 23",
-    "title": "Link temporário",
-    "unsupportedOption": "Links temporários suportam apenas conexões diretas."
+    "title": "Conexão temporária",
+    "unsupportedOption": "Conexões temporárias suportam apenas conexões diretas."
   },
   "terminal": {
     "savedConnectionDeleted": "A conexão salva foi excluída. Abra uma conexão na lista de conexões.",

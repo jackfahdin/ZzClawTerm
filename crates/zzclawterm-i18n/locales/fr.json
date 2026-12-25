@@ -3996,7 +3996,7 @@
     "baudRate": "Débit en bauds",
     "empty": "Aucune connexion enregistrée",
     "emptyGroup": "Dossier vide",
-    "emptyHint": "Créez une connexion ou ouvrez un lien SSH temporaire.",
+    "emptyHint": "Créez une connexion ou ouvrez une connexion SSH temporaire.",
     "clearAll": "Tout effacer",
     "clearAllConfirm": "Effacer toutes les connexions et tous les dossiers ? Cette action est irréversible.",
     "clearAllSuccess": "Connexions effacées",
@@ -5285,7 +5285,7 @@
       "resetZoom": "Réinitialiser le zoom",
       "showAllCommands": "Afficher/masquer le panneau des commandes rapides",
       "switchTab": "Basculer vers l'onglet 1-9",
-      "temporarySshLink": "Lien temporaire",
+      "temporarySshLink": "Connexion temporaire",
       "toggleLeftSidebar": "Basculer la barre latérale gauche",
       "toggleRightSidebar": "Barre latérale droite",
       "zoomIn": "Zoom avant",
@@ -5944,8 +5944,8 @@
     "serialPortPlaceholder": "COM1 ou /dev/ttyS0",
     "serialPortRequired": "Port série requis.",
     "telnetPlaceholder": "telnet 192.168.142.100 23",
-    "title": "Lien temporaire",
-    "unsupportedOption": "Les liens temporaires ne prennent en charge que les connexions directes."
+    "title": "Connexion temporaire",
+    "unsupportedOption": "Les connexions temporaires ne prennent en charge que les connexions directes."
   },
   "terminal": {
     "savedConnectionDeleted": "La connexion enregistrée a été supprimée. Ouvrez une connexion depuis la liste.",

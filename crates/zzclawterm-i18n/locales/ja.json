@@ -3996,7 +3996,7 @@
     "baudRate": "ボーレート",
     "empty": "保存された接続がありません",
     "emptyGroup": "空のフォルダー",
-    "emptyHint": "接続を作成するか、一時 SSH リンクを開いてください。",
+    "emptyHint": "接続を作成するか、一時 SSH 接続を開いてください。",
     "clearAll": "すべて消去",
     "clearAllConfirm": "すべての接続とフォルダーを消去しますか？この操作は元に戻せません。",
     "clearAllSuccess": "接続を消去しました",
@@ -5285,7 +5285,7 @@
       "resetZoom": "ズームをリセット",
       "showAllCommands": "クイックコマンドパネルを表示／非表示",
       "switchTab": "タブ 1-9 に切り替え",
-      "temporarySshLink": "一時リンク",
+      "temporarySshLink": "一時接続",
       "toggleLeftSidebar": "左サイドバーの切り替え",
       "toggleRightSidebar": "右サイドバー",
       "zoomIn": "拡大",
@@ -5944,8 +5944,8 @@
     "serialPortPlaceholder": "COM1 または /dev/ttyS0",
     "serialPortRequired": "シリアルポートは必須です。",
     "telnetPlaceholder": "telnet 192.168.142.100 23",
-    "title": "一時リンク",
-    "unsupportedOption": "一時リンクは直接接続のみサポートします。"
+    "title": "一時接続",
+    "unsupportedOption": "一時接続は直接接続のみサポートします。"
   },
   "terminal": {
     "savedConnectionDeleted": "保存された接続は削除されました。接続一覧から接続を開いてください。",
