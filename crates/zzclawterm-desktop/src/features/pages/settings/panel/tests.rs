@@ -2094,12 +2094,16 @@ fn settings_action_menus_support_keyboard_selection_and_cancel_restores_the_draf
     for _ in 0..4 {
         draw(&app, vcx);
     }
-    let menu = vcx.debug_bounds("connection-type-actions-mosh").unwrap();
-    vcx.simulate_click(menu.center(), Modifiers::default());
-    draw(&app, vcx);
-    vcx.simulate_keystrokes("down enter");
-    for _ in 0..4 {
+    // SFTP is now part of the default catalog between SSH and Mosh, so move
+    // Mosh up twice to exercise the same action-menu path to the first slot.
+    for _ in 0..2 {
+        let menu = vcx.debug_bounds("connection-type-actions-mosh").unwrap();
+        vcx.simulate_click(menu.center(), Modifiers::default());
         draw(&app, vcx);
+        vcx.simulate_keystrokes("down enter");
+        for _ in 0..4 {
+            draw(&app, vcx);
+        }
     }
     app.read_with(vcx, |app, _| {
         let catalog = ConnectionKindTab::catalog_ids();

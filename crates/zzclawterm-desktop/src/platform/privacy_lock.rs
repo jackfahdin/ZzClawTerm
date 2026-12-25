@@ -49,19 +49,31 @@ pub(crate) fn conceal(window: &mut Window) -> WindowConcealment {
 
     #[cfg(target_os = "linux")]
     {
-        if crate::platform::linux::x11_window_id(window).is_some() {
-            if crate::platform::linux::unmap_window(window) {
-                return WindowConcealment::Hidden;
+        #[cfg(not(test))]
+        {
+            if crate::platform::linux::x11_window_id(window).is_some() {
+                if crate::platform::linux::unmap_window(window) {
+                    return WindowConcealment::Hidden;
+                }
+                return WindowConcealment::Unsupported;
+            }
+            // Wayland does not expose a withdrawal request to clients. Minimizing
+            // is the only client-side fallback that removes the surface from view.
+            if window.is_minimizable() {
+                window.minimize_window();
+                return WindowConcealment::Minimized;
             }
             return WindowConcealment::Unsupported;
         }
-        // Wayland does not expose a withdrawal request to clients. Minimizing
-        // is the only client-side fallback that removes the surface from view.
-        if window.is_minimizable() {
-            window.minimize_window();
-            return WindowConcealment::Minimized;
+
+        // GPUI's test window backend intentionally leaves minimize unimplemented.
+        // Treat test windows as unsupported so privacy-lock unit tests can still
+        // exercise host selection and state transitions without panicking.
+        #[cfg(test)]
+        {
+            let _ = window;
+            WindowConcealment::Unsupported
         }
-        return WindowConcealment::Unsupported;
     }
 
     #[cfg(not(any(windows, all(target_os = "macos", not(test)), target_os = "linux")))]
