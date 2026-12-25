@@ -173,6 +173,30 @@ impl SavedConnection {
         }
     }
 
+    /// Stable catalog id used by the persisted default-session settings.
+    ///
+    /// The catalog key is the editor's protocol id. Local terminals are stored
+    /// with the serde discriminator `local_terminal`, while their catalog key
+    /// remains `local`, so callers must use this mapping instead of comparing
+    /// the raw `type` field.
+    pub fn protocol_id(&self) -> &'static str {
+        match self.config {
+            ConnectionType::Et { .. } => "et",
+            ConnectionType::Mosh { .. } => "mosh",
+            ConnectionType::Ssh { .. } => "ssh",
+            ConnectionType::LocalTerminal { .. } => "local",
+            ConnectionType::Telnet { .. } => "telnet",
+            ConnectionType::Serial { .. } => "serial",
+            ConnectionType::Rdp { .. } => "rdp",
+            ConnectionType::Vnc { .. } => "vnc",
+            ConnectionType::Spice { .. } => "spice",
+            ConnectionType::Adb { .. } => "adb",
+            ConnectionType::Ftp { .. } => "ftp",
+            ConnectionType::Sftp { .. } => "sftp",
+            ConnectionType::Browser { .. } => "browser",
+        }
+    }
+
     pub fn endpoint(&self) -> String {
         match &self.config {
             ConnectionType::Adb { device, .. } => device.serial(),

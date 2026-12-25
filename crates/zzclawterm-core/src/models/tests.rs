@@ -526,6 +526,22 @@ fn local_terminal_endpoint_uses_shell_and_working_dir() {
 }
 
 #[test]
+fn persisted_protocol_id_uses_local_catalog_key() {
+    let connection: SavedConnection = serde_json::from_value(serde_json::json!({
+        "id": "local",
+        "name": "Local",
+        "type": "local_terminal",
+        "shell_path": "zsh"
+    }))
+    .expect("local connection");
+    assert_eq!(connection.protocol_id(), "local");
+    assert_eq!(
+        serde_json::to_value(connection).unwrap()["type"],
+        "local_terminal"
+    );
+}
+
+#[test]
 fn icon_auto_detect_defaults_to_filling_in_a_blank_only() {
     let mut connection: SavedConnection = serde_json::from_str(
         r#"{"id":"c1","name":"Box","type":"ssh","host":"h","port":22,"username":"root"}"#,

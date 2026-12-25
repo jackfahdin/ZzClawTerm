@@ -10078,6 +10078,36 @@ fn default_session_settings_round_trip_per_kind_and_reject_non_objects() {
 }
 
 #[test]
+fn default_session_settings_accept_local_catalog_key() {
+    let dir = unique_temp_dir("default-session-local-key");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let local = serde_json::json!({
+        "name": "",
+        "type": "local_terminal",
+        "shell_path": "zsh",
+        "encoding": "ISO-8859-1"
+    });
+    store
+        .save_default_session_settings("local", &local)
+        .unwrap();
+    let stored = store.load_default_session_settings().unwrap().unwrap();
+    assert_eq!(stored["local"]["type"], "local_terminal");
+    assert_eq!(stored["local"]["encoding"], "ISO-8859-1");
+
+    let before = store.load_default_session_settings().unwrap();
+    assert!(
+        store
+            .save_default_session_settings(
+                "local",
+                &serde_json::json!({"name":"", "type":"ssh", "host":"example.invalid"}),
+            )
+            .is_err()
+    );
+    assert_eq!(store.load_default_session_settings().unwrap(), before);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn default_session_settings_survive_backup_restore_with_unknown_protocols() {
     let root = unique_temp_dir("defaults-backup");
     let store = ConnectionStore::open(&root).unwrap();
