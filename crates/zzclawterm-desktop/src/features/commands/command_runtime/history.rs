@@ -1,4 +1,5 @@
 use crate::features::session::CommandHistoryLearning;
+use crate::features::shell::status::shell_status;
 use futures::StreamExt as _;
 use gpui::Context;
 use zzclawterm_core::AiCommandCard;
@@ -67,7 +68,7 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn copy_history_command(
-        &self,
+        &mut self,
         session_id: &str,
         entry_id: &str,
         cx: &mut Context<Self>,
@@ -75,7 +76,10 @@ impl ZzClawTermApp {
         if !self.security.screen_locked()
             && let Some(entry) = self.session.session_history_entry(session_id, entry_id)
         {
-            cx.write_to_clipboard(gpui::ClipboardItem::new_string(entry.command.clone()));
+            self.copy_text_with_feedback("copy-command-history", entry.command.clone(), cx);
+            self.shell
+                .set_operation(shell_status!("common.copied", Ready));
+            cx.notify();
         }
     }
 
