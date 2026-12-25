@@ -380,6 +380,10 @@ pub(in crate::features) fn batch_field_in_kind(
         BatchFieldKey::SshProfile
         | BatchFieldKey::TerminalType
         | BatchFieldKey::SshCompatibility => kind == Ssh,
+        BatchFieldKey::PostLoginEnabled
+        | BatchFieldKey::PostLoginInterpretEscapes
+        | BatchFieldKey::PostLoginCommand
+        | BatchFieldKey::PostLoginDelay => matches!(kind, Ssh | LocalTerminal),
         BatchFieldKey::SftpEnabled
         | BatchFieldKey::SftpCompatibility
         | BatchFieldKey::SftpCwdFollow
@@ -388,10 +392,6 @@ pub(in crate::features) fn batch_field_in_kind(
         | BatchFieldKey::SftpPipelineDepth
         | BatchFieldKey::X11
         | BatchFieldKey::AgentForwarding
-        | BatchFieldKey::PostLoginEnabled
-        | BatchFieldKey::PostLoginInterpretEscapes
-        | BatchFieldKey::PostLoginCommand
-        | BatchFieldKey::PostLoginDelay
         | BatchFieldKey::SshAlgorithmMode
         | BatchFieldKey::SshKex
         | BatchFieldKey::SshCiphers
@@ -440,6 +440,8 @@ pub(in crate::features) fn field_display_value(
     field: BatchFieldKey,
 ) -> Option<String> {
     let is_ssh = connection.config.is_ssh_backed();
+    let supports_post_login =
+        is_ssh || matches!(connection.config, ConnectionType::LocalTerminal { .. });
     match field {
         BatchFieldKey::EtServerPath => match &connection.config {
             ConnectionType::Et { et, .. } => Some(et.server_path.clone()),
@@ -1254,7 +1256,7 @@ pub(in crate::features) fn field_display_value(
             _ => None,
         },
         BatchFieldKey::PostLoginEnabled => {
-            if !is_ssh {
+            if !supports_post_login {
                 return None;
             }
             Some(bool_text(
@@ -1265,7 +1267,7 @@ pub(in crate::features) fn field_display_value(
             ))
         }
         BatchFieldKey::PostLoginInterpretEscapes => {
-            if !is_ssh {
+            if !supports_post_login {
                 return None;
             }
             Some(bool_text(
@@ -1276,7 +1278,7 @@ pub(in crate::features) fn field_display_value(
             ))
         }
         BatchFieldKey::PostLoginCommand => {
-            if !is_ssh {
+            if !supports_post_login {
                 return None;
             }
             Some(
@@ -1288,7 +1290,7 @@ pub(in crate::features) fn field_display_value(
             )
         }
         BatchFieldKey::PostLoginDelay => {
-            if !is_ssh {
+            if !supports_post_login {
                 return None;
             }
             Some(

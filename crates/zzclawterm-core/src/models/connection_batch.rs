@@ -617,6 +617,7 @@ pub fn apply_connection_batch_edit(
         );
     };
 
+    let is_local = matches!(connection.config, ConnectionType::LocalTerminal { .. });
     let is_ssh = connection.config.is_ssh_backed();
     let is_ssh_terminal = matches!(connection.config, ConnectionType::Ssh { .. });
     let is_sftp = matches!(connection.config, ConnectionType::Sftp { .. });
@@ -916,7 +917,7 @@ pub fn apply_connection_batch_edit(
             !edit.post_login_interpret_escapes.is_unchanged(),
             !edit.post_login_delay_ms.is_unchanged(),
         ];
-        let post_login_ok = is_ssh && !is_sftp;
+        let post_login_ok = (is_ssh && !is_sftp) || is_local;
         for touched in touched {
             apply(post_login_ok, touched, &mut report);
         }

@@ -670,6 +670,7 @@ impl ZzClawTermApp {
                     name: connection.name.clone(),
                     shell_path: non_empty_string(shell_path),
                     shell_args,
+                    post_login: connection.post_login.clone(),
                     working_dir: working_dir
                         .filter(|value| !value.trim().is_empty())
                         .map(Into::into),

@@ -92,6 +92,54 @@ fn connection_editor_round_trip_preserves_telnet_behavior() {
 }
 
 #[test]
+fn local_connection_editor_round_trips_post_login_commands() {
+    let original: SavedConnection = serde_json::from_value(serde_json::json!({
+        "id": "local-post-login",
+        "name": "Local",
+        "type": "local_terminal",
+        "shell_path": "/bin/bash",
+        "post_login": {
+            "enabled": true,
+            "command": "echo ready",
+            "interpret_escapes": true,
+            "delay_ms": 750
+        }
+    }))
+    .unwrap();
+    let editor = connection_editor_from_saved(original, false);
+    assert_eq!(editor.post_login_command, "echo ready");
+    assert_eq!(editor.post_login_delay_ms, "750");
+    assert!(editor.post_login_enabled);
+    assert!(editor.post_login_interpret_escapes);
+
+    let saved = build_saved_connection_from_editor(&editor).expect("valid local connection");
+    let post_login = saved.post_login.expect("post-login settings");
+    assert_eq!(post_login.command, "echo ready");
+    assert_eq!(post_login.delay_ms, 750);
+}
+
+#[test]
+fn local_connection_editor_rejects_invalid_post_login_delay() {
+    let mut editor = connection_editor_from_saved(
+        serde_json::from_value::<SavedConnection>(serde_json::json!({
+            "id": "local-post-login",
+            "name": "Local",
+            "type": "local_terminal",
+            "shell_path": "/bin/bash"
+        }))
+        .unwrap(),
+        false,
+    );
+    editor.post_login_enabled = true;
+    editor.post_login_command = "echo ready".into();
+    editor.post_login_delay_ms = "invalid".into();
+    assert_eq!(
+        build_saved_connection_from_editor(&editor).unwrap_err(),
+        ConnectionEditorValidationError::PostLoginDelayInvalid
+    );
+}
+
+#[test]
 fn connection_editor_saves_telnet_username_password_and_encoding() {
     let connection = SavedConnection {
         extensions: Default::default(),

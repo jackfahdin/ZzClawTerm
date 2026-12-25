@@ -337,7 +337,7 @@ impl ConnectionEditorSection {
                 Self::Session,
             ],
             ConnectionKindTab::Serial => &[Self::Basic, Self::Terminal],
-            ConnectionKindTab::Local => &[Self::Basic, Self::Terminal],
+            ConnectionKindTab::Local => &[Self::Basic, Self::Terminal, Self::PostLogin],
             ConnectionKindTab::Ftp => &[Self::Basic, Self::Charset, Self::Advanced],
             ConnectionKindTab::Sftp => &[Self::Basic, Self::Network, Self::Sftp, Self::Algorithms],
             // A browser connection is an address, an optional account and the

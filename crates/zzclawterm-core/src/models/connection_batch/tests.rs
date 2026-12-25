@@ -1789,3 +1789,23 @@ fn batch_editing_authentication_preserves_the_device_login_allowlist() {
     };
     assert_eq!(auth_agent_policy, policy);
 }
+
+#[test]
+fn local_post_login_batch_edit_sets_all_fields() {
+    let mut connection = local_connection();
+    connection.post_login = None;
+    let edit = ConnectionBatchEdit {
+        post_login_enabled: BatchField::Set(true),
+        post_login_command: BatchField::Set("echo ready".into()),
+        post_login_interpret_escapes: BatchField::Set(true),
+        post_login_delay_ms: BatchField::Set(750),
+        ..Default::default()
+    };
+    let report = apply_connection_batch_edit(&mut connection, &edit);
+    assert_eq!(report.applied_fields, 4);
+    let post_login = connection.post_login.expect("local post-login settings");
+    assert!(post_login.enabled);
+    assert!(post_login.interpret_escapes);
+    assert_eq!(post_login.command, "echo ready");
+    assert_eq!(post_login.delay_ms, 750);
+}

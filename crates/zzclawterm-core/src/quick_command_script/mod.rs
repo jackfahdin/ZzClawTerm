@@ -18,6 +18,33 @@ pub struct QuickCommandChunk {
     pub bytes: Vec<u8>,
 }
 
+/// Build the command writes used after a local shell becomes ready.
+///
+/// Local shells use the same script and delay semantics as SSH post-login
+/// commands. Keeping the planner in core lets the desktop scheduler and the
+/// transport-side SSH worker share one compatibility-sensitive implementation.
+pub fn plan_post_login(config: &crate::ConnectionPostLogin) -> Vec<QuickCommandChunk> {
+    if !config.enabled || config.command.trim().is_empty() {
+        return Vec::new();
+    }
+    let mut chunks = if config.interpret_escapes {
+        plan_quick_command(&config.command, true)
+    } else {
+        let mut text = config.command.replace("\r\n", "\r").replace('\n', "\r");
+        if !text.ends_with('\r') {
+            text.push('\r');
+        }
+        vec![QuickCommandChunk {
+            bytes: text.into_bytes(),
+            delay: Duration::ZERO,
+        }]
+    };
+    if let Some(first) = chunks.first_mut() {
+        first.delay += Duration::from_millis(config.delay_ms.min(60_000));
+    }
+    chunks
+}
+
 /// Rewrite a quick command script into the writes it should perform.
 ///
 /// Recognised escapes:
@@ -129,6 +156,40 @@ mod tests {
             plan_literal_quick_command(r"echo ready\r", true)[0].bytes,
             b"echo ready\\r\r"
         );
+    }
+
+    #[test]
+    fn post_login_planning_matches_ssh_delay_and_escape_rules() {
+        let config = crate::ConnectionPostLogin {
+            enabled: true,
+            command: r"first\r\psecond".into(),
+            interpret_escapes: true,
+            delay_ms: 750,
+        };
+        let chunks = super::plan_post_login(&config);
+        assert_eq!(chunks.len(), 2);
+        assert_eq!(chunks[0].bytes, b"first\r");
+        assert_eq!(chunks[0].delay, Duration::from_millis(750));
+        assert_eq!(chunks[1].bytes, b"second\r");
+
+        let disabled = crate::ConnectionPostLogin {
+            enabled: false,
+            ..config
+        };
+        assert!(super::plan_post_login(&disabled).is_empty());
+    }
+
+    #[test]
+    fn post_login_literal_mode_normalizes_line_endings_and_adds_return() {
+        let config = crate::ConnectionPostLogin {
+            enabled: true,
+            command: "one\r\ntwo".into(),
+            interpret_escapes: false,
+            delay_ms: 0,
+        };
+        let chunks = super::plan_post_login(&config);
+        assert_eq!(chunks.len(), 1);
+        assert_eq!(chunks[0].bytes, b"one\rtwo\r");
     }
 
     fn chunks(text: &str, execute: bool) -> Vec<(Duration, Vec<u8>)> {

@@ -13,7 +13,7 @@ use crate::features::ZzClawTermApp;
 use crate::features::commands::staged::{
     StagedCommandDelay, StagedCommandHistory, StagedQuickCommandTarget,
 };
-use crate::models::QuickCommandVariablePromptState;
+use crate::models::{QuickCommandVariablePromptState, SessionLaunchConfig, StartupCommandRequest};
 use crate::send_command::{SendCommandLineEnding, SendCommandMode, target_line_ending};
 
 use super::escapes::{
@@ -518,21 +518,13 @@ impl ZzClawTermApp {
         plan: QuickCommandSendPlan,
         cx: &mut Context<Self>,
     ) {
-        let QuickCommandSendPlan {
-            chunks,
-            literal,
-            segmented,
-            execute,
-            send_to_all,
-            segmented_source,
-        } = plan;
-        if !send_to_all && self.active_terminal_input_blocked() {
+        if !plan.send_to_all && self.active_terminal_input_blocked() {
             return;
         }
-        let source_session_id = (!send_to_all)
+        let source_session_id = (!plan.send_to_all)
             .then(|| self.session.active_id_owned())
             .flatten();
-        let targets = if send_to_all {
+        let targets = if plan.send_to_all {
             self.session
                 .ordered_sessions()
                 .into_iter()
@@ -551,12 +543,36 @@ impl ZzClawTermApp {
                 None => Vec::new(),
             }
         };
+        self.run_staged_command(Some(label), plan, source_session_id, targets, cx);
+    }
+
+    fn run_staged_command(
+        &mut self,
+        label: Option<String>,
+        plan: QuickCommandSendPlan,
+        source_session_id: Option<String>,
+        targets: Vec<String>,
+        cx: &mut Context<Self>,
+    ) {
+        let QuickCommandSendPlan {
+            chunks,
+            literal,
+            segmented,
+            execute,
+            send_to_all,
+            segmented_source,
+        } = plan;
+        if !send_to_all && source_session_id.is_none() && self.active_terminal_input_blocked() {
+            return;
+        }
         if targets.is_empty() {
-            self.shell.set_operation(shell_status!(
-                "quickCommands.status.startATerminalSessionBeforeUsingAQuickCommand",
-                Ready
-            ));
-            cx.notify();
+            if label.is_some() {
+                self.shell.set_operation(shell_status!(
+                    "quickCommands.status.startATerminalSessionBeforeUsingAQuickCommand",
+                    Ready
+                ));
+                cx.notify();
+            }
             return;
         }
 
@@ -577,12 +593,14 @@ impl ZzClawTermApp {
                 (session_id, kind)
             })
             .collect::<Vec<_>>();
-        self.shell.set_operation(shell_status!(
-            "quickCommands.status.sending",
-            Running,
-            label = label
-        ));
-        cx.notify();
+        if let Some(label) = &label {
+            self.shell.set_operation(shell_status!(
+                "quickCommands.status.sending",
+                Running,
+                label = label
+            ));
+            cx.notify();
+        }
         cx.spawn(async move |this, cx| {
             let mut targets = cx
                 .background_executor()
@@ -671,7 +689,7 @@ impl ZzClawTermApp {
                     this.commands.staged.finish(&target.session_id, run_id);
                 }
                 this.commands.staged.end_run(run_id);
-                if !cancelled {
+                if !cancelled && let Some(label) = label {
                     this.shell.set_operation(quick_command_delivery_status(
                         &label,
                         execute,
@@ -685,6 +703,52 @@ impl ZzClawTermApp {
             });
         })
         .detach();
+    }
+
+    /// Schedule either a one-off startup command or the saved post-login
+    /// command for a local shell. Explicit startup input always takes
+    /// precedence over the connection's saved command.
+    pub(in crate::features) fn schedule_session_start_input(
+        &mut self,
+        session_id: String,
+        startup: Option<StartupCommandRequest>,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(startup) = startup {
+            self.schedule_startup_command(session_id, startup, cx);
+            return;
+        }
+        let Some(metadata) = self.session.metadata(&session_id) else {
+            return;
+        };
+        if metadata.disconnected {
+            return;
+        }
+        let SessionLaunchConfig::Local(config) = &metadata.launch_config else {
+            return;
+        };
+        let Some(post_login) = config.post_login.clone() else {
+            return;
+        };
+        let chunks = zzclawterm_core::quick_command_script::plan_post_login(&post_login);
+        if chunks.is_empty() {
+            return;
+        }
+        let target = session_id.clone();
+        self.run_staged_command(
+            None,
+            QuickCommandSendPlan {
+                chunks,
+                literal: true,
+                segmented: false,
+                execute: true,
+                send_to_all: false,
+                segmented_source: None,
+            },
+            Some(target.clone()),
+            vec![target],
+            cx,
+        );
     }
 
     pub(in crate::features) fn stop_quick_command_sends(&mut self, cx: &mut Context<Self>) {
