@@ -189,6 +189,119 @@ mod tests {
     }
 
     #[test]
+    fn connection_rename_is_scoped_and_submits_once() {
+        use std::time::{Duration, Instant};
+
+        use zzclawterm_connections_gpui::panel::menus::ConnectionMenuSource;
+
+        let directory = TestConfigDir::new("zzclawterm-connection-rename");
+        let store = zzclawterm_store::ConnectionStore::open(directory.path().join("config"))
+            .expect("open store");
+        store
+            .save_connection(&connection("a", "Alpha", None))
+            .expect("save connection");
+        let saved = store.load_sessions().expect("load sessions");
+        drop(store);
+
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let (app, cx) = hosted(&mut cx, directory.path(), saved.connections, saved.groups);
+
+        let open = |source: ConnectionMenuSource, cx: &mut VisualTestContext| {
+            cx.update(|window, cx| {
+                app.update(cx, |app, cx| {
+                    app.begin_connection_rename("a".into(), source, window, cx);
+                });
+            });
+            draw(&app, cx);
+            cx.update(|window, cx| {
+                let app_ref = app.read(cx);
+                let snapshot = app_ref
+                    .connection_panel
+                    .read(cx)
+                    .snapshot()
+                    .expect("snapshot");
+                let asset = app_ref.connection_state.asset_rename("a");
+                assert_eq!(
+                    asset.is_some(),
+                    source == ConnectionMenuSource::Assets,
+                    "asset editor source"
+                );
+                assert_eq!(
+                    snapshot.rename.is_some(),
+                    source == ConnectionMenuSource::Sidebar,
+                    "sidebar editor source"
+                );
+                let field = asset
+                    .or(snapshot.rename.as_ref())
+                    .expect("active rename field")
+                    .field
+                    .clone();
+                assert_eq!(field.read(cx).value(cx), "Alpha");
+                assert!(field.read(cx).component_focus_handle(cx).is_focused(window));
+                field
+            })
+        };
+
+        let sidebar_field = open(ConnectionMenuSource::Sidebar, cx);
+        sidebar_field.update(cx, |_, cx| {
+            cx.emit(ZzClawInputEvent::Submitted("  ".into()));
+        });
+        draw(&app, cx);
+        cx.read(|cx| {
+            assert!(
+                app.read(cx)
+                    .connection_state
+                    .sidebar_rename()
+                    .expect("sidebar rename")
+                    .invalid
+            );
+        });
+
+        cx.simulate_keystrokes("escape");
+        draw(&app, cx);
+        cx.read(|cx| assert!(app.read(cx).connection_state.sidebar_rename().is_none()));
+
+        let asset_field = open(ConnectionMenuSource::Assets, cx);
+        // A stale event from the cancelled editor must not affect the new one.
+        sidebar_field.update(cx, |_, cx| {
+            cx.emit(ZzClawInputEvent::Blurred("stale".into()));
+        });
+        asset_field.update(cx, |_, cx| {
+            cx.emit(ZzClawInputEvent::Submitted(" Beta ".into()));
+            cx.emit(ZzClawInputEvent::Blurred("duplicate".into()));
+        });
+
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            cx.run_until_parked();
+            if cx.read(|cx| {
+                app.read(cx)
+                    .connection_state
+                    .connection_by_id("a")
+                    .expect("renamed connection")
+                    .name
+                    == "Beta"
+            }) {
+                break;
+            }
+            assert!(Instant::now() < deadline, "connection rename timed out");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        cx.read(|cx| {
+            let app = app.read(cx);
+            assert!(app.connection_state.asset_rename("a").is_none());
+            assert_eq!(
+                app.connection_state
+                    .connection_by_id("a")
+                    .expect("renamed connection")
+                    .name,
+                "Beta"
+            );
+        });
+    }
+
+    #[test]
     fn tree_drag_preview_and_persisted_mixed_order_agree() {
         tree_drag_pending_preview(true);
     }

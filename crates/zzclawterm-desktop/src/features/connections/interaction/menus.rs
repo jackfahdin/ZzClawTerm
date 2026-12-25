@@ -54,7 +54,7 @@ impl ZzClawTermApp {
             .resolve_saved_connection_targets(&[connection_id.to_string()], cx)
             .is_some()
         {
-            self.rename_connection(connection_id.to_string(), window, cx);
+            self.open_connection_editor(Some(connection_id.to_string()), None, false, window, cx);
         }
     }
 

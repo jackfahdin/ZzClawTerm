@@ -532,15 +532,6 @@ impl ZzClawTermApp {
         );
         cx.notify();
     }
-
-    pub(in crate::features) fn rename_connection(
-        &mut self,
-        connection_id: String,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.open_connection_editor(Some(connection_id), None, false, window, cx);
-    }
 }
 
 #[cfg(test)]

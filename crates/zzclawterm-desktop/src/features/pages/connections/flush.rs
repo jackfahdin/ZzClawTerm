@@ -95,7 +95,8 @@ impl ZzClawTermApp {
                 .action_layouts
                 .connections_toolbar
                 .clone(),
-        );
+        )
+        .with_rename(self.connection_state.sidebar_rename());
 
         let panel = self.connection_panel.clone();
         if panel.read(cx).snapshot_key() == Some(&key)
@@ -146,6 +147,7 @@ impl ZzClawTermApp {
                 .map(str::to_string),
             hovered_group: self.connection_state.list_hovered_group_id(),
             drop_target: self.connection_state.list_drop_target(),
+            rename: self.connection_state.sidebar_rename().cloned(),
             group_editor: self.connection_state.active_group_editor_draft(),
             group_editor_field: self.connection_state.group_editor_field(),
             search_field: self.connection_state.list_search_field(),

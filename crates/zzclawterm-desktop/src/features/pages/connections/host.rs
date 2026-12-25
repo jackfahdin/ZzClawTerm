@@ -48,6 +48,7 @@ impl ZzClawTermApp {
                 }
             }
             A::ToggleGroup(id) => self.toggle_connection_group_expanded(id, cx),
+            A::CancelRename(field) => self.cancel_connection_rename(field, cx),
             A::GroupEditorKey(event) => self.handle_connection_group_editor_key_down(&event, cx),
             A::Select {
                 id,

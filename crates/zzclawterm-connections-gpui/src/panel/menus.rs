@@ -5,11 +5,18 @@ use std::rc::Rc;
 use zzclawterm_core::{ConnectionType, Group, SavedConnection};
 use zzclawterm_ui::ZzClawMenuItem;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ConnectionMenuSource {
+    Sidebar,
+    Assets,
+}
+
 #[derive(Clone)]
 pub enum ConnectionMenuAction {
     Connect(Vec<String>),
     FileManager(String),
     Edit(String),
+    Rename(String, ConnectionMenuSource),
     Copy {
         ids: Vec<String>,
         clear_selection: bool,
@@ -86,7 +93,7 @@ impl ConnectionMenus {
         &mut self,
         connection: &SavedConnection,
         target_ids: Vec<String>,
-        clear_selection_after_copy: bool,
+        source: ConnectionMenuSource,
     ) -> Vec<ZzClawMenuItem> {
         let connection_id = connection.id.clone();
         let selected_count = target_ids.len();
@@ -140,12 +147,12 @@ impl ConnectionMenus {
             ZzClawMenuItem::separator(),
             ZzClawMenuItem::action(t!("savedConnections.rename"))
                 .icon("icons/session/rename.svg")
-                .on_click(self.listener(ConnectionMenuAction::Edit(rename_id.clone()))),
+                .on_click(self.listener(ConnectionMenuAction::Rename(rename_id, source))),
             ZzClawMenuItem::action(copy_label)
                 .icon("icons/copy.svg")
                 .on_click(self.listener(ConnectionMenuAction::Copy {
                     ids: copy_ids.clone(),
-                    clear_selection: clear_selection_after_copy,
+                    clear_selection: source == ConnectionMenuSource::Sidebar,
                 })),
             ZzClawMenuItem::submenu(t!("savedConnections.moveToGroup"), move_items)
                 .icon("icons/net/move.svg"),
@@ -335,7 +342,7 @@ impl ConnectionMenus {
 
 #[cfg(test)]
 mod tests {
-    use crate::panel::menus::{ConnectionMenuAction, ConnectionMenus};
+    use crate::panel::menus::{ConnectionMenuAction, ConnectionMenuSource, ConnectionMenus};
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div};
     use std::{cell::RefCell, rc::Rc};
     use zzclawterm_core::SavedConnection;
@@ -361,7 +368,7 @@ mod tests {
             let items = menus.build_connection_target_menu_items(
                 &connection(kind, enabled),
                 ids.into_iter().map(str::to_string).collect(),
-                true,
+                ConnectionMenuSource::Sidebar,
             );
             let item = items.iter().find(|item| {
                 item.test_label() == rust_i18n::t!("savedConnections.openFileManager")
@@ -393,13 +400,13 @@ mod tests {
         let original = menus.build_connection_target_menu_items(
             &connection("ssh", true),
             vec!["first".into()],
-            false,
+            ConnectionMenuSource::Assets,
         );
         // Opening another menu must not retarget a callback already handed to GPUI.
         let _later = menus.build_connection_target_menu_items(
             &connection("ssh", true),
             vec!["first".into(), "second".into()],
-            true,
+            ConnectionMenuSource::Sidebar,
         );
         let copy = original
             .iter()

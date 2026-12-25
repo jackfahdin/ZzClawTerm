@@ -3,7 +3,9 @@ use crate::features::ZzClawTermApp;
 use crate::models::ConnectionListContextTarget;
 use gpui::{Context, Window};
 use std::rc::Rc;
-use zzclawterm_connections_gpui::panel::menus::{ConnectionMenuAction as A, ConnectionMenus};
+use zzclawterm_connections_gpui::panel::menus::{
+    ConnectionMenuAction as A, ConnectionMenuSource, ConnectionMenus,
+};
 use zzclawterm_core::SavedConnection;
 use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawMenuItem};
 
@@ -30,6 +32,7 @@ impl ZzClawTermApp {
             A::Connect(ids) => self.start_saved_connections_by_ids(&ids, window, cx),
             A::FileManager(id) => self.open_saved_connection_file_manager_by_id(&id, window, cx),
             A::Edit(id) => self.edit_saved_connection_by_id(&id, window, cx),
+            A::Rename(id, source) => self.begin_connection_rename(id, source, window, cx),
             A::Copy {
                 ids,
                 clear_selection,
@@ -64,7 +67,7 @@ impl ZzClawTermApp {
         &mut self,
         connection_id: String,
         ids: Vec<String>,
-        clear_selection: bool,
+        source: ConnectionMenuSource,
         cx: &mut Context<Self>,
     ) -> Vec<ZzClawMenuItem> {
         let Some(connection) = self
@@ -81,7 +84,7 @@ impl ZzClawTermApp {
             return Vec::new();
         };
         self.connection_menu_builder(cx)
-            .build_connection_target_menu_items(&connection, ids, clear_selection)
+            .build_connection_target_menu_items(&connection, ids, source)
     }
     pub(in crate::features::pages::connections) fn connection_group_context_menu_items(
         &mut self,
@@ -184,7 +187,12 @@ impl ZzClawTermApp {
         } else {
             vec![connection.id.clone()]
         };
-        self.build_connection_target_menu_items(connection.id, target_ids, true, cx)
+        self.build_connection_target_menu_items(
+            connection.id,
+            target_ids,
+            ConnectionMenuSource::Sidebar,
+            cx,
+        )
     }
 
     pub(in crate::features) fn connection_target_menu_items(
@@ -193,7 +201,12 @@ impl ZzClawTermApp {
         target_ids: Vec<String>,
         cx: &mut Context<Self>,
     ) -> Vec<ZzClawMenuItem> {
-        self.build_connection_target_menu_items(connection_id, target_ids, false, cx)
+        self.build_connection_target_menu_items(
+            connection_id,
+            target_ids,
+            ConnectionMenuSource::Assets,
+            cx,
+        )
     }
 
     pub(in crate::features::pages::connections) fn connection_list_target_context_menu_items(

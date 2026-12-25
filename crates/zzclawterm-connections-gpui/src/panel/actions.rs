@@ -1,6 +1,6 @@
 //! Typed interactions; the desktop validates targets and owns all effects.
 use crate::panel::ConnectionPanel;
-use gpui::{App, FocusHandle, KeyDownEvent, WeakEntity, Window};
+use gpui::{App, EntityId, FocusHandle, KeyDownEvent, WeakEntity, Window};
 use std::{collections::HashSet, rc::Rc};
 use zzclawterm_core::connection_tree::MoveRequest;
 use zzclawterm_ui::ZzClawMenuItem;
@@ -19,6 +19,7 @@ pub enum ConnectionPanelAction {
     PrepareConnectionMenu(String),
     HoverGroup(String, bool),
     ToggleGroup(String),
+    CancelRename(EntityId),
     GroupEditorKey(KeyDownEvent),
     Select {
         id: String,

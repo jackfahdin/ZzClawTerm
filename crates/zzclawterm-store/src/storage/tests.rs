@@ -493,11 +493,11 @@ use sha2::{Digest, Sha256};
 
 use super::{
     AiSettings, COMMAND_HISTORY_PREFIX, COMMAND_HISTORY_TABLE, CONNECTION_PASSWORD_PREFIX,
-    CONNECTIONS_TABLE, CREDENTIALS_TABLE, ConnectionPasswordRecord, ConnectionStore, DATABASE_FILE,
-    Group, KNOWN_HOSTS_TABLE, KnownHostCheck, LEGACY_TEXT_CLOUD_SYNC_STATE,
-    LEGACY_TEXT_KNOWN_HOSTS, LEGACY_TEXT_REMOTE_FILE_BACKEND_CACHE, META_MASTER_KEY,
-    META_PORTABLE_SOURCE_PAYLOAD_HASH, META_PORTABLE_SOURCE_SCHEMA_VERSION, META_TABLE,
-    OTP_ACCOUNTS_TABLE, OTP_PREFIX, PORTABLE_OPAQUE_ENTITIES_TABLE, QuickCommand,
+    CONNECTION_PREFIX, CONNECTIONS_TABLE, CREDENTIALS_TABLE, ConnectionPasswordRecord,
+    ConnectionStore, DATABASE_FILE, Group, KNOWN_HOSTS_TABLE, KnownHostCheck,
+    LEGACY_TEXT_CLOUD_SYNC_STATE, LEGACY_TEXT_KNOWN_HOSTS, LEGACY_TEXT_REMOTE_FILE_BACKEND_CACHE,
+    META_MASTER_KEY, META_PORTABLE_SOURCE_PAYLOAD_HASH, META_PORTABLE_SOURCE_SCHEMA_VERSION,
+    META_TABLE, OTP_ACCOUNTS_TABLE, OTP_PREFIX, PORTABLE_OPAQUE_ENTITIES_TABLE, QuickCommand,
     QuickCommandCategory, QuickCommandsConfig, RDP_KNOWN_HOST_PREFIX, RDP_KNOWN_HOSTS_TABLE,
     RdpKnownHostCheck, SETTINGS_CLOUD_SYNC, SETTINGS_DEFAULT, SETTINGS_MAIN_WINDOW_STATE,
     SETTINGS_QUICK_COMMANDS, SETTINGS_TABLE, SSH_KEY_FILE_IMPORT_MAX_BYTES, SSH_KEY_PREFIX,
@@ -2499,6 +2499,37 @@ fn save_and_delete_connection_updates_store() {
     assert!(store.get_connection("local-1").expect("get").is_some());
     store.delete_connection("local-1").expect("delete");
     assert!(store.get_connection("local-1").expect("missing").is_none());
+
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn rename_connection_patches_only_name_and_rejects_stale_records() {
+    let dir = unique_temp_dir("rename-connection");
+    let store = ConnectionStore::open(&dir).expect("store");
+    let key = entity_key(CONNECTION_PREFIX, "legacy");
+    let original = serde_json::json!({
+        "id": "legacy",
+        "type": "ssh",
+        "name": "Old",
+        "host": "localhost",
+        "future": {"keep": true}
+    });
+    let txn = store.db.begin_write().expect("txn");
+    write_json_in_txn(&txn, CONNECTIONS_TABLE, &key, &original).expect("write");
+    txn.commit().expect("commit");
+
+    assert!(store.rename_connection("legacy", "Old", "  New  ").is_ok());
+    assert!(store.rename_connection("legacy", "Old", "Stale").is_err());
+    assert!(store.rename_connection("legacy", "New", "  ").is_err());
+
+    let value: serde_json::Value = store
+        .read_json_table(CONNECTIONS_TABLE, &key)
+        .expect("read")
+        .expect("record");
+    assert_eq!(value["name"], "New");
+    assert_eq!(value["future"], original["future"]);
+    assert!(value["updated_at_ms"].is_u64());
 
     std::fs::remove_dir_all(dir).ok();
 }
