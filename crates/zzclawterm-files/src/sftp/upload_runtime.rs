@@ -183,10 +183,8 @@ impl UploadRuntime {
         let result = async {
             for (path, entry) in entries {
                 if entry.planned && entry.checkpoint.is_none() {
-                    anyhow::ensure!(
-                        read_snapshot(session, &path, control).await?.is_none(),
-                        UploadRetryUnsafe
-                    );
+                    let current = read_snapshot(session, &path, control).await?;
+                    anyhow::ensure!(current.is_none(), UploadRetryUnsafe);
                     continue;
                 }
                 let expected = entry.checkpoint.ok_or(UploadRetryUnsafe)?;
@@ -200,8 +198,12 @@ impl UploadRuntime {
         }
         .await;
         if let Err(error) = result {
-            self.block();
-            return Err(error.context(UploadRetryUnsafe));
+            // A failed read did not mutate the remote target. Keep the
+            // checkpoint usable unless the snapshot itself proved unsafe.
+            if error.is::<UploadRetryUnsafe>() {
+                self.block();
+            }
+            return Err(error);
         }
         Ok(())
     }
@@ -337,6 +339,15 @@ impl UploadRuntime {
             entry.original_handle = Some(handle);
         }
         Ok((current, entry.original_handle.clone()))
+    }
+
+    /// Restore the checkpoint after a definite OPEN rejection. The next
+    /// attempt still validates it before opening the target again.
+    pub(super) fn rejected_open(&self, path: &[u8], before: Option<&RemoteSnapshot>) {
+        let mut state = self.state.lock().expect("upload state lock");
+        let entry = state.entries.get_mut(path).expect("planned upload entry");
+        entry.checkpoint = before.cloned();
+        entry.planned = before.is_none();
     }
 
     pub(super) async fn file_checkpoint(

@@ -2883,6 +2883,7 @@ impl SftpService {
                         )
                         .await?;
                     let sftp = Arc::clone(&session.sftp);
+                    let mut directory_upload_started = false;
                     let result = async {
                         upload_state.validate(&sftp, &control).await?;
                         control.wait_if_paused().await?;
@@ -2907,6 +2908,7 @@ impl SftpService {
                             });
                         };
                         let bytes = if metadata.is_dir() {
+                            directory_upload_started = true;
                             let contents_options = path_options.for_directory_contents();
                             upload_local_directory(
                                 Arc::clone(&sftp),
@@ -2944,13 +2946,19 @@ impl SftpService {
                         })
                     }
                     .await;
-                    if upload_state
-                        .finish_directories(&sftp, &control)
-                        .await
-                        .is_err()
-                    {
-                        upload_state.block();
-                    }
+                    // A failed preflight did not mutate directories. Preserve
+                    // their previous checkpoints and allow a later retry.
+                    let result = if directory_upload_started {
+                        match upload_state.finish_directories(&sftp, &control).await {
+                            Ok(()) => result,
+                            Err(error) => {
+                                upload_state.block();
+                                result.and_then(|_| Err(error.context(UploadRetryUnsafe)))
+                            }
+                        }
+                    } else {
+                        result
+                    };
                     close_upload_session(session, &upload_state).await;
                     if result.is_ok() && !upload_state.retry_ready() {
                         return Err(anyhow::Error::new(UploadRetryUnsafe));
