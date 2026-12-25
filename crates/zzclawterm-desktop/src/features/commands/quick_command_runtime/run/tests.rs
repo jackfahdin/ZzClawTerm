@@ -887,6 +887,9 @@ fn excluding_a_staged_receiver_cancels_future_chunks_even_after_rechecking() {
         app.sync_input.toggle_broadcast_to_all();
     });
     fixture.send(r"first\psecond");
+    // 分段发送可能在两个接收方之间让出执行权，先确认首段已经送达，
+    // 再切换接收资格，确保测试只验证后续分段的取消行为。
+    fixture.wait_for_staged_progress(Some(2));
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         app.set_sessions_receive_sync_input(&fixture.ids, false, cx);
         app.set_sessions_receive_sync_input(&fixture.ids, true, cx);
