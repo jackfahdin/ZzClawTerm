@@ -103,9 +103,21 @@ impl Transport {
     }
 
     async fn body(&self, mut response: zed_reqwest::Response) -> opendal::Result<Vec<u8>> {
+        let check_size = |size| {
+            crate::metrics::check_body_size(size).map_err(|_| {
+                Error::new(
+                    ErrorKind::Unexpected,
+                    "cloud response body exceeds the size limit",
+                )
+            })
+        };
+        if let Some(size) = response.content_length() {
+            check_size(size)?;
+        }
         let mut body = Vec::new();
         while let Some(chunk) = response.chunk().await.map_err(transport_error)? {
             self.record(|stats| stats.downloaded_bytes += chunk.len() as u64);
+            check_size(body.len().saturating_add(chunk.len()) as u64)?;
             body.extend_from_slice(&chunk);
         }
         Ok(body)

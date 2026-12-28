@@ -148,6 +148,9 @@ impl NativeS3Remote {
     ) -> Result<Vec<u8>, CloudSyncError> {
         use std::io::Read;
         let expected_length = response.content_length();
+        if let Some(size) = expected_length {
+            crate::metrics::check_body_size(size)?;
+        }
         let mut bytes = Vec::new();
         let mut buffer = [0; 8_192];
         loop {
@@ -168,6 +171,7 @@ impl NativeS3Remote {
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .downloaded_bytes += count as u64;
+            crate::metrics::check_body_size(bytes.len().saturating_add(count) as u64)?;
             bytes.extend_from_slice(&buffer[..count]);
         }
         Ok(bytes)

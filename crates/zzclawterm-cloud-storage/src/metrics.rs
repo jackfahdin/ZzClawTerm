@@ -121,6 +121,15 @@ impl CountedRequest for zed_reqwest::blocking::RequestBuilder {
     }
 }
 
+pub(super) fn check_body_size(size: u64) -> Result<(), CloudSyncError> {
+    if size > zzclawterm_core::cloud_sync::MAX_REMOTE_SYNC_OBJECT_BYTES as u64 {
+        return Err(CloudSyncError::Remote(
+            "cloud response body exceeds the size limit".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub(super) trait CountedResponse {
     fn bytes_counted(self) -> Result<Vec<u8>, CloudSyncError>;
     fn text_counted(self) -> Result<String, CloudSyncError>;
@@ -128,6 +137,9 @@ pub(super) trait CountedResponse {
 
 impl CountedResponse for zed_reqwest::blocking::Response {
     fn bytes_counted(mut self) -> Result<Vec<u8>, CloudSyncError> {
+        if let Some(size) = self.content_length() {
+            check_body_size(size)?;
+        }
         let mut body = Vec::new();
         let mut buffer = [0; 8_192];
         loop {
@@ -141,6 +153,7 @@ impl CountedResponse for zed_reqwest::blocking::Response {
                 break;
             }
             record(|stats| stats.downloaded_bytes += count as u64);
+            check_body_size(body.len().saturating_add(count) as u64)?;
             body.extend_from_slice(&buffer[..count]);
         }
         Ok(body)
@@ -162,6 +175,24 @@ mod tests {
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use zzclawterm_core::{CloudSyncRemote, WebdavSyncSettings};
+
+    #[test]
+    fn rejects_oversized_cloud_response_before_trying_to_read_its_truncated_body() {
+        use crate::test_support::http::{Reply, Server};
+        use zzclawterm_core::cloud_sync::MAX_REMOTE_SYNC_OBJECT_BYTES;
+
+        let server = Server::new(|_| Reply {
+            advertised_length: Some(MAX_REMOTE_SYNC_OBJECT_BYTES + 1),
+            ..Reply::new(200, "short")
+        });
+        let response = zed_reqwest::blocking::Client::new()
+            .get(&server.endpoint)
+            .send()
+            .unwrap();
+        let error = response.bytes_counted().unwrap_err();
+        assert!(matches!(error, zzclawterm_core::CloudSyncError::Remote(_)));
+        assert!(super::check_body_size(MAX_REMOTE_SYNC_OBJECT_BYTES as u64).is_ok());
+    }
 
     #[test]
     fn worker_bindings_restore_counters_after_errors_and_unwinding() {
