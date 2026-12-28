@@ -36,6 +36,7 @@ use zzclawterm_ui::ZzClawSliderValue;
 
 pub(in crate::features) struct SettingsPanel {
     focus: FocusHandle,
+    pub(in crate::features) quake_focus: FocusHandle,
     pub(in crate::features::pages::settings) search: super::global_search::SettingsSearchState,
     content_scroll_handles: HashMap<String, gpui::ScrollHandle>,
     pub(in crate::features::pages::settings) agent_disclosure_focus:
@@ -172,6 +173,7 @@ impl SettingsPanel {
             cloud_sync_conflict_rows_visible: false,
             app,
             focus: cx.focus_handle(),
+            quake_focus: cx.focus_handle(),
             agent_disclosure_focus: HashMap::new(),
             snapshot: None,
             x11_refresh: None,

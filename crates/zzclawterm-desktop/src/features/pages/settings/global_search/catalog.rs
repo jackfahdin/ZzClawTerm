@@ -1189,6 +1189,14 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     },
     Definition {
         tab: SettingsTab::General,
+        key: "settings.quakeMode",
+        description: Some("settings.quakeModeDesc"),
+        parent: "settings.windowConnectionBehavior",
+        anchor: None,
+        aliases: "quake mode global hotkey shortcut 全局快捷键",
+    },
+    Definition {
+        tab: SettingsTab::General,
         key: "settings.launchAtLogin",
         description: Some("settings.launchAtLoginDesc"),
         parent: "settings.windowConnectionBehavior",

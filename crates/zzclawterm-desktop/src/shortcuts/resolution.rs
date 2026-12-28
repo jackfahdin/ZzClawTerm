@@ -123,6 +123,15 @@ impl ResolvedKeymap {
         resolved
     }
 
+    /// An OS shortcut is active in every scope, including numbered tab aliases.
+    pub(crate) fn conflicts_with_global(&self, binding: &ShortcutBinding) -> bool {
+        self.shortcuts.iter().any(|shortcut| {
+            expanded_chords(shortcut.id.definition(), &shortcut.binding)
+                .iter()
+                .any(|chord| binding.contains(chord))
+        })
+    }
+
     pub(crate) fn diagnostic(&self, id: ShortcutId) -> Option<&ShortcutDiagnosticKind> {
         self.diagnostics
             .iter()
