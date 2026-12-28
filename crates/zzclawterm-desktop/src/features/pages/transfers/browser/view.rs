@@ -177,59 +177,9 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
         let menu_app = panel.app_handle();
         // The field is built where the search is revealed, not here: this is a
         // render path, and `text_input` would create it on the first frame.
-        let search_input = search_expanded
-            .then(|| browser.search_field.clone())
-            .flatten()
-            .map(|field| {
-                let close = div()
-                    .id(SharedString::from("transfer-browser-clear-search"))
-                    .size(px(20.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded_sm()
-                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                    .text_color(rgb(palette.text_muted))
-                    .cursor_pointer()
-                    .hover(move |this| {
-                        this.bg(rgb(palette.surface_elevated))
-                            .text_color(rgb(palette.text))
-                    })
-                    .child(
-                        svg()
-                            .size(px(13.))
-                            .path("icons/window/close.svg")
-                            .text_color(rgb(palette.text_muted)),
-                    )
-                    .on_click(cx.listener(|panel, _, window, cx| {
-                        cx.stop_propagation();
-                        panel.with_app(cx, |this, cx| {
-                            this.clear_or_close_transfer_browser_search(window, cx);
-                        })
-                    }));
-                div()
-                    .h_full()
-                    .flex_1()
-                    .min_w_0()
-                    .flex()
-                    .items_center()
-                    .child(
-                        ZzClawSearchInput::new("transfer-browser-search", &field)
-                            .metrics(chrome.metrics)
-                            .compact()
-                            .bare()
-                            .trailing(close)
-                            .on_key_down(cx.listener(|panel, event: &KeyDownEvent, window, cx| {
-                                panel.with_app(cx, |this, cx| {
-                                    if event.keystroke.key == "escape" {
-                                        cx.stop_propagation();
-                                        this.clear_or_close_transfer_browser_search(window, cx);
-                                    }
-                                })
-                            })),
-                    )
-                    .into_any_element()
-            });
+        let search_input = (search_expanded && !tree_mode && !panel.header_search_active())
+            .then(|| panel.search_input(cx))
+            .flatten();
         let current_browser_path = normalized_transfer_browser_path(&browser.path);
         let has_parent_entry =
             can_transfer && !transfer_browser_path_is_root(&current_browser_path);
@@ -432,7 +382,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                         .flex()
                         .items_center()
                         .child(super::toolbar::toolbar(panel, footer_stats.selected_item_count > 0, cx))
-                        .when(search_expanded && !tree_mode, |toolbar| {
+                        .when(search_input.is_some(), |toolbar| {
                             toolbar.child(
                                 zzclawterm_ui::file_navigation::search_overlay(palette, div().h_full().min_w_0().flex_1().flex().children(search_input))
                                     .id(SharedString::from("transfer-browser-search-overlay"))
@@ -713,5 +663,100 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                         ),
                 )
             })
+    }
+}
+
+impl TransferPanel {
+    pub(in crate::features) fn header_search_active(&self) -> bool {
+        let Some(snapshot) = self.snapshot() else {
+            return false;
+        };
+        let browser = &snapshot.browser;
+        snapshot.availability == TransferBrowserAvailability::Browsable
+            && browser.view_mode != zzclawterm_core::TransferBrowserViewMode::Tree
+            && browser.search_field.is_some()
+            && (browser.search_expanded || !browser.search.trim().is_empty())
+            && browser
+                .toolbar_layout
+                .header
+                .iter()
+                .any(|id| id == "search")
+    }
+
+    pub(in crate::features) fn header_search(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.header_search_active() {
+            return None;
+        }
+        let palette = self.snapshot()?.chrome.palette;
+        let input = self.search_input(cx)?;
+        Some(
+            div()
+                .relative()
+                .flex_1()
+                .min_w_0()
+                .h_full()
+                .debug_selector(|| "transfer-browser-header-search".into())
+                .child(zzclawterm_ui::file_navigation::search_overlay(
+                    palette, input,
+                ))
+                .into_any_element(),
+        )
+    }
+
+    fn search_input(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let snapshot = self.snapshot()?;
+        let browser = &snapshot.browser;
+        let chrome = snapshot.chrome;
+        let palette = chrome.palette;
+        browser.search_field.clone().map(|field| {
+            let close = div()
+                .id(SharedString::from("transfer-browser-clear-search"))
+                .size(px(20.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_sm()
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                .text_color(rgb(palette.text_muted))
+                .cursor_pointer()
+                .hover(move |this| {
+                    this.bg(rgb(palette.surface_elevated))
+                        .text_color(rgb(palette.text))
+                })
+                .child(
+                    svg()
+                        .size(px(13.))
+                        .path("icons/window/close.svg")
+                        .text_color(rgb(palette.text_muted)),
+                )
+                .on_click(cx.listener(|panel, _, window, cx| {
+                    cx.stop_propagation();
+                    panel.with_app(cx, |this, cx| {
+                        this.clear_or_close_transfer_browser_search(window, cx);
+                    })
+                }));
+            div()
+                .h_full()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .items_center()
+                .child(
+                    ZzClawSearchInput::new("transfer-browser-search", &field)
+                        .metrics(chrome.metrics)
+                        .compact()
+                        .bare()
+                        .trailing(close)
+                        .on_key_down(cx.listener(|panel, event: &KeyDownEvent, window, cx| {
+                            panel.with_app(cx, |this, cx| {
+                                if event.keystroke.key == "escape" {
+                                    cx.stop_propagation();
+                                    this.clear_or_close_transfer_browser_search(window, cx);
+                                }
+                            })
+                        })),
+                )
+                .into_any_element()
+        })
     }
 }

@@ -1015,7 +1015,7 @@ impl ZzClawTermApp {
                         .flex_col()
                         .overflow_hidden()
                         .child(measurement)
-                        .child(self.side_panel_header(panel, title, meta, palette, actions))
+                        .child(self.side_panel_header(panel, title, meta, palette, actions, cx))
                         .child(div().flex_1().min_h_0().overflow_hidden().child(body)),
                 );
                 if index + 1 < count {
@@ -1070,7 +1070,7 @@ impl ZzClawTermApp {
             .size_full()
             .flex()
             .flex_col()
-            .child(self.side_panel_header(panel, title, meta, palette, actions))
+            .child(self.side_panel_header(panel, title, meta, palette, actions, cx))
             .child(div().flex_1().min_h_0().overflow_hidden().child(body))
     }
 
@@ -1081,8 +1081,27 @@ impl ZzClawTermApp {
         meta: SharedString,
         palette: ThemePalette,
         actions: Option<AnyElement>,
+        cx: &mut Context<Self>,
     ) -> AnyElement {
         let background = self.shell_transparent_color(palette.section_header);
+        if panel == NavItem::Transfers
+            && let Some(search) = self
+                .transfer_panel
+                .update(cx, |panel, cx| panel.header_search(cx))
+        {
+            // Keep the floating panel's close button outside the expanding input.
+            return div()
+                .h(px(self.effective_ui_metrics().panel_header_height()))
+                .flex_none()
+                .flex()
+                .items_center()
+                .border_b_1()
+                .border_color(rgb(palette.border))
+                .bg(background)
+                .child(search)
+                .children(actions)
+                .into_any_element();
+        }
         if panel == NavItem::AiAssistant {
             conversation_panel_header_with_actions_with_metrics(
                 self.ai_header_presentation().conversation_title,
@@ -1273,6 +1292,9 @@ impl ZzClawTermApp {
                     .into_any_element(),
             ),
             NavItem::Transfers => {
+                if self.transfer_panel.read(cx).header_search_active() {
+                    return None;
+                }
                 let can_browse = self.session.active_id().is_some_and(|session_id| {
                     self.session
                         .file_browser_backend_support_for_session(session_id)
@@ -1836,8 +1858,15 @@ mod tests {
     impl Render for FloatingPanelFixture {
         fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let panel = self.app.update(cx, |app, cx| {
-                app.floating_side_panel(self.side, NavItem::AiAssistant, window, cx)
-                    .into_any_element()
+                app.floating_side_panel(
+                    self.side,
+                    app.shell
+                        .floating_panel(self.side)
+                        .unwrap_or(NavItem::AiAssistant),
+                    window,
+                    cx,
+                )
+                .into_any_element()
             });
             div().size_full().child(
                 div()
@@ -2131,6 +2160,69 @@ mod tests {
                 });
             }
         }
+    }
+
+    #[test]
+    fn file_header_search_uses_the_available_width_and_leaves_the_close_button_clickable() {
+        use zzclawterm_core::models::settings::action_layout::{
+            ActionRegion, ActionSurface, LayoutEdit,
+        };
+        let root = TestConfigDir::new("zzclawterm-file-header-search");
+        let mut cx = TestAppContext::single();
+        let _cleanup = TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "files");
+        app.update(&mut cx, |app, cx| {
+            app.sync_component_theme(cx);
+            app.set_panel_open_mode(PanelOpenMode::Floating, cx);
+            app.toggle_floating_panel(NavItem::Transfers, PanelSide::Left, cx);
+            app.settings.edit_action_layout(
+                ActionSurface::FileBrowserToolbar,
+                LayoutEdit::MoveTo {
+                    id: "search".into(),
+                    index: 0,
+                    region: ActionRegion::Header,
+                },
+            );
+            app.flush_transfer_panel_snapshot(cx);
+        });
+        let (fixture, cx) = cx.add_window_view(|_, _| FloatingPanelFixture {
+            app: app.clone(),
+            width: 320.,
+            side: PanelSide::Left,
+        });
+        cx.run_until_parked();
+        let search = cx
+            .debug_bounds("transfer-browser-header-expand-search")
+            .unwrap();
+        cx.simulate_click(search.center(), Modifiers::default());
+        cx.run_until_parked();
+        for width in [320., 160.] {
+            cx.update(|window, cx| {
+                fixture.update(cx, |view, cx| {
+                    view.width = width;
+                    cx.notify();
+                });
+                _ = window.draw(cx);
+            });
+            let input = cx.debug_bounds("transfer-browser-header-search").unwrap();
+            let close = cx.debug_bounds("floating-left-panel-close").unwrap();
+            assert!(input.right() <= close.left());
+            assert!(input.size.width > px(width - 60.));
+        }
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            assert!(
+                app.read(cx)
+                    .transfer
+                    .browser_view()
+                    .focus
+                    .is_focused(window)
+            );
+        });
+        let close = cx.debug_bounds("floating-left-panel-close").unwrap();
+        cx.simulate_click(close.center(), Modifiers::default());
+        cx.update(|_, cx| assert_eq!(app.read(cx).shell.floating_panel(PanelSide::Left), None));
     }
 
     #[test]
