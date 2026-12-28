@@ -82,7 +82,9 @@ pub use gpui_kit::component::slider::{
     SliderValue as ZzClawSliderValue,
 };
 pub mod table {
-    pub use gpui_kit::component::table::{Column, ColumnSort, DataTable, TableDelegate, TableState};
+    pub use gpui_kit::component::table::{
+        Column, ColumnSort, DataTable, TableDelegate, TableState,
+    };
     pub use gpui_kit::component::{Sizable, Size};
 }
 pub use gpui_kit::component::tag::Tag as ZzClawTag;
@@ -113,8 +115,8 @@ pub use root::{
 };
 pub use selectable_text::ZzClawSelectableText;
 pub use selection::{
-    ZzClawCheckbox, ZzClawRadioGroup, ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption,
-    ZzClawSelectState, ZzClawSwitch,
+    ZzClawCheckbox, ZzClawRadioGroup, ZzClawSelect, ZzClawSelectEvent, ZzClawSelectGroup,
+    ZzClawSelectOption, ZzClawSelectState, ZzClawSwitch,
 };
 pub use settings::{ZzClawSettingsLayout, ZzClawSettingsNavGroup, ZzClawSettingsNavItem};
 pub use sizing::ZZCLAW_FORM_CONTROL_HEIGHT_PX;
