@@ -42,7 +42,9 @@ impl ZzClawTermApp {
             self.transfer.browser_view().entries.len(),
         );
         self.transfer.set_browser_status(status);
-        cx.notify();
+        // 搜索输入实体会自行重绘；只延迟传输面板快照，避免每个字符都重建
+        // 整个侧边栏标题区域。
+        self.defer_transfer_panel_snapshot_flush(cx);
     }
 
     pub(in crate::features::pages::transfers) fn focus_transfer_browser_search(
@@ -71,6 +73,7 @@ impl ZzClawTermApp {
             self.transfer.browser_view().entries.len(),
         );
         self.transfer.set_browser_status(status);
+        self.defer_transfer_panel_snapshot_flush(cx);
         cx.notify();
     }
 
@@ -79,7 +82,8 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.transfer.browser_view().search.is_empty() {
+        let close = self.transfer.browser_view().search.is_empty();
+        if close {
             self.transfer.close_browser_search();
             self.forget_text_inputs("transfer.browser.search");
             self.transfer
@@ -92,7 +96,10 @@ impl ZzClawTermApp {
                 rust_i18n::t!("fileExplorer.status.searchCleared").into_owned(),
             );
         }
-        cx.notify();
+        self.defer_transfer_panel_snapshot_flush(cx);
+        if close {
+            cx.notify();
+        }
     }
 }
 
