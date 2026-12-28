@@ -1169,37 +1169,13 @@ impl RemoteFileService {
         remote_path: impl AsRef<str>,
         local_path: impl Into<PathBuf>,
     ) -> anyhow::Result<SftpTransferSummary> {
-        let remote_path = remote_path.as_ref().to_string();
-        let local_path = local_path.into();
-        match self.backend()? {
-            RemoteFileBackendKind::Sftp => self.sftp()?.download_file(&remote_path, local_path),
-            kind => {
-                let download_root = crate::download_path::root_for_target(&local_path);
-                let properties = shell_download_properties(
-                    &self.shell(kind),
-                    &RemoteFilePath::new(&remote_path),
-                    None,
-                )?;
-                ensure_supported_download_source(properties.file_type)?;
-                let bytes = self
-                    .shell(kind)
-                    .exec_ok(shell::download_command(&remote_path, properties.size), None)?;
-                anyhow::ensure!(
-                    properties
-                        .size
-                        .is_none_or(|size| size == bytes.len() as u64),
-                    crate::file_browser::FileTransferEntryError::SourceChanged
-                );
-                crate::download_path::TransferDownload::write(download_root, &local_path, &bytes)?;
-                Ok(SftpTransferSummary {
-                    retained_backups: Vec::new(),
-                    remote_path,
-                    local_path,
-                    bytes: bytes.len() as u64,
-                    skipped: false,
-                })
-            }
-        }
+        self.download_remote_file_with_progress_and_control_options(
+            &RemoteFilePath::new(remote_path.as_ref()),
+            local_path,
+            SftpTransferControl::new(),
+            SftpTransferOptions::default(),
+            |_| {},
+        )
     }
 
     pub fn download_file_with_progress_and_control_options<F>(
@@ -1259,6 +1235,7 @@ impl RemoteFileService {
                     kind,
                     &remote_path.display_path,
                     &local_path,
+                    properties,
                     &control,
                     progress,
                     download_root,
@@ -1346,6 +1323,7 @@ impl RemoteFileService {
                     kind,
                     &remote_path.display_path,
                     &target,
+                    properties,
                     &control,
                     progress,
                     download_root,
@@ -2295,6 +2273,7 @@ fn download_shell_path<F>(
     kind: RemoteFileBackendKind,
     remote_path: &str,
     local_path: &Path,
+    initial: SftpFileProperties,
     control: &SftpTransferControl,
     progress: F,
     download_root: &Path,
@@ -2305,13 +2284,20 @@ where
 {
     let shell = service.shell(kind);
     let callback = Arc::new(Mutex::new(progress));
-    let mut pending = vec![(remote_path.to_string(), local_path.to_path_buf())];
+    let mut pending = vec![(
+        remote_path.to_string(),
+        local_path.to_path_buf(),
+        Some(initial),
+    )];
     let mut bytes = 0_u64;
     let mut completed = 0_u64;
-    while let Some((remote, local)) = pending.pop() {
+    while let Some((remote, local, initial)) = pending.pop() {
         control.wait_if_paused_blocking()?;
         crate::download_path::ensure_no_symlink(download_root, &local)?;
-        let properties = shell_download_properties(&shell, &RemoteFilePath::new(&remote), None)?;
+        let properties = match initial {
+            Some(properties) => properties,
+            None => shell_download_properties(&shell, &RemoteFilePath::new(&remote), None)?,
+        };
         ensure_supported_download_source(properties.file_type)?;
         if properties.is_directory() {
             fs::create_dir_all(&local)?;
@@ -2334,7 +2320,7 @@ where
                     continue;
                 }
                 ensure_unique_download_name(&mut target_keys, &entry.name)?;
-                pending.push((entry.path, local.join(entry.name)));
+                pending.push((entry.path, local.join(entry.name), None));
             }
         } else {
             if let Some(parent) = local.parent() {
