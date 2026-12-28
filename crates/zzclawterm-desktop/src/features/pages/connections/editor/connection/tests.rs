@@ -495,6 +495,7 @@ fn editor(group_id: Option<&str>, pending_group_name: Option<&str>) -> Connectio
         data_bits: "8".to_string(),
         parity: "none".to_string(),
         flow_control: Default::default(),
+        disable_raw_colors: false,
         stop_bits: "1".to_string(),
         raw_tcp_cli: false,
         telnet_enter_mode: "cr".to_string(),

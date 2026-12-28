@@ -680,6 +680,9 @@ pub enum ConnectionType {
         backspace_mode: String,
         #[serde(default)]
         encoding: String,
+        /// A display preference only; keep the original serial stream intact.
+        #[serde(default, skip_serializing_if = "is_false")]
+        disable_raw_colors: bool,
     },
     Rdp {
         host: String,

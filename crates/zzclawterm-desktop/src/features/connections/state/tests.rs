@@ -2640,6 +2640,7 @@ fn connection_editor_state_with_secret_draft() -> ConnectionEditorState {
         data_bits: "8".to_string(),
         parity: "none".to_string(),
         flow_control: Default::default(),
+        disable_raw_colors: false,
         stop_bits: "1".to_string(),
         raw_tcp_cli: false,
         telnet_enter_mode: "cr".to_string(),

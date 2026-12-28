@@ -226,6 +226,8 @@ fn serial_editor_accepts_an_empty_port_only_while_the_device_is_asked_at_connect
     }))
     .unwrap();
     let mut editor = connection_editor_from_saved(original, false);
+    assert!(!editor.disable_raw_colors);
+    editor.disable_raw_colors = true;
     editor.serial_port.clear();
     assert!(matches!(
         build_saved_connection_from_editor(&editor),
@@ -259,6 +261,7 @@ fn serial_editor_accepts_an_empty_port_only_while_the_device_is_asked_at_connect
     assert!(reopened.serial_prompt_port);
     assert!(!reopened.serial_prompt_baud_rate);
     assert!(reopened.serial_port.is_empty());
+    assert!(reopened.disable_raw_colors);
 
     // Asking only for the baud rate keeps the device mandatory.
     let mut baud_only = connection_editor_from_saved(

@@ -1525,6 +1525,7 @@ fn serial_connect_prompt_defaults_off_and_round_trips_independent_switches() {
             stop_bits: "1".to_string(),
             ai_execution_profile: Default::default(),
             backspace_mode: "ctrl_h".to_string(),
+            disable_raw_colors: false,
             encoding: String::new(),
         };
         let encoded = serde_json::to_value(&deployed).unwrap();
@@ -1753,4 +1754,28 @@ fn quick_command_shortcut_round_trips_and_legacy_data_defaults() {
     }))
     .expect("legacy config parses");
     assert_eq!(legacy.commands[0].shortcut, None);
+}
+
+#[test]
+fn serial_color_policy_preserves_legacy_json_and_round_trips() {
+    use crate::models::connection::ConnectionType;
+    let mut value = serde_json::json!({"type":"serial","port_name":"COM3"});
+    for enabled in [false, true] {
+        if enabled {
+            value["disable_raw_colors"] = serde_json::Value::Bool(true);
+        }
+        let config: ConnectionType = serde_json::from_value(value.clone()).unwrap();
+        assert!(
+            matches!(config, ConnectionType::Serial {disable_raw_colors, ..} if disable_raw_colors == enabled)
+        );
+        let encoded = serde_json::to_value(&config).unwrap();
+        assert_eq!(
+            encoded.get("disable_raw_colors"),
+            value.get("disable_raw_colors")
+        );
+        assert_eq!(
+            serde_json::from_value::<ConnectionType>(encoded).unwrap(),
+            config
+        );
+    }
 }

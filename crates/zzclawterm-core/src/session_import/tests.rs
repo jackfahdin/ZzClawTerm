@@ -67,6 +67,7 @@ const SAMPLE_JSON: &str = r#"
     },
     {
       "name": "USB console",
+      "disable_raw_colors": true,
       "type": "serial",
       "group_path": ["Lab"],
       "port_name": "COM3",
@@ -585,6 +586,13 @@ fn published_zzclawterm_json_sample_imports_accounts_and_optional_settings() {
 #[test]
 fn zzclawterm_json_sample_import_prepares_supported_shapes() {
     let prepared = parse_zzclawterm_json_content(SAMPLE_JSON).expect("parse sample");
+    assert!(matches!(
+        &prepared.connections[4].config,
+        ConnectionType::Serial {
+            disable_raw_colors: true,
+            ..
+        }
+    ));
 
     assert_eq!(prepared.groups.len(), 3);
     assert_eq!(prepared.passwords.len(), 1);

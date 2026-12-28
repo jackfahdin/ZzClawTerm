@@ -761,6 +761,7 @@ fn connection_config(session: &MobaSession, username: String) -> ConnectionType 
                 stop_bits: "1".to_string(),
                 ai_execution_profile: AiExecutionProfile::Auto,
                 backspace_mode: "ctrl_h".to_string(),
+                disable_raw_colors: false,
                 encoding: String::new(),
             }
         }

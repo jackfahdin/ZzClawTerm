@@ -497,6 +497,7 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) data_bits: String,
     pub(crate) parity: String,
     pub(crate) flow_control: zzclawterm_core::models::connection::SerialFlowControl,
+    pub(crate) disable_raw_colors: bool,
     pub(crate) stop_bits: String,
     pub(crate) raw_tcp_cli: bool,
     pub(crate) telnet_enter_mode: String,

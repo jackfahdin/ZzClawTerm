@@ -159,6 +159,7 @@ fn serial_connection() -> SavedConnection {
             connect_prompt: Default::default(),
             ai_execution_profile: AiExecutionProfile::default(),
             backspace_mode: crate::models::default_backspace_mode_serial(),
+            disable_raw_colors: false,
             encoding: String::new(),
         },
         ..ssh_connection()

@@ -154,6 +154,8 @@ enum ZzClawTermJsonSession {
         parity: String,
         #[serde(default)]
         flow_control: crate::models::connection::SerialFlowControl,
+        #[serde(default)]
+        disable_raw_colors: bool,
         #[serde(default = "default_serial_stop_bits")]
         stop_bits: String,
         #[serde(default = "default_serial_backspace_mode")]
@@ -451,6 +453,7 @@ fn prepare_zzclawterm_json_session(
             data_bits,
             parity,
             flow_control,
+            disable_raw_colors,
             stop_bits,
             backspace_mode,
             description,
@@ -473,6 +476,7 @@ fn prepare_zzclawterm_json_session(
                     data_bits,
                     parity,
                     flow_control,
+                    disable_raw_colors,
                     stop_bits,
                     ai_execution_profile: AiExecutionProfile::Auto,
                     backspace_mode,

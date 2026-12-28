@@ -1158,7 +1158,9 @@ impl ZzClawTermApp {
                     &request_id,
                     &session_id,
                     &metadata.launch_config,
-                    pending.as_ref().is_some_and(|p| p.startup_command.is_some()),
+                    pending
+                        .as_ref()
+                        .is_some_and(|p| p.startup_command.is_some()),
                 );
                 if let Some(old_id) = reconnect_session_id.as_deref() {
                     if old_id == session_id {
@@ -1659,6 +1661,7 @@ fn launch_config_for_session_info(info: &SessionInfo) -> SessionLaunchConfig {
             data_bits: 8,
             parity: "none".to_string(),
             flow_control: Default::default(),
+            disable_raw_colors: false,
             stop_bits: "1".to_string(),
             backspace_mode: "delete".to_string(),
             encoding: "UTF-8".to_string(),

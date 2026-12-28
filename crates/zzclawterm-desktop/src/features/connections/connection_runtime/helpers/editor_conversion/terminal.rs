@@ -61,6 +61,7 @@ pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType
             data_bits,
             parity,
             flow_control,
+            disable_raw_colors,
             stop_bits,
             connect_prompt,
             backspace_mode,
@@ -74,6 +75,7 @@ pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType
             editor.data_bits = data_bits.to_string();
             editor.parity = parity;
             editor.flow_control = flow_control;
+            editor.disable_raw_colors = disable_raw_colors;
             editor.stop_bits = stop_bits;
             editor.backspace_mode = backspace_mode;
             editor.encoding = encoding_to_editor_value(&encoding);
@@ -183,6 +185,7 @@ pub(super) fn build(
                 data_bits,
                 parity: non_empty_or(editor.parity.clone(), "none"),
                 flow_control: editor.flow_control,
+                disable_raw_colors: editor.disable_raw_colors,
                 stop_bits: non_empty_or(editor.stop_bits.clone(), "1"),
                 connect_prompt: zzclawterm_core::models::connection::SerialConnectPrompt {
                     port: editor.serial_prompt_port,
