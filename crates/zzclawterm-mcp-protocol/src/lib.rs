@@ -1213,10 +1213,20 @@ pub fn tool_input_schema(name: &str) -> Result<Value, ToolContractError> {
         _ => return contract_error(name, "unknown ZzClawTerm MCP tool"),
     };
     if supports_connection_target(name) {
-        result["not"] = serde_json::json!({"required": ["target", "sessionId"]});
-        if name != tool::TERMINAL_START {
-            result["anyOf"] =
-                serde_json::json!([{"required":["target"]},{"required":["sessionId"]}]);
+        // Keep cross-field target/sessionId validation in
+        // `validate_tool_arguments`. Strict providers reject root-level
+        // combinators even when the root declares `type: object`.
+        if let Some(properties) = result.get_mut("properties").and_then(Value::as_object_mut) {
+            if let Some(target) = properties.get_mut("target") {
+                target["description"] = serde_json::json!(
+                    "Saved connection or session target. Provide either target or sessionId, not both."
+                );
+            }
+            if let Some(session_id) = properties.get_mut("sessionId") {
+                session_id["description"] = serde_json::json!(
+                    "Existing ZzClawTerm session id. Provide either target or sessionId, not both."
+                );
+            }
         }
     }
     Ok(result)
@@ -1239,8 +1249,6 @@ pub fn tool_input_schema_for_features(
             .as_object_mut()
             .unwrap()
             .remove("target");
-        result.as_object_mut().unwrap().remove("not");
-        result.as_object_mut().unwrap().remove("anyOf");
         if name != tool::TERMINAL_START {
             let required = result
                 .as_object_mut()
