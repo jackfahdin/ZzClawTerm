@@ -29,6 +29,7 @@ impl SessionFeatureState {
         self.event_bridge
             .configure(encoding, scrollback_limit, session_encodings);
     }
+    #[must_use]
     pub(in crate::features) fn begin_terminal_execution_boundary(
         &self,
         session_id: &str,
@@ -81,6 +82,15 @@ impl SessionFeatureState {
     ) -> SessionEventBridgeDrain {
         self.event_bridge
             .drain_events_with_output_budget(max_events, max_output_bytes)
+    }
+    pub(in crate::features) fn drain_output_handoff(
+        &self,
+        max_events: usize,
+        max_output_bytes: usize,
+    ) -> SessionEventBridgeDrain {
+        debug_assert!(self.pending_events_are_empty());
+        self.event_bridge
+            .drain_output_handoff(max_events, max_output_bytes)
     }
     /// Taken once by `ZzClawTermApp::start_runtime_data_plane_drain`.
     pub(in crate::features) fn take_event_bridge_wake_receiver(

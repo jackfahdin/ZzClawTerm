@@ -1439,6 +1439,27 @@ mod tests {
         });
     }
     #[test]
+    fn partial_trzsz_marker_precedes_the_next_plain_chunk() {
+        let root = TestConfigDir::new("zzclawterm-trzsz-prefix-order");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "ordered");
+        cx.update_entity(&app, |app, cx| {
+            assert_eq!(
+                app.process_trzsz_output("ordered", b":", cx),
+                (Vec::new(), false)
+            );
+            assert!(!app.session_sideband_detectors_idle("ordered"));
+            assert!(!app.trzsz_output_can_bypass_detector("ordered", b"value"));
+            assert_eq!(
+                app.process_trzsz_output("ordered", b"value", cx),
+                (b":value".to_vec(), false)
+            );
+            assert!(app.session_sideband_detectors_idle("ordered"));
+        });
+    }
+
+    #[test]
     fn output_discontinuity_discards_pending_trzsz_prefix_before_idle_flush() {
         let root = TestConfigDir::new("zzclawterm-trzsz-idle-reset");
         let mut cx = TestAppContext::single();

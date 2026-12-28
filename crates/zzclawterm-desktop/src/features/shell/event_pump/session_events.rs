@@ -212,7 +212,40 @@ impl ZzClawTermApp {
         }
 
         if !self.session.pending_events_are_empty() {
-            while let Some(event) = self.session.pop_pending_event() {
+            // A flood can refill the bridge while we process the batch. Use the
+            // remaining budget once, without taking a second queue snapshot for
+            // each open tab or bypassing recording and transfer detection.
+            let mut tried_handoff = false;
+            loop {
+                if self.session.pending_events_are_empty() {
+                    if tried_handoff || drain_started_at.elapsed() >= drain_budget.wall_budget {
+                        break;
+                    }
+                    tried_handoff = true;
+                    let handoff = self.session.drain_output_handoff(
+                        drain_budget.max_events.saturating_sub(drained_events),
+                        drain_budget
+                            .max_output_bytes
+                            .saturating_sub(processed_output_bytes),
+                    );
+                    if handoff.events.is_empty() {
+                        break;
+                    }
+                    bridge_drained_ui_events += handoff.stats.drained_ui_events;
+                    bridge_drained_ui_output_bytes += handoff.stats.drained_ui_output_bytes;
+                    transport_queued_events = self
+                        .session
+                        .event_bridge_source_queued_event_count()
+                        .saturating_add(handoff.stats.ui_queued_events);
+                    transport_queued_output_bytes = self
+                        .session
+                        .event_bridge_source_queued_output_bytes()
+                        .saturating_add(handoff.stats.ui_queued_output_bytes);
+                    self.session.extend_pending_events(handoff.events);
+                }
+                let Some(event) = self.session.pop_pending_event() else {
+                    break;
+                };
                 if let SessionEvent::Output { session_id, .. } = &event {
                     // Either UI queue can outlive the tab. Reject stale bytes
                     // before sideband handling can defer them or create state.

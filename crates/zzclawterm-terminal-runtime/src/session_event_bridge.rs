@@ -431,6 +431,38 @@ impl SessionEventBridge {
         drain
     }
 
+    /// Pick up output that arrived while the UI was processing an earlier
+    /// batch. Only take a FIFO prefix: metadata, transfer or capture routing
+    /// must go through the normal drain. The caller still owns the fence until
+    /// it submits these bytes and calls `complete_ui_drain`.
+    pub fn drain_output_handoff(
+        &self,
+        max_events: usize,
+        max_output_bytes: usize,
+    ) -> SessionEventBridgeDrain {
+        if max_events == 0 || max_output_bytes == 0 {
+            return SessionEventBridgeDrain::default();
+        }
+        let Ok(control) = self.state.control.lock() else {
+            return SessionEventBridgeDrain::default();
+        };
+        let Ok(mut queue) = self.state.ui_queue.inner.lock() else {
+            return SessionEventBridgeDrain::default();
+        };
+        let count = queue
+            .events
+            .iter()
+            .take(max_events)
+            .take_while(|event| {
+                matches!(event, SessionEvent::Output { session_id, .. }
+                if control.pending_ui_sessions.contains(session_id)
+                    && !control.ui_routed_sessions.contains(session_id)
+                    && control.session_encodings.contains_key(session_id))
+            })
+            .count();
+        queue.drain(count, max_output_bytes)
+    }
+
     pub fn queued_event_count(&self) -> usize {
         self.state.ui_queue.len()
     }
@@ -1128,6 +1160,66 @@ mod tests {
     use crate::frame::{TerminalFrameOutputSubmission, TerminalFramePipeline};
     use zzclawterm_recording::pipeline::RecordingWritePipeline;
     use zzclawterm_transport::{SessionEvent, SessionManager};
+
+    #[test]
+    fn handoff_respects_budgets_and_keeps_new_output_behind_the_fence() {
+        let bridge = SessionEventBridge::spawn(
+            Arc::new(SessionManager::new()),
+            TerminalFramePipeline::default(),
+            None,
+            "UTF-8".into(),
+            1000,
+        );
+        bridge.claim_session("live");
+        bridge.configure(
+            "UTF-8".into(),
+            1000,
+            [("live".into(), "UTF-8".into())].into(),
+        );
+        let push = |bytes: &[u8]| {
+            bridge.push_ui_event_for_test(SessionEvent::Output {
+                session_id: "live".into(),
+                data: bytes.to_vec(),
+            })
+        };
+        push(b"abc");
+        push(b"def");
+        for (events, bytes) in [(0, 9), (1, 0)] {
+            assert!(bridge.drain_output_handoff(events, bytes).events.is_empty());
+        }
+        bridge.route_session_to_ui("live");
+        assert!(bridge.drain_output_handoff(2, 9).events.is_empty());
+        bridge.resume_session_direct_output("live");
+        let take = |events, bytes| {
+            let drain = bridge.drain_output_handoff(events, bytes);
+            assert_eq!(drain.stats.drained_ui_events, 1);
+            let [SessionEvent::Output { data, .. }] = drain.events.as_slice() else {
+                panic!("expected output")
+            };
+            data.clone()
+        };
+        assert_eq!(take(1, 9), b"abc");
+        assert_eq!(take(2, 2), b"de");
+        assert_eq!(bridge.queued_output_bytes(), 1);
+        assert_eq!(take(1, 9), b"f");
+        assert!(bridge.session_requires_ui_for_test("live"));
+        push(b"g");
+        bridge.complete_ui_drain(&HashSet::new());
+        assert!(bridge.session_requires_ui_for_test("live"));
+        bridge.push_ui_event_for_test(SessionEvent::OutputBoundary {
+            session_id: "live".into(),
+            token: "capture".into(),
+        });
+        push(b"h");
+        assert_eq!(take(3, 9), b"g");
+        assert!(bridge.drain_output_handoff(3, 9).events.is_empty());
+        let rest = bridge.drain_events_with_output_budget(3, 9);
+        assert!(
+            matches!(rest.events.as_slice(), [SessionEvent::OutputBoundary { .. }, SessionEvent::Output {data, ..}] if data == b"h")
+        );
+        bridge.complete_ui_drain(&HashSet::new());
+        assert!(!bridge.session_requires_ui_for_test("live"));
+    }
 
     #[test]
     fn release_waits_for_pending_output_before_parser_removal() {
