@@ -899,7 +899,8 @@ pub struct TerminalCore {
     logical_line_index: logical_lines::LogicalLineIndexCache,
     rows: usize,
     cols: usize,
-    scrollback_limit: usize,
+    // The effective capacity in term_config may shrink temporarily on a wide grid.
+    scrollback_requested_limit: usize,
     /// Host cell pixel size used for CSI 14/16 size replies.
     cell_width_px: u16,
     cell_height_px: u16,
@@ -1047,12 +1048,13 @@ impl TerminalCore {
         Self::new_with_config(cols, rows, config)
     }
 
-    fn new_with_config(cols: u16, rows: u16, config: Config) -> Self {
+    fn new_with_config(cols: u16, rows: u16, mut config: Config) -> Self {
         let cols = usize::from(cols).max(1);
         let rows = usize::from(rows).max(1);
         let proxy = ZzClawTermEventProxy::default();
         let size = TermSize { cols, rows };
-        let scrollback_limit = config.scrolling_history;
+        let scrollback_requested_limit = config.scrolling_history;
+        config.scrolling_history = Self::scrollback_capacity(cols, scrollback_requested_limit);
         let mut term = Term::new(config.clone(), &size, proxy.clone());
         term.set_presentation_tracking(true);
         let primary_lines = ScreenLineState {
@@ -1098,7 +1100,7 @@ impl TerminalCore {
             logical_line_index: logical_lines::LogicalLineIndexCache::default(),
             rows,
             cols,
-            scrollback_limit,
+            scrollback_requested_limit,
             cell_width_px: 9,
             cell_height_px: 18,
             graphics_ingress: GraphicsIngress::new(),
@@ -1220,6 +1222,11 @@ impl TerminalCore {
         }
         self.finish_synchronized_output();
         let cols_changed = old_cols != next_cols;
+        if cols_changed {
+            // Trim before widening allocates the new rows; when narrowing, let
+            // reflow use the restored capacity immediately.
+            self.apply_scrollback_capacity(next_cols);
+        }
         // Growing the viewport moves retained rows *down* in Alacritty grid
         // coordinates (`grow_lines` pulls history rows into the taller view)
         // without advancing the scroll epoch, so logical identities must be
@@ -1457,17 +1464,33 @@ impl TerminalCore {
         self.stamp_changed_lines();
     }
 
-    pub fn set_scrollback_limit(&mut self, limit: usize) {
-        if self.scrollback_limit == limit {
-            return;
+    // Bound the grid cells retained for history, excluding visible rows and
+    // auxiliary allocations such as images and hyperlinks.
+    const SCROLLBACK_CELL_BUDGET: usize = 256 * 1024 * 1024;
+
+    fn scrollback_capacity(cols: usize, requested: usize) -> usize {
+        let row_bytes = cols.max(1).saturating_mul(size_of::<Cell>());
+        requested.min(Self::SCROLLBACK_CELL_BUDGET / row_bytes)
+    }
+
+    fn apply_scrollback_capacity(&mut self, cols: usize) -> bool {
+        let limit = Self::scrollback_capacity(cols, self.scrollback_requested_limit);
+        if self.term_config.scrolling_history == limit {
+            return false;
         }
         self.drain_alacritty_events();
-        self.scrollback_limit = limit;
         self.term_config.scrolling_history = limit;
         self.term.set_options(self.term_config.clone());
-        // `set_options` re-emits the current title/reset-title as a config update
-        // side effect; do not surface that as terminal output state.
+        // Discard the title/reset-title repeated by set_options, not remote events.
         let _ = self.proxy.drain();
+        true
+    }
+
+    pub fn set_scrollback_limit(&mut self, limit: usize) {
+        self.scrollback_requested_limit = limit;
+        if !self.apply_scrollback_capacity(self.cols) {
+            return;
+        }
         self.sync_presentation_state();
         self.retain_active_presentation_range();
         self.refresh_logical_line_index();
@@ -1485,7 +1508,10 @@ impl TerminalCore {
         if self.alternate_screen() {
             0
         } else {
-            self.term.grid().history_size().min(self.scrollback_limit)
+            self.term
+                .grid()
+                .history_size()
+                .min(self.term_config.scrolling_history)
         }
     }
 
@@ -1711,7 +1737,7 @@ impl TerminalCore {
         let cols = self.cols as u16;
         let rows = self.rows as u16;
         let mut config = self.term_config.clone();
-        config.scrolling_history = self.scrollback_limit;
+        config.scrolling_history = self.scrollback_requested_limit;
         let session_encoding = self.session_encoding.clone();
         let cell_metrics = (self.cell_width_px, self.cell_height_px);
         let logical_line_snapshots = self.logical_line_snapshots;
@@ -2796,7 +2822,9 @@ impl TerminalCore {
             // Restore the configured capacity immediately so real output retains
             // the normal scrollback limit. Logical line IDs remain unchanged.
             self.term.grid_mut().update_history(history - discarded);
-            self.term.grid_mut().update_history(self.scrollback_limit);
+            self.term
+                .grid_mut()
+                .update_history(self.term_config.scrolling_history);
             self.last_damage_summary.history_changed = true;
             self.sync_presentation_state();
             self.retain_active_presentation_range();

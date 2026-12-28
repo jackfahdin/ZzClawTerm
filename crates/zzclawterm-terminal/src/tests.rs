@@ -2612,6 +2612,31 @@ fn scrollback_limit_applies_before_output() {
 }
 
 #[test]
+fn wide_grid_bounds_history_and_restores_the_last_requested_capacity() {
+    use alacritty_terminal::term::cell::Cell;
+    let mut screen = TerminalScreen::new(10_000, 2);
+    let wide_limit = 256 * 1024 * 1024 / (10_000 * size_of::<Cell>());
+    assert!(wide_limit < 5_000);
+    assert_eq!(screen.term_config.scrolling_history, wide_limit);
+    screen.set_scrollback_limit(7_500);
+    screen.clear();
+    assert_eq!(screen.term_config.scrolling_history, wide_limit);
+
+    screen.advance(b"\x1b]0;title\x07");
+    assert_eq!(screen.take_effects().title.as_deref(), Some("title"));
+    screen.resize(80, 2);
+    assert_eq!(screen.term_config.scrolling_history, 7_500);
+    assert!(screen.take_effects().title.is_none());
+    screen.resize(20_000, 2);
+    assert_eq!(screen.term_config.scrolling_history, wide_limit / 2);
+    screen.set_scrollback_limit(0);
+    screen.resize(80, 2);
+    screen.advance(b"one\r\ntwo\r\nthree\r\n");
+    assert_eq!(screen.scrollback_len(), 0);
+    assert_eq!(screen.term_config.scrolling_history, 0);
+}
+
+#[test]
 fn clear_preserves_scrollback_limit() {
     let mut screen = TerminalScreen::new(20, 2);
     screen.set_scrollback_limit(1);
