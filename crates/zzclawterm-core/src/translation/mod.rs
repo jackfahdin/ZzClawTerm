@@ -209,7 +209,14 @@ pub fn parse_google_translate_response(
     let value: serde_json::Value = serde_json::from_str(body)
         .map_err(|error| TranslationError::InvalidJson(error.to_string()))?;
     let mut translated = String::new();
-    if let Some(sentences) = value.get("sentences").and_then(serde_json::Value::as_array) {
+    if let Some(rows) = value.as_array() {
+        // The current endpoint returns [translated text, source language] pairs.
+        for row in rows {
+            if let Some(text) = row.get(0).and_then(serde_json::Value::as_str) {
+                translated.push_str(text);
+            }
+        }
+    } else if let Some(sentences) = value.get("sentences").and_then(serde_json::Value::as_array) {
         for sentence in sentences {
             if let Some(text) = sentence.get("trans").and_then(serde_json::Value::as_str) {
                 translated.push_str(text);
@@ -223,6 +230,7 @@ pub fn parse_google_translate_response(
 
     let detected_language = value
         .get("src")
+        .or_else(|| value.get(0)?.get(1))
         .and_then(serde_json::Value::as_str)
         .unwrap_or("auto")
         .to_string();

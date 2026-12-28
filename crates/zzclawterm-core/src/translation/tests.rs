@@ -53,6 +53,11 @@ fn maps_brazilian_portuguese_language_codes() {
 
 #[test]
 fn parses_google_translate_response() {
+    let batch =
+        parse_google_translate_response("hello world", r#"[["你好","en"],["世界","en"]]"#).unwrap();
+    assert_eq!(batch.translated, "你好世界");
+    assert_eq!(batch.detected_language, "en");
+    assert!(parse_google_translate_response("hello", r#"[[null,"en"]]"#).is_err());
     let body = r#"{
         "sentences": [
             {"trans":"你好"},
