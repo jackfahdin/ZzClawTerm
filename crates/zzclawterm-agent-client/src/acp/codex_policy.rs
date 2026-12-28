@@ -139,6 +139,25 @@ fn shim_source(engine: &Path) -> Result<String, AgentError> {
     let engine = engine
         .to_str()
         .ok_or(AgentError::Configuration("Invalid Codex executable path"))?;
+    // `canonicalize` returns an extended-length path on Windows. The ACP
+    // adapter launches this shim through `cmd.exe`, which does not accept the
+    // `\\?\\` namespace in a batch command. Keep the verified target while
+    // presenting it in a cmd-compatible spelling.
+    #[cfg(windows)]
+    let engine = {
+        let path = strip_windows_extended_prefix(engine);
+        // Win32 can trim trailing dots or spaces when a verbatim path is
+        // shortened. Only launch the same canonical engine discovery verified.
+        if path.starts_with(r"\\?\")
+            || (path != engine
+                && !std::fs::canonicalize(&path).is_ok_and(|target| target.as_os_str() == engine))
+        {
+            return Err(AgentError::Configuration("Invalid Codex executable path"));
+        }
+        path
+    };
+    #[cfg(not(windows))]
+    let engine = engine.to_owned();
     if engine.contains(['\r', '\n', '\0']) {
         return Err(AgentError::Configuration("Invalid Codex executable path"));
     }
@@ -165,8 +184,38 @@ fn shim_source(engine: &Path) -> Result<String, AgentError> {
             .iter()
             .map(|flag| format!(" -c {}", quote(flag)))
             .collect::<String>();
-        Ok(format!("#!/bin/sh\nexec {} \"$@\"{flags}\n", quote(engine)))
+        Ok(format!(
+            "#!/bin/sh\nexec {} \"$@\"{flags}\n",
+            quote(&engine)
+        ))
     }
+}
+
+/// Convert Windows extended-length DOS and UNC paths to spellings accepted by
+/// `cmd.exe`. Other device namespaces remain unchanged because removing their
+/// marker would change the target rather than its spelling.
+#[cfg(any(windows, test))]
+fn strip_windows_extended_prefix(path: &str) -> String {
+    const UNC_PREFIX: &str = r"\\?\UNC\";
+    const EXTENDED_PREFIX: &str = r"\\?\";
+    let has_prefix = |prefix: &str| {
+        path.as_bytes()
+            .get(..prefix.len())
+            .is_some_and(|actual| actual.eq_ignore_ascii_case(prefix.as_bytes()))
+    };
+
+    if has_prefix(UNC_PREFIX) {
+        return format!(r"\\{}", &path[UNC_PREFIX.len()..]);
+    }
+    if has_prefix(EXTENDED_PREFIX) {
+        let rest = &path[EXTENDED_PREFIX.len()..];
+        if rest.as_bytes().get(1) == Some(&b':')
+            && matches!(rest.as_bytes().get(2).copied(), Some(b'\\' | b'/'))
+        {
+            return rest.to_owned();
+        }
+    }
+    path.to_owned()
 }
 
 fn read_config(
@@ -288,5 +337,42 @@ mod tests {
         let source = shim_source(Path::new("/fixture/some path/codex")).unwrap();
         assert!(source.contains("features.plugins=false"));
         assert!(!source.contains("TOKEN"));
+    }
+
+    #[test]
+    fn windows_extended_local_paths_are_made_cmd_compatible() {
+        assert_eq!(
+            super::strip_windows_extended_prefix(r"\\?\C:\Program Files\Codex\codex.exe"),
+            r"C:\Program Files\Codex\codex.exe"
+        );
+    }
+
+    #[test]
+    fn windows_extended_unc_paths_are_made_cmd_compatible() {
+        assert_eq!(
+            super::strip_windows_extended_prefix(r"\\?\UNC\server\share\codex.exe"),
+            r"\\server\share\codex.exe"
+        );
+    }
+
+    #[test]
+    fn unicode_paths_are_not_sliced_at_non_character_boundaries() {
+        for path in [r"C:\工具\codex.exe", r"\\主机\共享\codex.exe"] {
+            assert_eq!(super::strip_windows_extended_prefix(path), path);
+        }
+        assert_eq!(
+            super::strip_windows_extended_prefix(r"\\?\C:\工具\codex.exe"),
+            r"C:\工具\codex.exe"
+        );
+        assert_eq!(
+            super::strip_windows_extended_prefix(r"\\?\unc\主机\共享\codex.exe"),
+            r"\\主机\共享\codex.exe"
+        );
+    }
+
+    #[test]
+    fn unsupported_windows_device_namespaces_are_left_unchanged() {
+        let path = r"\\?\GLOBALROOT\Device\HarddiskVolume1\codex.exe";
+        assert_eq!(super::strip_windows_extended_prefix(path), path);
     }
 }

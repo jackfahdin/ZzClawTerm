@@ -32,12 +32,19 @@ pub fn resolve(executable: &str) -> Result<PathBuf, AgentError> {
         }
         roots
     };
+    resolve_in(name, &roots)
+}
+
+fn resolve_in(name: &str, roots: &[PathBuf]) -> Result<PathBuf, AgentError> {
+    // npm places a Unix shell script beside the Windows launcher. Prefer the
+    // Windows executables for bare names without changing PATH precedence.
+    let extensions: &[&str] = match (cfg!(windows), Path::new(name).extension()) {
+        (true, None) => &[".exe", ".cmd", ""],
+        (true, Some(_)) => &["", ".exe", ".cmd"],
+        (false, _) => &[""],
+    };
     for root in roots {
-        for extension in if cfg!(windows) {
-            &["", ".exe", ".cmd"][..]
-        } else {
-            &[""][..]
-        } {
+        for extension in extensions {
             let candidate = root.join(format!("{name}{extension}"));
             if candidate.is_file() {
                 return std::fs::canonicalize(candidate).map_err(|_| AgentError::Missing);
