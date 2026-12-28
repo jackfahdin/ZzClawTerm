@@ -2559,6 +2559,28 @@ fn iterm2_clear_scrollback_clears_history() {
 }
 
 #[test]
+fn csi_clear_scrollback_restarts_line_numbers_across_chunks() {
+    for chunk_size in [1, 2, 8] {
+        let mut screen = TerminalScreen::new(4, 3);
+        screen.advance(b"aaaaBBBB\r\nccccDDDD\r\neeee\r\nffff\r\ngggg");
+        for chunk in b"\x1b[H\x1b[2J\x1b[3Jx\r\ny\r\nz".chunks(chunk_size) {
+            screen.advance(chunk);
+        }
+        let snapshot = screen.snapshot();
+        assert_eq!(snapshot.scrollback_len, 0, "chunk size {chunk_size}");
+        assert_eq!(
+            snapshot
+                .rows()
+                .iter()
+                .map(|row| row.display_line_number)
+                .collect::<Vec<_>>(),
+            [Some(1), Some(2), Some(3)],
+            "chunk size {chunk_size}"
+        );
+    }
+}
+
+#[test]
 fn clear_scrollback_then_scroll_same_chunk_stamps_history() {
     let mut screen = TerminalScreen::new(20, 2);
     screen.advance(b"one\r\ntwo\r\nthree");
