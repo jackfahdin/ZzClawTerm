@@ -4360,6 +4360,46 @@ fn retired_ime_setting_survives_loading_and_saving_interaction_settings() {
 }
 
 #[test]
+fn interaction_default_encoding_survives_saving_and_reopening_the_store() {
+    use zzclawterm_core::character_encoding::CharacterEncoding;
+    let dir = unique_temp_dir("terminal-encodings");
+    let store = ConnectionStore::open(&dir).unwrap();
+    store
+        .save_settings_value(&serde_json::json!({
+            "interaction": {"default_encoding":"cp936", "future_key":7}
+        }))
+        .unwrap();
+    let mut settings = store.load_app_settings_summary().unwrap();
+    assert_eq!(settings.interaction_default_encoding, "GBK");
+
+    for (input, expected) in CharacterEncoding::ALL
+        .into_iter()
+        .map(|encoding| (encoding.label(), encoding.label()))
+        .chain([("unknown", "UTF-8"), ("shift-jis", "Shift_JIS")])
+    {
+        settings.interaction_default_encoding = input.to_owned();
+        let saved = store.save_interaction_settings(&settings).unwrap();
+        assert_eq!(saved.interaction_default_encoding, expected);
+        let raw = store.load_settings_value().unwrap();
+        assert_eq!(raw["interaction"]["default_encoding"], expected);
+        assert_eq!(raw["interaction"]["future_key"], 7);
+        assert_eq!(
+            store
+                .load_app_settings_summary()
+                .unwrap()
+                .interaction_default_encoding,
+            expected
+        );
+    }
+    drop(store);
+    let reloaded = ConnectionStore::open(&dir)
+        .unwrap()
+        .load_app_settings_summary()
+        .unwrap();
+    assert_eq!(reloaded.interaction_default_encoding, "Shift_JIS");
+}
+
+#[test]
 fn app_settings_summary_reads_and_updates_host_key_policy() {
     let dir = unique_temp_dir("settings-summary");
     let store = ConnectionStore::open(&dir).expect("store");

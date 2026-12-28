@@ -3001,11 +3001,9 @@ fn normalize_host_key_policy(policy: &str) -> String {
 }
 
 fn normalize_interaction_encoding(encoding: &str) -> String {
-    if encoding.eq_ignore_ascii_case("gbk") {
-        "GBK".to_string()
-    } else {
-        "UTF-8".to_string()
-    }
+    zzclawterm_core::character_encoding::CharacterEncoding::parse(encoding)
+        .unwrap_or_default()
+        .to_string()
 }
 
 fn normalize_quick_cmd_sort_mode(value: &str) -> String {
