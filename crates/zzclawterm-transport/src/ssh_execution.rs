@@ -9,6 +9,65 @@ use std::future::Future;
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::time::Duration;
+use tokio::io::{AsyncRead, AsyncReadExt as _};
+
+// Collected commands have a fixed budget per stream. Interactive terminal
+// traffic and streaming operations have their own backpressure policies.
+const EXEC_STREAM_LIMIT: usize = 16 * 1024 * 1024;
+
+fn append_exec_bytes(buffer: &mut Vec<u8>, packet: &[u8]) -> anyhow::Result<()> {
+    anyhow::ensure!(
+        packet.len() <= EXEC_STREAM_LIMIT.saturating_sub(buffer.len()),
+        "command output exceeds the 16 MiB stream limit"
+    );
+    buffer.extend_from_slice(packet);
+    Ok(())
+}
+
+fn decode_exec_output(bytes: Vec<u8>) -> anyhow::Result<String> {
+    // Decode once after collection: UTF-8 codepoints may cross SSH packets.
+    anyhow::ensure!(
+        bytes.len() <= EXEC_STREAM_LIMIT,
+        "command output exceeds the 16 MiB stream limit"
+    );
+    match String::from_utf8(bytes) {
+        Ok(text) => Ok(text),
+        Err(error) => {
+            let raw = error.as_bytes();
+            // Replacement characters can expand the decoded string. Check its
+            // size before allocating the fallback.
+            let decoded_len: usize = raw
+                .utf8_chunks()
+                .map(|part| {
+                    part.valid().len()
+                        + if part.invalid().is_empty() {
+                            0
+                        } else {
+                            char::REPLACEMENT_CHARACTER.len_utf8()
+                        }
+                })
+                .sum();
+            anyhow::ensure!(
+                decoded_len <= EXEC_STREAM_LIMIT,
+                "decoded command output exceeds the 16 MiB stream limit"
+            );
+            Ok(String::from_utf8_lossy(raw).into_owned())
+        }
+    }
+}
+
+async fn read_exec_pipe(mut pipe: impl AsyncRead + Unpin) -> anyhow::Result<String> {
+    let mut bytes = Vec::new();
+    let mut chunk = [0_u8; 8192];
+    loop {
+        let len = pipe.read(&mut chunk).await?;
+        if len == 0 {
+            break;
+        }
+        append_exec_bytes(&mut bytes, &chunk[..len])?;
+    }
+    decode_exec_output(bytes)
+}
 
 #[derive(Debug, thiserror::Error)]
 #[error("SSH exec request was rejected")]
@@ -75,17 +134,26 @@ pub fn run_local_command(
             child.kill_on_drop(true);
             child.stdout(Stdio::piped());
             child.stderr(Stdio::piped());
-            let output = child
-                .output()
-                .await
+            let mut child = child
+                .spawn()
                 .map_err(|error| anyhow::anyhow!("failed to run local command: {error}"))?;
+            let stdout = child
+                .stdout
+                .take()
+                .ok_or_else(|| anyhow::anyhow!("local command stdout unavailable"))?;
+            let stderr = child
+                .stderr
+                .take()
+                .ok_or_else(|| anyhow::anyhow!("local command stderr unavailable"))?;
+            // Drain both pipes while waiting so a full stderr cannot stall stdout.
+            let (stdout, stderr, status) =
+                tokio::try_join!(read_exec_pipe(stdout), read_exec_pipe(stderr), async {
+                    child.wait().await.map_err(anyhow::Error::from)
+                })?;
             Ok(RemoteCommandOutput {
-                stdout: String::from_utf8_lossy(&output.stdout).to_string(),
-                stderr: String::from_utf8_lossy(&output.stderr).to_string(),
-                exit_status: output
-                    .status
-                    .code()
-                    .and_then(|code| u32::try_from(code).ok()),
+                stdout,
+                stderr,
+                exit_status: status.code().and_then(|code| u32::try_from(code).ok()),
             })
         })
         .await
@@ -267,22 +335,22 @@ async fn open_exec_channel_on_handle(
 async fn collect_exec_channel(
     mut channel: russh::Channel<client::Msg>,
 ) -> anyhow::Result<RemoteCommandOutput> {
-    let mut stdout = String::new();
-    let mut stderr = String::new();
+    let mut stdout = Vec::new();
+    let mut stderr = Vec::new();
     let mut exit_status = None;
     let mut eof_seen = false;
-    loop {
+    let result: anyhow::Result<()> = loop {
         match channel.wait().await {
-            Some(ChannelMsg::Success) => {}
-            Some(ChannelMsg::Failure) => {
-                let _ = channel.close().await;
-                return Err(ExecRequestDenied.into());
-            }
+            Some(ChannelMsg::Failure) => break Err(ExecRequestDenied.into()),
             Some(ChannelMsg::Data { data }) => {
-                stdout.push_str(&String::from_utf8_lossy(&data));
+                if let Err(error) = append_exec_bytes(&mut stdout, &data) {
+                    break Err(error);
+                }
             }
             Some(ChannelMsg::ExtendedData { data, .. }) => {
-                stderr.push_str(&String::from_utf8_lossy(&data));
+                if let Err(error) = append_exec_bytes(&mut stderr, &data) {
+                    break Err(error);
+                }
             }
             Some(ChannelMsg::ExitStatus {
                 exit_status: status,
@@ -290,19 +358,20 @@ async fn collect_exec_channel(
                 exit_status = Some(status);
             }
             Some(ChannelMsg::Eof) => eof_seen = true,
-            Some(ChannelMsg::Close) | None => break,
+            Some(ChannelMsg::Close) | None => break Ok(()),
             Some(_) => {}
         }
         // EOF alone is not process-exit evidence; exit status can arrive later.
         if eof_seen && exit_status.is_some() {
-            break;
+            break Ok(());
         }
-    }
+    };
 
     let _ = channel.close().await;
+    result?;
     Ok(RemoteCommandOutput {
-        stdout,
-        stderr,
+        stdout: decode_exec_output(stdout)?,
+        stderr: decode_exec_output(stderr)?,
         exit_status,
     })
 }
@@ -326,4 +395,43 @@ pub fn ensure_remote_command_success(
     };
 
     anyhow::bail!("{context}: {detail}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{EXEC_STREAM_LIMIT, append_exec_bytes, decode_exec_output, read_exec_pipe};
+
+    #[test]
+    fn command_output_preserves_split_codepoints_and_limits_decoded_size() {
+        let mut bytes = Vec::new();
+        for part in "远程".as_bytes().chunks(2) {
+            append_exec_bytes(&mut bytes, part).unwrap();
+        }
+        assert_eq!(decode_exec_output(bytes).unwrap(), "远程");
+        assert_eq!(decode_exec_output(vec![b'x', 0xff]).unwrap(), "x�");
+        let mut full = vec![b'a'; EXEC_STREAM_LIMIT - 1];
+        append_exec_bytes(&mut full, &[0xff]).unwrap();
+        assert!(append_exec_bytes(&mut full, b"b").is_err());
+        assert_eq!(full.len(), EXEC_STREAM_LIMIT);
+        assert!(decode_exec_output(full).is_err());
+    }
+
+    #[tokio::test]
+    async fn local_pipe_stops_reading_even_when_the_writer_never_closes() {
+        assert!(read_exec_pipe(tokio::io::repeat(b'x')).await.is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn local_command_keeps_separate_pipes_and_exit_status() {
+        let result = super::run_local_command(
+            "printf 'text'; printf 'error' >&2; exit 3",
+            None,
+            std::time::Duration::from_secs(5),
+        )
+        .unwrap();
+        assert_eq!(result.stdout, "text");
+        assert_eq!(result.stderr, "error");
+        assert_eq!(result.exit_status, Some(3));
+    }
 }
