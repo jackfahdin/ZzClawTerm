@@ -2120,16 +2120,13 @@ impl ImportWizard {
 
     // ---- commit --------------------------------------------------------
 
-    /// The store's last stage (`Committing`) restarts `done` at zero for the
-    /// single transaction, so the bar would jump back to empty right before it
-    /// finishes. Progress therefore only ever moves forward within one commit.
-    pub(in crate::features) fn apply_progress(&mut self, progress: ImportProgress) {
-        let done = progress.done.max(self.progress.done);
-        self.progress = ImportProgress {
-            phase: progress.phase,
-            done,
-            total: progress.total.max(done),
-        };
+    /// The store reports independent counts for credentials, sessions and
+    /// proxies. Never compare counts from two different collections.
+    pub(in crate::features) fn apply_progress(&mut self, mut progress: ImportProgress) {
+        if self.is_committing() {
+            progress.done = progress.done.min(progress.total);
+            self.progress = progress;
+        }
     }
 
     pub(in crate::features) fn finish(&mut self, report: ImportCommitReport) {
@@ -2225,8 +2222,19 @@ impl ImportWizard {
     }
 
     pub(in crate::features) fn progress_ratio(&self) -> f32 {
-        let total = self.progress.total.max(1);
-        (self.progress.done as f32 / total as f32).clamp(0.0, 1.0)
+        if matches!(self.phase, WizardPhase::Done) {
+            return 1.0;
+        }
+        // Most work is per session. Reserve the final step until the single
+        // transaction succeeds, even when all input rows were skipped.
+        let fraction = self.progress.done as f32 / self.progress.total.max(1) as f32;
+        match self.progress.phase {
+            ImportProgressPhase::Preparing => 0.0,
+            ImportProgressPhase::Credentials => 0.2 * fraction,
+            ImportProgressPhase::Sessions => 0.2 + 0.6 * fraction,
+            ImportProgressPhase::Proxy => (0.8 + 0.1 * fraction).min(0.9),
+            ImportProgressPhase::Committing => 0.9,
+        }
     }
 
     /// A previous replacement only applies to the same target. A row at the
@@ -3071,16 +3079,27 @@ mod tests {
     }
 
     #[test]
-    fn progress_is_clamped_between_zero_and_one() {
+    fn progress_cannot_finish_with_credentials_or_before_the_transaction_commits() {
+        use zzclawterm_store::ImportCommitReport;
         let mut wizard = wizard(4);
         wizard.begin_commit();
-        assert_eq!(wizard.phase, WizardPhase::Committing);
-        assert_eq!(wizard.progress.total, 4);
-        wizard.apply_progress(ImportProgress {
-            phase: ImportProgressPhase::Committing,
-            done: 9,
-            total: 4,
-        });
+        let mut last = wizard.progress_ratio();
+        for (phase, done, total) in [
+            (ImportProgressPhase::Preparing, 0, 4),
+            (ImportProgressPhase::Credentials, 30, 30),
+            (ImportProgressPhase::Sessions, 0, 4),
+            (ImportProgressPhase::Sessions, 3, 4),
+            (ImportProgressPhase::Sessions, 4, 4),
+            (ImportProgressPhase::Proxy, 0, 0),
+            (ImportProgressPhase::Committing, 0, 0),
+        ] {
+            wizard.apply_progress(ImportProgress { phase, done, total });
+            assert_eq!((wizard.progress.done, wizard.progress.total), (done, total));
+            let ratio = wizard.progress_ratio();
+            assert!(ratio >= last && ratio < 1.0);
+            last = ratio;
+        }
+        wizard.finish(ImportCommitReport::default());
         assert_eq!(wizard.progress_ratio(), 1.0);
     }
 }

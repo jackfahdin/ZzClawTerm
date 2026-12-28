@@ -17,7 +17,7 @@ use gpui::{
 };
 use zzclawterm_core::session_import::SessionImportNoticeKind;
 use zzclawterm_core::session_import::credential_plan::CredentialKind;
-use zzclawterm_store::ImportOutcomeTarget;
+use zzclawterm_store::{ImportOutcomeTarget, ImportProgressPhase};
 use zzclawterm_ui::ZzClawScrollable as _;
 use zzclawterm_ui::table::{DataTable, TableState};
 use zzclawterm_ui::table::{Sizable as _, Size};
@@ -36,6 +36,7 @@ use super::sessions::empty_state;
 struct Snapshot {
     phase: WizardPhase,
     ratio: f32,
+    stage: ImportProgressPhase,
     done: usize,
     total: usize,
     bucket: Option<ResultBucket>,
@@ -57,6 +58,7 @@ impl ZzClawTermApp {
             .map(|wizard| Snapshot {
                 phase: wizard.phase.clone(),
                 ratio: wizard.progress_ratio(),
+                stage: wizard.progress.phase,
                 done: wizard.progress.done,
                 total: wizard.progress.total,
                 bucket: wizard.result_bucket,
@@ -70,6 +72,7 @@ impl ZzClawTermApp {
         let Snapshot {
             phase,
             ratio,
+            stage,
             done,
             total,
             bucket,
@@ -79,6 +82,21 @@ impl ZzClawTermApp {
         } = snapshot;
 
         if matches!(phase, WizardPhase::Committing) {
+            let label = match stage {
+                ImportProgressPhase::Preparing => {
+                    t!("savedConnections.importWizardProgressPreparing")
+                }
+                ImportProgressPhase::Credentials => {
+                    t!("savedConnections.importWizardProgressCredentials")
+                }
+                ImportProgressPhase::Sessions => {
+                    t!("savedConnections.importWizardProgressSessions")
+                }
+                ImportProgressPhase::Proxy => t!("savedConnections.importWizardProgressProxy"),
+                ImportProgressPhase::Committing => {
+                    t!("savedConnections.importWizardProgressCommitting")
+                }
+            };
             return div()
                 .flex()
                 .flex_col()
@@ -88,14 +106,25 @@ impl ZzClawTermApp {
                     div()
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
-                        .child(t!("savedConnections.importWizardCommitting")),
+                        .child(label),
                 )
                 .child(progress_bar(palette, ratio))
-                .child(
-                    div()
-                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                        .text_color(rgb(palette.text_muted))
-                        .child(SharedString::from(format!("{done} / {total}"))),
+                .when(
+                    total > 0
+                        && matches!(
+                            stage,
+                            ImportProgressPhase::Credentials
+                                | ImportProgressPhase::Sessions
+                                | ImportProgressPhase::Proxy
+                        ),
+                    |this| {
+                        this.child(
+                            div()
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
+                                .text_color(rgb(palette.text_muted))
+                                .child(SharedString::from(format!("{done} / {total}"))),
+                        )
+                    },
                 )
                 .into_any_element();
         }
