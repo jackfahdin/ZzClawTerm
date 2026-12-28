@@ -265,7 +265,7 @@ mod tests {
     }
 
     #[test]
-    fn dock_zone_orders_nan_distances_after_finite_edges() {
+    fn dock_zone_ignores_an_invalid_pointer_axis() {
         assert_eq!(
             TabDockZone::detect(f32::NAN, 10., 800., 600.),
             TabDockZone::Edge(TabDockEdge::Top)
@@ -274,6 +274,44 @@ mod tests {
             TabDockZone::detect(10., f32::NAN, 800., 600.),
             TabDockZone::Edge(TabDockEdge::Left)
         );
+    }
+
+    #[test]
+    fn same_group_drag_only_reserves_the_center_for_pointer_jitter() {
+        for (x, y, edge) in [
+            (440., 250., TabDockEdge::Left),
+            (560., 250., TabDockEdge::Right),
+            (500., 220., TabDockEdge::Top),
+            (500., 280., TabDockEdge::Bottom),
+        ] {
+            assert_eq!(TabDockZone::detect(x, y, 1000., 500.), TabDockZone::Center);
+            assert_eq!(
+                TabDockZone::detect_in_source_group(x, y, 1000., 500.),
+                TabDockZone::Edge(edge)
+            );
+        }
+        assert_eq!(
+            TabDockZone::detect_in_source_group(505., 252., 1000., 500.),
+            TabDockZone::Center
+        );
+        assert_eq!(
+            TabDockZone::detect(600., 300., 1000., 500.),
+            TabDockZone::Center
+        );
+    }
+
+    #[test]
+    fn wide_and_tall_panes_use_relative_distance_to_the_center() {
+        for (w, h) in [(400., 1600.), (1600., 400.)] {
+            assert_eq!(
+                TabDockZone::detect(0.7 * w, 0.6 * h, w, h),
+                TabDockZone::Edge(TabDockEdge::Right)
+            );
+            assert_eq!(
+                TabDockZone::detect(0.6 * w, 0.7 * h, w, h),
+                TabDockZone::Edge(TabDockEdge::Bottom)
+            );
+        }
     }
 
     fn assert_leaf_sizes(tree: &TerminalWindowNode, width: f32, height: f32) {

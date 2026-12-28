@@ -62,25 +62,44 @@ pub enum TabDockZone {
 }
 
 impl TabDockZone {
-    /// Map local pointer position within a leaf's bounds to a dock zone.
+    /// A tab arriving from elsewhere can be merged by dropping it in the central 20%.
     pub fn detect(local_x: f32, local_y: f32, width: f32, height: f32) -> Self {
+        Self::from_position(local_x, local_y, width, height, 0.20)
+    }
+
+    /// Merging a tab with its own group is a no-op; only reserve space for jitter.
+    pub fn detect_in_source_group(local_x: f32, local_y: f32, width: f32, height: f32) -> Self {
+        Self::from_position(local_x, local_y, width, height, 0.01)
+    }
+
+    fn from_position(x: f32, y: f32, width: f32, height: f32, center: f32) -> Self {
         if width <= 1.0 || height <= 1.0 {
             return Self::Center;
         }
-        let h_thresh = (width * 0.38).clamp(48.0, 180.0);
-        let v_thresh = (height * 0.34).clamp(40.0, 140.0);
-        let mut edges = [
-            (TabDockEdge::Left, local_x, h_thresh),
-            (TabDockEdge::Right, width - local_x, h_thresh),
-            (TabDockEdge::Top, local_y, v_thresh),
-            (TabDockEdge::Bottom, height - local_y, v_thresh),
-        ];
-        edges.sort_by(|a, b| a.1.total_cmp(&b.1));
-        if let Some((edge, distance, threshold)) = edges.first().copied()
-            && distance <= threshold
-        {
-            return Self::Edge(edge);
+        let offset = |position: f32, extent: f32| {
+            if position.is_finite() && extent.is_finite() {
+                (position - extent * 0.5) / (extent * 0.5)
+            } else {
+                0.0
+            }
+        };
+        let dx = offset(x, width);
+        let dy = offset(y, height);
+        if dx.abs().max(dy.abs()) <= center {
+            return Self::Center;
         }
-        Self::Center
+        // Relative distances keep the diagonals anchored at the corners of narrow panes.
+        let edge = if dx.abs() >= dy.abs() {
+            if dx < 0. {
+                TabDockEdge::Left
+            } else {
+                TabDockEdge::Right
+            }
+        } else if dy < 0. {
+            TabDockEdge::Top
+        } else {
+            TabDockEdge::Bottom
+        };
+        Self::Edge(edge)
     }
 }
