@@ -743,9 +743,10 @@ impl Task {
                     task: self.id,
                     session: Some(session),
                 });
+                let mut checked_cursor = None;
                 loop {
                     self.active().await?;
-                    if let Some(result) = state.matched(&patterns)? {
+                    if let Some(result) = state.matched(&patterns, &mut checked_cursor)? {
                         return Value::matched(result, &self.shared.memory);
                     }
                     if self.shared.control.elapsed() >= deadline {

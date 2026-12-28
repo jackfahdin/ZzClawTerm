@@ -54,8 +54,21 @@ impl State {
             .unwrap_or_else(|e| e.into_inner())
             .ready()
     }
-    pub fn matched(&self, patterns: &Patterns) -> Result<Option<MatchResult>, AutomationError> {
+    pub fn matched(
+        &self,
+        patterns: &Patterns,
+        checked: &mut Option<u64>,
+    ) -> Result<Option<MatchResult>, AutomationError> {
         let mut buffer = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
+        // Session termination need not advance the cursor.
+        if let Some(error) = buffer.error() {
+            return Err(error);
+        }
+        let cursor = buffer.received_cursor();
+        if *checked == Some(cursor) {
+            return Ok(None);
+        }
+        *checked = Some(cursor);
         let before = buffer.pending_bytes();
         let result = buffer.expect(patterns);
         let removed = before - buffer.pending_bytes();
