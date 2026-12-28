@@ -1126,6 +1126,101 @@ fn completion_replies_once_keeps_full_output_and_ignores_late_results() {
 }
 
 #[test]
+fn inline_streaming_job_previews_sanitized_output_without_consuming_the_poll_stream() {
+    for (max_lines, body) in [
+        (2, "first\nsecond".to_string()),
+        (0, "hidden".to_string()),
+        (2, "界".repeat(30_000)),
+        (2, String::new()),
+    ] {
+        let mut state = TerminalExecutionState::default();
+        let (mut request, _) = execution_request("job", "agent", "a", false);
+        request.async_job = true;
+        request.return_job = true;
+        request.policy.max_lines = max_lines;
+        let mut capture = AgentOutputCaptureProcessor::new();
+        capture.register_streaming("job".into(), true);
+        assert!(state.insert(request, Some(capture)).is_ok());
+        state.begin_capture("a", "job").unwrap();
+        state.process_output("a", None, "__DF_CMD_START_job__\n\x1b[32m");
+        state.process_output("a", None, &body);
+        let captured = state.process_output("a", None, "\x1b[0m\n__DF_CMD_END_job_0__\n");
+        let captured = captured.completed.into_iter().next().unwrap();
+        assert!(captured.output.is_empty());
+        let completion = state
+            .finish(
+                "a",
+                "job",
+                Ok(TerminalExecuteResult {
+                    output: captured.output,
+                    exit_code: captured.exit_code,
+                    ..result()
+                }),
+                TerminalExecutionStatus::Completed,
+            )
+            .unwrap();
+        let Some(TerminalExecutionEvent::Finished {
+            output,
+            source_truncated,
+            exit_code,
+            max_lines: limit,
+            ..
+        }) = completion.event
+        else {
+            panic!("missing inline terminal summary");
+        };
+        assert_eq!(exit_code, Some(0));
+        assert_eq!(limit, max_lines);
+        if max_lines == 0 {
+            assert!(output.is_empty());
+        } else if body.len() > 64 * 1024 {
+            assert!(source_truncated && !output.is_empty() && output.len() <= 64 * 1024);
+            assert!(body.starts_with(&output));
+        } else {
+            assert!(!source_truncated);
+            assert_eq!(output, body);
+        }
+        let job = &state.jobs["job"];
+        assert_eq!(job.output.retained_bytes(), body.len());
+        let page = job.output.read(0, 64 * 1024).unwrap();
+        assert!(!page.source_truncated);
+        let tail = job.output.read(page.next_offset, 64 * 1024).unwrap();
+        assert_eq!(page.data + &tail.data, body);
+        assert_eq!(completion.result.unwrap()["output"], "");
+    }
+}
+
+#[test]
+fn cancelled_inline_streaming_job_keeps_partial_preview_and_failure_reason() {
+    let mut state = TerminalExecutionState::default();
+    let (mut request, _) = execution_request("job", "agent", "a", false);
+    request.async_job = true;
+    let mut capture = AgentOutputCaptureProcessor::new();
+    capture.register_streaming("job".into(), true);
+    assert!(state.insert(request, Some(capture)).is_ok());
+    state.begin_capture("a", "job").unwrap();
+    state.process_output("a", None, "__DF_CMD_START_job__\npartial\n");
+    let completion = state
+        .finish(
+            "a",
+            "job",
+            Err(RpcError {
+                code: "cancelled".into(),
+                message: "Stopped waiting".into(),
+            }),
+            TerminalExecutionStatus::Cancelled,
+        )
+        .unwrap();
+    assert!(matches!(completion.event,
+        Some(TerminalExecutionEvent::Finished {output, status: TerminalExecutionStatus::Cancelled, ..})
+            if output == "partial\nStopped waiting"));
+    assert_eq!(
+        state.jobs["job"].output.read(0, 1024).unwrap().data,
+        "partial\n"
+    );
+}
+
+#[test]
 fn uncertain_terminal_outcomes_protect_occupancy_and_background_never_draws_a_block() {
     for status in [
         TerminalExecutionStatus::Failed,

@@ -137,6 +137,21 @@ impl TerminalJob {
         self.output.append(&text);
     }
 
+    // Both inline and background previews read a bounded page without consuming
+    // the stream or changing the output available to terminal_poll.
+    pub(super) fn output_preview(&self, max_lines: u16) -> (String, bool) {
+        if max_lines == 0 {
+            return (String::new(), false);
+        }
+        let Ok(page) = self.output.read(0, 64 * 1024) else {
+            return (String::new(), true);
+        };
+        (
+            page.data,
+            !self.output_complete || page.source_truncated || !page.eof,
+        )
+    }
+
     fn take_presentation_events(&mut self, id: &str) -> Vec<TerminalExecutionEvent> {
         let Some(presentation) = self.presentation.as_mut() else {
             return Vec::new();
