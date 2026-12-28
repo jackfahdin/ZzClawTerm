@@ -88,11 +88,13 @@ pub(in crate::features) enum WizardPhase {
     Idle,
     /// Step 1, parsing in the background.
     Parsing,
-    /// Steps 2 and 3: the plans exist and the user decides.
+    /// Rechecking a failed plan; cancellation restores its original error.
+    Revalidating(String),
+    /// Steps 2 to 4: the plans exist and the user decides.
     Deciding,
-    /// Step 4, the single write transaction is running.
+    /// Step 5, the single write transaction is running.
     Committing,
-    /// Step 4, the write finished.
+    /// Step 5, the write finished.
     Done,
     /// The write failed; retrying is safe because nothing was committed.
     Failed(String),
@@ -644,10 +646,9 @@ impl ImportWizard {
     }
 
     pub(in crate::features) fn begin_parse(&mut self) -> bool {
-        if !matches!(
-            self.phase,
-            WizardPhase::Idle | WizardPhase::Failed(_) | WizardPhase::Deciding
-        ) {
+        if self.step != WizardStep::Source
+            || !matches!(self.phase, WizardPhase::Idle | WizardPhase::Deciding)
+        {
             return false;
         }
         self.invalidate_operation();
@@ -706,14 +707,26 @@ impl ImportWizard {
         }
     }
 
-    pub(in crate::features) fn cancel_parse(&mut self) {
-        if matches!(self.phase, WizardPhase::Parsing) {
-            self.invalidate_operation();
-            self.phase = WizardPhase::Idle;
-        }
+    pub(in crate::features) fn begin_revalidation(&mut self) -> Option<PreparedSessionImport> {
+        let WizardPhase::Failed(error) = &self.phase else {
+            return None;
+        };
+        let prepared = self.prepared.clone()?;
+        self.phase = WizardPhase::Revalidating(error.clone());
+        self.invalidate_operation();
+        Some(prepared)
     }
 
-    // ---- shared projections -------------------------------------------
+    pub(in crate::features) fn cancel_parse(&mut self) {
+        self.phase = match &self.phase {
+            WizardPhase::Parsing => WizardPhase::Idle,
+            WizardPhase::Revalidating(error) => WizardPhase::Failed(error.clone()),
+            _ => return,
+        };
+        self.invalidate_operation();
+    }
+
+    // ---- rows ----------------------------------------------------------
 
     pub(in crate::features) fn session_count(&self) -> usize {
         self.plan.as_ref().map_or(0, |plan| plan.entries.len())
@@ -2176,7 +2189,10 @@ impl ImportWizard {
     }
 
     pub(in crate::features) fn is_parsing(&self) -> bool {
-        matches!(self.phase, WizardPhase::Parsing)
+        matches!(
+            self.phase,
+            WizardPhase::Parsing | WizardPhase::Revalidating(_)
+        )
     }
 
     /// Snapshot handed to the blocking commit.
@@ -3054,6 +3070,26 @@ mod tests {
         assert!(draft.begin_parse());
         assert!(!draft.accepts(&first));
         assert!(!ImportWizard::draft().accepts(&draft.operation()));
+    }
+
+    #[test]
+    fn cancelling_revalidation_preserves_the_failed_plan_and_rejects_late_results() {
+        let mut draft = wizard(2);
+        assert!(draft.begin_revalidation().is_none());
+        draft.begin_commit();
+        draft.fail("outdated".into());
+        assert!(!draft.begin_parse());
+        assert!(draft.begin_revalidation().is_some());
+        let pending = draft.operation();
+        assert!(!draft.is_editable() && !draft.back());
+        assert!(draft.begin_revalidation().is_none());
+        draft.cancel_parse();
+        assert!(!draft.accepts(&pending));
+        assert_eq!(draft.phase, WizardPhase::Failed("outdated".into()));
+        assert_eq!(draft.step, WizardStep::Result);
+        assert_eq!(draft.session_count(), 2);
+        assert!(draft.begin_revalidation().is_some());
+        assert!(!draft.accepts(&pending));
     }
 
     #[test]

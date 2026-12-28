@@ -376,12 +376,9 @@ impl ZzClawTermApp {
         let Some(wizard) = self.connection_state.import_wizard_mut() else {
             return;
         };
-        let Some((prepared, ..)) = wizard.commit_input() else {
+        let Some(prepared) = wizard.begin_revalidation() else {
             return;
         };
-        if !wizard.begin_parse() {
-            return;
-        }
         let operation = wizard.operation();
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();

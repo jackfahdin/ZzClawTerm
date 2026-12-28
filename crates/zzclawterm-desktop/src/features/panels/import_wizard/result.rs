@@ -129,6 +129,14 @@ impl ZzClawTermApp {
                 .into_any_element();
         }
 
+        if matches!(phase, WizardPhase::Revalidating(_)) {
+            return div()
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                .text_color(rgb(palette.text_muted))
+                .child(t!("savedConnections.importWizardRetrying"))
+                .into_any_element();
+        }
+
         if let WizardPhase::Failed(message) = &phase {
             return div()
                 .flex()

@@ -185,12 +185,16 @@ impl ZzClawTermApp {
                     .disabled(true),
                 );
             }
-            (WizardStep::Source, WizardPhase::Parsing) => {
+            (_, WizardPhase::Parsing | WizardPhase::Revalidating(_)) => {
                 left = left.child(
                     div()
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
-                        .child(t!("savedConnections.importWizardParsing")),
+                        .child(if step == WizardStep::Result {
+                            t!("savedConnections.importWizardRetrying")
+                        } else {
+                            t!("savedConnections.importWizardParsing")
+                        }),
                 );
                 right = right.child(
                     ZzClawButton::new(
