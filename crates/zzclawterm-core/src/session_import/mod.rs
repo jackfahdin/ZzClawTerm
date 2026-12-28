@@ -8,6 +8,7 @@ use std::io::Read;
 use std::path::Path;
 use thiserror::Error;
 
+pub mod credential_plan;
 pub mod dedupe;
 mod electerm;
 mod finalshell;
