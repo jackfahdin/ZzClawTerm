@@ -7753,6 +7753,7 @@
     "credentialPasswordHidden": "Masqué : mot de passe de l’identifiant",
     "credentialHasNoPassword": "Cet identifiant ne contient aucun mot de passe",
     "credentialPasswordRevealedAndCopied": "Affiché et copié : mot de passe de l’identifiant",
+    "credentialPasswordRevealed": "mot de passe de l’identifiant affiché",
     "deleted": "Supprimé : %{label}",
     "sshKeyIsNoLongerAvailable": "Indisponible : clé SSH",
     "sshKeyEditorOpened": "Ouverture : éditeur de clé SSH",

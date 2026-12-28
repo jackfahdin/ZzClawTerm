@@ -30,6 +30,7 @@ pub(crate) enum SecurityUnlockAction {
     CreateAccountCredential(String),
     ToggleCredentialEnabled(String),
     RevealCredential(zzclawterm_core::models::credentials::CredentialCandidateKey),
+    CopyCredentialPassword(zzclawterm_core::models::credentials::CredentialCandidateKey),
     DeleteCredential(String),
 }
 

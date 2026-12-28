@@ -7753,6 +7753,7 @@
     "credentialPasswordHidden": "憑據密碼已隱藏",
     "credentialHasNoPassword": "此憑據沒有密碼",
     "credentialPasswordRevealedAndCopied": "憑據密碼已顯示並複製",
+    "credentialPasswordRevealed": "憑據密碼已顯示",
     "deleted": "%{label}已刪除",
     "sshKeyIsNoLongerAvailable": "SSH 金鑰已不可用",
     "sshKeyEditorOpened": "SSH 金鑰編輯器已打開",

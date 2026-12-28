@@ -554,12 +554,14 @@ impl ZzClawTermApp {
         ) {
             return;
         }
-        self.load_security_credential_password(credential_id, window, cx);
+        self.load_security_credential_password(credential_id, false, window, cx);
     }
 
+    /// Load one credential password. Viewing a credential must not also copy it.
     fn load_security_credential_password(
         &mut self,
         credential_id: CredentialCandidateKey,
+        copy: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -595,26 +597,37 @@ impl ZzClawTermApp {
                             this.security.set_status(
                                 rust_i18n::t!("runtimeStatus.credentialHasNoPassword").into_owned(),
                             );
-                            this.notify_operation_at(
-                                origin_window,
-                                "copy-credential-password",
-                                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
-                                rust_i18n::t!("common.nothingToCopy").to_string(),
-                                cx,
-                            );
+                            if copy {
+                                this.notify_operation_at(
+                                    origin_window,
+                                    "copy-credential-password",
+                                    zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
+                                    rust_i18n::t!("common.nothingToCopy").to_string(),
+                                    cx,
+                                );
+                            }
                         } else {
                             this.security
                                 .reveal_credential(request_credential_id.clone(), value.clone());
-                            this.copy_text_with_feedback_at(
-                                origin_window,
-                                "copy-credential-password",
-                                value,
-                                cx,
-                            );
-                            this.security.set_status(
-                                rust_i18n::t!("runtimeStatus.credentialPasswordRevealedAndCopied")
+                            if copy {
+                                this.copy_text_with_feedback_at(
+                                    origin_window,
+                                    "copy-credential-password",
+                                    value,
+                                    cx,
+                                );
+                                this.security.set_status(
+                                    rust_i18n::t!(
+                                        "runtimeStatus.credentialPasswordRevealedAndCopied"
+                                    )
                                     .into_owned(),
-                            );
+                                );
+                            } else {
+                                this.security.set_status(
+                                    rust_i18n::t!("runtimeStatus.credentialPasswordRevealed")
+                                        .into_owned(),
+                                );
+                            }
                         }
                     }
                     Ok(None) => {
@@ -683,14 +696,14 @@ impl ZzClawTermApp {
         if !self.require_security_secrets_unlocked(
             window,
             cx,
-            Some(SecurityUnlockAction::RevealCredential(
+            Some(SecurityUnlockAction::CopyCredentialPassword(
                 credential_id.clone(),
             )),
         ) {
             return;
         }
         // Resolve again: an account may have changed before its catalog refresh arrives.
-        self.load_security_credential_password(credential_id, window, cx);
+        self.load_security_credential_password(credential_id, true, window, cx);
     }
 
     fn load_security_credential_editor_secret(

@@ -7753,6 +7753,7 @@
     "credentialPasswordHidden": "credential password hidden",
     "credentialHasNoPassword": "credential has no password",
     "credentialPasswordRevealedAndCopied": "credential password revealed and copied",
+    "credentialPasswordRevealed": "credential password revealed",
     "deleted": "%{label} deleted",
     "sshKeyIsNoLongerAvailable": "SSH key is no longer available",
     "sshKeyEditorOpened": "SSH key editor opened",

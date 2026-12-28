@@ -7753,6 +7753,7 @@
     "credentialPasswordHidden": "Senha da credencial oculta",
     "credentialHasNoPassword": "Credencial sem senha",
     "credentialPasswordRevealedAndCopied": "Senha da credencial revelada e copiada",
+    "credentialPasswordRevealed": "senha da credencial revelada",
     "deleted": "%{label} excluído",
     "sshKeyIsNoLongerAvailable": "Chave SSH indisponível",
     "sshKeyEditorOpened": "Editor de chave SSH aberto",

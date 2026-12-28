@@ -7753,6 +7753,7 @@
     "credentialPasswordHidden": "認証情報のパスワードを非表示にしました",
     "credentialHasNoPassword": "この認証情報にはパスワードがありません",
     "credentialPasswordRevealedAndCopied": "認証情報のパスワードを表示してコピーしました",
+    "credentialPasswordRevealed": "認証情報のパスワードを表示しました",
     "deleted": "%{label}を削除しました",
     "sshKeyIsNoLongerAvailable": "SSH 鍵は利用できなくなりました",
     "sshKeyEditorOpened": "SSH 鍵エディターを開きました",

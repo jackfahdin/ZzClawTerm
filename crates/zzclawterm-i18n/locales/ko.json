@@ -7753,6 +7753,7 @@
     "credentialPasswordHidden": "자격 증명 비밀번호 숨겨짐",
     "credentialHasNoPassword": "이 자격 증명에 비밀번호가 없습니다",
     "credentialPasswordRevealedAndCopied": "자격 증명 비밀번호 표시 및 복사됨",
+    "credentialPasswordRevealed": "자격 증명 비밀번호를 표시했습니다",
     "deleted": "%{label} 삭제됨",
     "sshKeyIsNoLongerAvailable": "SSH 키을(를) 더 이상 사용할 수 없습니다",
     "sshKeyEditorOpened": "SSH 키 편집기 열림",
