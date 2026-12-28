@@ -29,13 +29,16 @@ pub struct SessionEncodingChange {
 }
 
 const SESSION_EVENT_BRIDGE_DRAIN_BATCH: usize = 512;
-const SESSION_EVENT_BRIDGE_OUTPUT_BUDGET: usize = 128 * 1024;
+const SESSION_EVENT_BRIDGE_OUTPUT_BUDGET: usize = 2 * 1024 * 1024;
 const SESSION_EVENT_BRIDGE_IDLE_SLEEP: Duration = Duration::from_millis(4);
 const SESSION_EVENT_BRIDGE_BUSY_SLEEP: Duration = Duration::from_millis(1);
-const SESSION_EVENT_BRIDGE_UI_OUTPUT_LIMIT: usize = 1024 * 1024;
+const SESSION_EVENT_BRIDGE_UI_OUTPUT_LIMIT: usize = 4 * 1024 * 1024;
+// Metadata and tiny output events need a count limit as well as the byte limit.
+const SESSION_EVENT_BRIDGE_UI_EVENT_LIMIT: usize = 8192;
+const SESSION_EVENT_BRIDGE_UI_EVENT_LOW_WATERMARK: usize = SESSION_EVENT_BRIDGE_UI_EVENT_LIMIT / 2;
 const SESSION_EVENT_BRIDGE_UI_OUTPUT_LOW_WATERMARK: usize =
     SESSION_EVENT_BRIDGE_UI_OUTPUT_LIMIT / 2;
-const SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_BACKPRESSURE: usize = 2 * 1024 * 1024;
+const SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_BACKPRESSURE: usize = 8 * 1024 * 1024;
 const SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_LOW_WATERMARK: usize =
     SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_BACKPRESSURE / 2;
 const SESSION_EVENT_BRIDGE_SIDEBAND_PROBE_EVENTS: usize = 4;
@@ -509,11 +512,13 @@ impl Drop for SessionEventBridge {
 }
 
 impl SessionEventBridgeState {
-    fn push_ui_event(&self, control: &mut SessionEventBridgeControl, event: SessionEvent) {
-        control
-            .pending_ui_sessions
-            .insert(bridge_event_session_id(&event).to_string());
-        self.ui_queue.push(event);
+    fn push_ui_event(&self, control: &mut SessionEventBridgeControl, event: SessionEvent) -> bool {
+        let session_id = bridge_event_session_id(&event).to_owned();
+        if !self.ui_queue.push(event) {
+            return false;
+        }
+        control.pending_ui_sessions.insert(session_id);
+        true
     }
 
     fn complete_ui_drain(&self, pending_sessions: &HashSet<String>) {
@@ -643,10 +648,13 @@ impl SessionEventBridgeQueue {
     /// enqueues without waking. `ANY_INTEREST` because the consumer treats every
     /// entry the same; the interest gate is what turns a flood into one wake per
     /// drain cycle instead of one per event.
-    fn push(&self, event: SessionEvent) {
+    fn push(&self, event: SessionEvent) -> bool {
+        if matches!(&event, SessionEvent::Output { data, .. } if data.is_empty()) {
+            return false;
+        }
         {
             let Ok(mut inner) = self.inner.lock() else {
-                return;
+                return false;
             };
             inner.push(event);
         }
@@ -655,6 +663,7 @@ impl SessionEventBridgeQueue {
         if let Some(wake) = &self.wake {
             wake.signal(ANY_INTEREST);
         }
+        true
     }
 
     fn drain_with_output_budget(
@@ -675,18 +684,21 @@ impl SessionEventBridgeQueue {
             .unwrap_or(0)
     }
 
-    fn queued_output_bytes(&self) -> usize {
+    fn occupancy(&self) -> (usize, usize) {
         self.inner
             .lock()
-            .map(|inner| inner.queued_output_bytes)
-            .unwrap_or(0)
+            .map(|inner| (inner.queued_output_bytes, inner.events.len()))
+            .unwrap_or_default()
+    }
+
+    fn queued_output_bytes(&self) -> usize {
+        self.occupancy().0
     }
 }
 
 impl SessionEventBridgeQueueInner {
     fn push(&mut self, event: SessionEvent) {
         match &event {
-            SessionEvent::Output { data, .. } if data.is_empty() => return,
             SessionEvent::Output { data, .. } => {
                 self.queued_output_bytes = self.queued_output_bytes.saturating_add(data.len());
             }
@@ -712,15 +724,8 @@ impl SessionEventBridgeQueueInner {
         let mut drained_events = 0usize;
         let mut drained_output_bytes = 0usize;
         for _ in 0..max_events {
-            if drained_output_bytes >= max_output_bytes
-                && drained_events > 0
-                && matches!(self.events.front(), Some(SessionEvent::Output { .. }))
-            {
-                break;
-            }
             let remaining_output_budget = max_output_bytes.saturating_sub(drained_output_bytes);
             if remaining_output_budget == 0
-                && drained_events > 0
                 && matches!(self.events.front(), Some(SessionEvent::Output { .. }))
             {
                 break;
@@ -786,9 +791,11 @@ fn run_session_event_bridge(
         HashMap::new();
     let mut source_drain_backpressured = false;
     while !state.stop.load(Ordering::Relaxed) {
+        let (ui_bytes, ui_events) = state.ui_queue.occupancy();
         source_drain_backpressured = bridge_should_pause_source_drain(
             frame_pipeline.queued_output_bytes(),
-            state.ui_queue.queued_output_bytes(),
+            ui_bytes,
+            ui_events,
             source_drain_backpressured,
         );
         if source_drain_backpressured {
@@ -927,11 +934,15 @@ fn bridge_route_event(
             }
             flush_bridge_direct_outputs(frame_pipeline, pending_direct_outputs);
             sideband_probe_sessions.remove(&session_id);
-            control.ui_routed_sessions.insert(session_id.clone());
-            state.push_ui_event(
+            if state.push_ui_event(
                 &mut control,
-                SessionEvent::OutputDropped { session_id, bytes },
-            );
+                SessionEvent::OutputDropped {
+                    session_id: session_id.clone(),
+                    bytes,
+                },
+            ) {
+                control.ui_routed_sessions.insert(session_id);
+            }
         }
         event @ SessionEvent::OutputBoundary { .. } => {
             flush_bridge_direct_outputs(frame_pipeline, pending_direct_outputs);
@@ -995,14 +1006,17 @@ fn bridge_route_event(
 fn bridge_should_pause_source_drain(
     frame_pipeline_queued_output_bytes: usize,
     ui_queued_output_bytes: usize,
+    ui_queued_events: usize,
     currently_backpressured: bool,
 ) -> bool {
     if currently_backpressured {
         frame_pipeline_queued_output_bytes > SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_LOW_WATERMARK
             || ui_queued_output_bytes > SESSION_EVENT_BRIDGE_UI_OUTPUT_LOW_WATERMARK
+            || ui_queued_events > SESSION_EVENT_BRIDGE_UI_EVENT_LOW_WATERMARK
     } else {
         frame_pipeline_queued_output_bytes >= SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_BACKPRESSURE
             || ui_queued_output_bytes >= SESSION_EVENT_BRIDGE_UI_OUTPUT_LIMIT
+            || ui_queued_events >= SESSION_EVENT_BRIDGE_UI_EVENT_LIMIT
     }
 }
 
@@ -1099,6 +1113,7 @@ mod tests {
         SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_BACKPRESSURE,
         SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_LOW_WATERMARK,
         SESSION_EVENT_BRIDGE_SIDEBAND_PROBE_EVENTS, SESSION_EVENT_BRIDGE_SIDEBAND_PROBE_WINDOW,
+        SESSION_EVENT_BRIDGE_UI_EVENT_LIMIT, SESSION_EVENT_BRIDGE_UI_EVENT_LOW_WATERMARK,
         SESSION_EVENT_BRIDGE_UI_OUTPUT_LIMIT, SESSION_EVENT_BRIDGE_UI_OUTPUT_LOW_WATERMARK,
         SessionEventBridge, SessionEventBridgeControl, SessionEventBridgeQueue,
         SessionEventBridgeSidebandProbe, SessionEventBridgeState, bridge_arm_sideband_probe,
@@ -1865,25 +1880,79 @@ mod tests {
     }
 
     #[test]
+    fn zero_budget_preserves_output_and_the_following_control_boundary() {
+        let (queue, _wake) = SessionEventBridgeQueue::new_with_wake();
+        queue.arm_wake();
+        assert!(!queue.push(SessionEvent::Output {
+            session_id: "s".into(),
+            data: vec![]
+        }));
+        assert_eq!(queue.wake_count(), 0);
+        queue.push(SessionEvent::Output {
+            session_id: "s".into(),
+            data: b"abc".to_vec(),
+        });
+        queue.push(SessionEvent::OutputBoundary {
+            session_id: "s".into(),
+            token: "end".into(),
+        });
+        assert!(queue.drain_with_output_budget(5, 0).events.is_empty());
+        assert_eq!(queue.occupancy(), (3, 2));
+        let drain = queue.drain_with_output_budget(5, 3);
+        assert!(matches!(drain.events.as_slice(), [
+            SessionEvent::Output {data,..}, SessionEvent::OutputBoundary {token,..}
+        ] if data == b"abc" && token == "end"));
+    }
+
+    #[test]
+    fn metadata_backpressure_preserves_in_flight_events_until_the_queue_recovers() {
+        let queue = SessionEventBridgeQueue::new();
+        for _ in 0..SESSION_EVENT_BRIDGE_UI_EVENT_LIMIT {
+            queue.push(SessionEvent::CwdChanged {
+                session_id: "s".into(),
+                cwd: "/home".into(),
+            });
+        }
+        let (bytes, count) = queue.occupancy();
+        assert!(bridge_should_pause_source_drain(0, bytes, count, false));
+        assert!(queue.push(SessionEvent::Error {
+            session_id: "s".into(),
+            message: "closed".into()
+        }));
+        queue.drain_with_output_budget(count - SESSION_EVENT_BRIDGE_UI_EVENT_LOW_WATERMARK, 0);
+        assert!(bridge_should_pause_source_drain(0, 0, queue.len(), true));
+        queue.drain_with_output_budget(1, 0);
+        assert!(!bridge_should_pause_source_drain(0, 0, queue.len(), true));
+        assert!(matches!(
+            queue.drain_with_output_budget(count, 0).events.last(),
+            Some(SessionEvent::Error { .. })
+        ));
+    }
+
+    #[test]
     fn bridge_pauses_source_drain_with_high_low_watermark_hysteresis() {
         assert!(bridge_should_pause_source_drain(
             SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_BACKPRESSURE,
+            0,
             0,
             false,
         ));
         assert!(bridge_should_pause_source_drain(
             SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_LOW_WATERMARK + 1,
             0,
+            0,
             true,
         ));
         assert!(!bridge_should_pause_source_drain(
             SESSION_EVENT_BRIDGE_DIRECT_OUTPUT_LOW_WATERMARK,
             SESSION_EVENT_BRIDGE_UI_OUTPUT_LOW_WATERMARK,
+            0,
             true,
         ));
         assert!(bridge_should_pause_source_drain(
             0,
             SESSION_EVENT_BRIDGE_UI_OUTPUT_LIMIT,
+            0,
             false,
         ));
     }
