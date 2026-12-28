@@ -396,11 +396,7 @@ impl ZzClawTermApp {
                         id: tunnel.id.clone(),
                         ssh_config,
                         mode,
-                        bind_host: if tunnel.bind_localhost {
-                            "127.0.0.1".to_string()
-                        } else {
-                            "0.0.0.0".to_string()
-                        },
+                        bind_host: tunnel.effective_bind_address(),
                         listen_port: tunnel.listen_port,
                         target_host: matches!(mode, SshTunnelMode::Local | SshTunnelMode::Remote)
                             .then_some(tunnel.target_host.clone()),

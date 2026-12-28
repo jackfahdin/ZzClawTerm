@@ -211,16 +211,6 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
-    pub(in crate::features) fn set_network_tunnel_bind_localhost(
-        &mut self,
-        bind_localhost: bool,
-        cx: &mut Context<Self>,
-    ) {
-        self.connection_state
-            .set_network_tunnel_bind_localhost(bind_localhost);
-        cx.notify();
-    }
-
     pub(in crate::features) fn toggle_network_tunnel_auto_open(&mut self, cx: &mut Context<Self>) {
         if let Some(auto_open) = self.connection_state.toggle_network_tunnel_auto_open() {
             self.shell.set_status(
@@ -312,7 +302,7 @@ impl ZzClawTermApp {
             .filter(|id| self.tunnel_state.has_tunnel_group(id));
 
         let id = editor.id.clone().unwrap_or_else(uuid);
-        let tunnel = TunnelConfig {
+        let mut tunnel = TunnelConfig {
             id: id.clone(),
             name: name.clone(),
             tunnel_type: editor.tunnel_type,
@@ -322,9 +312,11 @@ impl ZzClawTermApp {
             target_port,
             is_open: editor.is_open,
             auto_open: editor.auto_open,
-            bind_localhost: editor.bind_localhost,
+            bind_localhost: true,
+            bind_address: None,
             group_id,
         };
+        tunnel.set_bind_address(editor.bind_address);
         let next_tunnels = self.tunnel_state.tunnels_with_upsert(tunnel);
 
         let persisted = next_tunnels.clone();

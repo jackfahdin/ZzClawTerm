@@ -105,6 +105,14 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
             cx,
         )
     });
+    let bind_address_input = tunnel_editor_input(
+        app,
+        NetworkTunnelEditorField::BindAddress,
+        t!("network.bindAddress"),
+        editor.bind_address.clone(),
+        TextInputSetup::placeholder("127.0.0.1"),
+        cx,
+    );
 
     div()
         .flex()
@@ -145,6 +153,7 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
             Some(t!("network.searchConnections").into()),
             cx,
         ))
+        .child(bind_address_input)
         .child(
             div()
                 .grid()
@@ -166,32 +175,6 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
         .when(!editor.is_dynamic(), |this| {
             this.children(target_host_input)
         })
-        .child(
-            div()
-                .grid()
-                .grid_cols(2)
-                .gap_2()
-                .child(tunnel_editor_option(
-                    palette,
-                    "network-tunnel-editor-bind-local",
-                    t!("network.bindLocalhostOnly"),
-                    t!("network.bindLocalhostOnlyHint"),
-                    editor.bind_localhost,
-                    cx.listener(|this, _, _, cx| {
-                        this.set_network_tunnel_bind_localhost(true, cx);
-                    }),
-                ))
-                .child(tunnel_editor_option(
-                    palette,
-                    "network-tunnel-editor-bind-all",
-                    t!("network.bindAllInterfaces"),
-                    t!("network.bindAllInterfacesHint"),
-                    !editor.bind_localhost,
-                    cx.listener(|this, _, _, cx| {
-                        this.set_network_tunnel_bind_localhost(false, cx);
-                    }),
-                )),
-        )
         .child(tunnel_editor_option(
             palette,
             "network-tunnel-editor-auto",
@@ -275,6 +258,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_field_key(
 ) -> &'static str {
     match field {
         NetworkTunnelEditorField::Name => "name",
+        NetworkTunnelEditorField::BindAddress => "bind-address",
         NetworkTunnelEditorField::ListenPort => "listen-port",
         NetworkTunnelEditorField::TargetHost => "target-host",
         NetworkTunnelEditorField::TargetPort => "target-port",
@@ -447,11 +431,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_option(
 }
 
 pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String {
-    let bind_host = if editor.bind_localhost {
-        "127.0.0.1"
-    } else {
-        "0.0.0.0"
-    };
+    let bind_host = format_bind_host(&editor.bind_address);
     let listen_port = editor.listen_port.trim();
     let listen_port = if listen_port.is_empty() {
         "?"
@@ -500,6 +480,14 @@ pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String
     }
 }
 
+fn format_bind_host(address: &str) -> String {
+    if address.contains(':') && !address.starts_with('[') {
+        format!("[{address}]")
+    } else {
+        address.to_string()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use zzclawterm_core::{ConnectionType, Group, SavedConnection};
@@ -511,7 +499,7 @@ mod tests {
     #[test]
     fn tunnel_preview_preserves_direction_placeholders_and_bind_address() {
         let mut editor = NetworkTunnelEditorState::from_tunnel(TunnelConfig::default(), None);
-        editor.bind_localhost = true;
+        editor.bind_address = "127.0.0.1".into();
         editor.listen_port.clear();
         editor.target_host = " db.local ".into();
         editor.target_port = " 5432 ".into();
@@ -523,7 +511,7 @@ mod tests {
         assert_ne!(local, remote);
         assert!(remote.contains("127.0.0.1:? → db.local:5432"));
         editor.tunnel_type = "dynamic".into();
-        editor.bind_localhost = false;
+        editor.bind_address = "0.0.0.0".into();
         editor.listen_port = " 1080 ".into();
         let dynamic = tunnel_editor_preview(&editor);
         assert!(dynamic.contains("SOCKS") && dynamic.contains("0.0.0.0:1080"));
