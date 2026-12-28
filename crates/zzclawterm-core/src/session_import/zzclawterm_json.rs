@@ -316,6 +316,7 @@ fn prepare_zzclawterm_json_import(
         groups,
         passwords,
         ssh_keys,
+        credentials: Vec::new(),
         connections,
         notices: Vec::new(),
     })

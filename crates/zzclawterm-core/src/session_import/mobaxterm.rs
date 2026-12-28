@@ -660,6 +660,7 @@ fn prepare_content(
             groups,
             passwords,
             ssh_keys: Vec::new(),
+            credentials: Vec::new(),
             connections,
             notices,
         },

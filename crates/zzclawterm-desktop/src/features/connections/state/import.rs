@@ -594,6 +594,7 @@ mod tests {
                 groups: Vec::new(),
                 passwords: Vec::new(),
                 ssh_keys: Vec::new(),
+                credentials: Vec::new(),
                 connections: Vec::new(),
                 notices: Vec::new(),
             },

@@ -616,6 +616,7 @@ mod tests {
                 has_password: false,
             }],
             ssh_keys: Vec::new(),
+            credentials: Vec::new(),
             connections: vec![connection],
             notices: Vec::new(),
         };
@@ -670,6 +671,7 @@ mod tests {
             groups: Vec::new(),
             passwords: Vec::new(),
             ssh_keys: Vec::new(),
+            credentials: Vec::new(),
             connections: vec![jump, target],
             notices: Vec::new(),
         };
@@ -715,6 +717,7 @@ mod tests {
             groups: Vec::new(),
             passwords: Vec::new(),
             ssh_keys: Vec::new(),
+            credentials: Vec::new(),
             connections: vec![connection],
             notices: Vec::new(),
         };
@@ -759,6 +762,7 @@ mod tests {
                 has_password: false,
             }],
             ssh_keys: Vec::new(),
+            credentials: Vec::new(),
             connections: vec![PreparedSessionConnection {
                 saved: None,
                 name: "Imported shell".to_string(),

@@ -127,6 +127,7 @@ struct ImportedSession {
     description: Option<String>,
 }
 
+#[derive(Clone)]
 pub struct PreparedSessionConnection {
     pub saved: Option<crate::models::sessions::SavedConnection>,
     pub name: String,
@@ -138,12 +139,15 @@ pub struct PreparedSessionConnection {
     pub auth: Option<ConnectionAuth>,
 }
 
+#[derive(Clone)]
 pub struct PreparedSessionImport {
     pub warnings: Vec<SessionImportWarning>,
     pub custom_icons: Vec<crate::models::sessions::ConnectionCustomIcon>,
     pub groups: Vec<Vec<String>>,
     pub passwords: Vec<SavedPassword>,
     pub ssh_keys: Vec<SshKey>,
+    /// Optional autofill records, resolved against the selected accounts at commit time.
+    pub credentials: Vec<crate::SavedCredential>,
     pub connections: Vec<PreparedSessionConnection>,
     /// Entries skipped during parsing, plus entries imported with defaults.
     pub notices: Vec<SessionImportNotice>,
@@ -159,6 +163,7 @@ impl std::fmt::Debug for PreparedSessionImport {
             .field("group_count", &self.groups.len())
             .field("password_count", &self.passwords.len())
             .field("ssh_key_count", &self.ssh_keys.len())
+            .field("credential_count", &self.credentials.len())
             .field("connection_count", &self.connections.len())
             .field("warning_count", &self.warnings.len())
             .field("notice_count", &self.notices.len())
@@ -309,6 +314,7 @@ fn prepare_legacy_sessions(imported: Vec<ImportedSession>) -> PreparedSessionImp
         groups: Vec::new(),
         passwords: Vec::new(),
         ssh_keys: Vec::new(),
+        credentials: Vec::new(),
         connections,
         notices: Vec::new(),
     }
