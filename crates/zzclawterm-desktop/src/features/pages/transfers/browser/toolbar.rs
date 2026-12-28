@@ -6,11 +6,11 @@ use super::helpers::{
 use crate::features::ZzClawTermApp;
 use crate::models::TransferPathPromptKind;
 use crate::shortcuts::format_label_with_shortcut;
-use gpui::{Context, IntoElement, Window, div, prelude::*, px};
+use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px};
 use rust_i18n::t;
 use std::collections::HashSet;
 use zzclawterm_core::TransferBrowserViewMode;
-use zzclawterm_core::models::settings::action_layout::ActionSurface;
+use zzclawterm_core::models::settings::action_layout::{ActionRegion, ActionSurface};
 use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 /// An open menu must not operate on a newly selected session, directory or file.
@@ -179,7 +179,29 @@ pub(super) fn toolbar(
     selected: bool,
     cx: &mut Context<TransferPanel>,
 ) -> impl IntoElement {
-    let snapshot = panel.snapshot().expect("browser snapshot");
+    toolbar_region(panel, ActionRegion::Toolbar, Some(selected), cx)
+        .expect("toolbar always has a menu")
+}
+
+impl TransferPanel {
+    pub(in crate::features) fn header_actions(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let snapshot = self.snapshot()?;
+        if snapshot.availability != super::super::TransferBrowserAvailability::Browsable
+            || snapshot.browser.toolbar_layout.header.is_empty()
+        {
+            return None;
+        }
+        toolbar_region(self, ActionRegion::Header, None, cx)
+    }
+}
+
+fn toolbar_region(
+    panel: &TransferPanel,
+    region: ActionRegion,
+    selected: Option<bool>,
+    cx: &mut Context<TransferPanel>,
+) -> Option<AnyElement> {
+    let snapshot = panel.snapshot()?;
     let browser = &snapshot.browser;
     let palette = snapshot.chrome.palette;
     let tree = browser.view_mode == TransferBrowserViewMode::Tree;
@@ -191,19 +213,43 @@ pub(super) fn toolbar(
             Action::from_id(id).is_some_and(|action| action.applicable(browser.local_backend, tree))
         })
         .collect();
-    let (pinned, overflow) = browser
-        .toolbar_layout
-        .toolbar(&applicable, capacity(snapshot.chrome.panel_width));
+    let header = region == ActionRegion::Header;
+    let width = snapshot.chrome.panel_width;
+    let metrics = snapshot.chrome.metrics;
+    let (pinned, overflow) = if header {
+        let slots = ((width - 124.).max(0.) / (metrics.panel_action_size() + 4.))
+            .floor()
+            .min(4.);
+        browser
+            .toolbar_layout
+            .header_toolbar(&applicable, slots as usize)
+    } else {
+        browser.toolbar_layout.toolbar(&applicable, capacity(width))
+    };
+    if header && pinned.is_empty() && overflow.is_empty() {
+        return None;
+    }
+    let prefix = if header {
+        "transfer-browser-header"
+    } else {
+        "transfer-browser"
+    };
+    let selected = selected.unwrap_or_else(|| {
+        if tree {
+            !browser.tree.selected.is_empty()
+        } else {
+            !browser.selected_remote_paths.is_empty() || browser.selected_remote_path.is_some()
+        }
+    });
     let mut bar = div()
-        .size_full()
-        .min_w_0()
         .flex()
         .items_center()
-        .gap(px(2.));
+        .when(header, |bar| bar.flex_none().gap_1())
+        .when(!header, |bar| bar.size_full().min_w_0().gap(px(2.)));
     for id in pinned {
         let action = Action::from_id(id).expect("catalog action");
         let (suffix, icon, label, enabled, active) = action.presentation(browser, selected);
-        let button_id = format!("transfer-browser-{suffix}");
+        let button_id = format!("{prefix}-{suffix}");
         if action == Action::Upload {
             bar = bar.child(compact_transfer_upload_menu_button(palette, label, cx));
             continue;
@@ -214,7 +260,20 @@ pub(super) fn toolbar(
                 app.run_file_toolbar_action(action, &target, window, cx);
             })
         });
-        bar = if let Some(active) = active {
+        bar = if header {
+            bar.child(
+                zzclawterm_ui::presentation::panel_header_icon_button_with_metrics(
+                    palette,
+                    button_id,
+                    icon,
+                    label,
+                    active.filter(|value| *value).map(|_| palette.primary),
+                    enabled,
+                    metrics,
+                    click,
+                ),
+            )
+        } else if let Some(active) = active {
             bar.child(compact_transfer_toolbar_button_active(
                 palette, button_id, icon, label, active, click,
             ))
@@ -230,22 +289,29 @@ pub(super) fn toolbar(
     }
     let overflow: Vec<_> = overflow.into_iter().filter_map(Action::from_id).collect();
     let owner = cx.weak_entity();
-    bar.child(div().flex_1()).child(
-        div()
-            .size(px(26.))
-            .flex_none()
-            .debug_selector(|| "transfer-browser-more".into())
+    if header && overflow.is_empty() {
+        return Some(bar.into_any_element());
+    }
+    Some(
+        bar.when(!header, |bar| bar.child(div().flex_1()))
             .child(
-                ZzClawDropdownMenu::new("transfer-browser-more")
-                    .icon("icons/conn/more.svg")
-                    .icon_size(px(16.))
-                    .tooltip(t!("common.more"))
-                    .items_dynamic(move |_, cx| {
-                        owner
-                            .update(cx, |panel, cx| overflow_items(panel, &overflow, cx))
-                            .unwrap_or_default()
-                    }),
-            ),
+                div()
+                    .size(px(26.))
+                    .flex_none()
+                    .debug_selector(move || format!("{prefix}-more"))
+                    .child(
+                        ZzClawDropdownMenu::new(format!("{prefix}-more"))
+                            .icon("icons/conn/more.svg")
+                            .icon_size(px(16.))
+                            .tooltip(t!("common.more"))
+                            .items_dynamic(move |_, cx| {
+                                owner
+                                    .update(cx, |panel, cx| overflow_items(panel, &overflow, cx))
+                                    .unwrap_or_default()
+                            }),
+                    ),
+            )
+            .into_any_element(),
     )
 }
 

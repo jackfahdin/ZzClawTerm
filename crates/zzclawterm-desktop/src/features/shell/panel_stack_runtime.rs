@@ -1281,6 +1281,9 @@ impl ZzClawTermApp {
                 });
                 can_browse.then(|| {
                     let palette = self.theme_palette();
+                    let browser_actions = self
+                        .transfer_panel
+                        .update(cx, |panel, cx| panel.header_actions(cx));
                     let sudo = self.session.active_id().and_then(|session| {
                         let status = self.file_sudo_status(session);
                         (self.file_sudo_available(session) || status.is_sudo()).then(|| {
@@ -1310,6 +1313,7 @@ impl ZzClawTermApp {
                         .flex()
                         .items_center()
                         .gap_1()
+                        .children(browser_actions)
                         .children(sudo)
                         .child(header_svg_icon_button(
                             self.effective_ui_metrics(),
