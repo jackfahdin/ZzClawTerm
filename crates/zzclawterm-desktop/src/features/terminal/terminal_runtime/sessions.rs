@@ -7,6 +7,7 @@ use gpui::{Context, Window};
 
 use crate::features::formatting::{normalize_startup_command, short_id};
 use crate::features::shell::ReferencedTabHide;
+use crate::features::shell::session_tabs::SessionStripTabId;
 use crate::features::{AppLifecycleEvent, ZzClawTermApp};
 use crate::models::StartupCommandRequest;
 use crate::models::session::StartupCommandOrigin;
@@ -21,6 +22,54 @@ pub(in crate::features) enum PaneCloseOutcome {
     Blocked,
     Failed,
     Hidden,
+}
+
+#[derive(Default)]
+pub(in crate::features) struct InterruptedCloseReport {
+    closed: usize,
+    submitted: usize,
+    failed: usize,
+    locked_tab_roots: Vec<String>,
+    reported_error: bool,
+}
+
+impl InterruptedCloseReport {
+    fn outstanding(&self) -> usize {
+        self.submitted + self.failed + self.locked_tab_roots.len()
+    }
+
+    fn status_text(&self) -> Option<String> {
+        if self.closed == 0
+            && self.submitted == 0
+            && self.failed > 0
+            && self.locked_tab_roots.is_empty()
+        {
+            return None;
+        }
+        if self.reported_error && self.outstanding() == 0 {
+            return None;
+        }
+        if self.outstanding() == 0 {
+            return Some("closed all interrupted sessions".to_string());
+        }
+        let mut parts = Vec::new();
+        if self.closed > 0 {
+            parts.push(format!("closed {} interrupted session(s)", self.closed));
+        }
+        if self.submitted > 0 {
+            parts.push(format!("{} close(s) pending", self.submitted));
+        }
+        if self.failed > 0 {
+            parts.push(format!("{} failed to close", self.failed));
+        }
+        if !self.locked_tab_roots.is_empty() {
+            parts.push(format!(
+                "{} locked tab(s) left open",
+                self.locked_tab_roots.len()
+            ));
+        }
+        Some(parts.join("; "))
+    }
 }
 
 impl ZzClawTermApp {
@@ -697,7 +746,207 @@ impl ZzClawTermApp {
         true
     }
 
+    fn session_start_close_targets(
+        &self,
+        group: &Option<String>,
+        after_anchor: Option<&str>,
+    ) -> Vec<(String, bool)> {
+        let strip = self.session_strip_tabs(group);
+        let start_index = match after_anchor {
+            None => 0,
+            Some(anchor) => match strip.iter().position(|tab| {
+                matches!(&tab.id, SessionStripTabId::Workspace(id) if id.layout_key() == anchor)
+            }) {
+                Some(index) => index + 1,
+                None => return Vec::new(),
+            },
+        };
+        strip[start_index..]
+            .iter()
+            .filter_map(|tab| {
+                tab.id
+                    .is_start()
+                    .then(|| tab.request_id.clone())
+                    .flatten()
+                    .map(|request_id| (request_id, tab.error.is_some()))
+            })
+            .collect()
+    }
+
+    fn close_session_start_targets(
+        &mut self,
+        targets: Vec<(String, bool)>,
+        cx: &mut Context<Self>,
+    ) {
+        for (request_id, failed) in targets {
+            if failed {
+                self.close_failed_session_start(request_id, cx);
+            } else {
+                self.close_pending_session_start(request_id, cx);
+            }
+        }
+    }
+
+    /// 当前是否存在仍显示在标签栏中的中断会话。
+    pub(in crate::features) fn has_interrupted_sessions(&self) -> bool {
+        self.session_start_close_targets(&None, None)
+            .iter()
+            .any(|(_, failed)| *failed)
+            || self
+                .session
+                .ordered_sessions()
+                .iter()
+                .any(|session| self.interrupted_target_visible(&session.id))
+            || self
+                .remote_desktop
+                .interrupted_session_ids()
+                .iter()
+                .any(|id| self.interrupted_target_visible(id))
+    }
+
+    fn interrupted_target_visible(&self, session_id: &str) -> bool {
+        let reconnect_pending = self.session.start_reconnect_is_pending(session_id)
+            || self.remote_desktop.start_is_pending(session_id);
+        (self.session.metadata(session_id).is_some() || self.remote_desktop.is_session(session_id))
+            && !self.shell.session_tab_is_hidden(session_id)
+            && !reconnect_pending
+            && (self.session.is_disconnected(session_id)
+                || self.remote_desktop.is_interrupted_view(session_id))
+    }
+
+    fn interrupted_close_target_gone(&self, session_id: &str) -> bool {
+        !self.session.has_session(session_id) && !self.remote_desktop.is_session(session_id)
+    }
+
+    fn close_interrupted_panes(
+        &mut self,
+        pane_ids: Vec<String>,
+        cx: &mut Context<Self>,
+    ) -> InterruptedCloseReport {
+        let mut report = InterruptedCloseReport::default();
+        for pane_id in pane_ids {
+            if !self.interrupted_target_visible(&pane_id) {
+                continue;
+            }
+            let tab_root = self.tab_root_for_session(&pane_id);
+            if self.tab_tree_is_locked(&tab_root) {
+                if !report.locked_tab_roots.contains(&tab_root) {
+                    report.locked_tab_roots.push(tab_root);
+                }
+                continue;
+            }
+            let outcome = if self.tmux.pane_for_session(&pane_id).is_some() {
+                self.close_tab_pane(&tab_root, &pane_id, cx)
+            } else if self.tab_tree_session_ids(&tab_root).len() <= 1 {
+                self.close_session(pane_id.clone(), cx)
+            } else {
+                self.close_tab_pane(&tab_root, &pane_id, cx)
+            };
+            let gone = self.interrupted_close_target_gone(&pane_id);
+            match outcome {
+                PaneCloseOutcome::Blocked => {
+                    if !report.locked_tab_roots.contains(&tab_root) {
+                        report.locked_tab_roots.push(tab_root);
+                    }
+                }
+                PaneCloseOutcome::Submitted if !gone => report.submitted += 1,
+                PaneCloseOutcome::Submitted => report.closed += 1,
+                PaneCloseOutcome::Failed if gone => {
+                    report.closed += 1;
+                    report.reported_error = true;
+                }
+                PaneCloseOutcome::Failed => report.failed += 1,
+                PaneCloseOutcome::Hidden => report.closed += 1,
+                PaneCloseOutcome::Closed if gone => report.closed += 1,
+                PaneCloseOutcome::Closed => report.failed += 1,
+            }
+        }
+        self.reconcile_terminal_windows();
+        self.persist_open_tabs();
+        cx.notify();
+        report
+    }
+
+    pub(in crate::features) fn close_all_interrupted_sessions(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let starts: Vec<(String, bool)> = self
+            .session_start_close_targets(&None, None)
+            .into_iter()
+            .filter(|(_, failed)| *failed)
+            .collect();
+        let mut disconnected: Vec<String> = self
+            .session
+            .ordered_sessions()
+            .iter()
+            .filter(|session| self.interrupted_target_visible(&session.id))
+            .map(|session| session.id.clone())
+            .collect();
+        for id in self.remote_desktop.interrupted_session_ids() {
+            if !disconnected.contains(&id) && self.interrupted_target_visible(&id) {
+                disconnected.push(id);
+            }
+        }
+        if starts.is_empty() && disconnected.is_empty() {
+            self.shell
+                .set_status("no interrupted sessions to close".to_string());
+            cx.notify();
+            return;
+        }
+        self.close_session_start_targets(starts, cx);
+        if disconnected.is_empty() {
+            self.shell
+                .set_status("closed all interrupted connections".to_string());
+            cx.notify();
+            return;
+        }
+        let sessions = disconnected.clone();
+        self.open_confirm_dialog_with_cancel(
+            (
+                t!("tabCtx.closeAllInterrupted").to_string(),
+                t!(
+                    "dialog.confirmCloseInterrupted",
+                    sessions = disconnected.len()
+                )
+                .to_string(),
+                t!("tabCtx.closeAllInterrupted").to_string(),
+                true,
+                move |app, _window, cx| {
+                    let still: Vec<String> = sessions
+                        .iter()
+                        .filter(|id| app.interrupted_target_visible(id))
+                        .cloned()
+                        .collect();
+                    if still.is_empty() {
+                        app.shell
+                            .set_status("no interrupted sessions to close".to_string());
+                        cx.notify();
+                        return true;
+                    }
+                    let report = app.close_interrupted_panes(still, cx);
+                    if let Some(status) = report.status_text() {
+                        app.shell.set_status(status);
+                    }
+                    cx.notify();
+                    true
+                },
+                |app, cx| {
+                    app.shell
+                        .set_status("close interrupted sessions cancelled".to_string());
+                    cx.notify();
+                },
+            ),
+            window,
+            cx,
+        );
+        cx.notify();
+    }
+
     pub(in crate::features) fn close_all_sessions(&mut self, cx: &mut Context<Self>) {
+        let starts = self.session_start_close_targets(&None, None);
+        self.close_session_start_targets(starts, cx);
         self.request_workspace_tabs_close(self.workspace_tab_ids(), None, cx);
     }
 
@@ -774,6 +1023,7 @@ impl ZzClawTermApp {
 
 #[cfg(test)]
 mod tests {
+    use super::InterruptedCloseReport;
     use std::cell::Cell;
     use std::rc::Rc;
 
@@ -893,5 +1143,43 @@ mod tests {
                 (1, false)
             );
         }
+    }
+
+    #[test]
+    fn interrupted_close_report_reflects_actual_results() {
+        let all_closed = InterruptedCloseReport {
+            closed: 2,
+            ..Default::default()
+        };
+        assert_eq!(
+            all_closed.status_text().as_deref(),
+            Some("closed all interrupted sessions")
+        );
+
+        let pending = InterruptedCloseReport {
+            closed: 1,
+            submitted: 1,
+            ..Default::default()
+        };
+        assert_eq!(
+            pending.status_text().as_deref(),
+            Some("closed 1 interrupted session(s); 1 close(s) pending")
+        );
+
+        let failed = InterruptedCloseReport {
+            closed: 1,
+            failed: 1,
+            ..Default::default()
+        };
+        assert_eq!(
+            failed.status_text().as_deref(),
+            Some("closed 1 interrupted session(s); 1 failed to close")
+        );
+
+        let all_failed = InterruptedCloseReport {
+            failed: 1,
+            ..Default::default()
+        };
+        assert_eq!(all_failed.status_text(), None);
     }
 }

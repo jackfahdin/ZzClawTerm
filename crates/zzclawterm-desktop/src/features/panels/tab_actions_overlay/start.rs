@@ -69,6 +69,11 @@ impl ZzClawTermApp {
                 t!("tabCtx.disconnect"),
             ),
             ("close_tab", "tab-ctx-close", t!("tabCtx.close")),
+            (
+                "close_all_interrupted",
+                "tab-ctx-close-interrupted",
+                t!("tabCtx.closeAllInterrupted"),
+            ),
         ] {
             let enabled = self.tab_target_action_enabled(&target, action);
             let target = target.clone();

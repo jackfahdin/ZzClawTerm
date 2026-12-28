@@ -561,6 +561,22 @@ impl RemoteDesktopFeatureState {
         self.sessions.get(session_id).map(|session| session.state)
     }
 
+    /// 判断远程桌面视图是否处于中断状态。辅助进程失败或连接断开时，
+    /// 不一定会同步设置终端会话的 disconnected 标记，因此需要单独判断。
+    pub(in crate::features) fn is_interrupted_view(&self, session_id: &str) -> bool {
+        self.sessions
+            .get(session_id)
+            .is_some_and(|session| view_state_is_interrupted(session.state))
+    }
+
+    pub(in crate::features) fn interrupted_session_ids(&self) -> Vec<String> {
+        self.sessions
+            .iter()
+            .filter(|(_, session)| view_state_is_interrupted(session.state))
+            .map(|(session_id, _)| session_id.clone())
+            .collect()
+    }
+
     pub(in crate::features) fn revoke_clipboard(&self, session_id: Option<&str>) {
         if let Some(worker) = &self.clipboard_worker
             && (session_id.is_none() || worker.owner().as_deref() == session_id)
@@ -718,6 +734,13 @@ impl RemoteDesktopFeatureState {
             session.set_state(RemoteDesktopViewState::Disconnected);
         }
     }
+}
+
+pub(in crate::features) fn view_state_is_interrupted(state: RemoteDesktopViewState) -> bool {
+    matches!(
+        state,
+        RemoteDesktopViewState::Failed | RemoteDesktopViewState::Disconnected
+    )
 }
 
 /// Whether a native RDP surface is expected to be on screen.
