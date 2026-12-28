@@ -760,6 +760,8 @@ impl SessionCaptureState {
         self.submitted_echo_start = None;
         self.input_echo_start = None;
         self.input_echo_observed = false;
+        self.batch_timestamp = chrono_timestamp();
+        self.append_record("SYSTEM", format!("Recording gap: {bytes} bytes dropped"));
         if self.recording_state != RecordingStatusState::Failed {
             self.recording_state = RecordingStatusState::Degraded;
             self.last_error = Some("recording writer queue overflowed".to_string());

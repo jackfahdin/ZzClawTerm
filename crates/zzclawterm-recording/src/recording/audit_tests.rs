@@ -443,7 +443,10 @@ fn queue_discontinuity_separates_partial_lines_and_resets_escape_state() {
     manager.report_dropped("audit", 8);
     manager.write_output("audit", "after\n");
     assert!(manager.stop_complete("audit").unwrap().error.is_some());
-    assert_eq!(fs::read_to_string(path).unwrap(), "before\nafter\n");
+    assert_eq!(
+        fs::read_to_string(path).unwrap(),
+        "before\nRecording gap: 8 bytes dropped\nafter\n"
+    );
 }
 
 #[test]
