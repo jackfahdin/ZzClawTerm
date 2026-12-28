@@ -20,6 +20,19 @@ use crate::features::{
 use super::ai_jobs::observation_summary;
 use super::presentation::AiAgentStepKind;
 
+fn completed_observation(value: serde_json::Value) -> Option<CommandObservation> {
+    let result: zzclawterm_mcp_protocol::TerminalExecuteResult =
+        serde_json::from_value(value).ok()?;
+    if result.timed_out || result.source_truncated {
+        return None;
+    }
+    Some(CommandObservation {
+        output: result.output,
+        exit_code: result.exit_code,
+        duration_ms: result.duration_ms,
+    })
+}
+
 impl ZzClawTermApp {
     pub(in crate::features) fn upsert_ai_agent_step(
         &mut self,
@@ -181,20 +194,15 @@ impl ZzClawTermApp {
                 this.ai.switch_scope(&scope);
                 if this.ai.agent_loop_snapshot().is_some_and(|state| state.execution_id == callback_id)
                     && let Some(state) = this.ai.take_agent_loop_for_session(&session_id) {
-                    match result {
-                        Ok(Ok(value)) if value["timedOut"] != true && value["sourceTruncated"] != true => {
-                            let value: zzclawterm_mcp_protocol::TerminalExecuteResult = serde_json::from_value(value).expect("terminal execution result");
-                            let observation = CommandObservation { output: value.output, exit_code: value.exit_code, duration_ms: value.duration_ms };
-                            this.ai.record_agent_observation(state.step_index, &observation, observation_summary(&observation));
-                            this.start_ai_agent_continuation(state, observation, cx);
-                        }
-                        _ => {
-                            this.ai.upsert_agent_step(state.step_index, AiAgentStepStatus::Failed,
-                                AiAgentStepKind::Diagnostic, "Execution stopped", "Terminal execution is incomplete; review the terminal before starting another command.");
-                            this.ai.set_panel_status(
-                                rust_i18n::t!("ai.status.executionIncomplete").to_string(),
-                            );
-                        }
+                    if let Some(observation) = result.ok().and_then(Result::ok).and_then(completed_observation) {
+                        this.ai.record_agent_observation(state.step_index, &observation, observation_summary(&observation));
+                        this.start_ai_agent_continuation(state, observation, cx);
+                    } else {
+                        this.ai.upsert_agent_step(state.step_index, AiAgentStepStatus::Failed,
+                            AiAgentStepKind::Diagnostic, "Execution stopped", "Terminal execution is incomplete; review the terminal before starting another command.");
+                        this.ai.set_panel_status(
+                            rust_i18n::t!("ai.status.executionIncomplete").to_string(),
+                        );
                     }
                 }
                 this.ai.switch_scope(&visible);
@@ -500,5 +508,26 @@ impl ZzClawTermApp {
             ),
             cx,
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::completed_observation;
+    use serde_json::json;
+
+    #[test]
+    fn only_complete_well_formed_results_can_resume_an_agent() {
+        let valid = json!({"output":"ok","exitCode":1,"durationMs":7,"timedOut":false,"sourceTruncated":false});
+        assert_eq!(
+            completed_observation(valid.clone()).unwrap().exit_code,
+            Some(1)
+        );
+        for key in ["timedOut", "sourceTruncated", "output", "durationMs"] {
+            let mut incomplete = valid.clone();
+            incomplete[key] = json!(true);
+            assert!(completed_observation(incomplete).is_none(), "{key}");
+        }
+        assert!(completed_observation(json!({"output":"partial"})).is_none());
     }
 }
