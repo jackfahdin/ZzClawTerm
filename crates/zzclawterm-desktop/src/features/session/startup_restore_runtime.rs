@@ -11,14 +11,17 @@ use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_transport::SessionInfo;
 
 use crate::features::{ZzClawTermApp, session::SavedConnectionStartOptions};
-use crate::models::{SessionLaunchConfig, WorkspacePaneNode, WorkspaceSplitDirection};
+use crate::models::{
+    SessionLaunchConfig, WorkspacePaneNode, WorkspaceSplitDirection, is_playback_session_id,
+};
 
 mod focus;
 mod specified;
 
 impl ZzClawTermApp {
     fn session_allows_restore(&self, id: &str) -> bool {
-        !self.session.metadata(id).is_some_and(|metadata| matches!(
+        !is_playback_session_id(id)
+            && !self.session.metadata(id).is_some_and(|metadata| matches!(
             &metadata.launch_config,
             SessionLaunchConfig::Spice(config)
                 if config.session.credential_lifetime == zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary

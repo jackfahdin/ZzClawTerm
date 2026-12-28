@@ -39,7 +39,7 @@ impl ZzClawTermApp {
         if self.recording.is_recording(session_id) {
             self.stop_recording_for_session(session_id, cx);
         } else {
-            self.start_recording_with_profile(session_id, None, cx);
+            self.start_recording_with_profile(session_id, None, false, cx);
         }
     }
 
@@ -49,13 +49,22 @@ impl ZzClawTermApp {
         mode: RecordingMode,
         cx: &mut Context<Self>,
     ) {
-        self.start_recording_with_profile(session_id, Some(mode), cx);
+        self.start_recording_with_profile(session_id, Some(mode), false, cx);
+    }
+
+    pub(in crate::features) fn start_compressed_cast(
+        &mut self,
+        session_id: &str,
+        cx: &mut Context<Self>,
+    ) {
+        self.start_recording_with_profile(session_id, Some(RecordingMode::Asciicast), true, cx);
     }
 
     fn start_recording_with_profile(
         &mut self,
         session_id: &str,
         requested_mode: Option<RecordingMode>,
+        compressed: bool,
         cx: &mut Context<Self>,
     ) {
         if self.remote_desktop.is_session(session_id) {
@@ -81,6 +90,16 @@ impl ZzClawTermApp {
         };
         if let Some(mode) = requested_mode {
             profile.mode = mode;
+            if mode == RecordingMode::Asciicast {
+                let template = profile.path_template.trim();
+                let stem = template
+                    .strip_suffix(".cast.zst")
+                    .or_else(|| template.strip_suffix(".cast"))
+                    .or_else(|| template.strip_suffix(".log"))
+                    .unwrap_or(template);
+                profile.path_template =
+                    format!("{stem}.cast{}", if compressed { ".zst" } else { "" });
+            }
         }
         self.shell.set_running(t!("recording.starting").to_string());
         let writer = self.recording.writer();
@@ -406,6 +425,19 @@ fn recording_base_path(settings: &AppSettingsSummary, config_dir: &std::path::Pa
         default_recording_directory().unwrap_or_else(|| config_dir.join("recordings"))
     } else {
         PathBuf::from(settings.recording_path.trim())
+    }
+}
+
+impl ZzClawTermApp {
+    pub(in crate::features) fn recording_base_path(
+        configured: &str,
+        config_dir: &std::path::Path,
+    ) -> PathBuf {
+        if configured.trim().is_empty() {
+            default_recording_directory().unwrap_or_else(|| config_dir.join("recordings"))
+        } else {
+            PathBuf::from(configured.trim())
+        }
     }
 }
 

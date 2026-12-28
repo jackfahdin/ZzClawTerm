@@ -483,6 +483,10 @@ impl TerminalFeatureState {
         move || pipeline.finish_pending_output()
     }
 
+    pub(in crate::features) fn frame_pipeline(&self) -> crate::models::TerminalFramePipeline {
+        self.view.frame_pipeline.clone()
+    }
+
     pub(in crate::features) fn take_frame_shutdown(
         &mut self,
     ) -> Option<impl FnOnce() + Send + 'static> {

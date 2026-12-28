@@ -5,7 +5,7 @@ use gpui::{Context, Window};
 
 use crate::features::formatting::short_id;
 use crate::features::{ZzClawTermApp, session::SavedConnectionStartOptions};
-use crate::models::{SessionLaunchConfig, StartupCommandRequest};
+use crate::models::{SessionLaunchConfig, StartupCommandRequest, is_playback_session_id};
 
 use super::session_runtime::{MultiplexSshStartRequest, SessionStartFocusTarget};
 use super::state::SerialConnectSelection;
@@ -62,6 +62,12 @@ impl ZzClawTermApp {
             cx.notify();
             return;
         };
+        if is_playback_session_id(&source_session_id) {
+            self.shell
+                .set_status(rust_i18n::t!("recording.readOnly").to_string());
+            cx.notify();
+            return;
+        }
         let Some(metadata) = self.session.metadata(&source_session_id).cloned() else {
             self.shell.set_operation(shell_status!(
                 "sessionStatus.activeSessionCannotBeDuplicated",
@@ -368,6 +374,12 @@ impl ZzClawTermApp {
         session_id: String,
         cx: &mut Context<Self>,
     ) {
+        if is_playback_session_id(&session_id) {
+            self.shell
+                .set_status(rust_i18n::t!("recording.readOnly").to_string());
+            cx.notify();
+            return;
+        }
         self.stop_scripts_for_session(&session_id, cx);
         if self.session.session_is_busy(&session_id) {
             self.shell.set_operation(shell_status!(
@@ -526,6 +538,12 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if is_playback_session_id(&session_id) {
+            self.shell
+                .set_status(rust_i18n::t!("recording.readOnly").to_string());
+            cx.notify();
+            return;
+        }
         if self.terminal_local_mode_session() == Some(session_id.as_str()) {
             self.exit_terminal_local_mode(cx);
         }

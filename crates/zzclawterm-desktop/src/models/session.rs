@@ -1,4 +1,9 @@
 use std::borrow::Cow;
+
+/// Identifies a read-only local session backed by an asciicast playback.
+pub(crate) fn is_playback_session_id(session_id: &str) -> bool {
+    session_id.starts_with("playback:")
+}
 use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
 use zzclawterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
 use zzclawterm_transport::{
