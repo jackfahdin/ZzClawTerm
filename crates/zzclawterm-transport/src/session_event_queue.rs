@@ -8,7 +8,10 @@ use crate::{SessionDrain, SessionDrainStats, SessionEvent, SessionEventConsumerI
 pub(super) const SESSION_EVENT_QUEUE_OUTPUT_LIMIT: usize = 8 * 1024 * 1024;
 pub(super) const SESSION_EVENT_QUEUE_OUTPUT_LOW_WATERMARK: usize =
     SESSION_EVENT_QUEUE_OUTPUT_LIMIT / 2;
-pub(super) const SESSION_EVENT_QUEUE_OUTPUT_EVENT_LIMIT: usize = 256 * 1024;
+/// Keep large plain-text floods in fewer queue events. The total queue budget
+/// and all consumer budgets are already expressed in mebibytes, so this only
+/// reduces per-frame coordination overhead without changing backpressure.
+pub(super) const SESSION_EVENT_QUEUE_OUTPUT_EVENT_LIMIT: usize = 1024 * 1024;
 
 #[derive(Clone)]
 pub(super) struct SessionEventQueue {
