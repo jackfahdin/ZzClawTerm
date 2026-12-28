@@ -322,7 +322,27 @@ impl ZzClawTermApp {
                     .h_auto()
                     .max_h(px(220.))
                     .overflow_y_scrollbar()
-                    .child(stats),
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_2()
+                            .w_full()
+                            .child(stats)
+                            .children(
+                                self.connection_state
+                                    .import_wizard()
+                                    .into_iter()
+                                    .flat_map(|wizard| &wizard.result_notices)
+                                    .map(|message| {
+                                        div()
+                                            .w_full()
+                                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
+                                            .text_color(rgb(palette.text_muted))
+                                            .child(SharedString::from(message.clone()))
+                                    }),
+                            ),
+                    ),
             )
             .child(toolbar);
 
@@ -895,7 +915,7 @@ pub(super) fn reason_text(reason: &WizardResultReason) -> SharedString {
     }
 }
 
-/// Wording of a parser notice, shared with the import report banner.
+/// Wording of a parser notice, shared with the exported report.
 fn notice_reason(kind: SessionImportNoticeKind) -> String {
     crate::features::connections::connection_import_notice_reason(kind)
 }

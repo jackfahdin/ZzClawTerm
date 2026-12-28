@@ -25,20 +25,16 @@ use zzclawterm_core::session_import::{
     prepare_session_import_with_options, prepare_windterm_preview,
 };
 use zzclawterm_store::{
-    ImportCommitReport, ImportCommitSummary, ImportOutcomeTarget, ImportProgress,
-    ImportProgressPhase, StoreBlockingClient, StoreDomain,
+    ImportCommitReport, ImportOutcomeTarget, ImportProgress, ImportProgressPhase,
+    StoreBlockingClient, StoreDomain,
 };
 
 use gpui::{Context, PathPromptOptions, SharedString, Window};
 use zeroize::Zeroize as _;
 
 use crate::features::ZzClawTermApp;
-use crate::features::connections::state::import::{
-    ConnectionImportReportView, ConnectionImportSourceReport,
-};
-use crate::features::connections::state::import_wizard::{
-    ImportWizard, WizardOutcomeKind, WizardSlot,
-};
+use crate::features::connections::state::import::ConnectionImportSourceReport;
+use crate::features::connections::state::import_wizard::{ImportWizard, WizardSlot};
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::models::ConnectionImportSource;
 
@@ -600,20 +596,23 @@ impl ZzClawTermApp {
     ) {
         match outcome {
             Ok(Ok(report)) => {
-                let summary = report.summary;
-                // Finish first: the banner must read the same rows the wizard's
-                // result page shows, so both counts come from one source.
-                if let Some(wizard) = self.connection_state.import_wizard_mut() {
+                let message = self.connection_state.import_wizard_mut().map(|wizard| {
+                    let proxy_downgraded = report.summary.proxy_downgraded;
                     wizard.finish(report);
-                }
-                let view = self
-                    .connection_state
-                    .import_wizard()
-                    .map(|wizard| import_report_view(wizard, summary));
+                    wizard.result_notices =
+                        import_result_notices(wizard.report.as_ref(), proxy_downgraded);
+                    let (written, ignored, failed) = wizard.result_counts();
+                    t!(
+                        "savedConnections.importWizardResultSummary",
+                        written = written,
+                        ignored = ignored,
+                        failed = failed
+                    )
+                    .to_string()
+                });
                 self.refresh_store_from_runtime_and_sync_theme(cx);
                 self.connection_state.expand_all_catalog_groups();
-                if let Some((view, message)) = view {
-                    self.connection_state.set_import_report(view);
+                if let Some(message) = message {
                     self.shell.set_status(message.clone());
                     self.settings.update_store_status(message, true);
                 }
@@ -874,53 +873,13 @@ fn import_reason_text(
     }
 }
 
-/// Summaries for the status bar and the connection panel's import card.
-fn import_report_view(
-    wizard: &ImportWizard,
-    summary: ImportCommitSummary,
-) -> (ConnectionImportReportView, String) {
-    let ImportCommitSummary {
-        proxy_downgraded, ..
-    } = summary;
-    let notices = &wizard.notices;
-    let report = wizard.report.as_ref();
-
-    // The wizard's result page and this banner describe one commit, so every
-    // number here is read back from the wizard's own result rows instead of
-    // re-deriving counts from the commit: a reused credential writes nothing and
-    // must never show up as written.
-    let mut written = 0;
-    let mut connections_written: usize = 0;
-    let mut ignored = 0;
-    let mut failed = 0;
-    for row in wizard.result_rows() {
-        match row.outcome {
-            WizardOutcomeKind::Written => {
-                written += 1;
-                if row.target == ImportOutcomeTarget::Connection {
-                    connections_written += 1;
-                }
-            }
-            WizardOutcomeKind::Ignored => ignored += 1,
-            WizardOutcomeKind::Failed => failed += 1,
-        }
-    }
-    let base = t!(
-        "savedConnections.importWizardResultSummary",
-        written = written,
-        ignored = ignored,
-        failed = failed
-    );
-    let mut notice_messages = notices
-        .iter()
-        .map(|notice| {
-            format!(
-                "{} — {}",
-                notice.session_name,
-                connection_import_notice_reason(notice.kind)
-            )
-        })
-        .collect::<Vec<_>>();
+/// Only aggregate source diagnostics belong above the result rows. Parser
+/// notices are already individual rows and may contain user-provided names.
+fn import_result_notices(
+    report: Option<&ConnectionImportSourceReport>,
+    proxy_downgraded: usize,
+) -> Vec<String> {
+    let mut notice_messages = Vec::new();
     if let Some(ConnectionImportSourceReport::Mobaxterm(report)) = report {
         notice_messages.push(
             t!(
@@ -929,29 +888,31 @@ fn import_report_view(
             )
             .to_string(),
         );
-        notice_messages.extend(report.diagnostics.iter().map(|diagnostic| {
-            let key = match diagnostic.kind {
-                MobaXtermCredentialDiagnosticKind::RegistryOnly => {
-                    "savedConnections.mobaxtermRegistryOnly"
-                }
-                MobaXtermCredentialDiagnosticKind::SkippedEncrypted => {
-                    "savedConnections.mobaxtermSkippedEncrypted"
-                }
-                MobaXtermCredentialDiagnosticKind::Undecryptable => {
-                    "savedConnections.mobaxtermUndecryptable"
-                }
-                MobaXtermCredentialDiagnosticKind::MissingReference => {
-                    "savedConnections.mobaxtermMissingReference"
-                }
-                MobaXtermCredentialDiagnosticKind::AmbiguousMatch => {
-                    "savedConnections.mobaxtermAmbiguousMatch"
-                }
-                MobaXtermCredentialDiagnosticKind::Unmatched => {
-                    "savedConnections.mobaxtermUnmatched"
-                }
-            };
-            t!(key, count = diagnostic.count).to_string()
-        }));
+        notice_messages.extend(report.diagnostics.iter().filter(|d| d.count > 0).map(
+            |diagnostic| {
+                let key = match diagnostic.kind {
+                    MobaXtermCredentialDiagnosticKind::RegistryOnly => {
+                        "savedConnections.mobaxtermRegistryOnly"
+                    }
+                    MobaXtermCredentialDiagnosticKind::SkippedEncrypted => {
+                        "savedConnections.mobaxtermSkippedEncrypted"
+                    }
+                    MobaXtermCredentialDiagnosticKind::Undecryptable => {
+                        "savedConnections.mobaxtermUndecryptable"
+                    }
+                    MobaXtermCredentialDiagnosticKind::MissingReference => {
+                        "savedConnections.mobaxtermMissingReference"
+                    }
+                    MobaXtermCredentialDiagnosticKind::AmbiguousMatch => {
+                        "savedConnections.mobaxtermAmbiguousMatch"
+                    }
+                    MobaXtermCredentialDiagnosticKind::Unmatched => {
+                        "savedConnections.mobaxtermUnmatched"
+                    }
+                };
+                t!(key, count = diagnostic.count).to_string()
+            },
+        ));
     }
     if proxy_downgraded > 0 {
         notice_messages.push(
@@ -962,44 +923,56 @@ fn import_report_view(
             .to_string(),
         );
     }
-    let mut report_view = match report {
-        Some(ConnectionImportSourceReport::Windterm(report)) => {
-            ConnectionImportReportView::from_windterm(report)
-        }
-        _ => ConnectionImportReportView::default(),
-    };
-
-    report_view.imported = connections_written;
-
-    report_view.skipped = ignored;
-    report_view.failed = failed;
-
-    report_view.notice_messages.splice(0..0, notice_messages);
-    let missing = report_view.missing_one_key.len();
-    let one_key_notice = report_view.one_key_state.map(|state| match state {
-        zzclawterm_core::WindtermOneKeyConfigState::Absent => {
-            t!("savedConnections.windtermOneKeysConfigMissing").to_string()
-        }
-        zzclawterm_core::WindtermOneKeyConfigState::Unreadable => {
-            t!("savedConnections.windtermOneKeysConfigUnreadable").to_string()
-        }
-        zzclawterm_core::WindtermOneKeyConfigState::Readable => String::new(),
-    });
-    let message = match (missing, one_key_notice.filter(|notice| !notice.is_empty())) {
-        (0, None) => base.to_string(),
-        (0, Some(notice)) => format!("{base}；{notice}"),
-        (missing, notice) => {
-            let missing_message = t!(
-                "savedConnections.windtermMissingOneKeySummary",
-                count = missing
-            );
-            match notice {
-                Some(notice) => format!("{base}；{missing_message}；{notice}"),
-                None => format!("{base}；{missing_message}"),
+    if let Some(ConnectionImportSourceReport::Windterm(report)) = report {
+        use zzclawterm_core::{WindtermOneKeyConfigState, WindtermUnlinkedReason};
+        let mut skipped = 0;
+        let mut unsupported = 0;
+        for session in &report.unlinked_sessions {
+            match session.reason {
+                WindtermUnlinkedReason::SkippedByUser => skipped += 1,
+                WindtermUnlinkedReason::UnsupportedType => unsupported += 1,
+                WindtermUnlinkedReason::MissingDefinition => {}
             }
         }
-    };
-    (report_view, message)
+        for (count, key) in [
+            (
+                report.missing_one_keys.len(),
+                "savedConnections.windtermMissingOneKeySummary",
+            ),
+            (
+                skipped,
+                "savedConnections.windtermImportReportSkippedAccounts",
+            ),
+            (
+                unsupported,
+                "savedConnections.windtermImportReportUnsupported",
+            ),
+            (
+                report.unsupported_one_key_count,
+                "savedConnections.windtermAccountsUnsupportedTypes",
+            ),
+            (
+                report.invalid_one_key_count,
+                "savedConnections.windtermAccountsInvalidEntries",
+            ),
+            (
+                report.duplicate_one_key_uuid_count,
+                "savedConnections.windtermAccountsDuplicateUuids",
+            ),
+        ] {
+            if count > 0 {
+                notice_messages.push(t!(key, count = count).to_string());
+            }
+        }
+        match report.one_key_state {
+            WindtermOneKeyConfigState::Absent => notice_messages
+                .push(t!("savedConnections.windtermOneKeysConfigMissing").to_string()),
+            WindtermOneKeyConfigState::Unreadable => notice_messages
+                .push(t!("savedConnections.windtermOneKeysConfigUnreadable").to_string()),
+            WindtermOneKeyConfigState::Readable => {}
+        }
+    }
+    notice_messages
 }
 
 pub(in crate::features) fn connection_import_notice_reason(
@@ -1118,6 +1091,35 @@ fn load_termius_local_key_secret() -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::ConnectionImportSource;
+
+    #[test]
+    fn source_notices_include_proxy_fallback_and_only_aggregate_counts() {
+        use super::{ConnectionImportSourceReport, import_result_notices};
+        use zzclawterm_core::session_import::mobaxterm::{
+            MobaXtermCredentialDiagnostic, MobaXtermCredentialDiagnosticKind, MobaXtermImportReport,
+        };
+        let source = ConnectionImportSourceReport::Mobaxterm(MobaXtermImportReport {
+            linked_credentials: 12,
+            diagnostics: vec![MobaXtermCredentialDiagnostic {
+                kind: MobaXtermCredentialDiagnosticKind::MissingReference,
+                count: 23,
+            }],
+        });
+        let notices = import_result_notices(Some(&source), 34);
+        assert_eq!(notices.len(), 3);
+        for (message, count) in notices.iter().zip(["12", "23", "34"]) {
+            assert!(message.contains(count));
+        }
+        assert!(import_result_notices(None, 0).is_empty());
+        let source =
+            ConnectionImportSourceReport::Windterm(zzclawterm_core::WindtermImportReport {
+                invalid_one_key_count: 45,
+                ..Default::default()
+            });
+        let notices = import_result_notices(Some(&source), 0);
+        assert_eq!(notices.len(), 2);
+        assert!(notices[0].contains("45"));
+    }
 
     #[test]
     fn report_exports_only_visible_rows_and_keeps_imported_names_in_one_cell() {

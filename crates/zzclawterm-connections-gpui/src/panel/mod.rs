@@ -14,10 +14,10 @@ use zzclawterm_ui::ZzClawInputState;
 use crate::panel::actions::{
     ConnectionMenuProvider, ConnectionPanelAction, ConnectionPanelHandler,
 };
+use zzclawterm_core::connection_list::ConnectionListRowsKey;
 use zzclawterm_core::connection_list::{
     ConnectionGroupEditorMode, ConnectionGroupEditorState, ConnectionSortMode,
 };
-use zzclawterm_core::connection_list::{ConnectionImportReportView, ConnectionListRowsKey};
 use zzclawterm_ui::ThemePalette;
 
 use crate::panel::interaction::{ConnectionDragKind, ConnectionDropPosition, ConnectionDropTarget};
@@ -63,7 +63,6 @@ pub struct ConnectionListKey {
     hovered_group: Option<String>,
     drop_target: Option<ConnectionDropTarget>,
     search_expanded: bool,
-    import_report: Option<ConnectionImportReportView>,
     chrome: ConnectionChrome,
 }
 
@@ -94,7 +93,6 @@ impl ConnectionListKey {
         hovered_group: Option<String>,
         drop_target: Option<ConnectionDropTarget>,
         search_expanded: bool,
-        import_report: Option<ConnectionImportReportView>,
         chrome: ConnectionChrome,
     ) -> Self {
         Self {
@@ -106,7 +104,6 @@ impl ConnectionListKey {
             hovered_group,
             drop_target,
             search_expanded,
-            import_report,
             chrome,
         }
     }
@@ -133,7 +130,6 @@ impl PartialEq for ConnectionListKey {
             && self.hovered_group == other.hovered_group
             && self.drop_target == other.drop_target
             && self.search_expanded == other.search_expanded
-            && self.import_report == other.import_report
             && self.chrome == other.chrome
     }
 }
@@ -174,8 +170,6 @@ pub struct ConnectionListSnapshot {
     pub sort_mode: ConnectionSortMode,
     pub store_is_empty: bool,
     pub tree_nodes: Vec<zzclawterm_core::connection_tree::Node>,
-    /// Outcome of the last import, shown as an inline banner above the list.
-    pub import_report: Option<ConnectionImportReportView>,
 }
 
 impl ConnectionListSnapshot {

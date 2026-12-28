@@ -26,14 +26,11 @@ pub(in crate::features) enum ConnectionImportSourceReport {
     Mobaxterm(MobaXtermImportReport),
 }
 
-pub(in crate::features) use zzclawterm_core::connection_list::ConnectionImportReportView;
-
 #[derive(Default)]
 pub(super) struct ConnectionImportState {
     /// The single-window wizard. It carries the source draft from the first
     /// click, so closing the dialog discards everything with it.
     wizard: Option<ImportWizard>,
-    import_report: Option<ConnectionImportReportView>,
     /// The wizard runs in its own resizable window, like the connection editor.
     window: ChildWindowSlot,
 }
@@ -51,7 +48,6 @@ impl ConnectionImportState {
             return false;
         }
         self.wizard = Some(ImportWizard::draft());
-        self.import_report = None;
         true
     }
 
@@ -93,10 +89,6 @@ impl ConnectionImportState {
 
     pub(super) fn window_slot(&mut self) -> &mut ChildWindowSlot {
         &mut self.window
-    }
-
-    fn set_import_report(&mut self, report: ConnectionImportReportView) {
-        self.import_report = Some(report);
     }
 }
 
@@ -153,14 +145,6 @@ impl ConnectionFeatureState {
         &mut self,
     ) -> Option<&mut ChildWindowSlot> {
         Some(self.import.window_slot())
-    }
-
-    pub(in crate::features) fn set_import_report(&mut self, report: ConnectionImportReportView) {
-        self.import.set_import_report(report);
-    }
-
-    pub(in crate::features) fn import_report(&self) -> Option<&ConnectionImportReportView> {
-        self.import.import_report.as_ref()
     }
 }
 

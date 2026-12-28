@@ -495,6 +495,7 @@ pub(in crate::features) struct ImportWizard {
     /// Feedback of the last copy/export on the result page, shown inside the
     /// wizard window instead of only in the main window's status bar.
     pub report_feedback: Option<String>,
+    pub result_notices: Vec<String>,
     /// Set when the parser rejected a password, so the field turns red instead
     /// of showing a generic failure.
     pub password_rejected: bool,
@@ -557,6 +558,7 @@ impl ImportWizard {
             result_outcome: None,
             parse_error: None,
             report_feedback: None,
+            result_notices: Vec::new(),
             password_rejected: false,
             autofill_skipped: BTreeSet::new(),
             outcomes: Vec::new(),
@@ -2229,6 +2231,7 @@ impl ImportWizard {
         self.invalidate_operation();
         self.phase = WizardPhase::Committing;
         self.outcomes.clear();
+        self.result_notices.clear();
         self.report_feedback = None;
         self.progress = ImportProgress {
             phase: ImportProgressPhase::Preparing,
