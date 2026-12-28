@@ -1,5 +1,7 @@
+use crate::sftp::{SftpIdentityKind, SftpRemoteIdentity, remote_metadata};
 use crate::sftp::{SftpService, SftpTransferControl};
 use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, Mutex as StdMutex};
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, mpsc};
 use tokio_util::sync::CancellationToken;
@@ -10,8 +12,14 @@ struct CachedName {
     expires: Instant,
 }
 
+struct CachedCatalog {
+    entries: Arc<[SftpRemoteIdentity]>,
+    expires: Instant,
+}
+
 #[derive(Default)]
 pub(super) struct IdentityCache {
+    catalogs: StdMutex<HashMap<SftpIdentityKind, CachedCatalog>>,
     owners: Mutex<HashMap<u32, CachedName>>,
     groups: Mutex<HashMap<u32, CachedName>>,
     /// 远端拒绝或不响应 exec 探测后，暂时停止重复查询，避免每次浏览都卡住。
@@ -21,7 +29,44 @@ pub(super) struct IdentityCache {
 /// 远端拒绝或无响应时，暂停所有者/组名称查询的时间。
 const UNAVAILABLE_BACKOFF: Duration = Duration::from_secs(300);
 
+const CATALOG_TTL: Duration = Duration::from_secs(300);
+
 impl IdentityCache {
+    pub(super) fn catalog(
+        &self,
+        service: &SftpService,
+        kind: SftpIdentityKind,
+    ) -> anyhow::Result<Arc<[SftpRemoteIdentity]>> {
+        {
+            let cache = self.catalogs.lock().unwrap_or_else(|err| err.into_inner());
+            if let Some(entry) = cache
+                .get(&kind)
+                .filter(|entry| entry.expires > Instant::now())
+            {
+                return Ok(entry.entries.clone());
+            }
+        }
+
+        // Do not hold a cache lock across the SSH round-trip. A failed manual
+        // lookup must not suppress directory enrichment or prevent a retry.
+        let entries = remote_metadata::list_remote_identities(
+            &service.config,
+            service.multiplex.clone(),
+            kind,
+        )?;
+        self.catalogs
+            .lock()
+            .unwrap_or_else(|err| err.into_inner())
+            .insert(
+                kind,
+                CachedCatalog {
+                    entries: entries.clone(),
+                    expires: Instant::now() + CATALOG_TTL,
+                },
+            );
+        Ok(entries)
+    }
+
     fn enrichment_available(&self) -> bool {
         let mut blocked = self
             .unavailable_until
@@ -208,7 +253,7 @@ async fn query(
 
 #[cfg(test)]
 mod tests {
-    use crate::sftp::{SftpService, SftpTransferControl};
+    use crate::sftp::{SftpIdentityKind, SftpService, SftpTransferControl};
     use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
     use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
     use russh::{Channel, ChannelId};
@@ -256,6 +301,18 @@ mod tests {
         ) -> Result<(), Self::Error> {
             self.commands.fetch_add(1, Ordering::SeqCst);
             session.channel_success(id)?;
+            if command.starts_with(b"getent passwd |") || command.starts_with(b"getent group |") {
+                let record = if command.starts_with(b"getent passwd |") {
+                    "owner:1000"
+                } else {
+                    "staff:1000"
+                };
+                session.data(id, record.as_bytes().to_vec())?;
+                session.eof(id)?;
+                session.exit_status_request(id, 0)?;
+                session.close(id)?;
+                return Ok(());
+            }
             let found = command == b"getent passwd 1000";
             if found {
                 session.data(id, b"owner:x:1000:100:Test:/home/test:/bin/sh\n".to_vec())?;
@@ -362,10 +419,35 @@ mod tests {
                     .is_empty()
             );
             assert_eq!(commands.load(Ordering::SeqCst), 4);
+            tokio::task::spawn_blocking(move || {
+                let owners = service.identity_catalog(SftpIdentityKind::Owner).unwrap();
+                let groups = service.identity_catalog(SftpIdentityKind::Group).unwrap();
+                assert_eq!(owners[0].name, "owner");
+                assert_eq!(groups[0].name, "staff");
+                assert!(Arc::ptr_eq(
+                    &owners,
+                    &service
+                        .clone()
+                        .identity_catalog(SftpIdentityKind::Owner)
+                        .unwrap()
+                ));
+                assert_eq!(commands.load(Ordering::SeqCst), 6);
+                service
+                    .browse
+                    .identities
+                    .catalogs
+                    .lock()
+                    .unwrap()
+                    .get_mut(&SftpIdentityKind::Owner)
+                    .unwrap()
+                    .expires = Instant::now();
+                service.identity_catalog(SftpIdentityKind::Owner).unwrap();
+                isolated.identity_catalog(SftpIdentityKind::Owner).unwrap();
+                assert_eq!(commands.load(Ordering::SeqCst), 8);
+            })
+            .await
+            .unwrap();
             server.abort();
-            tokio::task::spawn_blocking(move || drop((isolated, service)))
-                .await
-                .unwrap();
         })
         .await
         .unwrap();

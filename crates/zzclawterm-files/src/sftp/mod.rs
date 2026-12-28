@@ -50,8 +50,8 @@ pub use path_codec::SftpPathCodec;
 mod contracts;
 pub use contracts::{
     RemoteBinaryFile, RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileProperties,
-    SftpFileType, SftpRemoteTextFile, SftpTransferControl, SftpUploadDestinationExists,
-    SftpWriteTextResult,
+    SftpFileType, SftpIdentityKind, SftpRemoteIdentity, SftpRemoteTextFile, SftpTransferControl,
+    SftpUploadDestinationExists, SftpWriteTextResult,
 };
 mod remote_metadata;
 use remote_metadata::{

@@ -1,6 +1,7 @@
 use crate::sftp::{
     RemoteBinaryFile, RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileProperties,
-    SftpFileType, SftpRemoteTextFile, SftpService, SftpTransferControl, SftpWriteTextResult,
+    SftpFileType, SftpIdentityKind, SftpRemoteIdentity, SftpRemoteTextFile, SftpService,
+    SftpTransferControl, SftpWriteTextResult,
 };
 use crate::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpPathTransferOptions,
@@ -700,6 +701,17 @@ impl RemoteFileService {
 
     pub fn file_properties(&self, path: impl AsRef<str>) -> anyhow::Result<SftpFileProperties> {
         self.remote_file_properties(&RemoteFilePath::new(path.as_ref()))
+    }
+
+    pub(crate) fn identity_catalog(
+        &self,
+        kind: SftpIdentityKind,
+    ) -> anyhow::Result<Arc<[SftpRemoteIdentity]>> {
+        anyhow::ensure!(
+            self.backend()? == RemoteFileBackendKind::Sftp,
+            "Identity selection requires SFTP"
+        );
+        self.sftp_service.identity_catalog(kind)
     }
 
     pub fn remote_file_properties(

@@ -13,7 +13,8 @@ use crate::file_browser::browse::{BrowseEvent, BrowseSink};
 use crate::sftp::remote_metadata::{attrs_to_sftp_file_type, remote_file_path_bytes};
 use crate::sftp::transfer_paths::remote_join;
 use crate::sftp::{
-    RemoteFilePath, SftpFileEntry, SftpFileType, SftpPathCodec, SftpService, SftpTransferControl,
+    RemoteFilePath, SftpFileEntry, SftpFileType, SftpIdentityKind, SftpPathCodec,
+    SftpRemoteIdentity, SftpService, SftpTransferControl,
 };
 
 /// 单次目录浏览中可选的所有者/组名称查询预算。
@@ -32,6 +33,13 @@ impl std::fmt::Debug for BrowseResources {
 }
 
 impl SftpService {
+    pub(crate) fn identity_catalog(
+        &self,
+        kind: SftpIdentityKind,
+    ) -> anyhow::Result<Arc<[SftpRemoteIdentity]>> {
+        self.browse.identities.catalog(self, kind)
+    }
+
     pub(crate) fn browse_directory(
         &self,
         path: &RemoteFilePath,

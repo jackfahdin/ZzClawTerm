@@ -56,6 +56,18 @@ impl SftpFileEntry {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SftpIdentityKind {
+    Owner,
+    Group,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SftpRemoteIdentity {
+    pub id: u32,
+    pub name: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SftpFileProperties {
     pub symlink_target: Option<String>,

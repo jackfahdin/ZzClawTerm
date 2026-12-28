@@ -16,7 +16,7 @@ use crate::remote_file::{
 };
 use crate::sftp::{
     RemoteBinaryFile, RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileProperties,
-    SftpFileType, SftpRemoteTextFile, SftpTransferControl,
+    SftpFileType, SftpIdentityKind, SftpRemoteIdentity, SftpRemoteTextFile, SftpTransferControl,
 };
 use crate::sftp_transfer_types::{
     SftpPathTransferOptions, SftpTransferProgress, SftpTransferSummary,
@@ -742,6 +742,17 @@ impl FileBrowserService {
                     .rename(&source.display_path, &destination.display_path)
                     .map_err(|error| anyhow::anyhow!(error))
             }
+        }
+    }
+
+    /// Blocking, only requested when opening a file properties picker.
+    pub fn identity_catalog(
+        &self,
+        kind: SftpIdentityKind,
+    ) -> anyhow::Result<Arc<[SftpRemoteIdentity]>> {
+        match self {
+            Self::Remote(service) => service.identity_catalog(kind),
+            _ => anyhow::bail!("Identity selection requires SFTP"),
         }
     }
 
