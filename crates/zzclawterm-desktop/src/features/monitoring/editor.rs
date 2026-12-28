@@ -6,15 +6,16 @@ use gpui::{
     ParentElement as _, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     prelude::FluentBuilder as _, px, rgb, svg, uniform_list,
 };
+use rust_i18n::t;
 use zzclawterm_core::{
     ConnectionType, SavedConnection, collect_descendant_group_ids, is_ungrouped_connection,
 };
 use zzclawterm_ui::icons::resolve_connection_icon;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _,
-    ZzClawInput, ZzClawNumberInput, ZzClawScrollable, ZzClawSearchInput, ZzClawSelect, ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDialog,
+    ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawInput, ZzClawNumberInput,
+    ZzClawScrollable, ZzClawSearchInput, ZzClawSelect,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::monitoring::{
@@ -948,7 +949,6 @@ impl ZzClawTermApp {
                     .child(
                         div()
                             .flex_none()
-                            .font_family("monospace")
                             .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(if *selected > 0 {
                                 palette.primary
@@ -1041,7 +1041,6 @@ impl ZzClawTermApp {
                             .overflow_hidden()
                             .whitespace_nowrap()
                             .text_ellipsis()
-                            .font_family("monospace")
                             .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(endpoint),

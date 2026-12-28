@@ -5,6 +5,7 @@ use gpui::{
     ParentElement as _, Pixels, SharedString, StatefulInteractiveElement as _, Styled as _, canvas,
     div, prelude::FluentBuilder as _, px, rgb, rgba, svg, uniform_list,
 };
+use rust_i18n::t;
 use zzclawterm_core::{
     MonitoringDashboard, MonitoringDashboardLayout, MonitoringDashboardTarget, SavedConnection,
 };
@@ -12,11 +13,10 @@ use zzclawterm_ui::icons::resolve_connection_icon;
 use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLinePoint, ZzClawLineSeries};
 use zzclawterm_ui::presentation::resource_progress_bar;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawHorizontalScrollbar, ZzClawIconButton,
-    ZzClawMenuAnchor, ZzClawMenuItem, ZzClawScrollable, ZzClawSelect, ZzClawTooltip, ZzClawUniformListScrollbar,
-    ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawHorizontalScrollbar,
+    ZzClawIconButton, ZzClawMenuAnchor, ZzClawMenuItem, ZzClawScrollable, ZzClawSelect,
+    ZzClawTooltip, ZzClawUniformListScrollbar,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::formatting::format_history_timestamp_ms;
@@ -798,7 +798,6 @@ fn render_target_card(
                                         .overflow_hidden()
                                         .whitespace_nowrap()
                                         .text_ellipsis()
-                                        .font_family("monospace")
                                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_muted))
                                         .child(endpoint),
@@ -949,7 +948,6 @@ fn card_metric_tile(
                 .child(
                     div()
                         .flex_none()
-                        .font_family("monospace")
                         .font_weight(FontWeight(600.))
                         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(usage_text_color(palette, value)))
@@ -1050,7 +1048,6 @@ fn render_load_trend_chart(
                         ))
                         .child(
                             div()
-                                .font_family("monospace")
                                 .text_color(rgb(palette.text_dimmed))
                                 .child(window_label.to_string()),
                         ),
@@ -1115,7 +1112,6 @@ fn render_network_trend_chart(
                         .flex()
                         .items_center()
                         .gap_2()
-                        .font_family("monospace")
                         .child(
                             div()
                                 .text_color(rgb(palette.primary))
@@ -1141,7 +1137,6 @@ fn series_legend_dot(palette: ThemePalette, color: u32, text: String) -> gpui::D
         .flex()
         .items_center()
         .gap_1()
-        .font_family("monospace")
         .text_color(rgb(palette.text_muted))
         .child(div().size(px(6.)).rounded_full().bg(rgb(color)))
         .child(text)
@@ -1246,16 +1241,8 @@ fn render_card_footer(
         .gap_2()
         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(palette.text_dimmed))
-        .child(
-            div()
-                .font_family("monospace")
-                .child(status_text),
-        )
-        .child(
-            div()
-                .font_family("monospace")
-                .child(t!("monitoring.secondsValue", value = interval_secs)),
-        )
+        .child(div().child(status_text))
+        .child(div().child(t!("monitoring.secondsValue", value = interval_secs)))
 }
 
 fn render_list_table(
@@ -1631,7 +1618,6 @@ fn render_table_row(
                                 .overflow_hidden()
                                 .whitespace_nowrap()
                                 .text_ellipsis()
-                                .font_family("monospace")
                                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(endpoint),
@@ -1650,7 +1636,9 @@ fn render_table_row(
                 .flex()
                 .items_center()
                 .when_some(error.clone(), |cell, err| {
-                    cell.tooltip(move |window, cx| ZzClawTooltip::new(err.clone()).build(window, cx))
+                    cell.tooltip(move |window, cx| {
+                        ZzClawTooltip::new(err.clone()).build(window, cx)
+                    })
                 })
                 .child(monitoring_status_pill(palette, status_label, status_color)),
         )
@@ -1674,7 +1662,6 @@ fn render_table_row(
                 .flex()
                 .flex_col()
                 .gap_0p5()
-                .font_family("monospace")
                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .child(
                     div()
@@ -1708,7 +1695,6 @@ fn render_table_row(
                 .overflow_hidden()
                 .whitespace_nowrap()
                 .text_ellipsis()
-                .font_family("monospace")
                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(if error.is_some() {
                     0xfb7185
@@ -1774,7 +1760,6 @@ fn table_metric_cell(palette: ThemePalette, value: Option<f64>) -> gpui::Div {
         .gap_1()
         .child(
             div()
-                .font_family("monospace")
                 .font_weight(FontWeight(500.))
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(usage_text_color(palette, value)))
