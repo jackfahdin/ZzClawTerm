@@ -299,13 +299,12 @@ In **Settings → Search**, you can maintain a custom search engine list, with p
 
 ## Session recording
 
-`Ctrl / Cmd + Shift + R` starts or stops recording the active session, writing terminal output to a log file.
+Press `Ctrl + Alt + R` (`⌘ + ⌥ + R` on macOS) to start or stop recording the active terminal. To choose a format for this recording, hold `Ctrl` (`⌘` on macOS), right-click the terminal and open **Session Logs**.
 
-Recordings go to the system download directory by default. **Settings → Transfer** has a separate **Recording path** so archived transcripts stay apart from ordinary downloads.
+- **Transcript** saves searchable text with optional timestamps. Visible AI commands are filtered for sensitive content and marked with `[AI]` or `[AI:SSH]`.
+- **Raw** saves the bytes received from the terminal. When input recording is on, a separate `.input.bin` file holds the input.
+- **Asciicast** records timed output and terminal size changes. Choose a plain `.cast` file or a zstd-compressed `.cast.zst` file. Open a recording from the recording panel to pause, resume, change speed or restart. Playback tabs are read-only and do not run the recorded commands.
 
-The same group has two more recording options:
+Search **Settings** for **Session Recording** to set the default format, filename template, folder and automatic recording. Leave the folder empty to use Downloads. You can override the format and automatic recording for one connection or through batch editing.
 
-- **Auto-start recording** — record as soon as a session opens, with no manual trigger
-- **Include timestamps** — write timestamps into the transcript so output can be correlated with wall-clock time
-
-Recording options can also be set on an individual saved connection, which binds a policy like "always record production bastion sessions" to the connection itself instead of deciding after each session opens.
+**Record user input** is off by default. Changes apply to the next recording. When enabled, Asciicast includes input events in the same file. Input can contain passwords or one-time codes that cannot be filtered reliably.
