@@ -493,6 +493,12 @@ impl Default for ConnectionExtensions {
     }
 }
 
+impl ConnectionExtensions {
+    pub(crate) fn merge_missing_from(&mut self, other: &Self) {
+        merge_extensions(&mut self.0, &other.0);
+    }
+}
+
 impl std::fmt::Debug for ConnectionExtensions {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("[CONNECTION EXTENSIONS]")
