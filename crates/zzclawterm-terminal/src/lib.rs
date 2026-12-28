@@ -821,35 +821,48 @@ impl ScreenLineState {
         self.flood_metadata.len()
     }
 
+    #[inline]
+    fn metadata_revision(metadata: &LineMetadata) -> u64 {
+        metadata.revision.unwrap_or(0)
+    }
+
+    fn clear_metadata(&mut self) {
+        self.metadata.clear();
+        self.flood_metadata.clear();
+    }
+
     /// Fold every flood-lane entry into the metadata tree.
     fn drain_flood_metadata(&mut self) {
         if self.flood_metadata.is_empty() {
             return;
         }
         for (line, metadata) in std::mem::take(&mut self.flood_metadata) {
-            self.metadata.entry(line).or_insert(metadata);
+            let replace = self.metadata.get(&line).is_none_or(|current| {
+                Self::metadata_revision(&metadata) > Self::metadata_revision(current)
+            });
+            if replace {
+                self.metadata.insert(line, metadata);
+            }
         }
     }
 
     /// Mutable metadata for one logical line, promoting a flood-lane entry.
     fn metadata_entry(&mut self, logical_line: i64) -> &mut LineMetadata {
-        let promoted = if self.metadata.contains_key(&logical_line) {
-            None
-        } else {
-            self.flood_metadata
-                .binary_search_by_key(&logical_line, |(line, _)| *line)
-                .ok()
-                .and_then(|index| self.flood_metadata.remove(index))
-                .map(|(_, metadata)| metadata)
-        };
-        match promoted {
-            Some(metadata) => self
-                .metadata
-                .entry(logical_line)
-                .insert_entry(metadata)
-                .into_mut(),
-            None => self.metadata.entry(logical_line).or_default(),
+        let lane = self
+            .flood_metadata
+            .binary_search_by_key(&logical_line, |(line, _)| *line)
+            .ok()
+            .and_then(|index| self.flood_metadata.remove(index))
+            .map(|(_, metadata)| metadata);
+        if let Some(metadata) = lane {
+            let replace = self.metadata.get(&logical_line).is_none_or(|current| {
+                Self::metadata_revision(&metadata) > Self::metadata_revision(current)
+            });
+            if replace {
+                self.metadata.insert(logical_line, metadata);
+            }
         }
+        self.metadata.entry(logical_line).or_default()
     }
 
     fn retain_physical_range(&mut self, topmost: Line, bottommost: Line) -> usize {
@@ -1384,8 +1397,8 @@ impl TerminalCore {
             self.alternate_lines.logical_origin -= shift;
         }
         if self.cols != old_cols {
-            self.primary_lines.metadata.clear();
-            self.alternate_lines.metadata.clear();
+            self.primary_lines.clear_metadata();
+            self.alternate_lines.clear_metadata();
             // Width reflow rewrites grid coordinates (reflow scrolling does
             // not advance the scroll epoch), so the wrap index and numbering
             // origin must be rebuilt from scratch. Numbering continuity is
@@ -3108,8 +3121,8 @@ impl TerminalCore {
             self.primary_lines.command_blocks = Default::default();
             self.alternate_lines.command_blocks = Default::default();
             self.collapsed_commands.clear();
-            self.primary_lines.metadata.clear();
-            self.alternate_lines.metadata.clear();
+            self.primary_lines.clear_metadata();
+            self.alternate_lines.clear_metadata();
             self.primary_lines.line_numbers = Default::default();
             self.alternate_lines.line_numbers = Default::default();
             self.primary_lines.clear_line_origin = None;
@@ -3172,7 +3185,7 @@ impl TerminalCore {
             state.clear_line_origin = None;
             state.last_cursor_line = None;
             state.reflow_number_anchor = None;
-            state.metadata.clear();
+            state.clear_metadata();
             state.command_blocks = Default::default();
             state.inference = None;
             state.line_numbers = Default::default();
