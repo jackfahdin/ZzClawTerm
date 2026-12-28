@@ -123,15 +123,37 @@ impl ZzClawTermApp {
     ) -> Vec<ZzClawMenuItem> {
         let ids = self.selected_connection_menu_ids();
         let has_connections = !self.connection_state.connections().is_empty();
+        let (toolbar, customize) = self.connection_toolbar_menu_items(None, cx);
+        self.connection_menu_builder(cx)
+            .connection_more_menu_items_with_toolbar(ids, has_connections, toolbar, Some(customize))
+    }
+
+    pub(in crate::features::pages::connections) fn connection_header_menu_items(
+        &mut self,
+        capacity: usize,
+        cx: &mut Context<Self>,
+    ) -> Vec<ZzClawMenuItem> {
+        let (mut items, customize) = self.connection_toolbar_menu_items(Some(capacity), cx);
+        if !items.is_empty() {
+            items.push(ZzClawMenuItem::separator());
+        }
+        items.push(customize);
+        items
+    }
+
+    fn connection_toolbar_menu_items(
+        &mut self,
+        header_capacity: Option<usize>,
+        cx: &mut Context<Self>,
+    ) -> (Vec<ZzClawMenuItem>, ZzClawMenuItem) {
         use zzclawterm_connections_gpui::panel::actions::ConnectionPanelAction as A;
         use zzclawterm_core::models::settings::action_layout::ActionSurface;
         let surface = ActionSurface::ConnectionsToolbar;
-        let (_, overflow) = self
-            .settings
-            .summary()
-            .action_layouts
-            .connections_toolbar
-            .toolbar(surface.catalog(), usize::MAX);
+        let layout = &self.settings.summary().action_layouts.connections_toolbar;
+        let (_, overflow) = match header_capacity {
+            Some(slots) => layout.header_toolbar(surface.catalog(), slots),
+            None => layout.toolbar(surface.catalog(), usize::MAX),
+        };
         let toolbar = overflow
             .into_iter()
             .map(|id| {
@@ -173,8 +195,7 @@ impl ZzClawTermApp {
             .on_click(
                 cx.listener(move |app, _, _, cx| app.open_action_layout_settings(surface, cx)),
             );
-        self.connection_menu_builder(cx)
-            .connection_more_menu_items_with_toolbar(ids, has_connections, toolbar, Some(customize))
+        (toolbar, customize)
     }
     pub(in crate::features::pages::connections) fn connection_context_menu_items(
         &mut self,
@@ -300,6 +321,25 @@ mod tests {
                 rust_i18n::t!("savedConnections.clearAll")
             );
             assert!(items.last().unwrap().test_presentation().5);
+            app.settings.edit_action_layout(
+                ActionSurface::ConnectionsToolbar,
+                LayoutEdit::MoveTo {
+                    id: "temporary_ssh".into(),
+                    region: zzclawterm_core::models::settings::action_layout::ActionRegion::Header,
+                    index: 0,
+                },
+            );
+            let label = rust_i18n::t!("temporarySsh.title");
+            let lower = app.connection_more_menu_items(cx);
+            let upper = app.connection_header_menu_items(0, cx);
+            assert!(!lower.iter().any(|item| item.test_label() == label));
+            assert_eq!(
+                upper
+                    .iter()
+                    .filter(|item| item.test_label() == label)
+                    .count(),
+                1
+            );
         });
     }
 

@@ -16,6 +16,7 @@ use zzclawterm_ui::{
 use crate::panel::interaction::ConnectionDragPayload;
 use zzclawterm_core::connection_list::ConnectionImportReportView;
 use zzclawterm_core::connection_list::ConnectionSortMode;
+use zzclawterm_core::models::settings::action_layout::ActionSurface;
 use zzclawterm_ui::ThemePalette;
 
 use super::actions::ConnectionRowActionsDecoration;
@@ -730,8 +731,92 @@ fn connections_search_bar(
         .border_color(rgb(palette.border))
         .bg(chrome.transparent_section_header)
         .child(div().flex_1().min_w_0().children(compact_search))
-        // Count lives in PanelHeader (Tauri).
-        .children(snapshot.key.toolbar_layout().visible(zzclawterm_core::models::settings::action_layout::ActionSurface::ConnectionsToolbar.catalog()).into_iter().filter_map(|id| buttons.remove(id)))
+        .children(
+            snapshot
+                .key
+                .toolbar_layout()
+                .toolbar(ActionSurface::ConnectionsToolbar.catalog(), usize::MAX)
+                .0
+                .into_iter()
+                .filter_map(|id| buttons.remove(id)),
+        )
         .child(more_menu)
         .children(expanded_search)
+}
+
+impl ConnectionPanel {
+    pub fn header_actions(&self, width: f32, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let snapshot = self.snapshot()?;
+        let chrome = snapshot.chrome;
+        let layout = snapshot.key.toolbar_layout();
+        let catalog = ActionSurface::ConnectionsToolbar.catalog();
+        let capacity =
+            ((width - 116.).max(0.) / (chrome.metrics.panel_action_size() + 4.)).floor() as usize;
+        let (pinned, overflow) = layout.header_toolbar(catalog, capacity);
+        if pinned.is_empty() && overflow.is_empty() {
+            return None;
+        }
+        let mut bar = div().flex().items_center().gap_1().flex_none();
+        for id in pinned {
+            let (icon, title, color) = match id {
+                "sort" => match snapshot.sort_mode {
+                    ConnectionSortMode::Default => {
+                        ("icons/conn/sort.svg", "savedConnections.sortDefault", None)
+                    }
+                    ConnectionSortMode::NameAsc => (
+                        "icons/conn/sort-alpha.svg",
+                        "savedConnections.sortNameAsc",
+                        Some(chrome.palette.primary),
+                    ),
+                    ConnectionSortMode::NameDesc => (
+                        "icons/conn/sort-alpha.svg",
+                        "savedConnections.sortNameDesc",
+                        Some(chrome.palette.primary),
+                    ),
+                },
+                "temporary_ssh" => ("icons/conn/flash.svg", "temporarySsh.title", None),
+                "new_folder" => (
+                    "icons/fe/new-folder.svg",
+                    "savedConnections.newFolder",
+                    None,
+                ),
+                "new_connection" => ("icons/conn/add.svg", "savedConnections.newConnection", None),
+                _ => continue,
+            };
+            bar = bar.child(
+                zzclawterm_ui::presentation::panel_header_icon_button_with_metrics(
+                    chrome.palette,
+                    format!("connections-header-{id}"),
+                    icon,
+                    t!(title),
+                    color,
+                    true,
+                    chrome.metrics,
+                    cx.listener(move |panel, _, window, cx| {
+                        let action = match id {
+                            "sort" => A::CycleSort,
+                            "temporary_ssh" => A::TemporarySsh,
+                            "new_folder" => A::NewGroup,
+                            "new_connection" => A::NewConnection,
+                            _ => return,
+                        };
+                        panel.dispatch(action, Some(window), cx);
+                    }),
+                ),
+            );
+        }
+        if !overflow.is_empty() {
+            let menu = self.menu_provider();
+            bar = bar.child(
+                ZzClawDropdownMenu::new("connections-header-more")
+                    .icon("icons/conn/more.svg")
+                    .icon_size(px(14.))
+                    .tooltip(t!("common.more"))
+                    .items_dynamic(move |_, cx| {
+                        menu(ConnectionMenuKind::HeaderOverflow { capacity }, cx)
+                    }),
+            );
+        }
+        Some(bar.into_any_element())
+    }
 }

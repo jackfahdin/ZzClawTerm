@@ -20,6 +20,9 @@ pub(in crate::features) fn panel_handlers(
             .update(cx, |app, cx| match kind {
                 ConnectionMenuKind::Context => app.connection_list_target_context_menu_items(cx),
                 ConnectionMenuKind::More => app.connection_more_menu_items(cx),
+                ConnectionMenuKind::HeaderOverflow { capacity } => {
+                    app.connection_header_menu_items(capacity, cx)
+                }
             })
             .unwrap_or_default()
     });

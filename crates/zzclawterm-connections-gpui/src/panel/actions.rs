@@ -11,6 +11,7 @@ pub type ConnectionMenuProvider = Rc<dyn Fn(ConnectionMenuKind, &mut App) -> Vec
 pub enum ConnectionMenuKind {
     Context,
     More,
+    HeaderOverflow { capacity: usize },
 }
 pub enum ConnectionPanelAction {
     ClearSelection,

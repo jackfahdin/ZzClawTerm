@@ -1202,11 +1202,42 @@ impl ZzClawTermApp {
         }
     }
 
+    pub(in crate::features) fn side_panel_content_width(&self, panel: NavItem) -> f32 {
+        let viewport_width = self.shell.viewport_size().0;
+        match self.panel_side_for_item(panel) {
+            Some(crate::models::PanelSide::Right) => {
+                let width = self.shell.right_panel_width().clamp(200., 720.);
+                if !cfg!(target_os = "macos") && viewport_width < 768. {
+                    width.min((viewport_width - 80.).max(120.))
+                } else {
+                    width
+                }
+            }
+            _ => {
+                let width = self.shell.left_panel_width().clamp(160., 720.);
+                if !cfg!(target_os = "macos") && viewport_width < 1024. {
+                    width.min((viewport_width - 80.).max(120.))
+                } else {
+                    width
+                }
+            }
+        }
+    }
+
     fn side_panel_header_actions(
         &mut self,
         panel: NavItem,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
+        if panel == NavItem::Connections {
+            let width = self.side_panel_content_width(panel);
+            let actions = self
+                .connection_panel
+                .update(cx, |panel, cx| panel.header_actions(width, cx));
+            if actions.is_some() {
+                return actions;
+            }
+        }
         let count = match panel {
             NavItem::Connections if !self.connection_state.connections().is_empty() => {
                 Some(self.connection_state.connections().len())
