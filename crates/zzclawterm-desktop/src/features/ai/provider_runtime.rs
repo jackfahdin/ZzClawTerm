@@ -24,10 +24,9 @@ impl ZzClawTermApp {
                 let task = runtime.spawn(tokio_util::sync::CancellationToken::new(), async move {
                     let _ = tx.send(future.await);
                 });
-                self.ai
-                    .provider_view_mut()
-                    .tasks
-                    .push(std::sync::Arc::new(task));
+                let tasks = &mut self.ai.provider_view_mut().tasks;
+                tasks.retain(|task| !task.is_finished());
+                tasks.push(std::sync::Arc::new(task));
             }
             Err(error) => {
                 let _ = tx.send(Err(error));
