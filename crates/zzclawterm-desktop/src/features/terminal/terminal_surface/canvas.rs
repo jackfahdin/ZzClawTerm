@@ -979,8 +979,12 @@ impl ZzClawTermApp {
                                                 this.prepare_terminal_context_menu(&session_id, event.position, cx);
                                                 return;
                                             }
-                                            if let Some(cell) = this
-                                                .point_to_terminal_cell_for_session(
+                                            let action = this.settings.summary().interaction_terminal_right_click_action;
+                                            // Paste is local unless Alt explicitly offers the press to the terminal.
+                                            let prefer_paste = action == zzclawterm_core::TerminalRightClickAction::Paste
+                                                && !event.modifiers.alt;
+                                            if !prefer_paste
+                                                && let Some(cell) = this.point_to_terminal_cell_for_session(
                                                     Some(session_id.as_str()),
                                                     event.position,
                                                     cx,
@@ -1001,11 +1005,7 @@ impl ZzClawTermApp {
                                                 cx.stop_propagation();
                                                 return;
                                             }
-                                            match this
-                                                .settings
-                                                .summary()
-                                                .interaction_terminal_right_click_action
-                                            {
+                                            match action {
                                                 zzclawterm_core::TerminalRightClickAction::Paste => {
                                                     this.paste_from_clipboard(window, cx);
                                                     this.clear_terminal_selection(cx);

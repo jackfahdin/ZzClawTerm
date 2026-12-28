@@ -19,7 +19,7 @@ Use **Ctrl/Cmd + right-click** to open the terminal menu even when right-click i
 In **Settings → Interaction**, you can also adjust:
 
 - **Copy on select**
-- **Terminal right-click** (menu, paste, or no action)
+- **Terminal right-click** (menu, paste, or no action). With Paste selected, right-click pastes even when a terminal program tracks the mouse. Use **Alt + right-click** to send the click to that program. If mouse tracking is off, it still pastes.
 - Word separators
 - Default character encoding
 
