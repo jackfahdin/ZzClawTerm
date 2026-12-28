@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 use super::StorageError;
@@ -31,11 +31,14 @@ pub(super) fn write_portable_snapshot_file(
     bytes: &[u8],
 ) -> Result<ConfigBackupInfo, StorageError> {
     let backup_path = output_path.as_ref().to_path_buf();
+    ensure_not_same_existing_file(&database_path, &backup_path)?;
     ensure_parent_dir(&backup_path)?;
-    std::fs::write(&backup_path, bytes).map_err(|source| StorageError::ConfigBackupCopy {
-        from: database_path.clone(),
-        to: backup_path.clone(),
-        source,
+    write_atomic(&backup_path, |file| file.write_all(bytes)).map_err(|source| {
+        StorageError::ConfigBackupCopy {
+            from: database_path.clone(),
+            to: backup_path.clone(),
+            source,
+        }
     })?;
 
     Ok(ConfigBackupInfo {
@@ -107,25 +110,119 @@ pub(crate) fn read_snapshot_file(
 }
 
 pub(super) fn ensure_not_same_existing_file(left: &Path, right: &Path) -> Result<(), StorageError> {
-    if !left.exists() || !right.exists() {
-        return Ok(());
-    }
-    let left = left.canonicalize().ok();
-    let right = right.canonicalize().ok();
-    if let (Some(left), Some(right)) = (left, right)
-        && left == right
+    // Canonical paths do not distinguish a second hard link to the database.
+    // Fail closed on metadata errors other than a genuinely missing file.
+    if left.try_exists().map_err(StorageError::ConfigBackupRead)?
+        && right.try_exists().map_err(StorageError::ConfigBackupRead)?
+        && same_file::is_same_file(left, right).map_err(StorageError::ConfigBackupRead)?
     {
-        return Err(StorageError::ConfigBackupSamePath { path: left });
+        return Err(StorageError::ConfigBackupSamePath { path: left.into() });
     }
     Ok(())
 }
 
 pub(super) fn copy_config_database(from: &Path, to: &Path) -> Result<u64, StorageError> {
     validate_config_backup_source(from)?;
+    ensure_not_same_existing_file(from, to)?;
     ensure_parent_dir(to)?;
-    std::fs::copy(from, to).map_err(|source| StorageError::ConfigBackupCopy {
-        from: from.to_path_buf(),
-        to: to.to_path_buf(),
-        source,
+    write_atomic(to, |file| io::copy(&mut File::open(from)?, file)).map_err(|source| {
+        StorageError::ConfigBackupCopy {
+            from: from.to_path_buf(),
+            to: to.to_path_buf(),
+            source,
+        }
     })
+}
+
+fn parent_dir(path: &Path) -> &Path {
+    path.parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."))
+}
+
+fn write_atomic<T>(path: &Path, write: impl FnOnce(&mut File) -> io::Result<T>) -> io::Result<T> {
+    // Create exclusively with private permissions, and clean up on error or unwind.
+    let mut staged = tempfile::Builder::new()
+        .prefix(".zzclawterm-backup-")
+        .make_in(parent_dir(path), crate::data_directory::private_new_file)?;
+    let result = write(staged.as_file_mut())?;
+    staged.as_file().sync_all()?;
+    let temporary = staged.into_temp_path();
+    crate::data_directory::replace_file(&temporary, path)?;
+    sync_parent(path)?;
+    Ok(result)
+}
+
+pub(super) fn sync_parent(path: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    match File::open(parent_dir(path))?.sync_all() {
+        Ok(()) => {}
+        // Some filesystems do not implement fsync for directory handles.
+        Err(e)
+            if matches!(
+                e.kind(),
+                io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
+            ) => {}
+        Err(e) => return Err(e),
+    }
+    // Windows uses MOVEFILE_WRITE_THROUGH in replace_file.
+    #[cfg(not(unix))]
+    let _ = path;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{StorageError, copy_config_database, write_atomic, write_portable_snapshot_file};
+    use std::fs;
+    use std::io::{self, Write};
+
+    #[test]
+    fn backup_export_cannot_overwrite_database_through_an_alias() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("database.redb");
+        fs::write(&db, b"original").unwrap();
+        let alias = dir.path().join("other.zz");
+        fs::hard_link(&db, &alias).unwrap();
+        let reject = |path: &std::path::Path| {
+            assert!(matches!(
+                write_portable_snapshot_file(db.clone(), path, b"replacement"),
+                Err(StorageError::ConfigBackupSamePath { .. })
+            ));
+            assert!(matches!(
+                copy_config_database(&db, path),
+                Err(StorageError::ConfigBackupSamePath { .. })
+            ));
+            assert_eq!(fs::read(&db).unwrap(), b"original");
+        };
+        reject(&db);
+        reject(&alias);
+        #[cfg(unix)]
+        {
+            let link = dir.path().join("link.zz");
+            std::os::unix::fs::symlink(&db, &link).unwrap();
+            reject(&link);
+        }
+    }
+
+    #[test]
+    fn failed_write_leaves_previous_backup_intact_and_removes_staging_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("saved.zz");
+        fs::write(&path, b"valid").unwrap();
+        let result = write_atomic(&path, |file| {
+            file.write_all(b"partial")?;
+            Err::<(), _>(io::Error::other("interrupted writer"))
+        });
+        assert!(result.is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"valid");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        write_atomic(&path, |file| file.write_all(b"complete")).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"complete");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o077, 0);
+        }
+    }
 }

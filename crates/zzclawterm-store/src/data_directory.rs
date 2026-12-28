@@ -1174,7 +1174,7 @@ fn finish_migration(target: &Path) -> Result<(), DataDirectoryError> {
     sync_directory(target)
 }
 
-fn private_new_file(path: &Path) -> std::io::Result<File> {
+pub(crate) fn private_new_file(path: &Path) -> std::io::Result<File> {
     let mut options = OpenOptions::new();
     options.create_new(true).write(true);
     #[cfg(unix)]
@@ -1461,7 +1461,7 @@ fn windows_move(source: &Path, dest: &Path, replace: bool) -> std::io::Result<()
     }
 }
 
-fn replace_file(source: &Path, dest: &Path) -> std::io::Result<()> {
+pub(crate) fn replace_file(source: &Path, dest: &Path) -> std::io::Result<()> {
     #[cfg(windows)]
     {
         windows_move(source, dest, true)

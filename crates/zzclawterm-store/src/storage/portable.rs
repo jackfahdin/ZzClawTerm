@@ -26,11 +26,11 @@ use super::{
     SETTINGS_TABLE, SETTINGS_TUNNEL_GROUPS, SSH_KEY_PREFIX, StorageError, TEXT_DOCS_TABLE,
     TUNNEL_PREFIX, TUNNELS_TABLE, VNC_KNOWN_HOSTS_TABLE, clear_prefix_in_txn,
     connection_inline_password_requires_encryption, copy_config_database, current_time_ms,
-    encrypt_ai_settings_secrets, encrypt_string_secret, ensure_not_same_existing_file,
-    ensure_parent_dir, entity_key, merge_unknown_json, prepare_connections_for_storage,
-    replace_command_history_in_txn, replace_known_hosts_text_in_txn, replace_sessions_in_txn,
-    set_nested_json_value, validate_config_backup_file, validate_config_backup_source,
-    write_json_in_txn, write_portable_snapshot_file,
+    encrypt_ai_settings_secrets, encrypt_string_secret, ensure_not_same_existing_file, entity_key,
+    merge_unknown_json, prepare_connections_for_storage, replace_command_history_in_txn,
+    replace_known_hosts_text_in_txn, replace_sessions_in_txn, set_nested_json_value,
+    validate_config_backup_file, validate_config_backup_source, write_json_in_txn,
+    write_portable_snapshot_file,
 };
 use crate::{
     decode_encrypted_raw_portable_snapshot, decode_raw_portable_snapshot,
@@ -96,14 +96,7 @@ impl ConnectionStore {
             "zzclawterm.cloud-sync-backup-{}.zz",
             current_time_ms()
         ));
-        ensure_parent_dir(&safety_backup_path)?;
-        std::fs::write(&safety_backup_path, bytes).map_err(|source| {
-            StorageError::ConfigBackupCopy {
-                from: self.db_path().to_path_buf(),
-                to: safety_backup_path.clone(),
-                source,
-            }
-        })?;
+        write_portable_snapshot_file(self.db_path().to_path_buf(), &safety_backup_path, &bytes)?;
 
         self.apply_fixed_sync_snapshot(snapshot, snapshot_password)?;
         Ok(Some(safety_backup_path))
@@ -119,8 +112,6 @@ impl ConnectionStore {
         drop(store);
 
         let backup_path = output_path.as_ref().to_path_buf();
-        ensure_not_same_existing_file(&database_path, &backup_path)?;
-        ensure_parent_dir(&backup_path)?;
         let bytes = copy_config_database(&database_path, &backup_path)?;
 
         Ok(ConfigBackupInfo {
@@ -215,23 +206,9 @@ impl ConnectionStore {
         snapshot.recalculate_hash()?;
         let encoded = encode_raw_portable_snapshot(&snapshot)?;
 
-        let backup_path = output_path.as_ref().to_path_buf();
-        ensure_parent_dir(&backup_path)?;
-        std::fs::write(&backup_path, &encoded).map_err(|source| {
-            StorageError::ConfigBackupCopy {
-                from: database_path.clone(),
-                to: backup_path.clone(),
-                source,
-            }
-        })?;
-
-        Ok(ConfigBackupInfo {
-            database_path,
-            backup_path,
-            bytes: encoded.len().try_into().unwrap_or(u64::MAX),
-            safety_backup_path: None,
-        })
+        write_portable_snapshot_file(database_path, output_path, &encoded)
     }
+
     pub fn export_encrypted_portable_snapshot(
         config_dir: impl AsRef<Path>,
         portable_key_path: Option<PathBuf>,
@@ -392,14 +369,11 @@ impl ConnectionStore {
             "zzclawterm.portable-import-backup-{}.zz",
             current_time_ms()
         ));
-        ensure_parent_dir(&safety_backup_path)?;
-        std::fs::write(&safety_backup_path, safety_bytes).map_err(|source| {
-            StorageError::ConfigBackupCopy {
-                from: self.db_path().to_path_buf(),
-                to: safety_backup_path.clone(),
-                source,
-            }
-        })?;
+        write_portable_snapshot_file(
+            self.db_path().to_path_buf(),
+            &safety_backup_path,
+            &safety_bytes,
+        )?;
 
         self.apply_raw_portable_snapshot_with_password(&prepared.snapshot, Some(master_password))?;
         self.load_sessions()?;
