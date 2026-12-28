@@ -3,14 +3,28 @@ use zzclawterm_ui::typography::TerminalText as _;
 
 use gpui::{ClickEvent, Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{ZzClawIconButton, ZzClawScrollable, ZzClawTabItem, ZzClawTabs, ZzClawTooltip};
+use zzclawterm_ui::{
+    ZzClawIconButton, ZzClawScrollable, ZzClawSearchInput, ZzClawTabItem, ZzClawTabs, ZzClawTooltip,
+};
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::state::command_history::{
     CommandHistoryFilter, CommandHistorySource,
 };
+use crate::features::text_inputs::TextInputSetup;
+
+const COMMAND_HISTORY_SEARCH_ID: &str = "command-history.search";
 
 impl ZzClawTermApp {
+    pub(in crate::features) fn apply_command_history_search(
+        &mut self,
+        text: String,
+        cx: &mut Context<Self>,
+    ) {
+        self.session.set_command_history_search_draft(text);
+        cx.notify();
+    }
+
     pub(in crate::features) fn command_history_panel(
         &mut self,
         cx: &mut Context<Self>,
@@ -18,7 +32,19 @@ impl ZzClawTermApp {
         let palette = self.theme_palette();
         let session_id = self.session.active_id_owned().unwrap_or_default();
         let filter = self.session.command_history_filter(&session_id);
-        let history = self.session.session_history_snapshot(&session_id);
+        let search_draft = self.session.command_history_search_draft().to_string();
+        self.ensure_text_input(
+            COMMAND_HISTORY_SEARCH_ID,
+            &search_draft,
+            TextInputSetup::placeholder(t!("ai.historySearchPlaceholder")),
+            cx,
+        );
+        let search_field = self
+            .existing_text_input(COMMAND_HISTORY_SEARCH_ID)
+            .expect("command history search input was just ensured");
+        let history = self
+            .session
+            .session_history_search_snapshot(&session_id, &search_draft);
         let filters = [
             (
                 CommandHistoryFilter::All,
@@ -53,11 +79,21 @@ impl ZzClawTermApp {
             .flex_col()
             .overflow_hidden()
             .bg(rgb(palette.surface))
-            .child(div().flex_none().px_3().pt_3().child(tabs));
+            .child(div().flex_none().px_3().pt_3().child(tabs).child(
+                div().mt_2().h(px(28.)).child(ZzClawSearchInput::new(
+                    "command-history-search",
+                    &search_field,
+                )),
+            ));
         let body = div().flex_1().min_h_0();
         if history.is_empty() {
+            let empty_message = if search_draft.trim().is_empty() {
+                t!("panel.noCommandsYet")
+            } else {
+                t!("ai.noHistoryMatches")
+            };
             return panel.child(body.child(crate::widgets::empty_panel_with_icon(
-                t!("panel.noCommandsYet"),
+                empty_message,
                 palette,
                 "icons/history.svg",
             )));
