@@ -446,7 +446,10 @@ fn sample_one_key_accounts_import_without_session_references() {
             .iter()
             .all(|account| !account.password_readable)
     );
-    assert_eq!(preview.prepared.passwords.len(), 2);
+    assert_eq!(preview.prepared.passwords.len(), 1);
+    // The `AccountOneKey` entry is not an account: it becomes a credential.
+    assert_eq!(preview.prepared.credentials.len(), 1);
+    assert_eq!(preview.prepared.credentials[0].name, "test_dyq1");
     assert_eq!(preview.prepared.connections.len(), 4);
 
     let decisions = preview
@@ -462,7 +465,7 @@ fn sample_one_key_accounts_import_without_session_references() {
         .collect::<Vec<_>>();
     let outcome =
         prepare_windterm_import_with_decisions(&path, Some("unused"), &decisions).unwrap();
-    assert_eq!(outcome.prepared.passwords.len(), 2);
+    assert_eq!(outcome.prepared.passwords.len(), 1);
     assert_eq!(
         outcome
             .prepared
@@ -470,8 +473,9 @@ fn sample_one_key_accounts_import_without_session_references() {
             .iter()
             .map(|password| password.name.as_str())
             .collect::<Vec<_>>(),
-        ["test_dyq", "test_dyq1"]
+        ["test_dyq"]
     );
+    assert_eq!(outcome.prepared.credentials.len(), 1);
     assert_eq!(outcome.prepared.connections.len(), 4);
     assert_eq!(outcome.report.imported_sessions, 4);
     assert_eq!(outcome.report.skipped_sessions, 0);
@@ -539,13 +543,15 @@ fn sibling_quickbar_does_not_participate_in_session_import() {
 }
 
 #[test]
-fn account_one_key_entries_can_link_ssh_sessions() {
-    let dir = TestTempDir::new("zzclawterm-windterm-account-onekey-link");
+fn account_one_key_entries_become_credentials_and_sessions_keep_the_login() {
+    let dir = TestTempDir::new("zzclawterm-windterm-account-onekey-credential");
     let path = profile(&dir, false, "");
     fs::write(
         dir.join("terminal/onekeys.config"),
         serde_json::json!([{
             "name": "shared-login", "type": "AccountOneKey", "uuid": "account-key",
+            "expect.username": r#"{"text.matchRegex":false,"text.pattern":"[Login]:"}"#,
+            "expect.password": r#"{"text.matchRegex":true,"text.pattern":"^Password:|^Pass:"}"#,
             "auth": EMPTY_MASTER,
         }])
         .to_string(),
@@ -563,17 +569,30 @@ fn account_one_key_entries_can_link_ssh_sessions() {
 
     let preview = prepare_windterm_preview(&path, None).unwrap();
     assert_eq!(preview.unsupported_one_key_count, 0);
-    assert_eq!(preview.accounts.len(), 1);
-    assert_eq!(preview.accounts[0].session_count, 1);
+    // An `AccountOneKey` is a terminal login, so it is imported as a standalone
+    // credential and never as an account.
+    assert!(preview.prepared.passwords.is_empty());
+    assert_eq!(preview.prepared.credentials.len(), 1);
+    let credential = &preview.prepared.credentials[0];
+    assert!(credential.auth_source.is_direct());
+    assert_eq!(credential.account_id, None);
+    assert_eq!(credential.name, "shared-login");
     assert_eq!(
-        preview.prepared.connections[0]
-            .auth
-            .as_ref()
-            .unwrap()
-            .account_id
-            .as_deref(),
-        Some(preview.accounts[0].id.as_str())
+        credential.username_prompt_regex.as_deref(),
+        Some(r"\[Login\]:")
     );
+    assert_eq!(
+        credential.password_prompt_regex.as_deref(),
+        Some("^Password:|^Pass:")
+    );
+    // The session keeps that login itself instead of pointing at an account.
+    let auth = preview.prepared.connections[0].auth.as_ref().unwrap();
+    assert_eq!(auth.account_id, None);
+    assert_eq!(
+        auth.password_source,
+        Some(crate::ConnectionPasswordSource::Connection)
+    );
+    assert!(auth.password.is_some());
 }
 
 #[test]
