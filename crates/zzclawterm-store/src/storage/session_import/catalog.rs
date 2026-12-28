@@ -19,6 +19,24 @@ impl ConnectionStore {
         self.load_import_catalog().map(|(catalog, _)| catalog)
     }
 
+    /// Read the UI's duplicate markers from the very same revision as the plan.
+    pub fn import_preview_catalog(
+        &self,
+    ) -> Result<(ImportCatalog, Vec<(String, String)>), StorageError> {
+        let (catalog, credentials) = self.load_import_catalog()?;
+        let names = credentials
+            .into_iter()
+            .filter(|credential| credential.auth_source.is_direct())
+            .map(|credential| {
+                (
+                    credential.name.trim().to_lowercase(),
+                    credential.username.trim().to_lowercase(),
+                )
+            })
+            .collect();
+        Ok((catalog, names))
+    }
+
     pub(super) fn load_import_catalog(
         &self,
     ) -> Result<(ImportCatalog, Vec<SavedCredential>), StorageError> {
