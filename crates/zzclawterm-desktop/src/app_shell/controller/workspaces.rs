@@ -546,6 +546,7 @@ impl DesktopController {
     pub fn cancel_process_quit(&mut self, cx: &mut Context<Self>) {
         self.restart.cancel();
         self.process_quitting = false;
+        self.restore_shutdown_windows(cx);
         #[cfg(windows)]
         self.system_shutdown.publish(false, cx);
         self.request_idle_lock_refresh(cx);

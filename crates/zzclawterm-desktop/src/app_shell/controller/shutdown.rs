@@ -83,6 +83,7 @@ impl DesktopController {
             return Err(StoreSubmitError::ShuttingDown);
         }
         self.closing_workspaces.insert(workspace_id);
+        self.hide_for_workspace_close(workspace_id, cx);
         self.request_native_menu_refresh(cx);
         self.tab_drag.cancel_workspace(workspace_id);
         cx.spawn(async move |this, cx| {
@@ -214,6 +215,7 @@ impl DesktopController {
         self.system_shutdown
             .forget(workspace_id, self.process_quitting, cx);
         let Some(entry) = self.windows.remove(&workspace_id) else {
+            self.shutdown_windows = None;
             self.closing_workspaces.remove(&workspace_id);
             return;
         };
@@ -238,6 +240,7 @@ impl DesktopController {
             }
             let _ = this.update(cx, |controller, cx| {
                 controller.closing_workspaces.remove(&workspace_id);
+                controller.shutdown_windows = None;
                 controller.close_failed_tab_windows(cx);
                 cx.defer(move |cx| {
                     let _ = entry
@@ -258,7 +261,9 @@ impl DesktopController {
         message: String,
         cx: &mut Context<Self>,
     ) {
-        self.closing_workspaces.remove(&workspace_id);
+        if self.closing_workspaces.remove(&workspace_id) {
+            self.restore_shutdown_windows(cx);
+        }
         if let Some(entry) = self.windows.get(&workspace_id) {
             let _ = entry.shell.update(cx, |shell, cx| {
                 shell.finish_workspace_close_failure(message, cx)
@@ -411,6 +416,7 @@ impl DesktopController {
         if !self.begin_process_quit(cx) {
             return;
         }
+        self.hide_for_process_quit(cx);
         let operations = self.sync_operations();
         let started_at = std::time::Instant::now();
         tracing::info!(

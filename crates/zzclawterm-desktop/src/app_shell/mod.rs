@@ -53,8 +53,6 @@ use crate::{
     },
 };
 
-const SHUTDOWN_STATUS_DELAY: Duration = Duration::from_millis(200);
-
 actions!(
     zzclawterm_native_menu,
     [
@@ -89,7 +87,6 @@ pub struct AppShell {
     session_hub: Entity<SessionHub>,
     quit_requested: bool,
     lifecycle: AppShellLifecycle,
-    flushing_view_ready: bool,
     app: Option<Entity<ZzClawTermApp>>,
     store_runtime: Option<StoreRuntime>,
     workspace_seed: Option<zzclawterm_core::WorkspaceRestoreState>,
@@ -105,8 +102,27 @@ enum AppShellLifecycle {
     Loading,
     Recovery(RecoveryState),
     Ready,
-    Flushing,
+    Flushing(ShutdownPresentation),
     FlushFailed(String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ShutdownPresentation {
+    Silent,
+    Update,
+    DataDirectoryRestart,
+}
+
+impl ShutdownPresentation {
+    fn for_request(updating: bool, restarting: bool) -> Self {
+        if updating {
+            Self::Update
+        } else if restarting {
+            Self::DataDirectoryRestart
+        } else {
+            Self::Silent
+        }
+    }
 }
 
 struct RecoveryState {
@@ -159,7 +175,6 @@ impl AppShell {
             session_hub,
             quit_requested: false,
             lifecycle,
-            flushing_view_ready: true,
             app: None,
             store_runtime: startup.store_runtime,
             workspace_seed: startup.workspace_seed,
@@ -266,7 +281,7 @@ impl AppShell {
         request: ParsedActivationRequest,
         cx: &mut Context<Self>,
     ) -> bool {
-        if matches!(self.lifecycle, AppShellLifecycle::Flushing) {
+        if matches!(self.lifecycle, AppShellLifecycle::Flushing(_)) {
             return false;
         }
         if matches!(self.lifecycle, AppShellLifecycle::Ready) {
@@ -313,7 +328,7 @@ impl AppShell {
     ) {
         if matches!(
             self.lifecycle,
-            AppShellLifecycle::Flushing | AppShellLifecycle::Ready
+            AppShellLifecycle::Flushing(_) | AppShellLifecycle::Ready
         ) {
             return;
         }
@@ -599,7 +614,7 @@ impl AppShell {
             AppShellLifecycle::Ready | AppShellLifecycle::FlushFailed(_) if self.app.is_some() => {
                 self.begin_shutdown(cx)
             }
-            AppShellLifecycle::Flushing => {}
+            AppShellLifecycle::Flushing(_) => {}
             AppShellLifecycle::Ready
             | AppShellLifecycle::FlushFailed(_)
             | AppShellLifecycle::Loading
@@ -696,7 +711,7 @@ impl AppShell {
                     self.request_close(cx);
                 }
             }
-            AppShellLifecycle::Flushing => {}
+            AppShellLifecycle::Flushing(_) => {}
             AppShellLifecycle::Loading | AppShellLifecycle::Recovery(_) => self.request_close(cx),
         }
         tracing::info!(
@@ -817,7 +832,7 @@ impl AppShell {
                 app.shutdown_blocking_jobs(cx)
             }));
         }
-        if !matches!(self.lifecycle, AppShellLifecycle::Flushing) {
+        if !matches!(self.lifecycle, AppShellLifecycle::Flushing(_)) {
             self.enter_flushing(cx);
         }
         cx.spawn(async move |this, cx| {
@@ -847,29 +862,26 @@ impl AppShell {
         if let Some(app) = &self.app {
             app.update(cx, |app, _| app.cancel_external_activations());
         }
-        if matches!(self.lifecycle, AppShellLifecycle::Flushing) {
+        if matches!(self.lifecycle, AppShellLifecycle::Flushing(_)) {
             return;
         }
-        self.lifecycle = AppShellLifecycle::Flushing;
-        self.flushing_view_ready = self.app.is_none();
-        cx.notify();
-
-        if self.flushing_view_ready {
-            return;
-        }
-
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(SHUTDOWN_STATUS_DELAY).await;
-            let _ = this.update(cx, |this, cx| {
-                if matches!(this.lifecycle, AppShellLifecycle::Flushing)
-                    && !this.flushing_view_ready
-                {
-                    this.flushing_view_ready = true;
-                    cx.notify();
-                }
+        let presentation = ShutdownPresentation::for_request(
+            self.app
+                .as_ref()
+                .is_some_and(|app| app.read(cx).native_update_install_requested(cx)),
+            self.app
+                .as_ref()
+                .is_some_and(|app| app.read(cx).data_directory_restart_requested(cx)),
+        );
+        self.lifecycle = AppShellLifecycle::Flushing(presentation);
+        if presentation == ShutdownPresentation::Silent
+            && self.controller.read(cx).is_process_quitting()
+        {
+            self.controller.update(cx, |controller, cx| {
+                controller.hide_for_process_quit(cx);
             });
-        })
-        .detach();
+        }
+        cx.notify();
     }
 
     fn begin_shutdown(&mut self, cx: &mut Context<Self>) {
@@ -1183,16 +1195,14 @@ impl AppShell {
                     )
                     .into_any_element()
             }
-            AppShellLifecycle::Flushing => {
-                debug_assert!(self.flushing_view_ready);
-                let updating = self
-                    .app
-                    .as_ref()
-                    .is_some_and(|app| app.read(cx).native_update_install_requested(cx));
-                let restarting = self
-                    .app
-                    .as_ref()
-                    .is_some_and(|app| app.read(cx).data_directory_restart_requested(cx));
+            AppShellLifecycle::Flushing(presentation) => {
+                let status = match presentation {
+                    ShutdownPresentation::Silent => return div().size_full().into_any_element(),
+                    ShutdownPresentation::Update => t!("appShell.preparingUpdate"),
+                    ShutdownPresentation::DataDirectoryRestart => {
+                        t!("appShell.restartingForDataDirectory")
+                    }
+                };
                 div()
                     .size_full()
                     .flex()
@@ -1221,13 +1231,7 @@ impl AppShell {
                                         },
                                     ),
                             )
-                            .child(if updating {
-                                t!("appShell.preparingUpdate")
-                            } else if restarting {
-                                t!("appShell.restartingForDataDirectory")
-                            } else {
-                                t!("appShell.savingBeforeClose")
-                            }),
+                            .child(status),
                     )
                     .into_any_element()
             }
@@ -1366,10 +1370,13 @@ fn build_title_menu_bar(
 
 impl Render for AppShell {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let show_app = should_render_app(&self.lifecycle, self.flushing_view_ready);
-        let block_input = matches!(self.lifecycle, AppShellLifecycle::Flushing)
-            && !self.flushing_view_ready
-            && self.app.is_some();
+        // Keep the last workspace on screen until the native hide takes effect.
+        let silent = matches!(
+            self.lifecycle,
+            AppShellLifecycle::Flushing(ShutdownPresentation::Silent)
+        );
+        let show_app = matches!(self.lifecycle, AppShellLifecycle::Ready) || silent;
+        let block_input = silent && self.app.is_some();
 
         div()
             .size_full()
@@ -1398,15 +1405,10 @@ impl Render for AppShell {
     }
 }
 
-fn should_render_app(lifecycle: &AppShellLifecycle, flushing_view_ready: bool) -> bool {
-    matches!(lifecycle, AppShellLifecycle::Ready)
-        || (matches!(lifecycle, AppShellLifecycle::Flushing) && !flushing_view_ready)
-}
-
 #[cfg(test)]
 mod tests {
 
-    use crate::app_shell::{AppShellLifecycle, native_new_window_key_binding, should_render_app};
+    use crate::app_shell::{ShutdownPresentation, native_new_window_key_binding};
 
     #[test]
     fn native_new_window_shortcut_is_valid_for_the_current_platform() {
@@ -1414,9 +1416,18 @@ mod tests {
     }
 
     #[test]
-    fn app_remains_visible_until_delayed_shutdown_status_is_ready() {
-        assert!(should_render_app(&AppShellLifecycle::Flushing, false));
-        assert!(!should_render_app(&AppShellLifecycle::Flushing, true));
-        assert!(should_render_app(&AppShellLifecycle::Ready, true));
+    fn only_update_and_data_directory_restart_show_shutdown_progress() {
+        assert_eq!(
+            ShutdownPresentation::for_request(false, false),
+            ShutdownPresentation::Silent
+        );
+        assert_eq!(
+            ShutdownPresentation::for_request(true, false),
+            ShutdownPresentation::Update
+        );
+        assert_eq!(
+            ShutdownPresentation::for_request(false, true),
+            ShutdownPresentation::DataDirectoryRestart
+        );
     }
 }

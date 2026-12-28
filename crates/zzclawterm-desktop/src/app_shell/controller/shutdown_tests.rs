@@ -298,7 +298,10 @@ fn cancelled_exit_reopens_process_admission_without_closing_the_scheduler() {
     controller.update(&mut cx, |controller, cx| {
         assert!(controller.begin_process_quit(cx));
         assert!(!controller.begin_process_quit(cx));
+        controller.hide_for_process_quit(cx);
+        assert!(controller.shutdown_windows.is_some());
         controller.cancel_process_quit(cx);
+        assert!(controller.shutdown_windows.is_none());
         assert!(controller.sync_operations().accepting());
         assert!(
             controller

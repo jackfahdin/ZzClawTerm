@@ -43,6 +43,7 @@ mod restart;
 mod shutdown;
 #[cfg(test)]
 mod shutdown_tests;
+mod shutdown_windows;
 pub(super) mod system_notifications;
 #[cfg(windows)]
 mod system_shutdown;
@@ -124,6 +125,7 @@ pub struct DesktopController {
     recent_activations: RecentActivationCache,
     recent_connections: zzclawterm_core::activation::RecentConnectionRequests,
     closing_workspaces: HashSet<WorkspaceId>,
+    shutdown_windows: Option<shutdown_windows::ShutdownWindows>,
     process_quitting: bool,
     #[cfg(windows)]
     system_shutdown: system_shutdown::SystemShutdown,
@@ -191,6 +193,7 @@ impl DesktopController {
             recent_activations: RecentActivationCache::default(),
             recent_connections: Default::default(),
             closing_workspaces: HashSet::new(),
+            shutdown_windows: None,
             process_quitting: false,
             #[cfg(windows)]
             system_shutdown: system_shutdown::SystemShutdown::new(cx),
