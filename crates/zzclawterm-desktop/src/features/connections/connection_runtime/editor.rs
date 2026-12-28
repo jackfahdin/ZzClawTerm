@@ -178,6 +178,9 @@ impl ZzClawTermApp {
             ConnectionEditorValidationError::PostLoginDelayInvalid => {
                 t!("dialog.postLoginDelayInvalid", min = "0", max = "60000").into()
             }
+            ConnectionEditorValidationError::PostLoginInteractiveRulesInvalid => {
+                "登录后交互规则无效".into()
+            }
             ConnectionEditorValidationError::SftpShellDetectionTimeoutInvalid => t!(
                 "dialog.sftpShellDetectionTimeoutInvalid",
                 min = "100",

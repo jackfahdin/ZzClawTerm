@@ -214,6 +214,9 @@ impl ConnectionEditorValidationError {
             ConnectionEditorValidationError::PostLoginCommandRequired => {
                 ConnectionEditorField::PostLoginCommand
             }
+            ConnectionEditorValidationError::PostLoginInteractiveRulesInvalid => {
+                ConnectionEditorField::PostLoginCommand
+            }
             ConnectionEditorValidationError::PostLoginDelayInvalid => {
                 ConnectionEditorField::PostLoginDelay
             }

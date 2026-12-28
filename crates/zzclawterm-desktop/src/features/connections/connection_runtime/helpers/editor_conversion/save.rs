@@ -216,6 +216,8 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
             enabled: editor.post_login_enabled,
             command: editor.post_login_command.clone(),
             delay_ms,
+            interactive_enabled: false,
+            steps: Vec::new(),
         })
     } else {
         None

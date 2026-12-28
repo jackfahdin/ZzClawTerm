@@ -45,6 +45,8 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
             enabled: false,
             command: String::new(),
             delay_ms: 1000,
+            interactive_enabled: false,
+            steps: Vec::new(),
         });
     let sftp = connection.sftp.clone();
     let ssh_algorithms = connection.ssh_algorithms.clone().unwrap_or_default();
