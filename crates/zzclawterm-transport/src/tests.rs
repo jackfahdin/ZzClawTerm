@@ -4163,7 +4163,7 @@ fn output_boundary_preserves_source_order_across_budgeted_drains() {
         session_id: "terminal".into(),
         data: b"before".to_vec(),
     });
-    manager.enqueue_output_boundary("terminal", "task");
+    assert!(manager.enqueue_output_boundary("terminal", "task"));
     manager.event_queue.push(SessionEvent::Output {
         session_id: "terminal".into(),
         data: b"after".to_vec(),

@@ -462,12 +462,20 @@ impl ZzClawTermApp {
 
     fn arm_script_boundary(&mut self, operation: u64, session: &str) {
         let token = format!("zzclawscript-{operation}");
-        self.commands
-            .scripts
-            .boundaries
-            .insert(token.clone(), operation);
-        self.session
-            .begin_terminal_execution_boundary(session, &token);
+        if self
+            .session
+            .begin_terminal_execution_boundary(session, &token)
+        {
+            self.commands.scripts.boundaries.insert(token, operation);
+        } else if let Some(pending) = self.commands.scripts.pending.remove(&operation) {
+            // Attach has already claimed the session; discard uses an existing lease.
+            if matches!(pending.kind, PendingKind::Attach)
+                && let Some(handle) = pending.handle
+            {
+                self.release_script_session(pending.run, &handle);
+            }
+            let _ = pending.reply.send(Err(unavailable()));
+        }
     }
 
     pub(in crate::features) fn is_script_output_boundary(&self, token: &str) -> bool {

@@ -361,20 +361,23 @@ impl SessionEventBridge {
         }
     }
 
-    pub fn begin_output_boundary(&self, session_id: &str, token: &str) {
-        // The worker holds this gate through direct-frame submission, so its
-        // previous batch cannot overtake the boundary or the synthetic header.
+    pub fn begin_output_boundary(&self, session_id: &str, token: &str) -> bool {
+        // The worker holds the gate through frame submission. Queue the fence
+        // before changing policy so a failed attempt leaves other owners intact.
         let Ok(_gate) = self.state.transfer_gate.lock() else {
-            return;
+            return false;
         };
         let Ok(mut control) = self.state.control.lock() else {
-            return;
+            return false;
         };
-        control.ui_routed_sessions.insert(session_id.to_string());
-        // Use the source queue: bytes not yet dequeued by the worker must also
-        // precede the fence, including a backlog larger than one worker batch.
-        self.session_manager
-            .enqueue_output_boundary(session_id, token);
+        if !self
+            .session_manager
+            .enqueue_output_boundary(session_id, token)
+        {
+            return false;
+        }
+        control.ui_routed_sessions.insert(session_id.to_owned());
+        true
     }
 
     pub fn resume_session_direct_output(&self, session_id: &str) {

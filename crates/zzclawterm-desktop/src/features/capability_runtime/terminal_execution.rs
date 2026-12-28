@@ -1300,6 +1300,18 @@ impl ZzClawTermApp {
         let command = request.command.clone();
         let timeout = request.timeout.unwrap_or(Duration::from_secs(30));
         let background = request.policy.background;
+        if !background
+            && !self
+                .session
+                .begin_terminal_execution_boundary(&session_id, &id)
+        {
+            self.reject_terminal_execution(
+                request,
+                "resource_limit",
+                "Terminal output queue unavailable.",
+            );
+            return;
+        }
         let track_insertion = request.track_insertion;
         let history_source = if request.mcp_owned {
             crate::features::session::state::command_history::CommandHistorySource::Mcp
@@ -1342,10 +1354,6 @@ impl ZzClawTermApp {
         let cancellation = self.mcp.capabilities.terminal_executions.tasks[&session_id]
             .worker_cancellation
             .clone();
-        if !background {
-            self.session
-                .begin_terminal_execution_boundary(&session_id, &id);
-        }
         self.sync_session_event_bridge_session_policy(&session_id);
         self.ensure_terminal_execution_clock(cx);
         if let Some(target) = target {

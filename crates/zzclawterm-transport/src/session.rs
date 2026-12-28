@@ -295,16 +295,9 @@ impl SessionManager {
             .map_err(SessionError::Worker)
     }
 
-    /// Allocate an independent event consumer. Sessions are invisible to the
-    /// consumer until explicitly assigned, which lets multiple desktop
-    /// workspaces share one transport manager without stealing each other's
-    /// output.
-    /// Place an in-process presentation fence after all output already queued.
-    pub fn enqueue_output_boundary(&self, session_id: &str, token: &str) {
-        self.event_queue.push(SessionEvent::OutputBoundary {
-            session_id: session_id.into(),
-            token: token.into(),
-        });
+    /// Return false when a presentation fence cannot be queued without waiting.
+    pub fn enqueue_output_boundary(&self, session_id: &str, token: &str) -> bool {
+        self.event_queue.try_push_output_boundary(session_id, token)
     }
 
     pub fn enqueue_output_boundary_cancellable(
@@ -317,6 +310,10 @@ impl SessionManager {
             .push_output_boundary_cancellable(session_id, token, cancelled)
     }
 
+    /// Allocate an independent event consumer. Sessions are invisible to the
+    /// consumer until explicitly assigned, which lets multiple desktop
+    /// workspaces share one transport manager without stealing each other's
+    /// output.
     pub fn register_event_consumer(&self) -> SessionEventConsumerId {
         SessionEventConsumerId(self.next_event_consumer_id.fetch_add(1, Ordering::Relaxed))
     }

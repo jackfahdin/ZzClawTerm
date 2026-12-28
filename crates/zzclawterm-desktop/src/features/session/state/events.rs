@@ -33,8 +33,8 @@ impl SessionFeatureState {
         &self,
         session_id: &str,
         token: &str,
-    ) {
-        self.event_bridge.begin_output_boundary(session_id, token);
+    ) -> bool {
+        self.event_bridge.begin_output_boundary(session_id, token)
     }
     pub(in crate::features) fn route_session_events_to_ui(&self, session_id: &str) {
         self.event_bridge.route_session_to_ui(session_id);

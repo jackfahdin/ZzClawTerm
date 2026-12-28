@@ -307,6 +307,24 @@ impl SessionEventQueue {
         }
     }
 
+    /// Never wait for a producer here. The caller holds the bridge gate that
+    /// the consumer needs to make room for that producer.
+    pub(super) fn try_push_output_boundary(&self, session_id: &str, token: &str) -> bool {
+        let Ok(mut inner) = self.shared.inner.lock() else {
+            return false;
+        };
+        if !inner.accepts(session_id) || inner.producer_active {
+            return false;
+        }
+        inner.events.push_back(SessionEvent::OutputBoundary {
+            session_id: session_id.into(),
+            token: token.into(),
+        });
+        drop(inner);
+        self.shared.ready.notify_all();
+        true
+    }
+
     /// A UI-owned fence must be cancellable even when another session's
     /// producer is parked on output capacity and this consumer is shutting down.
     pub(super) fn push_output_boundary_cancellable(
@@ -920,6 +938,20 @@ mod encoding_boundary_tests {
         mpsc,
     };
     use std::time::Duration;
+
+    #[test]
+    fn ui_boundary_never_waits_for_or_splits_an_active_producer() {
+        let queue = SessionEventQueue::new();
+        let producing = queue.begin_push("busy").unwrap();
+        assert!(!queue.try_push_output_boundary("target", "before"));
+        drop(producing);
+        assert!(queue.try_push_output_boundary("target", "after"));
+        assert!(
+            matches!(queue.drain(4).events.as_slice(), [crate::SessionEvent::OutputBoundary{token,..}] if token == "after")
+        );
+        queue.cancel_session("target");
+        assert!(!queue.try_push_output_boundary("target", "closed"));
+    }
 
     #[test]
     fn idle_consumer_wakes_on_cancel_or_queue_close() {
