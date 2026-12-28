@@ -5,9 +5,9 @@ mod selectors;
 
 use self::credentials::connection_editor_agent_identity_picker;
 use self::groups::{
-    ConnectionEditorGroupControlArgs, connection_editor_group_control,
-    connection_editor_group_display_label, connection_editor_group_menu_options,
-    connection_group_path_label,
+    ConnectionEditorGroupControlArgs, ConnectionEditorGroupMenuOption,
+    connection_editor_group_control, connection_editor_group_display_label,
+    connection_editor_group_menu_options, connection_group_path_label,
 };
 use self::selectors::{
     connection_editor_select_id, connection_editor_select_is_searchable,
@@ -48,8 +48,8 @@ use gpui::{
 };
 use zzclawterm_core::{SavedConnection, truncate_preview};
 use zzclawterm_ui::{
-    ZzClawInput, ZzClawPopover, ZzClawScrollable, ZzClawSelectOption, ZzClawSelectState,
-    ZzClawSwitch, ZzClawTooltip,
+    ZzClawInput, ZzClawPopover, ZzClawScrollable, ZzClawSelectGroup, ZzClawSelectOption,
+    ZzClawSelectState, ZzClawSwitch, ZzClawTooltip,
 };
 
 use self::browser::connection_editor_browser_section;
@@ -102,6 +102,21 @@ impl ZzClawTermApp {
         self.connection_editor_surface(editor, true, viewport, cx)
     }
 
+    pub(in crate::features) fn proxy_select_groups(&self) -> Vec<ZzClawSelectGroup> {
+        self.tunnel_state
+            .proxy_groups()
+            .iter()
+            .map(|group| ZzClawSelectGroup::new(group.id.clone(), group.name.clone(), 0))
+            .collect()
+    }
+
+    pub(in crate::features) fn jump_select_groups(&self) -> Vec<ZzClawSelectGroup> {
+        ordered_connection_groups(self.connection_state.groups())
+            .into_iter()
+            .map(|(group, depth)| ZzClawSelectGroup::new(group.id, group.name, depth))
+            .collect()
+    }
+
     fn connection_editor_select_entity(
         &mut self,
         select_key: ConnectionEditorSelect,
@@ -146,6 +161,8 @@ impl ZzClawTermApp {
                         .unwrap_or_else(|| NO_SELECTION_VALUE.to_string()),
                     choice.label.clone(),
                 )
+                .pinned(choice.value.is_none())
+                .group_id(choice.group_id.clone())
                 .disabled(choice.disabled);
                 if let Some(search_text) = choice.search_text.as_ref() {
                     option = option.search_text(search_text.clone());
@@ -370,7 +387,6 @@ impl ZzClawTermApp {
             options::proxy_choices(self.tunnel_state.proxies(), editor.proxy_id.as_deref());
         let jump_options = options::proxy_jump_choices(
             self.connection_state.connections(),
-            self.connection_state.groups(),
             editor.id.as_deref(),
             editor.proxy_jump_id.as_deref(),
         );
@@ -636,7 +652,18 @@ impl ZzClawTermApp {
                 || select_key == ConnectionEditorSelect::SavedPassword && password_disabled
                 || select_key == ConnectionEditorSelect::SerialPort
                     && self.connection_state.serial_ports_loading();
-            select.update(cx, |select, cx| select.set_disabled(disabled, cx));
+            select.update(cx, |select, cx| {
+                match select_key {
+                    ConnectionEditorSelect::Proxy => {
+                        select.set_groups(self.proxy_select_groups(), cx)
+                    }
+                    ConnectionEditorSelect::ProxyJump => {
+                        select.set_groups(editor_jump_groups(&group_options), cx)
+                    }
+                    _ => {}
+                }
+                select.set_disabled(disabled, cx);
+            });
             selects.insert(select_key, select);
         }
         let forwarding_endpoint_selects = editor
@@ -1232,6 +1259,21 @@ impl ZzClawTermApp {
             .into_any_element()
         }
     }
+}
+
+// Reuse the editor's sorted groups, omitting the empty and pending choices.
+fn editor_jump_groups(options: &[ConnectionEditorGroupMenuOption]) -> Vec<ZzClawSelectGroup> {
+    options
+        .iter()
+        .filter(|group| !group.disabled)
+        .filter_map(|group| {
+            Some(ZzClawSelectGroup::new(
+                group.value.clone()?,
+                group.label.clone(),
+                group.depth,
+            ))
+        })
+        .collect()
 }
 
 fn connection_description_field(
