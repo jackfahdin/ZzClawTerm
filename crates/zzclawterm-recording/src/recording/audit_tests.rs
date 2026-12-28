@@ -246,6 +246,64 @@ fn shutdown_finishes_partial_output_and_search_does_not_commit_it() {
 }
 
 #[test]
+fn pending_export_freezes_only_existing_records_and_protects_both_raw_destinations() {
+    let dir = TestTempDir::new("zzclawterm-recording-frozen-export");
+    let manager = RecordingManager::new();
+    let path = dir.join("paired.log");
+    let companion = input_recording_path(&path);
+    let target = companion.to_str().unwrap();
+    manager.write_output("audit", "before\n");
+    let export = manager
+        .prepare_transcript_export("audit", target, false, false, false)
+        .unwrap();
+    manager.write_output("audit", "after\n");
+    let (context, mut profile) = profile(dir.path(), RecordingMode::Raw);
+    profile.include_input = true;
+    assert!(
+        manager
+            .start_with_profile(
+                "other",
+                context.clone(),
+                profile.clone(),
+                Some(path.clone())
+            )
+            .is_err()
+    );
+    assert!(!path.exists());
+    assert!(
+        manager
+            .save_transcript("audit", target, false, false)
+            .is_err()
+    );
+    profile.existing_file_behavior = ExistingFileBehavior::Unique;
+    let unique = manager
+        .start_with_profile("other", context, profile, Some(path.clone()))
+        .unwrap();
+    assert_ne!(Path::new(&unique), path);
+    manager.stop("other").unwrap();
+    export.write().unwrap();
+    assert_eq!(fs::read_to_string(&companion).unwrap(), "before\n");
+    manager
+        .save_transcript("audit", target, false, false)
+        .unwrap();
+    assert_eq!(fs::read_to_string(&companion).unwrap(), "before\nafter\n");
+}
+
+#[test]
+fn dropping_a_pending_export_releases_its_destination() {
+    let dir = TestTempDir::new("zzclawterm-export-cancel");
+    let path = dir.join("export.log");
+    let manager = RecordingManager::new();
+    let export = manager
+        .prepare_transcript_export("audit", path.to_str().unwrap(), false, false, false)
+        .unwrap();
+    assert!(manager.active_recording_paths().contains(&path));
+    drop(export);
+    assert!(manager.active_recording_paths().is_empty());
+    assert!(!path.exists());
+}
+
+#[test]
 fn atomic_export_failure_preserves_destination_and_unique_export_preserves_existing_file() {
     let dir = TestTempDir::new("zzclawterm-recording-atomic-export");
     let manager = RecordingManager::new();
