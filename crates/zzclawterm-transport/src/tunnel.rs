@@ -11,13 +11,16 @@ use std::thread::JoinHandle;
 use russh::{Disconnect, client};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::sync::{mpsc as tokio_mpsc, oneshot, watch};
-
-use crate::ssh_connection::timeouts::tunnel_startup_timeout;
+use tokio::task::JoinSet;
 
 use super::{
     ForwardedTcpIpChannel, SshClientHandler, SshMultiplexHandle, SshSessionConfig,
     open_authenticated_ssh_handle_with_forwarded_tx,
 };
+use crate::ssh_connection::timeouts::tunnel_startup_timeout;
+
+const REMOTE_QUEUE_LIMIT: usize = 128;
+const REMOTE_ACTIVE_LIMIT: usize = 128;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SshTunnelMode {
@@ -339,7 +342,7 @@ fn run_tunnel_worker(
             return;
         }
 
-        let (forwarded_tx, forwarded_rx) = tokio_mpsc::unbounded_channel();
+        let (forwarded_tx, forwarded_rx) = tokio_mpsc::channel(REMOTE_QUEUE_LIMIT);
         let (handle, jump_handles, forwarded_registry, disconnect_on_close) =
             match multiplex.as_ref() {
                 Some(multiplex) => (
@@ -445,28 +448,29 @@ async fn run_remote_tunnel_loop(
     listen_port: u16,
     target_host: String,
     target_port: u16,
-    mut forwarded_rx: tokio_mpsc::UnboundedReceiver<ForwardedTcpIpChannel>,
+    mut forwarded_rx: tokio_mpsc::Receiver<ForwardedTcpIpChannel>,
     mut shutdown_rx: oneshot::Receiver<()>,
 ) {
+    let mut relays = JoinSet::new();
     loop {
         tokio::select! {
+            biased;
             _ = &mut shutdown_rx => break,
+            _ = relays.join_next(), if !relays.is_empty() => {},
             forwarded = forwarded_rx.recv() => {
-                let Some(forwarded) = forwarded else {
-                    break;
-                };
-                let target_host = target_host.clone();
-                tokio::spawn(async move {
-                    let _ = forward_remote_channel_to_target(
-                        forwarded,
-                        target_host,
-                        target_port,
-                    )
-                    .await;
-                });
+                let Some(forwarded) = forwarded else { break };
+                if relays.len() >= REMOTE_ACTIVE_LIMIT {
+                    forwarded.reply.reject(russh::ChannelOpenFailure::ResourceShortage).await;
+                    continue;
+                }
+                relays.spawn(forward_remote_channel_to_target(forwarded, target_host.clone(), target_port));
             }
         }
     }
+    // Reject pending opens before cancelling the listener. A multiplexed SSH
+    // session may outlive this tunnel, but its relay tasks must not.
+    drop(forwarded_rx);
+    relays.shutdown().await;
 
     let _ = ssh_handle
         .lock()
@@ -480,19 +484,8 @@ async fn forward_remote_channel_to_target(
     target_host: String,
     target_port: u16,
 ) -> anyhow::Result<()> {
-    let ForwardedTcpIpChannel {
-        channel,
-        connected_address,
-        connected_port,
-        originator_address,
-        originator_port,
-    } = forwarded;
-    let _forward_context = (
-        connected_address,
-        connected_port,
-        originator_address,
-        originator_port,
-    );
+    let ForwardedTcpIpChannel { channel, reply } = forwarded;
+    reply.accept().await;
     let mut local_stream =
         tokio::net::TcpStream::connect((target_host.as_str(), target_port)).await?;
     let mut channel_stream = channel.into_stream();

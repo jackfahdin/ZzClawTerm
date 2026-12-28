@@ -60,9 +60,8 @@ pub(crate) struct SshMultiplexInner {
 
 #[derive(Default)]
 pub(crate) struct ForwardedTcpIpDispatch {
-    pub(crate) fallback: Option<tokio_mpsc::UnboundedSender<ForwardedTcpIpChannel>>,
-    pub(crate) by_listener:
-        HashMap<(String, u32), tokio_mpsc::UnboundedSender<ForwardedTcpIpChannel>>,
+    pub(crate) fallback: Option<tokio_mpsc::Sender<ForwardedTcpIpChannel>>,
+    pub(crate) by_listener: HashMap<(String, u32), tokio_mpsc::Sender<ForwardedTcpIpChannel>>,
 }
 
 pub(crate) struct X11Registration {
@@ -98,10 +97,9 @@ pub(crate) struct PrimarySessionClaim {
 
 pub(crate) struct ForwardedTcpIpChannel {
     pub(crate) channel: russh::Channel<client::Msg>,
-    pub(crate) connected_address: String,
-    pub(crate) connected_port: u32,
-    pub(crate) originator_address: String,
-    pub(crate) originator_port: u32,
+    // The listener, not the SSH event loop, admits a connection. Dropping an
+    // unanswered request rejects it even if the listener is already gone.
+    pub(crate) reply: russh::client::ChannelOpenHandle,
 }
 
 /// Automatic recovery must not repeat rejected credentials or trust prompts.
@@ -372,7 +370,7 @@ pub(crate) fn forwarded_tcpip_sender_for(
     dispatch: &ForwardedTcpIpDispatch,
     connected_address: &str,
     connected_port: u32,
-) -> Option<tokio_mpsc::UnboundedSender<ForwardedTcpIpChannel>> {
+) -> Option<tokio_mpsc::Sender<ForwardedTcpIpChannel>> {
     dispatch
         .by_listener
         .get(&(connected_address.to_string(), connected_port))
@@ -499,7 +497,7 @@ pub(crate) fn open_authenticated_ssh_handle(
 
 pub(crate) fn open_authenticated_ssh_handle_with_forwarded_tx(
     config: &SshSessionConfig,
-    forwarded_tcpip_tx: Option<tokio_mpsc::UnboundedSender<ForwardedTcpIpChannel>>,
+    forwarded_tcpip_tx: Option<tokio_mpsc::Sender<ForwardedTcpIpChannel>>,
 ) -> Pin<Box<dyn Future<Output = anyhow::Result<SshHandleChain>> + Send + '_>> {
     open_authenticated_ssh_handle_with_channel_senders(
         config,
@@ -511,7 +509,7 @@ pub(crate) fn open_authenticated_ssh_handle_with_forwarded_tx(
 
 pub(crate) fn open_authenticated_ssh_handle_with_channel_senders(
     config: &SshSessionConfig,
-    forwarded_tcpip_tx: Option<tokio_mpsc::UnboundedSender<ForwardedTcpIpChannel>>,
+    forwarded_tcpip_tx: Option<tokio_mpsc::Sender<ForwardedTcpIpChannel>>,
     x11_tx: Option<tokio_mpsc::Sender<X11ChannelOpen>>,
     shell_environment: Arc<ShellEnvironmentCache>,
 ) -> Pin<Box<dyn Future<Output = anyhow::Result<SshHandleChain>> + Send + '_>> {
@@ -964,8 +962,8 @@ impl client::Handler for SshClientHandler {
         channel: russh::Channel<client::Msg>,
         connected_address: &str,
         connected_port: u32,
-        originator_address: &str,
-        originator_port: u32,
+        _originator_address: &str,
+        _originator_port: u32,
         reply: russh::client::ChannelOpenHandle,
         _session: &mut russh::client::Session,
     ) -> Result<(), Self::Error> {
@@ -984,20 +982,11 @@ impl client::Handler for SshClientHandler {
                 .await;
             return Ok(());
         };
-        if tx
-            .send(ForwardedTcpIpChannel {
-                channel,
-                connected_address: connected_address.to_string(),
-                connected_port,
-                originator_address: originator_address.to_string(),
-                originator_port,
-            })
-            .is_ok()
-        {
-            reply.accept().await;
-        } else {
-            reply
-                .reject(russh::ChannelOpenFailure::AdministrativelyProhibited)
+        // Never wait for a slow target on the shared SSH connection.
+        if let Err(err) = tx.try_send(ForwardedTcpIpChannel { channel, reply }) {
+            err.into_inner()
+                .reply
+                .reject(russh::ChannelOpenFailure::ResourceShortage)
                 .await;
         }
         Ok(())
