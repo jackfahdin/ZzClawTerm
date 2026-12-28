@@ -14,42 +14,87 @@ use crate::external_process::{ExternalAgentChild, spawn_reader};
 
 pub(super) const SERVER_NAME: &str = "zzclawterm_embedded";
 
-// Apply before initialize, not only thread/start: plugins and hooks may have startup work.
-const STARTUP_OVERRIDES: &[&str] = &[
-    "features.shell_tool=false",
-    "features.unified_exec=false",
-    "features.apply_patch_freeform=false",
-    "features.js_repl=false",
-    "features.code_mode=false",
-    "features.code_mode_host=false",
-    "features.multi_agent=false",
-    "features.multi_agent_v2=false",
-    "features.collab=false",
-    "features.apps=false",
-    "features.connectors=false",
-    "features.plugins=false",
-    "features.hooks=false",
-    "features.codex_hooks=false",
-    "features.plugin_hooks=false",
-    "features.browser_use=false",
-    "features.computer_use=false",
-    "features.image_generation=false",
-    "features.view_image=false",
-    "features.memory_tool=false",
-    "features.memories=false",
-    "features.shell_snapshot=false",
-    "features.shell_snapshot_v2=false",
-    "features.goals=false",
-    "features.collaboration_modes=false",
-    "features.default_mode_request_user_input=true",
-    "features.send_message_to_user_async=true",
-    "features.request_permissions=false",
-    "features.request_permissions_tool=false",
-    "web_search=\"disabled\"",
-    "notify=[]",
-    "tools.experimental_request_user_input.enabled=true",
-    "tools.update_plan.enabled=false",
+// Keep startup (including plugin/hook initialization) and thread creation in sync.
+const DISABLED_FEATURES: &[&str] = &[
+    "shell_tool",
+    "unified_exec",
+    "apply_patch_freeform",
+    "js_repl",
+    "code_mode",
+    "code_mode_prewarm",
+    "multi_agent",
+    "multi_agent_v2",
+    "collab",
+    "apps",
+    "connectors",
+    "plugins",
+    "hooks",
+    "codex_hooks",
+    "plugin_hooks",
+    "browser_use",
+    "computer_use",
+    "image_generation",
+    "view_image",
+    "memory_tool",
+    "memories",
+    "shell_snapshot",
+    "shell_snapshot_v2",
+    "goals",
+    "collaboration_modes",
+    "request_permissions",
+    "request_permissions_tool",
 ];
+
+fn features(code_mode_host: bool) -> impl Iterator<Item = (&'static str, bool)> {
+    DISABLED_FEATURES.iter().map(|&name| (name, false)).chain([
+        ("code_mode_host", code_mode_host),
+        ("default_mode_request_user_input", true),
+        ("send_message_to_user_async", true),
+    ])
+}
+
+fn startup_overrides(code_mode_host: bool) -> impl Iterator<Item = String> {
+    features(code_mode_host)
+        .map(|(name, enabled)| format!("features.{name}={enabled}"))
+        .chain(
+            [
+                "web_search=\"disabled\"",
+                "notify=[]",
+                "tools.experimental_request_user_input.enabled=true",
+                "tools.update_plan.enabled=false",
+            ]
+            .map(str::to_owned),
+        )
+}
+
+pub(super) fn config(code_mode_host: bool) -> Value {
+    let features = features(code_mode_host)
+        .map(|(name, enabled)| (name.to_owned(), Value::Bool(enabled)))
+        .collect::<serde_json::Map<_, _>>();
+    json!({
+        "sandbox_mode": "read-only",
+        "approval_policy": "on-request",
+        "approvals_reviewer": "user",
+        "web_search": "disabled",
+        "notify": [],
+        "tools": {
+            "experimental_request_user_input": {"enabled": true},
+            "update_plan": {"enabled": false}
+        },
+        "features": features
+    })
+}
+
+// Code Mode is a transport for models that require it. Do not opt direct-tool
+// models into it or allow a helper from the workspace or PATH.
+fn bundled_code_mode_host(engine: &Path) -> bool {
+    let host = engine.with_file_name(if cfg!(windows) {
+        "codex-code-mode-host.exe"
+    } else {
+        "codex-code-mode-host"
+    });
+    host.is_file() && host.canonicalize().is_ok_and(|resolved| resolved == host)
+}
 
 pub(super) struct CodexLaunch {
     // The shim contains only the verified engine path and static restrictions, never credentials.
@@ -66,20 +111,9 @@ impl CodexLaunch {
         cancel: &AtomicBool,
     ) -> Result<Self, AgentError> {
         let effective = read_config(profile, engine, cwd, cancel)?;
-        let mut config = session_config(&effective)?;
-        // Keep the host's existing restrictions and replace only the MCP server map.
-        let mut base = Command::new(engine);
-        policy::configure(&mut base, profile)?;
-        let base = base
-            .get_envs()
-            .find(|(key, _)| *key == "CODEX_CONFIG")
-            .and_then(|(_, value)| value)
-            .and_then(|v| v.to_str())
-            .ok_or(AgentError::PolicyUnavailable)?;
-        let mut base: Value =
-            serde_json::from_str(base).map_err(|_| AgentError::PolicyUnavailable)?;
-        base["mcp_servers"] = config.take();
-        base["notify"] = json!([]);
+        let code_mode_host = bundled_code_mode_host(engine);
+        let mut config = config(code_mode_host);
+        config["mcp_servers"] = session_config(&effective)?;
         let directory = tempfile::Builder::new()
             .prefix("zzclawterm-codex-policy-")
             .tempdir()
@@ -87,7 +121,8 @@ impl CodexLaunch {
         let shim = directory
             .path()
             .join(if cfg!(windows) { "codex.cmd" } else { "codex" });
-        std::fs::write(&shim, shim_source(engine)?).map_err(|_| AgentError::Transport)?;
+        std::fs::write(&shim, shim_source(engine, code_mode_host)?)
+            .map_err(|_| AgentError::Transport)?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;
@@ -97,7 +132,7 @@ impl CodexLaunch {
         Ok(Self {
             _directory: directory,
             shim,
-            config: base,
+            config,
         })
     }
 
@@ -136,29 +171,24 @@ fn session_config(effective: &Value) -> Result<Value, AgentError> {
     Ok(Value::Object(servers))
 }
 
-fn shim_source(engine: &Path) -> Result<String, AgentError> {
+#[cfg(windows)]
+pub(super) fn windows_path(canonical: &str) -> Result<String, AgentError> {
+    // cmd.exe and Codex project matching both require ordinary paths. Win32
+    // can trim trailing dots or spaces, so verify the converted path as well.
+    let path = strip_windows_extended_prefix(canonical);
+    if path.starts_with(r"\\?\")
+        || (path != canonical
+            && !std::fs::canonicalize(&path).is_ok_and(|target| target.as_os_str() == canonical))
+    {
+        return Err(AgentError::Configuration("Invalid Codex path"));
+    }
+    Ok(path)
+}
+
+fn shim_source(engine: &Path, code_mode_host: bool) -> Result<String, AgentError> {
     let engine = engine
         .to_str()
         .ok_or(AgentError::Configuration("Invalid Codex executable path"))?;
-    // `canonicalize` returns an extended-length path on Windows. The ACP
-    // adapter launches this shim through `cmd.exe`, which does not accept the
-    // `\\?\\` namespace in a batch command. Keep the verified target while
-    // presenting it in a cmd-compatible spelling.
-    #[cfg(windows)]
-    let engine = {
-        let path = strip_windows_extended_prefix(engine);
-        // Win32 can trim trailing dots or spaces when a verbatim path is
-        // shortened. Only launch the same canonical engine discovery verified.
-        if path.starts_with(r"\\?\")
-            || (path != engine
-                && !std::fs::canonicalize(&path).is_ok_and(|target| target.as_os_str() == engine))
-        {
-            return Err(AgentError::Configuration("Invalid Codex executable path"));
-        }
-        path
-    };
-    #[cfg(not(windows))]
-    let engine = engine.to_owned();
     if engine.contains(['\r', '\n', '\0']) {
         return Err(AgentError::Configuration("Invalid Codex executable path"));
     }
@@ -169,8 +199,8 @@ fn shim_source(engine: &Path) -> Result<String, AgentError> {
         if engine.contains('"') {
             return Err(AgentError::Configuration("Invalid Codex executable path"));
         }
-        let flags = STARTUP_OVERRIDES
-            .iter()
+        let engine = windows_path(engine)?;
+        let flags = startup_overrides(code_mode_host)
             .map(|flag| format!(" -c \"{}\"", flag.replace('"', "\\\"")))
             .collect::<String>();
         Ok(format!(
@@ -181,24 +211,20 @@ fn shim_source(engine: &Path) -> Result<String, AgentError> {
     #[cfg(not(windows))]
     {
         let quote = |value: &str| format!("'{}'", value.replace('\'', "'\\''"));
-        let flags = STARTUP_OVERRIDES
-            .iter()
-            .map(|flag| format!(" -c {}", quote(flag)))
+        let flags = startup_overrides(code_mode_host)
+            .map(|flag| format!(" -c {}", quote(&flag)))
             .collect::<String>();
-        Ok(format!(
-            "#!/bin/sh\nexec {} \"$@\"{flags}\n",
-            quote(&engine)
-        ))
+        Ok(format!("#!/bin/sh\nexec {} \"$@\"{flags}\n", quote(engine)))
     }
 }
 
-/// Convert Windows extended-length DOS and UNC paths to spellings accepted by
-/// `cmd.exe`. Other device namespaces remain unchanged because removing their
-/// marker would change the target rather than its spelling.
+/// Convert a Windows extended-length DOS or UNC path to the equivalent path
+/// accepted by `cmd.exe`. Other device namespaces remain unchanged because
+/// removing their marker would change the target rather than its spelling.
 #[cfg(any(windows, test))]
 fn strip_windows_extended_prefix(path: &str) -> String {
-    const UNC_PREFIX: &str = r"\\?\UNC\";
-    const EXTENDED_PREFIX: &str = r"\\?\";
+    const UNC_PREFIX: &str = "\\\\?\\UNC\\";
+    const EXTENDED_PREFIX: &str = "\\\\?\\";
     let has_prefix = |prefix: &str| {
         path.as_bytes()
             .get(..prefix.len())
@@ -206,7 +232,7 @@ fn strip_windows_extended_prefix(path: &str) -> String {
     };
 
     if has_prefix(UNC_PREFIX) {
-        return format!(r"\\{}", &path[UNC_PREFIX.len()..]);
+        return format!("\\\\{}", &path[UNC_PREFIX.len()..]);
     }
     if has_prefix(EXTENDED_PREFIX) {
         let rest = &path[EXTENDED_PREFIX.len()..];
@@ -273,8 +299,8 @@ fn inspect_engine<T>(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    for flag in STARTUP_OVERRIDES {
-        command.args(["-c", flag]);
+    for flag in startup_overrides(false) {
+        command.arg("-c").arg(flag);
     }
     let mut child = ExternalAgentChild::spawn(&mut command).map_err(|_| AgentError::Transport)?;
     let mut stdin = child.take_stdin().ok_or(AgentError::Transport)?;
@@ -346,9 +372,55 @@ fn inspect_engine<T>(
 
 #[cfg(test)]
 mod tests {
-    use super::{SERVER_NAME, session_config, shim_source};
+    use super::{
+        SERVER_NAME, bundled_code_mode_host, config, session_config, shim_source,
+        strip_windows_extended_prefix,
+    };
     use serde_json::json;
     use std::path::Path;
+
+    #[test]
+    fn code_mode_requires_a_regular_host_beside_the_engine() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        let engine = root.join("codex");
+        let host = root.join(format!(
+            "codex-code-mode-host{}",
+            std::env::consts::EXE_SUFFIX
+        ));
+        assert!(!bundled_code_mode_host(&engine));
+        std::fs::create_dir(&host).unwrap();
+        assert!(!bundled_code_mode_host(&engine));
+        std::fs::remove_dir(&host).unwrap();
+        std::fs::write(&host, b"fixture").unwrap();
+        assert!(bundled_code_mode_host(&engine));
+    }
+
+    #[test]
+    fn enabling_the_code_mode_host_preserves_startup_and_thread_restrictions() {
+        for enabled in [false, true] {
+            let source = shim_source(Path::new("/fixture/codex"), enabled).unwrap();
+            let thread = config(enabled);
+            assert_eq!(thread["sandbox_mode"], "read-only");
+            assert_eq!(thread["approval_policy"], "on-request");
+            assert_eq!(thread["approvals_reviewer"], "user");
+            assert_eq!(thread["features"]["code_mode_host"], enabled);
+            assert!(source.contains(&format!("features.code_mode_host={enabled}")));
+            for name in [
+                "code_mode",
+                "code_mode_prewarm",
+                "shell_tool",
+                "unified_exec",
+                "apply_patch_freeform",
+                "js_repl",
+                "plugins",
+                "hooks",
+            ] {
+                assert_eq!(thread["features"][name], false);
+                assert!(source.contains(&format!("features.{name}=false")));
+            }
+        }
+    }
 
     #[test]
     fn inherited_servers_are_disabled_and_reserved_identity_cannot_be_merged() {
@@ -372,49 +444,111 @@ mod tests {
 
     #[test]
     fn launcher_quotes_engine_path_without_putting_credentials_in_arguments() {
-        assert!(shim_source(Path::new("/fixture/bad\npath")).is_err());
-        let source = shim_source(Path::new("/fixture/some path/codex")).unwrap();
+        assert!(shim_source(Path::new("/fixture/bad\npath"), false).is_err());
+        let source = shim_source(Path::new("/fixture/some path/codex"), false).unwrap();
         assert!(source.contains("features.plugins=false"));
-        assert!(source.contains("features.default_mode_request_user_input=true"));
-        assert!(source.contains("features.send_message_to_user_async=true"));
-        assert!(source.contains("tools.experimental_request_user_input.enabled=true"));
         assert!(!source.contains("TOKEN"));
     }
 
     #[test]
     fn windows_extended_local_paths_are_made_cmd_compatible() {
         assert_eq!(
-            super::strip_windows_extended_prefix(r"\\?\C:\Program Files\Codex\codex.exe"),
+            strip_windows_extended_prefix(r"\\?\C:\Program Files\Codex\codex.exe"),
             r"C:\Program Files\Codex\codex.exe"
+        );
+    }
+
+    #[test]
+    fn windows_prefix_checks_preserve_unicode_directory_names() {
+        for path in [r"C:\工具\codex.exe", r"\\主机\共享\codex.exe"] {
+            assert_eq!(strip_windows_extended_prefix(path), path);
+        }
+        assert_eq!(
+            strip_windows_extended_prefix(r"\\?\C:\工具\codex.exe"),
+            r"C:\工具\codex.exe"
+        );
+        assert_eq!(
+            strip_windows_extended_prefix(r"\\?\unc\主机\共享\codex.exe"),
+            r"\\主机\共享\codex.exe"
         );
     }
 
     #[test]
     fn windows_extended_unc_paths_are_made_cmd_compatible() {
         assert_eq!(
-            super::strip_windows_extended_prefix(r"\\?\UNC\server\share\codex.exe"),
+            strip_windows_extended_prefix(r"\\?\UNC\server\share\codex.exe"),
             r"\\server\share\codex.exe"
         );
     }
 
     #[test]
-    fn unicode_paths_are_not_sliced_at_non_character_boundaries() {
-        for path in [r"C:\工具\codex.exe", r"\\主机\共享\codex.exe"] {
-            assert_eq!(super::strip_windows_extended_prefix(path), path);
-        }
+    fn ordinary_windows_paths_are_left_unchanged() {
         assert_eq!(
-            super::strip_windows_extended_prefix(r"\\?\C:\工具\codex.exe"),
-            r"C:\工具\codex.exe"
-        );
-        assert_eq!(
-            super::strip_windows_extended_prefix(r"\\?\unc\主机\共享\codex.exe"),
-            r"\\主机\共享\codex.exe"
+            strip_windows_extended_prefix(r"C:\Program Files\Codex\codex.exe"),
+            r"C:\Program Files\Codex\codex.exe"
         );
     }
 
     #[test]
     fn unsupported_windows_device_namespaces_are_left_unchanged() {
-        let path = r"\\?\GLOBALROOT\Device\HarddiskVolume1\codex.exe";
-        assert_eq!(super::strip_windows_extended_prefix(path), path);
+        assert_eq!(
+            strip_windows_extended_prefix(r"\\?\GLOBALROOT\Device\HarddiskVolume1\codex.exe"),
+            r"\\?\GLOBALROOT\Device\HarddiskVolume1\codex.exe"
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_shim_does_not_emit_an_extended_path_for_cmd() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("Codex engine.exe");
+        std::fs::write(&file, b"").unwrap();
+        let engine = file.canonicalize().unwrap();
+        let source = shim_source(&engine, false).expect("valid Windows Codex path");
+        assert!(
+            source.contains(
+                &strip_windows_extended_prefix(engine.to_str().unwrap()).replace('%', "%%")
+            )
+        );
+        assert!(!source.contains(r"\\?\"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_launcher_rejects_paths_without_an_equivalent_batch_spelling() {
+        assert!(shim_source(Path::new(r"\\?\Volume{fixture}\codex.exe"), true).is_err());
+        let directory = tempfile::tempdir().unwrap();
+        let engine = directory.path().join("codex.exe");
+        std::fs::write(&engine, b"").unwrap();
+        // A trailing dot is significant for verbatim paths but trimmed by Win32.
+        let alias = directory.path().canonicalize().unwrap().join("codex.exe.");
+        assert!(shim_source(&alias, true).is_err());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_launcher_runs_the_canonical_engine_with_startup_restrictions() {
+        use std::os::windows::process::CommandExt as _;
+        use std::process::Command;
+        use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
+
+        let directory = tempfile::tempdir().unwrap();
+        let engine = directory.path().join("Codex %PATH% !.exe");
+        // Use cmd's echo as a stand-in for the engine so the test observes its arguments.
+        std::fs::copy(std::env::var_os("ComSpec").unwrap(), &engine).unwrap();
+        let engine = engine.canonicalize().unwrap();
+        let shim = directory.path().join("codex.cmd");
+        std::fs::write(&shim, shim_source(&engine, true).unwrap()).unwrap();
+        let output = Command::new(shim)
+            .args(["/d", "/c", "echo", "app-server"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{}", output.status);
+        let args = String::from_utf8(output.stdout).unwrap();
+        assert!(args.starts_with("app-server "));
+        assert!(args.contains("features.code_mode_host=true"));
+        assert!(args.contains("features.plugins=false"));
+        assert!(args.contains("features.shell_tool=false"));
     }
 }
