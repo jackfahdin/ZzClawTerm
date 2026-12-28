@@ -278,3 +278,29 @@ fn invalid_input_and_missing_credentials_fail_before_network_io() {
         );
     }
 }
+
+#[test]
+fn response_limit_covers_headers_and_unannounced_streams() {
+    let size = super::MAX_RESPONSE_BYTES + 1;
+    for (header, stream_size) in [(Some(size), 0), (None, size), (Some(1), size)] {
+        let stream = std::io::repeat(b'a').take(stream_size);
+        assert_eq!(
+            super::read_response(stream, header).unwrap_err(),
+            "translation response is too large"
+        );
+    }
+    assert_eq!(
+        super::read_response("\u{feff}译文".as_bytes(), None).unwrap(),
+        "译文"
+    );
+}
+
+#[test]
+fn rejected_response_does_not_echo_private_text() {
+    let (endpoints, worker) = serve(vec![(403, "private fixture")]);
+    let error =
+        translate_using("google", "private fixture", "zh", &settings(), &endpoints).unwrap_err();
+    assert!(error.contains("403"));
+    assert!(!error.contains("private fixture"));
+    worker.join().unwrap();
+}

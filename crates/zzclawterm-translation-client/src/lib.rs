@@ -1,5 +1,6 @@
 //! Native translation provider HTTP adapters. Callers own jobs and persistence.
 
+use std::io::Read;
 use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -15,6 +16,7 @@ use zzclawterm_core::translation::{
     youdao_translate_signature,
 };
 
+const MAX_RESPONSE_BYTES: u64 = 4 * 1024 * 1024;
 const TRANSLATION_TIMEOUT: Duration = Duration::from_secs(20);
 
 pub fn translate_text(
@@ -85,15 +87,7 @@ fn translate_google(
         .form(&[("q", text)])
         .send()
         .map_err(map_translation_http_error)?;
-    let status = response.status();
-    let body = response.text().map_err(map_translation_http_error)?;
-    if !status.is_success() {
-        return Err(format!(
-            "Google translate returned {}: {}",
-            status_label(status),
-            body.trim()
-        ));
-    }
+    let body = translation_response("Google", response)?;
 
     parse_google_translate_response(text, &body).map_err(|error| error.to_string())
 }
@@ -117,15 +111,7 @@ fn translate_microsoft(
         .json(&[text])
         .send()
         .map_err(map_translation_http_error)?;
-    let status = response.status();
-    let body = response.text().map_err(map_translation_http_error)?;
-    if !status.is_success() {
-        return Err(format!(
-            "Microsoft translate returned {}: {}",
-            status_label(status),
-            body.trim()
-        ));
-    }
+    let body = translation_response("Microsoft", response)?;
     parse_microsoft_translate_response(text, &body).map_err(|error| error.to_string())
 }
 
@@ -154,15 +140,7 @@ fn translate_deepl(
         ])
         .send()
         .map_err(map_translation_http_error)?;
-    let status = response.status();
-    let body = response.text().map_err(map_translation_http_error)?;
-    if !status.is_success() {
-        return Err(format!(
-            "DeepL translate returned {}: {}",
-            status_label(status),
-            body.trim()
-        ));
-    }
+    let body = translation_response("DeepL", response)?;
     parse_deepl_translate_response(text, &body).map_err(|error| error.to_string())
 }
 
@@ -194,15 +172,7 @@ fn translate_baidu(
         ])
         .send()
         .map_err(map_translation_http_error)?;
-    let status = response.status();
-    let body = response.text().map_err(map_translation_http_error)?;
-    if !status.is_success() {
-        return Err(format!(
-            "Baidu translate returned {}: {}",
-            status_label(status),
-            body.trim()
-        ));
-    }
+    let body = translation_response("Baidu", response)?;
     parse_baidu_translate_response(text, &body).map_err(|error| error.to_string())
 }
 
@@ -243,15 +213,7 @@ fn translate_ali(
         .body(signed.body)
         .send()
         .map_err(map_translation_http_error)?;
-    let status = response.status();
-    let body = response.text().map_err(map_translation_http_error)?;
-    if !status.is_success() {
-        return Err(format!(
-            "Ali translate returned {}: {}",
-            status_label(status),
-            body.trim()
-        ));
-    }
+    let body = translation_response("Ali", response)?;
     parse_ali_translate_response(text, &body).map_err(|error| error.to_string())
 }
 
@@ -287,15 +249,7 @@ fn translate_youdao(
         ])
         .send()
         .map_err(map_translation_http_error)?;
-    let status = response.status();
-    let body = response.text().map_err(map_translation_http_error)?;
-    if !status.is_success() {
-        return Err(format!(
-            "Youdao translate returned {}: {}",
-            status_label(status),
-            body.trim()
-        ));
-    }
+    let body = translation_response("Youdao", response)?;
     parse_youdao_translate_response(text, &body).map_err(|error| error.to_string())
 }
 
@@ -328,7 +282,41 @@ impl TranslationEndpoints {
     }
 }
 
+fn translation_response(
+    provider: &str,
+    response: zed_reqwest::blocking::Response,
+) -> Result<String, String> {
+    let status = response.status();
+    if !status.is_success() {
+        // An error page can echo submitted text or credentials.
+        return Err(format!(
+            "{provider} translate returned {}",
+            status_label(status)
+        ));
+    }
+    let length = response.content_length();
+    read_response(response, length)
+}
+
+fn read_response(reader: impl Read, length: Option<u64>) -> Result<String, String> {
+    const TOO_LARGE: &str = "translation response is too large";
+    if length.is_some_and(|n| n > MAX_RESPONSE_BYTES) {
+        return Err(TOO_LARGE.into());
+    }
+    let mut bytes = Vec::new();
+    reader
+        .take(MAX_RESPONSE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "translation response read failed")?;
+    if bytes.len() as u64 > MAX_RESPONSE_BYTES {
+        return Err(TOO_LARGE.into());
+    }
+    let body = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
+    Ok(String::from_utf8_lossy(body).into_owned())
+}
+
 fn map_translation_http_error(error: zed_reqwest::Error) -> String {
+    let error = error.without_url();
     if error.is_timeout() {
         format!("translation request timed out: {error}")
     } else {
