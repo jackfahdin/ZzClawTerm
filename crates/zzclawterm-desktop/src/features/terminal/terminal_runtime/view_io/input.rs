@@ -1417,7 +1417,11 @@ impl ZzClawTermApp {
         }
         let policy = self.recording.writer().capture_policy(session_id);
         if let Some(command) = command {
-            if policy.mode == zzclawterm_recording::recording::RecordingMode::Raw {
+            if matches!(
+                policy.mode,
+                zzclawterm_recording::recording::RecordingMode::Raw
+                    | zzclawterm_recording::recording::RecordingMode::Asciicast
+            ) {
                 if policy.include_input && !sensitive {
                     self.recording
                         .write_raw_input(session_id, encoded.into_owned());
@@ -1428,7 +1432,11 @@ impl ZzClawTermApp {
             return Ok(());
         }
         if disposition.record_logical_input && policy.include_input && !sensitive {
-            if policy.mode == zzclawterm_recording::recording::RecordingMode::Raw {
+            if matches!(
+                policy.mode,
+                zzclawterm_recording::recording::RecordingMode::Raw
+                    | zzclawterm_recording::recording::RecordingMode::Asciicast
+            ) {
                 self.recording
                     .write_raw_input(session_id, encoded.into_owned());
                 return Ok(());
@@ -1725,7 +1733,11 @@ impl ZzClawTermApp {
         {
             let policy = self.recording.writer().capture_policy(session_id);
             if policy.include_input {
-                if policy.mode == zzclawterm_recording::recording::RecordingMode::Raw {
+                if matches!(
+                    policy.mode,
+                    zzclawterm_recording::recording::RecordingMode::Raw
+                        | zzclawterm_recording::recording::RecordingMode::Asciicast
+                ) {
                     self.recording
                         .write_raw_input(session_id, wire_bytes.to_vec());
                 } else {
