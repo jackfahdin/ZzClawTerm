@@ -78,7 +78,18 @@ impl AgentSettingsEditor {
 
     pub fn project(&self, settings: &mut AiSettings) {
         if let Some(profiles) = &self.profiles {
-            settings.external_agents = Some(profiles.clone());
+            // A toolbar change can land while a draft is open. Never transfer a
+            // saved grant to another executable or to a copy of this profile.
+            let mut projected = profiles.clone();
+            for profile in &mut projected {
+                profile.tool_permissions = settings
+                    .external_agents
+                    .iter()
+                    .flatten()
+                    .find(|saved| saved.id == profile.id && saved.revision == profile.revision)
+                    .and_then(|saved| saved.tool_permissions);
+            }
+            settings.external_agents = Some(projected);
             if let Some(id) =
                 zzclawterm_core::ai::external_agents::profile_id(&settings.default_agent_kind)
                 && self.deleted.contains(id)
@@ -214,13 +225,13 @@ impl AgentSettingsEditor {
                         comparable.name.clone_from(&original.name);
                         comparable.enabled = original.enabled;
                         comparable.default_model.clone_from(&original.default_model);
-                        comparable
-                            .tool_permissions
-                            .clone_from(&original.tool_permissions);
+                        comparable.tool_permissions = original.tool_permissions;
                         comparable.revision = original.revision;
                         profile.revision = if comparable == *original {
+                            profile.tool_permissions = original.tool_permissions;
                             original.revision
                         } else {
+                            profile.tool_permissions = None;
                             original
                                 .revision
                                 .checked_add(1)
@@ -314,6 +325,40 @@ mod tests {
             external_agents: Some(vec![profile]),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn draft_only_carries_current_permissions_for_the_same_launch_configuration() {
+        use zzclawterm_core::AiPermissionMode;
+        use zzclawterm_core::ai::external_agents::permissions::AgentPermissions;
+
+        let mut config = settings();
+        let mut editor = AgentSettingsEditor::default();
+        editor
+            .edit(&config, "agent", "name", "Work".into())
+            .unwrap();
+        let rules = Some(AgentPermissions::preset(&AiPermissionMode::Auto));
+        config.external_agents.as_mut().unwrap()[0].tool_permissions = rules;
+        let projected = |editor: &AgentSettingsEditor| {
+            let mut draft = config.clone();
+            editor.project(&mut draft);
+            draft.external_agents.unwrap()
+        };
+        assert_eq!(projected(&editor)[0].tool_permissions, rules);
+        editor
+            .edit(&config, "agent", "copy", String::new())
+            .unwrap();
+        assert_eq!(projected(&editor)[1].tool_permissions, None);
+        editor
+            .edit(&config, "agent", "args", r#"["--acp"]"#.into())
+            .unwrap();
+        assert_eq!(projected(&editor)[0].tool_permissions, None);
+        editor.edit(&config, "agent", "args", "[]".into()).unwrap();
+        assert_eq!(projected(&editor)[0].tool_permissions, rules);
+        editor
+            .edit(&config, "agent", "executable", "changed".into())
+            .unwrap();
+        assert_eq!(projected(&editor)[0].tool_permissions, None);
     }
 
     #[test]

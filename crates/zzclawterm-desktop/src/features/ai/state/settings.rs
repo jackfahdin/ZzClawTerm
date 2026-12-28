@@ -537,12 +537,15 @@ impl AiFeatureState {
                 next.is_none_or(|next| {
                     let mut old = (**old).clone();
                     old.name.clone_from(&next.name);
+                    // Permission changes apply to the next turn, not this turn's lease.
+                    old.tool_permissions = next.tool_permissions;
                     old != *next
                 })
             })
             .map(|profile| profile.id.clone())
             .collect::<Vec<_>>();
         for id in changed_profiles {
+            self.codex_catalogs.remove(&id);
             self.cancel_external_profile_runs(&id);
         }
         self.settings.agent_editor.clear();
