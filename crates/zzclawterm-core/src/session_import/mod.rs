@@ -39,6 +39,8 @@ const XSHELL_ENTRY_LIMIT: usize = 10_000;
 
 #[derive(Debug, Error)]
 pub enum SessionImportError {
+    #[error("The selected file does not match the import source")]
+    SourceMismatch,
     #[error("WindTerm master password is required")]
     WindTermMasterPasswordRequired,
     #[error("MobaXterm credentials require a master password or cannot be decrypted automatically")]
@@ -322,6 +324,21 @@ fn prepare_legacy_sessions(imported: Vec<ImportedSession>) -> PreparedSessionImp
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JsonSessionSource {
+    Electerm,
+    ZzClawTerm,
+}
+
+/// The wizard has a specific source; the generic importer retains automatic
+/// detection for existing callers.
+pub fn prepare_json_session_import(
+    path: &Path,
+    source: JsonSessionSource,
+) -> Result<PreparedSessionImport, SessionImportError> {
+    electerm::parse_json_import(path, Some(source))
+}
+
 pub fn prepare_session_import(
     file_path: &Path,
 ) -> Result<PreparedSessionImport, SessionImportError> {
@@ -349,7 +366,7 @@ pub fn prepare_session_import_with_options(
     } else if lower.ends_with(".xml") {
         prepare_legacy_sessions(securecrt::parse_securecrt(file_path)?)
     } else if lower.ends_with(".json") {
-        electerm::parse_json_import(file_path)?
+        electerm::parse_json_import(file_path, None)?
     } else {
         return Err(AppError::Config(
             "Unsupported file format. Please use .xts (Xshell), .mxtsessions or MobaXterm .ini, .sessions (WindTerm), .xml (SecureCRT), .json (ZzClawTerm JSON or Electerm bookmarks), or a FinalShell conn directory."

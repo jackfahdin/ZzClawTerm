@@ -21,8 +21,8 @@ use zzclawterm_core::session_import::mobaxterm::{
     MobaXtermCredentialDiagnosticKind, prepare_mobaxterm_import,
 };
 use zzclawterm_core::session_import::{
-    SessionImportError, SessionImportNoticeKind, SessionImportOptions,
-    prepare_session_import_with_options, prepare_windterm_preview,
+    JsonSessionSource, SessionImportError, SessionImportNoticeKind, SessionImportOptions,
+    prepare_json_session_import, prepare_session_import, prepare_windterm_preview,
 };
 use zzclawterm_store::{
     ImportCommitReport, ImportOutcomeTarget, ImportProgress, ImportProgressPhase,
@@ -103,14 +103,14 @@ impl ConnectionImportSource {
     /// Program name only, for source tiles and the step-1 detail header.
     pub(in crate::features) fn display_name(self) -> Cow<'static, str> {
         match self {
-            Self::ZzClawTermBackup => Cow::Borrowed("ZzClawTerm backup"),
+            Self::ZzClawTermBackup => t!("savedConnections.importWizardSourceBackup"),
             Self::Xshell => Cow::Borrowed("Xshell"),
             Self::MobaXterm => Cow::Borrowed("MobaXterm"),
             Self::WindTerm => Cow::Borrowed("WindTerm"),
             Self::SecureCrt => Cow::Borrowed("SecureCRT"),
             Self::FinalShell => Cow::Borrowed("FinalShell"),
             Self::Termius => Cow::Borrowed("Termius"),
-            Self::SshConfig => Cow::Borrowed("SSH config"),
+            Self::SshConfig => t!("savedConnections.importWizardSourceSshConfig"),
             Self::Electerm => Cow::Borrowed("Electerm"),
             Self::ZzClawTermJson => Cow::Borrowed("ZzClawTerm JSON"),
         }
@@ -694,13 +694,13 @@ fn parse_wizard_draft(
                 unreadable_accounts: 0,
             })
     } else {
-        prepare_connection_source(source, path.as_deref(), password, passwords_path.as_deref()).map(
-            |prepared| PreparedConnectionImport {
+        prepare_connection_source(source, path.as_deref()).map(|prepared| {
+            PreparedConnectionImport {
                 prepared,
                 report: None,
                 unreadable_accounts: 0,
-            },
-        )
+            }
+        })
     };
     drop(master_password);
 
@@ -730,6 +730,14 @@ fn parse_wizard_draft(
                 },
             }
         }
+        Err(SessionImportError::SourceMismatch) => WizardParseOutcome::Failed {
+            password_rejected: false,
+            error: t!(
+                "savedConnections.importWizardSourceMismatch",
+                source = source.display_name()
+            )
+            .to_string(),
+        },
         Err(
             SessionImportError::WindTermMasterPasswordRequired
             | SessionImportError::MobaXtermMasterPasswordRequired
@@ -1021,9 +1029,7 @@ fn prepare_windterm_source(
 
 fn prepare_connection_source(
     source: ConnectionImportSource,
-    path: Option<&std::path::Path>,
-    master_password: Option<&str>,
-    mobaxterm_passwords: Option<&std::path::Path>,
+    path: Option<&Path>,
 ) -> Result<zzclawterm_core::PreparedSessionImport, SessionImportError> {
     match source {
         ConnectionImportSource::Termius => {
@@ -1047,14 +1053,29 @@ fn prepare_connection_source(
                     rust_i18n::t!("runtimeStatus.connectionImportPathNotSelected").into_owned(),
                 )
             })?;
-            prepare_session_import_with_options(
-                path,
-                SessionImportOptions {
-                    windterm_master_password: master_password,
-                    mobaxterm_passwords_path: mobaxterm_passwords,
-                    ..SessionImportOptions::default()
-                },
-            )
+            // Only the selected source may parse the file. In particular, a
+            // misplaced .ini must not invoke another vendor's credential loader.
+            let has_extension = |ext: &str| {
+                path.extension()
+                    .is_some_and(|value| value.eq_ignore_ascii_case(ext))
+            };
+            match source {
+                ConnectionImportSource::FinalShell if path.is_dir() => prepare_session_import(path),
+                _ if path.is_dir() => Err(SessionImportError::SourceMismatch),
+                ConnectionImportSource::Xshell if has_extension("xts") => {
+                    prepare_session_import(path)
+                }
+                ConnectionImportSource::SecureCrt if has_extension("xml") => {
+                    prepare_session_import(path)
+                }
+                ConnectionImportSource::Electerm if has_extension("json") => {
+                    prepare_json_session_import(path, JsonSessionSource::Electerm)
+                }
+                ConnectionImportSource::ZzClawTermJson if has_extension("json") => {
+                    prepare_json_session_import(path, JsonSessionSource::ZzClawTerm)
+                }
+                _ => Err(SessionImportError::SourceMismatch),
+            }
         }
     }
 }
@@ -1156,6 +1177,24 @@ mod tests {
         assert_eq!(text.lines().count(), 2);
         assert!(text.contains("autofill\t'=test row name\twritten\t"));
         assert!(!text.contains("duplicate"));
+    }
+
+    #[test]
+    fn a_mismatched_extension_never_falls_back_to_another_source() {
+        use super::{SessionImportError, prepare_connection_source};
+        use std::path::Path;
+        for source in [
+            ConnectionImportSource::SecureCrt,
+            ConnectionImportSource::FinalShell,
+            ConnectionImportSource::Xshell,
+            ConnectionImportSource::Electerm,
+            ConnectionImportSource::ZzClawTermJson,
+        ] {
+            assert!(matches!(
+                prepare_connection_source(source, Some(Path::new("wrong-source.ini"))),
+                Err(SessionImportError::SourceMismatch)
+            ));
+        }
     }
 
     #[test]

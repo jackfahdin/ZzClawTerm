@@ -7,7 +7,8 @@ use crate::{ConnectionAuth, ConnectionType};
 
 use super::zzclawterm_json::parse_zzclawterm_json_content;
 use super::{
-    AppError, AppResult, PreparedJsonConnection, PreparedJsonImport, read_text_file_limited,
+    AppError, AppResult, JsonSessionSource, PreparedJsonConnection, PreparedJsonImport,
+    read_text_file_limited,
 };
 
 #[derive(Debug, Deserialize)]
@@ -52,15 +53,42 @@ struct ElectermBookmark {
     enable_ssh: Option<bool>,
 }
 
-pub(super) fn parse_json_import(path: &Path) -> AppResult<PreparedJsonImport> {
+pub(super) fn parse_json_import(
+    path: &Path,
+    expected: Option<JsonSessionSource>,
+) -> AppResult<PreparedJsonImport> {
     let content = read_text_file_limited(path, "JSON session import file")?;
-    parse_json_import_content(&content)
+    parse_json_import_content(&content, expected)
 }
 
-fn parse_json_import_content(content: &str) -> AppResult<PreparedJsonImport> {
+fn parse_json_import_content(
+    content: &str,
+    expected: Option<JsonSessionSource>,
+) -> AppResult<PreparedJsonImport> {
     let value: serde_json::Value = serde_json::from_str(content)
         .map_err(|error| AppError::Config(format!("Invalid JSON session import file: {error}")))?;
-    if is_electerm_bookmarks_json(&value) {
+    let electerm = is_electerm_bookmarks_json(&value);
+    if let Some(source) = expected {
+        let matches = match source {
+            JsonSessionSource::Electerm => electerm,
+            JsonSessionSource::ZzClawTerm => {
+                !electerm
+                    && [
+                        "sessions",
+                        "groups",
+                        "passwords",
+                        "ssh_keys",
+                        "custom_icons",
+                    ]
+                    .iter()
+                    .any(|key| value.get(*key).is_some_and(serde_json::Value::is_array))
+            }
+        };
+        if !matches {
+            return Err(AppError::SourceMismatch);
+        }
+    }
+    if electerm {
         return parse_electerm_json_content(content);
     }
     parse_zzclawterm_json_content(content)
@@ -236,4 +264,34 @@ fn electerm_group_path(
 
     path.reverse();
     if path.is_empty() { None } else { Some(path) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AppError, JsonSessionSource, parse_json_import_content};
+
+    #[test]
+    fn explicit_json_choice_rejects_the_other_vendor_and_unrelated_objects() {
+        let bookmarks = r#"{"bookmarks":[],"bookmarkGroups":[]}"#;
+        let sessions = r#"{"sessions":[{"type":"ssh","name":"demo","host":"demo.test"}]}"#;
+        for (json, choice) in [
+            (bookmarks, JsonSessionSource::ZzClawTerm),
+            (sessions, JsonSessionSource::Electerm),
+            ("{}", JsonSessionSource::ZzClawTerm),
+        ] {
+            assert!(matches!(
+                parse_json_import_content(json, Some(choice)),
+                Err(AppError::SourceMismatch)
+            ));
+        }
+        for choice in [None, Some(JsonSessionSource::ZzClawTerm)] {
+            assert_eq!(
+                parse_json_import_content(sessions, choice)
+                    .unwrap()
+                    .connections
+                    .len(),
+                1
+            );
+        }
+    }
 }
