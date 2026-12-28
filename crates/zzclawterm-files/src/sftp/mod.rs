@@ -49,9 +49,9 @@ mod path_codec;
 pub use path_codec::SftpPathCodec;
 mod contracts;
 pub use contracts::{
-    RemoteBinaryFile, RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileProperties,
-    SftpFileType, SftpIdentityKind, SftpRemoteIdentity, SftpRemoteTextFile, SftpTransferControl,
-    SftpUploadDestinationExists, SftpWriteTextResult,
+    RemoteBinaryFile, RemoteFilePath, RemoteFilePrefix, SftpAttributeUpdate, SftpFileEntry,
+    SftpFileProperties, SftpFileType, SftpIdentityKind, SftpRemoteIdentity, SftpRemoteTextFile,
+    SftpTransferControl, SftpUploadDestinationExists, SftpWriteTextResult,
 };
 mod remote_metadata;
 pub use remote_metadata::format_permission_bits;
@@ -1539,8 +1539,11 @@ impl SftpService {
                     );
                 }
                 let mut file = session.sftp.open_bytes(remote_path_bytes.clone()).await?;
-                let mut bytes = Vec::with_capacity(size as usize);
-                file.read_to_end(&mut bytes).await?;
+                let mut bytes = Vec::with_capacity(size.min(64 * 1024) as usize);
+                (&mut file)
+                    .take(max_bytes.saturating_add(1))
+                    .read_to_end(&mut bytes)
+                    .await?;
                 file.shutdown().await?;
                 anyhow::ensure!(bytes.len() as u64 <= max_bytes, "File is too large to open");
                 let after_attrs = session.sftp.metadata_bytes(remote_path_bytes).await?;
@@ -1605,6 +1608,41 @@ impl SftpService {
         self.read_file_bytes_path(&RemoteFilePath::new(remote_path.as_ref()), max_bytes)
     }
 
+    pub(crate) fn read_file_prefix_path(
+        &self,
+        path: &RemoteFilePath,
+        limit: u64,
+        control: SftpTransferControl,
+    ) -> anyhow::Result<RemoteFilePrefix> {
+        let codec = SftpPathCodec::from_ssh_config(&self.config)?;
+        let path = remote_file_path_bytes(&codec, path)?;
+        let factory = self.session_factory();
+        self.run_operation("read_prefix", async move {
+            let session = control.until_cancelled(factory.open()).await??;
+            let sample = control
+                .until_cancelled(async {
+                    let metadata = session.sftp.metadata_bytes(path.clone()).await?;
+                    anyhow::ensure!(
+                        metadata.file_type() != russh_sftp::protocol::FileType::Dir,
+                        FileTransferEntryError::UnsupportedFileType
+                    );
+                    let size = metadata.size.ok_or(FileTransferEntryError::Unavailable)?;
+                    let mut file = session.sftp.open_bytes(path).await?;
+                    let mut prefix = Vec::new();
+                    (&mut file).take(limit).read_to_end(&mut prefix).await?;
+                    file.shutdown().await?;
+                    Ok(RemoteFilePrefix {
+                        size,
+                        prefix,
+                        modified_at: metadata.mtime.map(u64::from),
+                    })
+                })
+                .await;
+            close_sftp_session(session).await;
+            sample?
+        })
+    }
+
     pub fn read_file_bytes_path(
         &self,
         remote_path: &RemoteFilePath,
@@ -1632,9 +1670,16 @@ impl SftpService {
                     );
                 }
                 let mut file = session.sftp.open_bytes(remote_path_bytes).await?;
-                let mut content_bytes = Vec::with_capacity(size as usize);
-                file.read_to_end(&mut content_bytes).await?;
+                let mut content_bytes = Vec::with_capacity(size.min(64 * 1024) as usize);
+                (&mut file)
+                    .take(max_bytes.saturating_add(1))
+                    .read_to_end(&mut content_bytes)
+                    .await?;
                 file.shutdown().await?;
+                anyhow::ensure!(
+                    content_bytes.len() as u64 <= max_bytes,
+                    "File grew beyond the preview limit"
+                );
                 Ok(RemoteBinaryFile {
                     path: remote_path.display_path,
                     size: content_bytes.len() as u64,

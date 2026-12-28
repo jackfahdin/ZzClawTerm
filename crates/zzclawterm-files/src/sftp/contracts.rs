@@ -187,6 +187,13 @@ pub struct SftpRemoteTextFile {
     pub modified_at: u64,
 }
 
+/// A partial read for type detection; size is the full length, not the sample length.
+pub struct RemoteFilePrefix {
+    pub prefix: Vec<u8>,
+    pub size: u64,
+    pub modified_at: Option<u64>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RemoteBinaryFile {
     pub path: String,

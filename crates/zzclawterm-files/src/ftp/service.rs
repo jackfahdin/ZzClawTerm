@@ -469,6 +469,32 @@ impl FtpFileService {
     pub fn read_file_bytes(&self, path: &str) -> Result<Vec<u8>, FtpError> {
         self.read_file_bytes_limited(path, MAX_READ_BYTES)
     }
+    pub(crate) fn read_file_prefix(
+        &self,
+        path: &str,
+        limit: u64,
+        control: &SftpTransferControl,
+    ) -> Result<Vec<u8>, FtpError> {
+        let mut sample = Vec::new();
+        let result = self.retrieve_mode(
+            path,
+            &mut sample,
+            Some(limit),
+            control,
+            TransferMode {
+                binary: true,
+                range: true,
+                ..Default::default()
+            },
+            |_| Ok(()),
+        );
+        match result {
+            Ok(_) => Ok(sample),
+            Err(FtpError::LimitExceeded) if sample.len() as u64 == limit => Ok(sample),
+            Err(error) => Err(error),
+        }
+    }
+
     pub fn read_file_bytes_limited(&self, path: &str, limit: u64) -> Result<Vec<u8>, FtpError> {
         let mut bytes = Vec::new();
         self.retrieve_mode(

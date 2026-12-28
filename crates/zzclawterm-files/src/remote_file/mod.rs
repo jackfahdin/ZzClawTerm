@@ -1024,6 +1024,43 @@ impl RemoteFileService {
         self.sftp()?.write_chunk(path, offset, bytes, cancelled)
     }
 
+    pub(crate) fn read_file_prefix_path(
+        &self,
+        path: &RemoteFilePath,
+        limit: u64,
+        control: &SftpTransferControl,
+    ) -> anyhow::Result<crate::sftp::RemoteFilePrefix> {
+        let kind = self.backend()?;
+        if kind == RemoteFileBackendKind::Sftp {
+            return self
+                .sftp()?
+                .read_file_prefix_path(path, limit, control.clone());
+        }
+        let shell = self.shell(kind);
+        let stat = shell_properties_with_follow(&shell, path, true)?;
+        anyhow::ensure!(stat.file_type == SftpFileType::File, "not a regular file");
+        let size = stat
+            .size
+            .ok_or_else(|| anyhow::anyhow!("missing file size"))?;
+        // Bound the producer and the reader, leaving room for dd diagnostics.
+        let (result, complete) = shell.exec_completion(
+            shell::download_command(&path.display_path, Some(limit)),
+            limit as usize + 1024,
+            None,
+            control.clone(),
+            std::time::Instant::now() + std::time::Duration::from_secs(30),
+        )?;
+        anyhow::ensure!(
+            complete && result.exit_status == Some(0),
+            "remote file probe failed"
+        );
+        Ok(crate::sftp::RemoteFilePrefix {
+            prefix: result.stdout,
+            size,
+            modified_at: stat.modified_at.map(u64::from),
+        })
+    }
+
     pub fn read_file_bytes_path(
         &self,
         path: &RemoteFilePath,

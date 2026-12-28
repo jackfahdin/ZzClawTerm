@@ -150,6 +150,26 @@ impl LocalFileService {
         }
     }
 
+    pub(crate) fn read_file_prefix(
+        &self,
+        path: impl AsRef<Path>,
+        limit: u64,
+    ) -> anyhow::Result<crate::sftp::RemoteFilePrefix> {
+        let file = fs::File::open(path)?;
+        let metadata = file.metadata()?;
+        anyhow::ensure!(
+            metadata.is_file(),
+            crate::file_browser::FileTransferEntryError::UnsupportedFileType
+        );
+        let mut prefix = Vec::new();
+        file.take(limit).read_to_end(&mut prefix)?;
+        Ok(crate::sftp::RemoteFilePrefix {
+            prefix,
+            size: metadata.len(),
+            modified_at: Some(modified_time_secs(&metadata)),
+        })
+    }
+
     pub fn read_file_bytes(
         &self,
         path: impl AsRef<Path>,
@@ -636,6 +656,25 @@ mod tests {
             )
             .unwrap();
         assert!(matches!(result, SftpWriteTextResult::Conflict { .. }));
+    }
+
+    #[test]
+    fn local_file_probe_preserves_full_size_and_keeps_read_limits() {
+        use crate::file_browser::FileBrowserService;
+        use crate::sftp::{RemoteFilePath, SftpTransferControl};
+
+        let root = temp_dir("prefix-test");
+        std::fs::create_dir_all(&root).unwrap();
+        let path = root.join("sample");
+        std::fs::write(&path, vec![0x41; 9000]).unwrap();
+        let path = RemoteFilePath::new(path.to_string_lossy().into_owned());
+        let browser = FileBrowserService::local();
+        let sample = browser
+            .read_file_prefix_path(&path, &SftpTransferControl::new())
+            .unwrap();
+        assert_eq!(sample.prefix, vec![0x41; 8192]);
+        assert_eq!(sample.size, 9000);
+        assert!(browser.read_file_bytes_path(&path, 8192).is_err());
     }
 
     #[test]
