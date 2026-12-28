@@ -344,6 +344,9 @@
     "noMatches": "Aucune session ne correspond à votre recherche",
     "searchPlaceholder": "Rechercher par nom, type ou ID de session…"
   },
+  "monitoring": {
+    "title": "Tableaux de bord de surveillance"
+  },
   "assets": {
     "accelerators": "Périphériques de calcul",
     "actions": "Actions",

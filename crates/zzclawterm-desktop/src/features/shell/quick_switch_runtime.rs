@@ -135,7 +135,8 @@ impl ZzClawTermApp {
                     }
                     return;
                 }
-                crate::models::WorkspaceTabId::Assets => return,
+                crate::models::WorkspaceTabId::Assets
+                | crate::models::WorkspaceTabId::Monitoring => return,
                 crate::models::WorkspaceTabId::Note(id) => {
                     self.focus_note_editor(&id, window, cx);
                     return;
@@ -260,6 +261,15 @@ impl ZzClawTermApp {
                         id: key,
                         title: t!("assets.title").to_string(),
                         subtitle: t!("assets.title").to_string(),
+                        endpoint: None,
+                    });
+                }
+                crate::models::WorkspaceTabId::Monitoring => {
+                    session_items.push(QuickSwitchItem::Session {
+                        active: active_tab.as_deref() == Some(&key),
+                        id: key,
+                        title: t!("monitoring.title").to_string(),
+                        subtitle: t!("monitoring.title").to_string(),
                         endpoint: None,
                     });
                 }

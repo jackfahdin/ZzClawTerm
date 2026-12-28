@@ -344,6 +344,9 @@
     "noMatches": "沒有符合搜尋條件的工作階段",
     "searchPlaceholder": "按名稱、類型或工作階段 ID 搜尋…"
   },
+  "monitoring": {
+    "title": "監控儀表板"
+  },
   "assets": {
     "accelerators": "計算裝置",
     "actions": "操作",

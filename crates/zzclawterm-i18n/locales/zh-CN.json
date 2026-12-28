@@ -344,6 +344,9 @@
     "noMatches": "没有匹配搜索条件的会话",
     "searchPlaceholder": "按名称、类型或会话 ID 搜索…"
   },
+  "monitoring": {
+    "title": "监控仪表盘"
+  },
   "assets": {
     "accelerators": "计算设备",
     "actions": "操作",

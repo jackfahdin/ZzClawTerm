@@ -344,6 +344,9 @@
     "noMatches": "Nenhuma sessão corresponde à sua pesquisa",
     "searchPlaceholder": "Pesquise por nome, tipo ou ID de sessão…"
   },
+  "monitoring": {
+    "title": "Painéis de monitoramento"
+  },
   "assets": {
     "accelerators": "Dispositivos de computação",
     "actions": "Ações",

@@ -344,6 +344,9 @@
     "noMatches": "No sessions matched your search",
     "searchPlaceholder": "Search by name, type, or session ID…"
   },
+  "monitoring": {
+    "title": "Monitoring dashboards"
+  },
   "assets": {
     "accelerators": "Compute Devices",
     "actions": "Actions",

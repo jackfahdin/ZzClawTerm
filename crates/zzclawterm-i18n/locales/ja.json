@@ -344,6 +344,9 @@
     "noMatches": "検索に一致するセッションがありません",
     "searchPlaceholder": "名前・種類・セッション ID で検索…"
   },
+  "monitoring": {
+    "title": "監視ダッシュボード"
+  },
   "assets": {
     "accelerators": "計算デバイス",
     "actions": "操作",

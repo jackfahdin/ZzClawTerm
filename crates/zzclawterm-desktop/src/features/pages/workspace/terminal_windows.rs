@@ -174,6 +174,9 @@ impl ZzClawTermApp {
                     self.settings_view(cx).into_any_element()
                 }
                 crate::models::WorkspaceTabId::Assets => self.asset_workspace_tab_state(cx),
+                crate::models::WorkspaceTabId::Monitoring => {
+                    self.monitoring_workspace_tab_state(cx)
+                }
             }
         } else {
             self.empty_workspace_state(cx).into_any_element()

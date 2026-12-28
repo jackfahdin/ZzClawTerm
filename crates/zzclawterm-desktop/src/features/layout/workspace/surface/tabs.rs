@@ -1089,6 +1089,9 @@ impl ZzClawTermApp {
                 SessionStripTabId::Workspace(crate::models::WorkspaceTabId::Assets) => {
                     self.assets_strip_tab(index, index + 1, group_active.as_deref(), cx)
                 }
+                SessionStripTabId::Workspace(crate::models::WorkspaceTabId::Monitoring) => {
+                    self.monitoring_strip_tab(index, index + 1, group_active.as_deref(), cx)
+                }
                 SessionStripTabId::Workspace(crate::models::WorkspaceTabId::Session(id)) => {
                     let Some(session) = self.session.session_info(&id) else {
                         continue;

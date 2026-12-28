@@ -344,6 +344,9 @@
     "noMatches": "검색과 일치하는 세션이 없습니다",
     "searchPlaceholder": "이름, 유형, 세션 ID로 검색…"
   },
+  "monitoring": {
+    "title": "모니터링 대시보드"
+  },
   "assets": {
     "accelerators": "컴퓨팅 장치",
     "actions": "작업",
