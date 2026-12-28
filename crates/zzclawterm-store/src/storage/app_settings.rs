@@ -25,11 +25,11 @@ use super::{
 use zzclawterm_core::models::workspace_manifest::DeviceWindowManifest;
 use zzclawterm_core::{
     AppSettingsSummary, CredentialCrypto, DEFAULT_RECORDING_PATH_TEMPLATE,
-    DEFAULT_TERMINAL_TIMESTAMP_FORMAT, ExistingFileBehavior, FileManagerUiSettings,
-    InternalEditorDisplay, RecordingMode, RecordingRotationPolicy, SearchEngineConfig,
-    TerminalRightClickAction, TransferBrowserViewMode, WorkspaceId, WorkspaceRestoreManifest,
-    WorkspaceRestoreState, WorkspaceSessionState, WorkspaceUiState, default_panel_open_mode,
-    default_search_engines, normalize_panel_open_mode,
+    DEFAULT_TERMINAL_TIMESTAMP_FORMAT, ExistingFileBehavior, FileExplorerTypingMode,
+    FileManagerUiSettings, InternalEditorDisplay, RecordingMode, RecordingRotationPolicy,
+    SearchEngineConfig, TerminalRightClickAction, TransferBrowserViewMode, WorkspaceId,
+    WorkspaceRestoreManifest, WorkspaceRestoreState, WorkspaceSessionState, WorkspaceUiState,
+    default_panel_open_mode, default_search_engines, normalize_panel_open_mode,
 };
 
 fn write_x11_settings(value: &mut serde_json::Value, settings: &AppSettingsSummary) {
@@ -526,6 +526,11 @@ impl ConnectionStore {
                 &value,
                 &["ui", "file_explorer_view_mode"],
                 "list",
+            )),
+            ui_file_explorer_typing_mode: FileExplorerTypingMode::from_compat_value(&json_string(
+                &value,
+                &["ui", "file_explorer_typing_mode"],
+                "search",
             )),
             ui_file_explorer_auto_sync_cwd_connection_ids: json_string_vec(
                 &value,
@@ -1187,6 +1192,14 @@ impl ConnectionStore {
             &["ui", "file_explorer_view_mode"],
             settings
                 .ui_file_explorer_view_mode
+                .compat_value()
+                .to_string(),
+        );
+        set_nested_json_string(
+            &mut value,
+            &["ui", "file_explorer_typing_mode"],
+            settings
+                .ui_file_explorer_typing_mode
                 .compat_value()
                 .to_string(),
         );

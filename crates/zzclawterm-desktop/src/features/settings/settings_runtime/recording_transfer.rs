@@ -2,7 +2,9 @@ use super::general_interaction::SettingsSaveKind;
 use crate::features::shell::status::shell_status;
 use crate::features::{ZzClawTermApp, transfers::duplicate_policy_label};
 use gpui::Context;
-use zzclawterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
+use zzclawterm_core::{
+    ExistingFileBehavior, FileExplorerTypingMode, RecordingMode, RecordingRotationPolicy,
+};
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 
 impl ZzClawTermApp {
@@ -236,6 +238,20 @@ impl ZzClawTermApp {
     ) {
         self.settings.toggle_file_manager_auto_collapse();
         self.queue_settings_save(SettingsSaveKind::FileExplorer, cx);
+    }
+
+    pub(in crate::features) fn toggle_file_explorer_typing_mode(&mut self, cx: &mut Context<Self>) {
+        let mode = self.settings.toggle_file_explorer_typing_mode();
+        self.queue_settings_save(SettingsSaveKind::FileExplorer, cx);
+        self.shell.set_operation(match mode {
+            FileExplorerTypingMode::Search => {
+                shell_status!("runtimeStatus.fileExplorerTypingSearch", Ready)
+            }
+            FileExplorerTypingMode::Select => {
+                shell_status!("runtimeStatus.fileExplorerTypingSelect", Ready)
+            }
+        });
+        cx.notify();
     }
 
     pub(in crate::features) fn toggle_transfer_preserve_timestamps(

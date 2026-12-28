@@ -4635,6 +4635,8 @@
     "askSaveLocationDesc": "每次下载文件前弹出对话框选择保存位置。",
     "fileManagerAutoCollapse": "在文件管理器中收起文件侧栏",
     "fileManagerAutoCollapseDesc": "双栏文件管理器激活时临时隐藏文件侧栏。",
+    "fileExplorerTypingMode": "输入字母定位文件",
+    "fileExplorerTypingModeDesc": "按文件名开头定位并选中文件，不打开搜索框。",
     "authentication": "系统认证与加密",
     "autoCheckOnStartup": "启动时检查云端",
     "autoCheckOnStartupDesc": "应用启动时比较本地快照与云端最新同步快照。",
@@ -7583,6 +7585,8 @@
     "shellLocation": "%{shell} 位于 %{directory}"
   },
   "runtimeStatus": {
+    "fileExplorerTypingSearch": "文件浏览器输入将打开搜索",
+    "fileExplorerTypingSelect": "文件浏览器输入将定位文件",
     "remoteDesktopResourcesExhausted": "远程桌面资源耗尽",
     "authenticationFailed": "身份验证失败",
     "certificateRejected": "证书被拒绝",

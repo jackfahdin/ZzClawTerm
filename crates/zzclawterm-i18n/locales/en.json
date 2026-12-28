@@ -4635,6 +4635,8 @@
     "askSaveLocationDesc": "Ask where to save before each download.",
     "fileManagerAutoCollapse": "Collapse Files sidebar in File Manager",
     "fileManagerAutoCollapseDesc": "Temporarily hide the Files sidebar while the dual-pane manager is active.",
+    "fileExplorerTypingMode": "Type to select files",
+    "fileExplorerTypingModeDesc": "Select files by typing the beginning of their names without opening search.",
     "authentication": "Authentication",
     "autoCheckOnStartup": "Check Cloud on Startup",
     "autoCheckOnStartupDesc": "Compare local and latest cloud snapshots on startup.",
@@ -7583,6 +7585,8 @@
     "shellLocation": "%{shell} in %{directory}"
   },
   "runtimeStatus": {
+    "fileExplorerTypingSearch": "File explorer typing opens search",
+    "fileExplorerTypingSelect": "File explorer typing selects files",
     "remoteDesktopResourcesExhausted": "Remote desktop resources exhausted",
     "authenticationFailed": "Authentication failed",
     "certificateRejected": "Certificate rejected",
