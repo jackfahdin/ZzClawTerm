@@ -12,6 +12,7 @@ use crate::models::{
 use gpui::{Context, Window};
 use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
+use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileType};
 
 impl ZzClawTermApp {
@@ -203,26 +204,39 @@ impl ZzClawTermApp {
         }
     }
 
+    // The user may switch terminal tabs with a properties dialog open.
+    // Resolve both the operation and its result routing against the same source.
+    fn transfer_properties_source(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> Option<(String, FileBrowserService)> {
+        let session_id = self.transfer.properties_dialog()?.session_id.clone();
+        if let Some(id) = session_id
+            && let Ok(service) = self.file_browser_service_for_session(&id)
+        {
+            return Some((id, service));
+        }
+        self.transfer
+            .set_properties_error(t!("fileManager.sourceUnavailable").to_string());
+        cx.notify();
+        None
+    }
+
     pub(super) fn start_sftp_properties_load_job(
         &mut self,
         remote_path: RemoteFilePath,
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let service = match self.active_file_browser_service() {
-            Ok(service) => service,
-            Err(error) => {
-                self.shell.set_error(error.to_string());
-                cx.notify();
-                return;
-            }
+        let Some((session_id, service)) = self.transfer_properties_source(cx) else {
+            return;
         };
         let remote_display_path = remote_path.display_path.clone();
         let id = self.transfer.next_transfer_job_id("sftp-properties");
         self.transfer.enqueue_transfer_job(TransferJobState {
             source_type: None,
             id: id.clone(),
-            session_id: self.session.active_id_owned(),
+            session_id: Some(session_id),
             kind: TransferJobKind::LoadProperties {
                 remote_path: remote_display_path.clone(),
             },
@@ -401,20 +415,15 @@ impl ZzClawTermApp {
             self.start_file_manager_properties_job(target, Some(update), window, cx);
             return;
         }
-        let service = match self.active_file_browser_service() {
-            Ok(service) => service,
-            Err(error) => {
-                self.shell.set_error(error.to_string());
-                cx.notify();
-                return;
-            }
+        let Some((session_id, service)) = self.transfer_properties_source(cx) else {
+            return;
         };
         let remote_display_path = remote_path.display_path.clone();
         let id = self.transfer.next_transfer_job_id("sftp-update-properties");
         self.transfer.enqueue_transfer_job(TransferJobState {
             source_type: None,
             id: id.clone(),
-            session_id: self.session.active_id_owned(),
+            session_id: Some(session_id),
             kind: TransferJobKind::UpdateProperties {
                 remote_path: remote_display_path.clone(),
                 parent_path: parent_path.clone(),
