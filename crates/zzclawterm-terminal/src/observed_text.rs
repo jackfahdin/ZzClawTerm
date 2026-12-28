@@ -48,14 +48,53 @@ impl ObservedText {
 
 /// Plain visible ASCII: no escape byte and no control byte that the sink would
 /// drop or act on beyond the three it forwards.
+///
+/// Word-at-a-time so a multi-hundred-megabyte flood spends milliseconds here
+/// instead of the per-byte iterator it used to walk.
 fn is_plain_text(text: &str) -> bool {
-    text.bytes()
-        .all(|byte| matches!(byte, 0x20..=0x7e | b'\r' | b'\n' | b'\t'))
+    const ONES: u64 = 0x0101_0101_0101_0101;
+    const HIGH: u64 = 0x8080_8080_8080_8080;
+    let bytes = text.as_bytes();
+    let mut chunks = bytes.chunks_exact(8);
+    for chunk in &mut chunks {
+        let word = u64::from_le_bytes(chunk.try_into().expect("eight byte chunk"));
+        // Any byte with the high bit set is non-ASCII.
+        if word & HIGH != 0 {
+            return false;
+        }
+        if has_byte_below(word, 0x20) || has_zero_byte(word ^ (ONES * 0x7f)) {
+            for &byte in chunk {
+                if !matches!(byte, 0x20..=0x7e | b'\t' | b'\n' | b'\r') {
+                    return false;
+                }
+            }
+        }
+    }
+    chunks
+        .remainder()
+        .iter()
+        .all(|byte| matches!(byte, 0x20..=0x7e | b'\t' | b'\n' | b'\r'))
+}
+
+/// Whether any of the eight bytes in `word` is below `limit` (classic SWAR test).
+#[inline]
+fn has_byte_below(word: u64, limit: u8) -> bool {
+    const ONES: u64 = 0x0101_0101_0101_0101;
+    const HIGH: u64 = 0x8080_8080_8080_8080;
+    word.wrapping_sub(ONES * u64::from(limit)) & !word & HIGH != 0
+}
+
+/// Whether any of the eight bytes in `word` is zero.
+#[inline]
+fn has_zero_byte(word: u64) -> bool {
+    const ONES: u64 = 0x0101_0101_0101_0101;
+    const HIGH: u64 = 0x8080_8080_8080_8080;
+    word.wrapping_sub(ONES) & !word & HIGH != 0
 }
 
 #[cfg(test)]
 mod tests {
-    use super::ObservedText;
+    use super::{ObservedText, is_plain_text};
 
     #[test]
     fn split_control_sequences_hide_payloads_and_preserve_unicode_text() {
@@ -81,5 +120,14 @@ mod tests {
             parser.feed(part, |text| visible.push_str(text));
         }
         assert_eq!(visible, "one\r\ntwo\r\nthree");
+    }
+
+    #[test]
+    fn plain_text_classifier_handles_word_boundaries_and_controls() {
+        assert!(is_plain_text("12345678abcdefgh\r\n\t"));
+        assert!(!is_plain_text("1234567\x1b"));
+        assert!(!is_plain_text("1234567\u{7f}"));
+        assert!(!is_plain_text("1234567\u{80}"));
+        assert!(!is_plain_text("1234567\x08"));
     }
 }
