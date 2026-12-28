@@ -61,6 +61,11 @@ impl DesktopController {
 
     // Process state contains committed settings only, including during a live theme preview.
     pub(super) fn refresh_icon(&mut self, cx: &mut Context<Self>) {
+        // AppKit restores the bundled ICNS when the app exits. Keep the same
+        // artwork while running instead of installing a generated Dock icon.
+        if cfg!(target_os = "macos") {
+            return;
+        }
         let Some(state) = &self.process_state else {
             return;
         };
