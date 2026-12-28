@@ -54,6 +54,7 @@ mod window_state;
 
 use self::command_history::replace_command_history_in_txn;
 pub use self::config_backup::ConfigBackupInfo;
+pub(crate) use self::config_backup::read_snapshot_file;
 use self::config_backup::{
     copy_config_database, ensure_not_same_existing_file, ensure_parent_dir,
     validate_config_backup_source, write_portable_snapshot_file,

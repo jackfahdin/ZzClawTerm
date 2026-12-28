@@ -39,13 +39,15 @@ impl StoreBlockingClient {
 }
 
 fn verify_file(path: &Path, password: &str) -> Result<(), VerifiedBackupError> {
-    fs::OpenOptions::new()
+    let file = fs::OpenOptions::new()
         .read(true)
         .write(true)
         .open(path)
-        .and_then(|file| file.sync_all())
         .map_err(VerifiedBackupError::Sync)?;
-    let bytes = fs::read(path).map_err(VerifiedBackupError::Read)?;
+    file.sync_all().map_err(VerifiedBackupError::Sync)?;
+    // Verify the same file handle we flushed, even if the path is replaced.
+    let bytes = crate::storage::read_snapshot_file(file, path, || false)
+        .map_err(|error| VerifiedBackupError::Read(std::io::Error::other(error.to_string())))?;
     crate::decode_encrypted_raw_portable_snapshot(&bytes, password)
         .map_err(VerifiedBackupError::Decode)?;
     Ok(())

@@ -1,3 +1,5 @@
+use std::fs::File;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 use super::StorageError;
@@ -45,17 +47,63 @@ pub(super) fn write_portable_snapshot_file(
 }
 
 pub(super) fn validate_config_backup_source(path: &Path) -> Result<(), StorageError> {
-    if !path.exists() {
-        return Err(StorageError::ConfigBackupMissing {
-            path: path.to_path_buf(),
-        });
-    }
-    if !path.is_file() {
-        return Err(StorageError::ConfigBackupNotFile {
-            path: path.to_path_buf(),
-        });
+    match std::fs::metadata(path) {
+        Ok(metadata) if metadata.is_file() => {}
+        Ok(_) => return Err(StorageError::ConfigBackupNotFile { path: path.into() }),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return Err(StorageError::ConfigBackupMissing { path: path.into() });
+        }
+        Err(error) => return Err(StorageError::ConfigBackupRead(error)),
     }
     Ok(())
+}
+
+// Legacy snapshots can contain a 64 MiB database plus the encrypted envelope.
+// Native database copies use streaming I/O and are not snapshot payloads.
+const MAX_SNAPSHOT_BYTES: usize = 65 * 1024 * 1024;
+
+pub(super) fn read_snapshot(
+    path: &Path,
+    cancelled: impl Fn() -> bool,
+) -> Result<Vec<u8>, StorageError> {
+    validate_config_backup_source(path)?;
+    let file = File::open(path).map_err(StorageError::ConfigBackupRead)?;
+    read_snapshot_file(file, path, cancelled)
+}
+
+pub(crate) fn read_snapshot_file(
+    mut file: File,
+    path: &Path,
+    cancelled: impl Fn() -> bool,
+) -> Result<Vec<u8>, StorageError> {
+    let metadata = file.metadata().map_err(StorageError::ConfigBackupRead)?;
+    if !metadata.is_file() {
+        return Err(StorageError::ConfigBackupNotFile { path: path.into() });
+    }
+    let too_large = || StorageError::InvalidData("configuration backup exceeds 65 MiB".into());
+    if metadata.len() > MAX_SNAPSHOT_BYTES as u64 {
+        return Err(too_large());
+    }
+    let mut data = Vec::with_capacity(metadata.len() as usize);
+    let mut chunk = [0u8; 64 * 1024];
+    loop {
+        if cancelled() {
+            return Err(StorageError::ConfigBackupRead(
+                io::ErrorKind::Interrupted.into(),
+            ));
+        }
+        let count = file
+            .read(&mut chunk)
+            .map_err(StorageError::ConfigBackupRead)?;
+        if count == 0 {
+            return Ok(data);
+        }
+        // A file can grow between the metadata check and the last read.
+        if count > MAX_SNAPSHOT_BYTES - data.len() {
+            return Err(too_large());
+        }
+        data.extend_from_slice(&chunk[..count]);
+    }
 }
 
 pub(super) fn ensure_not_same_existing_file(left: &Path, right: &Path) -> Result<(), StorageError> {

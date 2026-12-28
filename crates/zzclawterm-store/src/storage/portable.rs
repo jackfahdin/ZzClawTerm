@@ -4,8 +4,8 @@
 //! encrypted envelope and the merge rules for imported settings are
 //! unchanged; this only moves the code.
 
+use super::config_backup::read_snapshot;
 use std::collections::BTreeMap;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
@@ -48,9 +48,6 @@ use zzclawterm_core::{
     validate_ssh_agent_forwarding_config,
 };
 
-// Allow the full 64 MiB legacy redb payload plus its encrypted envelope.
-const MAX_BACKUP_BYTES: u64 = 65 * 1024 * 1024;
-
 /// The authenticated snapshot and its password travel together. The path is
 /// only for reporting; applying a confirmed backup never reopens it.
 pub struct PreparedPortableImport {
@@ -66,35 +63,7 @@ impl PreparedPortableImport {
         password: zzclawterm_core::SecretString,
         cancelled: impl Fn() -> bool,
     ) -> Result<Self, StorageError> {
-        validate_config_backup_source(&path)?;
-        let mut file = std::fs::File::open(&path).map_err(StorageError::ConfigBackupRead)?;
-        let metadata = file.metadata().map_err(StorageError::ConfigBackupRead)?;
-        if !metadata.is_file() {
-            return Err(StorageError::ConfigBackupNotFile { path });
-        }
-        let too_large = || StorageError::InvalidData("encrypted backup exceeds 65 MiB".into());
-        if metadata.len() > MAX_BACKUP_BYTES {
-            return Err(too_large());
-        }
-        let mut bytes = Vec::with_capacity(metadata.len() as usize);
-        let mut chunk = [0; 64 * 1024];
-        loop {
-            if cancelled() {
-                return Err(StorageError::ConfigBackupRead(
-                    std::io::ErrorKind::Interrupted.into(),
-                ));
-            }
-            let n = file
-                .read(&mut chunk)
-                .map_err(StorageError::ConfigBackupRead)?;
-            if n == 0 {
-                break;
-            }
-            if bytes.len() + n > MAX_BACKUP_BYTES as usize {
-                return Err(too_large());
-            }
-            bytes.extend_from_slice(&chunk[..n]);
-        }
+        let bytes = read_snapshot(&path, cancelled)?;
         let snapshot = decode_encrypted_raw_portable_snapshot(&bytes, password.expose_secret())?;
         Ok(Self {
             path,
@@ -347,17 +316,7 @@ impl ConnectionStore {
     ) -> Result<ConfigBackupInfo, StorageError> {
         let config_dir = config_dir.as_ref();
         let input_path = input_path.as_ref().to_path_buf();
-        validate_config_backup_source(&input_path)?;
-        std::fs::create_dir_all(config_dir).map_err(|source| StorageError::CreateDir {
-            path: config_dir.to_path_buf(),
-            source,
-        })?;
-        let bytes =
-            std::fs::read(&input_path).map_err(|source| StorageError::ConfigBackupCopy {
-                from: input_path.clone(),
-                to: config_dir.join(DATABASE_FILE),
-                source,
-            })?;
+        let bytes = read_snapshot(&input_path, || false)?;
         let snapshot = decode_raw_portable_snapshot(&bytes)?;
 
         let database_path = config_dir.join(DATABASE_FILE);

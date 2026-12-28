@@ -1300,6 +1300,12 @@ fn prepared_import_rejects_non_files_oversize_cancelled_and_corrupt_sources() {
         Err(StorageError::InvalidData(_))
     ));
     drop(file);
+    let target = dir.join("not-created");
+    assert!(matches!(
+        ConnectionStore::import_portable_snapshot(&target, None, &path),
+        Err(StorageError::InvalidData(_))
+    ));
+    assert!(!target.exists());
     std::fs::write(&path, b"not a backup").unwrap();
     assert!(matches!(
         read(path.clone(), true),
