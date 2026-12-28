@@ -247,21 +247,6 @@ impl ZzClawTermApp {
                         0o1000,
                     )),
             )
-            .child(
-                div()
-                    .mt_1()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .text_xs()
-                    .text_color(rgb(palette.text_muted))
-                    .child(t!("fileExplorer.octal"))
-                    .child(
-                        div()
-                            .text_color(rgb(palette.text))
-                            .child(format_permissions_octal(mode)),
-                    ),
-            )
     }
 
     fn toggle_transfer_permission_bit(

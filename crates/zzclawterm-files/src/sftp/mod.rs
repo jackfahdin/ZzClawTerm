@@ -54,6 +54,7 @@ pub use contracts::{
     SftpUploadDestinationExists, SftpWriteTextResult,
 };
 mod remote_metadata;
+pub use remote_metadata::format_permission_bits;
 use remote_metadata::{
     attrs_to_sftp_file_type, ensure_remote_text_bytes, ensure_safe_remote_delete_target,
     format_sftp_permissions, remote_file_name, remote_file_path_bytes, rename_target_path_bytes,

@@ -9,7 +9,7 @@ use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
 use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::sftp::{SftpFileProperties, SftpFileType, SftpIdentityKind};
-use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable};
+use zzclawterm_ui::ZzClawCheckbox;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn transfer_properties_dialog_content(
@@ -67,6 +67,20 @@ impl ZzClawTermApp {
                 TextInputSetup::placeholder("0644"),
                 cx,
             )
+            .trailing(
+                div()
+                    .flex_none()
+                    .px_1p5()
+                    .py_0p5()
+                    .rounded(px(4.))
+                    .bg(rgb(palette.surface_elevated))
+                    .text_xs()
+                    .text_color(rgb(palette.text_muted))
+                    .debug_selector(|| "transfer-properties-mode-symbolic".into())
+                    .child(zzclawterm_files::sftp::format_permission_bits(
+                        property_mode,
+                    )),
+            )
             .into_any_element();
         let symlink = properties
             .as_ref()
@@ -83,11 +97,8 @@ impl ZzClawTermApp {
 
         div()
             .id("transfer-properties-dialog-content")
-            .max_h(px(560.))
-            // This inner viewport also clips the controls' outside focus rings.
-            .p(px(3.))
-            .pr(px(14.))
-            .overflow_y_scrollbar()
+            .w_full()
+            .min_w_0()
             .when_some(properties, |this, properties| {
                 this.child(properties_summary(palette, &state, &properties, location))
                     .when(symlink && (!manager_properties || editable), |this| {

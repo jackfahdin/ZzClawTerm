@@ -87,6 +87,17 @@ pub(super) fn format_sftp_permissions(file_type: SftpFileType, mode: u32) -> Str
         SftpFileType::Symlink => 'l',
         _ => '-',
     });
+    append_permission_bits(&mut output, mode);
+    output
+}
+
+pub fn format_permission_bits(mode: u32) -> String {
+    let mut output = String::with_capacity(9);
+    append_permission_bits(&mut output, mode);
+    output
+}
+
+fn append_permission_bits(output: &mut String, mode: u32) {
     for (index, shift) in [6, 3, 0].into_iter().enumerate() {
         let bits = (mode >> shift) & 0o7;
         output.push(if bits & 0o4 != 0 { 'r' } else { '-' });
@@ -106,7 +117,6 @@ pub(super) fn format_sftp_permissions(file_type: SftpFileType, mode: u32) -> Str
             (_, false, false) => '-',
         });
     }
-    output
 }
 
 pub(super) fn ensure_remote_text_bytes(bytes: &[u8], max_bytes: u64) -> anyhow::Result<()> {
@@ -325,6 +335,13 @@ fn shell_quote(value: &str) -> String {
 mod tests {
     use super::{CATALOG_MAX_BYTES, CATALOG_MAX_ENTRIES, parse_identity_catalog};
     use std::fmt::Write as _;
+
+    #[test]
+    fn permission_preview_includes_special_bits_and_execute_flags() {
+        assert_eq!(super::format_permission_bits(0o644), "rw-r--r--");
+        assert_eq!(super::format_permission_bits(0o7644), "rwSr-Sr-T");
+        assert_eq!(super::format_permission_bits(0o7755), "rwsr-sr-t");
+    }
 
     #[test]
     fn catalog_rejects_malformed_rows_and_keeps_first_name_per_id() {
