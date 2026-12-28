@@ -39,6 +39,12 @@ impl ZzClawTermApp {
         let session = self.tab_action_session_capability(session_id)?;
         let is_busy = self.session.session_is_busy(session_id);
         let is_disconnected = self.session.is_disconnected(session_id);
+        let pending = self.session.start_reconnect_is_pending(session_id)
+            || self.remote_desktop.start_is_pending(session_id);
+        let rdp_actions = self
+            .workspace_title_tabs_integrated()
+            .then(|| self.rdp_session_actions(session_id, pending))
+            .flatten();
         let group = self.shell.terminal_group_for_tab(tab_root_id);
         let strip = self.session_strip_tabs(&group);
         let tab_index = strip.iter().position(|tab| {
@@ -67,6 +73,9 @@ impl ZzClawTermApp {
             tab_count: strip.len(),
             tab_index,
             has_interrupted_sessions: self.has_interrupted_sessions(),
+            rdp_fullscreen: rdp_actions.map(|actions| actions.fullscreen).flatten(),
+            rdp_refit: rdp_actions.map(|actions| actions.refit).flatten(),
+            rdp_fullscreen_active: rdp_actions.is_some_and(|actions| actions.fullscreen_active),
         });
         policy.availability.android_screen &= self
             .android_config_for_session(session_id)
@@ -109,6 +118,12 @@ impl ZzClawTermApp {
             self.session.dialog_close_tab_actions();
             return div().into_any_element();
         }
+        let pending = self.session.start_reconnect_is_pending(&session_id)
+            || self.remote_desktop.start_is_pending(&session_id);
+        let rdp_actions = self
+            .workspace_title_tabs_integrated()
+            .then(|| self.rdp_session_actions(&session_id, pending))
+            .flatten();
         let Some(policy) = self.tab_action_policy_for(&session_id, &tab_root_id) else {
             self.session.dialog_close_tab_actions();
             return div().into_any_element();
@@ -148,6 +163,7 @@ impl ZzClawTermApp {
                 active_color,
                 locked,
                 policy,
+                rdp_fullscreen_active: rdp_actions.is_some_and(|actions| actions.fullscreen_active),
                 visible_for_ai,
                 buffer_for_ai,
             },

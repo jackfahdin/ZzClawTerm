@@ -19,6 +19,14 @@ pub(super) struct ToolbarCapabilities {
     pub refit: Option<bool>,
 }
 
+/// RDP 专属动作，在标题栏工具栏和标签菜单中共享。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::features) struct RdpSessionActions {
+    pub fullscreen: Option<bool>,
+    pub fullscreen_active: bool,
+    pub refit: Option<bool>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::features) struct SessionToolbarContext {
     pub(super) session_id: Option<String>,

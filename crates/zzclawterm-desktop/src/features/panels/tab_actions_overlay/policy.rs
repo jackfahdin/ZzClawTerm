@@ -60,6 +60,8 @@ pub(in crate::features) struct TabActionSupport {
     pub android_screen: bool,
     pub split: bool,
     pub session_info: bool,
+    pub rdp_fullscreen: bool,
+    pub rdp_refit: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -75,6 +77,8 @@ pub(in crate::features) struct TabActionAvailability {
     pub close_inactive: bool,
     pub close_right: bool,
     pub close_interrupted: bool,
+    pub rdp_fullscreen: bool,
+    pub rdp_refit: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,6 +100,9 @@ pub(in crate::features) struct TabActionPolicyInput {
     pub tab_count: usize,
     pub tab_index: Option<usize>,
     pub has_interrupted_sessions: bool,
+    pub rdp_fullscreen: Option<bool>,
+    pub rdp_refit: Option<bool>,
+    pub rdp_fullscreen_active: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -135,6 +142,8 @@ impl TabActionPolicy {
                     TabSessionCapability::AdbView | TabSessionCapability::MtpFiles
                 ),
             session_info: input.has_source_connection,
+            rdp_fullscreen: input.rdp_fullscreen.is_some(),
+            rdp_refit: input.rdp_refit.is_some(),
         };
         let availability = TabActionAvailability {
             // GPUI duplicate/split can recreate a disconnected terminal from its retained
@@ -160,6 +169,8 @@ impl TabActionPolicy {
                 .tab_index
                 .is_some_and(|index| index + 1 < input.tab_count),
             close_interrupted: input.has_interrupted_sessions,
+            rdp_fullscreen: input.rdp_fullscreen == Some(true),
+            rdp_refit: input.rdp_refit == Some(true),
         };
         Self {
             support,
@@ -214,6 +225,9 @@ mod tests {
             tab_count: 1,
             tab_index: Some(0),
             has_interrupted_sessions: false,
+            rdp_fullscreen: None,
+            rdp_refit: None,
+            rdp_fullscreen_active: false,
         }
     }
 
@@ -237,6 +251,24 @@ mod tests {
                 .availability
                 .close_interrupted
         );
+    }
+
+    #[test]
+    fn rdp_actions_follow_readiness_and_visibility() {
+        let mut input = input(TabSessionCapability::Rdp);
+        input.rdp_fullscreen = Some(false);
+        input.rdp_refit = Some(false);
+        let unavailable = TabActionPolicy::from_input(input);
+        assert!(unavailable.support.rdp_fullscreen);
+        assert!(unavailable.support.rdp_refit);
+        assert!(!unavailable.availability.rdp_fullscreen);
+        assert!(!unavailable.availability.rdp_refit);
+
+        input.rdp_fullscreen = Some(true);
+        input.rdp_refit = Some(true);
+        let available = TabActionPolicy::from_input(input);
+        assert!(available.availability.rdp_fullscreen);
+        assert!(available.availability.rdp_refit);
     }
 
     #[test]
