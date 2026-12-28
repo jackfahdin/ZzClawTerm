@@ -4,7 +4,7 @@ use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::{
     Arc,
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicUsize, Ordering},
 };
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -23,6 +23,28 @@ const CONNECT_DEADLINE: Duration = Duration::from_secs(3);
 pub(crate) const RESTART_HANDOFF_DEADLINE: Duration = Duration::from_secs(60);
 const IO_TIMEOUT: Duration = Duration::from_secs(1);
 const RETRY_DELAY: Duration = Duration::from_millis(40);
+const MAX_ACTIVATION_CONNECTIONS: usize = 32;
+
+/// A slot follows the worker closure, so it is returned even if thread
+/// creation fails or the frame handler unwinds.
+struct ActivationSlot(Arc<AtomicUsize>);
+
+impl ActivationSlot {
+    fn acquire(active: &Arc<AtomicUsize>) -> Option<Self> {
+        active
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
+                (count < MAX_ACTIVATION_CONNECTIONS).then_some(count + 1)
+            })
+            .ok()?;
+        Some(Self(Arc::clone(active)))
+    }
+}
+
+impl Drop for ActivationSlot {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
+}
 
 pub(crate) enum SingleInstanceOutcome {
     Owner(SingleInstanceOwner),
@@ -206,6 +228,7 @@ fn run_listener(
     stop: Arc<AtomicBool>,
     owns_channel: bool,
 ) {
+    let active = Arc::new(AtomicUsize::new(0));
     let mut events = mio::Events::with_capacity(2);
     while !stop.load(Ordering::Acquire) {
         match poll.poll(&mut events, None) {
@@ -220,8 +243,20 @@ fn run_listener(
         while !stop.load(Ordering::Acquire) {
             match listener.accept() {
                 Ok((stream, _)) => {
+                    // Keep draining edge-triggered readiness even at capacity.
+                    let Some(slot) = ActivationSlot::acquire(&active) else {
+                        continue;
+                    };
                     let sender = activation_tx.clone();
-                    thread::spawn(move || handle_connection(stream.into(), auth_token, sender));
+                    if let Err(error) = thread::Builder::new()
+                        .name("zzclawterm-activation-client".into())
+                        .spawn(move || {
+                            let _slot = slot;
+                            handle_connection(stream.into(), auth_token, sender);
+                        })
+                    {
+                        tracing::warn!(%error, "cannot start activation handler");
+                    }
                 }
                 Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
                 Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
@@ -240,8 +275,11 @@ fn handle_connection(mut stream: TcpStream, auth_token: [u8; 16], activation_tx:
     if stream.set_nonblocking(false).is_err() {
         return;
     }
-    let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
-    let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
+    if stream.set_read_timeout(Some(IO_TIMEOUT)).is_err()
+        || stream.set_write_timeout(Some(IO_TIMEOUT)).is_err()
+    {
+        return;
+    }
     let mut frame = Vec::new();
     let read_result = (&mut stream)
         .take((MAX_ACTIVATION_FRAME_BYTES + 1) as u64)
@@ -407,6 +445,21 @@ mod tests {
         ActivationEndpoint, SingleInstanceOutcome, acquire, forward_activation, handle_connection,
         read_endpoint, wait_for_previous_instance,
     };
+
+    #[test]
+    fn activation_capacity_returns_when_a_pending_worker_is_dropped() {
+        use super::{ActivationSlot, MAX_ACTIVATION_CONNECTIONS};
+        let active = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let slots: Vec<_> = (0..MAX_ACTIVATION_CONNECTIONS)
+            .map(|_| ActivationSlot::acquire(&active).unwrap())
+            .collect();
+        assert!(ActivationSlot::acquire(&active).is_none());
+        drop(slots);
+        let reserved = ActivationSlot::acquire(&active).unwrap();
+        let unspawned_worker = move || drop(reserved);
+        drop(unspawned_worker);
+        assert_eq!(active.load(std::sync::atomic::Ordering::Relaxed), 0);
+    }
 
     fn request(id: u8) -> ActivationRequest {
         ActivationRequest {
