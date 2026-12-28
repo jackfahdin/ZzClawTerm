@@ -561,22 +561,42 @@ fn normalize_keyword_highlight_color(value: &str) -> String {
 }
 
 fn read_keyword_highlight_import_text(path: &std::path::Path) -> Result<String, String> {
-    let metadata = std::fs::metadata(path).map_err(|error| error.to_string())?;
-    if metadata.len() > MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES {
+    use std::io::Read as _;
+    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    let mut bytes = Vec::new();
+    file.take(MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES {
         return Err(rust_i18n::t!(
             "runtimeStatus.importFileTooLarge",
-            bytes = metadata.len(),
+            bytes = bytes.len(),
             limit = MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES
         )
         .into_owned());
     }
-    std::fs::read_to_string(path).map_err(|error| error.to_string())
+    String::from_utf8(bytes).map_err(|error| error.to_string())
 }
 
 #[cfg(test)]
 mod tests {
     use super::{normalize_keyword_highlight_color, parse_keyword_highlight_text_input_id};
     use crate::models::KeywordHighlightEditorField;
+
+    #[test]
+    fn import_accepts_the_exact_byte_limit_but_not_one_more() {
+        let temp = tempfile::NamedTempFile::new().unwrap();
+        let limit = super::MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES;
+        temp.as_file().set_len(limit).unwrap();
+        assert_eq!(
+            super::read_keyword_highlight_import_text(temp.path())
+                .unwrap()
+                .len() as u64,
+            limit
+        );
+        temp.as_file().set_len(limit + 1).unwrap();
+        assert!(super::read_keyword_highlight_import_text(temp.path()).is_err());
+    }
 
     #[test]
     fn parses_keyword_highlight_rule_ids_containing_dots() {
