@@ -4235,7 +4235,7 @@
     "importWizardResultIgnored": "Descartado",
     "importWizardResultFailed": "Falhou",
     "importWizardResultSummary": "%{written} gravados, %{ignored} descartados, %{failed} falharam",
-    "importWizardBackupHandoff": "Um backup .nya é um snapshot do app inteiro: ele abre em Configurações › Dados em vez de mesclar sessões.",
+    "importWizardBackupHandoff": "Um backup .zz é um snapshot do app inteiro: ele abre em Configurações › Dados em vez de mesclar sessões.",
     "importWizardBrowse": "Procurar",
     "importWizardBulkCaption": "Ações em lote",
     "importWizardStatusHint": "Clique duas vezes em um status para redefinir aquela linha",

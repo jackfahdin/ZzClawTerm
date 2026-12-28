@@ -4235,7 +4235,7 @@
     "importWizardResultIgnored": "Ignored",
     "importWizardResultFailed": "Failed",
     "importWizardResultSummary": "%{written} written, %{ignored} ignored, %{failed} failed",
-    "importWizardBackupHandoff": "A .nya backup is a whole-app snapshot: it opens Settings › Data to restore instead of merging sessions.",
+    "importWizardBackupHandoff": "A .zz backup is a whole-app snapshot: it opens Settings › Data to restore instead of merging sessions.",
     "importWizardBrowse": "Browse",
     "importWizardBulkCaption": "Bulk actions",
     "importWizardStatusHint": "Double-click a status to re-decide that row",

@@ -4235,7 +4235,7 @@
     "importWizardResultIgnored": "무시됨",
     "importWizardResultFailed": "실패",
     "importWizardResultSummary": "기록 %{written}, 무시 %{ignored}, 실패 %{failed}",
-    "importWizardBackupHandoff": ".nya 백업은 앱 전체 스냅샷이라 세션 병합 대신 설정 › 데이터에서 복원합니다.",
+    "importWizardBackupHandoff": ".zz 백업은 앱 전체 스냅샷이라 세션 병합 대신 설정 › 데이터에서 복원합니다.",
     "importWizardBrowse": "찾아보기",
     "importWizardBulkCaption": "일괄 처리",
     "importWizardStatusHint": "상태를 두 번 클릭하면 해당 행만 결정을 바꿉니다",

@@ -4235,7 +4235,7 @@
     "importWizardResultIgnored": "已忽略",
     "importWizardResultFailed": "失败",
     "importWizardResultSummary": "已写入 %{written}，已忽略 %{ignored}，失败 %{failed}",
-    "importWizardBackupHandoff": ".nya 备份是整机快照，会转到“设置 › 数据”恢复，而不是合并会话。",
+    "importWizardBackupHandoff": ".zz 备份是整机快照，会转到“设置 › 数据”恢复，而不是合并会话。",
     "importWizardBrowse": "浏览",
     "importWizardBulkCaption": "批量处理",
     "importWizardStatusHint": "双击状态列可单独改判该行",
