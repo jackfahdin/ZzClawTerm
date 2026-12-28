@@ -53,6 +53,10 @@ class DiagnosticSourceTests(unittest.TestCase):
             self.assertEqual(element.count("Stage::TerminalShaped);"), 3)
             main = (source / "crates/zzclawterm-app/src/main.rs").read_text(encoding="utf-8")
             self.assertLess(main.index("run_self_test_if_requested"), main.index("AppRuntime::resolve"))
+            report = (source / "crates/zzclawterm-app/src/crash_report.rs").read_text(encoding="utf-8")
+            self.assertIn("Thread-Name: <redacted>", report)
+            self.assertLess(report.index("redacted string panic payload"), report.index("diagnostic_probe::write_snapshot"))
+            self.assertLess(report.index("diagnostic_probe::write_snapshot"), report.index("Backtrace:"))
             # Unknown revisions and accidental double application fail closed.
             with self.assertRaises(ValueError):
                 diagnostic_source.apply_overlay(source)

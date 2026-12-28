@@ -93,19 +93,21 @@ fn main() {
             ] {
                 assert!(report.contains(field), "missing {field}: {scenario}");
             }
+            assert!(report.contains("Thread-Name: <redacted>"));
+            assert!(report.contains("Backtrace:\n"), "backtrace: {scenario}");
+            assert!(!report.contains("disabled backtrace"));
+            assert!(!report.contains("panic-worker-"));
+            assert!(!report.contains("panic fixture"));
+            assert!(!report.contains("quota fixture"));
+            if scenario != "non-string" {
+                assert!(report.contains("Message: <redacted string panic payload;"));
+            }
             if scenario == "long" {
-                assert!(report.ends_with("\n[report truncated]\n"));
-                assert!(report.contains("猫🐈"));
-            } else {
-                assert!(report.contains("Backtrace:\n"), "backtrace: {scenario}");
-                assert!(!report.contains("disabled backtrace"));
+                assert!(report.contains("700000 bytes>"));
+                assert!(!report.contains("猫🐈"));
             }
             if scenario == "uncaught" {
-                assert!(report.contains("uncaught main panic fixture"));
                 assert!(report.contains("panic_report.rs:"));
-            }
-            if matches!(scenario, "background" | "concurrent") {
-                assert!(report.contains("Thread-Name: panic-worker-"));
             }
             if scenario == "non-string" {
                 assert!(report.contains("<non-string panic payload>"));

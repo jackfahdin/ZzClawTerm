@@ -1,7 +1,8 @@
 //! Best-effort local Rust panic events, independent of GPUI and tracing.
 //!
-//! Messages and thread names are intentionally saved verbatim. Reports are not
-//! included in diagnostic exports and do not establish that the process crashed.
+//! Thread names and panic payloads may contain paths, command text, and
+//! other user data. Keep only their diagnostic metadata. These reports are
+//! local and are not part of ordinary diagnostic exports.
 
 use std::backtrace::Backtrace;
 use std::cmp::Reverse;
@@ -90,19 +91,20 @@ fn write_report_body<W: Write>(
     } else {
         writeln!(writer, "Location: <unknown>")?;
     }
-    writeln!(
-        writer,
-        "Thread-Name: {}",
-        thread.name().unwrap_or("<unnamed>")
-    )?;
-    let message = if let Some(message) = info.payload().downcast_ref::<&str>() {
-        message
-    } else if let Some(message) = info.payload().downcast_ref::<String>() {
-        message.as_str()
-    } else {
-        "<non-string panic payload>"
-    };
-    writeln!(writer, "\nMessage:\n{message}\n\nBacktrace:")?;
+    writeln!(writer, "Thread-Name: <redacted>")?;
+    let message_len = info
+        .payload()
+        .downcast_ref::<&str>()
+        .map(|s| s.len())
+        .or_else(|| info.payload().downcast_ref::<String>().map(String::len));
+    match message_len {
+        Some(bytes) => writeln!(
+            writer,
+            "\nMessage: <redacted string panic payload; {bytes} bytes>"
+        )?,
+        None => writeln!(writer, "\nMessage: <non-string panic payload>")?,
+    }
+    writeln!(writer, "\nBacktrace:")?;
     // Basic information has already reached the file before symbol resolution.
     write!(writer, "{}", Backtrace::force_capture())
 }

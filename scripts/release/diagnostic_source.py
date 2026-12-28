@@ -53,11 +53,20 @@ def apply_overlay(source: Path) -> list[str]:
             '    writeln!(writer, "Version: {}", env!("CARGO_PKG_VERSION"))?;',
             '    writeln!(writer, "Version: {}", env!("CARGO_PKG_VERSION"))?;\n'
             "    crate::diagnostic_build::write_metadata(writer)?;")
-    replace("crates/zzclawterm-app/src/crash_report.rs",
-            '    writeln!(writer, "\\nMessage:\\n{message}\\n\\nBacktrace:")?;',
-            '    writeln!(writer, "\\nMessage:\\n{message}")?;\n'
-            "    zzclawterm_core::diagnostic_probe::write_snapshot(writer)?;\n"
-            '    writeln!(writer, "\\nBacktrace:")?;')
+    # Diagnostic builds can target a release predating payload redaction.
+    # Only instrument a known report layout, never ambiguously matched code.
+    report = "crates/zzclawterm-app/src/crash_report.rs"
+    backtrace = '    writeln!(writer, "\\nBacktrace:")?;'
+    legacy = '    writeln!(writer, "\\nMessage:\\n{message}\\n\\nBacktrace:")?;'
+    text = read(report)
+    if text.count(backtrace) + text.count(legacy) != 1:
+        raise ValueError(f"diagnostic overlay anchor changed: {report}")
+    snapshot = "    zzclawterm_core::diagnostic_probe::write_snapshot(writer)?;\n"
+    if backtrace in text:
+        replace(report, backtrace, snapshot + backtrace)
+    else:
+        replace(report, legacy, '    writeln!(writer, "\\nMessage:\\n{message}")?;\n'
+                + snapshot + backtrace)
 
     editor = "crates/zzclawterm-desktop/src/features/connections/connection_runtime/editor.rs"
     enter(editor, "save_connection_editor", "SaveRequested")
