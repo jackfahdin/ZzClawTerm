@@ -198,7 +198,8 @@ fn derived_action(
 ) -> CredentialAction {
     let existing = candidate.existing.clone();
     match template {
-        CredentialAction::Create | CredentialAction::Skip => CredentialAction::Skip,
+        CredentialAction::Create => CredentialAction::Create,
+        CredentialAction::Skip => CredentialAction::Skip,
         CredentialAction::Reuse(_) => CredentialAction::Reuse(existing),
         CredentialAction::Merge(_) => CredentialAction::Merge(existing),
         CredentialAction::Replace(_) => CredentialAction::Replace(existing),
@@ -666,6 +667,12 @@ mod tests {
         assert_eq!(
             plan.entry(CredentialKind::Account, 2).expect("c").action,
             CredentialAction::Create
+        );
+        plan.set_all(CredentialAction::Create);
+        assert!(
+            plan.entries
+                .iter()
+                .all(|entry| entry.action == CredentialAction::Create)
         );
         plan.set_all(CredentialAction::Skip);
         assert_eq!(
