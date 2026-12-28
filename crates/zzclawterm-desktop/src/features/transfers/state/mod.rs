@@ -10,9 +10,11 @@ mod browser;
 mod clipboard;
 mod delete;
 mod privilege;
+mod property_picker;
 pub(in crate::features) use browser::{BrowserHistoryError, TransferSessionTransferBundle};
 pub(in crate::features) use clipboard::TransferFileClipboard;
 pub(super) use delete::TransferDeleteOutcome;
+pub(in crate::features) use property_picker::IdentityOptions;
 mod browser_logic;
 mod tree;
 pub(in crate::features) use tree::TransferTreePresentation;
@@ -241,6 +243,8 @@ struct TransferFileOpsState {
     new_symlink: Option<TransferNewSymlinkState>,
     properties: Option<TransferPropertiesState>,
     properties_target: Option<FileManagerPropertiesTarget>,
+    identity_picker: Option<property_picker::IdentityPicker>,
+    identity_request: u64,
     unknown_file: Option<TransferUnknownFileState>,
 }
 
@@ -1119,6 +1123,7 @@ impl TransferFeatureState {
     }
 
     pub(in crate::features) fn open_properties_dialog(&mut self, state: TransferPropertiesState) {
+        self.file_ops.identity_picker = None;
         self.file_ops.properties_target = None;
         self.file_ops.properties = Some(state);
     }
@@ -1131,11 +1136,20 @@ impl TransferFeatureState {
         &mut self,
         target: FileManagerPropertiesTarget,
     ) {
+        if self
+            .file_ops
+            .properties_target
+            .as_ref()
+            .is_none_or(|old| old.request_id != target.request_id)
+        {
+            self.file_ops.identity_picker = None;
+        }
         self.file_ops.properties_target = Some(target);
     }
 
     pub(in crate::features) fn close_properties_dialog(&mut self) {
         self.file_ops.properties = None;
+        self.file_ops.identity_picker = None;
         self.file_ops.properties_target = None;
     }
 
@@ -1158,6 +1172,9 @@ impl TransferFeatureState {
         let Some(state) = self.file_ops.properties.as_mut() else {
             return false;
         };
+        if let Some(picker) = &mut self.file_ops.identity_picker {
+            picker.on_input(field);
+        }
         match field {
             crate::models::TransferPropertiesField::SymlinkTarget => {
                 state.symlink_target_value = value
@@ -1209,6 +1226,7 @@ impl TransferFeatureState {
         let Some(state) = self.file_ops.properties.as_mut() else {
             return false;
         };
+        self.file_ops.identity_picker = None;
         state.saving = true;
         state.error = None;
         true
@@ -1673,6 +1691,8 @@ impl TransferFileOpsState {
             new_symlink: None,
             properties: None,
             properties_target: None,
+            identity_picker: None,
+            identity_request: 0,
             unknown_file: None,
         }
     }

@@ -8,7 +8,7 @@ use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
 use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
-use zzclawterm_files::sftp::{SftpFileProperties, SftpFileType};
+use zzclawterm_files::sftp::{SftpFileProperties, SftpFileType, SftpIdentityKind};
 use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable};
 
 impl ZzClawTermApp {
@@ -22,7 +22,7 @@ impl ZzClawTermApp {
         };
         let entry = state.entry.clone();
         let properties = state.properties.clone();
-        let loading = properties.is_none();
+        let loading = properties.is_none() && state.error.is_none();
         let manager_properties = self.transfer.properties_target().is_some();
         let location = self
             .transfer
@@ -46,22 +46,20 @@ impl ZzClawTermApp {
         let property_mode = parse_transfer_mode(&state.mode_value)
             .or(entry.permissions)
             .unwrap_or(0o644);
-        let owner_input = self
-            .text_input_box(
-                "transfer.properties.owner",
-                &state.owner_value,
-                TextInputSetup::placeholder(t!("fileExplorer.owner")),
-                cx,
-            )
-            .into_any_element();
-        let group_input = self
-            .text_input_box(
-                "transfer.properties.group",
-                &state.group_value,
-                TextInputSetup::placeholder(t!("fileExplorer.group")),
-                cx,
-            )
-            .into_any_element();
+        let owner_input = self.property_identity_input(
+            SftpIdentityKind::Owner,
+            &state.owner_value,
+            editable,
+            state.saving,
+            cx,
+        );
+        let group_input = self.property_identity_input(
+            SftpIdentityKind::Group,
+            &state.group_value,
+            editable,
+            state.saving,
+            cx,
+        );
         let mode_input = self
             .text_input_box(
                 "transfer.properties.mode",
@@ -88,6 +86,7 @@ impl ZzClawTermApp {
             .max_h(px(560.))
             // This inner viewport also clips the controls' outside focus rings.
             .p(px(3.))
+            .pr(px(14.))
             .overflow_y_scrollbar()
             .when_some(properties, |this, properties| {
                 this.child(properties_summary(palette, &state, &properties, location))
@@ -190,11 +189,11 @@ impl ZzClawTermApp {
                     div()
                         .mt_3()
                         .rounded_sm()
-                        .bg(rgb(0x351216))
+                        .bg(rgb(palette.surface_elevated))
                         .px_3()
                         .py_2()
                         .text_xs()
-                        .text_color(rgb(0xfca5a5))
+                        .text_color(rgb(palette.danger))
                         .child(error),
                 )
             })

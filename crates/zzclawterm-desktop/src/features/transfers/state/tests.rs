@@ -2583,3 +2583,60 @@ fn external_editor_saves_coalesce_into_one_followup_per_document() {
     assert!(transfer.begin_external_upload("document-a"));
     assert!(!transfer.finish_external_upload("document-a"));
 }
+
+#[test]
+fn property_picker_rejects_stale_results_and_preserves_manual_input_on_failure() {
+    use crate::features::transfers::IdentityOptions;
+    use crate::models::TransferPropertiesField;
+    use zzclawterm_files::sftp::{SftpIdentityKind, SftpRemoteIdentity};
+    let cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let mut transfer = transfer_state(&cx);
+    let dialog = TransferPropertiesState {
+        session_id: Some("s1".into()),
+        entry: file_entry("/a"),
+        properties: Some(file_properties("/a")),
+        mode_value: "0644".into(),
+        owner_value: "original".into(),
+        group_value: "staff".into(),
+        symlink_target_value: String::new(),
+        recursive: false,
+        saving: false,
+        error: None,
+    };
+    transfer.open_properties_dialog(dialog.clone());
+    let owner = SftpIdentityKind::Owner;
+    let group = SftpIdentityKind::Group;
+    let first = transfer.open_identity_picker(owner).unwrap();
+    let second = transfer.open_identity_picker(group).unwrap();
+    assert!(!transfer.complete_identity_picker(first, None));
+    assert!(!transfer.close_identity_picker(first));
+    assert!(transfer.set_properties_input(TransferPropertiesField::Group, "manual".into()));
+    assert!(transfer.complete_identity_picker(second, None));
+    assert!(matches!(
+        transfer.identity_options(group),
+        Some((_, true, IdentityOptions::Unavailable))
+    ));
+    assert_eq!(transfer.properties_dialog().unwrap().group_value, "manual");
+    let retry = transfer.open_identity_picker(group).unwrap();
+    transfer.close_properties_dialog();
+    transfer.open_properties_dialog(dialog);
+    let current = transfer.open_identity_picker(owner).unwrap();
+    assert!(!transfer.complete_identity_picker(retry, None));
+    let catalog = vec![SftpRemoteIdentity {
+        id: 501,
+        name: "123".into(),
+    }]
+    .into();
+    assert!(transfer.complete_identity_picker(current, Some(catalog)));
+    assert!(!transfer.select_property_identity(first, 501));
+    assert!(!transfer.select_property_identity(current, 502));
+    assert!(transfer.select_property_identity(current, 501));
+    assert!(transfer.identity_options(owner).is_none());
+    assert_eq!(transfer.properties_dialog().unwrap().owner_value, "501");
+    assert_eq!(transfer.properties_dialog().unwrap().group_value, "staff");
+    let final_request = transfer.open_identity_picker(group).unwrap();
+    assert!(transfer.begin_properties_save());
+    assert!(!transfer.complete_identity_picker(final_request, None));
+    assert!(transfer.open_identity_picker(owner).is_none());
+}

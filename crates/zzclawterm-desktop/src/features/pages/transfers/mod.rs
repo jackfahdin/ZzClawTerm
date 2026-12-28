@@ -22,6 +22,7 @@ pub(in crate::features) mod file_ops;
 mod flush;
 mod forms;
 mod helpers;
+mod identity_picker;
 mod menu_input;
 mod overlays;
 mod overlays_context;

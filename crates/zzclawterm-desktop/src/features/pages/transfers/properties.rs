@@ -356,7 +356,7 @@ impl ZzClawTermApp {
             Some(mode) => mode,
             None => {
                 self.transfer
-                    .set_properties_error("Mode must be a 3 or 4 digit octal value.".to_string());
+                    .set_properties_error(t!("fileExplorer.invalidMode").to_string());
                 cx.notify();
                 return false;
             }
@@ -365,7 +365,7 @@ impl ZzClawTermApp {
         let group = state.group_value.trim().to_string();
         if owner.is_empty() || group.is_empty() {
             self.transfer
-                .set_properties_error("Owner and group are required.".to_string());
+                .set_properties_error(t!("fileExplorer.ownerGroupRequired").to_string());
             cx.notify();
             return false;
         }
@@ -487,6 +487,9 @@ fn normalize_transfer_properties_input(field: TransferPropertiesField, text: &st
         text.to_string()
     }
 }
+
+#[cfg(test)]
+mod identity_tests;
 
 #[cfg(test)]
 mod tests {
