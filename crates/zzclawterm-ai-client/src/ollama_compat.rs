@@ -135,7 +135,9 @@ pub(super) async fn complete(
         metadata: Default::default(),
     };
     if tx.is_none() {
-        let raw: Value = response.json().await.map_err(http_error)?;
+        let body = super::client::read_provider_json(response).await?;
+        let raw: Value =
+            serde_json::from_slice(&body).map_err(|_| AiProviderError::new(Kind::Protocol))?;
         if !process_line(&mut completion, raw, None).await? {
             return Err(AiProviderError::new(Kind::Protocol));
         }
@@ -144,20 +146,23 @@ pub(super) async fn complete(
     let mut bytes = response.bytes_stream();
     let mut pending = Vec::new();
     while let Some(chunk) = bytes.next().await {
-        pending.extend_from_slice(&chunk.map_err(http_error)?);
-        if pending.len() > 4 * 1024 * 1024 {
-            return Err(AiProviderError::new(Kind::Protocol));
-        }
-        while let Some(end) = pending.iter().position(|byte| *byte == b'\n') {
-            let line: Vec<_> = pending.drain(..=end).collect();
-            if line.iter().all(u8::is_ascii_whitespace) {
+        let chunk = chunk.map_err(http_error)?;
+        for part in chunk.split_inclusive(|byte| *byte == b'\n') {
+            if part.len() > super::client::MAX_PROVIDER_JSON_BYTES - pending.len() {
+                return Err(AiProviderError::new(Kind::Protocol));
+            }
+            pending.extend_from_slice(part);
+            if !part.ends_with(b"\n") {
                 continue;
             }
-            let value: Value =
-                serde_json::from_slice(&line).map_err(|_| AiProviderError::new(Kind::Protocol))?;
-            if process_line(&mut completion, value, tx).await? {
-                return Ok(completion);
+            if !pending.iter().all(u8::is_ascii_whitespace) {
+                let value: Value = serde_json::from_slice(&pending)
+                    .map_err(|_| AiProviderError::new(Kind::Protocol))?;
+                if process_line(&mut completion, value, tx).await? {
+                    return Ok(completion);
+                }
             }
+            pending.clear();
         }
     }
     if !pending.is_empty() {

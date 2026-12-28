@@ -888,6 +888,63 @@ async fn old_account_snapshot_and_new_account_are_isolated() {
     assert!(new_wire.contains("new-fixture") && !new_wire.contains("old-fixture"));
 }
 
+fn model_size_server(body: Option<String>) -> (String, thread::JoinHandle<()>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        stream
+            .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+            .unwrap();
+        stream
+            .set_write_timeout(Some(std::time::Duration::from_secs(5)))
+            .unwrap();
+        read_http_request(&mut stream);
+        let header = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n";
+        if let Some(body) = body {
+            // EOF-delimited response: only counting decoded bytes can enforce the limit.
+            write!(stream, "{header}\r\n{body}").unwrap();
+        } else {
+            // No body. The header alone must be rejected as a protocol error.
+            write!(
+                stream,
+                "{header}Content-Length: {}\r\n\r\n",
+                super::client::MAX_PROVIDER_JSON_BYTES + 1
+            )
+            .unwrap();
+        }
+    });
+    (format!("http://{address}/v1"), server)
+}
+
+#[tokio::test]
+async fn discovery_rejects_oversized_provider_response() {
+    let (base, server) = model_size_server(None);
+    let config = settings(base, AiProviderApiProtocol::OpenaiCompatible);
+    let error = super::discover_provider_models(
+        &config,
+        &config.provider_credentials[0],
+        &CancellationToken::new(),
+    )
+    .await
+    .expect_err("oversized discovery response must fail closed");
+    assert_eq!(error.kind, AiProviderErrorKind::Protocol);
+    server.join().unwrap();
+}
+
+#[tokio::test]
+async fn ollama_rejects_an_oversized_otherwise_valid_completion() {
+    let response = json!({"model":"org::model","message":{"content":"x".repeat(super::client::MAX_PROVIDER_JSON_BYTES)},"done":true});
+    let (base, server) = model_size_server(Some(response.to_string()));
+    let mut config = settings(base, AiProviderApiProtocol::Ollama);
+    config.models[0].name = "org::model".into();
+    let req = request();
+    let session = AiProviderSession::new(config, &req).unwrap();
+    let result = complete_chat(&session, &req, &[], &CancellationToken::new()).await;
+    assert_eq!(result.err().unwrap().kind, AiProviderErrorKind::Protocol);
+    server.join().unwrap();
+}
+
 #[tokio::test]
 async fn ollama_compatibility_backend_preserves_literal_model_and_options() {
     let (base,server) = mock_server(json!({"model":"org::model","message":{"role":"assistant","content":"ok"},"done":true,"eval_count":3,"prompt_eval_count":2}).to_string(),"application/json");

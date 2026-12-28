@@ -16,6 +16,30 @@ use zzclawterm_core::ai::{
 
 use super::error::http_error;
 
+pub(super) const MAX_PROVIDER_JSON_BYTES: usize = 4 * 1024 * 1024;
+
+/// Limit the decoded body too: compressed and chunked responses may lack
+/// an accurate length header.
+pub(super) async fn read_provider_json(
+    mut response: reqwest::Response,
+) -> Result<Vec<u8>, AiProviderError> {
+    let invalid = || AiProviderError::new(AiProviderErrorKind::Protocol);
+    if response
+        .content_length()
+        .is_some_and(|length| length > MAX_PROVIDER_JSON_BYTES as u64)
+    {
+        return Err(invalid());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(http_error)? {
+        if chunk.len() > MAX_PROVIDER_JSON_BYTES - bytes.len() {
+            return Err(invalid());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
 /// A run owns this immutable snapshot, including its account and HTTP client.
 /// Editing settings cannot mutate an existing run or one of its continuations.
 pub struct AiProviderSession {

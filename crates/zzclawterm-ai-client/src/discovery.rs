@@ -10,6 +10,9 @@ use zzclawterm_core::ai::{
     AiReasoningEffort, AiSettings,
 };
 
+const MAX_DISCOVERED_MODEL_COUNT: usize = 100_000;
+const MAX_DISCOVERED_MODEL_NAME_BYTES: usize = 16 * 1024 * 1024;
+
 pub async fn discover_provider_models(
     settings: &AiSettings,
     credential: &AiProviderCredential,
@@ -41,6 +44,7 @@ async fn discover(
         .await
         .map_err(|_| AiProviderError::new(Kind::Connection))??;
     let mut names = Vec::new();
+    let mut name_bytes = 0usize;
     let mut cursor: Option<ProviderModelCursor> = None;
     let mut seen = std::collections::HashSet::new();
     for _ in 0..100 {
@@ -61,10 +65,19 @@ async fn discover(
                 None,
             ));
         }
-        let raw = response.text().await.map_err(http_error)?;
+        let raw = String::from_utf8(super::client::read_provider_json(response).await?)
+            .map_err(|_| AiProviderError::new(Kind::Protocol))?;
         let page = parse_provider_model_page(protocol, &raw)
             .map_err(|_| AiProviderError::new(Kind::Protocol))?;
-        names.extend(page.names);
+        for name in page.names {
+            name_bytes = name_bytes.saturating_add(name.len());
+            if names.len() >= MAX_DISCOVERED_MODEL_COUNT
+                || name_bytes > MAX_DISCOVERED_MODEL_NAME_BYTES
+            {
+                return Err(AiProviderError::new(Kind::Protocol));
+            }
+            names.push(name);
+        }
         cursor = page.next_cursor;
         if cursor.is_none() {
             break;
