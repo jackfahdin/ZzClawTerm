@@ -1,5 +1,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
+use zzclawterm_core::WindtermImportReport;
+use zzclawterm_core::session_import::mobaxterm::MobaXtermImportReport;
 
 use zzclawterm_core::{
     SavedPassword, SecretString, WindtermAccountAction, WindtermAccountDecision, WindtermPreview,
@@ -8,6 +10,12 @@ use zzclawterm_core::{
 use crate::models::ConnectionImportSource;
 
 use super::ConnectionFeatureState;
+
+/// Source-specific diagnostics carried alongside a prepared import.
+pub(in crate::features) enum ConnectionImportSourceReport {
+    Windterm(WindtermImportReport),
+    Mobaxterm(MobaXtermImportReport),
+}
 
 #[derive(Default)]
 enum ImportPhase {

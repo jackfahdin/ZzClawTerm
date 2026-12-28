@@ -45,6 +45,7 @@ mod editor_logic;
 // Re-exported for the editor runtime, which switches kinds on the app side.
 pub(super) use self::editor_logic::{adopt_serial_device_name, drop_device_name};
 pub(in crate::features) mod import;
+pub(in crate::features) mod import_wizard;
 mod list_logic;
 pub(in crate::features) mod list_model;
 mod network_logic;
