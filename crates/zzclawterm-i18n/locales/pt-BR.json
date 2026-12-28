@@ -2700,8 +2700,10 @@
     "historyUnavailable": "Entrada do histórico de pastas indisponível"
   },
   "lockScreen": {
-    "message": "Bloqueado por inatividade",
-    "passwordPlaceholder": "Desbloquear senha",
+    "manualMessage": "Área de trabalho bloqueada. As sessões continuam em segundo plano.",
+    "message": "Bloqueado por inatividade. As sessões continuam em segundo plano.",
+    "passwordPlaceholder": "Digite a senha mestra",
+    "startupMessage": "Bloqueado na inicialização. Desbloqueie para acessar a área de trabalho.",
     "title": "Bloqueado",
     "unlock": "Desbloquear",
     "unlocking": "Desbloqueando…",

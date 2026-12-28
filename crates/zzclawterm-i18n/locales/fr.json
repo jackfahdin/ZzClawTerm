@@ -2700,8 +2700,10 @@
     "historyUnavailable": "L’entrée de l’historique des dossiers est indisponible"
   },
   "lockScreen": {
-    "message": "Verrouillé pour cause d'inactivité",
-    "passwordPlaceholder": "Mot de passe de déverrouillage",
+    "manualMessage": "Espace de travail verrouillé. Les sessions restent actives.",
+    "message": "Verrouillage après inactivité. Les sessions restent actives.",
+    "passwordPlaceholder": "Saisissez le mot de passe principal",
+    "startupMessage": "Verrouillé au démarrage. Déverrouillez pour ouvrir l’espace de travail.",
     "title": "Verrouillé",
     "unlock": "Déverrouiller",
     "unlocking": "Déverrouillage…",

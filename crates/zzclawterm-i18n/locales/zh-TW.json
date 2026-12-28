@@ -2700,8 +2700,10 @@
     "historyUnavailable": "目錄歷史記錄不可用"
   },
   "lockScreen": {
-    "message": "由於長時間無操作，應用程式已自動鎖定",
-    "passwordPlaceholder": "請輸入解鎖密碼",
+    "manualMessage": "工作區已鎖定，背景工作階段仍在執行。",
+    "message": "因長時間未操作而自動鎖定，背景工作階段仍在執行。",
+    "passwordPlaceholder": "請輸入主密碼",
+    "startupMessage": "已啟用啟動鎖定，解鎖後即可進入工作區。",
     "title": "應用程式已鎖定",
     "unlock": "解鎖",
     "unlocking": "正在解鎖…",

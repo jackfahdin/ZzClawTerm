@@ -17,6 +17,7 @@ use zzclawterm_core::{OtpEntry, SavedCredential, SavedPassword, SecretString, Ss
 use zzclawterm_store::KnownHostEntry;
 use zzclawterm_ui::{ZzClawDialogHandle, ZzClawInputState};
 
+use crate::app_shell::idle_lock::ScreenLockReason;
 use crate::models::{
     SecurityAuthTab, SecurityCredentialEditorState, SecurityDropTarget, SecurityKeyEditorState,
     SecurityOtpEditorState, SecurityPasswordEditorState, SecurityUnlockAction,
@@ -192,7 +193,7 @@ enum ScreenLockStatus {
 /// secrets while the rest of the application remains usable.
 struct SecurityScreenLockState {
     locked: bool,
-    idle: bool,
+    reason: ScreenLockReason,
     restore_focus: Option<FocusHandle>,
     password_draft: SecretString,
     status: ScreenLockStatus,
@@ -267,7 +268,7 @@ impl SecurityFeatureState {
             },
             screen_lock: SecurityScreenLockState {
                 locked: false,
-                idle: false,
+                reason: ScreenLockReason::Manual,
                 restore_focus: None,
                 password_draft: SecretString::default(),
                 status: ScreenLockStatus::Notice(String::new()),
@@ -600,8 +601,13 @@ impl SecurityFeatureState {
         !matches!(self.screen_lock.status, ScreenLockStatus::Notice(_))
     }
 
+    pub(in crate::features) fn screen_lock_reason(&self) -> ScreenLockReason {
+        self.screen_lock.reason
+    }
+
+    #[cfg(test)]
     pub(in crate::features) fn screen_lock_is_idle(&self) -> bool {
-        self.screen_lock.idle
+        self.screen_lock_reason() == ScreenLockReason::Idle
     }
 
     pub(in crate::features) fn screen_lock_unlock_busy(&self) -> bool {
@@ -633,18 +639,27 @@ impl SecurityFeatureState {
         &self.screen_lock.focus
     }
 
+    #[cfg(test)]
     pub(in crate::features) fn activate_screen_lock(&mut self, status: String) {
+        self.activate_screen_lock_for_reason(ScreenLockReason::Manual, status);
+    }
+
+    pub(in crate::features) fn activate_screen_lock_for_reason(
+        &mut self,
+        reason: ScreenLockReason,
+        status: String,
+    ) {
         self.lock_secrets();
         self.screen_lock.locked = true;
-        self.screen_lock.idle = false;
+        self.screen_lock.reason = reason;
         self.screen_lock.unlock_busy = false;
         self.screen_lock.password_draft.expose_secret_mut().clear();
         self.screen_lock.status = ScreenLockStatus::Notice(status);
     }
 
+    #[cfg(test)]
     pub(in crate::features) fn activate_idle_screen_lock(&mut self) {
-        self.activate_screen_lock(String::new());
-        self.screen_lock.idle = true;
+        self.activate_screen_lock_for_reason(ScreenLockReason::Idle, String::new());
     }
 
     pub(in crate::features) fn remember_screen_lock_focus(&mut self, focus: Option<FocusHandle>) {
@@ -659,7 +674,7 @@ impl SecurityFeatureState {
 
     pub(in crate::features) fn deactivate_screen_lock(&mut self) {
         self.screen_lock.locked = false;
-        self.screen_lock.idle = false;
+        self.screen_lock.reason = ScreenLockReason::Manual;
         self.screen_lock.unlock_busy = false;
         self.screen_lock.password_draft.expose_secret_mut().clear();
         self.screen_lock.status = ScreenLockStatus::Notice(String::new());
@@ -2295,7 +2310,11 @@ mod tests {
         let mut security = security_state();
         security.activate_idle_screen_lock();
         assert!(security.screen_lock_is_idle());
+        use crate::app_shell::idle_lock::ScreenLockReason;
+        security.activate_screen_lock_for_reason(ScreenLockReason::Startup, String::new());
+        assert_eq!(security.screen_lock_reason(), ScreenLockReason::Startup);
         security.activate_screen_lock(String::new());
+        assert_eq!(security.screen_lock_reason(), ScreenLockReason::Manual);
         assert!(!security.screen_lock_is_idle());
         security.activate_idle_screen_lock();
         security.deactivate_screen_lock();

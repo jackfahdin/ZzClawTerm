@@ -59,11 +59,8 @@ impl ZzClawTermApp {
         self.cancel_file_sudo_prompt(cx);
         self.hide_secret_inputs(cx);
         self.security.remember_screen_lock_focus(window.focused(cx));
-        if reason == ScreenLockReason::Idle {
-            self.security.activate_idle_screen_lock();
-        } else {
-            self.security.activate_screen_lock(String::new());
-        }
+        self.security
+            .activate_screen_lock_for_reason(reason, String::new());
         // Native child surfaces and background panel clocks are independent of
         // the GPUI lock overlay, so stop them explicitly before the root is
         // replaced by the lock screen.
@@ -87,8 +84,7 @@ impl ZzClawTermApp {
         self.shell
             .set_operation(shell_status!("runtimeStatus.screenLocked", Ready));
         if self.settings.summary().has_master_password {
-            let field = self.text_input("lock-screen.password", "", TextInputSetup::masked(), cx);
-            window.focus(&field.read(cx).focus_handle(), cx);
+            self.focus_lock_password(window, cx);
         } else {
             window.focus(self.security.screen_lock_focus(), cx);
         }
@@ -119,11 +115,7 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn broadcast_screen_lock(&self, locked: bool, cx: &mut Context<Self>) {
-        let reason = if self.security.screen_lock_is_idle() {
-            ScreenLockReason::Idle
-        } else {
-            ScreenLockReason::Manual
-        };
+        let reason = self.security.screen_lock_reason();
         let Some(controller) = self.desktop_controller.clone() else {
             return;
         };
@@ -144,6 +136,9 @@ impl ZzClawTermApp {
             return;
         }
 
+        if self.security.screen_lock_password_draft().is_empty() {
+            return;
+        }
         let Some((request_id, password)) = self.security.begin_screen_lock_unlock() else {
             return;
         };
@@ -172,6 +167,7 @@ impl ZzClawTermApp {
                     {
                         this.security.reject_screen_lock_password(None);
                         this.clear_lock_password_input(cx);
+                        this.refocus_lock_password(cx);
                         this.shell.set_operation(shell_status!(
                             "runtimeStatus.screenUnlockRejected",
                             Attention
@@ -185,6 +181,7 @@ impl ZzClawTermApp {
                         this.security
                             .reject_screen_lock_password(Some(error.to_string()));
                         this.clear_lock_password_input(cx);
+                        this.refocus_lock_password(cx);
                         this.shell.set_operation(shell_status!(
                             "runtimeStatus.screenUnlockFailed",
                             Attention
@@ -201,6 +198,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn handle_lock_key_down(
         &mut self,
         event: &KeyDownEvent,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
         let keystroke = &event.keystroke;
@@ -216,6 +214,7 @@ impl ZzClawTermApp {
                 self.security
                     .set_screen_lock_password_draft(String::new(), String::new());
                 self.clear_lock_password_input(cx);
+                self.focus_lock_password(window, cx);
                 cx.notify();
             }
             _ => return false,
@@ -223,11 +222,51 @@ impl ZzClawTermApp {
         true
     }
 
+    pub(in crate::features) fn lock_password_input(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> gpui::Entity<zzclawterm_ui::ZzClawInputState> {
+        let draft = self.security.screen_lock_password_draft().to_string();
+        self.text_input(
+            "lock-screen.password",
+            &draft,
+            TextInputSetup {
+                placeholder: rust_i18n::t!("lockScreen.passwordPlaceholder").into(),
+                ..TextInputSetup::masked()
+            },
+            cx,
+        )
+    }
+
     pub(in crate::features) fn clear_lock_password_input(&mut self, cx: &mut Context<Self>) {
-        // Programmatic clearing must preserve the rejection message until the
-        // user starts typing, rather than emitting a fresh password edit.
-        self.text_input("lock-screen.password", "", TextInputSetup::masked(), cx)
-            .update(cx, |input, cx| input.set_content_silent("", cx));
+        // A silent reset keeps the rejection notice, but never keeps reveal mode.
+        self.lock_password_input(cx).update(cx, |input, cx| {
+            input.set_content_silent("", cx);
+            input.set_disabled(false, cx);
+            input.hide_secret(cx);
+        });
+    }
+
+    fn focus_lock_password(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.security.screen_locked()
+            && !self.security.screen_lock_unlock_busy()
+            && self.settings.summary().has_master_password
+        {
+            let focus = self
+                .lock_password_input(cx)
+                .read(cx)
+                .component_focus_handle(cx);
+            window.focus(&focus, cx);
+        }
+    }
+
+    fn refocus_lock_password(&self, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let _ = ZzClawTermApp::update_in_main_window(&this, cx, |app, window, cx| {
+                app.focus_lock_password(window, cx);
+            });
+        })
+        .detach();
     }
 
     pub(in crate::features) fn apply_lock_password_input(

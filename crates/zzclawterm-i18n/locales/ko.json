@@ -2700,8 +2700,10 @@
     "historyUnavailable": "디렉터리 기록 항목을 사용할 수 없습니다"
   },
   "lockScreen": {
-    "message": "비활성 상태로 잠겼습니다",
-    "passwordPlaceholder": "잠금 해제 비밀번호",
+    "manualMessage": "작업 공간이 잠겼습니다. 세션은 백그라운드에서 계속 실행됩니다.",
+    "message": "오랫동안 활동이 없어 자동으로 잠겼습니다. 세션은 계속 실행됩니다.",
+    "passwordPlaceholder": "마스터 비밀번호 입력",
+    "startupMessage": "시작 시 잠겼습니다. 작업 공간을 열려면 잠금을 해제하세요.",
     "title": "잠김",
     "unlock": "잠금 해제",
     "unlocking": "잠금 해제 중…",

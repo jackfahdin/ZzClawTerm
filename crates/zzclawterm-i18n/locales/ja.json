@@ -2700,8 +2700,10 @@
     "historyUnavailable": "ディレクトリ履歴の項目を利用できません"
   },
   "lockScreen": {
-    "message": "非アクティブのためロックされました",
-    "passwordPlaceholder": "ロック解除パスワード",
+    "manualMessage": "ワークスペースをロックしました。セッションは引き続き実行中です。",
+    "message": "操作がなかったため自動ロックしました。セッションは引き続き実行中です。",
+    "passwordPlaceholder": "マスターパスワードを入力",
+    "startupMessage": "起動時にロックしました。ロックを解除するとワークスペースが開きます。",
     "title": "ロック中",
     "unlock": "ロック解除",
     "unlocking": "ロック解除中…",

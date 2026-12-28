@@ -8,8 +8,9 @@ use gpui::{
 use zzclawterm_ui::window_chrome::title_drag_region;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawInput};
 
+use crate::app_shell::idle_lock::ScreenLockReason;
+use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{window_control_button, zzclawterm_app_icon};
-use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
 const LOCK_SCREEN_TITLE_BAR_HEIGHT: f32 = 40.;
 const LOCK_SCREEN_FORM_WIDTH: f32 = 320.;
@@ -33,30 +34,31 @@ impl ZzClawTermApp {
         let chrome_palette = palette.lock_screen_chrome_palette();
         let chrome = WindowChrome::main(window);
         let unlock_busy = self.security.screen_lock_unlock_busy();
-        let password_draft = self.security.screen_lock_password_draft().to_string();
-        let password_input = self.text_input(
-            "lock-screen.password",
-            &password_draft,
-            TextInputSetup {
-                placeholder: t!("settings.masterPassword").into(),
-                ..TextInputSetup::masked()
-            },
-            cx,
-        );
+        let has_master_password = self.settings.summary().has_master_password;
+        let unlock_disabled = unlock_busy
+            || (has_master_password && self.security.screen_lock_password_draft().is_empty());
+        let password_input = self.lock_password_input(cx);
         password_input.update(cx, |input, cx| {
-            input.set_placeholder(t!("settings.masterPassword"), cx);
+            input.set_placeholder(t!("lockScreen.passwordPlaceholder"), cx);
             input.set_disabled(unlock_busy, cx);
         });
         let password_focus = password_input.read(cx).focus_handle();
-        let password_focused = password_focus.is_focused(window)
-            || password_input
-                .read(cx)
-                .component_focus_handle(cx)
-                .is_focused(window);
-        let overlay_focus = if self.settings.summary().has_master_password {
-            password_focus.clone()
+        let input_focus = password_input.read(cx).component_focus_handle(cx);
+        let password_focused = password_focus.is_focused(window) || input_focus.is_focused(window);
+        let overlay_focus = if has_master_password {
+            input_focus.clone()
         } else {
             self.security.screen_lock_focus().clone()
+        };
+        let (reason_selector, reason_message) = match self.security.screen_lock_reason() {
+            ScreenLockReason::Idle => ("lock-screen-idle-message", t!("lockScreen.message")),
+            ScreenLockReason::Startup => (
+                "lock-screen-startup-message",
+                t!("lockScreen.startupMessage"),
+            ),
+            ScreenLockReason::Manual => {
+                ("lock-screen-manual-message", t!("lockScreen.manualMessage"))
+            }
         };
         let lock_status = if self.security.screen_lock_status().trim().is_empty()
             && !self.settings.summary().has_master_password
@@ -97,7 +99,7 @@ impl ZzClawTermApp {
                     .cursor_text()
                     .on_click(move |_, window, cx| {
                         if !unlock_busy {
-                            window.focus(&password_focus, cx);
+                            window.focus(&input_focus, cx);
                         }
                     })
                     .child(
@@ -164,7 +166,7 @@ impl ZzClawTermApp {
                             button.icon("icons/conn/spinner-arc.svg")
                         })
                         .loading(unlock_busy)
-                        .disabled(unlock_busy)
+                        .disabled(unlock_disabled)
                         .on_click(cx.listener(|this, _, _, cx| this.submit_lock_unlock(cx))),
                     ),
             );
@@ -201,8 +203,8 @@ impl ZzClawTermApp {
             .on_mouse_up(MouseButton::Right, |_, _, cx| cx.stop_propagation())
             .on_mouse_move(|_, _, cx| cx.stop_propagation())
             .on_click(move |_, window, cx| window.focus(&overlay_focus, cx))
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                if this.handle_lock_key_down(event, cx) {
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                if this.handle_lock_key_down(event, window, cx) {
                     cx.stop_propagation();
                 }
             }))
@@ -349,20 +351,12 @@ impl ZzClawTermApp {
                                                     .text_color(rgb(palette.text))
                                                     .child(t!("lockScreen.title")),
                                             )
-                                            .when(self.security.screen_lock_is_idle(), |this| {
-                                                this.child(
-                                                    div()
-                                                        .debug_selector(|| {
-                                                            "lock-screen-idle-message".to_string()
-                                                        })
-                                                        .text_size(
-                                                            zzclawterm_ui::typography::UI_BODY_REMS,
-                                                        )
-                                                        .line_height(gpui::rems(1.25))
-                                                        .text_color(rgb(muted_text))
-                                                        .child(t!("lockScreen.message")),
-                                                )
-                                            }),
+                                            .child(div()
+                                                .debug_selector(move || reason_selector.to_string())
+                                                .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
+                                                .line_height(gpui::rems(1.25))
+                                                .text_color(rgb(muted_text))
+                                                .child(reason_message)),
                                     )
                                     .child(unlock_form),
                             ),
@@ -371,23 +365,24 @@ impl ZzClawTermApp {
     }
 }
 
-#[cfg(all(test, target_os = "windows"))]
+#[cfg(test)]
 mod tests {
     use std::cell::Cell;
     use std::rc::Rc;
+    #[cfg(windows)]
     use std::time::Instant;
 
     use gpui::{
-        AppContext as _, Context, Entity, IntoElement, Modifiers, MouseButton, MouseDownEvent,
-        PlatformInput, Render, TestAppContext, VisualTestContext, Window, div, point, prelude::*,
-        px, rgb,
+        AppContext as _, Context, Entity, IntoElement, Modifiers, Render, TestAppContext,
+        VisualTestContext, Window, div, prelude::*, px, rgb,
     };
+    #[cfg(windows)]
+    use gpui::{MouseButton, MouseDownEvent, PlatformInput, point};
     use zzclawterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
     use zzclawterm_ui::zzclaw_root;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
-    use crate::features::text_inputs::TextInputSetup;
     use crate::features::view_widgets::modal_overlay_layer;
 
     struct LockScreenFixture {
@@ -451,6 +446,7 @@ mod tests {
         });
     }
 
+    #[cfg(windows)]
     #[gpui::test]
     fn lock_screen_allows_native_title_drag_and_blocks_content_mouse_down(cx: &mut TestAppContext) {
         let root = TestTempDir::new("zzclawterm-lock-title-drag");
@@ -494,6 +490,7 @@ mod tests {
     #[gpui::test]
     fn password_rejection_and_verification_keep_the_lock_form_stable(cx: &mut TestAppContext) {
         let root = TestTempDir::new("zzclawterm-lock-form");
+        cx.update(zzclawterm_ui::init_components);
         let app = locked_app(cx, &root, true);
         let fixture_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
@@ -545,9 +542,12 @@ mod tests {
         let input = app.update(cx, |app, cx| {
             app.security
                 .set_screen_lock_password_draft("draft".to_string(), String::new());
-            app.text_input("lock-screen.password", "", TextInputSetup::masked(), cx)
+            app.lock_password_input(cx)
         });
-        input.update(cx, |input, cx| input.set_content_silent("draft", cx));
+        input.update(cx, |input, cx| {
+            input.set_content_silent("draft", cx);
+            input.set_masked(false, cx);
+        });
         draw(cx);
         app.update(cx, |app, cx| {
             app.security.reject_screen_lock_password(None);
@@ -559,6 +559,11 @@ mod tests {
         assert!(app.read_with(cx, |app, _| {
             app.security.screen_lock_status() == rust_i18n::t!("lockScreen.wrongPassword")
         }));
+        assert!(input.read_with(cx, |input, _| input.is_masked()));
+        app.update(cx, |app, cx| {
+            app.submit_lock_unlock(cx);
+            assert!(!app.security.screen_lock_unlock_busy());
+        });
         assert_input_border(cx, palette.danger);
         assert_eq!(
             cx.debug_bounds("lock-password-input").unwrap(),

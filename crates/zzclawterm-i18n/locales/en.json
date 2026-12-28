@@ -2700,8 +2700,10 @@
     "historyUnavailable": "directory history entry is unavailable"
   },
   "lockScreen": {
-    "message": "Locked due to inactivity",
-    "passwordPlaceholder": "Unlock password",
+    "manualMessage": "Workspace locked. Sessions keep running in the background.",
+    "message": "Locked due to inactivity. Sessions keep running in the background.",
+    "passwordPlaceholder": "Enter your master password",
+    "startupMessage": "Locked on startup. Unlock to enter the workspace.",
     "title": "Locked",
     "unlock": "Unlock",
     "unlocking": "Unlocking…",
