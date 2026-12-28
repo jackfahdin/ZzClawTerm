@@ -14,6 +14,13 @@ pub(super) struct CommandChannelRefused;
 pub(super) mod metadata;
 mod transfer;
 
+/// External edits must never recreate a file the user has since removed.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum UploadMode {
+    CreateOrReplace,
+    ReplaceExisting,
+}
+
 #[derive(Debug, Default)]
 pub(super) struct ShellOutput {
     pub(super) stdout: Vec<u8>,

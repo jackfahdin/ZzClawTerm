@@ -211,6 +211,22 @@ async fn posix_shell_upload_preserves_metadata_through_public_entry_points() {
                     assert_eq!(posix(&format!("cat {}/original", shell_quote(&root)), &[]).stdout, b"new\0data");
                 }
             }
+            let edit = |path: &str| {
+                service.upload_remote_edit_with_progress_and_control_options(
+                    &local,
+                    &crate::sftp::RemoteFilePath::new(path),
+                    SftpTransferControl::new(),
+                    SftpTransferOptions::default().with_default_file_permissions("644"),
+                    |_| {},
+                )
+            };
+            setup("rm -f original && printf old > original && chmod 750 original");
+            let before = setup("stat -c '%u:%g:%a' original");
+            assert_eq!(edit("original").unwrap().bytes, 8);
+            assert_eq!(setup("stat -c '%u:%g:%a' original"), before);
+            assert_eq!(posix(&format!("cat {}/original", shell_quote(&root)), &[]).stdout, b"new data");
+            assert!(edit("deleted").is_err());
+            setup("test ! -e deleted");
             // A no-op ownership change must not be required for an ordinary user's file.
             setup("rm original && printf old > original && chmod 755 original");
             *prefix.lock().unwrap() = "chown() { return 1; }".into();
@@ -223,6 +239,7 @@ async fn posix_shell_upload_preserves_metadata_through_public_entry_points() {
                 let before = setup("stat -c '%u:%g:%a' original");
                 *prefix.lock().unwrap() = failure.into();
                 assert!(service.upload_file(&local, "original").is_err(), "{failure}");
+                assert!(edit("original").is_err(), "{failure}");
                 assert_eq!(setup("cat original"), "old");
                 assert_eq!(setup("stat -c '%u:%g:%a' original"), before);
                 assert!(setup("find . -name '*.zzclawterm-upload-*' -print").is_empty());
@@ -241,6 +258,7 @@ async fn posix_shell_upload_preserves_metadata_through_public_entry_points() {
             setup("mkdir -p target-dir && ln -sf absent target-link && { test -p target-fifo || mkfifo target-fifo; }");
             for target in ["target-dir", "target-link", "target-fifo"] {
                 assert!(service.upload_file(&local, target).is_err());
+                assert!(edit(target).is_err());
             }
             // Quoting and POSIX operand handling, including a relative leading dash.
             let quoted = "-file ' [*].txt";

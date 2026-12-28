@@ -282,6 +282,7 @@ async fn real_ssh_streams_report_partial_bytes_and_failed_download_keeps_existin
                 let result = shell.upload_stream(
                     &source,
                     "/target",
+                    super::UploadMode::CreateOrReplace,
                     SftpTransferControl::new(),
                     &SftpTransferOptions::default(),
                     move |n| record.lock().unwrap().push(n),

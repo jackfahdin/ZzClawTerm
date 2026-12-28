@@ -1,5 +1,5 @@
 use super::metadata::{shell_file_replace_command, shell_upload_properties};
-use super::{REMOTE_FILE_COMMAND_TIMEOUT, ShellRemote, shell_quote, shell_quote_path};
+use super::{REMOTE_FILE_COMMAND_TIMEOUT, ShellRemote, UploadMode, shell_quote, shell_quote_path};
 use crate::download_path::{DownloadTargetAccess, TransferDownload};
 use crate::file_browser::FileTransferEntryError;
 use crate::sftp::SftpTransferControl;
@@ -76,6 +76,7 @@ impl ShellRemote {
         &self,
         local: &Path,
         remote: &str,
+        mode: UploadMode,
         control: SftpTransferControl,
         options: &SftpTransferOptions,
         progress: F,
@@ -95,6 +96,10 @@ impl ShellRemote {
         let replace = if let Some(properties) = original {
             shell_file_replace_command(&properties, &temporary, remote)?
         } else {
+            anyhow::ensure!(
+                mode == UploadMode::CreateOrReplace,
+                "External edit sync requires an existing regular file"
+            );
             let mode = options
                 .default_file_mode
                 .map(|mode| format!("chmod {mode:o} {} && ", shell_quote_path(&temporary)))

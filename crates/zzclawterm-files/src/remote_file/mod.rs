@@ -1443,6 +1443,7 @@ impl RemoteFileService {
                 let bytes = self.shell(kind).upload_stream(
                     &local_path,
                     &remote_path,
+                    shell::UploadMode::CreateOrReplace,
                     SftpTransferControl::new(),
                     &SftpTransferOptions::default(),
                     |_| {},
@@ -1585,29 +1586,14 @@ impl RemoteFileService {
             kind => {
                 control.wait_if_paused_blocking()?;
                 let shell = self.shell(kind);
-                let bytes = fs::read(&local_path)?;
-                let properties = shell_file_properties(&shell, remote_path)?;
-                anyhow::ensure!(
-                    properties.file_type == SftpFileType::File,
-                    "External edit sync requires an existing regular file"
-                );
-                let temporary = format!(
-                    "{}.zzclawterm-edit-{}",
-                    remote_path.display_path,
-                    uuid::Uuid::new_v4().simple()
-                );
-                let command = shell_file_upload_command(
-                    &properties,
-                    &temporary,
+                let byte_count = shell.upload_stream(
+                    &local_path,
                     &remote_path.display_path,
-                    bytes.len(),
+                    shell::UploadMode::ReplaceExisting,
+                    control,
+                    &options,
+                    |_| {},
                 )?;
-                control.wait_if_paused_blocking()?;
-                let byte_count = bytes.len() as u64;
-                if let Err(error) = shell.exec_ok(command, Some(bytes)) {
-                    let _ = shell.exec(format!("rm -f -- {}", shell_quote(&temporary)), None);
-                    return Err(error);
-                }
                 let summary = SftpTransferSummary {
                     retained_backups: Vec::new(),
                     remote_path: remote_path.display_path.clone(),
@@ -2433,6 +2419,7 @@ where
             bytes = bytes.saturating_add(shell.upload_stream(
                 &local,
                 &remote,
+                shell::UploadMode::CreateOrReplace,
                 control.clone(),
                 transfer_options,
                 move |current| {
