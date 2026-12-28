@@ -914,6 +914,29 @@ fn independent_remote_desktop_password_keeps_spaces_and_takes_precedence_over_ac
 }
 
 #[test]
+fn reconnect_uses_the_selected_account_instead_of_old_inline_or_legacy_values() {
+    let mut auth = ConnectionAuth {
+        mode: "password".into(),
+        password_source: Some(
+            zzclawterm_core::models::credentials::ConnectionPasswordSource::Account,
+        ),
+        account_id: Some(" chosen ".into()),
+        password_id: Some("old".into()),
+        password: Some("stale".into()),
+        ..ConnectionAuth::default()
+    };
+    assert!(inline_remote_desktop_password(Some(&auth)).is_none());
+    assert_eq!(
+        remote_desktop_password_id(Some(&auth)).as_deref(),
+        Some("chosen")
+    );
+    auth.account_id = None;
+    auth.password_id = None;
+    assert!(inline_remote_desktop_password(Some(&auth)).is_none());
+    assert!(remote_desktop_password_id(Some(&auth)).is_none());
+}
+
+#[test]
 fn no_authentication_mode_skips_the_password_prompt() {
     let none = ConnectionAuth {
         mode: "none".to_string(),

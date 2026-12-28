@@ -97,6 +97,44 @@ impl ConnectionAuth {
         }
     }
 
+    /// Only a selected, unlocked password may be used as plaintext. A stale
+    /// value can coexist with an explicit account reference in old records.
+    pub fn inline_login_password(&self) -> Option<&SecretString> {
+        if self.mode == "none" || self.has_password || self.uses_account_password() {
+            return None;
+        }
+        self.password.as_ref().filter(|value| !value.is_empty())
+    }
+
+    /// For protocols which load a password without changing the login identity.
+    pub fn stored_login_password_id(&self) -> Option<&str> {
+        if self.mode == "none" || self.inline_login_password().is_some() {
+            return None;
+        }
+        if self.uses_account_password() {
+            return self.saved_account_id();
+        }
+        self.password_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+    }
+
+    /// A Telnet account can supply just the username. A connection-scoped
+    /// password_id on its own, however, names a vault entry, not an identity.
+    pub fn telnet_account_id(&self) -> Option<&str> {
+        if self.mode != "none"
+            && self.password_source == Some(ConnectionPasswordSource::Connection)
+            && self
+                .account_id
+                .as_deref()
+                .is_none_or(|id| id.trim().is_empty())
+        {
+            return None;
+        }
+        self.saved_account_id()
+    }
+
     pub fn resolve_account_auth(
         &self,
         connection_username: &str,

@@ -1,7 +1,10 @@
 use crate::features::ZzClawTermApp;
-use crate::features::session::session_runtime::start::config::credentials::inline_connection_password;
+use crate::features::session::session_runtime::start::config::credentials::{
+    account_auth_error_message, inline_connection_password,
+};
 use crate::models::SessionLaunchConfig;
 use crate::models::session::RdpLaunchConfig;
+use zzclawterm_core::models::credentials::{AccountAuthError, ConnectionPasswordSource};
 use zzclawterm_core::{ConnectionType, SavedConnection};
 use zzclawterm_remote_desktop::{
     RdpClipboardConfig, RdpDisplayConfig, RdpReconnectConfig, RdpSessionConfig, VncClipboardConfig,
@@ -16,6 +19,24 @@ impl ZzClawTermApp {
         connection: &SavedConnection,
         relay: Option<zzclawterm_core::connection_route::RelayEndpoint>,
     ) -> Result<SessionLaunchConfig, String> {
+        // Retry and startup restore can reach this builder without the launch preflight.
+        if let Some(auth) = &connection.auth
+            && auth.mode == "password"
+        {
+            if auth.password_source == Some(ConnectionPasswordSource::Account)
+                && auth.saved_account_id().is_none()
+            {
+                return Err(account_auth_error_message(AccountAuthError::MissingAccount));
+            }
+            if matches!(connection.config, ConnectionType::Spice { .. })
+                && auth.has_password
+                && auth.stored_login_password_id().is_none()
+            {
+                return Err(account_auth_error_message(
+                    AccountAuthError::LockedConnectionPassword,
+                ));
+            }
+        }
         match connection.config.clone() {
             ConnectionType::Spice {
                 endpoint,

@@ -11,6 +11,9 @@ use crate::models::{FtpSessionConfig, SessionLaunchConfig};
 use gpui::{Context, Window};
 use rust_i18n::t;
 use std::sync::Arc;
+use zzclawterm_core::models::credentials::{
+    AccountAuthError, ConnectionPasswordSource, DecryptedSavedPassword,
+};
 use zzclawterm_core::terminal::connection_input::{UnclosedShellQuote, parse_shell_args};
 use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
 use zzclawterm_remote_desktop::parse_rdp_backend;
@@ -18,6 +21,43 @@ use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_transport::{
     LocalSessionConfig, SerialSessionConfig, TelnetAutoLoginConfig, TelnetSessionConfig,
 };
+
+/// Apply only to the owned launch copy. Password-only protocols retain the
+/// connection username, even when the selected account has a different one.
+fn apply_loaded_login(
+    connection: &mut SavedConnection,
+    entry: Option<DecryptedSavedPassword>,
+    load_account: bool,
+) -> Result<(), AccountAuthError> {
+    let auth = connection
+        .auth
+        .as_mut()
+        .ok_or(AccountAuthError::MissingAccount)?;
+    let entry = entry.ok_or(AccountAuthError::MissingAccount)?;
+    let password = if load_account {
+        match &mut connection.config {
+            ConnectionType::Telnet { username, .. } | ConnectionType::Ftp { username, .. } => {
+                let (resolved, password) = auth.resolve_account_auth(username, Some(&entry))?;
+                *username = resolved;
+                password
+            }
+            _ => auth.resolve_account_auth("", Some(&entry))?.1,
+        }
+    } else {
+        Some(
+            entry
+                .password
+                .filter(|value| !value.is_empty())
+                .ok_or(AccountAuthError::EmptyOrLockedAccountPassword)?,
+        )
+    };
+    if password.is_some() {
+        auth.password_source = Some(ConnectionPasswordSource::Connection);
+    }
+    auth.password = password;
+    auth.has_password = false;
+    Ok(())
+}
 
 impl ZzClawTermApp {
     pub(in crate::features) fn start_local_session(
@@ -309,16 +349,17 @@ impl ZzClawTermApp {
         }
         if matches!(
             connection.config,
-            ConnectionType::Telnet { .. } | ConnectionType::Ftp { .. }
+            ConnectionType::Telnet { .. }
+                | ConnectionType::Ftp { .. }
+                | ConnectionType::Rdp { .. }
+                | ConnectionType::Vnc { .. }
+                | ConnectionType::Spice { .. }
         ) && connection.auth.as_ref().is_some_and(|auth| {
             auth.mode == "password"
-                && auth.password_source
-                    == Some(zzclawterm_core::models::credentials::ConnectionPasswordSource::Account)
+                && auth.password_source == Some(ConnectionPasswordSource::Account)
                 && auth.saved_account_id().is_none()
         }) {
-            let message = account_auth_error_message(
-                zzclawterm_core::models::credentials::AccountAuthError::MissingAccount,
-            );
+            let message = account_auth_error_message(AccountAuthError::MissingAccount);
             self.complete_mcp_session_open_failure(
                 options.mcp_open_operation_id.as_deref().unwrap_or(""),
                 &message,
@@ -329,18 +370,10 @@ impl ZzClawTermApp {
             return;
         }
         if let Some(password_id) = saved_connection_password_id(&connection) {
-            let telnet_auth = matches!(
-                connection.config,
-                ConnectionType::Telnet { .. } | ConnectionType::Ftp { .. }
-            )
-            .then(|| connection.auth.clone().unwrap_or_default());
-            // FTP connection-scoped passwords are encrypted password records,
-            // not saved accounts, so they must be loaded by their own id.
-            let ftp_direct_password = matches!(connection.config, ConnectionType::Ftp { .. })
-                && connection
-                    .auth
-                    .as_ref()
-                    .is_some_and(|auth| !auth.uses_account_password());
+            let auth = connection.auth.clone().unwrap_or_default();
+            let load_account = auth.uses_account_password()
+                || (matches!(connection.config, ConnectionType::Telnet { .. })
+                    && auth.telnet_account_id().is_some());
             let connection_name = connection.name.clone();
             self.shell.set_operation(shell_status!(
                 "sessionStatus.loadingSavedCredentialsFor",
@@ -350,9 +383,7 @@ impl ZzClawTermApp {
             self.submit_store_request(
                 0,
                 store_request(StoreDomain::Security, move |store| {
-                    if ftp_direct_password {
-                        store.load_decrypted_password_by_id(&password_id)
-                    } else if let Some(auth) = telnet_auth {
+                    if load_account {
                         store.load_account_for_auth(&auth)
                     } else {
                         store.load_decrypted_password_by_id(&password_id)
@@ -363,77 +394,8 @@ impl ZzClawTermApp {
                         return;
                     }
                     let mut connection = connection;
-                    let password = match event.outcome {
-                        Ok(Some(entry)) => {
-                            if ftp_direct_password {
-                                // Vault passwords are entry-scoped; FTP keeps its
-                                // configured username and only takes the secret.
-                                if let Some(auth) = connection.auth.as_mut() {
-                                    auth.password = entry.password.clone();
-                                    auth.has_password = false;
-                                }
-                                // Whitespace is part of an FTP secret; only a
-                                // truly empty vault entry is treated as missing.
-                                entry.password.filter(|password| !password.is_empty())
-                            } else if let ConnectionType::Telnet { username, .. }
-                            | ConnectionType::Ftp { username, .. } =
-                                &mut connection.config
-                            {
-                                let auth = connection.auth.clone().unwrap_or_default();
-                                match auth.resolve_account_auth(username, Some(&entry)) {
-                                    Ok((account_username, password)) => {
-                                        *username = account_username;
-                                        if let Some(auth) = connection.auth.as_mut() {
-                                            auth.password = password;
-                                            auth.has_password = false;
-                                        }
-                                        this.start_saved_connection_ready(
-                                            connection, options, None, cx,
-                                        );
-                                    }
-                                    Err(error) => {
-                                        let error = account_auth_error_message(error);
-                                        this.fail_start_preparation(&options, error.clone(), cx);
-                                        this.complete_mcp_session_open_failure(
-                                            options.mcp_open_operation_id.as_deref().unwrap_or(""),
-                                            &error,
-                                        );
-                                        this.shell.set_error(
-                                            t!(
-                                                "savedConnections.startFailed",
-                                                name = connection_name.as_str(),
-                                                error = error.as_str()
-                                            )
-                                            .to_string(),
-                                        );
-                                        cx.notify();
-                                    }
-                                }
-                                return;
-                            } else {
-                                entry
-                                    .password
-                                    .filter(|password| !password.trim().is_empty())
-                            }
-                        }
-                        Ok(None) => {
-                            this.fail_start_preparation(
-                                &options,
-                                "saved password was not found".to_string(),
-                                cx,
-                            );
-                            this.complete_mcp_session_open_failure(
-                                options.mcp_open_operation_id.as_deref().unwrap_or(""),
-                                "saved password was not found",
-                            );
-                            this.shell.set_operation(shell_status!(
-                                "sessionStatus.failedToStartSavedPasswordWasNotFound",
-                                Attention,
-                                connection_name = connection_name
-                            ));
-                            cx.notify();
-                            return;
-                        }
+                    let entry = match event.outcome {
+                        Ok(entry) => entry,
                         Err(error) => {
                             this.fail_start_preparation(
                                 &options,
@@ -454,27 +416,23 @@ impl ZzClawTermApp {
                             return;
                         }
                     };
-                    let Some(password) = password else {
-                        this.fail_start_preparation(
-                            &options,
-                            "saved password is empty or locked".to_string(),
-                            cx,
-                        );
+                    if let Err(error) = apply_loaded_login(&mut connection, entry, load_account) {
+                        let message = account_auth_error_message(error);
+                        this.fail_start_preparation(&options, message.clone(), cx);
                         this.complete_mcp_session_open_failure(
                             options.mcp_open_operation_id.as_deref().unwrap_or(""),
-                            "saved password is empty or locked",
+                            &message,
                         );
-                        this.shell.set_operation(shell_status!(
-                            "sessionStatus.failedToStartSavedPasswordIsEmptyOrLocked",
-                            Attention,
-                            connection_name = connection_name
-                        ));
+                        this.shell.set_error(
+                            t!(
+                                "savedConnections.startFailed",
+                                name = connection_name.as_str(),
+                                error = message.as_str()
+                            )
+                            .to_string(),
+                        );
                         cx.notify();
                         return;
-                    };
-                    if let Some(auth) = connection.auth.as_mut() {
-                        auth.password = Some(password);
-                        auth.has_password = false;
                     }
                     this.start_saved_connection_ready(connection, options, None, cx);
                 },

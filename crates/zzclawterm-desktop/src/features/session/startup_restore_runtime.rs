@@ -3,10 +3,6 @@ use gpui::{Context, Window};
 use zzclawterm_core::{
     AiExecutionProfile, RestorableOpenTab, RestorablePaneNode, RestorableWorkspacePaneNode,
 };
-use zzclawterm_remote_desktop::{
-    VncClipboardConfig, VncDisplayConfig, VncReconnectConfig, VncSecurityConfig, VncSessionConfig,
-    parse_vnc_scale_mode, parse_vnc_security_mode,
-};
 use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_transport::SessionInfo;
 
@@ -745,42 +741,16 @@ impl ZzClawTermApp {
                 self.settle_remote_desktop_restore(cx);
                 return true;
             }
-            if let zzclawterm_core::ConnectionType::Vnc {
-                username,
-                host,
-                port,
-                security,
-                display,
-                clipboard,
-                reconnect,
-                shared,
-                view_only,
-            } = &connection.config
-            {
-                let session_id = zzclawterm_core::uuid();
-                let config = VncSessionConfig {
-                    username: username.clone(),
-                    relay: None,
-                    name: connection.name.clone(),
-                    host: host.clone(),
-                    port: *port,
-                    password: None,
-                    security: VncSecurityConfig {
-                        mode: parse_vnc_security_mode(&security.mode),
-                    },
-                    display: VncDisplayConfig {
-                        scale_mode: parse_vnc_scale_mode(&display.scale_mode),
-                    },
-                    clipboard: VncClipboardConfig {
-                        enabled: clipboard.enabled,
-                    },
-                    reconnect: VncReconnectConfig {
-                        enabled: reconnect.enabled,
-                        max_attempts: reconnect.max_attempts,
-                    },
-                    shared: *shared,
-                    view_only: *view_only,
+            if matches!(
+                connection.config,
+                zzclawterm_core::ConnectionType::Vnc { .. }
+            ) {
+                let Ok(SessionLaunchConfig::Vnc(config)) =
+                    self.saved_remote_desktop_launch_config(&connection, None)
+                else {
+                    return false;
                 };
+                let session_id = zzclawterm_core::uuid();
                 self.remote_desktop.insert_disconnected(session_id.clone());
                 self.register_session(
                     &session_id,
@@ -1410,6 +1380,44 @@ mod tests {
             });
         });
     }
+    #[test]
+    fn startup_restore_does_not_revive_a_stale_password_when_an_account_is_missing() {
+        let root = TestConfigDir::new("zzclawterm-restore-account");
+        let mut cx = TestAppContext::single();
+        let _cleanup = TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
+        let cx = session_focus_test_window(&mut cx, &app);
+        for protocol in ["rdp", "vnc", "spice"] {
+            let mut document = serde_json::json!({
+                "id":"saved", "name":"Saved", "type":protocol, "username":"user",
+                "auth":{"mode":"password","password_source":"account","password":"stale-fixture"}
+            });
+            if protocol == "spice" {
+                document["endpoint"] = serde_json::json!({"host":"127.0.0.1","port":5930});
+            } else {
+                document["host"] = "127.0.0.1".into();
+            }
+            let saved: SavedConnection = serde_json::from_value(document).unwrap();
+            let tab: RestorableOpenTab = serde_json::from_value(serde_json::json!({
+                "connection_id":"saved", "session_type":protocol.to_ascii_uppercase()
+            }))
+            .unwrap();
+            cx.update(|window, cx| {
+                app.update(cx, |app, cx| {
+                    app.connection_state.replace_loaded(vec![saved], Vec::new());
+                    assert!(
+                        !app.start_restorable_open_tab(&tab, window, cx),
+                        "{protocol}"
+                    );
+                    assert_eq!(app.session.session_order(), &["existing"]);
+                    assert!(!app.remote_desktop.has_sessions());
+                    assert!(app.remote_desktop.restore_pending.is_none());
+                    assert!(!app.session.start_has_pending());
+                })
+            });
+        }
+    }
+
     #[test]
     fn specified_startup_waits_for_unlock_skips_unavailable_targets_and_never_replays() {
         use zzclawterm_core::models::startup::{StartupMode, StartupTarget};

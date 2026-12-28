@@ -71,10 +71,19 @@ pub(super) fn connection_credentials_from_draft(
     context: &SshSessionConfigBuildContext,
 ) -> Result<(String, Option<SecretString>), String> {
     let auth = connection.auth.clone().unwrap_or_default();
-    if auth.mode == "none" {
-        return Ok((connection_username.to_string(), None));
+    let telnet = matches!(connection.config, ConnectionType::Telnet { .. });
+    let follow_account = if telnet {
+        auth.telnet_account_id().is_some()
+    } else {
+        auth.mode != "none" && auth.uses_account_password() && auth.saved_account_id().is_some()
+    };
+    if auth.mode != "none"
+        && auth.password_source == Some(ConnectionPasswordSource::Account)
+        && auth.saved_account_id().is_none()
+    {
+        return Err(account_error(AccountAuthError::MissingAccount));
     }
-    if auth.uses_account_password() && auth.saved_account_id().is_some() {
+    if follow_account {
         let auth_for_store = auth.clone();
         let account = context
             .store
@@ -82,40 +91,38 @@ pub(super) fn connection_credentials_from_draft(
                 store.load_account_for_auth(&auth_for_store)
             })
             .map_err(|error| error.to_string())?;
-        let (resolved, password) = auth
+        let (username, password) = auth
             .resolve_account_auth(connection_username, account.as_ref())
-            .map_err(ftp_account_error)?;
-        return Ok((resolved, password.filter(|value| !value.trim().is_empty())));
+            .map_err(account_error)?;
+        // Remote desktops select a saved password, never a new username.
+        return Ok((
+            if telnet {
+                username
+            } else {
+                connection_username.to_owned()
+            },
+            password,
+        ));
     }
-    if let Some(password) = auth
-        .password
-        .clone()
-        .filter(|value| !value.trim().is_empty())
-    {
-        if auth.has_password {
-            return Err(t!("passwordManager.lockedConnectionPassword").to_string());
-        }
-        return Ok((connection_username.to_string(), Some(password)));
-    }
-    if let Some(password_id) = auth
-        .password_id
-        .clone()
-        .filter(|value| !value.trim().is_empty())
-    {
+    let password = if let Some(id) = auth.stored_login_password_id().map(str::to_owned) {
         let entry = context
             .store
             .request_fn(StoreDomain::Security, move |store| {
-                store.load_decrypted_password_by_id(&password_id)
+                store.load_decrypted_password_by_id(&id)
             })
             .map_err(|error| error.to_string())?;
-        return Ok((
-            connection_username.to_string(),
+        Some(
             entry
                 .and_then(|entry| entry.password)
-                .filter(|value| !value.trim().is_empty()),
-        ));
-    }
-    Ok((connection_username.to_string(), None))
+                .filter(|value| !value.is_empty())
+                .ok_or_else(|| account_error(AccountAuthError::LockedConnectionPassword))?,
+        )
+    } else if auth.mode != "none" && auth.has_password {
+        return Err(account_error(AccountAuthError::LockedConnectionPassword));
+    } else {
+        auth.inline_login_password().cloned()
+    };
+    Ok((connection_username.to_owned(), password))
 }
 
 fn map_telnet_auto_login_config(
@@ -145,7 +152,7 @@ pub(super) fn ftp_login_from_draft(
     if auth.password_source == Some(ConnectionPasswordSource::Account)
         && auth.saved_account_id().is_none()
     {
-        return Err(ftp_account_error(AccountAuthError::MissingAccount));
+        return Err(account_error(AccountAuthError::MissingAccount));
     }
     if auth.uses_account_password() && auth.saved_account_id().is_some() {
         let auth_for_store = auth.clone();
@@ -157,7 +164,7 @@ pub(super) fn ftp_login_from_draft(
             .map_err(|error| error.to_string())?;
         let (resolved_username, password) = auth
             .resolve_account_auth(username, account.as_ref())
-            .map_err(ftp_account_error)?;
+            .map_err(account_error)?;
         let password = password
             .filter(|value| !value.is_empty())
             .ok_or_else(|| t!("dialog.ftpPasswordRequired").to_string())?;
@@ -197,7 +204,7 @@ pub(super) fn ftp_login_from_draft(
     Ok(FtpLogin::password(username.to_string(), ""))
 }
 
-fn ftp_account_error(error: AccountAuthError) -> String {
+fn account_error(error: AccountAuthError) -> String {
     let key = match error {
         AccountAuthError::MissingAccount => "passwordManager.missingAccount",
         AccountAuthError::EmptyOrLockedAccountPassword => "passwordManager.emptyOrLockedPassword",

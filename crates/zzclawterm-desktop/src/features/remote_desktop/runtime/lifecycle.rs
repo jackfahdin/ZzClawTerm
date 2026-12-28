@@ -781,9 +781,7 @@ impl ZzClawTermApp {
                     return;
                 }
                 let password = match event.outcome {
-                    Ok(Some(entry)) => entry
-                        .password
-                        .filter(|password| !password.trim().is_empty()),
+                    Ok(Some(entry)) => entry.password.filter(|password| !password.is_empty()),
                     Ok(None) => None,
                     Err(error) => {
                         this.shell
@@ -1263,35 +1261,11 @@ impl ZzClawTermApp {
 pub(super) fn inline_remote_desktop_password(
     auth: Option<&zzclawterm_core::ConnectionAuth>,
 ) -> Option<zzclawterm_core::SecretString> {
-    let auth = auth?;
-    if auth.mode == "none" {
-        return None;
-    }
-    if let Some(password) = auth
-        .password
-        .as_deref()
-        .filter(|password| !password.is_empty())
-    {
-        return (!auth.has_password).then(|| password.to_owned().into());
-    }
-    None
+    auth?.inline_login_password().cloned()
 }
 
 pub(super) fn remote_desktop_password_id(
     auth: Option<&zzclawterm_core::ConnectionAuth>,
 ) -> Option<String> {
-    let auth = auth?;
-    if auth.mode == "none"
-        || auth
-            .password
-            .as_deref()
-            .is_some_and(|password| !password.is_empty() && !auth.has_password)
-    {
-        return None;
-    }
-    auth.password_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|password_id| !password_id.is_empty())
-        .map(ToString::to_string)
+    auth?.stored_login_password_id().map(str::to_owned)
 }

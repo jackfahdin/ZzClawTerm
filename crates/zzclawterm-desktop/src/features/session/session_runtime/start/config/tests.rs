@@ -1,7 +1,7 @@
 use crate::features::session::session_runtime::start::config::SshSessionConfigBuildContext;
 use crate::features::session::session_runtime::start::config::credentials::{
     ftp_login_from_auth, inline_connection_password, load_ssh_connection_password_with_context,
-    saved_connection_password_id, stored_connection_password_id,
+    saved_connection_password_id,
 };
 use crate::features::session::session_runtime::start::config::ssh::build_ssh_session_config_with_context;
 use crate::features::session::{
@@ -297,7 +297,7 @@ fn non_ssh_password_selection_never_treats_locked_values_as_plaintext() {
         inline_connection_password(Some(&inline)).as_deref(),
         Some("plain-secret")
     );
-    assert_eq!(stored_connection_password_id(Some(&inline)), None);
+    assert_eq!(inline.stored_login_password_id(), None);
 
     let locked = ConnectionAuth {
         mode: "password".to_string(),
@@ -307,10 +307,7 @@ fn non_ssh_password_selection_never_treats_locked_values_as_plaintext() {
         ..ConnectionAuth::default()
     };
     assert_eq!(inline_connection_password(Some(&locked)), None);
-    assert_eq!(
-        stored_connection_password_id(Some(&locked)).as_deref(),
-        Some("pw-stored")
-    );
+    assert_eq!(locked.stored_login_password_id(), Some("pw-stored"));
 }
 
 #[test]

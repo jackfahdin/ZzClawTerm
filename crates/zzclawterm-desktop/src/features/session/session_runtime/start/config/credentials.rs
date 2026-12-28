@@ -46,18 +46,7 @@ pub(in crate::features::session::session_runtime::start) fn load_ssh_connection_
 pub(in crate::features::session::session_runtime::start) fn inline_connection_password(
     auth: Option<&ConnectionAuth>,
 ) -> Option<zzclawterm_core::SecretString> {
-    let auth = auth?;
-    if auth.mode == "none" {
-        return None;
-    }
-    if let Some(password) = auth
-        .password
-        .as_deref()
-        .filter(|value| !value.trim().is_empty())
-    {
-        return (!auth.has_password).then(|| password.to_owned().into());
-    }
-    None
+    auth?.inline_login_password().cloned()
 }
 
 /// Build an FTP login from an already-resolved password.
@@ -85,71 +74,20 @@ pub(in crate::features::session::session_runtime::start) fn ftp_login_from_auth(
 pub(in crate::features::session::session_runtime::start) fn saved_connection_password_id(
     connection: &SavedConnection,
 ) -> Option<String> {
-    if matches!(connection.config, ConnectionType::Telnet { .. }) {
-        return connection
-            .auth
-            .as_ref()?
-            .saved_account_id()
-            .map(str::to_string);
+    let auth = connection.auth.as_ref()?;
+    match &connection.config {
+        ConnectionType::Telnet { .. } => auth
+            .telnet_account_id()
+            .or_else(|| auth.stored_login_password_id()),
+        ConnectionType::Rdp { .. }
+        | ConnectionType::Vnc { .. }
+        | ConnectionType::Spice { .. }
+        | ConnectionType::Ftp { .. } => auth.stored_login_password_id(),
+        _ => None,
     }
-    if matches!(connection.config, ConnectionType::Ftp { .. }) {
-        let auth = connection.auth.as_ref()?;
-        if auth.mode == "none" {
-            return None;
-        }
-        // Match the draft resolver: resolve the selected account and its
-        // username policy before considering an old inline password.
-        if auth.uses_account_password()
-            && let Some(id) = auth.saved_account_id()
-        {
-            return Some(id.to_string());
-        }
-        // Otherwise a usable inline password wins over the connection's
-        // stored password reference. Empty input must not hide that reference.
-        if auth
-            .password
-            .as_deref()
-            .is_some_and(|password| !password.is_empty() && !auth.has_password)
-        {
-            return None;
-        }
-        return auth
-            .password_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|id| !id.is_empty())
-            .map(str::to_string);
-    }
-    if !matches!(
-        &connection.config,
-        ConnectionType::Telnet { .. }
-            | ConnectionType::Rdp { .. }
-            | ConnectionType::Vnc { .. }
-            | ConnectionType::Spice { .. }
-            | ConnectionType::Ftp { .. }
-    ) {
-        return None;
-    }
-    stored_connection_password_id(connection.auth.as_ref())
+    .map(str::to_owned)
 }
-pub(in crate::features::session::session_runtime::start) fn stored_connection_password_id(
-    auth: Option<&ConnectionAuth>,
-) -> Option<String> {
-    let auth = auth?;
-    if auth.mode == "none"
-        || auth
-            .password
-            .as_deref()
-            .is_some_and(|password| !password.trim().is_empty() && !auth.has_password)
-    {
-        return None;
-    }
-    auth.password_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|password_id| !password_id.is_empty())
-        .map(ToString::to_string)
-}
+
 pub(in crate::features::session::session_runtime::start) fn load_ssh_key_auth_with_context(
     context: &SshSessionConfigBuildContext,
     key_id: Option<&str>,

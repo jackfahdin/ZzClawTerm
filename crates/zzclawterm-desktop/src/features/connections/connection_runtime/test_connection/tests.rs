@@ -187,6 +187,75 @@ fn adb_test_reports_missing_platform_tools_locally() {
 }
 
 #[test]
+fn draft_credentials_keep_protocol_identity_and_follow_only_the_selected_source() {
+    use super::credentials::connection_credentials_from_draft;
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::test_support::{TestAppCleanup, TestConfigDir};
+    use gpui::TestAppContext;
+    use serde_json::json;
+    use zzclawterm_core::models::credentials::{PasswordUpdate, SavedPassword};
+    use zzclawterm_store::StoreDomain;
+
+    let root = TestConfigDir::new("zzclawterm-draft-account");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
+    let context = app.update(&mut cx, |app, _| app.ssh_session_config_build_context());
+    let id = context
+        .store
+        .request_fn(StoreDomain::Security, |store| {
+            let entry: SavedPassword =
+                serde_json::from_value(json!({"id":"","name":"Fixture","username":"account-user"}))
+                    .unwrap();
+            store.save_password_with_update(entry, PasswordUpdate::Replace("   ".into()))
+        })
+        .unwrap();
+    for protocol in ["telnet", "rdp", "vnc", "spice"] {
+        let resolve = |auth| {
+            let mut doc = json!({"id":"test","name":"Test","type":protocol,"auth":auth,"username":"configured"});
+            if protocol == "spice" {
+                doc["endpoint"] = json!({"host":"example.test","port":5930});
+            } else {
+                doc["host"] = "example.test".into();
+            }
+            let connection = serde_json::from_value(doc).unwrap();
+            connection_credentials_from_draft(&connection, "configured", &context)
+        };
+        let (username,password) = resolve(json!({"mode":"password","password_source":"account","account_id":id,"password":"stale"})).unwrap();
+        assert_eq!(
+            username,
+            if protocol == "telnet" {
+                "account-user"
+            } else {
+                "configured"
+            }
+        );
+        assert_eq!(password.as_deref(), Some("   "));
+        let (username,password) = resolve(json!({"mode":"password","password_source":"connection","password_id":format!(" {id} ")})).unwrap();
+        assert_eq!(username, "configured");
+        assert_eq!(password.as_deref(), Some("   "));
+        assert!(
+            resolve(json!({"mode":"password","password_source":"account","password":"stale"}))
+                .is_err()
+        );
+        assert!(
+            resolve(
+                json!({"mode":"password","password_source":"connection","password_id":"missing"})
+            )
+            .is_err()
+        );
+        assert!(
+            resolve(json!({"mode":"password","has_password":true,"password":"masked"})).is_err()
+        );
+        if protocol == "telnet" {
+            let (username, password) = resolve(json!({"mode":"none","account_id":id})).unwrap();
+            assert_eq!(username, "account-user");
+            assert!(password.is_none());
+        }
+    }
+}
+
+#[test]
 fn telnet_test_uses_the_draft_auto_login_credentials() {
     use crate::features::connections::connection_runtime::helpers::build_saved_connection_from_editor;
     use crate::features::test_support::app_with_visible_local_session;
