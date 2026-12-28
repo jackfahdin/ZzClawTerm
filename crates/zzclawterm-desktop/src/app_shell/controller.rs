@@ -278,6 +278,10 @@ impl DesktopController {
         event: crate::platform::SystemPowerEvent,
         cx: &mut Context<Self>,
     ) {
+        if matches!(event, crate::platform::SystemPowerEvent::Resumed) {
+            // A mapped, idle window can otherwise keep the pre-suspend frame.
+            cx.refresh_windows();
+        }
         for entry in self.windows.values() {
             let _ = entry.shell.update(cx, |shell, cx| {
                 if let Some(app) = shell.app.as_ref() {
