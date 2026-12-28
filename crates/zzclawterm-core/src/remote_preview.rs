@@ -149,6 +149,144 @@ pub fn classify_preview(name: &str) -> PreviewCategory {
     PreviewCategory::Unsupported
 }
 
+/// Maximum content needed to decide how to open an unfamiliar file.
+pub const REMOTE_FILE_PROBE_BYTES: u64 = 8 * 1024;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoteFileOpenKind {
+    Edit,
+    Preview(PreviewCategory),
+    System,
+    NeedsProbe,
+}
+
+pub fn classify_remote_file_name(name: &str) -> RemoteFileOpenKind {
+    let category = classify_preview(name);
+    if category.is_binary() {
+        RemoteFileOpenKind::Preview(category)
+    } else if category.is_fetchable()
+        || preview_extension(name) == "svg"
+        || crate::document_language::document_language_for_path(name).is_some()
+    {
+        RemoteFileOpenKind::Edit
+    } else if is_known_binary_file(name) {
+        RemoteFileOpenKind::System
+    } else {
+        RemoteFileOpenKind::NeedsProbe
+    }
+}
+
+pub fn classify_remote_file_prefix(name: &str, prefix: &[u8]) -> RemoteFileOpenKind {
+    let kind = classify_remote_file_name(name);
+    if kind != RemoteFileOpenKind::NeedsProbe {
+        return kind;
+    }
+    let sample = &prefix[..prefix.len().min(REMOTE_FILE_PROBE_BYTES as usize)];
+    if sample.contains(&0) {
+        return RemoteFileOpenKind::System;
+    }
+
+    // Count malformed bytes, not everything following the first bad sequence.
+    // At the sample boundary a trailing partial character is not an error.
+    let mut invalid = 0;
+    let mut rest = sample;
+    while let Err(error) = std::str::from_utf8(rest) {
+        rest = &rest[error.valid_up_to()..];
+        match error.error_len() {
+            Some(len) => {
+                invalid += len;
+                rest = &rest[len..];
+            }
+            None if sample.len() == REMOTE_FILE_PROBE_BYTES as usize => break,
+            None => {
+                invalid += rest.len();
+                break;
+            }
+        }
+    }
+    if !sample.is_empty() && invalid * 10 >= sample.len() {
+        RemoteFileOpenKind::System
+    } else {
+        RemoteFileOpenKind::Edit
+    }
+}
+
+pub fn is_known_binary_file(name: &str) -> bool {
+    matches!(
+        preview_extension(name).as_str(),
+        "jpg"
+            | "jpeg"
+            | "png"
+            | "gif"
+            | "bmp"
+            | "webp"
+            | "ico"
+            | "tiff"
+            | "tif"
+            | "heic"
+            | "heif"
+            | "avif"
+            | "mp3"
+            | "wav"
+            | "flac"
+            | "aac"
+            | "ogg"
+            | "wma"
+            | "m4a"
+            | "mp4"
+            | "avi"
+            | "mkv"
+            | "mov"
+            | "wmv"
+            | "flv"
+            | "webm"
+            | "zip"
+            | "rar"
+            | "7z"
+            | "tar"
+            | "gz"
+            | "bz2"
+            | "xz"
+            | "zst"
+            | "tgz"
+            | "tbz2"
+            | "txz"
+            | "iso"
+            | "dmg"
+            | "exe"
+            | "dll"
+            | "so"
+            | "dylib"
+            | "bin"
+            | "msi"
+            | "deb"
+            | "rpm"
+            | "apk"
+            | "jar"
+            | "war"
+            | "ear"
+            | "pdf"
+            | "doc"
+            | "docx"
+            | "xls"
+            | "xlsx"
+            | "ppt"
+            | "pptx"
+            | "ttf"
+            | "otf"
+            | "woff"
+            | "woff2"
+            | "db"
+            | "sqlite"
+            | "sqlite3"
+            | "o"
+            | "obj"
+            | "pyc"
+            | "pyo"
+            | "class"
+    )
+}
+
 /// Whether a preview of `size` bytes is within the ceiling for `category`.
 pub fn preview_within_limit(category: PreviewCategory, size: u64) -> bool {
     size <= category.max_bytes()
@@ -382,5 +520,59 @@ mod tests {
             PreviewCategory::Delimited { tab: true },
             PREVIEW_CSV_MAX_BYTES
         ));
+    }
+}
+
+#[cfg(test)]
+mod open_tests {
+    use super::{
+        PreviewCategory, REMOTE_FILE_PROBE_BYTES,
+        RemoteFileOpenKind::{Edit, NeedsProbe, Preview, System},
+        classify_remote_file_name, classify_remote_file_prefix,
+    };
+
+    #[test]
+    fn names_choose_editor_preview_or_system_without_a_probe() {
+        for name in [
+            "Dockerfile",
+            "app.svg",
+            "table.csv",
+            "test.zig",
+            ".env",
+            "file.json",
+        ] {
+            assert_eq!(classify_remote_file_name(name), Edit, "{name}");
+        }
+        for name in ["clip.m4a", "package.txz", "db.sqlite3", "a.tiff"] {
+            assert_eq!(classify_remote_file_name(name), System, "{name}");
+        }
+        assert_eq!(
+            classify_remote_file_name("file.PDF"),
+            Preview(PreviewCategory::Pdf)
+        );
+        assert_eq!(
+            classify_remote_file_name("a.PNG"),
+            Preview(PreviewCategory::Image)
+        );
+        assert_eq!(classify_remote_file_name("foo.unrecognized"), NeedsProbe);
+        assert_eq!(classify_remote_file_prefix("config.toml", b"\0"), Edit);
+    }
+
+    #[test]
+    fn unknown_formats_use_bounded_samples_with_utf8_boundary_tolerance() {
+        for (bytes, kind) in [
+            (b"".as_slice(), Edit),
+            (b"\xff0123456789", Edit),
+            (b"\xff012345678", System),
+            (b"\xff0123456789\xff01234567", System),
+            (b"text\0", System),
+            (b"\xe4", System),
+        ] {
+            assert_eq!(classify_remote_file_prefix("blob", bytes), kind);
+        }
+        let mut prefix = vec![b'a'; REMOTE_FILE_PROBE_BYTES as usize];
+        *prefix.last_mut().unwrap() = 0xe4;
+        prefix.push(0);
+        assert_eq!(classify_remote_file_prefix("blob", &prefix), Edit);
     }
 }

@@ -102,7 +102,7 @@ pub(super) enum RemoteFileTextKind {
 pub(super) fn remote_file_text_kind(name: &str) -> RemoteFileTextKind {
     if is_known_text_file(name) {
         RemoteFileTextKind::Text
-    } else if is_known_binary_file(name) {
+    } else if zzclawterm_core::remote_preview::is_known_binary_file(name) {
         RemoteFileTextKind::Binary
     } else {
         RemoteFileTextKind::Unknown
@@ -130,82 +130,6 @@ pub(super) fn remote_file_basename(name: &str) -> String {
         .next()
         .unwrap_or(name)
         .to_ascii_lowercase()
-}
-
-pub(super) fn is_known_binary_file(name: &str) -> bool {
-    matches!(
-        remote_file_extension(name).as_str(),
-        "jpg"
-            | "jpeg"
-            | "png"
-            | "gif"
-            | "bmp"
-            | "webp"
-            | "ico"
-            | "tiff"
-            | "tif"
-            | "heic"
-            | "heif"
-            | "avif"
-            | "mp3"
-            | "wav"
-            | "flac"
-            | "aac"
-            | "ogg"
-            | "wma"
-            | "m4a"
-            | "mp4"
-            | "avi"
-            | "mkv"
-            | "mov"
-            | "wmv"
-            | "flv"
-            | "webm"
-            | "zip"
-            | "rar"
-            | "7z"
-            | "tar"
-            | "gz"
-            | "bz2"
-            | "xz"
-            | "zst"
-            | "tgz"
-            | "tbz2"
-            | "txz"
-            | "iso"
-            | "dmg"
-            | "exe"
-            | "dll"
-            | "so"
-            | "dylib"
-            | "bin"
-            | "msi"
-            | "deb"
-            | "rpm"
-            | "apk"
-            | "jar"
-            | "war"
-            | "ear"
-            | "pdf"
-            | "doc"
-            | "docx"
-            | "xls"
-            | "xlsx"
-            | "ppt"
-            | "pptx"
-            | "ttf"
-            | "otf"
-            | "woff"
-            | "woff2"
-            | "db"
-            | "sqlite"
-            | "sqlite3"
-            | "o"
-            | "obj"
-            | "pyc"
-            | "pyo"
-            | "class"
-    )
 }
 
 pub(super) fn is_known_text_file(name: &str) -> bool {
