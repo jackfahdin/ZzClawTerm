@@ -428,6 +428,38 @@ fn save_path(service: &SftpService, path: &str) -> anyhow::Result<RemoteTextWrit
 }
 
 #[test]
+fn editor_save_detects_changes_after_the_first_block_even_with_identical_metadata() {
+    let (service, files) = seeded_service(true);
+    let mut content = vec![b'a'; 128 * 1024 + 1];
+    let revision = RemoteTextRevision::from_bytes(
+        &content,
+        RemoteTextMetadata {
+            size: content.len() as u64,
+            modified_at: Some(1),
+        },
+    );
+    *content.last_mut().unwrap() = b'b';
+    files
+        .lock()
+        .unwrap()
+        .files
+        .insert("/file.txt".into(), content.clone());
+    let result = service
+        .write_text_document_path(
+            &RemoteFilePath::new("/file.txt"),
+            "replacement",
+            Some(revision),
+            false,
+        )
+        .unwrap();
+    assert!(matches!(result, RemoteTextWriteResult::Conflict));
+    let files = files.lock().unwrap();
+    assert_eq!(files.files["/file.txt"], content);
+    assert!(!files.atomic_replace);
+    assert_eq!(files.files.len(), 1);
+}
+
+#[test]
 fn editor_save_uses_atomic_replacement_when_available() {
     let (service, files) = seeded_service(true);
     assert!(matches!(

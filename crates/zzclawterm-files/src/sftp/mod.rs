@@ -23,6 +23,7 @@ use crate::sftp_transfer_types::{
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use russh::ChannelOpenFailure;
 use russh_sftp::client::{Config as SftpClientConfig, SftpSession};
+use sha2::{Digest as _, Sha256};
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{
@@ -1888,11 +1889,21 @@ impl SftpService {
                             .open_bytes(remote_path_bytes.clone())
                             .await
                             .map_err(|error| editor_save_error("read original file", error))?;
-                        let mut current = Vec::with_capacity(before_metadata.size as usize);
-                        current_file
-                            .read_to_end(&mut current)
-                            .await
-                            .map_err(|error| editor_save_io_error("read original file", error))?;
+                        // Read at most one byte past the checked revision so a growing file
+                        // cannot keep the verification alive or allocate a second full copy.
+                        let mut reader = (&mut current_file).take(before_metadata.size.saturating_add(1));
+                        let mut hasher = Sha256::new();
+                        let mut bytes_read = 0_u64;
+                        let mut buffer = vec![0_u8; 64 * 1024];
+                        loop {
+                            let count = reader.read(&mut buffer).await
+                                .map_err(|error| editor_save_io_error("read original file", error))?;
+                            if count == 0 {
+                                break;
+                            }
+                            bytes_read += count as u64;
+                            hasher.update(&buffer[..count]);
+                        }
                         current_file
                             .shutdown()
                             .await
@@ -1907,11 +1918,15 @@ impl SftpService {
                             modified_at: Some(u64::from(after_attrs.mtime.unwrap_or(0))),
                         };
                         if !metadata_is_stable(&before_metadata, &after_metadata)
-                            || after_metadata.size != current.len() as u64
+                            || after_metadata.size != bytes_read
                         {
                             anyhow::bail!("Remote file changed while it was being verified");
                         }
-                        if RemoteTextRevision::from_bytes(&current, after_metadata) != *expected {
+                        let current = RemoteTextRevision {
+                            content_sha256: hasher.finalize().into(),
+                            metadata: after_metadata,
+                        };
+                        if current != *expected {
                             return Ok(RemoteTextWriteResult::Conflict);
                         }
                     }
