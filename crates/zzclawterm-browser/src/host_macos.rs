@@ -51,6 +51,7 @@ use crate::error as web_error;
 use crate::macos_accelerators::MacAcceleratorPolicy;
 use crate::process::EventQueue;
 use crate::protocol::{BrowserCommand, BrowserEvent, PROTOCOL_VERSION, PhysicalRect};
+use zzclawterm_native_protocol::browser::fill::{LoginFillOutcome, LoginScript};
 
 // Network failure names the shared vocabulary spells out only inside
 // `ALL_CODES`; local aliases keep the mapping below readable.
@@ -858,6 +859,7 @@ pub(crate) fn apply(host_pointer: usize, command: BrowserCommand) {
                     capabilities: vec![
                         crate::protocol::capability::CERTIFICATE_EXCEPTION.into(),
                         crate::protocol::capability::FOCUS_RELEASE.into(),
+                        crate::protocol::capability::LOGIN_FILL.into(),
                         crate::protocol::capability::ACCELERATOR_POLICY.into(),
                     ],
                     scale_milli,
@@ -896,6 +898,11 @@ pub(crate) fn apply(host_pointer: usize, command: BrowserCommand) {
                 // engine, the same contract the WebView2 helper documents.
                 *shared.credentials.lock().unwrap() = Some((zeroize::Zeroizing::new(username), zeroize::Zeroizing::new(password)))
                     .filter(|(user, secret)| !user.is_empty() || !secret.is_empty());
+            }
+            BrowserCommand::FillLogin { token } => {
+                if let Err(outcome) = fill_login(host, token) {
+                    shared.events.push(BrowserEvent::LoginFillFinished { token, outcome });
+                }
             }
             BrowserCommand::Find {
                 query,
@@ -937,6 +944,57 @@ pub(crate) fn apply(host_pointer: usize, command: BrowserCommand) {
             }
         }
     });
+}
+
+/// One main-frame operation in WebKit's isolated client world. The page
+/// cannot invoke it and the callback never forwards page text or errors.
+fn fill_login(host: &MainHost, token: u64) -> Result<(), LoginFillOutcome> {
+    let mtm = MainThreadMarker::new().ok_or(LoginFillOutcome::Failed)?;
+    let url = webview_url(&host.webview).ok_or(LoginFillOutcome::Failed)?;
+    let script = {
+        let origin = host
+            .shared
+            .origin
+            .lock()
+            .map_err(|_| LoginFillOutcome::Failed)?;
+        let credentials = host
+            .shared
+            .credentials
+            .lock()
+            .map_err(|_| LoginFillOutcome::Failed)?;
+        let (user, password) = credentials.as_ref().ok_or(LoginFillOutcome::Failed)?;
+        LoginScript::prepare(
+            origin.as_ref().ok_or(LoginFillOutcome::Failed)?,
+            &url,
+            user,
+            password,
+        )?
+    };
+    let events = host.shared.events.clone();
+    let done = block2::RcBlock::new(move |result: *mut AnyObject, error: *mut NSError| {
+        // The result can also be nil, NSNull or another non-string object.
+        let outcome = if error.is_null() {
+            unsafe { result.as_ref() }
+                .and_then(|value| value.downcast_ref::<NSString>())
+                .map(|status| LoginFillOutcome::from_status(&status.to_string()))
+                .unwrap_or(LoginFillOutcome::Failed)
+        } else {
+            LoginFillOutcome::Failed
+        };
+        events.push(BrowserEvent::LoginFillFinished { token, outcome });
+    });
+    let source = NSString::from_str(script.source());
+    unsafe {
+        let world = objc2_web_kit::WKContentWorld::defaultClientWorld(mtm);
+        host.webview
+            .evaluateJavaScript_inFrame_inContentWorld_completionHandler(
+                &source,
+                None,
+                &world,
+                Some(&done),
+            );
+    }
+    Ok(())
 }
 
 /// Find in page is macOS 13+; on older systems the bar honestly reports "no

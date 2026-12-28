@@ -11,12 +11,14 @@ use gpui::{
     rgb,
 };
 use rust_i18n::t;
+use zzclawterm_browser::protocol::LoginFillOutcome;
 use zzclawterm_browser::{BrowserCommand, PhysicalRect};
 use zzclawterm_ui::{
     ZzClawButton, ZzClawContextMenu, ZzClawIconButton, ZzClawInput, ZzClawMenuItem, ZzClawTooltip,
 };
 
 use crate::features::ZzClawTermApp;
+use crate::features::browser::fill::FillGate;
 use crate::features::browser::{MAX_ZOOM_MILLI, MIN_ZOOM_MILLI};
 use crate::features::runtime_jobs::await_blocking_job;
 use crate::models::WorkspaceTabId;
@@ -401,6 +403,54 @@ impl ZzClawTermApp {
                 })),
         );
 
+        if let Some(tab) = self.browser.get(id) {
+            let gate = tab.fill_gate();
+            let (icon, tooltip) = match gate {
+                FillGate::Ready => match tab.login_fill.outcome {
+                    Some(LoginFillOutcome::Filled) => {
+                        ("icons/check.svg", t!("browser.fillSuccess"))
+                    }
+                    Some(LoginFillOutcome::NoForm) => {
+                        ("icons/warning.svg", t!("browser.fillNoForm"))
+                    }
+                    Some(LoginFillOutcome::Failed) => {
+                        ("icons/warning.svg", t!("browser.fillFailed"))
+                    }
+                    Some(LoginFillOutcome::ForeignOrigin) => {
+                        ("icons/warning.svg", t!("browser.fillDisabledForeignOrigin"))
+                    }
+                    None => ("icons/key-round.svg", t!("browser.fillCredentials")),
+                },
+                FillGate::Busy => ("icons/key-round.svg", t!("browser.fillPending")),
+                FillGate::NoPage => ("icons/key-round.svg", t!("browser.fillDisabledNoPage")),
+                FillGate::PageFailed => {
+                    ("icons/key-round.svg", t!("browser.fillDisabledPageFailed"))
+                }
+                FillGate::Unsupported => {
+                    ("icons/key-round.svg", t!("browser.fillDisabledUnsupported"))
+                }
+                FillGate::NoCredentials => (
+                    "icons/key-round.svg",
+                    t!("browser.fillDisabledNoCredentials"),
+                ),
+                FillGate::ForeignOrigin => (
+                    "icons/key-round.svg",
+                    t!("browser.fillDisabledForeignOrigin"),
+                ),
+            };
+            let fill_id = id.to_owned();
+            toolbar = toolbar.child(
+                ZzClawIconButton::new(format!("browser-fill-{id}"), icon)
+                    .size(px(26.))
+                    .icon_size(px(15.))
+                    .tooltip(tooltip)
+                    .toggled(gate == FillGate::Busy)
+                    .disabled(gate != FillGate::Ready)
+                    .on_click(cx.listener(move |app, _, _, cx| {
+                        app.fill_browser_credentials(&fill_id, cx);
+                    })),
+            );
+        }
         toolbar = toolbar.child(self.browser_usage_button(id, cx));
 
         let id_owned = id.to_string();
@@ -837,6 +887,7 @@ impl ZzClawTermApp {
             tab.certificate = None;
             tab.error = None;
             tab.initialized = false;
+            tab.login_fill.disconnect();
             tab.credentials_sent = false;
             // The resolve below sets this again; clearing it here keeps a tab
             // from staying "waiting for credentials" when the connection is

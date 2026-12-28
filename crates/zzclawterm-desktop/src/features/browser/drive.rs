@@ -229,6 +229,7 @@ impl ZzClawTermApp {
             if closed {
                 tab.helper = None;
                 tab.initialized = false;
+                tab.login_fill.disconnect();
                 tab.credentials_sent = false;
                 tab.sync.forget();
                 tab.evicted = evicted;
@@ -400,6 +401,7 @@ impl ZzClawTermApp {
                         tab.certificate_exception_supported = false;
                         tab.navigation = 0;
                         tab.initialized = false;
+                        tab.login_fill.disconnect();
                         tab.credentials_sent = false;
                         // A new helper advertises its own capabilities.
                         tab.focus_release_supported = false;

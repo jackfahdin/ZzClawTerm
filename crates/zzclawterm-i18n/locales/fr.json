@@ -7247,6 +7247,16 @@
     "failureHint": "Échec du test. Vérifiez les identifiants, le réseau et la disponibilité du service, puis réessayez."
   },
   "browser": {
+    "fillCredentials": "Remplir l'identifiant",
+    "fillPending": "Remplissage…",
+    "fillNoForm": "Aucun formulaire de connexion sur cette page",
+    "fillFailed": "Échec du remplissage. Réessayez.",
+    "fillDisabledNoPage": "La page n'est pas encore ouverte",
+    "fillDisabledPageFailed": "Le chargement de la page a échoué",
+    "fillDisabledUnsupported": "Ce composant de navigateur ne peut pas remplir de formulaire",
+    "fillDisabledNoCredentials": "La connexion n'a pas d'identifiant ni de mot de passe",
+    "fillDisabledForeignOrigin": "Cette page n'est pas l'adresse enregistrée de la connexion",
+    "fillSuccess": "Identifiants renseignés. Vérifiez et envoyez le formulaire.",
     "back": "Précédent",
     "forward": "Suivant",
     "reload": "Recharger",

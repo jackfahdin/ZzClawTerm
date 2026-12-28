@@ -71,6 +71,7 @@ impl ZzClawTermApp {
         let instance = tab.instance;
         let retiring = tab.helper.take();
         tab.initialized = false;
+        tab.login_fill.disconnect();
         tab.credentials_sent = false;
         tab.sync.forget();
         tab.error = None;

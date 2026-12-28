@@ -7247,6 +7247,16 @@
     "failureHint": "測試失敗。請檢查憑證、網路及服務可用性，然後重試。"
   },
   "browser": {
+    "fillCredentials": "填入帳號密碼",
+    "fillPending": "正在填入…",
+    "fillNoForm": "此頁面沒有可填寫的登入表單",
+    "fillFailed": "填入失敗，請重試",
+    "fillDisabledNoPage": "頁面尚未執行，無法填入",
+    "fillDisabledPageFailed": "頁面載入失敗，無法填入",
+    "fillDisabledUnsupported": "目前瀏覽器元件不支援填入",
+    "fillDisabledNoCredentials": "連線未設定可用的使用者名稱與密碼",
+    "fillDisabledForeignOrigin": "目前頁面不是連線儲存的位址，已拒絕填入",
+    "fillSuccess": "已填入登入資訊，請確認後手動登入。",
     "back": "上一頁",
     "forward": "下一頁",
     "reload": "重新載入",

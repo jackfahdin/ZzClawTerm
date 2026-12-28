@@ -12,6 +12,7 @@
 
 mod credentials;
 mod drive;
+mod fill;
 mod open;
 mod relay;
 mod view;
@@ -195,6 +196,7 @@ pub(crate) struct BrowserTab {
     /// treats an unknown command as fatal, so the policy is only sent when the
     /// capability is advertised in `Ready`.
     pub accelerator_policy_supported: bool,
+    login_fill: fill::LoginFill,
     /// The keymap revision last sent to the running helper. Keymap rebuilds
     /// bump the revision so a rebound shortcut reaches an already-open tab.
     pub accelerators_revision: u64,
@@ -279,6 +281,7 @@ impl BrowserTab {
             allow_invalid_certificates: false,
             certificate_exception_supported: false,
             focus_release_supported: false,
+            login_fill: fill::LoginFill::default(),
             accelerator_policy_supported: false,
             accelerators_revision: u64::MAX,
             credentials: None,
@@ -294,6 +297,7 @@ impl BrowserTab {
 
     /// Starts waiting for a sign-in answer that only the vault can give.
     pub fn await_credentials(&mut self) {
+        self.login_fill.clear();
         self.credentials_pending = true;
         self.credentials_pending_since = Some(Instant::now());
     }
@@ -318,6 +322,7 @@ impl BrowserTab {
         self.credentials_pending = false;
         self.credentials_pending_since = None;
         if self.credentials != credentials {
+            self.login_fill.clear();
             self.credentials_sent = false;
         }
         self.credentials = credentials;
@@ -559,6 +564,7 @@ impl BrowserFeature {
                 ..
             } => {
                 tab.certificate = None;
+                tab.login_fill.disconnect();
                 tab.certificate_exception_supported = false;
                 if protocol != zzclawterm_browser::PROTOCOL_VERSION {
                     tab.error = Some("Browser component protocol mismatch".into());
@@ -574,6 +580,9 @@ impl BrowserFeature {
                 tab.focus_release_supported = capabilities.iter().any(|capability| {
                     capability == zzclawterm_browser::protocol::capability::FOCUS_RELEASE
                 });
+                tab.login_fill.supported = capabilities
+                    .iter()
+                    .any(|name| name == zzclawterm_browser::protocol::capability::LOGIN_FILL);
                 tab.accelerator_policy_supported = capabilities.iter().any(|capability| {
                     capability == zzclawterm_browser::protocol::capability::ACCELERATOR_POLICY
                 });
@@ -584,6 +593,7 @@ impl BrowserFeature {
                 origin,
                 fingerprint,
             } => {
+                tab.login_fill.clear();
                 tab.certificate = Some((origin, fingerprint));
                 tab.error = Some(zzclawterm_browser::error::CERTIFICATE_INVALID.into());
                 tab.loading = false;
@@ -606,6 +616,7 @@ impl BrowserFeature {
                 if url.is_empty() || tab.url == url {
                     return false;
                 }
+                tab.login_fill.clear();
                 tab.url = url;
                 // The document was committed: the page has something to show
                 // even though its subresources are still arriving.
@@ -618,6 +629,7 @@ impl BrowserFeature {
                 if navigation < tab.navigation {
                     return false;
                 }
+                tab.login_fill.clear();
                 tab.navigation = navigation;
                 tab.certificate = None;
                 tab.loading = true;
@@ -664,6 +676,7 @@ impl BrowserFeature {
                 true
             }
             BrowserEvent::ProcessFailed { reason } => {
+                tab.login_fill.clear();
                 tab.error = Some(reason.clone());
                 tab.loading = false;
                 // The history belonged to the webview that just died, so the
@@ -686,10 +699,12 @@ impl BrowserFeature {
                 true
             }
             BrowserEvent::Fatal { message, .. } => {
+                tab.login_fill.clear();
                 tab.error = Some(message);
                 tab.loading = false;
                 true
             }
+            BrowserEvent::LoginFillFinished { token, outcome } => tab.complete_fill(token, outcome),
             BrowserEvent::FindResult { found } => {
                 tab.find_found = Some(found);
                 true
