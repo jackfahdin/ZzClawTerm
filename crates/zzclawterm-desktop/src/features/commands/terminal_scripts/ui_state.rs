@@ -1,7 +1,7 @@
 use std::collections::{BTreeSet, VecDeque};
 
 use gpui::{Entity, Subscription, Task};
-use zzclawterm_automation_runtime::syntax::{BindingRequirement, Diagnostic};
+use zzclawterm_automation_runtime::syntax::{BindingRequirement, Diagnostic, Program};
 use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_ui::{ZzClawDocumentEditorState, document_snapshot::ZzClawDocumentSnapshot};
 
@@ -108,6 +108,7 @@ pub(in crate::features) struct ScriptBindingRow {
 }
 
 pub(in crate::features) struct ScriptRunPrompt {
+    pub program: std::sync::Arc<Program>,
     pub document: TerminalMacro,
     pub rows: Vec<ScriptBindingRow>,
     pub batch: bool,

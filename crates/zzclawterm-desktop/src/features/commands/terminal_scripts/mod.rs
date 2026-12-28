@@ -36,6 +36,7 @@ pub(in crate::features) enum ScriptTarget {
 pub(in crate::features) struct ScriptBindings {
     pub targets: BTreeMap<String, ScriptTarget>,
     pub secrets: BTreeMap<String, CredentialAutofillTarget>,
+    frozen_program: Option<std::sync::Arc<zzclawterm_automation_runtime::syntax::Program>>,
     frozen_source: Option<std::sync::Arc<str>>,
     frozen_connections: Option<std::sync::Arc<BTreeMap<String, zzclawterm_core::SavedConnection>>>,
 }

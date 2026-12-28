@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use gpui::Context;
 use rust_i18n::t;
-use zzclawterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
+use zzclawterm_automation_runtime::syntax::{BindingKind, Program};
 use zzclawterm_core::{models::connection::ConnectionType, terminal_macro::TerminalMacro};
 
 use super::{
@@ -18,11 +18,13 @@ impl ZzClawTermApp {
     pub(super) fn prepare_script_bindings(
         &mut self,
         document: TerminalMacro,
-        requirements: Vec<BindingRequirement>,
+        program: Program,
         cx: &mut Context<Self>,
     ) {
-        let rows = requirements
-            .into_iter()
+        let rows = program
+            .bindings()
+            .iter()
+            .cloned()
             .map(|requirement| {
                 let choices = self.script_binding_choices(requirement.kind);
                 ScriptBindingRow {
@@ -34,6 +36,7 @@ impl ZzClawTermApp {
             })
             .collect();
         self.commands.scripts.ui.pending = Some(ScriptRunPrompt {
+            program: std::sync::Arc::new(program),
             document,
             rows,
             batch: false,
@@ -157,7 +160,10 @@ impl ZzClawTermApp {
             .parse::<usize>()
             .ok()
             .filter(|n| (1..=16).contains(n));
-        let mut bindings = ScriptBindings::default();
+        let mut bindings = ScriptBindings {
+            frozen_program: Some(prompt.program.clone()),
+            ..Default::default()
+        };
         let mut batch = None;
         for row in &prompt.rows {
             if prompt.batch
@@ -233,7 +239,7 @@ impl ZzClawTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext, TestAppContext};
-    use zzclawterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
+    use zzclawterm_automation_runtime::syntax::compile;
     use zzclawterm_core::terminal_macro::TerminalMacro;
 
     use crate::features::commands::terminal_scripts::{ScriptTarget, ui_state::BindingValue};
@@ -249,7 +255,7 @@ mod tests {
         cx.update_entity(&app, |app, cx| {
             let instance = app.session.input_instance("original").unwrap();
             app.prepare_script_bindings(TerminalMacro::new_script("script".into(), "Script".into(), "let s = attach(\"target\");".into()),
-                vec![BindingRequirement { alias: "target".into(), kind: BindingKind::Session }], cx);
+                compile("let s = attach(\"target\");").unwrap(), cx);
             let prompt = app.commands.scripts.ui.pending.as_ref().unwrap();
             assert!(prompt.rows[0].selected.is_none());
             assert!(matches!(&prompt.rows[0].choices[0].value, BindingValue::Target(ScriptTarget::Existing {session_id,instance: value}) if session_id == "original" && *value == instance));

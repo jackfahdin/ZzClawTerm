@@ -1071,6 +1071,9 @@ mod tests {
     #[test]
     fn run_form_requires_a_valid_target_and_batch_concurrency() {
         let mut prompt = ScriptRunPrompt {
+            program: std::sync::Arc::new(
+                zzclawterm_automation_runtime::syntax::compile("sleep(1);").unwrap(),
+            ),
             document: TerminalMacro::new_script("script".into(), "Test".into(), "sleep(1);".into()),
             rows: Vec::new(),
             batch: false,
