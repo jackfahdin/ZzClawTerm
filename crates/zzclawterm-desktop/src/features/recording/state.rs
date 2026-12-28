@@ -64,6 +64,16 @@ impl RecordingFeatureState {
         }
     }
 
+    // Layout fixtures supply their own rows. A background scan can replace
+    // those rows between two frames and make the assertions timing-dependent.
+    #[cfg(test)]
+    pub(in crate::features) fn seed_library_scan_for_test(&mut self) {
+        self.library_root = Some(PathBuf::new());
+        self.resolved_root = self.library_root.clone();
+        self.library_scan_pending = false;
+        self.library_dirty = false;
+    }
+
     pub(in crate::features) fn panel_list(
         &mut self,
         rows: Vec<RecordingPanelRowLayout>,
