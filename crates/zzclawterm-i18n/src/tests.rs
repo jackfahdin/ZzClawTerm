@@ -73,7 +73,7 @@ fn placeholder_names(value: &str) -> BTreeSet<String> {
 }
 
 #[test]
-fn every_android_label_and_error_is_translated_in_all_seven_catalogs() {
+fn every_android_label_and_error_is_translated_in_all_catalogs() {
     crate::preload().unwrap();
     let english = flatten(catalog_source("en"));
     let keys: Vec<_> = english
@@ -103,7 +103,7 @@ fn every_android_label_and_error_is_translated_in_all_seven_catalogs() {
 }
 
 #[test]
-fn browser_proxy_labels_are_translated_in_all_seven_catalogs() {
+fn browser_proxy_labels_are_translated_in_all_catalogs() {
     crate::preload().unwrap();
     let english = flatten(catalog_source("en"));
     for key in [
@@ -243,6 +243,8 @@ fn system_locale_detection_maps_to_shipped_catalogs() {
         ("ko-KR", "ko"),
         ("fr-FR", "fr"),
         ("pt-PT", "pt-BR"),
+        ("ru_RU.UTF-8", "ru"),
+        ("ru-KZ", "ru"),
         ("de-DE", "en"),
         ("zh_CN.UTF-8", "zh-CN"),
         ("en_US.UTF-8", "en"),
@@ -360,6 +362,7 @@ fn every_shipped_locale_names_itself_for_the_language_pickers() {
     assert_eq!(locale_display_name("ja"), "日本語");
     assert_eq!(locale_display_name("ko"), "한국어");
     assert_eq!(locale_display_name("fr"), "Français");
+    assert_eq!(locale_display_name("ru"), "Русский");
     assert_eq!(locale_display_name("pt-BR"), "Português (Brasil)");
 }
 

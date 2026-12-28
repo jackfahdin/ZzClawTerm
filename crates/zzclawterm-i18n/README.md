@@ -1,6 +1,6 @@
 # zzclawterm-i18n
 
-Owns ZzClawTerm's seven translation catalogs, legacy locale aliases, stable
+Owns ZzClawTerm's eight translation catalogs, legacy locale aliases, stable
 picker ordering and one-time preload. It has no workspace or GPUI dependencies.
 
 ## Ownership
@@ -33,7 +33,7 @@ component labels and owns language-setting persistence.
 
 ## Maintaining translations
 
-Add copy to the existing feature namespace in all seven catalogs. Keep keys
+Add copy to the existing feature namespace in all catalogs. Keep keys
 stable and use `%{name}` interpolation with identical placeholder names in every
 language. UI catalogs use exactly one typographic ellipsis `…` (U+2026), at the
 end of the value except for the small inline allowlist in `src/tests.rs`; do not
