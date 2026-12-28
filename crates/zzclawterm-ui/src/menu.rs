@@ -135,6 +135,7 @@ pub(crate) fn style_zzclaw_popup_menu(
     window: &Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
+    let menu_id = cx.entity().entity_id();
     let entry = (cx.entity().downgrade(), menu.focus_handle(cx));
     cx.default_global::<PopupFocusRegistry>()
         .0
@@ -142,11 +143,14 @@ pub(crate) fn style_zzclaw_popup_menu(
             entries.retain(|(menu, _)| menu.upgrade().is_some());
             !entries.is_empty()
         });
-    cx.default_global::<PopupFocusRegistry>()
+    let entries = cx
+        .default_global::<PopupFocusRegistry>()
         .0
         .entry(window.window_handle().window_id())
-        .or_default()
-        .push(entry);
+        .or_default();
+    if !entries.iter().any(|(menu, _)| menu.entity_id() == menu_id) {
+        entries.push(entry);
+    }
     let metrics = crate::sizing::window_ui_metrics(window, cx);
     let (min_width, max_width) = resolved_menu_widths_for_metrics(min_width, max_width, metrics);
     menu.appearance(zzclaw_popup_menu_appearance(metrics))
@@ -851,6 +855,11 @@ pub struct ZzClawDropdownMenu {
     label: Option<SharedString>,
     content: Option<AnyElement>,
     select_trigger: bool,
+    fit_content: bool,
+    compact: bool,
+    height: Option<Pixels>,
+    width: Option<Pixels>,
+    radius: Option<Pixels>,
     variant: ZzClawButtonVariant,
     regular_size: bool,
     icon_path: Option<SharedString>,
@@ -883,6 +892,11 @@ impl ZzClawDropdownMenu {
             label: None,
             content: None,
             select_trigger: false,
+            fit_content: false,
+            compact: false,
+            height: None,
+            width: None,
+            radius: None,
             variant: ZzClawButtonVariant::Ghost,
             regular_size: false,
             icon_path: None,
@@ -929,6 +943,33 @@ impl ZzClawDropdownMenu {
     /// Match the default `ZzClawButton` height instead of the compact menu size.
     pub fn regular_size(mut self) -> Self {
         self.regular_size = true;
+        self
+    }
+
+    /// Tighten horizontal padding on compact toolbar pill triggers.
+    pub fn compact(mut self) -> Self {
+        self.compact = true;
+        self
+    }
+
+    /// Let custom `content` hug its natural width instead of stretching to `w_full`.
+    pub fn fit_content(mut self) -> Self {
+        self.fit_content = true;
+        self
+    }
+
+    pub fn height(mut self, height: Pixels) -> Self {
+        self.height = Some(height);
+        self
+    }
+
+    pub fn width(mut self, width: Pixels) -> Self {
+        self.width = Some(width);
+        self
+    }
+
+    pub fn radius(mut self, radius: Pixels) -> Self {
+        self.radius = Some(radius);
         self
     }
 
@@ -1031,6 +1072,9 @@ impl RenderOnce for ZzClawDropdownMenu {
         if !self.regular_size {
             trigger = trigger.small();
         }
+        if self.compact {
+            trigger = trigger.compact();
+        }
         // Icon-only and composed triggers still need a name in the focus tree.
         if self.label.is_none()
             && let Some(tooltip) = &self.tooltip
@@ -1063,7 +1107,11 @@ impl RenderOnce for ZzClawDropdownMenu {
                 trigger = trigger.label(label);
             }
             if let Some(content) = self.content {
-                trigger = trigger.w_full().child(content);
+                trigger = if self.fit_content {
+                    trigger.min_w_0().child(content)
+                } else {
+                    trigger.w_full().child(content)
+                };
             }
         }
         if let Some(icon_path) = self.icon_path {
@@ -1078,7 +1126,11 @@ impl RenderOnce for ZzClawDropdownMenu {
         if let Some(on_trigger) = self.on_trigger {
             trigger = trigger.on_click(move |event, window, cx| on_trigger(event, window, cx));
         }
-        trigger = trigger.selected(self.selected);
+        trigger = trigger
+            .selected(self.selected)
+            .when_some(self.height, |trigger, height| trigger.h(height))
+            .when_some(self.width, |trigger, width| trigger.w(width))
+            .when_some(self.radius, |trigger, radius| trigger.rounded(radius));
 
         let items_builder = self.items;
         let min_width = self.min_width;
@@ -1333,7 +1385,16 @@ mod tests {
         let cx = cx.add_empty_window();
         let weak = cx.update(|window, cx| {
             let menu = PopupMenu::build(window, cx, |menu, window, cx| {
-                style_zzclaw_popup_menu(menu, None, None, window, cx)
+                let menu = style_zzclaw_popup_menu(menu, None, None, window, cx);
+                let menu = style_zzclaw_popup_menu(menu, None, None, window, cx);
+                assert_eq!(
+                    cx.default_global::<super::PopupFocusRegistry>()
+                        .0
+                        .get(&window.window_handle().window_id())
+                        .map_or(0, Vec::len),
+                    1
+                );
+                menu
             });
             let focus = menu.read(cx).focus_handle(cx);
             window.focus(&focus, cx);
