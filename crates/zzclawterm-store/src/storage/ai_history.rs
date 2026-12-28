@@ -117,6 +117,30 @@ impl ConnectionStore {
         message_id: Option<String>,
         attachments: Vec<zzclawterm_core::ai::AiAttachment>,
     ) -> Result<(), StorageError> {
+        self.append_ai_chat_turn(
+            session_id,
+            connection_id,
+            user_input,
+            agent_kind,
+            scope,
+            message_id,
+            attachments,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn append_ai_chat_turn(
+        &self,
+        session_id: &str,
+        connection_id: Option<String>,
+        user_input: String,
+        agent_kind: AiAgentKind,
+        scope: AiSessionScope,
+        message_id: Option<String>,
+        attachments: Vec<zzclawterm_core::ai::AiAttachment>,
+        codex_selection: Option<zzclawterm_core::ai::external_agents::CodexSelection>,
+    ) -> Result<(), StorageError> {
         zzclawterm_core::ai::attachments::validate_batch(&attachments)
             .map_err(|error| StorageError::InvalidData(error.to_string()))?;
         let now = now_rfc3339();
@@ -137,6 +161,9 @@ impl ConnectionStore {
             validate_ai_session_scope(session, &agent_kind, &scope)
                 .map_err(|error| StorageError::InvalidData(error.to_string()))?;
             session.updated_at = now.clone();
+            if let Some(selection) = codex_selection.clone() {
+                session.codex_selection = Some(selection);
+            }
             if session.scope.r#type == AiSessionScopeType::Unbound
                 && session.scope.target_id.is_none()
             {
@@ -154,6 +181,7 @@ impl ConnectionStore {
                 updated_at: now.clone(),
                 external_session_id: None,
                 backend_metadata: None,
+                codex_selection,
             });
         }
         let id = message_id.unwrap_or_else(|| format!("msg-{}", uuid()));

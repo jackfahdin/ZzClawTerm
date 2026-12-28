@@ -83,9 +83,10 @@ pub(in crate::features) fn run_ai_ask_job(
         let owner_scope = request.owner_scope.clone();
         let attachments = request.attachments.clone();
         let message_id = request.options.user_message_id.clone();
+        let codex_selection = request.options.codex_selection.clone();
         store
             .request_fn(StoreDomain::Ai, move |database| {
-                database.append_ai_user_message_with_attachments(
+                database.append_ai_chat_turn(
                     &user_session_id,
                     connection_id,
                     user_input,
@@ -93,6 +94,7 @@ pub(in crate::features) fn run_ai_ask_job(
                     owner_scope,
                     message_id,
                     attachments,
+                    codex_selection,
                 )
             })
             .map_err(|error| error.to_string())?;
@@ -478,7 +480,7 @@ pub(super) fn prepare_native_job(
         let request = request.clone();
         store
             .request_fn(StoreDomain::Ai, move |database| {
-                database.append_ai_user_message_with_attachments(
+                database.append_ai_chat_turn(
                     &session_id,
                     request.connection_id,
                     request.user_input,
@@ -486,6 +488,7 @@ pub(super) fn prepare_native_job(
                     request.owner_scope,
                     request.options.user_message_id,
                     request.attachments,
+                    request.options.codex_selection,
                 )
             })
             .map_err(|error| error.to_string())?;

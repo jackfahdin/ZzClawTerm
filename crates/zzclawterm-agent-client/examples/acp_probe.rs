@@ -20,6 +20,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             attachments: Vec::new(),
             text: "Call the acceptance_ping MCP tool once, then reply OK.".into(),
             model: None,
+            effort: None,
             binding: None,
             legacy_session_id: None,
         }
@@ -65,6 +66,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 text: "ZZCLAWTERM_ACCEPTANCE_SECOND: Call acceptance_ping again, then reply OK."
                     .into(),
                 model: None,
+                effort: None,
                 binding: first.binding.map(Box::new),
                 legacy_session_id: None,
             },

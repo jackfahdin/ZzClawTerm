@@ -1269,6 +1269,7 @@ fn history_and_auto_execution_confirmations_transition_on_the_owner() {
         scope: Default::default(),
         external_session_id: None,
         backend_metadata: None,
+        codex_selection: None,
         id: "history".to_string(),
         connection_id: None,
         title: "History".to_string(),
@@ -1352,6 +1353,7 @@ fn history_completion_updates_history_and_chat_atomically() {
         updated_at: String::new(),
         external_session_id: None,
         backend_metadata: None,
+        codex_selection: None,
     }];
     state.chat.messages.push(Arc::new(AiMessage {
         attachments: Vec::new(),
@@ -1379,6 +1381,7 @@ fn history_completion_updates_history_and_chat_atomically() {
         scope: Default::default(),
         external_session_id: None,
         backend_metadata: None,
+        codex_selection: None,
         id: state.chat_session_id().to_string(),
         connection_id: None,
         title: "Current".to_string(),

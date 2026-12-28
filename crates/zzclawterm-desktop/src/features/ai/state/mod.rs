@@ -7,6 +7,8 @@ mod agent;
 pub(in crate::features) mod attachments;
 mod chat;
 mod chat_jobs;
+mod codex_models;
+pub(in crate::features::ai) use codex_models::CodexControls;
 mod conversations;
 mod discovery;
 pub(in crate::features) mod harness;
@@ -43,6 +45,7 @@ pub(in crate::features) struct AiFeatureState {
     pub(in crate::features) skills: super::skills::AiSkillsState,
     settings: AiSettingsState,
     chat: AiChatState,
+    codex_catalogs: HashMap<String, codex_models::CatalogEntry>,
     active_scope_key: String,
     visible_scope_epoch: Arc<AtomicU64>,
     inactive_scopes: HashMap<String, AiConversationState>,
@@ -107,6 +110,7 @@ impl AiFeatureState {
                 pending_full_access: None,
             },
             chat: AiChatState {
+                codex_choices: HashMap::new(),
                 acp_approvals: Vec::new(),
                 native_task: None,
                 response_metadata: HashMap::new(),
@@ -143,6 +147,7 @@ impl AiFeatureState {
                 focus: focus.chat,
                 focus_pending: false,
             },
+            codex_catalogs: HashMap::new(),
             active_scope_key: "unbound:".to_string(),
             visible_scope_epoch: Arc::new(AtomicU64::new(0)),
             inactive_scopes: HashMap::new(),

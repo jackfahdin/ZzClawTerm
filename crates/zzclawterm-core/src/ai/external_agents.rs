@@ -332,6 +332,17 @@ pub struct ExternalSessionBinding {
     pub extra: BTreeMap<String, Value>,
 }
 
+/// Per-conversation Codex model and reasoning overrides.
+///
+/// These values are model-specific and remain optional so older saved
+/// conversations continue to use the agent profile and Codex defaults.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CodexSelection {
+    pub model: Option<String>,
+    pub effort: Option<String>,
+}
+
 impl ExternalSessionBinding {
     pub fn can_resume(&self, profile: &ExternalAgentProfile, cwd: &str) -> bool {
         self.protocol == "acp_v1"

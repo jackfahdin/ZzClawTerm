@@ -192,6 +192,7 @@ impl ZzClawTermApp {
             user_input: request_prompt.clone(),
             context,
             options: zzclawterm_core::AiRequestOptions {
+                codex_selection: self.ai.codex_selection(),
                 skill,
                 note_references,
                 user_message_id,

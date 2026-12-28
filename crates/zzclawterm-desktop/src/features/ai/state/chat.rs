@@ -11,6 +11,7 @@ use zzclawterm_core::{AiAgentKind, AiCommandCard, AiMessage, AiMode, AiSettings,
 
 /// Composer, in-flight request and the visible transcript.
 pub(super) struct AiChatState {
+    pub(super) codex_choices: HashMap<String, zzclawterm_core::ai::external_agents::CodexSelection>,
     pub(super) references: super::references::References,
     pub(super) attachments: attachments::AttachmentState,
     pub(super) acp_approvals:
@@ -63,6 +64,7 @@ impl AiChatState {
         Self {
             tx,
             rx: None,
+            codex_choices: HashMap::new(),
             acp_approvals: Vec::new(),
             native_task: None,
             response_metadata: HashMap::new(),
