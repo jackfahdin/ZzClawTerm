@@ -808,3 +808,100 @@ fn error_location_fills_only_missing_origin_fields() {
         (0, 0, Some(7))
     );
 }
+
+#[test]
+fn post_login_consumes_first_matching_branch_and_skips_only_optional_timeouts() {
+    use zzclawterm_core::{
+        ConnectionPostLogin, PostLoginCandidate, PostLoginMatchMode as Mode, PostLoginSend as Send,
+        PostLoginStep,
+    };
+    let candidate = |mode, pattern: &str, send| PostLoginCandidate {
+        match_mode: mode,
+        pattern: pattern.into(),
+        send,
+        ..Default::default()
+    };
+    let mut config = ConnectionPostLogin {
+        interactive_enabled: true,
+        steps: vec![
+            PostLoginStep {
+                candidates: vec![candidate(
+                    Mode::Text,
+                    "absent",
+                    Send::Literal("wrong".into()),
+                )],
+                timeout_ms: 0,
+                optional: true,
+            },
+            PostLoginStep {
+                candidates: vec![
+                    candidate(Mode::Text, "next", Send::Literal("wrong".into())),
+                    candidate(
+                        Mode::Regex,
+                        r"(?i)login:\s*",
+                        Send::Literal("A\"\\文".into()),
+                    ),
+                ],
+                timeout_ms: 1000,
+                optional: false,
+            },
+            PostLoginStep {
+                candidates: vec![candidate(
+                    Mode::Text,
+                    "next",
+                    Send::Password {
+                        credential_id: "vault-ref".into(),
+                        account_id: None,
+                    },
+                )],
+                timeout_ms: 1000,
+                optional: false,
+            },
+            PostLoginStep {
+                candidates: vec![candidate(
+                    Mode::Immediate,
+                    "",
+                    Send::Otp {
+                        otp_id: "otp-ref".into(),
+                    },
+                )],
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    };
+    let plan = crate::post_login::plan(&config).unwrap();
+    assert!(!plan.source.contains("vault-ref") && !plan.source.contains("otp-ref"));
+    let host = MockHost::new("LOGIN: next", "");
+    let result = execute(&plan.source, &host);
+    assert!(result.succeeded(), "{:?}", result.error);
+    let requests = host.0.requests.lock().unwrap();
+    let sends = requests
+        .iter()
+        .filter_map(|request| match request {
+            HostRequest::Send { input, enter, .. } => Some((input, *enter)),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(sends.len(), 3);
+    assert!(matches!(sends[0], (SendInput::Text(text), false) if text=="A\"\\文\r"));
+    assert!(
+        matches!(sends[1], (SendInput::Secret(secret), true) if secret.alias == plan.secrets[0].0)
+    );
+    assert!(
+        matches!(sends[2], (SendInput::Secret(secret), true) if secret.alias == plan.secrets[1].0)
+    );
+    config.steps[0].optional = false;
+    let host = MockHost::new("LOGIN: next", "");
+    let result = execute(&crate::post_login::plan(&config).unwrap().source, &host);
+    assert_eq!(result.error.unwrap().kind, ErrorKind::Timeout);
+    assert!(
+        !host
+            .0
+            .requests
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|r| matches!(r, HostRequest::Send { .. }))
+    );
+}

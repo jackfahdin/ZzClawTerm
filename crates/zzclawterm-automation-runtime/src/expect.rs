@@ -5,8 +5,9 @@ use zzclawterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, St
 
 use crate::host::{AutomationError, ErrorKind};
 
-pub const MAX_PATTERNS: usize = 32;
-pub const MAX_PATTERN_BYTES: usize = 4096;
+pub use zzclawterm_core::models::connection::validation::{
+    MAX_POST_LOGIN_CANDIDATES as MAX_PATTERNS, MAX_POST_LOGIN_PATTERN_BYTES as MAX_PATTERN_BYTES,
+};
 pub const MAX_CAPTURE_BYTES: usize = 64 * 1024;
 pub const MAX_RECEIVE_BYTES: usize = 1024 * 1024;
 

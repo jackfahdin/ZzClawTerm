@@ -7,7 +7,7 @@ use super::{
     uuid_v4,
 };
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+#[derive(Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 pub struct ConnectionPostLogin {
     #[serde(default, skip_serializing_if = "is_false")]
     pub interpret_escapes: bool,
@@ -23,6 +23,22 @@ pub struct ConnectionPostLogin {
     pub interactive_enabled: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub steps: Vec<PostLoginStep>,
+}
+
+impl ConnectionPostLogin {
+    pub fn has_automatic_input(&self) -> bool {
+        self.interactive_enabled || (self.enabled && !self.command.trim().is_empty())
+    }
+}
+
+impl std::fmt::Debug for ConnectionPostLogin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ConnectionPostLogin")
+            .field("enabled", &self.enabled)
+            .field("interactive_enabled", &self.interactive_enabled)
+            .field("step_count", &self.steps.len())
+            .finish_non_exhaustive()
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq)]
@@ -60,7 +76,7 @@ impl Default for PostLoginCandidate {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PostLoginStep {
     #[serde(default)]
     pub candidates: Vec<PostLoginCandidate>,
@@ -105,6 +121,16 @@ impl std::fmt::Debug for PostLoginSend {
                 .field("account_id", account_id)
                 .finish(),
             Self::Otp { otp_id } => f.debug_struct("Otp").field("otp_id", otp_id).finish(),
+        }
+    }
+}
+
+impl Default for PostLoginStep {
+    fn default() -> Self {
+        Self {
+            timeout_ms: default_post_login_step_timeout_ms(),
+            candidates: Vec::new(),
+            optional: false,
         }
     }
 }

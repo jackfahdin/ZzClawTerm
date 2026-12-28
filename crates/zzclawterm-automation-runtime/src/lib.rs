@@ -2,6 +2,7 @@
 
 pub mod expect;
 pub mod host;
+pub mod post_login;
 pub mod runtime;
 pub mod syntax;
 

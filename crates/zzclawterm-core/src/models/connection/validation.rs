@@ -147,25 +147,63 @@ pub fn validate_post_login_steps(
     if !enabled {
         return Ok(());
     }
-    if steps.is_empty() {
-        return Err(ConnectionValidationError::PostLoginInteractiveRulesInvalid);
+    use crate::models::{PostLoginMatchMode, PostLoginSend};
+    let invalid = ConnectionValidationError::PostLoginInteractiveRulesInvalid;
+    if steps.is_empty() || steps.len() > crate::terminal_macro::MAX_STEPS {
+        return Err(invalid);
     }
+    let mut budget = crate::terminal_macro::MAX_PROGRAM_BYTES;
     for step in steps {
-        if step.candidates.is_empty() || step.timeout_ms > 86_400_000 {
-            return Err(ConnectionValidationError::PostLoginInteractiveRulesInvalid);
+        if step.candidates.is_empty()
+            || step.candidates.len() > MAX_POST_LOGIN_CANDIDATES
+            || step.timeout_ms > crate::terminal_macro::MAX_WAIT_MS
+        {
+            return Err(invalid);
         }
         for candidate in &step.candidates {
-            if !matches!(
-                candidate.match_mode,
-                crate::models::PostLoginMatchMode::Immediate
-            ) && candidate.pattern.trim().is_empty()
-            {
-                return Err(ConnectionValidationError::PostLoginInteractiveRulesInvalid);
+            match candidate.match_mode {
+                PostLoginMatchMode::Immediate if step.candidates.len() != 1 => return Err(invalid),
+                PostLoginMatchMode::Immediate => {}
+                _ if candidate.pattern.len() > MAX_POST_LOGIN_PATTERN_BYTES
+                    || candidate.pattern.trim().is_empty() =>
+                {
+                    return Err(invalid);
+                }
+                _ => {}
             }
+            let bytes = match &candidate.send {
+                PostLoginSend::Literal(text) => text.len(),
+                PostLoginSend::Password {
+                    credential_id,
+                    account_id,
+                } => {
+                    if credential_id.trim().is_empty()
+                        || account_id.as_ref().is_some_and(|id| id.trim().is_empty())
+                    {
+                        return Err(invalid);
+                    }
+                    credential_id.len() + account_id.as_ref().map_or(0, String::len)
+                }
+                PostLoginSend::Otp { otp_id } => {
+                    if otp_id.trim().is_empty() {
+                        return Err(invalid);
+                    }
+                    otp_id.len()
+                }
+            };
+            budget = budget
+                .checked_sub(candidate.pattern.len() + bytes)
+                .ok_or(invalid)?;
         }
     }
     Ok(())
 }
+
+// Shared with the matching engine, so the editor never accepts a list that
+// wait_any cannot execute.
+pub const MAX_POST_LOGIN_CANDIDATES: usize = 32;
+pub const MAX_POST_LOGIN_PATTERN_BYTES: usize = 4096;
+
 pub fn validate_sftp_detection_timeout(timeout: u64) -> Result<(), ConnectionValidationError> {
     if (100..=60_000).contains(&timeout) {
         Ok(())
@@ -191,10 +229,49 @@ mod tests {
         let mut step = crate::models::PostLoginStep::default();
         step.candidates
             .push(crate::models::PostLoginCandidate::default());
-        assert!(validate_post_login_steps(true, &[step.clone()]).is_err());
+        assert!(validate_post_login_steps(true, std::slice::from_ref(&step)).is_err());
         step.candidates[0].match_mode = crate::models::PostLoginMatchMode::Immediate;
-        assert!(validate_post_login_steps(true, &[step.clone()]).is_ok());
+        assert!(validate_post_login_steps(true, std::slice::from_ref(&step)).is_ok());
         step.timeout_ms = 86_400_001;
+        assert!(validate_post_login_steps(true, &[step]).is_err());
+    }
+
+    #[test]
+    fn post_login_rejects_ambiguous_or_unbounded_inputs_only_when_enabled() {
+        use crate::models::{PostLoginCandidate, PostLoginMatchMode, PostLoginSend, PostLoginStep};
+        let wait = PostLoginCandidate {
+            pattern: "Ready".into(),
+            ..Default::default()
+        };
+        let mut step = PostLoginStep {
+            candidates: vec![wait.clone()],
+            ..Default::default()
+        };
+        for send in [
+            PostLoginSend::Otp {
+                otp_id: String::new(),
+            },
+            PostLoginSend::Password {
+                credential_id: "id".into(),
+                account_id: Some(" ".into()),
+            },
+        ] {
+            step.candidates[0].send = send;
+            assert!(validate_post_login_steps(true, std::slice::from_ref(&step)).is_err());
+            assert!(validate_post_login_steps(false, std::slice::from_ref(&step)).is_ok());
+        }
+        step.candidates = vec![
+            wait.clone(),
+            PostLoginCandidate {
+                match_mode: PostLoginMatchMode::Immediate,
+                ..Default::default()
+            },
+        ];
+        assert!(validate_post_login_steps(true, std::slice::from_ref(&step)).is_err());
+        step.candidates = vec![wait.clone(); super::MAX_POST_LOGIN_CANDIDATES + 1];
+        assert!(validate_post_login_steps(true, std::slice::from_ref(&step)).is_err());
+        step.candidates = vec![wait];
+        step.candidates[0].pattern = "界".repeat(super::MAX_POST_LOGIN_PATTERN_BYTES / 3 + 1);
         assert!(validate_post_login_steps(true, &[step]).is_err());
     }
 
