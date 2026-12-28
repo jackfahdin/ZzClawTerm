@@ -208,21 +208,25 @@ pub(super) fn resolve_credentials(
     existing: &[SavedCredential],
     source_accounts: &HashMap<String, SavedPassword>,
     linked_accounts: &HashMap<&str, &SavedPassword>,
+    outcomes: &mut Vec<ImportOutcome>,
 ) -> Vec<SavedCredential> {
     if entries.is_empty() {
         return Vec::new();
     }
-    let mut referenced: HashSet<String> = existing
+    let mut referenced: HashMap<String, String> = existing
         .iter()
-        .filter_map(|credential| credential.account_id.clone())
+        .filter_map(|credential| Some((credential.account_id.clone()?, credential.id.clone())))
         .collect();
-    let mut standalone_known: HashSet<(String, String)> = existing
+    let mut standalone_known: HashMap<(String, String), String> = existing
         .iter()
         .filter(|credential| credential.auth_source.is_direct())
         .map(|credential| {
             (
-                fold_credential_key(&credential.name),
-                fold_credential_key(&credential.username),
+                (
+                    fold_credential_key(&credential.name),
+                    fold_credential_key(&credential.username),
+                ),
+                credential.id.clone(),
             )
         })
         .collect();
@@ -232,7 +236,14 @@ pub(super) fn resolve_credentials(
         .max()
         .unwrap_or(-1);
     let mut write = Vec::new();
-    for mut entry in entries {
+    for (index, mut entry) in entries.into_iter().enumerate() {
+        let name = entry.name.clone();
+        let outcome = |result| ImportOutcome {
+            target: ImportOutcomeTarget::Autofill,
+            name,
+            index,
+            result,
+        };
         let source_id = entry.account_id.clone();
         // The account this credential could point at: a stored record the plan
         // named, or a newly written account that keeps its source id. It only
@@ -250,12 +261,15 @@ pub(super) fn resolve_credentials(
         });
         let linked_account =
             candidate_account.filter(|account| credential_login_matches_account(&entry, account));
+        entry.id = uuid::Uuid::new_v4().to_string();
         match linked_account {
             Some(account) => {
                 let account_id = account.id.clone();
-                if !referenced.insert(account_id.clone()) {
+                if let Some(id) = referenced.get(&account_id) {
+                    outcomes.push(outcome(ImportOutcomeResult::Reused { id: id.clone() }));
                     continue;
                 }
+                referenced.insert(account_id.clone(), entry.id.clone());
                 entry.auth_source = CredentialAuthSource::Account;
                 entry.account_id = Some(account_id);
                 entry.account_ids.clear();
@@ -267,6 +281,7 @@ pub(super) fn resolve_credentials(
                 // An unknown source never becomes an authorization to use a
                 // secret, so it is not turned into a standalone credential.
                 if matches!(entry.auth_source, CredentialAuthSource::Unsupported(_)) {
+                    outcomes.push(outcome(ImportOutcomeResult::Skipped));
                     continue;
                 }
                 // Nothing to point at: fill the login in from the imported
@@ -287,12 +302,16 @@ pub(super) fn resolve_credentials(
                     fold_credential_key(&entry.name),
                     fold_credential_key(&entry.username),
                 );
-                if !standalone_known.insert(key) {
+                if let Some(id) = standalone_known.get(&key) {
+                    outcomes.push(outcome(ImportOutcomeResult::Reused { id: id.clone() }));
                     continue;
                 }
+                standalone_known.insert(key, entry.id.clone());
             }
         }
-        entry.id = uuid::Uuid::new_v4().to_string();
+        outcomes.push(outcome(ImportOutcomeResult::Created {
+            id: entry.id.clone(),
+        }));
         next_order = next_order.saturating_add(1);
         entry.sort_order = next_order;
         write.push(entry);

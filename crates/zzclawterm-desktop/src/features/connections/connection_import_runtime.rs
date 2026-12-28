@@ -830,14 +830,11 @@ fn report_field(text: &str) -> String {
 fn import_report_tsv(wizard: &mut ImportWizard) -> String {
     let mut out = String::from("kind\tname\toutcome\treason\n");
     for row in wizard.result_view_rows() {
-        let kind = if row.autofill {
-            "autofill"
-        } else {
-            match row.target {
-                zzclawterm_store::ImportOutcomeTarget::Connection => "session",
-                zzclawterm_store::ImportOutcomeTarget::Account => "account",
-                zzclawterm_store::ImportOutcomeTarget::SshKey => "ssh-key",
-            }
+        let kind = match row.target {
+            ImportOutcomeTarget::Connection => "session",
+            ImportOutcomeTarget::Account => "account",
+            ImportOutcomeTarget::SshKey => "ssh-key",
+            ImportOutcomeTarget::Autofill => "autofill",
         };
         let outcome = match row.outcome {
             crate::features::connections::state::import_wizard::WizardOutcomeKind::Written => {
@@ -1124,6 +1121,43 @@ fn load_termius_local_key_secret() -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::ConnectionImportSource;
+
+    #[test]
+    fn report_exports_only_visible_rows_and_keeps_imported_names_in_one_cell() {
+        use super::import_report_tsv;
+        use crate::features::connections::state::import_wizard::{ImportWizard, WizardOutcomeKind};
+        use zzclawterm_store::{
+            ImportCommitReport, ImportOutcome, ImportOutcomeResult, ImportOutcomeTarget,
+        };
+        let mut wizard = ImportWizard::draft();
+        wizard.finish(ImportCommitReport {
+            outcomes: vec![
+                ImportOutcome {
+                    index: 0,
+                    target: ImportOutcomeTarget::Autofill,
+                    name: "=test\trow\nname".into(),
+                    result: ImportOutcomeResult::Created { id: "new".into() },
+                },
+                ImportOutcome {
+                    index: 1,
+                    target: ImportOutcomeTarget::Autofill,
+                    name: "duplicate".into(),
+                    result: ImportOutcomeResult::Reused { id: "new".into() },
+                },
+            ],
+            ..Default::default()
+        });
+        assert_eq!(wizard.result_counts(), (1, 1, 0));
+        assert_eq!(wizard.result_bucket_counts()[2], (1, 1, 0));
+        wizard.set_result_outcome(
+            crate::features::connections::state::import_wizard::ResultBucket::Credentials,
+            WizardOutcomeKind::Written,
+        );
+        let text = import_report_tsv(&mut wizard);
+        assert_eq!(text.lines().count(), 2);
+        assert!(text.contains("autofill\t'=test row name\twritten\t"));
+        assert!(!text.contains("duplicate"));
+    }
 
     #[test]
     fn connection_import_sources_choose_expected_picker_kind() {

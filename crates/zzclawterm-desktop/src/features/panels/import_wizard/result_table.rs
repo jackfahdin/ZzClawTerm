@@ -45,6 +45,7 @@ fn bucket_rank(row: &WizardResultRow) -> u8 {
         ImportOutcomeTarget::Connection => 0,
         ImportOutcomeTarget::Account => 1,
         ImportOutcomeTarget::SshKey => 2,
+        ImportOutcomeTarget::Autofill => 3,
     }
 }
 

@@ -188,7 +188,7 @@ impl ZzClawTermApp {
         let read = self
             .connection_state
             .import_wizard_mut()
-            .map(|wizard| wizard.result_display_rows().len())
+            .map(|wizard| wizard.result_rows().len())
             .unwrap_or_default();
         let shown = rows.len();
         let stats = self.import_wizard_completion_stats(palette, cx);
@@ -804,28 +804,22 @@ fn outcome_key(outcome: WizardOutcomeKind) -> &'static str {
 /// Kind of a result row: a plan connection, an account, an SSH key or a terminal
 /// autofill credential.
 pub(super) fn type_label(row: &WizardResultRow) -> SharedString {
-    match (row.target, row.autofill) {
-        (ImportOutcomeTarget::Connection, _) => {
-            t!("savedConnections.importWizardStepSessions").into()
-        }
-        (ImportOutcomeTarget::Account, _) => t!("savedConnections.importWizardKindAccount").into(),
-        (ImportOutcomeTarget::SshKey, true) => {
-            t!("savedConnections.importWizardKindCredential").into()
-        }
-        (ImportOutcomeTarget::SshKey, false) => {
-            t!("savedConnections.importWizardKindSshKey").into()
-        }
+    match row.target {
+        ImportOutcomeTarget::Connection => t!("savedConnections.importWizardStepSessions").into(),
+        ImportOutcomeTarget::Account => t!("savedConnections.importWizardKindAccount").into(),
+        ImportOutcomeTarget::Autofill => t!("savedConnections.importWizardKindCredential").into(),
+        ImportOutcomeTarget::SshKey => t!("savedConnections.importWizardKindSshKey").into(),
     }
 }
 
 /// Colour of a row's kind badge, so sessions, accounts and the two credential
 /// kinds do not all read as one grey word.
 pub(super) fn type_tone(row: &WizardResultRow, palette: ThemePalette) -> u32 {
-    match (row.target, row.autofill) {
-        (ImportOutcomeTarget::Connection, _) => palette.link,
-        (ImportOutcomeTarget::Account, _) => palette.primary,
-        (ImportOutcomeTarget::SshKey, true) => palette.accent,
-        (ImportOutcomeTarget::SshKey, false) => palette.success,
+    match row.target {
+        ImportOutcomeTarget::Connection => palette.link,
+        ImportOutcomeTarget::Account => palette.primary,
+        ImportOutcomeTarget::Autofill => palette.accent,
+        ImportOutcomeTarget::SshKey => palette.success,
     }
 }
 

@@ -54,6 +54,7 @@ pub enum ImportOutcomeTarget {
     Connection,
     Account,
     SshKey,
+    Autofill,
 }
 
 /// What happened to one prepared entry, for the wizard's result table.

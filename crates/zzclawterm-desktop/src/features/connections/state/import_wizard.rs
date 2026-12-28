@@ -387,9 +387,6 @@ pub(in crate::features) struct WizardResultRow {
     /// Existing record the row was merged into or replaced from.
     pub detail: Option<String>,
     pub reason: WizardResultReason,
-    /// A terminal autofill credential: it is written next to its account instead
-    /// of being planned, so it carries no plan target of its own.
-    pub autofill: bool,
 }
 
 impl WizardResultRow {
@@ -398,7 +395,9 @@ impl WizardResultRow {
         match self.target {
             ImportOutcomeTarget::Connection => ResultBucket::Sessions,
             ImportOutcomeTarget::Account => ResultBucket::Accounts,
-            ImportOutcomeTarget::SshKey => ResultBucket::Credentials,
+            ImportOutcomeTarget::SshKey | ImportOutcomeTarget::Autofill => {
+                ResultBucket::Credentials
+            }
         }
     }
 }
@@ -2077,7 +2076,7 @@ impl ImportWizard {
         self.step = match target {
             ImportOutcomeTarget::Connection => WizardStep::Sessions,
             ImportOutcomeTarget::Account => WizardStep::Accounts,
-            ImportOutcomeTarget::SshKey => WizardStep::Credentials,
+            ImportOutcomeTarget::SshKey | ImportOutcomeTarget::Autofill => WizardStep::Credentials,
         };
         // A credential located from the result page lives in the credential
         // table, whether the plan proposed it or it only follows an account.
@@ -2135,6 +2134,30 @@ impl ImportWizard {
 
     pub(in crate::features) fn finish(&mut self, report: ImportCommitReport) {
         self.outcomes = report.outcomes;
+        // The store only sees enabled autofills. Map its row numbers back to
+        // the source and account for entries the user deliberately omitted.
+        if let Some(prepared) = self.prepared.as_ref() {
+            let kept = (0..prepared.credentials.len())
+                .filter(|index| !self.autofill_skipped.contains(index))
+                .collect::<Vec<_>>();
+            for row in &mut self.outcomes {
+                if row.target == ImportOutcomeTarget::Autofill
+                    && let Some(index) = kept.get(row.index)
+                {
+                    row.index = *index;
+                }
+            }
+            for &index in &self.autofill_skipped {
+                if let Some(entry) = prepared.credentials.get(index) {
+                    self.outcomes.push(ImportOutcome {
+                        target: ImportOutcomeTarget::Autofill,
+                        index,
+                        name: entry.name.clone(),
+                        result: ImportOutcomeResult::Skipped,
+                    });
+                }
+            }
+        }
         self.phase = WizardPhase::Done;
         self.report_feedback = None;
         self.clear_result_filter();
@@ -2273,29 +2296,83 @@ impl ImportWizard {
     /// Rows for the result table: commit outcomes plus parser notices.
     pub(in crate::features) fn result_rows(&self) -> Vec<WizardResultRow> {
         let mut rows = Vec::new();
-        let names = self.row_names();
+        let mut existing = HashMap::new();
+        let mut uncertain = BTreeSet::new();
+        if let Some(plan) = &self.plan {
+            for entry in &plan.entries {
+                for candidate in &entry.candidates {
+                    existing.insert(
+                        (
+                            ImportOutcomeTarget::Connection,
+                            candidate.existing_id.as_str(),
+                        ),
+                        candidate.existing_name.as_str(),
+                    );
+                }
+                if entry.confidence() == Some(DuplicateConfidence::Suspect) {
+                    uncertain.insert((ImportOutcomeTarget::Connection, entry.index));
+                }
+            }
+        }
+        if let Some(plan) = &self.credentials {
+            for entry in &plan.entries {
+                let target = match entry.kind {
+                    CredentialKind::Account => ImportOutcomeTarget::Account,
+                    CredentialKind::SshKey => ImportOutcomeTarget::SshKey,
+                };
+                for candidate in &entry.candidates {
+                    existing.insert(
+                        (target, candidate.existing.id.as_str()),
+                        candidate.existing.name.as_str(),
+                    );
+                }
+                if entry.confidence() == Some(CredentialConfidence::SameNameOnly) {
+                    uncertain.insert((target, entry.index));
+                }
+            }
+        }
         for outcome in &self.outcomes {
             let name = if outcome.name.trim().is_empty() {
-                names
-                    .get(&(outcome.target, outcome.index))
-                    .cloned()
+                self.prepared
+                    .as_ref()
+                    .and_then(|prepared| {
+                        let i = outcome.index;
+                        match outcome.target {
+                            ImportOutcomeTarget::Connection => {
+                                prepared.connections.get(i).map(|row| row.name.clone())
+                            }
+                            ImportOutcomeTarget::Account => {
+                                prepared.passwords.get(i).map(|row| row.name.clone())
+                            }
+                            ImportOutcomeTarget::SshKey => {
+                                prepared.ssh_keys.get(i).map(|row| row.name.clone())
+                            }
+                            ImportOutcomeTarget::Autofill => {
+                                prepared.credentials.get(i).map(|row| row.name.clone())
+                            }
+                        }
+                    })
                     .unwrap_or_default()
             } else {
                 outcome.name.clone()
             };
-            let skip_reason = self.skip_reason_for(outcome.target, outcome.index);
+
             let (outcome_kind, detail, reason) = match &outcome.result {
                 ImportOutcomeResult::Created { .. } => {
                     (WizardOutcomeKind::Written, None, WizardResultReason::None)
                 }
                 ImportOutcomeResult::Merged { id } => (
                     WizardOutcomeKind::Written,
-                    self.existing_name_by_id(id),
+                    existing
+                        .get(&(outcome.target, id.as_str()))
+                        .map(|name| (*name).to_owned()),
                     WizardResultReason::None,
                 ),
                 ImportOutcomeResult::Replaced { id } => (
                     WizardOutcomeKind::Written,
-                    self.existing_name_by_id(id),
+                    existing
+                        .get(&(outcome.target, id.as_str()))
+                        .map(|name| (*name).to_owned()),
                     WizardResultReason::None,
                 ),
                 // A reused credential writes nothing: the stored record was kept
@@ -2303,13 +2380,19 @@ impl ImportWizard {
                 // counted as written anywhere.
                 ImportOutcomeResult::Reused { id } => (
                     WizardOutcomeKind::Ignored,
-                    self.existing_name_by_id(id),
+                    existing
+                        .get(&(outcome.target, id.as_str()))
+                        .map(|name| (*name).to_owned()),
                     WizardResultReason::ReusedExisting,
                 ),
                 ImportOutcomeResult::Skipped => (
                     WizardOutcomeKind::Ignored,
                     None,
-                    skip_reason.unwrap_or(WizardResultReason::UserSkipped),
+                    if uncertain.contains(&(outcome.target, outcome.index)) {
+                        WizardResultReason::DuplicateUnconfirmed
+                    } else {
+                        WizardResultReason::UserSkipped
+                    },
                 ),
                 ImportOutcomeResult::Failed { message } => (
                     WizardOutcomeKind::Failed,
@@ -2323,7 +2406,6 @@ impl ImportWizard {
                 outcome: outcome_kind,
                 detail,
                 reason,
-                autofill: false,
             });
         }
         for notice in &self.notices {
@@ -2336,40 +2418,6 @@ impl ImportWizard {
                 outcome: WizardOutcomeKind::Ignored,
                 detail: None,
                 reason: WizardResultReason::ParsingNotice(notice.kind),
-                autofill: false,
-            });
-        }
-        rows
-    }
-
-    /// Rows of the result page: the commit outcomes plus the terminal autofill
-    /// credentials, which have no plan row but are written (or kept) like any
-    /// other entry. Only a finished import can say what happened to them.
-    pub(in crate::features) fn result_display_rows(&mut self) -> Vec<WizardResultRow> {
-        let mut rows = self.result_rows();
-        if !matches!(self.phase, WizardPhase::Done) {
-            return rows;
-        }
-        for row in self.autofill_rows().to_vec() {
-            // A credential already stored under the same name and login is not
-            // rewritten, and one the user switched off is not touched at all.
-            let (outcome, reason) = if row.skipped {
-                (WizardOutcomeKind::Ignored, WizardResultReason::UserSkipped)
-            } else if row.duplicate_of.is_some() {
-                (
-                    WizardOutcomeKind::Ignored,
-                    WizardResultReason::ReusedExisting,
-                )
-            } else {
-                (WizardOutcomeKind::Written, WizardResultReason::None)
-            };
-            rows.push(WizardResultRow {
-                target: ImportOutcomeTarget::SshKey,
-                name: row.name,
-                outcome,
-                detail: row.duplicate_of,
-                reason,
-                autofill: true,
             });
         }
         rows
@@ -2379,7 +2427,7 @@ impl ImportWizard {
     pub(in crate::features) fn result_view_rows(&mut self) -> Vec<WizardResultRow> {
         let bucket = self.result_bucket;
         let outcome = self.result_outcome;
-        self.result_display_rows()
+        self.result_rows()
             .into_iter()
             .filter(|row| bucket.is_none_or(|bucket| row.bucket() == bucket))
             .filter(|row| outcome.is_none_or(|outcome| row.outcome == outcome))
@@ -2391,7 +2439,7 @@ impl ImportWizard {
     /// same rows its click lists.
     pub(in crate::features) fn result_bucket_counts(&mut self) -> [(usize, usize, usize); 3] {
         let mut tally = [(0usize, 0usize, 0usize); 3];
-        for row in self.result_display_rows() {
+        for row in self.result_rows() {
             let slot = match row.bucket() {
                 ResultBucket::Sessions => 0,
                 ResultBucket::Accounts => 1,
@@ -2405,81 +2453,6 @@ impl ImportWizard {
             }
         }
         tally
-    }
-
-    /// Name of the stored record a merge, replace or reuse targeted.
-    fn existing_name_by_id(&self, id: &str) -> Option<String> {
-        if let Some(plan) = self.plan.as_ref() {
-            for entry in &plan.entries {
-                for candidate in &entry.candidates {
-                    if candidate.existing_id == id {
-                        return Some(candidate.existing_name.clone());
-                    }
-                }
-            }
-        }
-        if let Some(credentials) = self.credentials.as_ref() {
-            for entry in &credentials.entries {
-                for candidate in &entry.candidates {
-                    if candidate.existing.id == id {
-                        return Some(candidate.existing.name.clone());
-                    }
-                }
-            }
-        }
-        None
-    }
-
-    fn skip_reason_for(
-        &self,
-        target: ImportOutcomeTarget,
-        index: usize,
-    ) -> Option<WizardResultReason> {
-        match target {
-            ImportOutcomeTarget::Connection => self.plan.as_ref().and_then(|plan| {
-                let entry = plan.entries.get(index)?;
-                Some(match entry.confidence() {
-                    Some(DuplicateConfidence::Suspect) => WizardResultReason::DuplicateUnconfirmed,
-                    _ => WizardResultReason::UserSkipped,
-                })
-            }),
-            ImportOutcomeTarget::Account | ImportOutcomeTarget::SshKey => {
-                let credentials = self.credentials.as_ref()?;
-                let entry = credentials.entries.iter().find(|entry| {
-                    entry.index == index
-                        && matches!(
-                            (entry.kind, target),
-                            (CredentialKind::Account, ImportOutcomeTarget::Account)
-                                | (CredentialKind::SshKey, ImportOutcomeTarget::SshKey)
-                        )
-                })?;
-                Some(match entry.confidence() {
-                    Some(CredentialConfidence::SameNameOnly) => {
-                        WizardResultReason::DuplicateUnconfirmed
-                    }
-                    _ => WizardResultReason::UserSkipped,
-                })
-            }
-        }
-    }
-
-    fn row_names(&self) -> HashMap<(ImportOutcomeTarget, usize), String> {
-        let mut names = HashMap::new();
-        if let Some(prepared) = self.prepared.as_ref() {
-            for (index, connection) in prepared.connections.iter().enumerate() {
-                names.insert(
-                    (ImportOutcomeTarget::Connection, index),
-                    connection.name.clone(),
-                );
-            }
-            for (index, account) in prepared.passwords.iter().enumerate() {
-                names.insert((ImportOutcomeTarget::Account, index), account.name.clone());
-            }
-            for (index, key) in prepared.ssh_keys.iter().enumerate() {
-                names.insert((ImportOutcomeTarget::SshKey, index), key.name.clone());
-            }
-        }
-        names
     }
 
     pub(in crate::features) fn result_counts(&self) -> (usize, usize, usize) {

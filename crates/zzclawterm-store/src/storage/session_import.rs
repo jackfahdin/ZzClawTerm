@@ -173,6 +173,7 @@ impl ConnectionStore {
             &stored_credentials,
             &source_accounts,
             &linked_accounts,
+            &mut outcomes,
         );
         summary.autofill_credentials = credentials.len();
         progress(ImportProgress {
@@ -1913,6 +1914,60 @@ mod tests {
                 .as_deref(),
             Some("secret-value")
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn duplicate_autofills_report_only_the_actual_write_and_keep_the_prompt() {
+        let dir = crate::storage::tests::unique_temp_dir("session-import-autofill-result");
+        let store = ConnectionStore::open(&dir).unwrap();
+        let mut incoming = prepared_import();
+        let prompt = SavedCredential {
+            id: "autofill".into(),
+            name: "web".into(),
+            username: "deploy".into(),
+            sort_order: 0,
+            password: Some("test-password".to_string().into()),
+            auth_source: CredentialAuthSource::Direct,
+            account_id: None,
+            account_ids: vec![],
+            enabled: true,
+            has_password: false,
+            username_prompt_regex: Some("User:".into()),
+            password_prompt_regex: Some("Password:".into()),
+        };
+        incoming.credentials = vec![prompt.clone(), prompt];
+        let catalog = store.import_catalog().unwrap();
+        let plan = plan_import(&incoming, &catalog);
+        let credentials = plan_credentials(&incoming, &catalog);
+        let report = store
+            .commit_import_plan(incoming, plan, Some(credentials), None, &mut |_| {})
+            .unwrap();
+        assert_eq!(report.summary.autofill_credentials, 1);
+        let results = report
+            .outcomes
+            .into_iter()
+            .filter(|row| row.target == ImportOutcomeTarget::Autofill)
+            .collect::<Vec<_>>();
+        assert_eq!(results.len(), 2);
+        let ImportOutcomeResult::Created { id } = &results[0].result else {
+            panic!("first entry was not created")
+        };
+        assert_eq!(
+            results[1].result,
+            ImportOutcomeResult::Reused { id: id.clone() }
+        );
+        let actual = store.load_decrypted_credential_by_id(id).unwrap().unwrap();
+        assert_eq!(actual.password.as_deref(), Some("test-password"));
+        let (catalog, matches) = store.import_preview_catalog().unwrap();
+        assert_eq!(matches, vec![("web".to_string(), "deploy".to_string())]);
+        assert_eq!(
+            store.import_catalog().unwrap().fingerprint(),
+            catalog.fingerprint()
+        );
+        let entries = store.list_credentials().unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].username_prompt_regex.as_deref(), Some("User:"));
         std::fs::remove_dir_all(dir).ok();
     }
 }
