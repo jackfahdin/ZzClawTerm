@@ -1,3 +1,5 @@
+mod catalog;
+
 use std::collections::{HashMap, HashSet};
 
 use zzclawterm_core::{
@@ -571,6 +573,24 @@ mod tests {
         assert!(store.list_connections().unwrap().is_empty());
         assert!(store.list_groups().unwrap().is_empty());
         assert!(store.list_ssh_keys().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_password_only_edit_invalidates_an_import_preview_without_exposing_the_secret() {
+        let dir = crate::storage::tests::unique_temp_dir("import-preview");
+        let store = ConnectionStore::open(&dir).unwrap();
+        let mut entry = prepared_import().passwords.remove(0);
+        let id = store.save_password(entry.clone()).unwrap();
+        let before = store.import_catalog().unwrap();
+        assert!(before.passwords[0].password.is_none() && before.passwords[0].has_password);
+        entry.id = id;
+        entry.password = Some("replacement".into());
+        store.save_password(entry).unwrap();
+        let after = store.import_catalog().unwrap();
+        assert_eq!(before.passwords, after.passwords);
+        assert_ne!(before.fingerprint(), after.fingerprint());
+        drop(store);
+        std::fs::remove_dir_all(dir).ok();
     }
 
     #[test]
