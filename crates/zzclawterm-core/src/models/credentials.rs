@@ -93,10 +93,7 @@ impl ConnectionAuth {
         match self.password_source {
             Some(ConnectionPasswordSource::Account) => true,
             Some(ConnectionPasswordSource::Connection) => false,
-            None => self
-                .password
-                .as_deref()
-                .is_none_or(|password| password.trim().is_empty()),
+            None => self.password.as_deref().is_none_or(str::is_empty),
         }
     }
 
@@ -668,6 +665,26 @@ mod connection_password_tests {
             let (_, resolved) = auth.resolve_account_auth("user", None).unwrap();
             assert_eq!(resolved.as_deref(), Some(password));
         }
+    }
+
+    #[test]
+    fn implicit_password_source_preserves_whitespace_with_legacy_account_references() {
+        let auth = ConnectionAuth {
+            mode: "password".into(),
+            account_id: Some("  ".into()),
+            password_id: Some(" legacy ".into()),
+            password: Some("   ".into()),
+            ..ConnectionAuth::default()
+        };
+        let account = DecryptedSavedPassword {
+            id: "legacy".into(),
+            username: "selected".into(),
+            name: "Fixture".into(),
+            password: None,
+        };
+        let (name, password) = auth.resolve_account_auth("local", Some(&account)).unwrap();
+        assert_eq!(name, "selected");
+        assert_eq!(password.as_deref(), Some("   "));
     }
 
     #[test]

@@ -55,42 +55,47 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
     };
     let kind = ConnectionKindTab::from_connection_type(&connection.config);
     let uses_accounts = kind.uses_account_identity();
-    let has_connection_secret = auth.password.is_some() || auth.has_password;
-    // Account-identity protocols keep one account reference. Prefer the
-    // explicit slot, while folding a legacy password-only reference into it.
-    let account_id = if uses_accounts {
-        auth.account_id.clone().or_else(|| auth.password_id.clone())
-    } else {
-        auth.account_id.clone()
-    };
+    let has_connection_secret =
+        auth.has_password || auth.password.as_deref().is_some_and(|s| !s.is_empty());
+    let account_id = uses_accounts
+        .then(|| auth.saved_account_id().map(str::to_owned))
+        .flatten();
+    // A masked connection password must survive reopening a legacy record even
+    // when the old editor stored a separate account reference alongside it.
+    let account_selected =
+        auth.uses_account_password() && (auth.password_source.is_some() || !auth.has_password);
+    let vault_id = auth
+        .password_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|id| !id.is_empty());
     let password_id = if uses_accounts {
-        auth.password_id
-            .clone()
-            .filter(|id| account_id.as_deref() == Some(id.as_str()))
+        vault_id.filter(|id| Some(*id) == account_id.as_deref())
+    } else if account_selected {
+        auth.saved_account_id()
     } else {
-        auth.password_id.clone()
-    };
-    let stale_connection_password_source = uses_accounts
-        && !auth.uses_account_password()
-        && !has_connection_secret
-        && account_id.is_some();
-    let password_source = if stale_connection_password_source {
-        ConnectionEditorPasswordSource::Saved
-    } else if uses_accounts && !auth.uses_account_password()
-        || !uses_accounts && (auth.password.is_some() || auth.has_password)
-    {
-        if auth.password.is_some() || auth.has_password {
+        vault_id
+    }
+    .map(str::to_owned);
+    let password_source = if uses_accounts {
+        // The account may provide only the username. When there is no local
+        // password, keep the existing account selection for old records.
+        if account_id.is_some() && (auth.uses_account_password() || !has_connection_secret) {
+            ConnectionEditorPasswordSource::Saved
+        } else if has_connection_secret {
             ConnectionEditorPasswordSource::Direct
         } else {
             ConnectionEditorPasswordSource::Ask
         }
-    } else if (uses_accounts && account_id.is_some()) || password_id.is_some() {
-        ConnectionEditorPasswordSource::Saved
-    } else if auth.password.is_some() || auth.has_password {
+    } else if !account_selected && has_connection_secret {
         ConnectionEditorPasswordSource::Direct
+    } else if password_id.is_some() {
+        ConnectionEditorPasswordSource::Saved
     } else {
         ConnectionEditorPasswordSource::Ask
     };
+    let keep_connection_secret =
+        uses_accounts || password_source == ConnectionEditorPasswordSource::Direct;
     let icon_auto_detect = connection.icon_auto_detect_enabled();
     let (browser_url, browser_open_mode) = match &connection.config {
         ConnectionType::Browser { url, open_mode, .. } => (url.clone(), open_mode.clone()),
@@ -161,7 +166,7 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
                     zzclawterm_core::ConnectionUsernameSource::Connection
                 }
                 Some(zzclawterm_core::ConnectionUsernameSource::Account) | None => {
-                    if auth.account_id.is_some() || auth.password_id.is_some() {
+                    if account_id.is_some() {
                         zzclawterm_core::ConnectionUsernameSource::Account
                     } else {
                         zzclawterm_core::ConnectionUsernameSource::Connection
@@ -185,8 +190,10 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
         } else {
             zzclawterm_core::SecretString::default()
         },
-        existing_password: auth.password.filter(|value| !value.is_empty()),
-        existing_password_locked: auth.has_password,
+        existing_password: auth
+            .password
+            .filter(|value| keep_connection_secret && !value.is_empty()),
+        existing_password_locked: keep_connection_secret && auth.has_password,
         key_id: auth.key_id,
         otp_id: auth.otp_id,
         auto_fill_otp: auth.auto_fill_otp,

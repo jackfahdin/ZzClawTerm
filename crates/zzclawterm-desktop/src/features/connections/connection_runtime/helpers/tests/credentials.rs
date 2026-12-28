@@ -168,6 +168,78 @@ fn connection_editor_restores_inactive_direct_passwords_and_hides_account_or_loc
 }
 
 #[test]
+fn remote_desktop_editor_round_trips_only_the_selected_password_source() {
+    use ConnectionEditorPasswordSource::{Ask, Direct, Saved};
+    for kind in ["rdp", "vnc", "spice"] {
+        let connection = |auth: serde_json::Value| -> SavedConnection {
+            let mut doc = serde_json::json!({"id":"desktop", "name":"Fixture", "type":kind,"username":"user","auth":auth});
+            if kind == "spice" {
+                doc["endpoint"] = serde_json::json!({"host":"example.test","port":5930});
+                doc["settings"] = serde_json::json!({"security":{"require_tls":false}});
+            } else {
+                doc["host"] = "example.test".into();
+            }
+            serde_json::from_value(doc).unwrap()
+        };
+        for (source, account, vault, local, expected, id) in [
+            (
+                "account",
+                " selected ",
+                Some("older"),
+                Some("unused"),
+                Saved,
+                Some("selected"),
+            ),
+            ("account", "selected", None, None, Saved, Some("selected")),
+            ("account", "  ", None, Some("unused"), Ask, None),
+            (
+                "connection",
+                "stale",
+                Some(" vault "),
+                None,
+                Saved,
+                Some("vault"),
+            ),
+            (
+                "connection",
+                "stale",
+                Some("vault"),
+                Some("   "),
+                Direct,
+                Some("vault"),
+            ),
+            ("connection", "stale", None, Some("local"), Direct, None),
+        ] {
+            let original = connection(serde_json::json!({
+                "mode":"password","password_source":source,"account_id":account,
+                "password_id":vault,"password":local
+            }));
+            let mut editor = connection_editor_from_saved(original, false);
+            for _ in 0..2 {
+                assert_eq!(editor.password_source, expected, "{kind}");
+                assert_eq!(editor.password_id.as_deref(), id, "{kind}");
+                assert!(editor.account_id.is_none());
+                if expected == Direct {
+                    assert_eq!(editor.existing_password.as_deref(), local);
+                } else {
+                    assert!(editor.password.is_empty());
+                    assert!(editor.existing_password.is_none());
+                    assert!(!editor.existing_password_locked);
+                }
+                let saved = build_saved_connection_from_editor(&editor).unwrap();
+                let auth = saved.auth.as_ref().unwrap();
+                assert_eq!(auth.saved_account_id(), id);
+                assert_eq!(
+                    auth.password.as_deref(),
+                    local.filter(|_| expected == Direct)
+                );
+                editor = connection_editor_from_saved(saved, false);
+            }
+        }
+    }
+}
+
+#[test]
 fn connection_editor_preserves_locked_ciphertext_until_password_is_replaced() {
     let connection: SavedConnection = serde_json::from_value(serde_json::json!({
         "id": "locked-editor", "name": "Locked SSH", "type": "ssh",
