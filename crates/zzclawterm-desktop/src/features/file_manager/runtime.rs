@@ -90,6 +90,7 @@ impl ZzClawTermApp {
                     pane.disconnected = true;
                     cx.notify();
                 });
+                self.retry_initial_sftp_listing(&manager_id, pane_id, cx);
                 return;
             }
         };
@@ -182,7 +183,11 @@ impl ZzClawTermApp {
                 {
                     app.shell
                         .set_error(t!("fileManager.directoryMissing").to_string());
-                    app.navigate_file_manager_home(manager_id, pane_id, cx);
+                    if !workspace.read(cx).pane(pane_id).path_editing {
+                        app.navigate_file_manager_home(manager_id, pane_id, cx);
+                    }
+                } else if changed && !success {
+                    app.retry_initial_sftp_listing(&manager_id, pane_id, cx);
                 }
             });
         })
@@ -218,6 +223,7 @@ impl ZzClawTermApp {
                     pane.error = Some(crate::features::android::labels::file_error_message(&error));
                     cx.notify();
                 });
+                self.retry_initial_sftp_listing(&manager_id, pane_id, cx);
                 return;
             }
         };
@@ -267,6 +273,13 @@ impl ZzClawTermApp {
                             pane.home_dir = home.clone();
                             pane.home_dir_pending = false;
                         });
+                        if workspace.read(cx).pane(pane_id).path_editing {
+                            workspace.update(cx, |workspace, cx| {
+                                workspace.pane_mut(pane_id).loading = false;
+                                cx.notify();
+                            });
+                            return;
+                        }
                         app.navigate_file_manager_pane(
                             manager_id,
                             pane_id,
@@ -274,14 +287,78 @@ impl ZzClawTermApp {
                             cx,
                         );
                     }
-                    Err(error) => workspace.update(cx, |workspace, cx| {
-                        let pane = workspace.pane_mut(pane_id);
-                        pane.loading = false;
-                        pane.home_dir_pending = false;
-                        pane.error =
-                            Some(crate::features::android::labels::file_error_message(&error));
-                        cx.notify();
-                    }),
+                    Err(error) => {
+                        workspace.update(cx, |workspace, cx| {
+                            let pane = workspace.pane_mut(pane_id);
+                            pane.loading = false;
+                            pane.home_dir_pending = false;
+                            pane.error =
+                                Some(crate::features::android::labels::file_error_message(&error));
+                            cx.notify();
+                        });
+                        app.retry_initial_sftp_listing(&manager_id, pane_id, cx);
+                    }
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// File-only sessions do not receive a shell prompt that could restart a
+    /// listing which raced the backend becoming ready.
+    pub(super) fn retry_initial_sftp_listing(
+        &mut self,
+        manager_id: &str,
+        pane_id: PaneId,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(session_id) = manager_id.strip_prefix("sftp-") else {
+            return;
+        };
+        if !self.session_is_sftp_only(session_id) {
+            return;
+        }
+        let Some(workspace) = self.file_manager.sftp_workspaces.get(session_id).cloned() else {
+            return;
+        };
+        if workspace
+            .read(cx)
+            .pane(pane_id)
+            .endpoint
+            .session_id()
+            .is_some_and(|id| self.session.is_disconnected(id))
+        {
+            return;
+        }
+        let Some((generation, delay_ms)) = workspace.update(cx, |view, _| {
+            view.pane_mut(pane_id).schedule_initial_retry()
+        }) else {
+            return;
+        };
+        let weak = workspace.downgrade();
+        cx.spawn(async move |app, cx| {
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(delay_ms))
+                .await;
+            let _ = app.update(cx, |app, cx| {
+                let Some(workspace) = weak.upgrade() else {
+                    return;
+                };
+                let id = workspace.read(cx).id.clone();
+                if app.file_manager.workspace(&id).as_ref() != Some(&workspace) {
+                    return;
+                }
+                let disconnected = workspace
+                    .read(cx)
+                    .pane(pane_id)
+                    .endpoint
+                    .session_id()
+                    .is_some_and(|id| app.session.is_disconnected(id));
+                let retry = workspace.update(cx, |view, _| {
+                    view.pane_mut(pane_id).take_initial_retry(generation)
+                });
+                if retry && !disconnected {
+                    app.refresh_file_manager_pane(id, pane_id, cx);
                 }
             });
         })
@@ -297,8 +374,12 @@ impl ZzClawTermApp {
         let Some(workspace) = self.file_manager.workspace(&manager_id) else {
             return;
         };
-        let endpoint = workspace.read(cx).pane(pane_id).endpoint.clone();
-        let path = workspace.read(cx).pane(pane_id).path.clone();
+        let pane = workspace.read(cx).pane(pane_id);
+        if pane.path_editing {
+            return;
+        }
+        let endpoint = pane.endpoint.clone();
+        let path = pane.path.clone();
         self.transfer
             .directory_browser
             .invalidate_path(&endpoint, &path);

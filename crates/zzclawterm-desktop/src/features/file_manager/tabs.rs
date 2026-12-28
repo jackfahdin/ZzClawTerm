@@ -639,7 +639,14 @@ impl ZzClawTermApp {
         self.file_manager
             .sftp_workspaces
             .retain(|id, _| self.session.has_session(id));
-        if !self.session_is_sftp_only(id) || self.file_manager.sftp_workspaces.contains_key(id) {
+        if !self.session_is_sftp_only(id) {
+            return;
+        }
+        if self.file_manager.sftp_workspaces.contains_key(id) {
+            let manager = format!("sftp-{id}");
+            for pane in [PaneId::Left, PaneId::Right] {
+                self.retry_initial_sftp_listing(&manager, pane, cx);
+            }
             return;
         }
         let ftp_config =

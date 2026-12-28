@@ -62,7 +62,7 @@ impl ZzClawTermApp {
                             return false;
                         };
                         let show_hidden = app.settings.summary().ui_file_explorer_show_hidden_files;
-                        workspace.update(cx, |workspace, cx| {
+                        let applied = workspace.update(cx, |workspace, cx| {
                             let pane = workspace.pane_mut(pane_id);
                             if pane.generation != generation
                                 || pane.endpoint != endpoint
@@ -108,7 +108,14 @@ impl ZzClawTermApp {
                             }
                             cx.notify();
                             true
-                        })
+                        });
+                        if applied && finished && snapshot.error.is_some() && !displayed {
+                            let id = workspace.read(cx).id.clone();
+                            if app.file_manager.workspace(&id).as_ref() == Some(&workspace) {
+                                app.retry_initial_sftp_listing(&id, pane_id, cx);
+                            }
+                        }
+                        applied
                     })
                     .unwrap_or(false);
                 if !keep || finished || !subscription.changed().await {

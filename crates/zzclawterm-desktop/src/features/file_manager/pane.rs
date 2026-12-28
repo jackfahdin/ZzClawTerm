@@ -98,6 +98,9 @@ pub(in crate::features) struct BrowserPaneState {
     pub row_height: u32,
     pub visible_columns: Vec<String>,
     pub last_successful_path: Option<RemoteFilePath>,
+    // The retry budget belongs to this endpoint, not the tab id (which can be reused).
+    initial_retries: u8,
+    retry_generation: Option<u64>,
     pub source_history: HashMap<PaneEndpoint, PaneNavigationSnapshot>,
     pub remembered_directories: Vec<zzclawterm_core::FileManagerPaneRestore>,
     pub history_target: Option<usize>,
@@ -162,6 +165,8 @@ impl BrowserPaneState {
                 .map(str::to_string)
                 .to_vec(),
             last_successful_path: None,
+            initial_retries: 0,
+            retry_generation: None,
             source_history: HashMap::new(),
             remembered_directories: Vec::new(),
             history_target: None,
@@ -324,7 +329,33 @@ impl BrowserPaneState {
         self.select_after_load = None;
     }
 
+    fn needs_initial_listing(&self) -> bool {
+        !self.loading && !self.path_editing && self.last_successful_path.is_none()
+    }
+
+    pub(super) fn schedule_initial_retry(&mut self) -> Option<(u64, u64)> {
+        if !self.needs_initial_listing() || self.retry_generation == Some(self.generation) {
+            return None;
+        }
+        let delay_ms = *[150, 500].get(usize::from(self.initial_retries))?;
+        self.retry_generation = Some(self.generation);
+        Some((self.generation, delay_ms))
+    }
+
+    pub(super) fn take_initial_retry(&mut self, generation: u64) -> bool {
+        if self.retry_generation != Some(generation) {
+            return false;
+        }
+        self.retry_generation = None;
+        if self.generation != generation || !self.needs_initial_listing() {
+            return false;
+        }
+        self.initial_retries += 1;
+        true
+    }
+
     pub(in crate::features) fn begin_load(&mut self, path: RemoteFilePath) -> u64 {
+        self.retry_generation = None;
         if let Some(cancel) = self.directory_cancellation.take() {
             cancel.cancel();
         }
@@ -461,6 +492,8 @@ impl BrowserPaneState {
         }
         self.endpoint = endpoint;
         self.last_successful_path = None;
+        self.initial_retries = 0;
+        self.retry_generation = None;
         self.generation = self.generation.wrapping_add(1);
         self.home_dir.clear();
         self.home_dir_pending = true;
@@ -501,6 +534,8 @@ impl BrowserPaneState {
             return false;
         }
         self.endpoint = PaneEndpoint::Session(new_id.to_string());
+        self.initial_retries = 0;
+        self.retry_generation = None;
         self.path_menu = None;
         self.generation = self.generation.wrapping_add(1);
         true
@@ -655,6 +690,42 @@ mod tests {
             assert_eq!(left.selected_path.as_deref(), Some("/a"));
             assert_eq!(right_visible.len(), 1);
             assert_eq!(right_visible[0].name, "delta");
+        });
+    }
+
+    #[test]
+    fn initial_retry_stops_at_two_and_never_overwrites_edits_or_a_new_target() {
+        let cx = TestAppContext::single();
+        cx.update(|cx| {
+            let mut pane =
+                BrowserPaneState::new(PaneEndpoint::Session("ssh".into()), cx.focus_handle());
+            let (old, _) = pane.schedule_initial_retry().unwrap();
+            assert!(pane.schedule_initial_retry().is_none());
+            pane.path_editing = true;
+            assert!(!pane.take_initial_retry(old));
+            assert!(pane.schedule_initial_retry().is_none());
+            pane.path_editing = false;
+            let (stale, _) = pane.schedule_initial_retry().unwrap();
+            pane.set_endpoint(PaneEndpoint::Local);
+            for _ in 0..2 {
+                let (current, _) = pane.schedule_initial_retry().unwrap();
+                assert!(!pane.take_initial_retry(stale));
+                assert!(pane.take_initial_retry(current));
+            }
+            assert!(pane.schedule_initial_retry().is_none());
+            pane.set_endpoint(PaneEndpoint::Session("new".into()));
+            assert!(pane.schedule_initial_retry().is_some());
+            let path = RemoteFilePath::new("/home");
+            let loading = pane.begin_load(path.clone());
+            assert!(pane.schedule_initial_retry().is_none());
+            assert!(pane.apply_listing(
+                loading,
+                &PaneEndpoint::Session("new".into()),
+                &path,
+                vec![],
+                true
+            ));
+            assert!(pane.schedule_initial_retry().is_none());
         });
     }
 
