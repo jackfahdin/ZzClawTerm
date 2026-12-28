@@ -2,7 +2,7 @@
 #![cfg(unix)]
 use super::upload_tests::{AcceptKey, ShellPeer};
 use super::{RemoteFileBackendKind, RemoteFileService};
-use crate::sftp::{SftpFileType, SftpTransferControl};
+use crate::sftp::{RemoteFilePath, SftpFileType, SftpTransferControl};
 use crate::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferOptions};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use std::collections::HashMap;
@@ -88,6 +88,26 @@ async fn shell_downloads_follow_regular_links_bound_growing_files_and_preserve_f
             *service.selected.lock().unwrap() = Some(backend);
             prefix.lock().unwrap().clear();
             commands.lock().unwrap().clear();
+            std::fs::write(root.path().join("sample"), vec![b'a'; 9000]).unwrap();
+            let sample = |name: &str| {
+                service.read_file_prefix_path(
+                    &RemoteFilePath::new(name),
+                    8192,
+                    &SftpTransferControl::new(),
+                )
+            };
+            let probe = sample("sample").unwrap();
+            assert_eq!(probe.prefix, vec![b'a'; 8192]);
+            assert_eq!(probe.size, 9000);
+            assert_eq!(sample("live/cert.pem").unwrap().prefix, b"test certificate");
+            for invalid in ["missing", "special", "live"] {
+                assert!(sample(invalid).is_err());
+            }
+            assert_eq!(service.read_text_file("sample", 9000).unwrap().size, 9000);
+            assert!(service.read_file_bytes("sample", 8999).is_err());
+            *prefix.lock().unwrap() = "dd() { printf x >> sample; command dd \"$@\"; }".into();
+            assert!(service.read_file_bytes("sample", 9000).is_err());
+            prefix.lock().unwrap().clear();
             for path in ["live/cert.pem", "absolute", "-chain 'cert"] {
                 let target = local.path().join("cert.pem");
                 service.download_file(path, &target).unwrap();

@@ -61,7 +61,7 @@ impl russh::server::Handler for ListingPeer {
         session: &mut Session,
     ) -> Result<(), Self::Error> {
         let command = self.pending.remove(&id).unwrap();
-        if command.starts_with("cat -- ") {
+        if command.starts_with("test -f ") {
             session.data(
                 id,
                 vec![0xff, 0xfe, 0x2d, 0x4e, 0x87, 0x65, 13, 0, 10, 0, 120, 0],
@@ -193,7 +193,8 @@ async fn assert_numeric_ownership(operation: ListingOperation, ssh_compatibility
         let commands = commands.lock().unwrap();
         assert_eq!(commands.len(), 3);
         assert!(commands[0].starts_with("LC_ALL=C ls -ld -n "));
-        assert!(commands[1].starts_with("cat -- "));
+        // Twelve bytes of content and one extra byte to detect growth during the read.
+        assert!(commands[1].contains("dd bs=13 count=1"));
         assert_eq!(commands[0], commands[2]);
         return;
     }

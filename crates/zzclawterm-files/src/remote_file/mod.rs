@@ -944,16 +944,11 @@ impl RemoteFileService {
         match self.backend()? {
             RemoteFileBackendKind::Sftp => self.sftp()?.read_text_file_path(path, max_bytes),
             kind => {
-                let properties = shell_properties(&self.shell(kind), path)?;
-                if properties.is_directory() {
-                    anyhow::bail!("Directories cannot be opened as text");
-                }
-                if properties.size.unwrap_or(0) > max_bytes {
-                    anyhow::bail!("File is too large to open as text");
-                }
-                let bytes = self
-                    .shell(kind)
-                    .exec_ok(format!("cat -- {}", shell_quote(&path.display_path)), None)?;
+                let shell = self.shell(kind);
+                let properties = shell_properties_with_follow(&shell, path, true)?;
+                let size = regular_file_size(&properties)?;
+                anyhow::ensure!(size <= max_bytes, "File is too large to open as text");
+                let bytes = shell.read_file_exact(&path.display_path, size)?;
                 if bytes.contains(&0) {
                     anyhow::bail!("Binary files are not supported by the built-in editor");
                 }
@@ -1038,24 +1033,10 @@ impl RemoteFileService {
         }
         let shell = self.shell(kind);
         let stat = shell_properties_with_follow(&shell, path, true)?;
-        anyhow::ensure!(stat.file_type == SftpFileType::File, "not a regular file");
-        let size = stat
-            .size
-            .ok_or_else(|| anyhow::anyhow!("missing file size"))?;
-        // Bound the producer and the reader, leaving room for dd diagnostics.
-        let (result, complete) = shell.exec_completion(
-            shell::download_command(&path.display_path, Some(limit)),
-            limit as usize + 1024,
-            None,
-            control.clone(),
-            std::time::Instant::now() + std::time::Duration::from_secs(30),
-        )?;
-        anyhow::ensure!(
-            complete && result.exit_status == Some(0),
-            "remote file probe failed"
-        );
+        let size = regular_file_size(&stat)?;
+        let prefix = shell.read_file_prefix(&path.display_path, limit, control.clone())?;
         Ok(crate::sftp::RemoteFilePrefix {
-            prefix: result.stdout,
+            prefix,
             size,
             modified_at: stat.modified_at.map(u64::from),
         })
@@ -1069,16 +1050,11 @@ impl RemoteFileService {
         match self.backend()? {
             RemoteFileBackendKind::Sftp => self.sftp()?.read_file_bytes_path(path, max_bytes),
             kind => {
-                let properties = shell_properties(&self.shell(kind), path)?;
-                if properties.is_directory() {
-                    anyhow::bail!("Directories cannot be previewed");
-                }
-                if properties.size.unwrap_or(0) > max_bytes {
-                    anyhow::bail!("File is too large to preview");
-                }
-                let content_bytes = self
-                    .shell(kind)
-                    .exec_ok(format!("cat -- {}", shell_quote(&path.display_path)), None)?;
+                let shell = self.shell(kind);
+                let properties = shell_properties_with_follow(&shell, path, true)?;
+                let size = regular_file_size(&properties)?;
+                anyhow::ensure!(size <= max_bytes, "File is too large to preview");
+                let content_bytes = shell.read_file_exact(&path.display_path, size)?;
                 Ok(RemoteBinaryFile {
                     path: path.display_path.clone(),
                     size: content_bytes.len() as u64,
@@ -2907,6 +2883,16 @@ fn update_shell_attributes(
     Ok(())
 }
 
+fn regular_file_size(properties: &SftpFileProperties) -> anyhow::Result<u64> {
+    anyhow::ensure!(
+        properties.file_type == SftpFileType::File,
+        "not a regular file"
+    );
+    properties
+        .size
+        .ok_or_else(|| anyhow::anyhow!("missing file size"))
+}
+
 fn shell_text_metadata(properties: &SftpFileProperties) -> RemoteTextMetadata {
     RemoteTextMetadata {
         size: properties.size.unwrap_or(0),
@@ -2938,17 +2924,10 @@ fn read_shell_document_bytes(
     max_bytes: u64,
 ) -> anyhow::Result<crate::text_document::ByteDocument> {
     let before = shell_properties(shell, path)?;
-    if before.is_directory() {
-        anyhow::bail!("Directories cannot be opened as text");
-    }
+    let size = regular_file_size(&before)?;
     let before_metadata = shell_text_metadata(&before);
-    if before_metadata.size > max_bytes {
-        anyhow::bail!("File is too large to open as text");
-    }
-    let bytes = shell.exec_ok(format!("cat -- {}", shell_quote(&path.display_path)), None)?;
-    if bytes.len() as u64 > max_bytes {
-        anyhow::bail!("File is too large to open as text");
-    }
+    anyhow::ensure!(size <= max_bytes, "File is too large to open as text");
+    let bytes = shell.read_file_exact(&path.display_path, size)?;
     let after = shell_properties(shell, path)?;
     let after_metadata = shell_text_metadata(&after);
     if !metadata_is_stable(&before_metadata, &after_metadata)

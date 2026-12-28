@@ -4,6 +4,7 @@ use std::time::Duration;
 use zzclawterm_transport::ssh_channel::SshChannelConnection;
 use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
+const SHELL_OUTPUT_LIMIT: usize = 32 * 1024 * 1024;
 const REMOTE_FILE_COMMAND_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// 远端服务器拒绝了当前 Shell exec 通道。
@@ -30,6 +31,20 @@ pub(super) struct ShellOutput {
     pub(super) request_refused: bool,
 }
 
+impl ShellOutput {
+    fn exceeds_limit(&self, next: &Option<ChannelMsg>, limit: usize) -> bool {
+        let incoming = match next {
+            Some(ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. }) => data.len(),
+            _ => 0,
+        };
+        self.stdout
+            .len()
+            .saturating_add(self.stderr.len())
+            .saturating_add(incoming)
+            > limit
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct ShellRemote {
     config: SshSessionConfig,
@@ -38,6 +53,44 @@ pub(super) struct ShellRemote {
 }
 
 impl ShellRemote {
+    pub(super) fn read_file_prefix(
+        &self,
+        path: &str,
+        limit: u64,
+        control: crate::sftp::SftpTransferControl,
+    ) -> anyhow::Result<Vec<u8>> {
+        // dd bounds the producer. Enforce the same bound on stdout even if a
+        // server ignores it, allowing a little space for dd's stderr summary.
+        let budget = usize::try_from(limit)
+            .unwrap_or(usize::MAX)
+            .saturating_add(1024);
+        let (output, complete) = self.exec_completion(
+            download_command(path, Some(limit)),
+            budget,
+            None,
+            control,
+            std::time::Instant::now() + REMOTE_FILE_COMMAND_TIMEOUT,
+        )?;
+        anyhow::ensure!(
+            complete && output.exit_status == Some(0) && output.stdout.len() as u64 <= limit,
+            "Remote file read failed or exceeded its size limit"
+        );
+        Ok(output.stdout)
+    }
+
+    pub(super) fn read_file_exact(&self, path: &str, size: u64) -> anyhow::Result<Vec<u8>> {
+        let bytes = self.read_file_prefix(
+            path,
+            size.saturating_add(1),
+            crate::sftp::SftpTransferControl::new(),
+        )?;
+        anyhow::ensure!(
+            bytes.len() as u64 == size,
+            "Remote file changed while it was being read"
+        );
+        Ok(bytes)
+    }
+
     pub(super) fn exec_completion(
         &self,
         command: String,
@@ -61,19 +114,7 @@ impl ShellRemote {
                     let mut delimiters = 0usize;
                     loop {
                         let message = control.until_cancelled(channel.wait()).await?;
-                        let incoming = match &message {
-                            Some(
-                                ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. },
-                            ) => data.len(),
-                            _ => 0,
-                        };
-                        if output
-                            .stdout
-                            .len()
-                            .saturating_add(output.stderr.len())
-                            .saturating_add(incoming)
-                            > limit
-                        {
+                        if output.exceeds_limit(&message, limit) {
                             // Retain only the bounded stdout prefix; the parser ignores its final partial record.
                             if let Some(ChannelMsg::Data { data }) = &message {
                                 let available =
@@ -224,39 +265,23 @@ async fn send_stdin_and_collect(
         channel.data(stdin).await?;
     }
     channel.eof().await?;
-    let mut stdout = Vec::new();
-    let mut stderr = Vec::new();
-    let mut exit_status = None;
+    let mut output = ShellOutput::default();
     let mut eof_received = false;
-    let mut request_refused = false;
     loop {
         let message = channel.wait().await;
-        let mut output = ShellOutput {
-            stdout,
-            stderr,
-            exit_status,
-            request_refused,
-        };
-        let keep_collecting = apply_channel_message(&mut output, &mut eof_received, message);
-        stdout = output.stdout;
-        stderr = output.stderr;
-        exit_status = output.exit_status;
-        request_refused = output.request_refused;
-        if !keep_collecting {
+        if output.exceeds_limit(&message, SHELL_OUTPUT_LIMIT) {
+            let _ = channel.close().await;
+            anyhow::bail!("Remote file command output exceeds the size limit");
+        }
+        if !apply_channel_message(&mut output, &mut eof_received, message) {
             break;
         }
     }
     let _ = channel.close().await;
-    if request_refused {
-        // 拒绝是最终响应，不能复用这个通道继续等待。
+    if output.request_refused {
         return Err(CommandChannelRefused.into());
     }
-    Ok(ShellOutput {
-        stdout,
-        stderr,
-        exit_status,
-        request_refused,
-    })
+    Ok(output)
 }
 
 fn apply_channel_message(
@@ -353,6 +378,24 @@ mod tests {
         assert_eq!(shell_quote_path("/tmp/-file"), "'/tmp/-file'");
         assert_eq!(shell_quote_path("dir/-file"), "'dir/-file'");
         assert_eq!(shell_quote_path(""), "''");
+    }
+
+    #[test]
+    fn output_budget_counts_stderr_and_stdout_together_before_appending() {
+        let output = ShellOutput {
+            stdout: vec![b'x'; 4],
+            stderr: vec![b'y'; 2],
+            ..ShellOutput::default()
+        };
+        let last = Some(ChannelMsg::Data {
+            data: vec![0; 2].into(),
+        });
+        assert!(!output.exceeds_limit(&last, 8));
+        let extra = Some(ChannelMsg::ExtendedData {
+            data: vec![0; 3].into(),
+            ext: 1,
+        });
+        assert!(output.exceeds_limit(&extra, 8));
     }
 
     #[test]
