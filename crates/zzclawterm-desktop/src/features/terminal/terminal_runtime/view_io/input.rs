@@ -167,6 +167,9 @@ impl ZzClawTermApp {
         &self,
         session_id: &str,
     ) -> Result<(), TerminalInputBlockReason> {
+        if crate::models::is_playback_session_id(session_id) {
+            return Err(TerminalInputBlockReason::ReadingMode);
+        }
         if self.session.encoding_change_is_pending(session_id) {
             return Err(TerminalInputBlockReason::EncodingChange);
         }
@@ -180,11 +183,9 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn active_terminal_input_blocked(&self) -> bool {
-        if self
-            .session
-            .active_id()
-            .is_some_and(|id| self.session.encoding_change_is_pending(id))
-        {
+        if self.session.active_id().is_some_and(|id| {
+            crate::models::is_playback_session_id(id) || self.session.encoding_change_is_pending(id)
+        }) {
             return true;
         }
         if self.commands.automation.window.is_open_or_pending()

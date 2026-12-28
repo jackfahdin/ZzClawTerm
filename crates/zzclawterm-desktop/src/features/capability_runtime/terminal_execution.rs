@@ -1113,6 +1113,15 @@ impl ZzClawTermApp {
             );
             return;
         }
+        if crate::models::is_playback_session_id(&request.session_id) {
+            Self::reject_terminal_execution(
+                self,
+                request,
+                "permission_denied",
+                "Terminal execution is disabled during asciicast playback.",
+            );
+            return;
+        }
         let Some(session) = self
             .session
             .session_info(&request.session_id)

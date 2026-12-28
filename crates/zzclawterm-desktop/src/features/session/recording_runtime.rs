@@ -67,6 +67,11 @@ impl ZzClawTermApp {
         compressed: bool,
         cx: &mut Context<Self>,
     ) {
+        if crate::models::is_playback_session_id(session_id) {
+            self.shell.set_status(t!("recording.readOnly").to_string());
+            cx.notify();
+            return;
+        }
         if self.remote_desktop.is_session(session_id) {
             self.shell
                 .set_status(t!("recording.unsupported").to_string());
@@ -253,6 +258,9 @@ impl ZzClawTermApp {
         session_id: &str,
         cx: &mut Context<Self>,
     ) {
+        if crate::models::is_playback_session_id(session_id) {
+            return;
+        }
         let Some(session) = self.session.session_info(session_id) else {
             self.shell.set_error(format!(
                 "{} {}",
@@ -319,6 +327,9 @@ impl ZzClawTermApp {
         &self,
         session_id: &str,
     ) -> Option<(RecordingContext, RecordingProfile)> {
+        if crate::models::is_playback_session_id(session_id) {
+            return None;
+        }
         let metadata = self.session.metadata(session_id)?;
         metadata.launch_config.encoding()?;
         if metadata.disconnected {

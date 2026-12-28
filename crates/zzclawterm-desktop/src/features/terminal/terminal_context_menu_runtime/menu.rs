@@ -546,6 +546,9 @@ impl ZzClawTermApp {
         recording_status: Option<RecordingStatus>,
         cx: &mut Context<Self>,
     ) -> Vec<ZzClawMenuItem> {
+        if crate::models::is_playback_session_id(session_id) {
+            return self.recording_panel_menu_items(session_id, None, cx);
+        }
         let mut items = if let Some(status) = recording_status {
             let stop_session_id = session_id.to_string();
             let open_path = status.file_path.clone();
@@ -580,6 +583,8 @@ impl ZzClawTermApp {
         } else {
             let transcript_session_id = session_id.to_string();
             let raw_session_id = session_id.to_string();
+            let asciicast_session_id = session_id.to_string();
+            let zstd_session_id = session_id.to_string();
             vec![
                 ZzClawMenuItem::action(t!("recording.startTranscriptLog"))
                     .icon("icons/file/description.svg")
@@ -594,6 +599,20 @@ impl ZzClawTermApp {
                     .icon("icons/session/record.svg")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.start_recording_for_session(&raw_session_id, RecordingMode::Raw, cx);
+                    })),
+                ZzClawMenuItem::action(t!("recording.startAsciicast"))
+                    .icon("icons/record.svg")
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.start_recording_for_session(
+                            &asciicast_session_id,
+                            RecordingMode::Asciicast,
+                            cx,
+                        );
+                    })),
+                ZzClawMenuItem::action(t!("recording.startZstd"))
+                    .icon("icons/session/record.svg")
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.start_compressed_cast(&zstd_session_id, cx);
                     })),
             ]
         };
@@ -1006,6 +1025,8 @@ mod tests {
             [
                 "Start Transcript Log",
                 "Start Raw Log",
+                "Start Asciicast",
+                "Start compressed Asciicast (zstd)",
                 "",
                 "Save Text",
                 "Settings…",
@@ -1019,6 +1040,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec![
                 (Some("icons/file/description.svg".to_string()), None),
+                (Some("icons/session/record.svg".to_string()), None),
+                (Some("icons/record.svg".to_string()), None),
                 (Some("icons/session/record.svg".to_string()), None),
                 (None, None),
                 (Some("icons/file/description.svg".to_string()), None),
@@ -1567,6 +1590,8 @@ mod tests {
             [
                 "Start Transcript Log",
                 "Start Raw Log",
+                "Start Asciicast",
+                "Start compressed Asciicast (zstd)",
                 "",
                 "Save Text",
                 "Settings…",

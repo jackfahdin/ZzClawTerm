@@ -217,6 +217,13 @@ impl RecordingFeatureState {
         Arc::clone(&self.library_files)
     }
 
+    #[cfg(test)]
+    pub(in crate::features) fn is_playback_path(&self, path: &std::path::Path) -> bool {
+        self.playbacks
+            .values()
+            .any(|playback| playback.path == path)
+    }
+
     pub(in crate::features) fn begin_library_scan(&mut self, root: PathBuf) -> Option<u64> {
         if self.library_root.as_ref() == Some(&root) {
             if self.library_scan_pending || !self.library_dirty {

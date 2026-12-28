@@ -388,6 +388,7 @@ impl ZzClawTermApp {
         session_id: &str,
         cx: &mut Context<Self>,
     ) {
+        self.recording.stop_playback(session_id);
         self.remember_send_command_targets();
         if self.terminal_local_mode_session() == Some(session_id) {
             self.exit_terminal_local_mode(cx);
@@ -442,7 +443,8 @@ impl ZzClawTermApp {
         self.transfer.remove_preview_tabs_for_session(session_id);
         self.sync_input.purge_session(session_id);
         self.reconcile_terminal_windows();
-        if self.session.restore_is_complete() {
+        if self.session.restore_is_complete() && !crate::models::is_playback_session_id(session_id)
+        {
             self.persist_open_tabs();
         }
         // The closed session may have been the last discovery consumer.

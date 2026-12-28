@@ -1400,6 +1400,9 @@ impl ZzClawTermApp {
         if self.recorded_terminal_surface_bounds_for_session(session_id) != Some(bounds) {
             return false;
         }
+        if session_id.is_some_and(crate::models::is_playback_session_id) {
+            return true;
+        }
         let TerminalResizeGeometry {
             cols,
             rows,
@@ -1647,6 +1650,10 @@ impl ZzClawTermApp {
         session_id: Option<&str>,
         bounds: gpui::Bounds<gpui::Pixels>,
     ) -> bool {
+        // The cast header and recorded resize events determine line wrapping.
+        if session_id.is_some_and(crate::models::is_playback_session_id) {
+            return false;
+        }
         let (cell_width, cell_height) = self.terminal_cell_size();
         let snapped_cell_height =
             terminal_snapped_cell_height(cell_height, self.terminal.layout.scale_factor);

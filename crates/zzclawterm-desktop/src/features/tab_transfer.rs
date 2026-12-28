@@ -211,6 +211,12 @@ impl ZzClawTermApp {
                     .to_string(),
             );
         }
+        if session_ids
+            .iter()
+            .any(|id| crate::models::is_playback_session_id(id))
+        {
+            return Err(rust_i18n::t!("recording.cannotTransfer").to_string());
+        }
         self.session.can_transfer_sessions(&session_ids)?;
         if session_ids.iter().any(|session_id| {
             self.session
