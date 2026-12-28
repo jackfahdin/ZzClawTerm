@@ -1,5 +1,5 @@
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::{
     AiExecutionProfile, ConnectionAuth, ConnectionPasswordSource, ConnectionType,
@@ -16,7 +16,7 @@ use super::{
 
 mod credentials;
 
-use credentials::{EncryptedCredentials, match_encrypted};
+use credentials::{EncryptedCredentials, PasswordEndpoint, match_encrypted};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MobaXtermCredentialDiagnosticKind {
@@ -92,9 +92,40 @@ pub fn prepare_mobaxterm_import(
             )?;
             parse_stored_passwords(&decode_bytes(&raw))
         }
-        None => Vec::new(),
+        None => match sibling_stored_passwords(path).and_then(|path| {
+            read_file_limited(
+                &path,
+                "MobaXterm stored passwords file",
+                SESSION_IMPORT_MAX_BYTES,
+            )
+            .ok()
+        }) {
+            Some(raw) => parse_stored_passwords(&decode_bytes(&raw)),
+            None => Vec::new(),
+        },
     };
     prepare_content(&content, &stored_passwords, &options)
+}
+
+/// MobaXterm writes its plaintext password companion beside the session file.
+/// A missing or unreadable companion does not prevent importing sessions.
+fn sibling_stored_passwords(session_path: &Path) -> Option<PathBuf> {
+    let directory = session_path.parent()?;
+    let mut candidates: Vec<PathBuf> = std::fs::read_dir(directory)
+        .ok()?
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| {
+                    name.to_ascii_lowercase()
+                        .starts_with("mobaxterm stored passwords")
+                })
+        })
+        .collect();
+    candidates.sort();
+    candidates.into_iter().next()
 }
 
 struct MobaSection {
@@ -133,6 +164,16 @@ struct MobaStoredPassword {
     login: String,
     username: String,
     password: SecretString,
+    endpoint: Option<PasswordEndpoint>,
+}
+
+impl MobaStoredPassword {
+    fn account_name(&self) -> String {
+        self.endpoint
+            .as_ref()
+            .map(|endpoint| format!("{}@{}", endpoint.username(), endpoint.host()))
+            .unwrap_or_else(|| self.login.trim().to_string())
+    }
 }
 
 impl std::fmt::Debug for MobaStoredPassword {
@@ -313,8 +354,8 @@ fn strip_login_reference(value: &str) -> &str {
         .trim()
 }
 
-/// Stored passwords use `<login>(<username>) = <password>`; the login can be a
-/// host name or the `[credential]` reference from the session file.
+/// Stored passwords use `<login>(<username>) = <password>` or an endpoint key
+/// such as `ssh22:deploy@server.example = <password>`.
 fn parse_stored_passwords(content: &str) -> Vec<MobaStoredPassword> {
     let mut entries = Vec::new();
 
@@ -338,10 +379,18 @@ fn parse_stored_passwords(content: &str) -> Vec<MobaStoredPassword> {
         if login.is_empty() {
             continue;
         }
+        let endpoint = (username.is_empty())
+            .then(|| PasswordEndpoint::parse(login))
+            .flatten();
+        let username = endpoint
+            .as_ref()
+            .map(|endpoint| endpoint.username().to_string())
+            .unwrap_or_else(|| username.to_string());
         entries.push(MobaStoredPassword {
             login: login.to_string(),
-            username: username.to_string(),
+            username,
             password: SecretString::from(password),
+            endpoint,
         });
     }
 
@@ -355,6 +404,22 @@ fn login_match_score(session: &MobaSession, stored: &MobaStoredPassword) -> Opti
     // password by name or host.
     if session.protocol == MobaProtocol::Serial {
         return None;
+    }
+    if let Some(endpoint) = &stored.endpoint {
+        if endpoint.protocol() != session.protocol || !endpoint.host_matches(session) {
+            return None;
+        }
+        if endpoint.port().is_some_and(|port| port != session.port) {
+            return None;
+        }
+        if !session.username.trim().is_empty()
+            && !endpoint
+                .username()
+                .eq_ignore_ascii_case(session.username.trim())
+        {
+            return None;
+        }
+        return Some(4 + u8::from(endpoint.port().is_some()));
     }
     let login = stored.login.trim();
     if login.is_empty() {
@@ -503,7 +568,8 @@ fn prepare_content(
             continue;
         }
         let stored = all_passwords[*stored_index];
-        let base_name = stored.login.trim();
+        let account_name = stored.account_name();
+        let base_name = account_name.as_str();
         let occurrence = account_names
             .entry(base_name.to_string())
             .and_modify(|count| *count += 1)

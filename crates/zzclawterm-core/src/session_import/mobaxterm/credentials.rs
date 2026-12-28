@@ -14,6 +14,7 @@ pub(super) enum CredentialSource {
     Unsupported,
 }
 
+#[derive(Clone)]
 pub(super) struct PasswordEndpoint {
     protocol: MobaProtocol,
     host: String,
@@ -22,7 +23,7 @@ pub(super) struct PasswordEndpoint {
 }
 
 impl PasswordEndpoint {
-    fn parse(key: &str) -> Option<Self> {
+    pub(super) fn parse(key: &str) -> Option<Self> {
         let (identity, host) = key.rsplit_once('@')?;
         if host.is_empty() || identity.is_empty() {
             return None;
@@ -62,6 +63,28 @@ impl PasswordEndpoint {
             username: username.into(),
             host: host.into(),
         })
+    }
+
+    pub(super) fn username(&self) -> &str {
+        &self.username
+    }
+
+    pub(super) fn host(&self) -> &str {
+        &self.host
+    }
+
+    pub(super) fn protocol(&self) -> MobaProtocol {
+        self.protocol
+    }
+
+    pub(super) fn port(&self) -> Option<u16> {
+        self.port
+    }
+
+    pub(super) fn host_matches(&self, session: &MobaSession) -> bool {
+        self.host
+            .trim_matches(['[', ']'])
+            .eq_ignore_ascii_case(session.host.trim_matches(['[', ']']))
     }
 
     fn matches(&self, session: &MobaSession) -> bool {
@@ -183,6 +206,7 @@ impl EncryptedCredentials {
                         login: login.into(),
                         username,
                         password,
+                        endpoint: endpoint.cloned(),
                     },
                     source,
                 });

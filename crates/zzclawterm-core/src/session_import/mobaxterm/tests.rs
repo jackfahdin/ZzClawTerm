@@ -73,6 +73,36 @@ fn endpoint_passwords_isolate_protocol_port_username_and_ambiguous_portless_reco
 }
 
 #[test]
+fn plaintext_endpoint_passwords_match_protocol_port_and_username() {
+    let source =
+        "[Bookmarks]\nA=#109#0%server.example%2222%deploy%\nB=#109#0%server.example%22%deploy%\n";
+    let plaintext = parse_stored_passwords(
+        "ssh2222:deploy@server.example = synthetic-ssh\nrdp3389:deploy@server.example = synthetic-rdp",
+    );
+    let outcome = prepare_content(source, &plaintext, &SessionImportOptions::default()).unwrap();
+    assert_eq!(outcome.prepared.passwords.len(), 1);
+    assert_eq!(outcome.prepared.passwords[0].name, "deploy@server.example");
+    assert_eq!(
+        outcome.prepared.passwords[0].password.as_deref(),
+        Some("synthetic-ssh")
+    );
+    assert!(
+        outcome.prepared.connections[0]
+            .auth
+            .as_ref()
+            .and_then(|auth| auth.account_id.as_ref())
+            .is_some()
+    );
+    assert!(
+        outcome.prepared.connections[1]
+            .auth
+            .as_ref()
+            .and_then(|auth| auth.account_id.as_ref())
+            .is_none()
+    );
+}
+
+#[test]
 fn plaintext_file_wins_and_skip_encrypted_retains_plaintext_accounts() {
     let source = format!(
         "[Sesspass]\n[Credentials]\nprod=deploy:{SECRET}\n[Bookmarks]\nA=#109#0%a.example%22%[prod]%\n"
