@@ -944,6 +944,7 @@
     "backgroundAgentExecution": "Execute comandos de IA em segundo plano",
     "backgroundAgentExecutionDesc": "Execute comandos em segundo plano e retorne os resultados para a IA. Não se aplica ao MCP externo.",
     "backgroundAgentExecutionHelp": "O Agent integrado, o Codex e o Claude Code executam comandos em segundo plano e recebem os resultados. Desative para usar o terminal atual. O MCP externo tem configuração própria.",
+    "backgroundSshLabel": "SSH em segundo plano",
     "executionTimedOut": "Tempo limite esgotado; o comando ainda pode estar em execução",
     "executionCancelled": "Parou de esperar; o comando ainda pode estar em execução",
     "executionDisconnected": "Desconectado",

@@ -944,6 +944,7 @@
     "backgroundAgentExecution": "后台执行 AI 命令",
     "backgroundAgentExecutionDesc": "在后台执行命令，结果返回 AI；不适用于外部 MCP。",
     "backgroundAgentExecutionHelp": "内置 Agent、Codex 和 Claude Code 在后台执行命令并接收结果。关闭后改在当前终端执行。外部 MCP 单独设置。",
+    "backgroundSshLabel": "后台 SSH",
     "executionTimedOut": "已超时；命令可能仍在运行",
     "executionCancelled": "已停止等待；命令可能仍在运行",
     "executionDisconnected": "连接已断开",

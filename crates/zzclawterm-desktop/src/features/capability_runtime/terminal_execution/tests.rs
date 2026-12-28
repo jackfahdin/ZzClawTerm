@@ -222,6 +222,164 @@ fn start_execution_recording(
 }
 
 #[gpui::test]
+fn background_ssh_preserves_draft_records_full_stream_once_and_keeps_poll_output(
+    cx: &mut gpui::TestAppContext,
+) {
+    use super::jobs::TerminalJob;
+    use crate::features::terminal::ai_execution::{AutomatedCommand, CommandDisplay};
+    use crate::features::test_support::app_with_visible_ssh_session;
+    use crate::test_support::TestConfigDir;
+    use zzclawterm_recording::recording::RecordingMode;
+    use zzclawterm_transport::ssh_execution::streaming::SshExecEvent;
+    cx.executor().allow_parking();
+    let dir = TestConfigDir::new("zzclawterm-background-ssh-interleaved");
+    for (i, (mode, input, visible)) in [
+        (RecordingMode::Transcript, false, true),
+        (RecordingMode::Transcript, true, true),
+        (RecordingMode::Transcript, false, false),
+        (RecordingMode::Raw, false, true),
+        (RecordingMode::Asciicast, false, true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let app = app_with_visible_ssh_session(cx, dir.path(), "ssh");
+        let path = dir.path().join(format!("case-{i}.log"));
+        let screen = cx.update_entity(&app, |app, cx| {
+            app.terminal
+                .seed_session_view("ssh".into(), String::new(), "UTF-8");
+            start_execution_recording(app, "ssh", &path, mode, input);
+            app.observe_recording_prompt_output("ssh", "$ ");
+            app.submit_terminal_decoded_output("ssh", "host$ part".into());
+            let (mut request, _reply) = execution_request("ssh-job", "codex", "ssh", true);
+            request.command = "pwd".into();
+            let mut job = TerminalJob::from_request(&request);
+            job.enable_background_presentation(u16::from(visible), 0);
+            let (tx, rx) = tokio::sync::mpsc::channel(10);
+            job.receiver = Some(rx);
+            app.mcp
+                .capabilities
+                .terminal_executions
+                .jobs
+                .insert("ssh-job".into(), job);
+            app.record_automated_terminal_command(
+                "ssh",
+                AutomatedCommand {
+                    text: &request.command,
+                    display: if visible {
+                        CommandDisplay::BackgroundSsh
+                    } else {
+                        CommandDisplay::Silent
+                    },
+                },
+            );
+            tx.try_send(SshExecEvent::Started).unwrap();
+            tx.try_send(SshExecEvent::Output {
+                data: b"first\x1b]2;hide".to_vec(),
+                stderr: false,
+            })
+            .unwrap();
+            app.poll_terminal_jobs(cx);
+            tx.try_send(SshExecEvent::Output {
+                data: b"me\x07\nsecond".to_vec(),
+                stderr: true,
+            })
+            .unwrap();
+            tx.try_send(SshExecEvent::ExitStatus(0)).unwrap();
+            tx.try_send(SshExecEvent::Finished {
+                confirmed: true,
+                interrupted: false,
+            })
+            .unwrap();
+            drop(tx);
+            app.poll_terminal_jobs(cx);
+            app.poll_terminal_jobs(cx);
+            let job = &app.mcp.capabilities.terminal_executions.jobs["ssh-job"];
+            assert_eq!(job.output.read(0, 100).unwrap().data, "first\nsecond");
+            app.submit_terminal_decoded_output("ssh", "ial".into());
+            app.terminal.recording_output_fence()().unwrap();
+            app.recording.writer().stop_complete("ssh".into()).unwrap();
+            futures::executor::block_on(app.terminal.request_frame_text_for_test("ssh"))
+                .unwrap()
+                .unwrap()
+        });
+        assert!(screen.contains("host$ partial"));
+        assert_eq!(
+            screen
+                .matches(rust_i18n::t!("ai.backgroundSshLabel").as_ref())
+                .count(),
+            usize::from(visible)
+        );
+        if visible {
+            assert!(screen.find("│ $ pwd").unwrap() < screen.find("host$ partial").unwrap());
+            assert!(screen.contains("│ first"));
+            assert!(screen.contains("│ …"));
+            assert!(!screen.contains("second"));
+        }
+        let text = std::fs::read_to_string(path).unwrap();
+        let recorded = visible && mode == RecordingMode::Transcript;
+        for line in ["[AI:SSH] pwd", "first", "second"] {
+            assert_eq!(text.matches(line).count(), usize::from(recorded));
+        }
+        assert!(!text.contains("hideme") && !text.contains("┌ AI"));
+    }
+}
+
+#[gpui::test]
+fn background_ssh_records_commands_without_stdout_in_order_even_when_redacted(
+    cx: &mut gpui::TestAppContext,
+) {
+    use crate::features::terminal::ai_execution::{AutomatedCommand, CommandDisplay};
+    use crate::features::test_support::app_with_visible_ssh_session;
+    use crate::models::recording::ExecutionRecordingEvent;
+    use crate::test_support::TestConfigDir;
+    use zzclawterm_recording::recording::RecordingMode;
+
+    cx.executor().allow_parking();
+    let dir = TestConfigDir::new("zzclawterm-ssh-transcript");
+    let command = "systemctl --no-ask-password status example.service";
+    for (include_input, label) in [(false, "OUTPUT"), (true, "INPUT")] {
+        let app = app_with_visible_ssh_session(cx, dir.path(), "ssh");
+        let path = dir.path().join(format!("{label}.log"));
+        cx.update_entity(&app, |app, _| {
+            app.terminal
+                .seed_session_view("ssh".into(), String::new(), "UTF-8");
+            start_execution_recording(app, "ssh", &path, RecordingMode::Transcript, include_input);
+            app.observe_recording_prompt_output("ssh", "$ ");
+            app.submit_terminal_decoded_output("ssh", "host$ draft".into());
+            // Exercise the recording path only. Neither command goes to a transport.
+            for text in [command, "systemctl --no-ask-password --password fixture"] {
+                app.record_automated_terminal_command(
+                    "ssh",
+                    AutomatedCommand {
+                        text,
+                        display: CommandDisplay::BackgroundSsh,
+                    },
+                );
+                if text == command {
+                    app.submit_terminal_decoded_output("ssh", "Broadcast message\r\n".into());
+                }
+                app.terminal.submit_execution_recording(
+                    "ssh",
+                    ExecutionRecordingEvent::Boundary { command: None },
+                );
+            }
+            app.terminal.recording_output_fence()().unwrap();
+            app.recording.writer().stop_complete("ssh".into()).unwrap();
+        });
+        assert_eq!(
+            std::fs::read_to_string(path).unwrap(),
+            format!(
+                "[OUTPUT] host$ draft\n\
+                 [{label}] [AI:SSH] {command}\n\
+                 [OUTPUT] Broadcast message\n\
+                 [{label}] [AI:SSH] [REDACTED]\n"
+            )
+        );
+    }
+}
+
+#[gpui::test]
 fn automatic_execution_records_logical_commands_and_streamed_output_without_changing_raw(
     cx: &mut gpui::TestAppContext,
 ) {

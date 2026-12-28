@@ -962,6 +962,7 @@
     "backgroundAgentExecution": "背景執行 AI 命令",
     "backgroundAgentExecutionDesc": "在背景執行命令，結果回傳 AI；不適用於外部 MCP。",
     "backgroundAgentExecutionHelp": "內建 Agent、Codex 和 Claude Code 在背景執行命令並接收結果。關閉後改在目前終端機執行。外部 MCP 另行設定。",
+    "backgroundSshLabel": "背景 SSH",
     "executionTimedOut": "已逾時；命令可能仍在執行",
     "executionCancelled": "已停止等待；命令可能仍在執行",
     "executionDisconnected": "連線已中斷",

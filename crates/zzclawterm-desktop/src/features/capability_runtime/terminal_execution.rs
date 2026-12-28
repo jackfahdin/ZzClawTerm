@@ -1373,17 +1373,27 @@ impl ZzClawTermApp {
                 .insert(capture_marker_id, job);
         }
         task.raw_capture = raw_capture;
+        let step_index = task.step_index;
+        let max_lines = task.request.policy.max_lines;
         let cancellation = self.mcp.capabilities.terminal_executions.tasks[&session_id]
             .worker_cancellation
             .clone();
         self.sync_session_event_bridge_session_policy(&session_id);
         self.ensure_terminal_execution_clock(cx);
         if let Some(target) = target {
+            let display = if show_command && matches!(target, BackgroundTerminalTarget::Ssh(_)) {
+                if let Some(job) = self.mcp.capabilities.terminal_executions.jobs.get_mut(&id) {
+                    job.enable_background_presentation(max_lines, step_index);
+                }
+                CommandDisplay::BackgroundSsh
+            } else {
+                CommandDisplay::Silent
+            };
             self.record_automated_terminal_command(
                 &session_id,
                 AutomatedCommand {
                     text: &command,
-                    display: CommandDisplay::Silent,
+                    display,
                 },
             );
             let task = self
@@ -1575,6 +1585,16 @@ impl ZzClawTermApp {
         }
         if let Some(event) = completion.event {
             self.present_terminal_execution(event);
+        }
+        if let Some(event) = self
+            .mcp
+            .capabilities
+            .terminal_executions
+            .jobs
+            .get_mut(id)
+            .and_then(|job| job.take_background_result(id))
+        {
+            self.present_background_ssh(event);
         }
         let _ = completion.reply.send(completion.result);
         self.sync_session_event_bridge_session_policy(session_id);

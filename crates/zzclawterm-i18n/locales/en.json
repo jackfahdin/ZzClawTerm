@@ -944,6 +944,7 @@
     "backgroundAgentExecution": "Run AI commands in background",
     "backgroundAgentExecutionDesc": "Run commands in the background and return results to AI. Does not apply to external MCP.",
     "backgroundAgentExecutionHelp": "The built-in Agent, Codex and Claude Code run commands in the background and receive the results. Turn off to run in the current terminal. External MCP has separate settings.",
+    "backgroundSshLabel": "Background SSH",
     "executionTimedOut": "Timed out; command may still be running",
     "executionCancelled": "Stopped waiting; command may still be running",
     "executionDisconnected": "Disconnected",

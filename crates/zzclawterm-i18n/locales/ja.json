@@ -962,6 +962,7 @@
     "backgroundAgentExecution": "AI コマンドをバックグラウンドで実行",
     "backgroundAgentExecutionDesc": "バックグラウンドでコマンドを実行し、結果を AI に返します。外部 MCP には適用されません。",
     "backgroundAgentExecutionHelp": "内蔵 Agent、Codex、Claude Code がバックグラウンドでコマンドを実行し、結果を受け取ります。オフにすると現在の端末で実行します。外部 MCP は別設定です。",
+    "backgroundSshLabel": "バックグラウンド SSH",
     "executionTimedOut": "タイムアウトしました。コマンドはまだ実行中の可能性があります",
     "executionCancelled": "待機を停止しました。コマンドはまだ実行中の可能性があります",
     "executionDisconnected": "切断されました",
