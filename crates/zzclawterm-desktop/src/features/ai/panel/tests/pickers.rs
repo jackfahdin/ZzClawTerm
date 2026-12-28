@@ -559,14 +559,28 @@ fn session_picker_enter_selects_the_session_highlighted_by_down() {
                     disconnected: false,
                 },
             );
+            app.session
+                .set_custom_name(id.to_string(), "same SSH".into());
         }
     });
     focus_prompt(&app, vcx, "check @");
+    app.read_with(vcx, |app, cx| {
+        let candidates = &app.ai_panel.read(cx).snapshot().unwrap().mention_candidates;
+        assert_eq!(candidates[0].label, "1. same SSH");
+        assert_eq!(candidates[1].label, "2. same SSH");
+    });
     vcx.simulate_keystrokes("down enter");
     compact_draw(&app, vcx);
     app.read_with(vcx, |app, cx| {
         assert_eq!(app.ai.chat_target_session_ids(), &["second"]);
         let snapshot = app.ai_panel.read(cx).snapshot().unwrap();
+        assert_eq!(snapshot.target_sessions[0].label, "2. same SSH");
+        let targets = app.ai_terminal_targets_for_sessions(app.ai.chat_target_session_ids());
+        assert_eq!(targets[0].label, "2. same SSH");
+        assert_eq!(
+            app.session.display_name("second").as_deref(),
+            Some("same SSH")
+        );
         assert_eq!(snapshot.prompt_input.read(cx).value(cx), "check ");
         assert!(!snapshot.mention_open);
     });

@@ -171,6 +171,10 @@ impl ZzClawTermApp {
             .collect::<Vec<_>>()
             .into();
         let target_session_ids = self.ai.chat_target_session_ids().to_vec();
+        // Most snapshots don't render any session labels.
+        let session_labels = (!target_session_ids.is_empty() || self.ai.chat_mention_is_open())
+            .then(|| self.ai_session_display_labels())
+            .unwrap_or_default();
         let target_sessions = target_session_ids
             .iter()
             .filter_map(|session_id| {
@@ -178,7 +182,10 @@ impl ZzClawTermApp {
                     .session_info(session_id)
                     .map(|session| AiTargetSession {
                         session_id: session_id.clone(),
-                        label: self.session.display_name_by_info(&session),
+                        label: session_labels
+                            .get(&session.id)
+                            .cloned()
+                            .unwrap_or_else(|| self.session.display_name_by_info(&session)),
                     })
             })
             .collect::<Vec<_>>()
@@ -217,7 +224,10 @@ impl ZzClawTermApp {
                         .iter()
                         .any(|session_id| session_id == &session.id),
                     kind: crate::features::formatting::session_kind_label(session.kind).to_string(),
-                    label: self.session.display_name_by_info(&session),
+                    label: session_labels
+                        .get(&session.id)
+                        .cloned()
+                        .unwrap_or_else(|| self.session.display_name_by_info(&session)),
                     session_id: session.id,
                 })
                 .collect::<Vec<_>>()

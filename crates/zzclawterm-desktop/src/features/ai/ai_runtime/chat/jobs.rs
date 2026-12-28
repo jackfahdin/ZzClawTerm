@@ -1,6 +1,7 @@
 use futures::StreamExt as _;
 use gpui::{Context, KeyDownEvent};
 use rust_i18n::t;
+use std::collections::HashMap;
 use zzclawterm_core::{
     AiAction, AiAgentKind, AiBackendKind, AiChatRequest, AiContext, AiMode, AiSessionScope,
     AiSessionScopeType, AiTargetContext, AiTerminalTarget,
@@ -585,6 +586,7 @@ impl ZzClawTermApp {
         &self,
         session_ids: &[String],
     ) -> Vec<AiTerminalTarget> {
+        let labels = self.ai_session_display_labels();
         session_ids
             .iter()
             .filter_map(|session_id| {
@@ -596,9 +598,10 @@ impl ZzClawTermApp {
                         .session
                         .metadata(session_id)
                         .and_then(|metadata| metadata.source_connection_id.clone()),
-                    label: self
-                        .session
-                        .display_name(session_id)
+                    label: labels
+                        .get(session_id)
+                        .cloned()
+                        .or_else(|| self.session.display_name(session_id))
                         .unwrap_or_else(|| compact_id(session_id)),
                     host: context.host,
                     username: context.username,
@@ -606,6 +609,31 @@ impl ZzClawTermApp {
                 })
             })
             .collect()
+    }
+
+    /// Number duplicate live names in catalog order, before filtering or
+    /// selecting. Tab names and identifiers remain unchanged.
+    pub(in crate::features) fn ai_session_display_labels(&self) -> HashMap<String, String> {
+        let mut groups: HashMap<String, Vec<String>> = HashMap::new();
+        for session in self.session.ordered_sessions() {
+            if !self.session.is_disconnected(&session.id) {
+                groups
+                    .entry(self.session.display_name_by_info(&session))
+                    .or_default()
+                    .push(session.id);
+            }
+        }
+        let mut labels = HashMap::new();
+        for (name, mut ids) in groups {
+            if ids.len() == 1 {
+                labels.insert(ids.pop().expect("one session"), name);
+            } else {
+                for (i, id) in ids.into_iter().enumerate() {
+                    labels.insert(id, format!("{}. {name}", i + 1));
+                }
+            }
+        }
+        labels
     }
 
     pub(in crate::features) fn ai_mention_candidates(&self) -> Vec<SessionInfo> {
@@ -644,7 +672,10 @@ impl ZzClawTermApp {
             self.defer_ai_panel_snapshot_flush(cx);
             return;
         };
-        let display_name = self.session.display_name_by_info(&session);
+        let display_name = self
+            .ai_session_display_labels()
+            .remove(&session.id)
+            .unwrap_or_else(|| self.session.display_name_by_info(&session));
         self.ai.select_chat_mention(session.id, display_name);
         let draft = self.ai.chat_prompt_draft().to_string();
         self.reset_text_input("ai.chat.prompt", &draft, cx);
