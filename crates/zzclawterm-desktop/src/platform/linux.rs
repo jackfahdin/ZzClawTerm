@@ -1,6 +1,9 @@
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle};
 use x11rb::connection::Connection;
 
+mod withdrawal;
+pub(crate) use withdrawal::{X11SavedState, prepare_withdrawals, reveal, withdraw};
+
 /// Subscribe to systemd-logind's sleep signal on the system bus.
 ///
 /// The blocking D-Bus client runs on a dedicated thread so GPUI never waits on
@@ -190,8 +193,11 @@ pub(crate) fn unmap_window(window: &(impl HasDisplayHandle + HasWindowHandle)) -
 }
 
 pub(crate) fn x11_window_id(window: &(impl HasDisplayHandle + HasWindowHandle)) -> Option<u32> {
-    let (_, handle) = (window.display_handle().ok()?, window.window_handle().ok()?);
-    let RawWindowHandle::Xcb(handle) = handle.as_raw() else {
+    let display = window.display_handle().ok()?;
+    let handle = window.window_handle().ok()?;
+    let (RawDisplayHandle::Xcb(_), RawWindowHandle::Xcb(handle)) =
+        (display.as_raw(), handle.as_raw())
+    else {
         return None;
     };
     Some(handle.window.get())
@@ -352,5 +358,115 @@ mod tests {
             .reply()
             .unwrap();
         assert_ne!(attributes.map_state, MapState::UNMAPPED);
+    }
+
+    #[test]
+    #[ignore = "requires a private X11 server without a window manager"]
+    fn quake_mode_withdrawal_skips_iconic_windows_and_restores_desktop_and_maximize_state() {
+        use super::{prepare_withdrawals, reveal, withdraw};
+        use crate::platform::privacy_lock::WindowConcealment;
+        use x11rb::protocol::Event;
+        use x11rb::protocol::xproto::{ChangeWindowAttributesAux, EventMask, PropMode};
+        use x11rb::wrapper::ConnectionExt as _;
+        let (connection, screen_index) = XCBConnection::connect(None).unwrap();
+        let screen = &connection.setup().roots[screen_index];
+        let window = NativeWindow {
+            connection: &connection,
+            screen: screen_index,
+            id: connection.generate_id().unwrap(),
+        };
+        connection
+            .create_window(
+                screen.root_depth,
+                window.id,
+                screen.root,
+                0,
+                0,
+                32,
+                32,
+                0,
+                WindowClass::INPUT_OUTPUT,
+                screen.root_visual,
+                // Map directly so this test does not depend on a window manager.
+                &CreateWindowAux::new().override_redirect(1),
+            )
+            .unwrap()
+            .check()
+            .unwrap();
+
+        let atom = |name: &[u8]| {
+            connection
+                .intern_atom(false, name)
+                .unwrap()
+                .reply()
+                .unwrap()
+                .atom
+        };
+        let wm = atom(b"WM_STATE");
+        let states = atom(b"_NET_WM_STATE");
+        let hidden = atom(b"_NET_WM_STATE_HIDDEN");
+        let focused = atom(b"_NET_WM_STATE_FOCUSED");
+        let maximized = atom(b"_NET_WM_STATE_MAXIMIZED_VERT");
+        let desktop = atom(b"_NET_WM_DESKTOP");
+        let set = |key, kind: u32, values: &[u32]| {
+            connection
+                .change_property32(PropMode::REPLACE, window.id, key, kind, values)
+                .unwrap()
+                .check()
+                .unwrap();
+        };
+        let snapshot = || prepare_withdrawals(vec![window.id]).unwrap();
+
+        assert!(snapshot().is_empty());
+        map_window(&window);
+        set(wm, wm, &[3, 0]);
+        assert!(snapshot().is_empty());
+        set(wm, wm, &[1, 0]);
+        set(states, AtomEnum::ATOM.into(), &[hidden]);
+        assert!(snapshot().is_empty());
+        set(states, AtomEnum::ATOM.into(), &[maximized, focused]);
+        set(desktop, AtomEnum::CARDINAL.into(), &[2]);
+        let (id, saved) = snapshot().pop().expect("mapped window");
+        assert_eq!(
+            withdraw(&window, id + 1, saved.clone()),
+            WindowConcealment::Unsupported
+        );
+        let WindowConcealment::Withdrawn(saved) = withdraw(&window, id, saved) else {
+            panic!("withdraw failed");
+        };
+        let map_state = || {
+            connection
+                .get_window_attributes(window.id)
+                .unwrap()
+                .reply()
+                .unwrap()
+                .map_state
+        };
+        assert_eq!(map_state(), MapState::UNMAPPED);
+        connection
+            .change_window_attributes(
+                screen.root,
+                &ChangeWindowAttributesAux::new().event_mask(EventMask::SUBSTRUCTURE_NOTIFY),
+            )
+            .unwrap()
+            .check()
+            .unwrap();
+        assert!(reveal(&window, saved));
+        assert_eq!(map_state(), MapState::VIEWABLE);
+        let mut messages = Vec::new();
+        while let Some(event) = connection.poll_for_event().unwrap() {
+            if let Event::ClientMessage(event) = event
+                && event.window == window.id
+            {
+                messages.push((event.type_, event.data.as_data32()));
+            }
+        }
+        assert_eq!(
+            messages,
+            [
+                (states, [1, maximized, 0, 1, 0]),
+                (desktop, [2, 2, 0, 0, 0])
+            ]
+        );
     }
 }

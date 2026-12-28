@@ -7,9 +7,11 @@
 
 use gpui::Window;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum WindowConcealment {
     Hidden,
+    #[cfg(target_os = "linux")]
+    Withdrawn(crate::platform::linux::X11SavedState),
     Minimized,
     Unsupported,
 }
@@ -85,6 +87,8 @@ pub(crate) fn conceal(window: &mut Window) -> WindowConcealment {
 
 pub(crate) fn reveal(window: &mut Window, concealment: WindowConcealment) -> bool {
     match concealment {
+        #[cfg(target_os = "linux")]
+        WindowConcealment::Withdrawn(saved) => crate::platform::linux::reveal(window, saved),
         WindowConcealment::Hidden => {
             #[cfg(windows)]
             {
