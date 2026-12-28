@@ -132,13 +132,33 @@ impl ConnectionStore {
 
         let database_path = config_dir.join(DATABASE_FILE);
         ensure_not_same_existing_file(&database_path, &input_path)?;
-        validate_config_backup_file(&input_path, portable_key_path.clone())?;
         std::fs::create_dir_all(config_dir).map_err(|source| StorageError::CreateDir {
             path: config_dir.to_path_buf(),
             source,
         })?;
 
-        let safety_backup_path = if database_path.exists() {
+        // Validate a private copy on the destination filesystem. Import that
+        // exact file so a change to the selected backup cannot bypass validation.
+        let staging = tempfile::Builder::new()
+            .prefix(".zzclawterm-import-")
+            .tempdir_in(config_dir)
+            .map_err(|source| StorageError::CreateDir {
+                path: config_dir.into(),
+                source,
+            })?;
+        let staged = staging.path().join(DATABASE_FILE);
+        let bytes = copy_config_database(&input_path, &staged)?;
+        validate_config_backup_file(&staged, portable_key_path.clone())?;
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&staged)
+            .and_then(|file| file.sync_all())
+            .map_err(StorageError::ConfigBackupRead)?;
+
+        let safety_backup_path = if database_path
+            .try_exists()
+            .map_err(StorageError::ConfigBackupRead)?
+        {
             let backup_path = config_dir.join(format!(
                 "{DATABASE_FILE}.import-backup-{}.redb",
                 current_time_ms()
@@ -149,38 +169,22 @@ impl ConnectionStore {
             None
         };
 
-        let temp_path =
-            config_dir.join(format!("{DATABASE_FILE}.import-{}.tmp", current_time_ms()));
-        let bytes = copy_config_database(&input_path, &temp_path)?;
-        if database_path.exists() {
-            std::fs::remove_file(&database_path).map_err(|source| {
-                StorageError::ConfigBackupRemove {
-                    path: database_path.clone(),
-                    source,
-                }
-            })?;
-        }
-        std::fs::rename(&temp_path, &database_path).map_err(|source| {
-            if let Some(safety_backup_path) = &safety_backup_path {
-                let _ = std::fs::copy(safety_backup_path, &database_path);
-            }
+        crate::data_directory::replace_file(&staged, &database_path).map_err(|source| {
             StorageError::ConfigBackupRename {
-                from: temp_path,
+                from: staged,
                 to: database_path.clone(),
                 source,
             }
         })?;
-
-        let store =
-            Self::open_with_portable_key_path(config_dir, portable_key_path).inspect_err(|_| {
-                if let Some(safety_backup_path) = &safety_backup_path {
-                    let _ = std::fs::copy(safety_backup_path, &database_path);
-                }
-            })?;
-        store.load_sessions()?;
-        store.load_app_settings_summary()?;
-        store.list_tunnels()?;
-        drop(store);
+        let verify = super::config_backup::sync_parent(&database_path)
+            .map_err(StorageError::ConfigBackupRead)
+            .and_then(|_| validate_config_backup_file(&database_path, portable_key_path));
+        if let Err(error) = verify {
+            if let Some(backup) = &safety_backup_path {
+                copy_config_database(backup, &database_path)?;
+            }
+            return Err(error);
+        }
 
         Ok(ConfigBackupInfo {
             database_path,
@@ -297,7 +301,10 @@ impl ConnectionStore {
         let snapshot = decode_raw_portable_snapshot(&bytes)?;
 
         let database_path = config_dir.join(DATABASE_FILE);
-        let safety_backup_path = if database_path.exists() {
+        let safety_backup_path = if database_path
+            .try_exists()
+            .map_err(StorageError::ConfigBackupRead)?
+        {
             let backup_path = config_dir.join(format!(
                 "{DATABASE_FILE}.portable-import-backup-{}.redb",
                 current_time_ms()
@@ -309,15 +316,20 @@ impl ConnectionStore {
         };
 
         let store = Self::open_with_portable_key_path(config_dir, portable_key_path)?;
-        if let Err(error) = store.apply_raw_portable_snapshot(&snapshot) {
-            if let Some(safety_backup_path) = &safety_backup_path {
-                let _ = std::fs::copy(safety_backup_path, &database_path);
+        let applied = (|| -> Result<(), StorageError> {
+            store.apply_raw_portable_snapshot(&snapshot)?;
+            store.load_sessions()?;
+            store.load_app_settings_summary()?;
+            store.list_tunnels()?;
+            Ok(())
+        })();
+        drop(store);
+        if let Err(error) = applied {
+            if let Some(backup) = &safety_backup_path {
+                copy_config_database(backup, &database_path)?;
             }
             return Err(error);
         }
-        store.load_sessions()?;
-        store.load_app_settings_summary()?;
-        store.list_tunnels()?;
 
         Ok(ConfigBackupInfo {
             database_path,

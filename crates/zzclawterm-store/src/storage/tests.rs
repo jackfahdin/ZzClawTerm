@@ -2425,6 +2425,21 @@ fn rejects_invalid_backup_without_replacing_current_database() {
     drop(store);
 
     assert!(ConnectionStore::import_config_database(&target_dir, None, &invalid_path).is_err());
+    std::fs::write(&invalid_path, b"").unwrap();
+    assert!(matches!(
+        ConnectionStore::import_config_database(&target_dir, None, &invalid_path),
+        Err(StorageError::EmptyDatabase(_))
+    ));
+    assert!(
+        !std::fs::read_dir(&target_dir)
+            .unwrap()
+            .flatten()
+            .any(|file| {
+                let name = file.file_name();
+                let name = name.to_string_lossy();
+                name.starts_with(".zzclawterm-import-") || name.contains("import-backup-")
+            })
+    );
     let loaded = ConnectionStore::open(&target_dir)
         .expect("open target")
         .load_sessions()

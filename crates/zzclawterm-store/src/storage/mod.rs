@@ -2865,44 +2865,21 @@ fn stable_id(value: &str) -> String {
 }
 
 fn validate_config_backup_file(
-    source: &Path,
+    path: &Path,
     portable_key_path: Option<PathBuf>,
 ) -> Result<(), StorageError> {
-    let validation_dir = std::env::temp_dir().join(format!(
-        "zzclawterm-config-backup-validate-{}-{}-{}",
-        std::process::id(),
-        current_time_ms(),
-        uuid()
-    ));
-    std::fs::create_dir_all(&validation_dir).map_err(|source| StorageError::CreateDir {
-        path: validation_dir.clone(),
-        source,
-    })?;
-    let result = (|| {
-        let validation_db = validation_dir.join(DATABASE_FILE);
-        copy_config_database(source, &validation_db)?;
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(
-            || -> Result<(), StorageError> {
-                let store = ConnectionStore::open_with_portable_key_path(
-                    &validation_dir,
-                    portable_key_path,
-                )?;
-                store.load_sessions()?;
-                store.load_app_settings_summary()?;
-                store.list_tunnels()?;
-                drop(store);
-                Ok(())
-            },
-        ))
-        .map_err(|_| {
-            StorageError::InvalidData(format!(
-                "configuration backup is not a valid redb database: {}",
-                source.display()
-            ))
-        })?
-    })();
-    std::fs::remove_dir_all(&validation_dir).ok();
-    result
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        // Never initialize an empty or unrelated file as a new database during import.
+        let db = ConnectionStore::validate_existing_file(path)?;
+        let store = ConnectionStore::from_database(db, path.into(), portable_key_path)?;
+        store.load_sessions()?;
+        store.load_app_settings_summary()?;
+        store.list_tunnels()?;
+        Ok(())
+    }))
+    .map_err(|_| {
+        StorageError::InvalidData("configuration backup is not a valid redb database".into())
+    })?
 }
 
 fn current_time_ms() -> u64 {
