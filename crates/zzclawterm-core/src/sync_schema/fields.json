@@ -524,6 +524,7 @@
       "startup_targets": "local",
       "startup_restore_window_layout": "local",
       "launch_at_login": "local",
+      "quake_mode_hotkey": "local",
       "confirm_on_close": "local",
       "enable_screen_lock": "local",
       "enable_startup_lock": "local",

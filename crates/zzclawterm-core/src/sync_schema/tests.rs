@@ -927,3 +927,21 @@ fn monitoring_dashboards_project_as_sync_resources_without_runtime_state() {
             .any(|value| { value.decode().unwrap().to_string().contains("runtime_only") })
     );
 }
+
+#[test]
+fn quake_mode_stays_local_even_with_preference_and_keybinding_sync() {
+    let scope = SyncScope {
+        preferences: true,
+        keybindings: true,
+        ..Default::default()
+    };
+    let project = |keys: &str| {
+        let settings = json!({"general": {"quake_mode_hotkey": keys}});
+        project_entities(
+            &BTreeMap::from([("settings".into(), settings.to_string())]),
+            &scope,
+        )
+        .unwrap()
+    };
+    assert_eq!(project(""), project("ctrl+alt+backquote"));
+}

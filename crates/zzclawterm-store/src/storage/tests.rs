@@ -3750,6 +3750,8 @@ fn save_general_and_diagnostics_settings_roundtrip() {
     summary.startup_mode = zzclawterm_core::models::startup::StartupMode::LastSession;
     summary.startup_restore_window_layout = false;
     summary.launch_at_login = true;
+    assert!(summary.quake_mode_hotkey.is_empty());
+    summary.quake_mode_hotkey = "  ctrl+alt+backquote  ".to_string();
     summary.confirm_on_close = false;
     summary.open_new_connection_after_save = true;
     summary.language = "zh-CN".to_string();
@@ -3757,6 +3759,7 @@ fn save_general_and_diagnostics_settings_roundtrip() {
     assert!(saved.startup_mode.restores_last_session());
     assert!(!saved.startup_restore_window_layout);
     assert!(saved.launch_at_login);
+    assert_eq!(saved.quake_mode_hotkey, "ctrl+alt+backquote");
     assert!(!saved.confirm_on_close);
     assert!(saved.open_new_connection_after_save);
     assert_eq!(saved.language, "zh-CN");
@@ -4548,6 +4551,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     store.save_settings_value(&initial).expect("seed settings");
 
     let summary = store.load_app_settings_summary().expect("summary");
+    assert!(summary.quake_mode_hotkey.is_empty());
     assert_eq!(summary.theme, "catppuccin");
     assert_eq!(summary.language, "zh-CN");
     assert_eq!(summary.terminal_font_family, "Iosevka");
