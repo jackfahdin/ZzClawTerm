@@ -14,6 +14,7 @@ pub(super) struct AiChatState {
     pub(super) codex_choices: HashMap<String, zzclawterm_core::ai::external_agents::CodexSelection>,
     pub(super) references: super::references::References,
     pub(super) attachments: attachments::AttachmentState,
+    pub(super) acp_questions: Vec<super::acp::PendingQuestions>,
     pub(super) acp_approvals:
         Vec<zzclawterm_agent_client::acp::permissions::AgentPermissionRequest>,
     pub(super) native_task: Option<crate::ai_runtime::AiTask>,
@@ -77,6 +78,7 @@ impl AiChatState {
             agent_kind,
             references: Default::default(),
             attachments: Default::default(),
+            acp_questions: Vec::new(),
             prompt_draft: String::new(),
             target_session_ids: Vec::new(),
             mention_open: false,

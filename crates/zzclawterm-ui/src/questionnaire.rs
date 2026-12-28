@@ -21,7 +21,30 @@ use crate::{ZzClawInputShell, ZzClawInputState};
 pub struct ZzClawQuestionnaireItem {
     pub name: String,
     pub title: String,
-    pub options: Vec<String>,
+    pub options: Vec<ZzClawQuestionnaireOption>,
+    pub required: bool,
+    pub allow_text: bool,
+}
+
+#[derive(Clone)]
+pub struct ZzClawQuestionnaireOption {
+    pub label: String,
+    pub description: Option<String>,
+}
+
+impl From<String> for ZzClawQuestionnaireOption {
+    fn from(label: String) -> Self {
+        Self {
+            label,
+            description: None,
+        }
+    }
+}
+
+impl From<&str> for ZzClawQuestionnaireOption {
+    fn from(label: &str) -> Self {
+        Self::from(label.to_owned())
+    }
 }
 
 pub enum ZzClawQuestionnaireEvent {
@@ -82,20 +105,27 @@ impl ZzClawQuestionnaireState {
             .zip(&self.inputs)
             .enumerate()
             .map(|(index, (item, input))| {
+                // Ordinal keys keep duplicate option labels valid and never
+                // send an internal component identifier to the AI provider.
+                let definition =
+                    QuestionnaireItemDefinition::new(index.to_string(), item.title.clone())
+                        .with_required(item.required)
+                        .with_choices(item.options.iter().enumerate().map(|(index, option)| {
+                            QuestionnaireChoiceDefinition::new(
+                                index.to_string(),
+                                option.label.clone(),
+                            )
+                        }));
+                if !item.allow_text {
+                    return definition;
+                }
                 let input = input.update(cx, |input, cx| {
                     input.ensure_single_line_component(window, cx)
                 });
-                // Ordinal keys keep duplicate option labels valid and never
-                // send an internal component identifier to the AI provider.
-                QuestionnaireItemDefinition::new(index.to_string(), item.title.clone())
-                    .with_required(true)
-                    .with_choices(item.options.iter().enumerate().map(|(index, option)| {
-                        QuestionnaireChoiceDefinition::new(index.to_string(), option.clone())
-                    }))
-                    .with_input(QuestionnaireInputDefinition::new(
-                        input,
-                        self.input_label.clone(),
-                    ))
+                definition.with_input(QuestionnaireInputDefinition::new(
+                    input,
+                    self.input_label.clone(),
+                ))
             })
             .collect();
         let component = cx.new(|cx| {
@@ -133,7 +163,11 @@ impl ZzClawQuestionnaireState {
                             Some((item.name.clone(), answer_text(item, entry.answer())?))
                         })
                         .collect::<Vec<_>>();
-                    if answers.len() == this.items.len() && !answers.is_empty() {
+                    if !this.items.is_empty()
+                        && this.items.iter().all(|item| {
+                            !item.required || answers.iter().any(|(name, _)| name == &item.name)
+                        })
+                    {
                         cx.emit(ZzClawQuestionnaireEvent::Submitted(answers));
                     }
                 }
@@ -237,7 +271,7 @@ fn answer_text(item: &ZzClawQuestionnaireItem, answer: &QuestionnaireAnswer) -> 
         return Some(freeform.trim().to_owned());
     }
     let index = answer.choices().first()?.parse::<usize>().ok()?;
-    item.options.get(index).cloned()
+    Some(item.options.get(index)?.label.clone())
 }
 
 #[derive(IntoElement)]
@@ -292,7 +326,7 @@ impl RenderOnce for ZzClawQuestionnaire {
             let item = &state.items[index];
             let content_style = StyleRefinement::default().min_w_0();
             let choices = QuestionnaireChoices::new(&component, name.clone()).children(
-                item.options.iter().enumerate().map(|(choice, label)| {
+                item.options.iter().enumerate().map(|(choice, option)| {
                     div()
                         .w_full()
                         .min_w_0()
@@ -308,7 +342,18 @@ impl RenderOnce for ZzClawQuestionnaire {
                                         .min_w_0()
                                         .whitespace_normal()
                                         .text_color(cx.theme().foreground)
-                                        .child(label.clone()),
+                                        .child(option.label.clone())
+                                        .when_some(
+                                            option.description.clone(),
+                                            |row, description| {
+                                                row.child(
+                                                    div()
+                                                        .text_xs()
+                                                        .text_color(cx.theme().muted_foreground)
+                                                        .child(description),
+                                                )
+                                            },
+                                        ),
                                 ),
                         )
                 }),
@@ -317,36 +362,38 @@ impl RenderOnce for ZzClawQuestionnaire {
                 QuestionnaireItem::new(&component, name.clone())
                     .child(QuestionnaireTitle::new(&component, name.clone()).whitespace_normal())
                     .when(!item.options.is_empty(), |item| item.child(choices))
-                    .child(
-                        div()
-                            .w_full()
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .gap_1()
-                            .child(
-                                div()
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(state.input_label.clone()),
-                            )
-                            .child(
-                                div()
-                                    .w_full()
-                                    .min_w_0()
-                                    .h(px(32.))
-                                    .debug_selector(move || {
-                                        format!("zzclaw-questionnaire-input-{index}")
-                                    })
-                                    .child(
-                                        ZzClawInputShell::new(
-                                            format!("zzclaw-questionnaire-input-{index}"),
-                                            &state.inputs[index],
-                                        )
-                                        .accessibility_label(state.input_label.clone()),
-                                    ),
-                            ),
-                    )
+                    .when(item.allow_text, |item| {
+                        item.child(
+                            div()
+                                .w_full()
+                                .min_w_0()
+                                .flex()
+                                .flex_col()
+                                .gap_1()
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child(state.input_label.clone()),
+                                )
+                                .child(
+                                    div()
+                                        .w_full()
+                                        .min_w_0()
+                                        .h(px(32.))
+                                        .debug_selector(move || {
+                                            format!("zzclaw-questionnaire-input-{index}")
+                                        })
+                                        .child(
+                                            ZzClawInputShell::new(
+                                                format!("zzclaw-questionnaire-input-{index}"),
+                                                &state.inputs[index],
+                                            )
+                                            .accessibility_label(state.input_label.clone()),
+                                        ),
+                                ),
+                        )
+                    })
                     .child(
                         QuestionnaireError::new(&component, name)
                             .when_some(self.labels.as_ref(), |error, labels| {
@@ -440,11 +487,15 @@ mod tests {
                             name: "scope".into(),
                             title: "Which scope?".into(),
                             options: vec!["Same label".into(), "Same label".into()],
+                            required: true,
+                            allow_text: true,
                         },
                         ZzClawQuestionnaireItem {
                             name: "detail".into(),
                             title: "Which detail?".into(),
                             options: vec![],
+                            required: true,
+                            allow_text: true,
                         },
                     ],
                     "Another answer",

@@ -40,13 +40,14 @@ const STARTUP_OVERRIDES: &[&str] = &[
     "features.shell_snapshot=false",
     "features.shell_snapshot_v2=false",
     "features.goals=false",
-    "features.default_mode_request_user_input=false",
     "features.collaboration_modes=false",
+    "features.default_mode_request_user_input=true",
+    "features.send_message_to_user_async=true",
     "features.request_permissions=false",
     "features.request_permissions_tool=false",
     "web_search=\"disabled\"",
     "notify=[]",
-    "tools.experimental_request_user_input.enabled=false",
+    "tools.experimental_request_user_input.enabled=true",
     "tools.update_plan.enabled=false",
 ];
 
@@ -374,6 +375,9 @@ mod tests {
         assert!(shim_source(Path::new("/fixture/bad\npath")).is_err());
         let source = shim_source(Path::new("/fixture/some path/codex")).unwrap();
         assert!(source.contains("features.plugins=false"));
+        assert!(source.contains("features.default_mode_request_user_input=true"));
+        assert!(source.contains("features.send_message_to_user_async=true"));
+        assert!(source.contains("tools.experimental_request_user_input.enabled=true"));
         assert!(!source.contains("TOKEN"));
     }
 

@@ -93,6 +93,7 @@ pub(in crate::features) struct AiPanelSnapshot {
     pub native_run: Option<super::state::harness::NativeRunView>,
     pub native_approvals: Arc<[NativeCapabilityApproval]>,
     pub acp_approvals: Arc<[zzclawterm_core::ai::external_agents::AcpPermissionView]>,
+    pub(super) acp_questions: Option<super::state::acp::QuestionView>,
     pub native_questionnaire:
         Option<Entity<zzclawterm_ui::questionnaire::ZzClawQuestionnaireState>>,
     pub chrome: AiPanelChrome,
@@ -200,6 +201,8 @@ pub(in crate::features) struct AiPanel {
     composer_layout: AiComposerLayout,
     prompt_observation: Option<Subscription>,
     questionnaire_observation: Option<Subscription>,
+    acp_question_observation: Option<Subscription>,
+    displayed_acp_form: Option<Entity<zzclawterm_ui::questionnaire::ZzClawQuestionnaireState>>,
     reasoning_slider: Option<reasoning::ReasoningSlider>,
     #[cfg(test)]
     paint_count: usize,
@@ -236,11 +239,13 @@ impl AiPanel {
                 scroll.scroll_to_item(index, cx);
             });
         }
-        if let Some(questionnaire) = self
-            .snapshot
-            .as_ref()
-            .and_then(|snapshot| snapshot.native_questionnaire.as_ref())
-        {
+        if let Some(questionnaire) = self.snapshot.as_ref().and_then(|snapshot| {
+            snapshot
+                .acp_questions
+                .as_ref()
+                .map(|questions| &questions.state)
+                .or(snapshot.native_questionnaire.as_ref())
+        }) {
             questionnaire.update(cx, |state, cx| state.focus(window, cx));
         }
         cx.notify();
@@ -268,6 +273,8 @@ impl AiPanel {
             composer_layout: AiComposerLayout::default(),
             prompt_observation: None,
             questionnaire_observation: None,
+            acp_question_observation: None,
+            displayed_acp_form: None,
             reasoning_slider: None,
             #[cfg(test)]
             paint_count: 0,
@@ -304,6 +311,23 @@ impl AiPanel {
                             scroll.remeasure_items(index..index + 1, cx);
                         });
                     }
+                    cx.notify();
+                })
+            });
+        }
+        let acp_form = snapshot
+            .acp_questions
+            .as_ref()
+            .map(|question| &question.state);
+        if self
+            .snapshot
+            .as_ref()
+            .and_then(|previous| previous.acp_questions.as_ref())
+            .map(|question| &question.state)
+            != acp_form
+        {
+            self.acp_question_observation = acp_form.map(|state| {
+                cx.observe(state, |_, _, cx| {
                     cx.notify();
                 })
             });
@@ -541,6 +565,9 @@ impl AiPanel {
                             .child(self.ai_transcript_body(&snapshot, cx)),
                     ),
             )
+            .when_some(snapshot.acp_questions.as_ref(), |panel, questions| {
+                panel.child(self.acp_questions_card(&snapshot, questions))
+            })
             .child(self.ai_composer_resize_handle(&snapshot, cx))
             .child(self.ai_composer(&snapshot, window, cx))
             .child(
@@ -1952,6 +1979,27 @@ impl gpui::Render for AiPanel {
                 .is_some_and(|view| view.run_id == run_id)
         {
             window.focus(&snapshot.prompt_input.read(cx).focus_handle(), cx);
+        }
+        // A background Codex question must not steal focus from the composer.
+        // Restore the composer only when the form that previously had focus is
+        // dismissed.
+        let current_acp_form = self
+            .snapshot
+            .as_ref()
+            .and_then(|snapshot| snapshot.acp_questions.as_ref())
+            .map(|question| question.state.clone());
+        if self.displayed_acp_form != current_acp_form {
+            if let Some(previous) = self.displayed_acp_form.take() {
+                let focused = previous
+                    .read(cx)
+                    .focus_handle(cx)
+                    .is_some_and(|handle| handle.contains_focused(window, cx));
+                previous.update(cx, |state, cx| state.deactivate(window, cx));
+                if focused && let Some(snapshot) = &self.snapshot {
+                    window.focus(&snapshot.prompt_input.read(cx).focus_handle(), cx);
+                }
+            }
+            self.displayed_acp_form = current_acp_form;
         }
         // The virtual list detects width changes itself. Font metrics and
         // translated labels also invalidate heights of off-screen rows.

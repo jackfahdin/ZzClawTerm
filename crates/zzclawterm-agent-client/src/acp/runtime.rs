@@ -8,8 +8,9 @@ use std::time::Duration;
 
 use agent_client_protocol::v1::ConnectionTo;
 use agent_client_protocol::v1::schema::{
-    AuthStatusRequest, AuthenticateRequest, CancelNotification, InitializeRequest,
-    LoadSessionRequest, LogoutRequest, NewSessionRequest, PermissionOptionKind, PromptRequest,
+    AuthStatusRequest, AuthenticateRequest, CancelNotification, CreateElicitationRequest,
+    CreateElicitationResponse, ElicitationAction, InitializeRequest, LoadSessionRequest,
+    LogoutRequest, NewSessionRequest, PermissionOptionKind, PromptRequest,
     RequestPermissionOutcome, RequestPermissionRequest, RequestPermissionResponse,
     ResumeSessionRequest, SelectedPermissionOutcome, SessionNotification,
     SetSessionConfigOptionRequest, SetSessionModeRequest,
@@ -46,6 +47,8 @@ pub enum AgentOperation {
 #[derive(Clone)]
 pub enum AgentEvent {
     Permission(super::permissions::AgentPermissionRequest),
+    Questions(super::questions::AgentQuestions),
+    QuestionsClosed(String),
     Capabilities {
         auth_methods: Vec<(String, String)>,
         logout: bool,
@@ -307,6 +310,12 @@ fn run_resolved(
     let mut notify_events = event_tx.clone();
     let stopped = Arc::new(AtomicBool::new(false));
     let permission_stopped = stopped.clone();
+    let question_session = active_session.clone();
+    let question_profile = profile.id.clone();
+    let question_started = prompt_started.clone();
+    let question_stopped = stopped.clone();
+    let question_events = event_tx.clone();
+    let question_slots = Arc::new(tokio::sync::Semaphore::new(super::questions::MAX_PENDING));
     let connection = agent_client_protocol::Client
         .v1()
         .on_receive_notification(
@@ -329,6 +338,47 @@ fn run_resolved(
                 Ok(())
             },
             agent_client_protocol::on_receive_notification!(),
+        )
+        .on_receive_request(
+            async move |request: CreateElicitationRequest, responder, cx| {
+                if is_codex
+                    && question_started.load(Ordering::Acquire)
+                    && !question_stopped.load(Ordering::Acquire)
+                    && let Ok(slot) = question_slots.clone().try_acquire_owned()
+                    && let Some((questions, reply)) = super::questions::AgentQuestions::from_codex(
+                        request,
+                        question_session.lock().unwrap().as_deref(),
+                        &question_profile,
+                        question_stopped.clone(),
+                    )
+                {
+                    let mut events = question_events.clone();
+                    let stopped = question_stopped.clone();
+                    // Do not wait for the UI in the protocol handler: that would
+                    // block streaming and tool dispatch for the entire session.
+                    return cx.spawn(async move {
+                        let _slot = slot;
+                        let id = questions.id().to_owned();
+                        let cancellation = responder.cancellation();
+                        let _ = events.send(AgentEvent::Questions(questions)).await;
+                        let response = tokio::select! {
+                            _ = cancellation.cancelled() => None,
+                            response = reply => response.ok(),
+                        };
+                        if cancellation.is_cancelled() || stopped.load(Ordering::Acquire) {
+                            let _ = events.send(AgentEvent::QuestionsClosed(id)).await;
+                            return responder.respond(CreateElicitationResponse::new(
+                                ElicitationAction::Cancel,
+                            ));
+                        }
+                        responder.respond(response.unwrap_or_else(|| {
+                            CreateElicitationResponse::new(ElicitationAction::Decline)
+                        }))
+                    });
+                }
+                responder.respond(CreateElicitationResponse::new(ElicitationAction::Decline))
+            },
+            agent_client_protocol::on_receive_request!(),
         )
         .on_receive_request(
             async move |request: RequestPermissionRequest, responder, cx| {
@@ -538,9 +588,15 @@ async fn exchange(
     active_session: Arc<Mutex<Option<String>>>,
     prompt_started: Arc<AtomicBool>,
 ) -> Result<(), AgentError> {
+    let capabilities =
+        if profile.strategy.0 == "codex" && matches!(operation, AgentOperation::Prompt { .. }) {
+            json!({"elicitation":{"form":{}}})
+        } else {
+            json!({})
+        };
     let init = peer.send_request(decode::<InitializeRequest>(json!({
         "protocolVersion":1, "clientInfo":{"name":"zzclawterm","version":env!("CARGO_PKG_VERSION")},
-        "clientCapabilities":{}
+        "clientCapabilities":capabilities
     }))?).block_task().await.map_err(|_| AgentError::Protocol("initialize"))?;
     let init = serde_json::to_value(init).map_err(|_| AgentError::Protocol("initialize"))?;
     if init["protocolVersion"] != 1 {

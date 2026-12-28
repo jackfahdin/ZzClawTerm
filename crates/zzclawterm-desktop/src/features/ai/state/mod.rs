@@ -2,7 +2,7 @@
 //! Domain modules own their records and transitions; this facade keeps one
 //! mutable owner for each concern and preserves the desktop integration API.
 
-mod acp;
+pub(in crate::features::ai) mod acp;
 mod agent;
 pub(in crate::features) mod attachments;
 mod chat;
@@ -113,6 +113,7 @@ impl AiFeatureState {
             },
             chat: AiChatState {
                 codex_choices: HashMap::new(),
+                acp_questions: Vec::new(),
                 acp_approvals: Vec::new(),
                 native_task: None,
                 response_metadata: HashMap::new(),
