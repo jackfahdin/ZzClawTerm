@@ -207,6 +207,51 @@ fn shared_state_refresh_does_not_retrigger_startup_screen_lock() {
 }
 
 #[test]
+fn startup_lock_protects_the_workspace_and_releases_the_shield_after_unlock() {
+    use super::{DesktopController, idle_lock::ScreenLockReason};
+    use crate::app_shell::AppShellStartup;
+    use crate::test_support::TestAppCleanup;
+    use gpui::{AppContext as _, TestAppContext};
+    use zzclawterm_core::{ActivationRequest, AppRuntime, RuntimeMode, test_support::TestTempDir};
+    let root = TestTempDir::new("zzclawterm-startup-lock");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    cx.update(zzclawterm_ui::init_components);
+    let runtime = AppRuntime::from_parts_for_test(
+        RuntimeMode::Portable,
+        root.path().into(),
+        root.join("config"),
+        root.join("logs"),
+        root.join("cache"),
+        None,
+    );
+    let mut startup = AppShellStartup::prepare(&runtime);
+    let mut snapshot = futures::executor::block_on(startup.take_pending_bootstrap().unwrap())
+        .outcome
+        .unwrap();
+    snapshot.settings.enable_startup_lock = true;
+    let controller = cx.new(|cx| DesktopController::new(runtime, startup, cx));
+    let request =
+        ActivationRequest::from_os_args([1; 16], std::iter::empty::<std::ffi::OsString>());
+    controller.update(&mut cx, |controller, cx| {
+        controller
+            .open_startup_workspaces(request.parse(), cx)
+            .unwrap();
+        let host = controller.windows.values().next().unwrap().handle;
+        assert!(!controller.screen_locked());
+        controller.install_process_snapshot(snapshot, cx);
+        assert_eq!(controller.screen_lock_reason(), ScreenLockReason::Startup);
+        assert!(controller.screen_locked());
+        assert_eq!(controller.privacy_lock.lock_window(), Some(host));
+    });
+    controller.update(&mut cx, |controller, cx| {
+        controller.set_screen_locked_for_reason(false, None, ScreenLockReason::Manual, cx);
+        assert!(!controller.privacy_lock.engaged());
+        assert!(!controller.screen_locked());
+    });
+}
+
+#[test]
 fn external_routing_reuses_plain_launches_and_opens_only_explicit_new_windows() {
     use super::{DesktopController, WorkspaceWindow};
     use crate::app_shell::{AppShell, AppShellStartup};

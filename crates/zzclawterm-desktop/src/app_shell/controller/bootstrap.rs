@@ -48,14 +48,10 @@ impl DesktopController {
         self.x11_service
             .manager
             .set_options(snapshot.settings.x11_launch_options());
-        if should_enable_startup_screen_lock(
+        let lock_on_start = should_enable_startup_screen_lock(
             self.process_state.is_some(),
             snapshot.settings.enable_startup_lock,
-        ) {
-            self.screen_locked = true;
-            self.idle_lock.reason = super::idle_lock::ScreenLockReason::Startup;
-            self.idle_lock.suspend();
-        }
+        );
 
         if let Some(process_state) = self.process_state.clone() {
             let event = process_state.update(cx, |state, cx| {
@@ -82,6 +78,17 @@ impl DesktopController {
         let workspace_ids = self.windows.keys().copied().collect::<Vec<_>>();
         for workspace_id in workspace_ids {
             self.deliver_process_state(workspace_id, process_state.clone(), cx);
+        }
+        // The deferred workspace bootstrap reads this flag before its first
+        // frame. Engage the process shield in this turn, before it can paint.
+        if lock_on_start {
+            self.set_screen_locked_for_reason(
+                true,
+                None,
+                super::idle_lock::ScreenLockReason::Startup,
+                cx,
+            );
+            cx.refresh_windows();
         }
         if let Some(store) = self.startup.shared_store_runtime() {
             cx.spawn(async move |_, cx| {
