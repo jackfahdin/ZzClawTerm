@@ -3029,10 +3029,9 @@ fn normalize_saved_connections_sort_mode(value: &str) -> String {
 }
 
 fn normalize_start_workspace_mode(value: &str) -> String {
-    match value.trim() {
-        "assets" => "assets".to_string(),
-        _ => "workbench".to_string(),
-    }
+    zzclawterm_core::parse_start_workspace_mode(value.trim())
+        .as_str()
+        .to_owned()
 }
 
 /// Keeps only the two known asset sort directions; any other or absent value

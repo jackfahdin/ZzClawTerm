@@ -469,7 +469,11 @@ impl Render for WorkspaceDragFixture {
 
 #[test]
 fn tab_drag_into_empty_workspace_moves_session_without_opening_another_window() {
-    for mode in [StartWorkspaceMode::Workbench, StartWorkspaceMode::Assets] {
+    for mode in [
+        StartWorkspaceMode::Workbench,
+        StartWorkspaceMode::Assets,
+        StartWorkspaceMode::Monitoring,
+    ] {
         let root = TestTempDir::new("zzclawterm-empty-workspace-tab-drop");
         let source_root = TestTempDir::new("zzclawterm-empty-workspace-tab-source");
         let target_root = TestTempDir::new("zzclawterm-empty-workspace-tab-target");

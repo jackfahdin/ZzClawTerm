@@ -609,8 +609,8 @@ pub struct AppSettingsSummary {
     pub ui_saved_connections_sort_mode: String,
     #[serde(default)]
     pub ui_saved_connections_expanded_group_ids: Vec<String>,
-    /// Which surface opens on launch: `workbench` or `assets` (Tauri
-    /// `ui.start_workspace_mode`). Normalized on read/write.
+    /// Startup surface: `workbench`, `assets` or `monitoring`. The local
+    /// `ui.start_workspace_mode` is normalized on read and write.
     #[serde(default = "default_start_workspace_mode")]
     pub ui_start_workspace_mode: String,
     /// Asset workspace sort column key (Tauri `ui.asset_sort_key`); `None`

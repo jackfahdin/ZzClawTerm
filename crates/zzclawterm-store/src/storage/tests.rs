@@ -8764,6 +8764,31 @@ fn save_ui_layout_settings_roundtrips_start_workspace_and_asset_sort() {
 }
 
 #[test]
+fn monitoring_start_workspace_survives_reopening_the_store() {
+    let dir = unique_temp_dir("ui-monitoring-start");
+    {
+        let store = ConnectionStore::open(&dir).expect("store");
+        let mut summary = store.load_app_settings_summary().unwrap();
+        summary.ui_start_workspace_mode = "monitoring".into();
+        store.save_ui_layout_settings(&summary).unwrap();
+        assert_eq!(
+            store.load_settings_value().unwrap()["ui"]["start_workspace_mode"],
+            "monitoring"
+        );
+    }
+    let store = ConnectionStore::open(&dir).expect("reopen");
+    assert_eq!(
+        store
+            .load_app_settings_summary()
+            .unwrap()
+            .ui_start_workspace_mode,
+        "monitoring"
+    );
+    drop(store);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn ui_settings_normalize_and_default_for_legacy_and_invalid_values() {
     let dir = unique_temp_dir("ui-asset-sort-legacy");
     let store = ConnectionStore::open(&dir).expect("store");
