@@ -54,6 +54,7 @@ impl ZzClawTermApp {
         }
         self.networktools_suspend_for_lock(cx);
         self.stop_mcp_background_operations(cx);
+        self.stop_all_terminal_scripts(cx);
         self.dismiss_mcp_approval_notifications(cx);
         self.cancel_file_sudo_prompt(cx);
         self.hide_secret_inputs(cx);

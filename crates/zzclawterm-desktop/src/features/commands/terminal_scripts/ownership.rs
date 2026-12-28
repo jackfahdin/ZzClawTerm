@@ -9,6 +9,7 @@ pub(super) fn unavailable() -> AutomationError {
 impl ZzClawTermApp {
     pub(in crate::features) fn script_owns_terminal(&self, session: &str) -> bool {
         self.commands.scripts.owners.contains_key(session)
+            || self.commands.scripts.login_streams.contains_key(session)
     }
 
     pub(super) fn script_target_available(&self, session: &str) -> bool {
@@ -91,6 +92,7 @@ impl ZzClawTermApp {
 
     /// Manual input cancels the entire script root before any byte is admitted.
     pub(in crate::features) fn cancel_script_for_manual_input(&mut self, session: &str) {
+        self.cancel_pending_login(session);
         // A user typing into the newly opened terminal adopts that terminal even
         // if the interpreter has not received its connection response yet.
         if let Some(delivery) = self

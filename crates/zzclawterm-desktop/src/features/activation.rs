@@ -185,7 +185,7 @@ impl ZzClawTermApp {
             && connection
                 .post_login
                 .as_ref()
-                .is_some_and(|command| command.enabled && !command.command.trim().is_empty())
+                .is_some_and(zzclawterm_core::ConnectionPostLogin::has_automatic_input)
         {
             self.activation.dialog = Some(ExternalDialog::Confirm {
                 connection: Box::new(connection),

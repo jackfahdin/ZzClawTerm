@@ -13,8 +13,6 @@ use crate::features::ZzClawTermApp;
 use crate::features::commands::staged::{
     StagedCommandDelay, StagedCommandHistory, StagedQuickCommandTarget,
 };
-use crate::features::commands::terminal_scripts::{ScriptBindings, ScriptTarget};
-use crate::models::{CredentialAutofillTarget, OtpPromptTarget};
 use crate::models::{QuickCommandVariablePromptState, SessionLaunchConfig, StartupCommandRequest};
 use crate::send_command::{SendCommandLineEnding, SendCommandMode, target_line_ending};
 
@@ -25,7 +23,6 @@ use super::helpers::{
     ai_command_card_category_name, unique_quick_command_category_id, validated_quick_command_text,
 };
 use zzclawterm_core::quick_command_script::variables::parse_quick_command_variables;
-use zzclawterm_core::{ConnectionPostLogin, PostLoginCandidate, PostLoginMatchMode, PostLoginSend};
 
 #[derive(Clone)]
 pub(super) struct QuickCommandSendOptions {
@@ -718,21 +715,15 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Some(startup) = startup {
+            self.cancel_pending_login(&session_id);
             self.schedule_startup_command(session_id, startup, cx);
             return;
         }
         let Some(metadata) = self.session.metadata(&session_id) else {
             return;
         };
-        if let Some(config) = metadata
-            .launch_config
-            .post_login()
-            .filter(|config| config.interactive_enabled)
-            .cloned()
-        {
-            if !metadata.disconnected {
-                self.start_interactive_post_login(session_id, config, cx);
-            }
+        if metadata.launch_config.interactive_post_login().is_some() {
+            self.schedule_interactive_login(&session_id, cx);
             return;
         }
         if metadata.disconnected {
@@ -763,115 +754,6 @@ impl ZzClawTermApp {
             vec![target],
             cx,
         );
-    }
-
-    fn start_interactive_post_login(
-        &mut self,
-        session_id: String,
-        config: ConnectionPostLogin,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(instance) = self.session.input_instance(&session_id) else {
-            return;
-        };
-        let mut bindings = ScriptBindings::default();
-        bindings.targets.insert(
-            "target".into(),
-            ScriptTarget::Existing {
-                session_id: session_id.clone(),
-                instance,
-            },
-        );
-        let Ok(source) = self.post_login_script_source(&config, &mut bindings) else {
-            self.shell.set_status("登录后交互规则无效".to_string());
-            cx.notify();
-            return;
-        };
-        let document = zzclawterm_core::terminal_macro::TerminalMacro::new_script(
-            format!("post-login-{}", uuid()),
-            "登录后交互规则".into(),
-            source,
-        );
-        if self.run_terminal_script(document, bindings, cx).is_err() {
-            self.shell.set_status("登录后交互规则无法启动".to_string());
-            cx.notify();
-        }
-    }
-
-    fn post_login_script_source(
-        &self,
-        config: &ConnectionPostLogin,
-        bindings: &mut ScriptBindings,
-    ) -> Result<String, ()> {
-        if config.steps.is_empty() {
-            return Err(());
-        }
-        let mut source = String::from("let s = attach(\"target\");\n");
-        if config.delay_ms > 0 {
-            source.push_str(&format!("sleep({});\n", config.delay_ms.min(86_400_000)));
-        }
-        let mut secret_index = 0usize;
-        for step in &config.steps {
-            if step.candidates.is_empty() {
-                return Err(());
-            }
-            let immediate = step
-                .candidates
-                .iter()
-                .filter(|candidate| candidate.match_mode == PostLoginMatchMode::Immediate)
-                .count();
-            if immediate > 0 {
-                if immediate != 1 || step.candidates.len() != 1 {
-                    return Err(());
-                }
-                append_post_login_send(
-                    self,
-                    &mut source,
-                    &step.candidates[0],
-                    bindings,
-                    &mut secret_index,
-                )?;
-                continue;
-            }
-            source.push_str(if step.optional {
-                "try {\n"
-            } else {
-                "if true {\n"
-            });
-            source.push_str("let matched = wait_any(s, [");
-            for (index, candidate) in step.candidates.iter().enumerate() {
-                if index > 0 {
-                    source.push_str(", ");
-                }
-                let value = encode_nyascript_string(&candidate.pattern)?;
-                match candidate.match_mode {
-                    PostLoginMatchMode::Text => {
-                        source.push_str("text(");
-                        source.push_str(&value);
-                        source.push(')');
-                    }
-                    PostLoginMatchMode::Regex => {
-                        source.push_str("regex(");
-                        source.push_str(&value);
-                        source.push(')');
-                    }
-                    PostLoginMatchMode::Immediate => return Err(()),
-                }
-            }
-            source.push_str(&format!(", {});\n", step.timeout_ms.min(86_400_000)));
-            for (index, candidate) in step.candidates.iter().enumerate() {
-                source.push_str(if index == 0 { "if " } else { " else if " });
-                source.push_str(&format!("matched.index == {index} {{\n"));
-                append_post_login_send(self, &mut source, candidate, bindings, &mut secret_index)?;
-                source.push_str("}\n");
-            }
-            source.push_str(if step.optional {
-                "} catch { }\n"
-            } else {
-                "}\n"
-            });
-        }
-        Ok(source)
     }
 
     pub(in crate::features) fn stop_quick_command_sends(&mut self, cx: &mut Context<Self>) {
@@ -973,122 +855,6 @@ impl ZzClawTermApp {
         }
         (!active, cancelled, wait, progress)
     }
-}
-
-fn append_post_login_send(
-    app: &ZzClawTermApp,
-    source: &mut String,
-    candidate: &PostLoginCandidate,
-    bindings: &mut ScriptBindings,
-    secret_index: &mut usize,
-) -> Result<(), ()> {
-    match &candidate.send {
-        PostLoginSend::Literal(text) => {
-            let chunks = if candidate.interpret_escapes {
-                zzclawterm_core::quick_command_script::plan_quick_command(text, false)
-            } else {
-                vec![zzclawterm_core::quick_command_script::QuickCommandChunk {
-                    delay: Duration::ZERO,
-                    bytes: text.as_bytes().to_vec(),
-                }]
-            };
-            if chunks.is_empty() && candidate.append_enter {
-                source.push_str("sendln(s, \"\");\n");
-                return Ok(());
-            }
-            for (index, chunk) in chunks.iter().enumerate() {
-                if !chunk.delay.is_zero() {
-                    source.push_str(&format!(
-                        "sleep({});\n",
-                        chunk.delay.as_millis().min(86_400_000u128)
-                    ));
-                }
-                if chunk.bytes.is_empty() {
-                    continue;
-                }
-                let value = String::from_utf8(chunk.bytes.clone()).map_err(|_| ())?;
-                let value = encode_nyascript_string(&value)?;
-                let last = index + 1 == chunks.len();
-                source.push_str(if candidate.append_enter && last {
-                    "sendln(s, "
-                } else {
-                    "send(s, "
-                });
-                source.push_str(&value);
-                source.push_str(");\n");
-            }
-        }
-        PostLoginSend::Password {
-            credential_id,
-            account_id,
-        } => {
-            let target = app
-                .security
-                .credentials()
-                .iter()
-                .flat_map(|entry| entry.prompt_candidates(app.security.passwords()))
-                .find(|candidate| {
-                    candidate.id == *credential_id
-                        && candidate.account_id.as_deref() == account_id.as_deref()
-                        && candidate.enabled
-                        && candidate.has_password
-                })
-                .map(CredentialAutofillTarget::Vault)
-                .ok_or(())?;
-            let alias = format!("post_login_secret_{}", *secret_index);
-            *secret_index = secret_index.saturating_add(1);
-            bindings.secrets.insert(alias.clone(), target);
-            source.push_str(if candidate.append_enter {
-                "sendln(s, secret("
-            } else {
-                "send(s, secret("
-            });
-            source.push_str(&encode_nyascript_string(&alias)?);
-            source.push_str("));\n");
-        }
-        PostLoginSend::Otp { otp_id } => {
-            let entry = app
-                .security
-                .otp_entries()
-                .iter()
-                .find(|entry| entry.id == *otp_id && entry.has_secret)
-                .ok_or(())?;
-            let target = CredentialAutofillTarget::Otp(OtpPromptTarget {
-                id: entry.id.clone(),
-                issuer: entry.issuer.clone(),
-                username: entry.username.clone(),
-                prompt_regex: entry.prompt_regex.clone().unwrap_or_default(),
-            });
-            let alias = format!("post_login_secret_{}", *secret_index);
-            *secret_index = secret_index.saturating_add(1);
-            bindings.secrets.insert(alias.clone(), target);
-            source.push_str(if candidate.append_enter {
-                "sendln(s, secret("
-            } else {
-                "send(s, secret("
-            });
-            source.push_str(&encode_nyascript_string(&alias)?);
-            source.push_str("));\n");
-        }
-    }
-    Ok(())
-}
-
-fn encode_nyascript_string(value: &str) -> Result<String, ()> {
-    let mut encoded = String::from("\"");
-    for character in value.chars() {
-        match character {
-            '\n' => encoded.push_str("\\n"),
-            '\r' => encoded.push_str("\\r"),
-            '\t' => encoded.push_str("\\t"),
-            '\\' => encoded.push_str("\\\\"),
-            '\"' => encoded.push_str("\\\""),
-            character if character.is_control() => return Err(()),
-            character => encoded.push(character),
-        }
-    }
-    encoded.push('"');
-    Ok(encoded)
 }
 
 fn segmented_quick_command_plan(

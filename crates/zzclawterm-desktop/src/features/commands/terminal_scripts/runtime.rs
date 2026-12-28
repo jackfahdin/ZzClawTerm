@@ -369,6 +369,16 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn stop_all_terminal_scripts(&mut self, cx: &mut Context<Self>) {
+        let waiting: Vec<_> = self
+            .commands
+            .scripts
+            .login_streams
+            .keys()
+            .cloned()
+            .collect();
+        for session in waiting {
+            self.cancel_pending_login(&session);
+        }
         self.cancel_script_batch();
         let runs: Vec<_> = self.commands.scripts.active.keys().copied().collect();
         for id in runs {
@@ -384,6 +394,7 @@ impl ZzClawTermApp {
         session: &str,
         cx: &mut Context<Self>,
     ) {
+        self.cancel_pending_login(session);
         if let Some(id) = self
             .commands
             .scripts
@@ -402,6 +413,7 @@ impl ZzClawTermApp {
         message: &str,
         cx: &mut Context<Self>,
     ) {
+        self.cancel_pending_login(session);
         if let Some(id) = self
             .commands
             .scripts

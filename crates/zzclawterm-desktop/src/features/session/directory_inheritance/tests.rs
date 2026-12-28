@@ -68,6 +68,9 @@ fn directory_inheritance_requires_an_ordinary_known_shell_without_post_login_com
     config.post_login.as_mut().unwrap().enabled = true;
     config.post_login.as_mut().unwrap().command = "  ".into();
     assert!(supports_directory_inheritance(&config, ShellDialect::Bash));
+    config.post_login.as_mut().unwrap().interactive_enabled = true;
+    assert!(!supports_directory_inheritance(&config, ShellDialect::Bash));
+    config.post_login.as_mut().unwrap().interactive_enabled = false;
     config.ssh_compatibility_mode = true;
     assert!(!supports_directory_inheritance(&config, ShellDialect::Bash));
     config.ssh_compatibility_mode = false;

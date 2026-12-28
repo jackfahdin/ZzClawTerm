@@ -225,6 +225,7 @@ fn boundary(
     app.commands.scripts.owners.insert(
         "fixture".into(),
         ScriptLease {
+            login: None,
             run: 1,
             handle: handle.clone(),
             stream: StreamId(10),
@@ -495,4 +496,143 @@ fn cancelled_connect_closes_the_unclaimed_transport_and_keeps_the_parent_running
         assert!(!app.commands.scripts.active[&1].control.is_cancelled());
         assert!(app.commands.scripts.owners.is_empty());
     });
+}
+
+impl Fixture {
+    // Use a loopback byte stream so the peer can speak before GPUI claims
+    // output, without requiring a local SSH server or a shell prompt.
+    fn login(&mut self, explicit: bool) -> (String, TcpStream) {
+        use zzclawterm_core::{
+            ConnectionPostLogin, PostLoginCandidate, PostLoginSend, PostLoginStep,
+        };
+        use zzclawterm_transport::SshSessionConfig;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let info = self
+            .manager
+            .create_telnet_session(TelnetSessionConfig {
+                host: "127.0.0.1".into(),
+                port: listener.local_addr().unwrap().port(),
+                raw_tcp: true,
+                send_naws: false,
+                send_sga: false,
+                enter_mode: zzclawterm_transport::TelnetEnterMode::Cr,
+                ..Default::default()
+            })
+            .unwrap();
+        let (mut peer, _) = listener.accept().unwrap();
+        peer.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        peer.write_all(b"Welcome\r\nName:").unwrap();
+        self.cx.update_entity(&self.app, |app, cx| {
+            app.commands.scripts.next_id = 1;
+            let mut metadata = app.session.metadata("fixture").unwrap().clone();
+            let config = SshSessionConfig {
+                post_login: Some(ConnectionPostLogin {
+                    interactive_enabled: true,
+                    steps: vec![PostLoginStep {
+                        timeout_ms: 3000,
+                        candidates: vec![PostLoginCandidate {
+                            pattern: "Name:".into(),
+                            send: PostLoginSend::Literal("runner".into()),
+                            ..Default::default()
+                        }],
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                }),
+                ..Default::default()
+            };
+            metadata.ssh_config = Some(config.clone());
+            metadata.launch_config = SessionLaunchConfig::Ssh(Box::new(config));
+            app.prepare_interactive_login("start", &info.id, &metadata.launch_config, explicit);
+            app.register_session_for_start(&info.id, metadata, None, None);
+            app.schedule_session_start_input(
+                info.id.clone(),
+                explicit
+                    .then(|| crate::models::StartupCommandRequest::explicit("custom".into(), 0)),
+                cx,
+            );
+            assert_eq!(app.script_owns_terminal(&info.id), !explicit);
+            assert!(app.commands.scripts.runs.is_empty());
+        });
+        (info.id, peer)
+    }
+}
+
+#[test]
+fn post_login_reads_the_first_prompt_after_ssh_confirmation() {
+    let mut fixture = Fixture::new();
+    let (id, mut peer) = fixture.login(false);
+    fixture.pump();
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        app.session
+            .extend_pending_events([SessionEvent::SshRuntimeModeConfirmed {
+                session_id: id.clone(),
+                mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard,
+            }]);
+    });
+    fixture.until(|fixture| {
+        fixture.cx.update_entity(&fixture.app, |app, _| {
+            !app.script_owns_terminal(&id) && app.commands.scripts.runs[0].finished
+        })
+    });
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        assert_eq!(app.commands.scripts.runs[0].status, "succeeded");
+    });
+    let mut response = [0; 7];
+    peer.read_exact(&mut response).unwrap();
+    assert_eq!(&response, b"runner\r");
+}
+
+#[test]
+fn post_login_yields_to_manual_input_before_confirmation_and_while_compiling() {
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+    for before in [true, false] {
+        let mut fixture = Fixture::new();
+        let (id, mut peer) = fixture.login(false);
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            if before {
+                app.write_session_input_recorded(&id, b"manual\r").unwrap();
+            }
+            app.session
+                .extend_pending_events([SessionEvent::SshRuntimeModeConfirmed {
+                    session_id: id.clone(),
+                    mode: SshRuntimeMode::Standard,
+                }]);
+            app.drain_session_events(cx);
+            if !before {
+                assert!(app.script_owns_terminal(&id));
+                app.write_session_input_recorded(&id, b"manual\r").unwrap();
+                assert_eq!(app.commands.scripts.runs[0].status, "cancelled");
+            }
+            assert!(!app.script_owns_terminal(&id));
+            app.write_session_protocol_response(&id, b"END").unwrap();
+        });
+        fixture.pump();
+        let mut response = [0; 10];
+        peer.read_exact(&mut response).unwrap();
+        assert_eq!(&response, b"manual\rEND");
+    }
+}
+
+#[test]
+fn post_login_skips_explicit_startup_and_sftp_fallback() {
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+    for explicit in [true, false] {
+        let mut fixture = Fixture::new();
+        let (id, _peer) = fixture.login(explicit);
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            app.session
+                .extend_pending_events([SessionEvent::SshRuntimeModeConfirmed {
+                    session_id: id.clone(),
+                    mode: if explicit {
+                        SshRuntimeMode::Standard
+                    } else {
+                        SshRuntimeMode::Sftp
+                    },
+                }]);
+            app.drain_session_events(cx);
+            assert!(!app.script_owns_terminal(&id));
+            assert!(app.commands.scripts.runs.is_empty());
+        });
+    }
 }

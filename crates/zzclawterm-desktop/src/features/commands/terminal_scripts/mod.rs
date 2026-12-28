@@ -13,6 +13,7 @@ mod editor;
 mod editor_language;
 mod host;
 mod ownership;
+mod post_login;
 mod run_history;
 mod run_source;
 mod runtime;
@@ -49,6 +50,7 @@ pub(in crate::features) struct ScriptFeatureState {
     next_operation: u64,
     active: HashMap<u64, ActiveRun>,
     owners: HashMap<String, ScriptLease>,
+    login_streams: HashMap<String, post_login::PendingLogin>,
     pending: HashMap<u64, PendingSession>,
     starts: HashMap<String, u64>,
     boundaries: HashMap<String, u64>,
@@ -83,10 +85,17 @@ enum DeferredDelivery {
     Payload {
         session: SessionHandle,
         bytes: zzclawterm_core::SecretBytes,
-        sensitive: bool,
+        kind: ScriptInputKind,
         reply: oneshot::Sender<Result<HostResponse, AutomationError>>,
         started: std::time::Instant,
     },
+}
+
+#[derive(Clone, Copy)]
+enum ScriptInputKind {
+    Text,
+    Secret,
+    Totp { period: u64, step: u64 },
 }
 
 pub(in crate::features) enum ScriptWriteError {
@@ -94,8 +103,8 @@ pub(in crate::features) enum ScriptWriteError {
     Unavailable(AutomationError),
 }
 
-#[derive(Clone)]
 struct ScriptLease {
+    login: Option<zzclawterm_terminal_runtime::frame::OutputStreamSubscription>,
     run: u64,
     handle: SessionHandle,
     stream: StreamId,

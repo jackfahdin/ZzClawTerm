@@ -15,7 +15,7 @@ use zzclawterm_automation_runtime::{
 use zzclawterm_core::automation::{SessionHandle, stream::StreamId};
 use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 
-use super::{ActiveRun, ScriptBindings, ScriptLease, ScriptRunView};
+use super::{ActiveRun, ScriptBindings, ScriptInputKind, ScriptLease, ScriptRunView};
 use crate::features::{
     ZzClawTermApp, terminal::terminal_runtime::StagedCommandInput,
     test_support::app_with_visible_local_session,
@@ -140,6 +140,7 @@ fn install(app: &mut ZzClawTermApp, run: u64, ids: &[String]) -> (RunControl, Ve
             app.commands.scripts.owners.insert(
                 id.clone(),
                 ScriptLease {
+                    login: None,
                     run,
                     handle: handle.clone(),
                     stream: StreamId(run),
@@ -264,7 +265,7 @@ fn a_secret_resolved_before_pause_is_not_sent_after_credentials_change() {
             1,
             handles[0].clone(),
             b"secret-fixture".to_vec().into(),
-            true,
+            ScriptInputKind::Secret,
             reply,
             Instant::now(),
         );
@@ -330,7 +331,7 @@ fn cancelled_child_requests_and_resolved_payloads_do_not_write_or_cancel_the_roo
             1,
             handles[0].clone(),
             b"cancelled-payload".to_vec().into(),
-            false,
+            ScriptInputKind::Text,
             reply,
             Instant::now(),
         );
@@ -578,4 +579,27 @@ fn session_failure_preserves_its_kind_and_drains_logs_before_the_error() {
         assert_eq!(run.logs[1].sequence, 2);
         assert!(run.logs[1].matches_task(Some(99)));
     });
+}
+
+#[test]
+fn expired_totp_is_rejected_without_a_write_or_counter_retry() {
+    let mut fixture = Fixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        app.security.complete_unlock();
+        let (_, handles) = install(app, 1, &fixture.ids);
+        let (reply, mut receiver) = oneshot::channel();
+        app.deliver_script_payload(
+            1,
+            handles[0].clone(),
+            b"fixture".to_vec().into(),
+            ScriptInputKind::Totp {
+                period: 30,
+                step: 0,
+            },
+            reply,
+            Instant::now(),
+        );
+        assert!(receiver.try_recv().unwrap().unwrap().is_err());
+    });
+    fixture.wire(0, b"");
 }

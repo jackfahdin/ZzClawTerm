@@ -12,7 +12,7 @@ fn supports_directory_inheritance(config: &SshSessionConfig, dialect: ShellDiale
         && !config
             .post_login
             .as_ref()
-            .is_some_and(|command| command.enabled && !command.command.trim().is_empty())
+            .is_some_and(zzclawterm_core::ConnectionPostLogin::has_automatic_input)
         && matches!(
             dialect,
             ShellDialect::Bash | ShellDialect::Zsh | ShellDialect::Fish

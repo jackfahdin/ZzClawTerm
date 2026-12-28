@@ -20,10 +20,10 @@ use zzclawterm_store::{StoreDomain, store_request};
 
 use super::ownership::unavailable;
 use super::{
-    DeferredDelivery, OutputDelivery, PendingKind, PendingSession, ScriptLease, ScriptTarget,
-    ScriptWriteError,
+    DeferredDelivery, OutputDelivery, PendingKind, PendingSession, ScriptInputKind, ScriptLease,
+    ScriptTarget, ScriptWriteError,
 };
-use crate::features::ZzClawTermApp;
+use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::CredentialAutofillTarget;
 
 pub(super) enum ScriptMessage {
@@ -271,6 +271,28 @@ impl ZzClawTermApp {
                     id: session_id,
                     instance,
                 };
+                // A login run owns the initial stream before compilation starts.
+                // A normal attach fence here would discard the first prompt.
+                if let Some(lease) = self.commands.scripts.owners.get_mut(&handle.id)
+                    && lease.run == run
+                    && lease.handle == handle
+                    && let Some(prepared) = lease.login.take()
+                {
+                    let operation = lease.stream.0;
+                    self.commands.scripts.pending.insert(
+                        operation,
+                        PendingSession {
+                            run,
+                            reply,
+                            handle: Some(handle),
+                            kind: PendingKind::Attach,
+                            created: false,
+                            prepared: Some(prepared),
+                        },
+                    );
+                    self.finish_script_stream(operation, cx);
+                    return;
+                }
                 if self.session.input_instance(&handle.id) != Some(instance)
                     || !self.script_target_available(&handle.id)
                     || self.script_owns_terminal(&handle.id)
@@ -294,6 +316,7 @@ impl ZzClawTermApp {
                 self.commands.scripts.owners.insert(
                     handle.id.clone(),
                     ScriptLease {
+                        login: None,
                         run,
                         handle: handle.clone(),
                         stream: StreamId(operation),
@@ -332,7 +355,7 @@ impl ZzClawTermApp {
                             run,
                             session,
                             text.into_bytes().into(),
-                            false,
+                            ScriptInputKind::Text,
                             reply,
                             std::time::Instant::now(),
                         );
@@ -382,7 +405,7 @@ impl ZzClawTermApp {
                         run,
                         session,
                         bytes.into(),
-                        false,
+                        ScriptInputKind::Text,
                         reply,
                         std::time::Instant::now(),
                     );
@@ -427,7 +450,7 @@ impl ZzClawTermApp {
         }
     }
 
-    fn next_script_operation(&mut self) -> u64 {
+    pub(super) fn next_script_operation(&mut self) -> u64 {
         self.commands.scripts.next_operation = self
             .commands
             .scripts
@@ -641,6 +664,7 @@ impl ZzClawTermApp {
         self.commands.scripts.owners.insert(
             session.to_owned(),
             ScriptLease {
+                login: None,
                 run: pending.run,
                 handle,
                 stream: StreamId(operation),
@@ -678,28 +702,44 @@ impl ZzClawTermApp {
             return;
         };
         if let CredentialAutofillTarget::Otp(otp) = target {
-            let result: Option<zzclawterm_core::SecretBytes> = self
-                .session
-                .prompt_otp_provider()
-                .preview_otp_code(&otp.id)
-                .ok()
-                .flatten()
-                .map(|preview| preview.code.into_bytes().into());
-            if let Some(mut value) = result {
+            let provider = self.session.otp_provider();
+            let control = active.control.clone();
+            let task = self.blocking_jobs.submit_task("script-otp", move |_| {
+                if control.is_cancelled() {
+                    return None;
+                }
+                // A HOTP preview consumes a counter. Never regenerate on retries.
+                let preview = provider.preview_otp_code(&otp.id).ok()??;
+                let kind = if preview.otp_type.eq_ignore_ascii_case("hotp") {
+                    ScriptInputKind::Secret
+                } else {
+                    ScriptInputKind::Totp {
+                        period: preview.period,
+                        step: preview.time_step?,
+                    }
+                };
+                Some((SecretBytes::from(preview.code.into_bytes()), kind))
+            });
+            cx.spawn(async move |this, cx| {
+                let Ok(Some((mut value, kind))) = await_blocking_job(task).await else {
+                    let _ = reply.send(Err(unavailable()));
+                    return;
+                };
                 if enter {
                     value.expose_secret_mut().push(b'\r');
                 }
-                self.deliver_script_payload(
-                    run,
-                    session,
-                    value,
-                    true,
-                    reply,
-                    std::time::Instant::now(),
-                );
-            } else {
-                let _ = reply.send(Err(unavailable()));
-            }
+                let _ = this.update(cx, |this, _| {
+                    this.deliver_script_payload(
+                        run,
+                        session,
+                        value,
+                        kind,
+                        reply,
+                        std::time::Instant::now(),
+                    );
+                });
+            })
+            .detach();
             return;
         }
         let CredentialAutofillTarget::Vault(expected) = target else {
@@ -720,7 +760,7 @@ impl ZzClawTermApp {
                         run,
                         session,
                         value.into_secret().into_bytes().into(),
-                        true,
+                        ScriptInputKind::Secret,
                         reply,
                         std::time::Instant::now(),
                     );
@@ -738,7 +778,7 @@ impl ZzClawTermApp {
         run: u64,
         session: SessionHandle,
         bytes: SecretBytes,
-        sensitive: bool,
+        kind: ScriptInputKind,
         reply: oneshot::Sender<Result<HostResponse, AutomationError>>,
         started: std::time::Instant,
     ) {
@@ -750,6 +790,13 @@ impl ZzClawTermApp {
             return;
         }
         let active = &self.commands.scripts.active[&run];
+        let sensitive = !matches!(kind, ScriptInputKind::Text);
+        if let ScriptInputKind::Totp { period, step } = kind
+            && (Self::now_unix_ms() / 1000).checked_div(period) != Some(step)
+        {
+            let _ = reply.send(Err(unavailable()));
+            return;
+        }
         if sensitive
             && (!self.security.secrets_unlocked()
                 || active.access_stamp != self.credential_access_stamp())
@@ -791,7 +838,7 @@ impl ZzClawTermApp {
             .push_back(DeferredDelivery::Payload {
                 session,
                 bytes,
-                sensitive,
+                kind,
                 reply,
                 started: if paused {
                     std::time::Instant::now()
@@ -888,10 +935,10 @@ impl ZzClawTermApp {
                 DeferredDelivery::Payload {
                     session,
                     bytes,
-                    sensitive,
+                    kind,
                     reply,
                     started,
-                } => self.deliver_script_payload(run, session, bytes, sensitive, reply, started),
+                } => self.deliver_script_payload(run, session, bytes, kind, reply, started),
             }
         }
     }

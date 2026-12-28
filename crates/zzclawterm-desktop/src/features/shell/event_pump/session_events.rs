@@ -433,14 +433,18 @@ impl ZzClawTermApp {
                             let startup = metadata.pending_ssh_startup_command.take();
                             if mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
                                 self.terminal.cancel_pending_automatic_input(&session_id);
+                                self.cancel_pending_login(&session_id);
                                 self.ensure_sftp_session_view(&session_id, cx);
                             } else if let Some(startup) = startup {
                                 self.schedule_startup_command(session_id, startup, cx);
+                            } else {
+                                self.resume_interactive_login(&session_id, cx);
                             }
                             root_chrome_dirty = true;
                         }
                     }
                     SessionEvent::Exited { session_id, reason } => {
+                        self.cancel_pending_login(&session_id);
                         self.terminal.cancel_pending_automatic_input(&session_id);
                         self.extension_session_event(&session_id, false, cx);
                         self.flush_pending_session_frame_outputs(

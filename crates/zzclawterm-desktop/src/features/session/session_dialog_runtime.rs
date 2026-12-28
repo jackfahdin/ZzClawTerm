@@ -393,6 +393,7 @@ impl ZzClawTermApp {
             self.exit_terminal_local_mode(cx);
         }
         self.terminal.cancel_pending_automatic_input(session_id);
+        self.cancel_pending_login(session_id);
         // A tmux host closing takes its virtual pane sessions with it —
         self.android.close_view(session_id);
         // detached or not, they only exist as projections of this session.
