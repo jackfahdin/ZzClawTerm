@@ -4333,6 +4333,7 @@
     "importWizardResultShowing": "顯示 %{shown} / %{total} 筆",
     "importWizardResultClearFilter": "顯示全部",
     "importWizardResultNoMatch": "沒有符合條件的記錄",
+    "importWizardConflictingTarget": "「%{step}」中有多筆資料要更新同一個已儲存項目。每個目標只能合併或取代一次。",
     "importWizardReviewPending": "仍有 %{count} 個疑似重複項未單獨決定，將按目前策略處理。",
     "importWizardReviewHint": "匯入完成後，這裡會列出每一列的結果。",
     "importWizardScopeAll": "全部（%{count}）",

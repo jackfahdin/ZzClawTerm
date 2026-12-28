@@ -4333,6 +4333,7 @@
     "importWizardResultShowing": "Affichage de %{shown} sur %{total}",
     "importWizardResultClearFilter": "Tout afficher",
     "importWizardResultNoMatch": "Aucun enregistrement correspondant",
+    "importWizardConflictingTarget": "Dans « %{step} », plusieurs lignes modifient la même entrée. Ne conservez qu’une fusion ou un remplacement par entrée.",
     "importWizardReviewPending": "%{count} doublons présumés n'ont pas été décidés individuellement et suivront la règle actuelle.",
     "importWizardReviewHint": "Le résultat ligne par ligne apparaît ici après importation.",
     "importWizardScopeAll": "Tout (%{count})",

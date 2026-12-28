@@ -4333,6 +4333,7 @@
     "importWizardResultShowing": "Mostrando %{shown} de %{total}",
     "importWizardResultClearFilter": "Mostrar tudo",
     "importWizardResultNoMatch": "Nenhum registro correspondente",
+    "importWizardConflictingTarget": "Em “%{step}”, várias linhas atualizam o mesmo registro salvo. Mantenha apenas uma mesclagem ou substituição por registro.",
     "importWizardReviewPending": "%{count} duplicatas suspeitos não foram decididos individualmente e seguirão a regra atual.",
     "importWizardReviewHint": "O resultado linha a linha aparece aqui após a importação.",
     "importWizardScopeAll": "Tudo (%{count})",

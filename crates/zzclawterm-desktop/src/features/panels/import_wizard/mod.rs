@@ -347,6 +347,9 @@ impl ZzClawTermApp {
                         t!("savedConnections.importWizardStart").to_string(),
                     )
                     .variant(ZzClawButtonVariant::Primary)
+                    .disabled(self.connection_state.import_wizard().is_none_or(|wizard| {
+                        !wizard.is_editable() || wizard.conflicting_step().is_some()
+                    }))
                     .on_click(cx.listener(|app, _, window, cx| {
                         app.submit_import_wizard(window, cx);
                     })),

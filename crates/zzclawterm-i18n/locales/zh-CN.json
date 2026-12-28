@@ -4333,6 +4333,7 @@
     "importWizardResultShowing": "显示 %{shown} / %{total} 条",
     "importWizardResultClearFilter": "显示全部",
     "importWizardResultNoMatch": "没有符合条件的记录",
+    "importWizardConflictingTarget": "“%{step}”中有多条记录要更新同一个已保存项。请为每个目标只保留一次合并或替换。",
     "importWizardReviewPending": "仍有 %{count} 个疑似重复项未单独决定，将按当前策略处理。",
     "importWizardReviewHint": "导入完成后，这里会列出每一行的结果。",
     "importWizardScopeAll": "全部（%{count}）",

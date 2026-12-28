@@ -4333,6 +4333,7 @@
     "importWizardResultShowing": "%{total} 件中 %{shown} 件を表示",
     "importWizardResultClearFilter": "すべて表示",
     "importWizardResultNoMatch": "条件に一致する記録はありません",
+    "importWizardConflictingTarget": "「%{step}」で複数の行が同じ保存済み項目を更新します。各項目の結合または置換は 1 行だけにしてください。",
     "importWizardReviewPending": "%{count} 件の疑わしい重複が個別に決定されていません。現在のルールに従って処理されます。",
     "importWizardReviewHint": "インポート後に、行ごとの結果がここに表示されます。",
     "importWizardScopeAll": "すべて (%{count})",

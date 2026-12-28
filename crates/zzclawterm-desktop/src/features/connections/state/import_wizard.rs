@@ -6,7 +6,8 @@
 //! into the next import. Steps are pure projections over that state; only the
 //! last step writes to the store, once.
 
-use std::collections::{BTreeSet, HashMap};
+use std::cell::OnceCell;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::PathBuf;
 
 use zzclawterm_core::session_import::credential_plan::{
@@ -506,6 +507,7 @@ pub(in crate::features) struct ImportWizard {
     /// Autofill credentials the last commit wrote next to the accounts.
     selection: BTreeSet<usize>,
     credential_selection: BTreeSet<usize>,
+    conflicting_step: OnceCell<Option<WizardStep>>,
     session_rows: Option<Vec<WizardSessionRow>>,
     credential_rows: Option<Vec<WizardCredentialRow>>,
     autofill_rows: Option<Vec<WizardAutofillRow>>,
@@ -564,6 +566,7 @@ impl ImportWizard {
             outcomes: Vec::new(),
             selection: BTreeSet::new(),
             credential_selection: BTreeSet::new(),
+            conflicting_step: OnceCell::new(),
             session_rows: None,
             credential_rows: None,
             autofill_rows: None,
@@ -1515,6 +1518,7 @@ impl ImportWizard {
     }
 
     fn invalidate(&mut self) {
+        self.conflicting_step.take();
         self.session_rows = None;
         self.credential_rows = None;
         self.autofill_rows = None;
@@ -2197,6 +2201,35 @@ impl ImportWizard {
         )
     }
 
+    /// Reusing a record is read-only. Only concurrent writes to one target in
+    /// the same catalog conflict. Cache the projection until a decision changes.
+    pub(in crate::features) fn conflicting_step(&self) -> Option<WizardStep> {
+        *self.conflicting_step.get_or_init(|| {
+            let mut sessions = HashSet::new();
+            for entry in &self.plan.as_ref()?.entries {
+                if matches!(entry.action, ImportAction::Merge | ImportAction::Replace)
+                    && let Some(target) = entry.primary()
+                    && !sessions.insert(target.existing_id.as_str())
+                {
+                    return Some(WizardStep::Sessions);
+                }
+            }
+            let mut credentials = HashSet::new();
+            for entry in &self.credentials.as_ref()?.entries {
+                if let CredentialAction::Merge(target) | CredentialAction::Replace(target) =
+                    &entry.action
+                    && !credentials.insert((entry.kind, target.id.as_str()))
+                {
+                    return Some(match entry.kind {
+                        CredentialKind::Account => WizardStep::Accounts,
+                        CredentialKind::SshKey => WizardStep::Credentials,
+                    });
+                }
+            }
+            None
+        })
+    }
+
     /// Snapshot handed to the blocking commit.
     pub(in crate::features) fn commit_input(
         &self,
@@ -2206,6 +2239,9 @@ impl ImportWizard {
         CredentialPlan,
         CatalogFingerprint,
     )> {
+        if self.conflicting_step().is_some() {
+            return None;
+        }
         let mut prepared = self.prepared.clone()?;
         if !self.autofill_skipped.is_empty() {
             // A credential the user switched off must not reach the store, and
@@ -3021,6 +3057,68 @@ mod tests {
 
         wizard.set_slot(WizardSlot::Session, PathBuf::from("sessions.xts"));
         assert!(wizard.can_parse(false));
+    }
+
+    #[test]
+    fn conflicting_writes_follow_decisions_and_undo_without_blocking_read_only_reuse() {
+        use zzclawterm_core::session_import::credential_plan::{
+            CredentialIdentity, CredentialKind, PlannedCredential,
+        };
+        use zzclawterm_core::session_import::dedupe::DuplicateCandidate;
+        let mut model = wizard(2);
+        for entry in &mut model.plan.as_mut().unwrap().entries {
+            entry.candidates.push(DuplicateCandidate {
+                existing_id: "same".into(),
+                existing_name: "web".into(),
+                confidence: DuplicateConfidence::ExactFingerprint,
+                differing_fields: vec![],
+            });
+        }
+        assert_eq!(model.conflicting_step(), None);
+        assert!(model.set_session_action(0, ImportAction::Merge));
+        assert!(model.set_session_action(1, ImportAction::Replace));
+        assert_eq!(model.conflicting_step(), Some(WizardStep::Sessions));
+        assert!(model.commit_input().is_none());
+        assert!(model.undo());
+        assert!(model.commit_input().is_some());
+        assert!(model.redo());
+        assert!(model.commit_input().is_none());
+        assert!(model.set_session_action(1, ImportAction::Skip));
+
+        let target = ExistingCredential {
+            id: "same".into(),
+            name: "team".into(),
+        };
+        let mut add = |kind, action| {
+            let entries = &mut model.credentials.as_mut().unwrap().entries;
+            entries.push(PlannedCredential {
+                kind,
+                index: entries.len(),
+                identity: CredentialIdentity {
+                    kind,
+                    name: "team".into(),
+                    discriminator: String::new(),
+                },
+                candidates: vec![],
+                action,
+            });
+        };
+        add(
+            CredentialKind::Account,
+            CredentialAction::Merge(target.clone()),
+        );
+        add(
+            CredentialKind::Account,
+            CredentialAction::Reuse(target.clone()),
+        );
+        add(
+            CredentialKind::SshKey,
+            CredentialAction::Replace(target.clone()),
+        );
+        assert_eq!(model.conflicting_step(), None);
+        model.credentials.as_mut().unwrap().entries[1].action = CredentialAction::Replace(target);
+        model.invalidate();
+        assert_eq!(model.conflicting_step(), Some(WizardStep::Accounts));
     }
 
     #[test]

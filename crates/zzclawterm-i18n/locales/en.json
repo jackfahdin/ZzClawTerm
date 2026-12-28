@@ -4333,6 +4333,7 @@
     "importWizardResultShowing": "Showing %{shown} of %{total}",
     "importWizardResultClearFilter": "Show all",
     "importWizardResultNoMatch": "No matching records",
+    "importWizardConflictingTarget": "In “%{step}”, several rows update the same saved record. Keep only one merge or replacement per record.",
     "importWizardReviewPending": "%{count} suspected duplicates were not decided individually and will follow the current rule profile.",
     "importWizardReviewHint": "The per-row result appears here once the import runs.",
     "importWizardScopeAll": "All (%{count})",

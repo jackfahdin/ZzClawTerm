@@ -176,6 +176,16 @@ impl ZzClawTermApp {
         }
 
         if !matches!(phase, WizardPhase::Done) {
+            use crate::features::connections::state::import_wizard::WizardStep;
+            let conflict = self
+                .connection_state
+                .import_wizard()
+                .and_then(|wizard| wizard.conflicting_step())
+                .map(|step| match step {
+                    WizardStep::Sessions => t!("savedConnections.importWizardStepSessions"),
+                    WizardStep::Accounts => t!("savedConnections.importWizardStepAccounts"),
+                    _ => t!("savedConnections.importWizardStepCredentials"),
+                });
             // The pre-commit summary can grow with the plan, so it scrolls
             // instead of spilling under the footer on a short window.
             return div()
@@ -190,6 +200,17 @@ impl ZzClawTermApp {
                         .flex_col()
                         .gap_3()
                         .w_full()
+                        .when_some(conflict, |this, step| {
+                            this.child(
+                                div()
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_color(rgb(palette.danger))
+                                    .child(t!(
+                                        "savedConnections.importWizardConflictingTarget",
+                                        step = step
+                                    )),
+                            )
+                        })
                         .when(pending > 0, |this| {
                             // Undecided rows still follow the current rule
                             // profile; say so instead of letting the write

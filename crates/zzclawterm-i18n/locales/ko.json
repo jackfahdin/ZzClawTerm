@@ -4333,6 +4333,7 @@
     "importWizardResultShowing": "%{total}개 중 %{shown}개 표시",
     "importWizardResultClearFilter": "모두 표시",
     "importWizardResultNoMatch": "조건에 맞는 기록이 없습니다",
+    "importWizardConflictingTarget": "“%{step}”에서 여러 행이 같은 저장 항목을 변경합니다. 항목마다 한 행만 병합하거나 교체하세요.",
     "importWizardReviewPending": "의심스러운 중복 %{count}건이 개별 결정되지 않았으며 현재 규칙에 따라 처리됩니다.",
     "importWizardReviewHint": "가져오기가 끝나면 행별 결과가 여기에 표시됩니다.",
     "importWizardScopeAll": "전체 (%{count})",
