@@ -21,6 +21,14 @@ use crate::models::{
     ConnectionEditorState, ConnectionKindTab,
 };
 
+// Run on the store worker before any writes. Static checking applies the
+// same regex, source and instruction limits as the login interpreter.
+fn login_program_valid(login: &zzclawterm_core::ConnectionPostLogin) -> bool {
+    !login.interactive_enabled
+        || zzclawterm_automation_runtime::post_login::plan(login)
+            .is_ok_and(|plan| zzclawterm_automation_runtime::syntax::compile(&plan.source).is_ok())
+}
+
 fn save_editor_connection(
     store: &ConnectionStore,
     mut persisted: SavedConnection,
@@ -585,6 +593,7 @@ impl ZzClawTermApp {
         }
         self.connection_state.close_editor();
         self.connection_state.clear_editor_fields();
+        self.forget_send_command_selects("connection-editor-login-");
         // The tab was what kept discovery (and our adb server) alive.
         self.sync_android_discovery();
         self.shell
@@ -672,6 +681,7 @@ impl ZzClawTermApp {
             return;
         }
         let mut values = Vec::with_capacity(drafts.len());
+        let mut logins = Vec::new();
         for editor in drafts {
             let built = match build_default_session_settings(&editor).and_then(|built| {
                 validate_editor_account(&editor, self.security.passwords()).map(|()| built)
@@ -696,6 +706,13 @@ impl ZzClawTermApp {
                 self.ensure_editor_agent_consent(&editor, window, cx);
                 return;
             }
+            if let Some(login) = built
+                .post_login
+                .as_ref()
+                .filter(|login| login.interactive_enabled)
+            {
+                logins.push((editor.kind, login.clone()));
+            }
             match serde_json::to_value(built) {
                 Ok(value) => values.push((
                     default_session_settings_kind_id(editor.kind).to_string(),
@@ -718,10 +735,33 @@ impl ZzClawTermApp {
         let submitted = self.submit_store_request(
             0,
             zzclawterm_store::store_mutation(StoreDomain::Settings, move |store| {
-                store.save_default_session_settings_batch(&values)
+                if let Some((kind, _)) =
+                    logins.iter().find(|(_, login)| !login_program_valid(login))
+                {
+                    return Ok(Some(*kind));
+                }
+                store
+                    .save_default_session_settings_batch(&values)
+                    .map(|()| None)
             }),
             move |this, event, cx| match event.outcome {
-                Ok(()) => {
+                Ok(Some(kind)) => {
+                    if this
+                        .connection_state
+                        .finish_editor_save_request(save_generation)
+                    {
+                        this.set_connection_editor_kind(kind, cx);
+                        this.set_connection_editor_section(
+                            crate::models::ConnectionEditorSection::PostLogin,
+                            cx,
+                        );
+                        this.set_connection_editor_error(
+                            t!("dialog.postLoginRulesInvalid").to_string(),
+                            cx,
+                        );
+                    }
+                }
+                Ok(None) => {
                     if this
                         .connection_state
                         .finish_editor_save_request(save_generation)
@@ -1803,10 +1843,14 @@ impl ZzClawTermApp {
         let invalid_password = t!("authForm.accountPasswordUnreadable").to_string();
         let missing_username = t!("dialog.usernameRequired").to_string();
         let connect_after_save = editor.connect_after_save;
+        let invalid_login = t!("dialog.postLoginRulesInvalid").to_string();
         self.shell.set_operation(ShellStatus::SavingConnection);
         let submitted = self.submit_store_request(
             0,
             zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
+                if persisted.post_login.as_ref().is_some_and(|login|!login_program_valid(login)) {
+                    return Ok(Err((ConnectionEditorField::PostLoginCommand,invalid_login)));
+                }
                 if let Some(id) = account_id.as_deref() {
                     let Some(account) = store.load_password_by_id(id)? else {
                         return Ok(Err((ConnectionEditorField::Username, missing_account)));
@@ -1851,7 +1895,7 @@ impl ZzClawTermApp {
                     .map(Ok)
             }),
             move |this, event, cx| match event.outcome {
-                Ok(Err((_field, message))) => {
+                Ok(Err((field, message))) => {
                     if this
                         .connection_state
                         .finish_editor_save_request(save_generation)
@@ -1862,6 +1906,15 @@ impl ZzClawTermApp {
                                 let _ = app.update(cx, |this, cx| {
                                     if this.connection_state.editor_token() != Some(save_generation)
                                     {
+                                        return;
+                                    }
+                                    if field == ConnectionEditorField::PostLoginCommand {
+                                        this.reveal_connection_editor_validation(
+                                            super::validation::ConnectionEditorValidationLocation {
+                                                section:crate::models::ConnectionEditorSection::PostLogin,
+                                                target:crate::models::ConnectionEditorFocusTarget::Heading,
+                                                algorithm_tab:None,
+                                            }, message, window, cx);
                                         return;
                                     }
                                     let select = if this

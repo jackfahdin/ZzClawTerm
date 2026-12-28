@@ -49,6 +49,8 @@ mod list_logic;
 pub(in crate::features) mod list_model;
 mod network_logic;
 mod password;
+pub(in crate::features) mod post_login;
+use self::post_login::LoginField;
 mod rename;
 
 use self::password::EditorPasswordState;
@@ -83,9 +85,9 @@ use self::network_logic::{
     clear_network_proxy_editor, clear_network_tunnel_editor, remove_network_group_references,
     remove_network_item_references, set_network_group_editor_error, set_network_group_editor_name,
     set_network_proxy_editor_error, set_network_proxy_editor_field, set_network_proxy_group,
-    set_network_proxy_protocol, set_network_tunnel_connection,
-    set_network_tunnel_editor_error, set_network_tunnel_editor_field, set_network_tunnel_group,
-    set_network_tunnel_type, toggle_network_tunnel_auto_open,
+    set_network_proxy_protocol, set_network_tunnel_connection, set_network_tunnel_editor_error,
+    set_network_tunnel_editor_field, set_network_tunnel_group, set_network_tunnel_type,
+    toggle_network_tunnel_auto_open,
 };
 
 pub(in crate::features) struct ConnectionFeatureState {
@@ -188,8 +190,10 @@ struct ConnectionEditorFeatureState {
     /// subscriptions. Keeping them out of `ConnectionEditorState` keeps that
     /// model a plain value the runtime can clone.
     fields: HashMap<ConnectionEditorField, Entity<ZzClawInputState>>,
+    post_login_fields: HashMap<LoginField, Entity<ZzClawInputState>>,
     number_fields: HashMap<ConnectionEditorField, Entity<ZzClawNumberInputState>>,
     field_subscriptions: Vec<Subscription>,
+    post_login_field_subscriptions: Vec<Subscription>,
     number_field_subscriptions: Vec<Subscription>,
     forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<ZzClawInputState>>,
     forwarding_endpoint_field_subscriptions: Vec<Subscription>,
@@ -303,8 +307,10 @@ impl ConnectionFeatureState {
                 draft: None,
                 password: EditorPasswordState::default(),
                 fields: HashMap::new(),
+                post_login_fields: HashMap::new(),
                 number_fields: HashMap::new(),
                 field_subscriptions: Vec::new(),
+                post_login_field_subscriptions: Vec::new(),
                 number_field_subscriptions: Vec::new(),
                 forwarding_endpoint_fields: HashMap::new(),
                 forwarding_endpoint_field_subscriptions: Vec::new(),
@@ -754,6 +760,10 @@ impl ConnectionFeatureState {
         &self.editor.fields
     }
 
+    pub fn editor_post_login_fields(&self) -> &HashMap<LoginField, Entity<ZzClawInputState>> {
+        &self.editor.post_login_fields
+    }
+
     pub fn editor_number_fields(
         &self,
     ) -> &HashMap<ConnectionEditorField, Entity<ZzClawNumberInputState>> {
@@ -772,6 +782,7 @@ impl ConnectionFeatureState {
     /// draft they mirror and never leak between edits.
     pub fn build_editor_fields(&mut self, cx: &mut Context<ZzClawTermApp>) {
         self.editor.fields.clear();
+        self.build_login_fields(cx);
         self.editor.number_fields.clear();
         self.editor.field_subscriptions.clear();
         self.editor.number_field_subscriptions.clear();
@@ -1961,6 +1972,10 @@ impl ConnectionFeatureState {
     }
 
     pub fn clear_editor_fields(&mut self) {
+        self.editor.post_login_fields.clear();
+        self.editor.post_login_field_subscriptions.clear();
+        self.editor.number_fields.clear();
+        self.editor.number_field_subscriptions.clear();
         self.editor.fields.clear();
         self.editor.field_subscriptions.clear();
         self.editor.forwarding_endpoint_fields.clear();

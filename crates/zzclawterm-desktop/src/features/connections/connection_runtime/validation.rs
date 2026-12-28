@@ -215,7 +215,10 @@ impl ConnectionEditorValidationError {
                 ConnectionEditorField::PostLoginCommand
             }
             ConnectionEditorValidationError::PostLoginInteractiveRulesInvalid => {
-                ConnectionEditorField::PostLoginCommand
+                return location(
+                    ConnectionEditorSection::PostLogin,
+                    ConnectionEditorFocusTarget::Heading,
+                );
             }
             ConnectionEditorValidationError::PostLoginDelayInvalid => {
                 ConnectionEditorField::PostLoginDelay

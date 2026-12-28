@@ -1,3 +1,4 @@
+use crate::features::connections::state::post_login::LoginField;
 use crate::models::ConnectionEditorFocusTarget;
 use std::collections::HashMap;
 
@@ -67,6 +68,8 @@ pub(in crate::features) struct ConnectionEditorFields {
     selects: HashMap<ConnectionEditorSelect, Entity<ZzClawSelectState>>,
     forwarding_endpoint_selects: HashMap<usize, Entity<ZzClawSelectState>>,
     forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<ZzClawInputState>>,
+    pub(super) post_login_fields: HashMap<LoginField, Entity<ZzClawInputState>>,
+    pub(super) post_login_selects: HashMap<(usize, usize), Entity<ZzClawSelectState>>,
 }
 
 impl ConnectionEditorFields {
@@ -92,6 +95,8 @@ impl ConnectionEditorFields {
             selects,
             forwarding_endpoint_selects,
             forwarding_endpoint_fields,
+            post_login_fields: Default::default(),
+            post_login_selects: Default::default(),
         }
     }
 
@@ -129,6 +134,17 @@ impl ConnectionEditorFields {
             .get(&(index, field))
             .cloned()
             .expect("forwarding endpoint field registered before rendering")
+    }
+
+    pub(super) fn post_login_field(&self, key: LoginField) -> Option<Entity<ZzClawInputState>> {
+        self.post_login_fields.get(&key).cloned()
+    }
+
+    pub(super) fn post_login_select(
+        &self,
+        key: (usize, usize),
+    ) -> Option<Entity<ZzClawSelectState>> {
+        self.post_login_selects.get(&key).cloned()
     }
 }
 

@@ -1289,3 +1289,28 @@ fn browser_connection_rejects_an_address_it_could_not_open() {
         }
     }
 }
+
+#[test]
+fn post_login_rejects_invalid_or_empty_matching_regex_before_writing_a_connection() {
+    use zzclawterm_core::{
+        ConnectionPostLogin, PostLoginCandidate, PostLoginMatchMode, PostLoginStep,
+    };
+    let mut login = ConnectionPostLogin {
+        interactive_enabled: true,
+        steps: vec![PostLoginStep {
+            candidates: vec![PostLoginCandidate {
+                match_mode: PostLoginMatchMode::Regex,
+                ..Default::default()
+            }],
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    for (pattern, valid) in [("[", false), (".*", false), ("(?i)prompt:", true)] {
+        login.steps[0].candidates[0].pattern = pattern.into();
+        assert_eq!(super::login_program_valid(&login), valid);
+    }
+    login.steps[0].candidates[0].pattern = "[".into();
+    login.set_active_mode(false, true);
+    assert!(super::login_program_valid(&login));
+}

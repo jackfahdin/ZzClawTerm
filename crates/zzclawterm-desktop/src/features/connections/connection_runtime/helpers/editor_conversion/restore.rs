@@ -263,7 +263,7 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
         post_login_interpret_escapes: post_login.interpret_escapes,
         post_login_command: post_login.command,
         post_login_delay_ms: post_login.delay_ms.to_string(),
-        post_login_steps: post_login.steps,
+        post_login_steps: post_login.steps.into_iter().map(Into::into).collect(),
         recording: connection.recording.clone(),
 
         forwarding_tab: ConnectionEditorForwardingTab::Agent,

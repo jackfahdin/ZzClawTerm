@@ -206,7 +206,34 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
         let mut login = ConnectionPostLogin {
             interpret_escapes: editor.post_login_interpret_escapes,
             command: editor.post_login_command.clone(),
-            steps: editor.post_login_steps.clone(),
+            steps: editor
+                .post_login_steps
+                .iter()
+                .map(|draft| {
+                    let timeout_ms =
+                        match draft.timeout_ms.trim().parse() {
+                            Ok(value) => value,
+                            Err(_)
+                                if !editor.post_login_enabled
+                                    || !editor.post_login_interactive_enabled
+                                    || draft.candidates.first().is_some_and(|candidate| {
+                                        candidate.match_mode
+                                            == zzclawterm_core::PostLoginMatchMode::Immediate
+                                    }) =>
+                            {
+                                zzclawterm_core::PostLoginStep::default().timeout_ms
+                            }
+                            Err(_) => return Err(
+                                ConnectionEditorValidationError::PostLoginInteractiveRulesInvalid,
+                            ),
+                        };
+                    Ok(zzclawterm_core::PostLoginStep {
+                        timeout_ms,
+                        optional: draft.optional,
+                        candidates: draft.candidates.clone(),
+                    })
+                })
+                .collect::<Result<Vec<_>, ConnectionEditorValidationError>>()?,
             ..Default::default()
         };
         login.set_active_mode(

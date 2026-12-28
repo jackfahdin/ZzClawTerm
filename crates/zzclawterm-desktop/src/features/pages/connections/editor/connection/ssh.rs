@@ -40,7 +40,7 @@ pub(super) struct SshConnectionSectionOptions {
     pub(super) auth: Vec<ConnectionEditorChoice>,
 }
 
-fn ssh_advanced_content(
+pub(super) fn ssh_advanced_content(
     palette: crate::theme::ThemePalette,
     title: impl Into<SharedString>,
     description: impl Into<SharedString>,
@@ -293,7 +293,7 @@ pub(super) fn connection_editor_ssh_section(
             ),
         ConnectionEditorSection::Network => ssh_network(section, labels.proxy, labels.jump, cx),
         ConnectionEditorSection::Forwarding => ssh_forwarding(section, cx),
-        ConnectionEditorSection::PostLogin => post_login_section(section, cx),
+        ConnectionEditorSection::PostLogin => super::post_login::section(section, cx),
         ConnectionEditorSection::Terminal
             if section.editor.kind == crate::models::ConnectionKindTab::Et =>
         {
@@ -1124,74 +1124,6 @@ fn ssh_forwarding(
                             ))
                         },
                     )
-}
-
-pub(super) fn post_login_section(
-    section: ConnectionEditorSectionContext<'_>,
-    cx: &mut Context<ZzClawTermApp>,
-) -> gpui::Div {
-    let ConnectionEditorSectionContext {
-        palette,
-        editor,
-        fields,
-        ..
-    } = section;
-    div().flex().flex_col().gap_3().child(ssh_advanced_content(
-        palette,
-        t!("dialog.postLoginCommand"),
-        if editor.kind == crate::models::ConnectionKindTab::Local {
-            t!("dialog.localPostLoginCommandDesc")
-        } else {
-            t!("dialog.postLoginCommandDesc")
-        },
-        div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(editor_switch_row(
-                palette,
-                "connection-editor-post-login",
-                t!("dialog.enabled"),
-                editor.post_login_enabled,
-                cx.listener(|this, _, _, cx| {
-                    this.toggle_connection_editor_flag(ConnectionEditorToggle::PostLogin, cx);
-                }),
-            ))
-            .when(editor.post_login_enabled, |this| {
-                this.child(editor_field(
-                    palette,
-                    t!("dialog.postLoginCommandContent"),
-                    ConnectionEditorField::PostLoginCommand,
-                    fields,
-                    cx,
-                ))
-                .child(editor_switch_row(
-                    palette,
-                    "connection-editor-post-login-escapes",
-                    t!("dialog.interpretEscapes"),
-                    editor.post_login_interpret_escapes,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::PostLoginInterpretEscapes,
-                            cx,
-                        );
-                    }),
-                ))
-                .child(
-                    div()
-                        .text_xs()
-                        .text_color(gpui::rgb(palette.text_muted))
-                        .child(t!("dialog.escapeHint")),
-                )
-                .child(editor_stepper_field(
-                    palette,
-                    t!("dialog.postLoginDelay"),
-                    ConnectionEditorField::PostLoginDelay,
-                    fields,
-                    cx,
-                ))
-            }),
-    ))
 }
 
 fn ssh_terminal(

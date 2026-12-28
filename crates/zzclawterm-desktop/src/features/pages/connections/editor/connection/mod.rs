@@ -25,6 +25,7 @@ mod layout;
 mod local;
 mod mosh;
 pub(in crate::features) mod options;
+mod post_login;
 mod rdp;
 mod recording;
 mod serial;
@@ -670,6 +671,12 @@ impl ZzClawTermApp {
             forwarding_endpoint_selects,
             forwarding_endpoint_fields,
         );
+        if editor.section == ConnectionEditorSection::PostLogin
+            && editor.post_login_enabled
+            && editor.post_login_interactive_enabled
+        {
+            self.populate_login_fields(&editor, &mut fields, cx);
+        }
         let targets = self
             .connection_state
             .editor_fields()

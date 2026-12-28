@@ -20,9 +20,9 @@ use super::{
     set_connection_editor_ssh_algorithm_tab, set_connection_group_editor_error,
     set_connection_group_hover, set_network_group_editor_error, set_network_group_editor_name,
     set_network_proxy_editor_error, set_network_proxy_editor_field, set_network_proxy_protocol,
-    set_network_tunnel_connection,
-    set_network_tunnel_editor_error, set_network_tunnel_editor_field, set_network_tunnel_group,
-    set_network_tunnel_type, sync_connection_search_expansion, toggle_connection_editor_flag,
+    set_network_tunnel_connection, set_network_tunnel_editor_error,
+    set_network_tunnel_editor_field, set_network_tunnel_group, set_network_tunnel_type,
+    sync_connection_search_expansion, toggle_connection_editor_flag,
     toggle_network_tunnel_auto_open,
 };
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -902,8 +902,10 @@ fn connection_editor_owner(cx: &TestAppContext) -> ConnectionEditorFeatureState 
         draft: None,
         password: Default::default(),
         fields: HashMap::new(),
+        post_login_fields: HashMap::new(),
         number_fields: HashMap::new(),
         field_subscriptions: Vec::new(),
+        post_login_field_subscriptions: Vec::new(),
         number_field_subscriptions: Vec::new(),
         forwarding_endpoint_fields: HashMap::new(),
         forwarding_endpoint_field_subscriptions: Vec::new(),

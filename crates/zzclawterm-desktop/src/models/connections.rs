@@ -348,6 +348,25 @@ pub(crate) fn serial_session_title(
         .unwrap_or_else(|| saved_name.to_string())
 }
 
+/// Keep the raw timeout while editing. Clearing the text must not silently
+/// submit the previous numeric value or change a different step after a move.
+#[derive(Clone, PartialEq, Eq)]
+pub(crate) struct PostLoginStepDraft {
+    pub(crate) timeout_ms: String,
+    pub(crate) optional: bool,
+    pub(crate) candidates: Vec<zzclawterm_core::PostLoginCandidate>,
+}
+
+impl From<zzclawterm_core::PostLoginStep> for PostLoginStepDraft {
+    fn from(step: zzclawterm_core::PostLoginStep) -> Self {
+        Self {
+            timeout_ms: step.timeout_ms.to_string(),
+            optional: step.optional,
+            candidates: step.candidates,
+        }
+    }
+}
+
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct ConnectionEditorState {
     pub(crate) mosh: mosh::MoshEditorDraft,
@@ -500,7 +519,7 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) post_login_interpret_escapes: bool,
     pub(crate) post_login_command: String,
     pub(crate) post_login_delay_ms: String,
-    pub(crate) post_login_steps: Vec<zzclawterm_core::PostLoginStep>,
+    pub(crate) post_login_steps: Vec<PostLoginStepDraft>,
     pub(crate) recording: Option<zzclawterm_core::ConnectionRecordingSettings>,
 
     pub(crate) forwarding_tab: ConnectionEditorForwardingTab,

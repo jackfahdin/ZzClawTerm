@@ -3308,3 +3308,90 @@ fn browser_editor_native_probe() {
         .detach();
     });
 }
+
+#[gpui::test]
+fn post_login_rules_follow_reordering_and_leave_unrelated_inputs_intact(cx: &mut TestAppContext) {
+    use crate::features::connections::state::post_login::{
+        LoginEdit as Edit, LoginField, SendKind,
+    };
+    use crate::models::ConnectionEditorSection;
+    use zzclawterm_core::{PostLoginMatchMode, PostLoginSend};
+    let test_dir = TestConfigDir::new("zzclawterm-login-steps");
+    let (app, vcx) = hosted_editor(cx, test_dir.path(), 560., 740., 12.);
+    let password = vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            let mut draft = editor(None, None);
+            draft.post_login_enabled = true;
+            app.connection_state.begin_editor(draft);
+            app.connection_state.build_editor_fields(cx);
+            app.set_connection_editor_section(ConnectionEditorSection::PostLogin, cx);
+            let password =
+                app.connection_state.editor_fields()[&ConnectionEditorField::Password].entity_id();
+            app.edit_login_rule(Edit::Interactive(true), cx);
+            password
+        })
+    });
+    draw_editor(&app, vcx);
+    vcx.update(|window, cx| {
+        let field = app.read(cx).connection_state.editor_post_login_fields()
+            [&LoginField::Literal(0, 0)]
+            .clone();
+        field.update(cx, |field, cx| field.focus_with_cursor_at_end(window, cx));
+    });
+    vcx.simulate_keystrokes("h e l l o");
+    draw_editor(&app, vcx);
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            for edit in [
+                Edit::Send(0, 0, SendKind::Text),
+                Edit::AddBranch(0),
+                Edit::Match(0, 0, PostLoginMatchMode::Immediate),
+                Edit::Send(0, 1, SendKind::Otp),
+                Edit::MoveBranch(0, 0, 1),
+                Edit::AddStep,
+                Edit::MoveStep(1, 0),
+                Edit::Match(0, 0, PostLoginMatchMode::Immediate),
+                Edit::AddBranch(0),
+                Edit::RemoveBranch(0, 0),
+            ] {
+                app.edit_login_rule(edit, cx);
+            }
+        })
+    });
+    draw_editor(&app, vcx);
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            assert_eq!(
+                password,
+                app.connection_state.editor_fields()[&ConnectionEditorField::Password].entity_id()
+            );
+            let draft = app.connection_state.active_editor_draft().unwrap();
+            let steps = &draft.post_login_steps;
+            assert_eq!(steps.len(), 2);
+            assert_eq!(steps[0].candidates.len(), 1);
+            assert_eq!(steps[1].candidates.len(), 2);
+            assert!(matches!(
+                steps[1].candidates[0].send,
+                PostLoginSend::Otp { .. }
+            ));
+            assert_eq!(
+                steps[1].candidates[1].send,
+                PostLoginSend::Literal("hello".into())
+            );
+            assert_eq!(steps[1].candidates[1].match_mode, PostLoginMatchMode::Text);
+            let generation = app.connection_state.begin_editor_save().unwrap();
+            app.edit_login_rule(Edit::RemoveStep(0), cx);
+            assert_eq!(
+                app.connection_state
+                    .active_editor_draft()
+                    .unwrap()
+                    .post_login_steps
+                    .len(),
+                2
+            );
+            app.connection_state.finish_editor_save_request(generation);
+            app.close_connection_editor(cx);
+            assert!(app.connection_state.editor_post_login_fields().is_empty());
+        })
+    });
+}

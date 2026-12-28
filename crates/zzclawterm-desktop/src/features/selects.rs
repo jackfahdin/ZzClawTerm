@@ -367,6 +367,17 @@ impl ZzClawTermApp {
             return;
         }
 
+        if let Some(rest) = id.strip_prefix("connection-editor-login-") {
+            use crate::features::connections::state::post_login::LoginEdit;
+            if let Some((i, j)) = rest.split_once('-')
+                && let (Ok(i), Ok(j), Ok(target)) =
+                    (i.parse(), j.parse(), serde_json::from_str(value))
+            {
+                self.edit_login_rule(LoginEdit::Credential(i, j, target), cx);
+            }
+            return;
+        }
+
         if let Some(credential_id) = id.strip_prefix("ai-provider-protocol.") {
             self.set_ai_provider_protocol(credential_id.to_string(), value.to_string(), cx);
             return;
