@@ -1427,6 +1427,7 @@
       "startup": "Inicialização"
     },
     "serialSoftwareFlowControlModemDisabled": "As transferências XMODEM/YMODEM/ZMODEM são desabilitadas com controle de fluxo de software porque XON/XOFF pode consumir dados binários.",
+    "serialDisableRawColors": "Ignorar as cores ANSI do dispositivo serial",
     "serialFlowControl": "Controle de fluxo",
     "serialFlowControlNone": "Nenhum",
     "serialFlowControlSoftware": "Software (XON/XOFF)",

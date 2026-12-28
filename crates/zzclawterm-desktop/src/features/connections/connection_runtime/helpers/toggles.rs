@@ -12,6 +12,7 @@ pub(in crate::features) enum ConnectionEditorToggle {
     SshCompatibilityMode,
     AllowShortRsaHostKeys,
     RawTcp,
+    DisableSerialRawColors,
     /// Accept the page's certificate even when the platform does not trust it.
     BrowserAllowInvalidCertificates,
     LocalEcho,

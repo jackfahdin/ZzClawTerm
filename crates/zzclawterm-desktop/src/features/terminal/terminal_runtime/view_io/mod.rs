@@ -4,9 +4,10 @@ use std::hash::{Hash, Hasher};
 use std::time::{Duration, Instant};
 
 use crate::models::{
-    EffectiveTerminalPaintPolicy, TerminalFrameActionLinks, TerminalPerformanceMode,
-    TerminalPresentation, TerminalProtocolState, TerminalSelection, TerminalViewState,
-    TerminalWorkPolicy, terminal_action_link_matcher_key, terminal_snapshot_matches_grid_geometry,
+    EffectiveTerminalPaintPolicy, SessionLaunchConfig, TerminalFrameActionLinks,
+    TerminalPerformanceMode, TerminalPresentation, TerminalProtocolState, TerminalSelection,
+    TerminalViewState, TerminalWorkPolicy, terminal_action_link_matcher_key,
+    terminal_snapshot_matches_grid_geometry,
 };
 use gpui::{AppContext, Context, Entity, Window};
 #[cfg(test)]
@@ -558,6 +559,12 @@ fn terminal_input_latency_active(last_input_at: Option<Instant>, now: Instant) -
 }
 
 impl ZzClawTermApp {
+    fn serial_colors_disabled(&self, session_id: &str) -> bool {
+        self.session.metadata(session_id).is_some_and(|metadata| {
+            matches!(&metadata.launch_config, SessionLaunchConfig::Serial(config) if config.disable_raw_colors)
+        })
+    }
+
     pub(in crate::features) fn terminal_protocol_state_for_session(
         &self,
         session_id: &str,
@@ -937,6 +944,7 @@ impl ZzClawTermApp {
         let normal_weight = self.settings.summary().terminal_font_weight as f32;
         let bold_weight = self.settings.summary().terminal_font_weight_bold as f32;
         let bold_default_foreground = self.settings.summary().bold_default_foreground;
+        let disable_remote_colors = self.serial_colors_disabled(session_id);
         let minimum_contrast_ratio = self.settings.terminal_minimum_contrast_ratio();
         let show_command_blocks = self.settings.summary().terminal_show_command_blocks;
         let show_line_numbers = self.settings.summary().terminal_show_line_numbers;
@@ -1034,6 +1042,7 @@ impl ZzClawTermApp {
                 normal_weight,
                 bold_weight,
                 bold_default_foreground,
+                disable_remote_colors,
                 minimum_contrast_ratio,
                 cell_width: cell_w,
                 cell_height: cell_h,
@@ -1349,6 +1358,7 @@ impl ZzClawTermApp {
         let normal_weight = self.settings.summary().terminal_font_weight as f32;
         let bold_weight = self.settings.summary().terminal_font_weight_bold as f32;
         let bold_default_foreground = self.settings.summary().bold_default_foreground;
+        let disable_remote_colors = self.serial_colors_disabled(session_id);
         let minimum_contrast_ratio = self.settings.terminal_minimum_contrast_ratio();
         let show_command_blocks = self.settings.summary().terminal_show_command_blocks;
         let show_line_numbers = self.settings.summary().terminal_show_line_numbers;
@@ -1422,6 +1432,7 @@ impl ZzClawTermApp {
                     normal_weight,
                     bold_weight,
                     bold_default_foreground,
+                    disable_remote_colors,
                     minimum_contrast_ratio,
                     cell_width: cell_w,
                     cell_height: cell_h,
@@ -1698,6 +1709,7 @@ impl ZzClawTermApp {
                 normal_weight,
                 bold_weight,
                 bold_default_foreground,
+                disable_remote_colors,
                 minimum_contrast_ratio,
                 cell_width: cell_w,
                 cell_height: cell_h,

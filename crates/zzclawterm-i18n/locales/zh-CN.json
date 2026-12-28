@@ -1427,6 +1427,7 @@
       "startup": "启动设置"
     },
     "serialSoftwareFlowControlModemDisabled": "软件流控下禁用 XMODEM/YMODEM/ZMODEM 文件传输，因为 XON/XOFF 可能吞掉二进制数据。",
+    "serialDisableRawColors": "忽略串口设备输出的 ANSI 颜色",
     "serialFlowControl": "流控制",
     "serialFlowControlNone": "无",
     "serialFlowControlSoftware": "软件 (XON/XOFF)",
