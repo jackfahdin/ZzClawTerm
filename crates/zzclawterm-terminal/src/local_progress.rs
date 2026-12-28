@@ -196,6 +196,9 @@ impl TerminalCore {
             self.sync_local_progress();
         }
         self.local_progress.active = active;
+        if !self.pending_local_blocks.is_empty() {
+            self.flush_local_blocks();
+        }
     }
 
     fn local_progress_new_line_if_needed(&mut self) {

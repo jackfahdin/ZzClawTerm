@@ -28,6 +28,7 @@ mod encoding;
 mod graphics;
 mod kitty_payload;
 mod line_numbers;
+mod local_block;
 pub mod local_mode;
 pub mod local_progress;
 pub mod logical_lines;
@@ -862,6 +863,7 @@ impl ScreenLineState {
 }
 
 pub struct TerminalCore {
+    pending_local_blocks: std::collections::VecDeque<String>,
     local_progress: local_progress::LocalProgressState,
     #[cfg(feature = "benchmark")]
     benchmark_counts: (u64, u64),
@@ -1072,6 +1074,7 @@ impl TerminalCore {
         let consumed_reset_generation = term.reset_generation();
         Self {
             parser: ansi::Processor::new(),
+            pending_local_blocks: Default::default(),
             local_progress: Default::default(),
             synchronized_output: Default::default(),
             file_context_filter: Default::default(),
@@ -1693,6 +1696,7 @@ impl TerminalCore {
     /// Reset connection-local input protocols without clearing either screen or history.
     /// Byte discontinuities within a connection must only use `reset_stream_state`.
     pub fn reset_session_input_protocols(&mut self) {
+        self.pending_local_blocks.clear();
         self.drain_alacritty_events();
         for mode in [
             NamedPrivateMode::CursorKeys,
@@ -2098,6 +2102,9 @@ impl TerminalCore {
         self.update_active_input_end();
         self.stamp_changed_lines();
         self.update_command_inference();
+        if !self.pending_local_blocks.is_empty() {
+            self.flush_local_blocks();
+        }
     }
 
     fn update_active_input_end(&mut self) {
