@@ -143,7 +143,7 @@ impl ZzClawTermApp {
             rust_i18n::t!("dialog.postLoginModeInteractive").into_owned(),
             source,
         );
-        let Ok(run) = self.run_terminal_script(document, bindings, cx) else {
+        let Ok(run) = self.run_terminal_script(&document, bindings, cx) else {
             self.cancel_pending_login(session);
             self.shell
                 .set_operation(shell_status!("dialog.postLoginStartFailed", Attention));

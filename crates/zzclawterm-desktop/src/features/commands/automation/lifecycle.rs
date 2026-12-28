@@ -165,6 +165,8 @@ impl ZzClawTermApp {
         self.forget_text_inputs("macro.variable.");
         self.forget_text_inputs("script.concurrency");
         self.forget_send_command_selects("script.binding.");
+        self.forget_send_command_selects("script.batch_alias");
+        self.forget_text_inputs("script.target_query");
         self.commands.automation.page = self.commands.automation.return_page;
         cx.notify();
     }

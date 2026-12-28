@@ -21,6 +21,12 @@ impl ZzClawTermApp {
         program: Program,
         cx: &mut Context<Self>,
     ) {
+        let batch_alias = program
+            .bindings()
+            .iter()
+            .filter(|requirement| requirement.kind != BindingKind::Secret)
+            .min_by_key(|requirement| requirement.alias != "target")
+            .map(|requirement| requirement.alias.clone());
         let rows = program
             .bindings()
             .iter()
@@ -40,6 +46,7 @@ impl ZzClawTermApp {
             document,
             rows,
             batch: false,
+            batch_alias,
             concurrency: "4".into(),
             target_query: String::new(),
         });
@@ -132,6 +139,20 @@ impl ZzClawTermApp {
                 editor.document.category_id = category;
                 editor.dirty = true;
             }
+        } else if field == "batch_alias" {
+            if let Some(prompt) = &mut self.commands.scripts.ui.pending
+                && prompt.batch_alias.as_deref() != Some(value)
+                && prompt.rows.iter().any(|row| {
+                    row.requirement.alias == value && row.requirement.kind != BindingKind::Secret
+                })
+            {
+                prompt.batch_alias = Some(value.to_owned());
+                prompt.target_query.clear();
+                for row in &mut prompt.rows {
+                    row.batch_selected.clear();
+                }
+                self.forget_text_inputs("script.target_query");
+            }
         } else if let Some(index) = field
             .strip_prefix("binding.")
             .and_then(|s| s.parse::<usize>().ok())
@@ -167,7 +188,7 @@ impl ZzClawTermApp {
         let mut batch = None;
         for row in &prompt.rows {
             if prompt.batch
-                && row.requirement.alias == "target"
+                && prompt.batch_alias.as_deref() == Some(row.requirement.alias.as_str())
                 && row.requirement.kind != BindingKind::Secret
             {
                 let selected = row
@@ -182,11 +203,14 @@ impl ZzClawTermApp {
                         }
                     })
                     .collect::<Vec<_>>();
-                if selected.is_empty() {
+                if selected.is_empty()
+                    || selected.len() != row.batch_selected.len()
+                    || selected.len() > 256
+                {
                     self.script_binding_error(cx);
                     return;
                 }
-                batch = Some(selected);
+                batch = Some((row.requirement.alias.clone(), selected));
                 continue;
             }
             let Some(choice) = row.selected.and_then(|index| row.choices.get(index)) else {
@@ -211,14 +235,21 @@ impl ZzClawTermApp {
             return;
         }
         let document = prompt.document.clone();
-        if let Some(targets) = batch {
+        if let Some((alias, targets)) = batch {
             self.commands.scripts.ui.status.clear();
-            if self.queue_script_batch(document, bindings, targets, concurrency.unwrap_or(4), cx) {
+            if self.queue_script_batch(
+                document,
+                bindings,
+                targets,
+                alias,
+                concurrency.unwrap_or(4),
+                cx,
+            ) {
                 self.commands.scripts.ui.pending = None;
                 self.close_automation_window(cx);
             }
         } else {
-            match self.run_terminal_script(document, bindings, cx) {
+            match self.run_terminal_script(&document, bindings, cx) {
                 Ok(_) => {
                     self.commands.scripts.ui.status.clear();
                     self.commands.scripts.ui.pending = None;
@@ -245,6 +276,60 @@ mod tests {
     use crate::features::commands::terminal_scripts::{ScriptTarget, ui_state::BindingValue};
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
+
+    #[test]
+    fn batch_target_switch_keeps_single_bindings_but_discards_stale_row_indices() {
+        let dir = TestConfigDir::new("zzclawterm-script-batch-alias");
+        let mut cx = TestAppContext::single();
+        let _cleanup = TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, dir.path(), "original");
+        cx.update_entity(&app, |app, cx| {
+            let source =
+                r#"let a=connect("alpha");let b=attach("target");let c=secret("private");"#;
+            app.prepare_script_bindings(
+                TerminalMacro::new_script("script".into(), "Script".into(), source.into()),
+                compile(source).unwrap(),
+                cx,
+            );
+            let prompt = app.commands.scripts.ui.pending.as_mut().unwrap();
+            assert_eq!(prompt.batch_alias.as_deref(), Some("target"));
+            prompt.batch = true;
+            prompt.target_query = "original".into();
+            let row = prompt
+                .rows
+                .iter_mut()
+                .find(|row| row.requirement.alias == "target")
+                .unwrap();
+            row.batch_selected.insert(0);
+            row.selected = Some(0);
+            app.apply_script_select("batch_alias", "private", cx);
+            assert_eq!(
+                app.commands
+                    .scripts
+                    .ui
+                    .pending
+                    .as_ref()
+                    .unwrap()
+                    .batch_alias
+                    .as_deref(),
+                Some("target")
+            );
+            app.apply_script_select("batch_alias", "alpha", cx);
+            let prompt = app.commands.scripts.ui.pending.as_ref().unwrap();
+            assert_eq!(prompt.batch_alias.as_deref(), Some("alpha"));
+            assert!(prompt.target_query.is_empty());
+            assert!(prompt.rows.iter().all(|row| row.batch_selected.is_empty()));
+            assert_eq!(
+                prompt
+                    .rows
+                    .iter()
+                    .find(|row| row.requirement.alias == "target")
+                    .unwrap()
+                    .selected,
+                Some(0)
+            );
+        });
+    }
 
     #[test]
     fn binding_dialog_requires_selection_and_keeps_the_original_session_instance() {

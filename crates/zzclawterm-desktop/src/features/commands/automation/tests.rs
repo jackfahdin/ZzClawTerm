@@ -336,7 +336,7 @@ fn closing_run_monitor_keeps_active_script_cancellable(cx: &mut TestAppContext) 
         let document =
             TerminalMacro::new_script("waiting".into(), "Waiting".into(), "sleep(60000);".into());
         let run = app
-            .run_terminal_script(document, ScriptBindings::default(), cx)
+            .run_terminal_script(&document, ScriptBindings::default(), cx)
             .unwrap();
         app.open_terminal_scripts(cx);
         run

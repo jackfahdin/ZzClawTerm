@@ -379,13 +379,13 @@ fn batch_keeps_the_connection_snapshot_when_a_queued_target_is_edited() {
         app.connection_state.replace_loaded(vec![connection.clone()], vec![]);
         let document = zzclawterm_core::terminal_macro::TerminalMacro::new_script("batch".into(), "Batch".into(), "sleep(60000);".into());
         let target = super::ScriptTarget::Saved { connection_id: "saved".into() };
-        app.queue_script_batch(document, ScriptBindings::default(), vec![target.clone(), target], 1, cx);
+        app.queue_script_batch(document, ScriptBindings::default(), vec![target.clone(), target], "target".into(), 1, cx);
         connection.name = "After".into();
         if let zzclawterm_core::ConnectionType::Telnet { host, .. } = &mut connection.config {
             *host = "after.example".into();
         }
         app.connection_state.update_connection(connection);
-        let queued = &app.commands.scripts.ui.batch.as_ref().unwrap().queued[0].1;
+        let queued = &app.commands.scripts.ui.batch.as_ref().unwrap().bindings;
         let frozen = queued.frozen_connections.as_ref().unwrap();
         assert_eq!(frozen["saved"].name, "Before");
         assert!(matches!(&frozen["saved"].config, zzclawterm_core::ConnectionType::Telnet { host, .. } if host == "before.example"));
@@ -442,7 +442,7 @@ fn pause_during_compile_survives_worker_start_and_completion_releases_an_attache
         let source = r#"let s = attach("target"); sendln(s, "from-script");"#;
         let run = app
             .run_terminal_script(
-                zzclawterm_core::terminal_macro::TerminalMacro::new_script(
+                &zzclawterm_core::terminal_macro::TerminalMacro::new_script(
                     "script".into(),
                     "Pause fixture".into(),
                     source.into(),

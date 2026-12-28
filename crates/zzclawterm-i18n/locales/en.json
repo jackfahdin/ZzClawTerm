@@ -7352,6 +7352,7 @@
     "unsaved": "Unsaved changes",
     "bindingsHelp": "Choose the connections, sessions and credentials for this run.",
     "batch": "Run for multiple targets",
+    "batchTarget": "Batch target binding",
     "connection": "Saved connection",
     "session": "Open session",
     "credential": "Credential",

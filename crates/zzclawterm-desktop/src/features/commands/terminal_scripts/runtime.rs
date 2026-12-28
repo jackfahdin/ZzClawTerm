@@ -41,7 +41,7 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn run_terminal_script(
         &mut self,
-        document: TerminalMacro,
+        document: &TerminalMacro,
         bindings: ScriptBindings,
         cx: &mut Context<Self>,
     ) -> Result<u64, String> {
@@ -116,7 +116,7 @@ impl ZzClawTermApp {
         );
         self.commands.scripts.runs.push(ScriptRunView::new(
             id,
-            document.name,
+            document.name.clone(),
             target_label,
             source.clone(),
             started,

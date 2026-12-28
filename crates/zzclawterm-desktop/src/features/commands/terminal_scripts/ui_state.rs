@@ -5,7 +5,7 @@ use zzclawterm_automation_runtime::syntax::{BindingRequirement, Diagnostic, Prog
 use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_ui::{ZzClawDocumentEditorState, document_snapshot::ZzClawDocumentSnapshot};
 
-use super::ScriptBindings;
+use super::{ScriptBindings, ScriptTarget};
 use crate::models::CredentialAutofillTarget;
 
 #[derive(Default)]
@@ -112,12 +112,16 @@ pub(in crate::features) struct ScriptRunPrompt {
     pub document: TerminalMacro,
     pub rows: Vec<ScriptBindingRow>,
     pub batch: bool,
+    pub batch_alias: Option<String>,
     pub concurrency: String,
     pub target_query: String,
 }
 
 pub(in crate::features) struct ScriptBatch {
-    pub queued: VecDeque<(TerminalMacro, ScriptBindings)>,
+    pub document: TerminalMacro,
+    pub bindings: ScriptBindings,
+    pub alias: String,
+    pub queued: VecDeque<ScriptTarget>,
     pub active: BTreeSet<u64>,
     pub concurrency: usize,
 }

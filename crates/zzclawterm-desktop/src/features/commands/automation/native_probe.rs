@@ -263,7 +263,7 @@ fn automation_native_probe() {
                         }
                         AutomationPage::Runs => {
                             app.run_terminal_script(
-                                TerminalMacro::new_script(
+                                &TerminalMacro::new_script(
                                     "capture-run".into(), "并发巡检报告（演示）".into(),
                                     "let child = spawn { log(\"子任务检查完成\"); };\nlog(\"开始检查\");\njoin(child);\nfail(\"演示错误：请检查配置\");".into(),
                                 ),

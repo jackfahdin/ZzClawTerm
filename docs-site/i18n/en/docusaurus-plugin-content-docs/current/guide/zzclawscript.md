@@ -115,7 +115,7 @@ join(b);
 
 Leaving the block that creates a child implicitly joins any children not already joined. Children cannot outlive their parent. Neither session nor task handles can be captured by a child or returned from one. An unhandled child error cancels the root run and its other children. Handle tolerated errors inside the child. `cancel(task)` requests child cancellation.
 
-Scripts using `connect("target")` or `attach("target")` can enable **Run for multiple targets** in the binding dialog. Choose targets for `target`; concurrency defaults to 4 and accepts 1–16, with at most 256 selected targets. Each target runs independently, so one failure does not cancel the others. Stop all also clears the pending queue.
+Scripts using `connect("alias")` or `attach("alias")` can enable **Run for multiple targets** in the binding dialog. Choose one connection or session alias to vary across runs. Other bindings stay fixed. The dialog selects `target` by default, or the first connection or session alias if there is no `target`. Concurrency defaults to 4 and accepts 1–16, with at most 256 selected targets. Each target runs independently, so one failure does not cancel the others. Stop all also clears the pending queue.
 
 ## Stopping, secrets and logs
 

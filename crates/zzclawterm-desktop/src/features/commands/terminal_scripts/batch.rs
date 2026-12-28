@@ -16,6 +16,7 @@ impl ZzClawTermApp {
         document: TerminalMacro,
         mut bindings: ScriptBindings,
         targets: Vec<ScriptTarget>,
+        alias: String,
         concurrency: usize,
         cx: &mut Context<Self>,
     ) -> bool {
@@ -44,16 +45,11 @@ impl ZzClawTermApp {
             total: targets.len(),
             ..Default::default()
         };
-        let queued = targets
-            .into_iter()
-            .map(|target| {
-                let mut bindings = bindings.clone();
-                bindings.targets.insert("target".into(), target);
-                (document.clone(), bindings)
-            })
-            .collect();
         self.commands.scripts.ui.batch = Some(ScriptBatch {
-            queued,
+            document,
+            bindings,
+            alias,
+            queued: targets.into(),
             active: BTreeSet::new(),
             concurrency: concurrency.clamp(1, 16),
         });
@@ -102,10 +98,12 @@ impl ZzClawTermApp {
             {
                 break;
             }
-            let Some((document, bindings)) = batch.queued.pop_front() else {
+            let Some(target) = batch.queued.pop_front() else {
                 break;
             };
-            match self.run_terminal_script(document, bindings, cx) {
+            let mut bindings = batch.bindings.clone();
+            bindings.targets.insert(batch.alias.clone(), target);
+            match self.run_terminal_script(&batch.document, bindings, cx) {
                 Ok(id) => {
                     batch.active.insert(id);
                 }
@@ -149,14 +147,16 @@ mod tests {
             let targets = ["a", "b", "c"].into_iter().map(|id| ScriptTarget::Existing {
                 session_id: id.into(), instance: 1,
             }).collect();
-            app.queue_script_batch(document.clone(), ScriptBindings::default(), targets, 1, cx);
+            app.queue_script_batch(document.clone(), ScriptBindings::default(), targets, "console".into(), 1, cx);
             document.set_script_source("fail(\"changed\");".into()).unwrap();
             app.session.clear_active_session();
             let batch = app.commands.scripts.ui.batch.as_ref().unwrap();
             assert_eq!(batch.active.len(), 1);
             assert_eq!(batch.queued.len(), 2);
-            assert_eq!(batch.queued[0].0.script_source().unwrap().source, "sleep(60000);");
-            assert!(matches!(batch.queued[0].1.targets.get("target"), Some(ScriptTarget::Existing {session_id,..}) if session_id == "b"));
+            assert_eq!(batch.document.script_source().unwrap().source, "sleep(60000);");
+            assert!(matches!(batch.queued.front(), Some(ScriptTarget::Existing {session_id,..}) if session_id == "b"));
+            let id = batch.active.first().unwrap();
+            assert!(matches!(app.commands.scripts.active[id].bindings.targets.get("console"), Some(ScriptTarget::Existing {session_id,..}) if session_id == "a"));
             app.stop_all_terminal_scripts(cx);
             assert!(app.commands.scripts.ui.batch.is_none());
             assert!(app.commands.scripts.runs.iter().all(|run| run.finished));
