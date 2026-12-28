@@ -199,6 +199,7 @@ pub fn run_blocking(
 }
 
 struct Shared {
+    literals: Arc<crate::expect::LiteralPatterns>,
     host: SharedHost,
     options: RunOptions,
     control: RunControl,
@@ -247,6 +248,7 @@ async fn execute(
     options.max_log_bytes = options.max_log_bytes.min(1024 * 1024);
     options.max_log_entries = options.max_log_entries.min(2000);
     let shared = Arc::new(Shared {
+        literals: program.literals,
         host: host.clone(),
         memory: Arc::new(Memory::new(options.max_value_bytes)),
         options,

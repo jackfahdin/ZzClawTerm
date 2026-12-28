@@ -1,6 +1,8 @@
 //! Bounded stream matching. Successful waits consume through the match; timeouts consume nothing.
 
 use regex::{Regex, RegexBuilder};
+use std::collections::BTreeMap;
+use std::sync::Arc;
 use zzclawterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, StreamId};
 
 use crate::host::{AutomationError, ErrorKind};
@@ -25,7 +27,7 @@ impl std::fmt::Debug for Pattern {
 pub struct Patterns(Vec<CompiledPattern>);
 enum CompiledPattern {
     Text(String),
-    Regex(Regex),
+    Regex(Arc<Regex>),
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -45,8 +47,35 @@ impl std::fmt::Debug for MatchResult {
     }
 }
 
+// A short regex can expand to a large automaton. Cache only a bounded
+// number of distinct literals, shared across all executions of a program.
+const MAX_CACHED_REGEXES: usize = 8;
+
+#[derive(Default)]
+pub(crate) struct LiteralPatterns(BTreeMap<String, Arc<Regex>>);
+
+impl LiteralPatterns {
+    pub(crate) fn validate(&mut self, pattern: Pattern) -> Result<(), AutomationError> {
+        let compiled = Patterns::with_literals(std::slice::from_ref(&pattern), self)?;
+        if self.0.len() < MAX_CACHED_REGEXES
+            && let Pattern::Regex(source) = pattern
+            && let Some(CompiledPattern::Regex(regex)) = compiled.0.into_iter().next()
+        {
+            self.0.entry(source).or_insert(regex);
+        }
+        Ok(())
+    }
+}
+
 impl Patterns {
     pub fn new(patterns: &[Pattern]) -> Result<Self, AutomationError> {
+        Self::with_literals(patterns, &LiteralPatterns::default())
+    }
+
+    pub(crate) fn with_literals(
+        patterns: &[Pattern],
+        literals: &LiteralPatterns,
+    ) -> Result<Self, AutomationError> {
         validate_pattern_count(patterns.len())?;
         let mut compiled = Vec::new();
         for pattern in patterns {
@@ -62,6 +91,10 @@ impl Patterns {
             compiled.push(match pattern {
                 Pattern::Text(text) => CompiledPattern::Text(text.clone()),
                 Pattern::Regex(source) => {
+                    if let Some(regex) = literals.0.get(source) {
+                        compiled.push(CompiledPattern::Regex(regex.clone()));
+                        continue;
+                    }
                     let regex = RegexBuilder::new(source)
                         .size_limit(1024 * 1024)
                         .dfa_size_limit(1024 * 1024)
@@ -78,7 +111,7 @@ impl Patterns {
                             "Regular expressions must not match empty text",
                         ));
                     }
-                    CompiledPattern::Regex(regex)
+                    CompiledPattern::Regex(Arc::new(regex))
                 }
             });
         }
@@ -309,4 +342,41 @@ impl ReceiveBuffer {
 }
 fn lost() -> AutomationError {
     AutomationError::new(ErrorKind::OutputLost, "Terminal output stream was lost")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{LiteralPatterns, MAX_CACHED_REGEXES, Pattern, Patterns};
+
+    #[test]
+    fn excess_literals_and_dynamic_patterns_still_match_without_growing_the_cache() {
+        let mut literals = LiteralPatterns::default();
+        for i in 0..=MAX_CACHED_REGEXES {
+            literals
+                .validate(Pattern::Regex(format!("item-{i}$")))
+                .unwrap();
+        }
+        assert_eq!(literals.0.len(), MAX_CACHED_REGEXES);
+        let patterns = Patterns::with_literals(
+            &[
+                Pattern::Regex("item-0$".into()),
+                Pattern::Regex(format!("item-{MAX_CACHED_REGEXES}$")),
+                Pattern::Regex("other-(\\d+)".into()),
+            ],
+            &literals,
+        )
+        .unwrap();
+        assert_eq!(patterns.find("item-0").unwrap().unwrap().1.index, 0);
+        assert_eq!(
+            patterns
+                .find(&format!("item-{MAX_CACHED_REGEXES}"))
+                .unwrap()
+                .unwrap()
+                .1
+                .index,
+            1
+        );
+        assert_eq!(patterns.find("other-42").unwrap().unwrap().1.groups, ["42"]);
+        assert_eq!(literals.0.len(), MAX_CACHED_REGEXES);
+    }
 }

@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::expect::{Pattern, Patterns, validate_pattern_count};
+use crate::expect::{LiteralPatterns, Pattern, validate_pattern_count};
 use crate::host::{AutomationError, ErrorKind};
 
 use super::{
@@ -46,6 +46,7 @@ impl Type {
     }
 }
 struct Checker {
+    literals: LiteralPatterns,
     scopes: Vec<BTreeMap<String, Type>>,
     bindings: BTreeSet<BindingRequirement>,
     errors: Vec<Diagnostic>,
@@ -56,12 +57,14 @@ struct Checker {
 }
 
 pub(super) struct Checked {
+    pub literals: LiteralPatterns,
     pub bindings: Vec<BindingRequirement>,
     pub warnings: Vec<Diagnostic>,
 }
 
 pub(super) fn check(block: &Block) -> Result<Checked, Vec<Diagnostic>> {
     let mut checker = Checker {
+        literals: LiteralPatterns::default(),
         scopes: vec![BTreeMap::new()],
         bindings: BTreeSet::new(),
         errors: Vec::new(),
@@ -73,6 +76,7 @@ pub(super) fn check(block: &Block) -> Result<Checked, Vec<Diagnostic>> {
     checker.block(block);
     if checker.errors.is_empty() {
         Ok(Checked {
+            literals: checker.literals,
             bindings: checker.bindings.into_iter().collect(),
             warnings: checker.warnings,
         })
@@ -432,9 +436,7 @@ impl Checker {
             } else {
                 Pattern::Text(value.clone())
             };
-            // Reuse the runtime's limits and fixed diagnostics. Do not retain a regex
-            // per source expression: source length does not bound their compiled size.
-            if let Err(error) = Patterns::new(&[pattern]) {
+            if let Err(error) = self.literals.validate(pattern) {
                 self.runtime_error(argument.location, error);
             }
         }

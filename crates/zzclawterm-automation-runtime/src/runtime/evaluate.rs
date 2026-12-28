@@ -730,7 +730,7 @@ impl Task {
                         Pattern::Regex(args[1].text()?.to_owned())
                     }]
                 };
-                let patterns = Patterns::new(&patterns)?;
+                let patterns = Patterns::with_literals(&patterns, &self.shared.literals)?;
                 let timeout = if args.len() == 3 {
                     duration(&args[2])?
                 } else {
@@ -762,7 +762,7 @@ impl Task {
                 } else {
                     Pattern::Regex(text)
                 };
-                Patterns::new(std::slice::from_ref(&pattern))?;
+                Patterns::with_literals(std::slice::from_ref(&pattern), &self.shared.literals)?;
                 Value::pattern(pattern, &self.shared.memory)
             }
             "secret" => Ok(Value::Secret(Arc::new(SecretRef {

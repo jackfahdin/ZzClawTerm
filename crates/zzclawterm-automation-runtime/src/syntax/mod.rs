@@ -59,6 +59,7 @@ pub struct BindingRequirement {
 
 #[derive(Clone)]
 pub struct Program {
+    pub(crate) literals: Arc<crate::expect::LiteralPatterns>,
     pub(crate) statements: Arc<Block>,
     bindings: Vec<BindingRequirement>,
     warnings: Vec<Diagnostic>,
@@ -85,6 +86,7 @@ pub fn compile(source: &str) -> Result<Program, Vec<Diagnostic>> {
     let statements = parser::parse(tokens).map_err(|error| vec![error])?;
     let checked = check::check(&statements)?;
     Ok(Program {
+        literals: Arc::new(checked.literals),
         statements: Arc::new(statements),
         bindings: checked.bindings,
         warnings: checked.warnings,
