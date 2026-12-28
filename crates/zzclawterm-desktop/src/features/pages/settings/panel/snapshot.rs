@@ -367,6 +367,8 @@ impl AiSettingsPresentation {
 #[derive(Clone, PartialEq)]
 pub(in crate::features) struct CloudSyncPresentation {
     pub(in crate::features) v4_preview: Option<crate::features::sync::V4PreviewSummary>,
+    pub(in crate::features) compatibility_repair_candidates:
+        Option<Vec<zzclawterm_core::cloud_sync::CompatibilityPointerCandidate>>,
     pub(in crate::features) settings: Arc<CloudSyncSettings>,
     pub(in crate::features) state: CloudSyncState,
     pub(in crate::features) history: Vec<CloudSyncHistoryEntry>,
@@ -383,6 +385,7 @@ impl Default for CloudSyncPresentation {
     fn default() -> Self {
         Self {
             v4_preview: None,
+            compatibility_repair_candidates: None,
             settings: Arc::new(CloudSyncSettings::default()),
             state: CloudSyncState::default(),
             history: Vec::new(),
@@ -420,6 +423,12 @@ impl CloudSyncPresentation {
 
     pub(in crate::features) fn status(&self) -> &str {
         &self.status
+    }
+
+    pub(in crate::features) fn compatibility_repair_candidates(
+        &self,
+    ) -> Option<&[zzclawterm_core::cloud_sync::CompatibilityPointerCandidate]> {
+        self.compatibility_repair_candidates.as_deref()
     }
 
     pub(in crate::features) fn job_running(&self) -> bool {

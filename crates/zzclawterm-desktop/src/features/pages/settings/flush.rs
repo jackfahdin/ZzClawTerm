@@ -124,6 +124,10 @@ impl ZzClawTermApp {
             },
             cloud_sync: CloudSyncPresentation {
                 v4_preview: self.cloud_sync.v4_summary(),
+                compatibility_repair_candidates: self
+                    .cloud_sync
+                    .compatibility_repair_candidates()
+                    .map(|candidates| candidates.to_vec()),
                 settings: Arc::new(self.cloud_sync.settings().clone()),
                 state: self.cloud_sync.state().clone(),
                 history: self.cloud_sync.history().to_vec(),
