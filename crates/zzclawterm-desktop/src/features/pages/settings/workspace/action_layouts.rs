@@ -6,7 +6,7 @@ use crate::features::pages::settings::{
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
 use rust_i18n::t;
 use zzclawterm_core::models::settings::action_layout::ActionSurface;
-use zzclawterm_ui::action_layout::{LayoutEditorLabels, LayoutRow, layout_editor};
+use zzclawterm_ui::action_layout::{HeaderLayout, LayoutEditorLabels, LayoutRow, layout_editor};
 
 fn action_label(id: &str) -> String {
     let key = match id {
@@ -82,26 +82,40 @@ impl SettingsPanel {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let layout = self.settings.summary().action_layouts.get(surface);
-        let rows = layout
-            .ordered(surface.catalog())
-            .into_iter()
-            .map(|id| LayoutRow {
-                id,
-                label: action_label(id).into(),
-                visible: layout.is_visible(id),
-            })
-            .collect();
+        let row = |id: &'static str| LayoutRow {
+            id,
+            label: action_label(id).into(),
+            visible: layout.is_visible(id),
+        };
+        let header = (surface != ActionSurface::TerminalMenu).then(|| HeaderLayout {
+            rows: layout
+                .header_ordered(surface.catalog())
+                .into_iter()
+                .map(row)
+                .collect(),
+            header: t!("settings.actionLayoutHeader").into(),
+            toolbar: t!("settings.actionLayoutToolbar").into(),
+            to_header: t!("settings.actionLayoutMoveToHeader").into(),
+            to_toolbar: t!("settings.actionLayoutMoveToToolbar").into(),
+        });
+        let order = if header.is_some() {
+            layout.toolbar_ordered(surface.catalog())
+        } else {
+            layout.ordered(surface.catalog())
+        };
+        let rows = order.into_iter().map(row).collect();
         let panel = cx.weak_entity();
         layout_editor(
             surface.id(),
             self.theme_palette(),
             rows,
+            header,
             layout.is_default_for(surface.catalog()),
             LayoutEditorLabels {
                 hint: t!(if surface == ActionSurface::TerminalMenu {
                     "settings.actionLayoutShowHint"
                 } else {
-                    "settings.actionLayoutPinHint"
+                    "settings.actionLayoutDualHint"
                 })
                 .into(),
                 reset: t!("settings.connectionTypesReset").into(),
