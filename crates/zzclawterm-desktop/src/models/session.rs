@@ -287,6 +287,22 @@ impl AndroidSessionConfig {
 }
 
 impl SessionLaunchConfig {
+    /// Returns the post-login policy carried by terminal-capable launches.
+    /// SFTP, Mosh and ET reuse the SSH payload, while non-shell protocols do
+    /// not expose post-login automation.
+    pub(crate) fn post_login(
+        &self,
+    ) -> Option<&zzclawterm_core::models::sessions::ConnectionPostLogin> {
+        match self {
+            Self::Local(config) => config.post_login.as_ref(),
+            Self::Ssh(config) => config.post_login.as_ref(),
+            Self::Sftp(config) => config.ssh.post_login.as_ref(),
+            Self::Mosh(config) => config.ssh.post_login.as_ref(),
+            Self::Et(config) => config.ssh.post_login.as_ref(),
+            _ => None,
+        }
+    }
+
     /// Session kind produced by this launch configuration.
     pub(crate) fn session_kind(&self) -> SessionKind {
         match self {
