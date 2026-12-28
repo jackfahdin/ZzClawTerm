@@ -8,7 +8,7 @@ use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
 pub(super) fn open_local_path_with_editor(path: &Path, editor_command: &str) -> Result<(), String> {
     let command = editor_command.trim();
     if command.is_empty() {
-        open_local_path_with_system_default(path)
+        open_local_path_with_system_default(path, false)
     } else {
         editor_process(path, command)?
             .spawn()
@@ -39,7 +39,10 @@ fn editor_process(path: &Path, command: &str) -> Result<Command, String> {
     Ok(process)
 }
 
-pub(super) fn open_local_path_with_system_default(path: &Path) -> Result<(), String> {
+pub(super) fn open_local_path_with_system_default(
+    path: &Path,
+    _check_status: bool,
+) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::ffi::OsStrExt as _;
@@ -86,10 +89,15 @@ pub(super) fn open_local_path_with_system_default(path: &Path) -> Result<(), Str
     };
 
     #[cfg(not(target_os = "windows"))]
-    return command
-        .spawn()
-        .map(|_| ())
-        .map_err(|error| format!("failed to open {}: {error}", path.display()));
+    {
+        let mut child = command
+            .spawn()
+            .map_err(|error| format!("failed to open {}: {error}", path.display()))?;
+        if _check_status && !child.wait().map_err(|error| error.to_string())?.success() {
+            return Err(rust_i18n::t!("fileExplorer.openSystemFailed").into_owned());
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

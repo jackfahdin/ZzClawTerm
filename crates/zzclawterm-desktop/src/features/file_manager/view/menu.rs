@@ -75,8 +75,12 @@ impl FileManagerWorkspace {
         selection.entries.sort_by(|left, right| {
             compare_entries(left, right, state.sort_column, state.sort_direction)
         });
-        let restricted =
-            state.endpoint.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp;
+        let backend = self
+            .read_app(cx, |app| {
+                Some(app.file_browser_backend_for_endpoint(&state.endpoint))
+            })
+            .unwrap_or_else(|| state.endpoint.kind());
+        let restricted = backend == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp;
         let available = !state.disconnected;
         let has_selection = !selection.entries.is_empty();
         let can_paste =
@@ -157,6 +161,8 @@ impl FileManagerWorkspace {
             ]),
             ZzClawMenuItem::separator(),
         ];
+        let remote_file = !entry.is_directory()
+            && backend == zzclawterm_files::file_browser::FileBrowserBackendKind::Remote;
         for (mode, label, icon, shortcut) in [
             (
                 FileOpenMode::Default,
@@ -165,28 +171,42 @@ impl FileManagerWorkspace {
                 "Enter",
             ),
             (
+                FileOpenMode::Edit,
+                t!("fileManager.editFile"),
+                "icons/net/edit.svg",
+                "F4",
+            ),
+            (
                 FileOpenMode::Preview,
                 t!("fileManager.viewFile"),
                 "icons/eye.svg",
                 "F3",
             ),
             (
-                FileOpenMode::Edit,
-                t!("fileManager.editFile"),
-                "icons/net/edit.svg",
-                "F4",
+                FileOpenMode::System,
+                t!("fileExplorer.cmOpenSystem"),
+                "icons/session/folder-open.svg",
+                "",
             ),
         ] {
+            if (remote_file && mode == FileOpenMode::Default)
+                || (!remote_file && mode == FileOpenMode::System)
+            {
+                continue;
+            }
             if entry.is_directory() && !matches!(mode, FileOpenMode::Default) {
                 continue;
             }
             let entry = entry.clone();
             let endpoint = state.endpoint.clone();
+            let item = ZzClawMenuItem::action(label).icon(icon);
+            let item = if shortcut.is_empty() {
+                item
+            } else {
+                item.shortcut(shortcut)
+            };
             items.push(
-                ZzClawMenuItem::action(label)
-                    .icon(icon)
-                    .shortcut(shortcut)
-                    .disabled(!available || (restricted && !entry.is_directory()))
+                item.disabled(!available || (restricted && !entry.is_directory()))
                     .on_click(self.menu_listener(pane, cx, move |this, _, window, cx| {
                         if entry.is_directory() {
                             this.navigate_to(pane, entry.remote_path(), window, cx);
@@ -291,11 +311,6 @@ impl FileManagerWorkspace {
         ]
         .into_iter()
         .map(|(part, key)| {
-            let backend = self
-                .read_app(cx, |app| {
-                    Some(app.file_browser_backend_for_endpoint(&selection.endpoint))
-                })
-                .unwrap_or_else(|| selection.endpoint.kind());
             let value = copied_paths(&selection, part, backend);
             ZzClawMenuItem::action(t!(key))
                 .icon("icons/copy.svg")

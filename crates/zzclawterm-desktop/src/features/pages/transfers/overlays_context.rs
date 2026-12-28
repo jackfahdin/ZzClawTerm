@@ -294,11 +294,12 @@ impl ZzClawTermApp {
         let is_tree_view = self.settings.summary().ui_file_explorer_view_mode
             == zzclawterm_core::TransferBrowserViewMode::Tree;
         let terminal_available = self.transfer_context_terminal_available();
+        let original_session = self.session.active_id_owned();
         let policy = transfer_entry_context_menu_policy(TransferEntryMenuCapabilities {
             is_directory: entry.is_directory(),
-            show_open_internal: self.show_transfer_open_internal_menu_entry(&entry),
-            show_open_external: self.show_transfer_open_external_menu_entry(&entry),
-            show_preview: self.show_transfer_preview_menu_entry(&entry),
+            local_internal_editor: (self.session.active_file_browser_backend()
+                != Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote))
+            .then(|| self.settings.summary().transfer_editor_type == "internal"),
             has_ai_actions: !ai_actions.is_empty(),
             has_send_targets: !send_targets.is_empty(),
             is_tree_view,
@@ -330,30 +331,65 @@ impl ZzClawTermApp {
         for node in transfer_visible_context_menu_nodes(policy, backend) {
             let item = match node {
                 Node::Separator => ZzClawMenuItem::separator(),
-                Node::Action(Action::Open) => ZzClawMenuItem::action(t!("fileExplorer.cmOpen"))
-                    .icon("icons/session/folder-open.svg")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.open_selected_transfer_default(window, cx);
-                    })),
-                Node::Action(Action::Preview) => {
-                    ZzClawMenuItem::action(t!("fileExplorer.cmPreview"))
-                        .icon("icons/eye.svg")
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.open_selected_transfer_preview(window, cx);
-                        }))
-                }
-                Node::Action(Action::OpenInternal) => {
-                    ZzClawMenuItem::action(t!("fileExplorer.cmOpenInternalEditor"))
-                        .icon("icons/net/edit.svg")
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.open_selected_transfer_editor(window, cx);
-                        }))
-                }
-                Node::Action(Action::OpenExternal) => {
-                    ZzClawMenuItem::action(t!("fileExplorer.cmOpenExternalEditor"))
-                        .icon("icons/net/edit.svg")
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.open_selected_transfer_external(window, cx);
+                Node::Action(
+                    action @ (Action::Open
+                    | Action::Edit
+                    | Action::Preview
+                    | Action::OpenSystem
+                    | Action::OpenInternal
+                    | Action::OpenExternal),
+                ) => {
+                    use crate::features::transfers::file_open::FileOpenMode;
+                    let (label, icon, mode) = match action {
+                        Action::Open => (
+                            t!("fileExplorer.cmOpen"),
+                            "icons/session/folder-open.svg",
+                            FileOpenMode::Default,
+                        ),
+                        Action::Edit => (
+                            t!("fileManager.editFile"),
+                            "icons/net/edit.svg",
+                            FileOpenMode::Edit,
+                        ),
+                        Action::Preview => (
+                            t!("fileExplorer.cmPreview"),
+                            "icons/eye.svg",
+                            FileOpenMode::Preview,
+                        ),
+                        Action::OpenSystem => (
+                            t!("fileExplorer.cmOpenSystem"),
+                            "icons/session/folder-open.svg",
+                            FileOpenMode::System,
+                        ),
+                        Action::OpenInternal => (
+                            t!("fileExplorer.cmOpenInternalEditor"),
+                            "icons/net/edit.svg",
+                            FileOpenMode::Edit,
+                        ),
+                        Action::OpenExternal => (
+                            t!("fileExplorer.cmOpenExternalEditor"),
+                            "icons/net/edit.svg",
+                            FileOpenMode::Default,
+                        ),
+                        _ => unreachable!(),
+                    };
+                    let session = original_session.clone();
+                    let file = entry.clone();
+                    ZzClawMenuItem::action(label)
+                        .icon(icon)
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            if this.session.active_id() != session.as_deref() {
+                                return;
+                            }
+                            if action == Action::OpenExternal {
+                                this.open_transfer_external_for_session(
+                                    file.clone(),
+                                    session.clone(),
+                                    cx,
+                                );
+                            } else {
+                                this.open_transfer_action(file.clone(), mode, window, cx);
+                            }
                         }))
                 }
                 Node::Action(Action::Refresh) => {

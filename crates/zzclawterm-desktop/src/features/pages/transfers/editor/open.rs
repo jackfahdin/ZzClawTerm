@@ -1,5 +1,8 @@
 use super::super::helpers::remote_file_name;
-use super::helpers::{RemoteFileTextKind, open_local_path_with_editor, remote_file_text_kind};
+use super::helpers::{
+    RemoteFileTextKind, open_local_path_with_editor, open_local_path_with_system_default,
+    remote_file_text_kind,
+};
 use super::workspace::{ExternalEditWorkspace, prepare_external_edit_workspace};
 use crate::features::ZzClawTermApp;
 use crate::features::shell::status::shell_status;
@@ -152,62 +155,6 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
-    pub(in crate::features) fn open_selected_transfer_default(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(entry) = self.selected_transfer_entry() else {
-            self.shell
-                .set_operation(shell_status!("fileExplorer.status.selectFile", Ready));
-            cx.notify();
-            return;
-        };
-        self.open_transfer_default(entry, window, cx);
-    }
-
-    pub(in crate::features) fn open_selected_transfer_editor(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(entry) = self.selected_transfer_entry() else {
-            self.shell
-                .set_operation(shell_status!("fileExplorer.status.selectFile", Ready));
-            cx.notify();
-            return;
-        };
-        self.open_transfer_editor(entry, window, cx);
-    }
-
-    pub(in crate::features) fn open_selected_transfer_external(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(entry) = self.selected_transfer_entry() else {
-            self.shell
-                .set_operation(shell_status!("fileExplorer.status.selectFile", Ready));
-            cx.notify();
-            return;
-        };
-        self.open_transfer_external(entry, window, cx);
-    }
-
-    pub(in crate::features) fn show_transfer_open_internal_menu_entry(
-        &self,
-        entry: &SftpFileEntry,
-    ) -> bool {
-        !entry.is_directory() && self.settings.summary().transfer_editor_type == "external"
-    }
-
-    pub(in crate::features) fn show_transfer_open_external_menu_entry(
-        &self,
-        entry: &SftpFileEntry,
-    ) -> bool {
-        !entry.is_directory() && self.settings.summary().transfer_editor_type == "internal"
-    }
-
     pub(in crate::features) fn transfer_entry_link_pending(
         &self,
         entry: &SftpFileEntry,
@@ -232,21 +179,12 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.settings.summary().transfer_editor_type == "internal" {
-            self.open_transfer_editor(entry, window, cx);
-        } else {
-            self.open_transfer_external(entry, window, cx);
-        }
-    }
-
-    pub(in crate::features) fn open_transfer_editor(
-        &mut self,
-        entry: SftpFileEntry,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let session_id = self.session.active_id_owned();
-        self.open_transfer_editor_for_session(entry, session_id, window, cx);
+        self.open_transfer_action(
+            entry,
+            crate::features::transfers::file_open::FileOpenMode::Default,
+            window,
+            cx,
+        );
     }
 
     pub(in crate::features) fn open_transfer_editor_for_session(
@@ -285,7 +223,7 @@ impl ZzClawTermApp {
         }
     }
 
-    fn focus_existing_transfer_editor(
+    pub(in crate::features) fn focus_existing_transfer_editor(
         &mut self,
         entry: &SftpFileEntry,
         session_id: Option<&str>,
@@ -415,24 +353,6 @@ impl ZzClawTermApp {
         self.open_transfer_editor_direct_for_session(state.entry, state.session_id, window, cx);
     }
 
-    pub(in crate::features) fn open_transfer_external(
-        &mut self,
-        entry: SftpFileEntry,
-        _window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if entry.is_directory() {
-            self.shell.set_operation(shell_status!(
-                "fileExplorer.status.externalDirectory",
-                Attention
-            ));
-            cx.notify();
-            return;
-        }
-        let session_id = self.session.active_id_owned();
-        self.open_transfer_external_for_session(entry, session_id, cx);
-    }
-
     pub(in crate::features) fn open_editor_document_external(
         &mut self,
         id: &str,
@@ -468,6 +388,26 @@ impl ZzClawTermApp {
         session_id: Option<String>,
         cx: &mut Context<Self>,
     ) {
+        let editor = self.settings.summary().transfer_default_editor.clone();
+        self.launch_transfer_file(entry, session_id, Some(editor), cx);
+    }
+
+    pub(in crate::features) fn open_transfer_system_for_session(
+        &mut self,
+        entry: SftpFileEntry,
+        session_id: Option<String>,
+        cx: &mut Context<Self>,
+    ) {
+        self.launch_transfer_file(entry, session_id, None, cx);
+    }
+
+    fn launch_transfer_file(
+        &mut self,
+        entry: SftpFileEntry,
+        session_id: Option<String>,
+        editor: Option<String>,
+        cx: &mut Context<Self>,
+    ) {
         if self.transfer_entry_link_pending(&entry, session_id.as_deref()) {
             return;
         }
@@ -480,7 +420,7 @@ impl ZzClawTermApp {
         };
         let remote_file_path = entry.remote_path();
         if let Some(local_path) = service.local_path(&remote_file_path) {
-            let default_editor = self.settings.summary().transfer_default_editor.clone();
+            let default_editor = editor.unwrap_or_default();
             let request = cx
                 .background_executor()
                 .spawn(async move { open_local_path_with_editor(&local_path, &default_editor) });
@@ -507,15 +447,31 @@ impl ZzClawTermApp {
             .detach();
             return;
         }
-        self.transfer.select_browser_path(entry.path.clone());
-        self.transfer.set_remote_path(entry.path.clone());
+        if service.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
+            && editor
+                .as_deref()
+                .is_some_and(|command| command.trim().is_empty())
+        {
+            self.file_open_error(
+                rust_i18n::t!("fileExplorer.externalEditorRequired").into_owned(),
+                cx,
+            );
+            return;
+        }
+        if session_id.as_deref() == self.session.active_id() {
+            self.transfer.select_browser_path(entry.path.clone());
+            self.transfer.set_remote_path(entry.path.clone());
+        }
         let remote_path = entry.path.clone();
         let file_name = if entry.name.trim().is_empty() {
             remote_file_name(&entry.path)
         } else {
             entry.name.clone()
         };
-        let default_editor = self.settings.summary().transfer_default_editor.clone();
+        if editor.is_none() && requires_explicit_download(&file_name) {
+            self.file_open_error(rust_i18n::t!("fileExplorer.downloadFirst").into_owned(), cx);
+            return;
+        }
         let transfer_options = self.sftp_transfer_options();
         let id = self.transfer.next_transfer_job_id("sftp-open-external");
         let control = SftpTransferControl::new();
@@ -584,6 +540,25 @@ impl ZzClawTermApp {
                             .map_err(|error| error.to_string())
                     },
                     |local_path| {
+                        let Some(default_editor) = editor else {
+                            // A system handler receives a private copy. Do not create a baseline,
+                            // upload target or watcher even if automatic upload is enabled.
+                            if local_path
+                                .file_name()
+                                .and_then(|name| name.to_str())
+                                .is_none_or(requires_explicit_download)
+                            {
+                                return Err(
+                                    rust_i18n::t!("fileExplorer.downloadFirst").into_owned()
+                                );
+                            }
+                            open_local_path_with_system_default(local_path, true).map_err(
+                                |_| rust_i18n::t!("fileExplorer.openSystemFailed").into_owned(),
+                            )?;
+                            return Ok(TransferJobOutput::SystemOpened {
+                                local_path: local_path.to_owned(),
+                            });
+                        };
                         let baseline = zzclawterm_files::local_revision::read_local_file_version(
                             local_path,
                             || control.is_cancelled(),
@@ -619,6 +594,46 @@ impl ZzClawTermApp {
     }
 }
 
+// A desktop "open" operation may execute programs and shell shortcuts.
+// These remote files should remain downloads, even when the extension is mixed case.
+fn requires_explicit_download(name: &str) -> bool {
+    let name = name.trim_end_matches([' ', '.']);
+    let ext = name
+        .rsplit_once('.')
+        .map(|(_, ext)| ext)
+        .unwrap_or_default();
+    matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "exe"
+            | "com"
+            | "bat"
+            | "cmd"
+            | "msi"
+            | "msp"
+            | "scr"
+            | "pif"
+            | "hta"
+            | "lnk"
+            | "url"
+            | "scf"
+            | "cpl"
+            | "reg"
+            | "ps1"
+            | "vbs"
+            | "vbe"
+            | "js"
+            | "jse"
+            | "wsf"
+            | "wsh"
+            | "desktop"
+            | "app"
+            | "command"
+            | "workflow"
+            | "jar"
+            | "appimage"
+    )
+}
+
 // Keep the directory protection alive through both I/O stages. Only preparation owns
 // root selection; a download or launch error must never repeat that selection.
 fn run_external_open<T>(
@@ -644,6 +659,21 @@ fn run_external_open<T>(
 #[cfg(test)]
 mod tests {
     use super::run_external_open;
+
+    #[test]
+    fn system_open_keeps_programs_and_shortcuts_as_downloads() {
+        for file in [
+            "setup.ExE",
+            "photo.png.LNK. ",
+            "document.desktop",
+            "open.command",
+        ] {
+            assert!(super::requires_explicit_download(file));
+        }
+        for file in ["readme.pdf", "theme.zip", "archive.exe.txt"] {
+            assert!(!super::requires_explicit_download(file));
+        }
+    }
     use crate::features::pages::transfers::editor::workspace::{
         ExternalEditTestCleanup, prepare_external_edit_workspace,
     };
