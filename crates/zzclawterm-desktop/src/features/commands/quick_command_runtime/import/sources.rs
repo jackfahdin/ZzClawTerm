@@ -2,8 +2,8 @@
 use crate::models::QuickCommandImportPathPromptKind;
 use std::io::Read;
 use zzclawterm_core::quick_command_import::{
-    ImportConfig, decode_text, ensure_quick_command_import_size, parse_windterm_quickbar,
-    parse_xshell_quick_buttons_content, parse_zzclawterm_import,
+    ImportConfig, MAX_QUICK_COMMAND_IMPORT_BYTES, decode_text, ensure_quick_command_import_size,
+    parse_windterm_quickbar, parse_xshell_quick_buttons_content, parse_zzclawterm_import,
 };
 
 pub(super) fn parse_quick_commands_from_path(
@@ -38,7 +38,7 @@ pub(super) fn parse_xshell_xts_quick_buttons(
         zip::ZipArchive::new(file).map_err(|error| format!("Invalid ZIP/XTS file: {error}"))?;
 
     for index in 0..archive.len() {
-        let mut entry = archive
+        let entry = archive
             .by_index(index)
             .map_err(|error| format!("ZIP entry error: {error}"))?;
         let entry_path = decode_text(entry.name_raw()).replace('\\', "/");
@@ -51,10 +51,7 @@ pub(super) fn parse_xshell_xts_quick_buttons(
         }
 
         ensure_quick_command_import_size(entry.size(), &entry_path)?;
-        let mut raw = Vec::new();
-        entry
-            .read_to_end(&mut raw)
-            .map_err(|error| format!("Failed to read {entry_path}: {error}"))?;
+        let raw = read_import_payload(entry, &entry_path)?;
         return Ok(parse_xshell_quick_buttons_content(&decode_text(&raw)));
     }
 
@@ -62,7 +59,29 @@ pub(super) fn parse_xshell_xts_quick_buttons(
 }
 
 fn read_quick_command_import_text(path: &std::path::Path) -> Result<String, String> {
-    let metadata = std::fs::metadata(path).map_err(|error| error.to_string())?;
-    ensure_quick_command_import_size(metadata.len(), "import file")?;
-    std::fs::read_to_string(path).map_err(|error| error.to_string())
+    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    String::from_utf8(read_import_payload(file, "import file")?).map_err(|error| error.to_string())
+}
+
+fn read_import_payload(reader: impl Read, label: &str) -> Result<Vec<u8>, String> {
+    let mut raw = Vec::new();
+    reader
+        .take(MAX_QUICK_COMMAND_IMPORT_BYTES + 1)
+        .read_to_end(&mut raw)
+        .map_err(|error| format!("Failed to read {label}: {error}"))?;
+    ensure_quick_command_import_size(raw.len() as u64, label)?;
+    Ok(raw)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MAX_QUICK_COMMAND_IMPORT_BYTES, read_import_payload};
+
+    #[test]
+    fn oversized_stream_is_rejected_without_consuming_the_rest() {
+        let mut source =
+            std::io::Cursor::new(vec![0; MAX_QUICK_COMMAND_IMPORT_BYTES as usize + 20]);
+        assert!(read_import_payload(&mut source, "commands").is_err());
+        assert_eq!(source.position(), MAX_QUICK_COMMAND_IMPORT_BYTES + 1);
+    }
 }
