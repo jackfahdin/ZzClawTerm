@@ -11,7 +11,7 @@ use futures::{
 
 use crate::recording::{
     RecordingCapturePolicy, RecordingCompletion, RecordingContext, RecordingManager, RecordingMode,
-    RecordingProfile, RecordingStatus,
+    RecordingProfile, RecordingStatus, TranscriptExport,
 };
 use std::collections::HashMap;
 use std::pin::Pin;
@@ -841,6 +841,43 @@ impl StatusPublisher {
     }
 }
 
+struct ExportWorker {
+    sender: mpsc::SyncSender<(TranscriptExport, ReplySender)>,
+    thread: thread::JoinHandle<()>,
+}
+
+impl ExportWorker {
+    fn start() -> std::io::Result<Self> {
+        // Each job owns an immutable history snapshot. Keep at most two
+        // waiting behind the active export, never block terminal ingestion.
+        let (sender, receiver) = mpsc::sync_channel::<(TranscriptExport, ReplySender)>(2);
+        let thread = thread::Builder::new()
+            .name("zzclawterm-recording-export".into())
+            .spawn(move || {
+                while let Ok((export, reply)) = receiver.recv() {
+                    reply.send(export.write().map_err(|error| error.to_string()));
+                }
+            })?;
+        Ok(Self { sender, thread })
+    }
+
+    fn submit(&self, export: TranscriptExport, reply: ReplySender) {
+        let Err(error) = self.sender.try_send((export, reply)) else {
+            return;
+        };
+        let (export, reply) = match error {
+            mpsc::TrySendError::Full(job) | mpsc::TrySendError::Disconnected(job) => job,
+        };
+        drop(export);
+        reply.send(Err("recording export queue is full or stopped".into()));
+    }
+
+    fn finish(self) {
+        drop(self.sender);
+        let _ = self.thread.join();
+    }
+}
+
 fn run_recording_writer(
     memory_limit_bytes: usize,
     receiver: mpsc::Receiver<RecordingWriteCommand>,
@@ -856,6 +893,7 @@ fn run_recording_writer(
         mailbox: statuses,
         sent: HashMap::new(),
     };
+    let mut exports = None;
     let mut last_flush = Instant::now();
     let mut last_status = Instant::now();
     loop {
@@ -995,12 +1033,20 @@ fn run_recording_writer(
             } => {
                 manager.set_memory_limit(memory_limit_bytes);
                 let id = current_recording_id(&session_id, &rekeyed).unwrap_or(&session_id);
-                let result = if unique {
-                    manager.save_transcript_unique(id, &path, include_io_labels, include_timestamps)
-                } else {
-                    manager.save_transcript(id, &path, include_io_labels, include_timestamps)
-                };
-                reply_tx.send(result.map_err(|error| error.to_string()));
+                let export = manager.prepare_transcript_export(
+                    id,
+                    &path,
+                    include_io_labels,
+                    include_timestamps,
+                    unique,
+                );
+                match export {
+                    Ok(export) => match exports.get_or_insert_with(ExportWorker::start) {
+                        Ok(worker) => worker.submit(export, reply_tx),
+                        Err(error) => reply_tx.send(Err(error.to_string())),
+                    },
+                    Err(error) => reply_tx.send(Err(error.to_string())),
+                }
             }
             RecordingWriteCommand::WriteOutput { session_id, text } => {
                 if let Some(id) = current_recording_id(&session_id, &rekeyed) {
@@ -1120,6 +1166,9 @@ fn run_recording_writer(
             }
         }
     }
+    if let Some(Ok(worker)) = exports {
+        worker.finish();
+    }
     manager
         .finish_all()
         .into_iter()
@@ -1167,6 +1216,57 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::time::{SystemTime, UNIX_EPOCH};
     use time::OffsetDateTime;
+
+    #[test]
+    fn waiting_for_an_export_reply_does_not_block_recording_or_change_the_snapshot() {
+        use super::{RecordingWriteCommand, ReplySender};
+        use std::sync::mpsc;
+        use std::time::Duration;
+
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-export-order");
+        let path = dir.join("export.log");
+        let mut pipeline = RecordingWritePipeline::spawn(4096);
+        let writer = pipeline.writer();
+        let (reply, result) = mpsc::sync_channel(0);
+        writer.write_output("audit", "before\n");
+        writer
+            .command_tx
+            .send(RecordingWriteCommand::SaveTranscript {
+                session_id: "audit".into(),
+                path: path.to_string_lossy().into_owned(),
+                include_io_labels: false,
+                include_timestamps: false,
+                memory_limit_bytes: 4096,
+                unique: false,
+                reply_tx: ReplySender::Blocking(reply),
+            })
+            .unwrap();
+        writer.write_output("audit", "after\n");
+        let (ack_tx, ack) = mpsc::sync_channel(1);
+        writer
+            .command_tx
+            .send(RecordingWriteCommand::Flush { ack_tx })
+            .unwrap();
+        ack.recv_timeout(Duration::from_secs(5))
+            .expect("writer can still flush");
+        result
+            .recv_timeout(Duration::from_secs(5))
+            .unwrap()
+            .unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "before\n");
+        writer
+            .save_transcript(
+                "audit".into(),
+                path.to_string_lossy().into_owned(),
+                false,
+                false,
+                4096,
+            )
+            .unwrap();
+        pipeline.shutdown();
+        assert_eq!(fs::read_to_string(path).unwrap(), "before\nafter\n");
+    }
 
     #[test]
     fn recording_pipeline_preserves_write_order_before_flush() {
