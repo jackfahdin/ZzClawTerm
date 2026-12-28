@@ -115,6 +115,24 @@ impl FileManagerWorkspace {
         window.focus(&focus, cx);
     }
 
+    /// A late session focus request can land on the list after opening the
+    /// path input. Only take it back from our own pane or workspace, never
+    /// from a dialog, search input, or another pane.
+    pub(super) fn restore_path_focus(&self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.active_pane().path_editing
+            && (self.focus.is_focused(window) || self.active_pane().focus.is_focused(window))
+        {
+            let handle = self
+                .inputs(self.active)
+                .path
+                .read(cx)
+                .component_focus_handle(cx);
+            window.focus(&handle, cx);
+            return true;
+        }
+        false
+    }
+
     pub(super) fn begin_path_edit(
         &mut self,
         pane: PaneId,
@@ -126,7 +144,12 @@ impl FileManagerWorkspace {
         self.active = pane;
         let anchor = self.pane(pane).path.clone();
         self.pane_mut(pane).completion.begin(anchor);
-        let path = self.pane(pane).path.display_path.clone();
+        let state = self.pane(pane);
+        let path = if state.path.display_path.is_empty() {
+            state.home_dir.clone()
+        } else {
+            state.path.display_path.clone()
+        };
         self.pane_mut(pane).path_menu = None;
         self.pane_mut(pane).path_editing = true;
         if self.pane(pane).home_dir.is_empty() {
@@ -196,6 +219,17 @@ impl FileManagerWorkspace {
 
     pub(super) fn focus_pane(&mut self, pane: PaneId, window: &mut Window, cx: &mut Context<Self>) {
         self.active = pane;
+        if self.pane(pane).path_editing {
+            self.pane_mut(pane).path_editing = false;
+            self.pane_mut(pane).completion.reset();
+            if self.pane(pane).last_successful_path.is_none() {
+                let id = self.id.clone();
+                let app = self.app.clone();
+                cx.defer(move |cx| {
+                    let _ = app.update(cx, |app, cx| app.retry_initial_sftp_listing(&id, pane, cx));
+                });
+            }
+        }
         window.focus(&self.pane(pane).focus, cx);
         cx.notify();
     }

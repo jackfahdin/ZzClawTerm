@@ -93,6 +93,49 @@ fn mouse_path_selection_survives_a_late_workspace_focus_request(cx: &mut TestApp
 }
 
 #[gpui::test]
+fn breadcrumb_press_and_late_list_focus_keep_typing_in_the_path(cx: &mut TestAppContext) {
+    let root = TestTempDir::new("zzclawterm-path-press");
+    let (_app, workspace, cx) = fixture(cx, &root);
+    for (pane, selector) in [
+        (PaneId::Left, "fm-left-path-display"),
+        (PaneId::Right, "fm-right-path-display"),
+    ] {
+        let row = cx.debug_bounds(selector).unwrap();
+        let point = gpui::point(row.origin.x + row.size.width - px(2.), row.center().y);
+        cx.simulate_mouse_down(point, MouseButton::Left, Default::default());
+        draw_file_manager(cx);
+        let input = cx.read(|cx| {
+            let state = workspace.read(cx);
+            assert!(state.pane(pane).path_editing);
+            assert_eq!(state.active, pane);
+            state.inputs(pane).path.clone()
+        });
+        cx.simulate_mouse_up(point, MouseButton::Left, Default::default());
+        draw_file_manager(cx);
+        cx.update(|window, cx| {
+            let view = workspace.read(cx);
+            let focus = if pane == PaneId::Left {
+                view.focus.clone()
+            } else {
+                view.pane(pane).focus.clone()
+            };
+            window.focus(&focus, cx);
+        });
+        draw_file_manager(cx);
+        cx.simulate_keystrokes("z");
+        draw_file_manager(cx);
+        cx.update(|window, cx| {
+            assert!(input.read(cx).component_focus_handle(cx).is_focused(window));
+            assert_eq!(input.read(cx).value(cx).as_str(), "z");
+            assert!(!workspace.read(cx).pane(pane).search_expanded);
+            workspace.update(cx, |view, cx| view.focus_pane(pane, window, cx));
+        });
+        draw_file_manager(cx);
+        cx.read(|cx| assert!(!workspace.read(cx).pane(pane).path_editing));
+    }
+}
+
+#[gpui::test]
 fn reactivating_workspace_restores_the_path_draft_and_selection(cx: &mut TestAppContext) {
     let root = TestTempDir::new("zzclawterm-path-restore-focus");
     let (_app, workspace, cx) = fixture(cx, &root);

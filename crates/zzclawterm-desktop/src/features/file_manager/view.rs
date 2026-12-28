@@ -239,6 +239,8 @@ impl Render for FileManagerWorkspace {
         if self.focus_pending {
             self.focus_pending = false;
             self.restore_focus(window, cx);
+        } else {
+            self.restore_path_focus(window, cx);
         }
         let Some(app) = self.app.upgrade() else {
             return div().into_any_element();

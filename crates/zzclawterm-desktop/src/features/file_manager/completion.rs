@@ -59,8 +59,6 @@ impl FileManagerWorkspace {
         cx: &mut Context<Self>,
     ) {
         if !self.pane_mut(pane).completion.hide() {
-            self.pane_mut(pane).path_editing = false;
-            self.pane_mut(pane).completion.reset();
             self.focus_pane(pane, window, cx);
         }
         cx.notify();

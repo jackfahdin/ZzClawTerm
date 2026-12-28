@@ -151,7 +151,8 @@ impl FileManagerWorkspace {
             cx.stop_propagation();
             return;
         }
-        if focused_input.is_some() {
+        let refocused_path = focused_input.is_none() && self.restore_path_focus(window, cx);
+        if focused_input.is_some() || refocused_path {
             if key == "escape" && self.active_pane().path_editing {
                 self.escape_path_completion(self.active, window, cx);
                 cx.stop_propagation();
@@ -164,6 +165,8 @@ impl FileManagerWorkspace {
                 // right after Ctrl+F. Without this the key is swallowed
                 // here and F2 silently does nothing.
                 self.open_name_dialog(self.active, FileManagerNameKind::Rename, window, cx);
+                cx.stop_propagation();
+            } else if refocused_path {
                 cx.stop_propagation();
             }
             return;
@@ -320,7 +323,6 @@ impl FileManagerWorkspace {
         cx: &mut Context<Self>,
     ) {
         self.focus_pane(pane, window, cx);
-        self.pane_mut(pane).path_editing = false;
         self.pane_mut(pane).path_menu = None;
         let endpoint = self.pane(pane).endpoint.clone();
         let id = self.id.clone();
