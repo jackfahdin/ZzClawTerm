@@ -1,6 +1,8 @@
+use std::collections::HashMap;
 use std::fmt;
 use std::future::Future;
 use std::marker::PhantomData;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -47,7 +49,7 @@ impl fmt::Debug for StoreConfig {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StoreDomain {
     Bootstrap,
     Settings,
@@ -329,7 +331,7 @@ impl<T> Future for StoreTask<T> {
 enum BarrierEffect {
     Ignore,
     Success,
-    Failure(StoreOperationError),
+    Failure(&'static str),
 }
 
 impl BarrierEffect {
@@ -337,7 +339,7 @@ impl BarrierEffect {
         if !records_failures {
             Self::Ignore
         } else if let Err(error) = outcome {
-            Self::Failure(error.clone())
+            Self::Failure(error.category())
         } else {
             Self::Success
         }
@@ -364,6 +366,67 @@ enum WorkerMessage {
         requested_at: Instant,
         waiter: MaintenanceWaiter,
     },
+}
+
+fn run_storage_operation<T>(
+    operation: impl FnOnce() -> Result<T, StorageError>,
+) -> Result<T, StoreOperationError> {
+    catch_unwind(AssertUnwindSafe(|| {
+        operation().map_err(StoreOperationError::from)
+    }))
+    .unwrap_or_else(|_| {
+        Err(StoreOperationError::unavailable(
+            "storage operation panicked",
+        ))
+    })
+}
+
+// A receiver can run its waker or discard a response on the worker thread.
+// Neither must change the result of a write or interrupt subsequent requests.
+fn deliver_response(send: impl FnOnce()) {
+    let _ = catch_unwind(AssertUnwindSafe(send));
+}
+
+impl WorkerMessage {
+    fn execute<R: StoreRequest>(
+        request_id: RequestId,
+        generation: u64,
+        request: R,
+        mutation_generation: Arc<AtomicU64>,
+        mutations: futures_mpsc::UnboundedSender<StoreMutationEvent>,
+        respond: impl FnOnce(StoreEvent<R::Response>) + Send + 'static,
+    ) -> Self {
+        let domain = request.domain();
+        let sync = request.changes_sync_payload();
+        let track_failure = request.records_failures();
+        let job: WorkerJob = Box::new(move |store| {
+            let outcome = match store {
+                Ok(store) => run_storage_operation(|| request.execute(store)),
+                Err(error) => Err(error.clone()),
+            };
+            let effect = BarrierEffect::from_outcome(track_failure, &outcome);
+            if sync && outcome.is_ok() {
+                let revision = mutation_generation.fetch_add(1, Ordering::AcqRel) + 1;
+                deliver_response(|| {
+                    let _ = mutations.unbounded_send(StoreMutationEvent {
+                        request_id,
+                        domain,
+                        generation: revision,
+                    });
+                });
+            }
+            deliver_response(|| {
+                respond(StoreEvent {
+                    request_id,
+                    domain,
+                    generation,
+                    outcome,
+                })
+            });
+            effect
+        });
+        Self::Execute { domain, job }
+    }
 }
 
 #[derive(Clone)]
@@ -407,37 +470,18 @@ impl StoreUiClient {
             return Err(StoreSubmitError::ShuttingDown);
         }
         let request_id = self.next_request_id.fetch_add(1, Ordering::Relaxed);
-        let domain = request.domain();
-        let changes_sync_payload = request.changes_sync_payload();
-        let records_failures = request.records_failures();
-        let sync_mutation_generation = self.sync_mutation_generation.clone();
-        let mutation_sender = self.mutation_sender.clone();
         let (sender, receiver) = oneshot::channel();
-        let job = Box::new(
-            move |store: Result<&mut ConnectionStore, &StoreOperationError>| {
-                let outcome = match store {
-                    Ok(store) => request.execute(store).map_err(StoreOperationError::from),
-                    Err(error) => Err(error.clone()),
-                };
-                let failure = BarrierEffect::from_outcome(records_failures, &outcome);
-                if changes_sync_payload && outcome.is_ok() {
-                    let generation = sync_mutation_generation.fetch_add(1, Ordering::AcqRel) + 1;
-                    let _ = mutation_sender.unbounded_send(StoreMutationEvent {
-                        request_id,
-                        domain,
-                        generation,
-                    });
-                }
-                let _ = sender.send(StoreEvent {
-                    request_id,
-                    domain,
-                    generation,
-                    outcome,
-                });
-                failure
+        let message = WorkerMessage::execute(
+            request_id,
+            generation,
+            request,
+            self.sync_mutation_generation.clone(),
+            self.mutation_sender.clone(),
+            move |event| {
+                let _ = sender.send(event);
             },
         );
-        match self.sender.try_send(WorkerMessage::Execute { domain, job }) {
+        match self.sender.try_send(message) {
             Ok(()) => Ok(StoreTask {
                 request_id,
                 receiver,
@@ -544,34 +588,15 @@ impl StoreBlockingClient {
         allow_shutdown: bool,
     ) -> Result<StoreEvent<R::Response>, StoreSubmitError> {
         let request_id = self.next_request_id.fetch_add(1, Ordering::Relaxed);
-        let domain = request.domain();
-        let changes_sync_payload = request.changes_sync_payload();
-        let records_failures = request.records_failures();
-        let sync_mutation_generation = self.sync_mutation_generation.clone();
-        let mutation_sender = self.mutation_sender.clone();
         let (sender, receiver) = mpsc::sync_channel(1);
-        let job = Box::new(
-            move |store: Result<&mut ConnectionStore, &StoreOperationError>| {
-                let outcome = match store {
-                    Ok(store) => request.execute(store).map_err(StoreOperationError::from),
-                    Err(error) => Err(error.clone()),
-                };
-                let failure = BarrierEffect::from_outcome(records_failures, &outcome);
-                if changes_sync_payload && outcome.is_ok() {
-                    let generation = sync_mutation_generation.fetch_add(1, Ordering::AcqRel) + 1;
-                    let _ = mutation_sender.unbounded_send(StoreMutationEvent {
-                        request_id,
-                        domain,
-                        generation,
-                    });
-                }
-                let _ = sender.send(StoreEvent {
-                    request_id,
-                    domain,
-                    generation,
-                    outcome,
-                });
-                failure
+        let message = WorkerMessage::execute(
+            request_id,
+            generation,
+            request,
+            self.sync_mutation_generation.clone(),
+            self.mutation_sender.clone(),
+            move |event| {
+                let _ = sender.send(event);
             },
         );
         {
@@ -583,7 +608,7 @@ impl StoreBlockingClient {
                 return Err(StoreSubmitError::ShuttingDown);
             }
             self.sender
-                .send(WorkerMessage::Execute { domain, job })
+                .send(message)
                 .map_err(|_| StoreSubmitError::Disconnected)?;
         }
         receiver.recv().map_err(|_| StoreSubmitError::Disconnected)
@@ -977,7 +1002,7 @@ fn store_worker(
         );
         database.credential_generation = credential_generation;
     }
-    let mut barrier_failures = Vec::new();
+    let mut barrier_failures = BarrierFailures::new();
     let mut maintenance = MaintenanceSchedule::new(Instant::now());
     let mut waiters = Vec::new();
     let mut maintenance_result = None;
@@ -1007,9 +1032,9 @@ fn store_worker(
                         Err(mpsc::TryRecvError::Empty) => {
                             maintenance.finish();
                             let outcome = match store.as_mut() {
-                                Ok(database) => database
-                                    .maintain_local_storage()
-                                    .map_err(StoreOperationError::from),
+                                Ok(database) => {
+                                    run_storage_operation(|| database.maintain_local_storage())
+                                }
                                 Err(error) => Err(error.clone()),
                             };
                             complete_maintenance_waiters(&mut waiters, &outcome);
@@ -1073,7 +1098,10 @@ fn store_worker(
                     BarrierEffect::Success => {
                         clear_resolved_barrier_failures(&mut barrier_failures, domain)
                     }
-                    BarrierEffect::Failure(error) => barrier_failures.push((domain, error)),
+                    BarrierEffect::Failure(category) => {
+                        let count = barrier_failures.entry((domain, category)).or_default();
+                        *count = count.saturating_add(1);
+                    }
                 }
             }
         }
@@ -1090,11 +1118,13 @@ fn send_maintenance_result(
     waiter: MaintenanceWaiter,
     outcome: &Result<LocalStorageMaintenanceResult, StoreOperationError>,
 ) {
-    let _ = waiter.sender.send(StoreEvent {
-        request_id: waiter.request_id,
-        domain: StoreDomain::CloudSync,
-        generation: 0,
-        outcome: outcome.clone(),
+    deliver_response(|| {
+        let _ = waiter.sender.send(StoreEvent {
+            request_id: waiter.request_id,
+            domain: StoreDomain::CloudSync,
+            generation: 0,
+            outcome: outcome.clone(),
+        });
     });
 }
 
@@ -1107,11 +1137,11 @@ fn complete_maintenance_waiters(
     }
 }
 
-fn clear_resolved_barrier_failures(
-    failures: &mut Vec<(StoreDomain, StoreOperationError)>,
-    successful_domain: StoreDomain,
-) {
-    failures.retain(|(failed_domain, _)| {
+// Retain counts, never user-facing details, even if the same write fails indefinitely.
+type BarrierFailures = HashMap<(StoreDomain, &'static str), usize>;
+
+fn clear_resolved_barrier_failures(failures: &mut BarrierFailures, successful_domain: StoreDomain) {
+    failures.retain(|(failed_domain, _), _| {
         if *failed_domain == successful_domain {
             return false;
         }
@@ -1128,24 +1158,25 @@ fn clear_resolved_barrier_failures(
     });
 }
 
-fn aggregate_barrier_failures(
-    failures: &[(StoreDomain, StoreOperationError)],
-) -> Option<StoreOperationError> {
+fn aggregate_barrier_failures(failures: &BarrierFailures) -> Option<StoreOperationError> {
     if failures.is_empty() {
         return None;
     }
     let mut categories = failures
-        .iter()
-        .map(|(domain, error)| format!("{domain:?}:{}", error.category()))
+        .keys()
+        .map(|(domain, category)| format!("{domain:?}:{category}"))
         .collect::<Vec<_>>();
     categories.sort();
-    categories.dedup();
+    let count = failures
+        .values()
+        .copied()
+        .fold(0usize, usize::saturating_add);
     Some(StoreOperationError {
         category: "barrier",
         local_replica_payload_limit: None,
         message: format!(
             "{} storage request(s) failed before the flush barrier ({})",
-            failures.len(),
+            count,
             categories.join(", ")
         ),
     })
@@ -2045,6 +2076,72 @@ mod tests {
 
         drop(runtime);
         std::fs::remove_dir_all(config_dir).ok();
+    }
+
+    #[test]
+    fn failed_writes_survive_worker_panics_until_the_same_domain_is_saved() {
+        let dir = temp_dir("retry-panics");
+        let store = crate::ConnectionStore::open(dir.path()).unwrap();
+        let runtime = StoreRuntime::spawn_opened(store).unwrap();
+        let client = runtime.blocking_client();
+        let mut events = runtime.take_sync_mutation_events().unwrap();
+        for id in 1..=4 {
+            let write = super::store_mutation(StoreDomain::Settings, |_| -> Result<(), _> {
+                panic!("private fixture")
+            });
+            let result = if id % 2 == 0 {
+                futures::executor::block_on(runtime.ui_client().try_submit(id, write).unwrap())
+            } else {
+                client.request(id, write).unwrap()
+            };
+            assert_eq!(result.generation, id);
+            let error = result.outcome.unwrap_err();
+            assert_eq!(error.category(), "unavailable");
+            assert!(!error.user_message().contains("private fixture"));
+        }
+        assert_eq!(client.sync_mutation_generation(), 0);
+        assert!(events.next().now_or_never().is_none());
+        client.request_fn(StoreDomain::Notes, |_| Ok(())).unwrap();
+        let failure = client
+            .request(0, FlushBarrier)
+            .unwrap()
+            .outcome
+            .unwrap_err();
+        assert_eq!(
+            failure.user_message(),
+            "4 storage request(s) failed before the flush barrier (Settings:unavailable)"
+        );
+        client
+            .request_mutation_fn(StoreDomain::Settings, |_| Ok(()))
+            .unwrap();
+        client.request(0, FlushBarrier).unwrap().outcome.unwrap();
+        assert_eq!(
+            futures::executor::block_on(events.next())
+                .unwrap()
+                .generation,
+            1
+        );
+    }
+
+    #[test]
+    fn exclusive_and_barrier_panics_do_not_poison_later_flushes() {
+        let dir = temp_dir("maintenance-panics");
+        let store = crate::ConnectionStore::open(dir.path()).unwrap();
+        let runtime = StoreRuntime::spawn_opened(store).unwrap();
+        let client = runtime.blocking_client();
+        let maintenance = client
+            .request_exclusive_fn(StoreDomain::CloudSync, |_| -> Result<(), _> {
+                panic!("exclusive")
+            })
+            .unwrap_err();
+        let barrier = client
+            .request_fn(StoreDomain::Barrier, |_| -> Result<(), _> {
+                panic!("barrier")
+            })
+            .unwrap_err();
+        assert_eq!(maintenance.category(), "unavailable");
+        assert_eq!(barrier.category(), "unavailable");
+        client.request(0, FlushBarrier).unwrap().outcome.unwrap();
     }
 
     #[test]
