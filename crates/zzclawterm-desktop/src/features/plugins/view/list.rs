@@ -645,7 +645,13 @@ impl PluginPanel {
                     })),
             );
         }
-        if let Some((succeeded, failed)) = process.batch_summary {
+        if let Some((succeeded, failed)) = process.batch_summary
+            && (failed > 0
+                || process
+                    .jobs
+                    .get("\0global")
+                    .is_some_and(|job| matches!(job.action, ManagementAction::UpdateAll)))
+        {
             list = list.child(
                 div()
                     .text_xs()

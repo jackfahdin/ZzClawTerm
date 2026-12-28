@@ -1,4 +1,5 @@
-use gpui::{Context, Task};
+use futures::{StreamExt, stream::FuturesUnordered};
+use gpui::{AsyncApp, Context, Task, WeakEntity};
 use std::sync::Arc;
 use zzclawterm_core::plugins::management::PluginKey;
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
@@ -60,6 +61,53 @@ async fn execute(service: &Arc<PluginService>, action: ManagementAction) -> Plug
     }
 }
 
+#[derive(Default)]
+struct BatchResults {
+    succeeded: usize,
+    failed: usize,
+    last_error: Option<PluginError>,
+}
+
+impl BatchResults {
+    fn record(
+        &mut self,
+        process: &WeakEntity<PluginProcess>,
+        cx: &mut AsyncApp,
+        batch: bool,
+        action: ManagementAction,
+        result: PluginResult<()>,
+    ) {
+        let error = match result {
+            Ok(()) => {
+                self.succeeded += 1;
+                None
+            }
+            Err(error) if error.code == ErrorCode::Cancelled => None,
+            Err(error) => {
+                self.failed += 1;
+                self.last_error = Some(error.clone());
+                Some(error)
+            }
+        };
+        let _ = process.update(cx, |this, cx| {
+            this.refresh();
+            let key = action.key();
+            // RefreshStore shares the batch key; replacing it drops the running task.
+            if batch && key != "\0global" {
+                this.jobs.insert(
+                    key,
+                    ManagementJob {
+                        action,
+                        task: None,
+                        error,
+                    },
+                );
+            }
+            cx.notify();
+        });
+    }
+}
+
 impl PluginProcess {
     pub(super) fn job_busy(&self, id: &str) -> bool {
         self.jobs.get(id).is_some_and(|job| job.task.is_some())
@@ -74,11 +122,12 @@ impl PluginProcess {
             return;
         };
         let update_all = matches!(action, ManagementAction::UpdateAll);
+        let refresh = matches!(action, ManagementAction::Refresh);
         let batch = matches!(
             action,
             ManagementAction::Refresh | ManagementAction::UpdateAll
         );
-        // A batch owns the store worker until its sequential operations finish.
+        // A batch owns the global job until every operation finishes.
         if batch && self.jobs.values().any(|job| job.task.is_some()) {
             return;
         }
@@ -120,68 +169,66 @@ impl PluginProcess {
             };
             #[cfg(test)]
             let actions = batch_fixture.unwrap_or(actions);
-            let mut succeeded = 0;
-            let mut failed = 0;
-            let mut last_error = None;
-            for action in actions {
-                let item_key = action.key();
-                if update_all
-                    && !this
-                        .update(cx, |this, _| {
-                            this.refresh();
-                            super::projection::entries(this).iter().any(|entry| {
-                                entry.key.id() == item_key
-                                    && entry.installed
-                                    && entry.update_available
-                                    && entry.compatible
-                                    && !entry.pending_uninstall
-                                    && !entry.busy
-                            })
-                        })
-                        .unwrap_or(false)
-                {
-                    continue;
-                }
-                if batch && item_key != "\0global" {
-                    let _ = this.update(cx, |this, _| {
-                        this.jobs.remove(&item_key);
+            let mut results = BatchResults::default();
+            if refresh {
+                // Only the store and the fixed set of supported native components
+                // are probed. Show each result as soon as its worker responds.
+                let mut checks = FuturesUnordered::new();
+                let service = &service;
+                for action in actions {
+                    let key = action.key();
+                    if key != "\0global" {
+                        let _ = this.update(cx, |this, _| {
+                            this.jobs.remove(&key);
+                        });
+                    }
+                    checks.push(async move {
+                        let result = execute(service, action.clone()).await;
+                        (action, result)
                     });
                 }
-                let result = execute(&service, action.clone()).await;
-                match &result {
-                    Ok(()) => succeeded += 1,
-                    Err(error) if error.code != ErrorCode::Cancelled => {
-                        failed += 1;
-                        last_error = Some(error.clone());
-                    }
-                    Err(_) => {}
+                while let Some((action, result)) = checks.next().await {
+                    results.record(&this, cx, true, action, result);
                 }
-                let _ = this.update(cx, |this, cx| {
-                    this.refresh();
-                    if batch && item_key != "\0global" {
-                        this.jobs.insert(
-                            item_key,
-                            ManagementJob {
-                                action,
-                                task: None,
-                                error: result
-                                    .err()
-                                    .filter(|error| error.code != ErrorCode::Cancelled),
-                            },
-                        );
+            } else {
+                // An installation changes the snapshot used to admit the next one.
+                for action in actions {
+                    let item_key = action.key();
+                    if update_all
+                        && !this
+                            .update(cx, |this, _| {
+                                this.refresh();
+                                super::projection::entries(this).iter().any(|entry| {
+                                    entry.key.id() == item_key
+                                        && entry.installed
+                                        && entry.update_available
+                                        && entry.compatible
+                                        && !entry.pending_uninstall
+                                        && !entry.busy
+                                })
+                            })
+                            .unwrap_or(false)
+                    {
+                        continue;
                     }
-                    cx.notify();
-                });
+                    if batch && item_key != "\0global" {
+                        let _ = this.update(cx, |this, _| {
+                            this.jobs.remove(&item_key);
+                        });
+                    }
+                    let result = execute(&service, action.clone()).await;
+                    results.record(&this, cx, batch, action, result);
+                }
             }
             let _ = this.update(cx, |this, cx| {
                 if let Some(job) = this.jobs.get_mut(&job_key) {
                     if let Some(task) = job.task.take() {
                         task.detach();
                     }
-                    job.error = last_error;
+                    job.error = results.last_error;
                 }
                 if batch {
-                    this.batch_summary = Some((succeeded, failed));
+                    this.batch_summary = Some((results.succeeded, results.failed));
                 }
                 cx.notify();
             });
