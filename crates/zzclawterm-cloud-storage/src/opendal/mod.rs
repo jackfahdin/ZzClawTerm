@@ -367,7 +367,7 @@ impl CloudSyncRemote for OpenDalRemote {
                 .method("MOVE")
                 .uri(source)
                 .header("destination", destination)
-                .header("overwrite", "T")
+                .extension(transport::ReplacePointer)
                 .body(Buffer::new())
                 .map_err(|_| {
                     storage_error(

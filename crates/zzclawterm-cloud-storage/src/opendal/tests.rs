@@ -89,6 +89,13 @@ fn webdav_native_and_opendal_share_paths_bytes_listings_and_safe_publication() {
             .unwrap(),
         vec![publication]
     );
+    let pointer = "zzclawterm/sync/latest.redb";
+    native.write(pointer, b"old").unwrap();
+    remote.replace_file(pointer, b"repaired").unwrap();
+    assert_eq!(
+        native.read_if_exists(pointer).unwrap().unwrap(),
+        b"repaired"
+    );
     remote.delete(object).unwrap();
     assert!(native.read_if_exists(object).unwrap().is_none());
     assert!(server.requests.lock().unwrap().iter().all(|request| {

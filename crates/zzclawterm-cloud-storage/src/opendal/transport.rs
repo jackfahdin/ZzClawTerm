@@ -16,6 +16,11 @@ use crate::helpers::{
 };
 use crate::webdav::{redirect_keeps_credentials, redirect_target};
 
+// Only the explicit compatibility-pointer operation may replace a destination.
+// An OpenDAL-generated MOVE can itself carry an Overwrite: T default.
+#[derive(Clone, Copy)]
+pub(super) struct ReplacePointer;
+
 #[derive(Clone)]
 pub(super) struct Transport {
     client: zed_reqwest::Client,
@@ -184,9 +189,12 @@ impl HttpTransport for Transport {
                 headers.remove(AUTHORIZATION);
             }
             if self.webdav.is_some() && method.as_str() == "MOVE" {
-                // Replace rather than append: duplicate Overwrite headers can
-                // cause a server to select the original OpenDAL value (T).
-                headers.insert("overwrite", http::HeaderValue::from_static("F"));
+                let overwrite = if parts.extensions.get::<ReplacePointer>().is_some() {
+                    "T"
+                } else {
+                    "F"
+                };
+                headers.insert("overwrite", http::HeaderValue::from_static(overwrite));
             }
             let mut request = self
                 .client

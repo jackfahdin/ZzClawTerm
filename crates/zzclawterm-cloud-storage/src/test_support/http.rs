@@ -265,15 +265,16 @@ impl Server {
                     Reply::new(204, "")
                 }
                 "MOVE" => {
-                    assert_eq!(
-                        request.headers.get("overwrite").map(String::as_str),
-                        Some("F")
-                    );
+                    let replace = path.contains("/.sync-pointer-staging/");
+                    let expected = if replace { "T" } else { "F" };
+                    if request.headers.get("overwrite").map(String::as_str) != Some(expected) {
+                        return Reply::new(400, "");
+                    }
                     let target = url::Url::parse(request.headers.get("destination").unwrap())
                         .unwrap()
                         .path()
                         .to_owned();
-                    if files.contains_key(&target) {
+                    if !replace && files.contains_key(&target) {
                         return Reply::new(412, "");
                     }
                     match files.remove(&path) {
