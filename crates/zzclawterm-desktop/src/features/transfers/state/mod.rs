@@ -233,6 +233,7 @@ pub(super) struct TransferBrowserState {
 
 /// Rename/move/delete/create/properties dialogs over browser entries.
 struct TransferFileOpsState {
+    file_probes: HashMap<(String, String), SftpTransferControl>,
     delete_batches: HashMap<String, delete::TransferDeleteBatch>,
     delete_refresh_pending: HashSet<String>,
     rename: Option<TransferRenameState>,
@@ -554,7 +555,33 @@ impl TransferFeatureState {
         self.cancel_session_jobs(session, adb);
     }
 
+    /// A new open intent supersedes only an earlier probe for the same file.
+    pub(super) fn replace_file_probe(
+        &mut self,
+        key: (String, String),
+        next: Option<SftpTransferControl>,
+    ) {
+        if let Some(old) = self.file_ops.file_probes.remove(&key) {
+            old.cancel();
+        }
+        if let Some(next) = next {
+            self.file_ops.file_probes.insert(key, next);
+        }
+    }
+
+    fn cancel_file_probes(&mut self, session: &str) {
+        self.file_ops.file_probes.retain(|(owner, _), control| {
+            if owner == session {
+                control.cancel();
+                false
+            } else {
+                true
+            }
+        });
+    }
+
     fn cancel_session_jobs(&mut self, session: &str, preserve_adb_transfers: bool) {
+        self.cancel_file_probes(session);
         for job in &mut self.queue.jobs {
             let file_transfer = matches!(
                 job.kind,
@@ -906,6 +933,9 @@ impl TransferFeatureState {
     }
 
     pub(in crate::features) fn begin_bulk_shutdown(&mut self) -> impl FnOnce() + Send + 'static {
+        for (_, probe) in self.file_ops.file_probes.drain() {
+            probe.cancel();
+        }
         self.external_sync.upload_control.cancel();
         for job in &self.queue.jobs {
             if let Some(control) = &job.control {
@@ -1613,6 +1643,7 @@ impl TransferFeatureState {
             return false;
         }
 
+        self.cancel_file_probes(old_id);
         let mut changed = false;
         if let Some(workspace) = &mut self.editor.workspace {
             for document in &mut workspace.tabs {
@@ -1681,6 +1712,7 @@ impl TransferFeatureState {
 impl TransferFileOpsState {
     fn new() -> Self {
         Self {
+            file_probes: HashMap::new(),
             delete_batches: HashMap::new(),
             delete_refresh_pending: HashSet::new(),
             rename: None,

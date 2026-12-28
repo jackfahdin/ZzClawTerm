@@ -2640,3 +2640,31 @@ fn property_picker_rejects_stale_results_and_preserves_manual_input_on_failure()
     assert!(!transfer.complete_identity_picker(final_request, None));
     assert!(transfer.open_identity_picker(owner).is_none());
 }
+
+#[test]
+fn file_probes_stop_on_reopen_privilege_change_reconnect_and_shutdown() {
+    let cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let mut state = transfer_state(&cx);
+    let start = |state: &mut TransferFeatureState, session: &str| {
+        let token = SftpTransferControl::new();
+        state.replace_file_probe((session.to_owned(), "path".into()), Some(token.clone()));
+        token
+    };
+    let first = start(&mut state, "one");
+    let other = start(&mut state, "two");
+    let second = start(&mut state, "one");
+    assert!(first.is_cancelled());
+    assert!(!second.is_cancelled());
+    state.invalidate_file_readers(&["one".into()]);
+    assert!(second.is_cancelled());
+    let third = start(&mut state, "one");
+    state.replace_session_id("one", "reconnected");
+    assert!(third.is_cancelled());
+    let fourth = start(&mut state, "reconnected");
+    state.cancel_bulk_jobs_for_session("reconnected");
+    assert!(fourth.is_cancelled());
+    assert!(!other.is_cancelled());
+    drop(state);
+    assert!(other.is_cancelled());
+}
