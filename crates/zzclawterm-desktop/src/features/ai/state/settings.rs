@@ -761,12 +761,30 @@ impl AiFeatureState {
         self.panel.status = rust_i18n::t!("viewStatus.aiReasoningUpdated").into_owned();
     }
 
+    pub(in crate::features) fn command_execution_mode(&self) -> Option<AgentCommandExecutionMode> {
+        zzclawterm_core::ai::external_agents::command_execution_mode(
+            &self.settings.config,
+            &self.chat_agent_kind(),
+        )
+    }
+
     pub(in crate::features) fn set_settings_command_mode(
         &mut self,
         mode: AgentCommandExecutionMode,
-    ) {
-        self.settings.config.agent_command_execution_mode = mode;
-        self.panel.status = rust_i18n::t!("viewStatus.agentPolicyUpdated").into_owned();
+    ) -> bool {
+        if self.chat_or_agent_is_running() || self.chat_agent_kind() != AiAgentKind::ZzClawTerm {
+            return false;
+        }
+        self.settings.config.agent_command_execution_mode = mode.clone();
+        self.panel.status = match mode {
+            AgentCommandExecutionMode::ConfirmEach => {
+                rust_i18n::t!("ai.status.agentModeConfirmEach")
+            }
+            AgentCommandExecutionMode::Smart => rust_i18n::t!("ai.status.agentModeSmart"),
+            AgentCommandExecutionMode::Auto => rust_i18n::t!("ai.status.agentModeAuto"),
+        }
+        .to_string();
+        true
     }
 
     pub(in crate::features) fn toggle_settings_background_execution(&mut self) {

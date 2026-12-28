@@ -161,7 +161,7 @@ pub(in crate::features) struct AiPanelSnapshot {
     pub history_error: Option<String>,
     pub history_actions_disabled: bool,
     pub execution_menu_open: bool,
-    pub command_execution_mode: AgentCommandExecutionMode,
+    pub command_execution_mode: Option<AgentCommandExecutionMode>,
     pub(super) profile_policy: Option<super::state::ProfilePolicy>,
     pub(super) permission_edit: Option<super::state::PermissionEdit>,
     pub background_execution_enabled: bool,
@@ -175,7 +175,7 @@ pub(in crate::features) struct AiHeaderPresentation {
     pub mode_label: String,
     pub selected_model_id: Option<String>,
     pub model_label: String,
-    pub execution_mode: AgentCommandExecutionMode,
+    pub execution_mode: Option<AgentCommandExecutionMode>,
     pub(super) profile_policy: Option<super::state::ProfilePolicy>,
 }
 
@@ -1334,7 +1334,7 @@ impl AiPanel {
                         t!("ai.executionModeConfirmEach"),
                         t!("ai.executionModeConfirmEachDesc"),
                         AgentCommandExecutionMode::ConfirmEach,
-                        snapshot.command_execution_mode == AgentCommandExecutionMode::ConfirmEach,
+                        snapshot,
                         cx,
                     ))
                     .child(self.ai_execution_mode_item(
@@ -1342,7 +1342,7 @@ impl AiPanel {
                         t!("ai.executionModeSmart"),
                         t!("ai.executionModeSmartDesc"),
                         AgentCommandExecutionMode::Smart,
-                        snapshot.command_execution_mode == AgentCommandExecutionMode::Smart,
+                        snapshot,
                         cx,
                     ))
                     .child(self.ai_execution_mode_item(
@@ -1350,7 +1350,7 @@ impl AiPanel {
                         t!("ai.executionModeAuto"),
                         t!("ai.executionModeAutoDesc"),
                         AgentCommandExecutionMode::Auto,
-                        snapshot.command_execution_mode == AgentCommandExecutionMode::Auto,
+                        snapshot,
                         cx,
                     ))
                 };
@@ -1464,86 +1464,39 @@ impl AiPanel {
         title: impl Into<SharedString>,
         detail: impl Into<SharedString>,
         mode: AgentCommandExecutionMode,
-        selected: bool,
+        snapshot: &AiPanelSnapshot,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let title: SharedString = title.into();
-        let detail: SharedString = detail.into();
-        let palette = self.palette();
-        div()
-            .id(SharedString::from(id))
-            .px_3()
-            .py_2()
-            .flex()
-            .items_start()
-            .gap_2()
-            .cursor_pointer()
-            .hover(move |this| this.bg(rgb(palette.surface_elevated)))
+        let selected = snapshot.command_execution_mode.as_ref() == Some(&mode);
+        let kind = snapshot.agent_kind.clone();
+        let original = snapshot.command_execution_mode.clone();
+        let session_id = snapshot.current_ai_session_id.clone();
+        self.execution_option(id, title, detail, selected)
             .on_click(cx.listener(move |panel, _, window, cx| {
                 let mode = mode.clone();
+                let kind = kind.clone();
+                let original = original.clone();
+                let session_id = session_id.clone();
                 panel.with_app(cx, move |app, cx| {
-                    if mode == AgentCommandExecutionMode::Auto
-                        && app.ai.settings_config().agent_command_execution_mode
-                            != AgentCommandExecutionMode::Auto
+                    if app.ai.chat_agent_kind() != kind
+                        || app.ai.chat_session_id() != session_id
+                        || app.ai.command_execution_mode() != original
+                        || app.ai.chat_or_agent_is_running()
                     {
+                        return;
+                    }
+                    let Some(current) = original else {
+                        return;
+                    };
+                    if mode == AgentCommandExecutionMode::Auto && current != mode {
                         app.open_ai_auto_execution_confirm(window, cx);
                         return;
                     }
-                    app.set_ai_command_mode(mode.clone(), cx);
+                    app.set_ai_command_mode(mode, cx);
                     app.ai.close_execution_menu();
                     app.focus_text_input_if_present("ai.chat.prompt", window, cx);
-                    app.ai.set_panel_status(match mode {
-                        AgentCommandExecutionMode::ConfirmEach => {
-                            t!("ai.status.agentModeConfirmEach").to_string()
-                        }
-                        AgentCommandExecutionMode::Smart => {
-                            t!("ai.status.agentModeSmart").to_string()
-                        }
-                        AgentCommandExecutionMode::Auto => {
-                            t!("ai.status.agentModeAuto").to_string()
-                        }
-                    });
                 });
             }))
-            .child(
-                div()
-                    .min_w_0()
-                    .flex_1()
-                    .flex()
-                    .flex_col()
-                    .gap_0()
-                    .child(
-                        div()
-                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                            .font_weight(FontWeight(600.))
-                            .text_color(if selected {
-                                rgb(palette.link)
-                            } else {
-                                rgb(palette.text)
-                            })
-                            .child(title),
-                    )
-                    .child(
-                        div()
-                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                            .text_color(rgb(palette.text_muted))
-                            .child(detail),
-                    ),
-            )
-            .child(
-                div()
-                    .size(px(14.))
-                    .flex_none()
-                    .text_color(rgb(palette.link))
-                    .when(selected, |this| {
-                        this.child(
-                            svg()
-                                .size(px(13.))
-                                .path("icons/check.svg")
-                                .text_color(rgb(palette.link)),
-                        )
-                    }),
-            )
     }
 
     fn ai_history_popover(

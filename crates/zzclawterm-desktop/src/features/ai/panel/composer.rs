@@ -492,7 +492,11 @@ impl AiPanel {
         let label = if let Some(policy) = &snapshot.profile_policy {
             super::permissions::preset_label(policy.current.matching_preset().as_ref())
         } else {
-            execution_mode_label(&snapshot.command_execution_mode)
+            snapshot
+                .command_execution_mode
+                .as_ref()
+                .map(execution_mode_label)
+                .unwrap_or_else(|| t!("ai.permission.observer").to_string())
         };
         let font_size = zzclawterm_ui::typography::UI_CAPTION_REMS.to_pixels(window.rem_size());
         let shape_width = |text: &str| {
@@ -726,7 +730,10 @@ impl AiPanel {
         let (heading, locked) = if let Some(profile) = policy {
             (t!("ai.tools.title"), profile.locked)
         } else {
-            (t!("ai.agentCommandExecutionMode"), false)
+            (
+                t!("ai.agentCommandExecutionMode"),
+                snapshot.command_execution_mode.is_none(),
+            )
         };
         // A custom preset can grant unattended writes even when commands need approval.
         let mode = if policy.is_some_and(|profile| {
@@ -736,14 +743,17 @@ impl AiPanel {
         }) {
             &AgentCommandExecutionMode::Auto
         } else {
-            &snapshot.command_execution_mode
+            snapshot
+                .command_execution_mode
+                .as_ref()
+                .unwrap_or(&AgentCommandExecutionMode::ConfirmEach)
         };
         let icon = match mode {
             AgentCommandExecutionMode::Auto => "icons/ai/exec-auto.svg",
             AgentCommandExecutionMode::Smart => "icons/ai/exec-smart.svg",
             AgentCommandExecutionMode::ConfirmEach => "icons/shield-check.svg",
         };
-        let label = if short && policy.is_none() {
+        let label = if short && policy.is_none() && snapshot.command_execution_mode.is_some() {
             t!(match mode {
                 AgentCommandExecutionMode::ConfirmEach => "ai.executionShortConfirm",
                 AgentCommandExecutionMode::Smart => "ai.executionShortSmart",

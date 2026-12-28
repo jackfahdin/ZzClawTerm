@@ -83,7 +83,7 @@ impl AiPanel {
         ] {
             let target = profile.clone();
             list = list.child(
-                self.permission_option(
+                self.execution_option(
                     id,
                     preset_label(preset.as_ref()),
                     description,
@@ -110,7 +110,7 @@ impl AiPanel {
         list
     }
 
-    fn permission_option(
+    pub(super) fn execution_option(
         &self,
         id: &'static str,
         title: impl Into<SharedString>,
@@ -122,6 +122,8 @@ impl AiPanel {
         let detail = detail.into();
         div()
             .id(id)
+            .debug_selector(move || id.to_string())
+            .flex_none()
             .px_3()
             .py_2()
             .flex()

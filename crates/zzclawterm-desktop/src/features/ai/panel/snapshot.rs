@@ -71,11 +71,7 @@ impl ZzClawTermApp {
             mode_label,
             selected_model_id,
             model_label,
-            execution_mode: self
-                .ai
-                .settings_config()
-                .agent_command_execution_mode
-                .clone(),
+            execution_mode: self.ai.command_execution_mode(),
             profile_policy: self.ai.profile_policy(),
         }
     }
@@ -473,11 +469,7 @@ impl ZzClawTermApp {
             history_error: self.ai.history_error().map(str::to_string),
             history_actions_disabled: self.ai.history_actions_are_disabled(),
             execution_menu_open: self.ai.panel_execution_menu_is_open(),
-            command_execution_mode: self
-                .ai
-                .settings_config()
-                .agent_command_execution_mode
-                .clone(),
+            command_execution_mode: self.ai.command_execution_mode(),
             profile_policy: self.ai.profile_policy(),
             permission_edit: self.ai.permission_edit().cloned(),
             background_execution_enabled: self
