@@ -1149,6 +1149,14 @@ impl ZzClawTermApp {
             );
             return;
         }
+        if !request.policy.background && self.terminal.has_unsubmitted_input(&request.session_id) {
+            self.reject_terminal_execution(
+                request,
+                "target_busy",
+                "The terminal contains unfinished input. Wait for the user to clear the line. No command was sent.",
+            );
+            return;
+        }
         let profile =
             self.terminal_execution_profile(&request.session_id, request.policy.background);
         if !request.policy.background

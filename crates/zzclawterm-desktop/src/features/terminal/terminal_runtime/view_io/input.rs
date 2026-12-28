@@ -985,7 +985,7 @@ impl ZzClawTermApp {
         if bytes.is_empty() {
             return MouseReportWriteResult::NotHandled;
         }
-        if let Err(error) = self.write_session_raw_input_recorded(session_id, &bytes) {
+        if let Err(error) = self.write_session_raw_input(session_id, &bytes, false) {
             if self.shell.set_operation_if_changed(shell_status!(
                 "terminalStatus.mouseReportFailed",
                 Attention,
@@ -1194,7 +1194,7 @@ impl ZzClawTermApp {
             } else {
                 self.encode_session_outgoing(session_id, bytes)?
             };
-            self.write_session_raw_input_recorded_guarded_typed(session_id, &encoded)
+            self.write_session_raw_input_recorded_guarded_typed(session_id, &encoded, true)
         } else {
             if !bytes.is_empty() {
                 self.mcp
@@ -1228,6 +1228,9 @@ impl ZzClawTermApp {
         command: Option<&str>,
     ) -> Result<(), String> {
         self.ensure_terminal_input_allowed(session_id)?;
+        if self.terminal.has_unsubmitted_input(session_id) {
+            return Err("The terminal has unfinished input. No bytes were sent.".into());
+        }
         if self.script_owns_terminal(session_id) {
             return Err("A script owns this terminal".into());
         }
@@ -1274,6 +1277,7 @@ impl ZzClawTermApp {
                 }
                 Err(_) => return Err(failed()),
             }
+            self.terminal.editing.note_accepted_input(&handle.id, bytes);
             self.invalidate_terminal_shell_evidence_after_input(&handle.id, bytes);
             self.commands.mark_completion_sensitive(&handle.id);
             if !bytes.is_empty() {
@@ -1396,6 +1400,9 @@ impl ZzClawTermApp {
             self.record_terminal_session_write_failure(session_id, "input", &error);
             return Err(error.into());
         }
+        if command.is_none() {
+            self.terminal.editing.note_accepted_input(session_id, bytes);
+        }
         self.invalidate_terminal_shell_evidence_after_input(session_id, bytes);
         if !bytes.is_empty() {
             self.terminal.cancel_pending_automatic_input(session_id);
@@ -1443,26 +1450,28 @@ impl ZzClawTermApp {
         session_id: &str,
         bytes: &[u8],
     ) -> Result<(), String> {
-        self.ensure_terminal_input_allowed(session_id)?;
-        self.cancel_script_for_manual_input(session_id);
-        self.commands.cancel_staged_quick_command(session_id);
-        self.write_session_raw_input_recorded_guarded(session_id, bytes)
+        self.write_session_raw_input(session_id, bytes, true)
     }
 
-    /// The staged writer has already checked ownership and must not cancel itself.
-    fn write_session_raw_input_recorded_guarded(
+    fn write_session_raw_input(
         &mut self,
         session_id: &str,
         bytes: &[u8],
+        track_draft: bool,
     ) -> Result<(), String> {
-        self.write_session_raw_input_recorded_guarded_typed(session_id, bytes)
+        self.ensure_terminal_input_allowed(session_id)?;
+        self.cancel_script_for_manual_input(session_id);
+        self.commands.cancel_staged_quick_command(session_id);
+        self.write_session_raw_input_recorded_guarded_typed(session_id, bytes, track_draft)
             .map_err(StagedQuickCommandWriteError::message)
     }
 
+    /// The staged writer has already checked ownership and must not cancel itself.
     fn write_session_raw_input_recorded_guarded_typed(
         &mut self,
         session_id: &str,
         bytes: &[u8],
+        track_draft: bool,
     ) -> Result<(), StagedQuickCommandWriteError> {
         self.ensure_terminal_input_allowed(session_id)?;
         if !bytes.is_empty() {
@@ -1483,6 +1492,10 @@ impl ZzClawTermApp {
             let error = self.terminal_session_write_error_text(session_id, error);
             self.record_terminal_session_write_failure(session_id, "raw input", &error);
             return Err(error.into());
+        }
+        // Mouse reports use the same transport but do not edit the shell line.
+        if track_draft {
+            self.terminal.editing.note_accepted_input(session_id, bytes);
         }
         self.invalidate_terminal_shell_evidence_after_input(session_id, bytes);
         if !bytes.is_empty() {
@@ -1527,6 +1540,7 @@ impl ZzClawTermApp {
         let encoded = zeroize::Zeroizing::new(self.encode_session_outgoing(session_id, bytes)?);
         match self.session.manager().write(session_id, &encoded) {
             Ok(()) => {
+                self.terminal.editing.note_accepted_input(session_id, bytes);
                 self.invalidate_terminal_shell_evidence_after_input(session_id, bytes);
                 self.commands.mark_completion_sensitive(session_id);
                 if bytes.contains(&b'\r') || bytes.contains(&b'\n') {
@@ -1569,6 +1583,7 @@ impl ZzClawTermApp {
             .manager()
             .write(session_id, &encoded)
             .map_err(|error| self.terminal_session_write_error_text(session_id, error))?;
+        self.terminal.editing.note_accepted_input(session_id, bytes);
         self.invalidate_terminal_shell_evidence_after_input(session_id, bytes);
         if !bytes.is_empty() {
             self.terminal.cancel_pending_automatic_input(session_id);
@@ -1692,6 +1707,9 @@ impl ZzClawTermApp {
             self.record_terminal_session_write_failure(session_id, "framed input", &error);
             return Err(error);
         }
+        self.terminal
+            .editing
+            .note_accepted_input(session_id, wire_bytes);
         self.invalidate_terminal_shell_evidence_after_input(session_id, wire_bytes);
         if !wire_bytes.is_empty() {
             self.terminal.cancel_pending_automatic_input(session_id);

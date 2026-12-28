@@ -11,6 +11,80 @@ use tokio_util::sync::CancellationToken;
 use zzclawterm_mcp_protocol::{RpcError, TerminalExecuteResult};
 use zzclawterm_terminal::agent_capture::AgentOutputCaptureProcessor;
 
+#[gpui::test]
+fn unfinished_input_blocks_all_inline_callers_until_the_user_clears_the_line(
+    cx: &mut gpui::TestAppContext,
+) {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::models::SessionLaunchConfig;
+    use crate::test_support::TestConfigDir;
+    use std::io::Read;
+    use std::net::TcpListener;
+    use zzclawterm_core::models::connection::AiExecutionProfile;
+    use zzclawterm_transport::TelnetSessionConfig;
+
+    cx.executor().allow_parking();
+    let dir = TestConfigDir::new("zzclawterm-draft-guard");
+    let app = app_with_visible_local_session(cx, dir.path(), "other");
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let config = TelnetSessionConfig {
+        host: "127.0.0.1".into(),
+        port: listener.local_addr().unwrap().port(),
+        raw_tcp: true,
+        ..Default::default()
+    };
+    let (manager, id) = cx.update_entity(&app, |app, _| {
+        let manager = app.session.manager_handle();
+        let info = manager.create_telnet_session(config.clone()).unwrap();
+        let mut metadata = app.session.metadata("other").unwrap().clone();
+        metadata.launch_config = SessionLaunchConfig::Telnet(config);
+        metadata.ai_execution_profile = AiExecutionProfile::Posix;
+        app.session.register_session_metadata(&info.id, metadata);
+        app.terminal
+            .seed_session_view(info.id.clone(), String::new(), "UTF-8");
+        (manager, info.id)
+    });
+    let (mut stream, _) = listener.accept().unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    cx.update_entity(&app, |app, cx| {
+        app.write_session_input_recorded(&id, b"draft").unwrap();
+        app.terminal.invalidate_shell_editing_session(&id);
+        assert!(app.terminal.has_unsubmitted_input(&id));
+        assert!(!app.terminal.has_unsubmitted_input("other"));
+        for (i, (mcp, asynchronous)) in [(false, false), (true, false), (true, true)]
+            .into_iter()
+            .enumerate()
+        {
+            let (mut request, mut rx) =
+                execution_request(&format!("draft-{i}"), "agent", &id, false);
+            request.mcp_owned = mcp;
+            request.async_job = asynchronous;
+            app.start_terminal_execution(request, cx);
+            assert_eq!(rx.try_recv().unwrap().unwrap_err().code, "target_busy");
+            assert!(!app.mcp.capabilities.terminal_executions.busy(&id));
+        }
+        assert!(
+            app.write_automated_terminal_input(&id, b"pwd\r", None)
+                .is_err()
+        );
+        app.write_session_input_recorded(&id, b"-more\x03").unwrap();
+        assert!(!app.terminal.has_unsubmitted_input(&id));
+        app.write_session_wire_input_recorded_as(&id, b"\x1b[200~a\n\x1b[201~", b"a\n")
+            .unwrap();
+        assert!(app.terminal.has_unsubmitted_input(&id));
+        app.write_session_input_recorded(&id, b"\r").unwrap();
+        assert!(!app.terminal.has_unsubmitted_input(&id));
+    });
+    // The test transport normalizes the pasted newline to its default Enter (CR).
+    let expected = b"draft-more\x03\x1b[200~a\r\x1b[201~\r";
+    let mut actual = vec![0; expected.len()];
+    stream.read_exact(&mut actual).unwrap();
+    assert_eq!(actual, expected);
+    manager.close(&id).unwrap();
+}
+
 #[test]
 fn external_mcp_terminal_display_mode_only_changes_regular_presentation() {
     use zzclawterm_core::McpTerminalDisplayMode;
