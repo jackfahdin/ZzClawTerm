@@ -30,7 +30,12 @@ impl PrivacyShield {
         self.host == Some(handle)
     }
 
-    pub(crate) fn engage(&mut self, preferred: Option<AnyWindowHandle>, cx: &mut App) {
+    pub(crate) fn engage(
+        &mut self,
+        preferred: Option<AnyWindowHandle>,
+        already_hidden: &[AnyWindowHandle],
+        cx: &mut App,
+    ) {
         if self.engaged() {
             return;
         }
@@ -46,6 +51,9 @@ impl PrivacyShield {
         let visible = windows
             .iter()
             .copied()
+            // GPUI may not yet have delivered the native unmap event.
+            // A different owner will reveal these windows after unlock.
+            .filter(|handle| !already_hidden.contains(handle))
             .filter(|handle| {
                 handle
                     .update(cx, |_, window, _| privacy_lock::is_on_screen(window))
@@ -144,7 +152,7 @@ mod tests {
         let first = window(cx);
         let second = window(cx);
         let shield = cx.new(|_| PrivacyShield::default());
-        shield.update(cx, |shield, cx| shield.engage(Some(second), cx));
+        shield.update(cx, |shield, cx| shield.engage(Some(second), &[], cx));
         shield.read_with(cx, |shield, _| {
             assert!(shield.engaged());
             assert_eq!(shield.lock_window(), Some(second));
@@ -158,8 +166,8 @@ mod tests {
     fn locking_twice_keeps_the_same_host(cx: &mut TestAppContext) {
         let host = window(cx);
         let shield = cx.new(|_| PrivacyShield::default());
-        shield.update(cx, |shield, cx| shield.engage(Some(host), cx));
-        shield.update(cx, |shield, cx| shield.engage(Some(host), cx));
+        shield.update(cx, |shield, cx| shield.engage(Some(host), &[], cx));
+        shield.update(cx, |shield, cx| shield.engage(Some(host), &[], cx));
         shield.read_with(cx, |shield, _| assert_eq!(shield.lock_window(), Some(host)));
     }
 

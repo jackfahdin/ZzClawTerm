@@ -31,6 +31,7 @@ mod app_icon;
 mod auto_sync;
 mod bootstrap;
 mod configuration_replacement;
+mod global_shortcut;
 pub(crate) mod idle_lock;
 #[cfg(any(target_os = "macos", test))]
 mod mcp_attention;
@@ -140,6 +141,7 @@ pub struct DesktopController {
     native_menu: native_menu::NativeMenuState,
     /// Process-wide suspend/resume registration. Dropping it unregisters.
     system_power_observer: Option<crate::platform::SystemPowerObserver>,
+    quake: global_shortcut::QuakeMode,
     #[cfg(target_os = "macos")]
     mcp_attention: mcp_attention::McpApplicationAttention,
 }
@@ -164,6 +166,7 @@ impl DesktopController {
             x11_service: crate::features::session::x11_service::X11Service::new(cx),
             native_menu: Default::default(),
             system_power_observer: None,
+            quake: Default::default(),
             #[cfg(target_os = "macos")]
             mcp_attention: Default::default(),
             plugin_process: cx
@@ -237,6 +240,7 @@ impl DesktopController {
         self.start_update_runtime(cx);
         self.start_auto_sync_runtime(cx);
         self.start_system_power_runtime(cx);
+        self.start_quake_shortcut_runtime(cx);
         Ok(())
     }
 

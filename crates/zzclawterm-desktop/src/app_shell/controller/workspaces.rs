@@ -49,6 +49,10 @@ impl DesktopController {
         if self.screen_locked == locked && !locked {
             return;
         }
+        #[cfg(target_os = "linux")]
+        {
+            self.quake.withdrawal = None;
+        }
         self.screen_locked = locked;
         self.idle_lock.reason = reason;
         self.idle_lock.suspend();
@@ -57,7 +61,13 @@ impl DesktopController {
             let preferred = source
                 .and_then(|id| self.windows.get(&id))
                 .map(|entry| entry.handle);
-            self.privacy_lock.engage(preferred, cx);
+            let hidden = self
+                .quake
+                .hidden
+                .keys()
+                .filter_map(|id| self.windows.get(id).map(|entry| entry.handle))
+                .collect::<Vec<_>>();
+            self.privacy_lock.engage(preferred, &hidden, cx);
             self.focus_lock_window(cx);
         }
         cx.notify();
@@ -84,7 +94,9 @@ impl DesktopController {
             }
         }
         if !locked {
+            self.hide_quake_lock_host(cx);
             self.privacy_lock.release(cx);
+            self.restore_if_quake_disabled(cx);
         }
     }
 
@@ -357,6 +369,9 @@ impl DesktopController {
 
     pub fn mark_active(&mut self, workspace_id: WorkspaceId) {
         if self.windows.contains_key(&workspace_id) {
+            if !self.screen_locked && !self.privacy_lock.engaged() {
+                self.quake.hidden.remove(&workspace_id);
+            }
             self.most_recent_workspace_id = Some(workspace_id);
             self.device_windows.most_recent_workspace_id = Some(workspace_id);
             self.auto_sync.focused();

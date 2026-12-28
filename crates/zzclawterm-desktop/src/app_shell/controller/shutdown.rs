@@ -209,6 +209,7 @@ impl DesktopController {
     ) {
         self.http_mcp_owner_closed(workspace_id, cx);
         self.tab_drag.close(workspace_id);
+        self.quake.hidden.remove(&workspace_id);
         #[cfg(windows)]
         self.system_shutdown
             .forget(workspace_id, self.process_quitting, cx);
