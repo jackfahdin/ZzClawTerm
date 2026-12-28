@@ -58,8 +58,6 @@ impl ZzClawTermApp {
                 additive,
                 range,
             } => self.select_connection(id, additive, range, cx),
-            A::ToggleImportReport => self.toggle_connection_import_report(cx),
-            A::DismissImportReport => self.dismiss_connection_import_report(cx),
             A::CycleSort => self.cycle_connection_sort_mode(cx),
             A::ExpandGroup(id) => {
                 self.connection_state.expand_list_group(id);

@@ -186,7 +186,6 @@ pub(in crate::features) struct SourceDraft {
     /// Set after a password-protected source rejected the master password, so
     /// the field is rendered and highlighted.
     pub master_password_required: bool,
-    pub backup_password_required: bool,
 }
 
 impl SourceDraft {
@@ -205,10 +204,6 @@ impl SourceDraft {
             self.source,
             Some(ConnectionImportSource::MobaXterm | ConnectionImportSource::WindTerm)
         )
-    }
-
-    pub(in crate::features) fn needs_onekey_password(&self) -> bool {
-        matches!(self.source, Some(ConnectionImportSource::WindTerm))
     }
 
     pub(in crate::features) fn needs_passwords_slot(&self) -> bool {
@@ -237,9 +232,7 @@ impl SourceDraft {
         if self.session_path.is_none() {
             return Some(MissingRequirement::SessionPath);
         }
-        if source == ConnectionImportSource::ZzClawTermBackup && !self.backup_password_required {
-            // The password itself is validated from the input when parsing; the
-            // draft only records that the field is mandatory.
+        if self.master_password_required && !self.skip_encrypted_credentials {
             return Some(MissingRequirement::MasterPassword);
         }
         None
@@ -594,26 +587,35 @@ impl ImportWizard {
         if self.draft.source == Some(source) {
             return;
         }
-        self.invalidate_operation();
+        *self = Self::draft();
         self.draft.reset(source);
         self.parse_error = None;
         self.password_rejected = false;
     }
 
+    /// Keeping decisions is only valid while every selected source still matches.
+    fn discard_previous_preview(&mut self) {
+        let draft = std::mem::take(&mut self.draft);
+        *self = Self::draft();
+        self.draft = draft;
+    }
+
     pub(in crate::features) fn set_slot(&mut self, slot: WizardSlot, path: PathBuf) {
-        self.invalidate_operation();
+        self.discard_previous_preview();
         self.draft.set_slot_path(slot, path);
+        self.password_rejected = false;
+        self.draft.master_password_required = false;
         self.parse_error = None;
     }
 
     pub(in crate::features) fn clear_slot(&mut self, slot: WizardSlot) -> bool {
         self.parse_error = None;
-        self.invalidate_operation();
+        self.discard_previous_preview();
         self.draft.clear_slot(slot)
     }
 
     pub(in crate::features) fn set_termius_auto(&mut self, automatic: bool) {
-        self.invalidate_operation();
+        self.discard_previous_preview();
         self.draft.termius_auto = automatic;
         if automatic {
             self.draft.session_path = None;
@@ -622,24 +624,24 @@ impl ImportWizard {
     }
 
     pub(in crate::features) fn set_skip_encrypted_credentials(&mut self, skip: bool) {
-        self.invalidate_operation();
+        self.discard_previous_preview();
         self.draft.skip_encrypted_credentials = skip;
     }
 
     /// Whether the parsed draft can be handed to the background parser.
     pub(in crate::features) fn missing_requirement(
         &self,
-        has_backup_password: bool,
+        has_master_password: bool,
     ) -> Option<MissingRequirement> {
         match self.draft.missing() {
-            Some(MissingRequirement::MasterPassword) if has_backup_password => None,
+            Some(MissingRequirement::MasterPassword) if has_master_password => None,
             Some(MissingRequirement::MasterPassword) => Some(MissingRequirement::MasterPassword),
             other => other,
         }
     }
 
-    pub(in crate::features) fn can_parse(&self, has_backup_password: bool) -> bool {
-        self.missing_requirement(has_backup_password).is_none()
+    pub(in crate::features) fn can_parse(&self, has_master_password: bool) -> bool {
+        self.missing_requirement(has_master_password).is_none()
     }
 
     pub(in crate::features) fn begin_parse(&mut self) -> bool {
@@ -2019,6 +2021,10 @@ impl ImportWizard {
     }
 
     fn back_step(&mut self) -> bool {
+        if matches!(self.phase, WizardPhase::Failed(_)) && self.plan.is_some() {
+            self.phase = WizardPhase::Deciding;
+            self.clear_result_filter();
+        }
         if !self.can_navigate() {
             return false;
         }
@@ -2207,7 +2213,10 @@ impl ImportWizard {
         mut plan: ImportPlan,
         mut credentials: CredentialPlan,
         expected: CatalogFingerprint,
+        existing_credentials: Vec<(String, String)>,
     ) {
+        self.existing_credentials = existing_credentials;
+        self.autofill_skipped.extend(self.default_autofill_skips());
         let mut origins = vec![DecisionOrigin::Default; plan.entries.len()];
         for (index, entry) in plan.entries.iter_mut().enumerate() {
             let previous = self.plan.as_ref().and_then(|old| old.entries.get(index));
@@ -3036,7 +3045,12 @@ mod tests {
         fresh.entries[1].candidates[0].existing_id = "a-different-record".into();
         wizard.begin_commit();
         let fingerprint = CatalogFingerprint::default();
-        wizard.revalidate(fresh, CredentialPlan::empty(fingerprint), fingerprint);
+        wizard.revalidate(
+            fresh,
+            CredentialPlan::empty(fingerprint),
+            fingerprint,
+            vec![],
+        );
         assert_eq!(
             actions(&mut wizard),
             vec![ImportAction::Replace, ImportAction::Skip]
@@ -3059,6 +3073,28 @@ mod tests {
         assert!(draft.begin_parse());
         assert!(!draft.accepts(&first));
         assert!(!ImportWizard::draft().accepts(&draft.operation()));
+    }
+
+    #[test]
+    fn changing_the_selected_file_discards_the_previous_preview() {
+        let mut draft = wizard(2);
+        assert!(draft.back());
+        assert!(draft.can_resume());
+        draft.set_slot(WizardSlot::Session, PathBuf::from("other.xts"));
+        assert!(!draft.can_resume());
+        assert!(draft.commit_input().is_none());
+        assert_eq!(draft.session_count(), 0);
+        assert!(draft.begin_parse());
+    }
+
+    #[test]
+    fn a_failed_import_can_return_to_edit_its_decisions() {
+        let mut draft = wizard(2);
+        draft.begin_commit();
+        draft.fail("failed".to_owned());
+        assert!(draft.back());
+        assert!(draft.is_editable());
+        assert_eq!(draft.step, WizardStep::Sessions);
     }
 
     #[test]
