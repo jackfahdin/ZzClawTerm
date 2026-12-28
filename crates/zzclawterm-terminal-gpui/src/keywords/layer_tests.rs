@@ -100,7 +100,7 @@ fn a_user_rule_repaints_text_the_program_coloured_itself() {
             lookup.ranges(),
             &[],
             palette,
-            false,
+            crate::TerminalColors::default(),
         );
         assert!(
             spans
@@ -133,7 +133,7 @@ fn ls_listing_spans(
         lookup.ranges(),
         &[],
         palette,
-        false,
+        crate::TerminalColors::default(),
     )
     .into_iter()
     .map(|span| (span.text, span.color, span.bg, span.keyword))
@@ -240,7 +240,7 @@ fn version_suffix_mark_survives_soft_wrap_and_paint() {
             lookup.ranges(),
             &[],
             palette,
-            false,
+            crate::TerminalColors::default(),
         );
         for span in spans {
             if span.bg == Some(0x6a2ebf) {

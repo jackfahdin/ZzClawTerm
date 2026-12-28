@@ -34,7 +34,7 @@ fn reverse_resolves_parsed_ansi_colors_once_and_restores_them() {
                 &snapshot.row(0).unwrap().styled_spans,
                 palette,
                 &[],
-                false,
+                crate::TerminalColors::default(),
             );
             assert_eq!(spans.len(), 5, "{theme}: {sgr}");
             for (col, (expected_fg, expected_bg)) in [
@@ -92,7 +92,10 @@ fn reverse_applies_bold_to_source_foreground_before_swapping() {
                 &row.styled_spans,
                 palette,
                 &[],
-                brighten_default,
+                crate::TerminalColors {
+                    bold_default_foreground: brighten_default,
+                    ..Default::default()
+                },
             );
             assert_eq!(spans[0].color, Some(fg));
             assert_eq!(spans[0].bg.unwrap_or(palette.terminal_bg), bg);
@@ -101,7 +104,10 @@ fn reverse_applies_bold_to_source_foreground_before_swapping() {
             let ranges = crate::element::terminal_background_ranges_for_cells(
                 &row.cells,
                 palette,
-                brighten_default,
+                crate::TerminalColors {
+                    bold_default_foreground: brighten_default,
+                    ..Default::default()
+                },
             );
             let selected = ranges.iter().find(|r| r.start <= 1 && r.end > 1).unwrap();
             assert_eq!(selected.bg, fg);
@@ -120,7 +126,12 @@ fn reverse_hidden_text_uses_effective_background_with_and_without_keywords() {
         "SELECTED", 0xff2244,
     )];
     for compiled in [rules.as_slice(), &[]] {
-        let spans = crate::ansi::ansi_to_highlight_spans_compiled(ansi, palette, compiled, false);
+        let spans = crate::ansi::ansi_to_highlight_spans_compiled(
+            ansi,
+            palette,
+            compiled,
+            crate::TerminalColors::default(),
+        );
         assert_eq!(spans[0].color, Some(palette.terminal_ansi_color(1)));
         assert_eq!(spans[0].bg, spans[0].color);
         assert!(!spans[0].keyword);
@@ -607,9 +618,11 @@ fn snapshot_tab_spans_agree_with_cell_backgrounds() {
 
     // The real input: materialized snapshot spans ("System load:  \t " + "0.33").
     let ansi = row.styled_spans.as_ref();
-    let spans = ansi_to_highlight_spans_compiled(ansi, palette, &[], false);
+    let spans =
+        ansi_to_highlight_spans_compiled(ansi, palette, &[], crate::TerminalColors::default());
     let span_ranges = terminal_background_ranges_for_spans(&spans);
-    let cell_ranges = terminal_background_ranges_for_cells(&row.cells, palette, false);
+    let cell_ranges =
+        terminal_background_ranges_for_cells(&row.cells, palette, crate::TerminalColors::default());
 
     assert_eq!(span_ranges.len(), 1, "span path background ranges");
     assert_eq!(cell_ranges.len(), 1, "cell path background ranges");

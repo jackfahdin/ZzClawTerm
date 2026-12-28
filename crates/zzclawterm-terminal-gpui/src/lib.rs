@@ -47,6 +47,31 @@ pub fn terminal_font_features() -> FontFeatures {
         .clone()
 }
 
+/// Colors supplied by the device are independent from user highlights and
+/// selection colors. Apply this policy without changing the terminal snapshot.
+#[derive(Clone, Copy, Default, Hash)]
+struct TerminalColors {
+    bold_default_foreground: bool,
+    ignore_ansi: bool,
+}
+
+impl TerminalColors {
+    fn style(self, mut style: zzclawterm_terminal::CellStyle) -> zzclawterm_terminal::CellStyle {
+        if self.ignore_ansi {
+            style.fg = None;
+            style.fg_rgb = None;
+            style.bg = None;
+            style.bg_rgb = None;
+            style.reverse = false;
+        }
+        style
+    }
+
+    fn brighten_bold(self) -> bool {
+        self.bold_default_foreground && !self.ignore_ansi
+    }
+}
+
 fn resolve_cell_fg(
     palette: zzclawterm_ui::ThemePalette,
     style: zzclawterm_terminal::CellStyle,

@@ -447,7 +447,7 @@ pub struct ZzClawTerminalElement {
     font_size: f32,
     normal_weight: f32,
     bold_weight: f32,
-    bold_default_foreground: bool,
+    colors: crate::TerminalColors,
     minimum_contrast_ratio: f32,
     visual_y_offset: f32,
     unwrapped: Option<Arc<TerminalUnwrappedLayout>>,
@@ -571,7 +571,7 @@ impl ZzClawTerminalElement {
             font_size,
             normal_weight,
             bold_weight,
-            bold_default_foreground: false,
+            colors: crate::TerminalColors::default(),
             minimum_contrast_ratio: 1.0,
             visual_y_offset: 0.0,
             unwrapped: None,
@@ -617,7 +617,12 @@ impl ZzClawTerminalElement {
     }
 
     pub fn with_bold_default_foreground(mut self, enabled: bool) -> Self {
-        self.bold_default_foreground = enabled;
+        self.colors.bold_default_foreground = enabled;
+        self
+    }
+
+    pub fn with_disable_remote_colors(mut self, disabled: bool) -> Self {
+        self.colors.ignore_ansi = disabled;
         self
     }
 
@@ -853,7 +858,7 @@ impl ZzClawTerminalElement {
         self.font_size.to_bits().hash(&mut hasher);
         self.normal_weight.to_bits().hash(&mut hasher);
         self.bold_weight.to_bits().hash(&mut hasher);
-        self.bold_default_foreground.hash(&mut hasher);
+        self.colors.hash(&mut hasher);
         self.minimum_contrast_ratio.to_bits().hash(&mut hasher);
         self.cell_width.max(1.0).to_bits().hash(&mut hasher);
         #[cfg(feature = "renderer-bench")]
@@ -1311,12 +1316,17 @@ pub(super) fn terminal_background_ranges_for_spans(
 pub(super) fn terminal_background_ranges_for_cells(
     cells: &[zzclawterm_terminal::RenderCell],
     palette: zzclawterm_ui::ThemePalette,
-    bold_default_foreground: bool,
+    colors: crate::TerminalColors,
 ) -> Vec<TerminalRowBackgroundRange> {
     let mut out: Vec<TerminalRowBackgroundRange> = Vec::new();
+    if colors.ignore_ansi {
+        return out;
+    }
     // Include spacer cells and trailing blanks: text length is not a paint boundary.
     for (col, cell) in cells.iter().enumerate() {
-        let Some(bg) = crate::resolve_cell_bg(palette, cell.style, bold_default_foreground) else {
+        let Some(bg) =
+            crate::resolve_cell_bg(palette, colors.style(cell.style), colors.brighten_bold())
+        else {
             continue;
         };
         if let Some(last) = out
@@ -1370,7 +1380,7 @@ fn terminal_underline_ranges_for_spans(
         spans,
         None,
         palette,
-        false,
+        crate::TerminalColors::default(),
         1.0,
         &TerminalContrastOverlays::default(),
         &mut TerminalContrastCache::default(),
@@ -1402,7 +1412,7 @@ fn terminal_text_decorations_for_row(
     spans: &[TerminalHighlightSpan],
     cells: Option<&[zzclawterm_terminal::RenderCell]>,
     palette: zzclawterm_ui::ThemePalette,
-    bold_default_foreground: bool,
+    colors: crate::TerminalColors,
     minimum_contrast_ratio: f32,
     overlays: &TerminalContrastOverlays<'_>,
     contrast_cache: &mut TerminalContrastCache,
@@ -1436,15 +1446,15 @@ fn terminal_text_decorations_for_row(
             continue;
         }
         let color = if cell.style.hidden {
-            crate::resolve_cell_bg(palette, cell.style, bold_default_foreground)
+            crate::resolve_cell_bg(palette, colors.style(cell.style), colors.brighten_bold())
                 .unwrap_or(palette.terminal_bg)
         } else {
-            crate::resolve_cell_fg(palette, cell.style, bold_default_foreground)
+            crate::resolve_cell_fg(palette, colors.style(cell.style), colors.brighten_bold())
         };
         let color = if minimum_contrast_ratio > 1.0 {
             let bg = overlays.background(
                 col,
-                crate::resolve_cell_bg(palette, cell.style, bold_default_foreground)
+                crate::resolve_cell_bg(palette, colors.style(cell.style), colors.brighten_bold())
                     .unwrap_or(palette.terminal_bg),
                 palette,
             );
@@ -2185,7 +2195,7 @@ impl Element for ZzClawTerminalElement {
                             Some(ranges),
                             &keyword_excluded_ranges,
                             self.palette,
-                            self.bold_default_foreground,
+                            self.colors,
                         )
                     })
                     .unwrap_or_else(|| {
@@ -2200,7 +2210,7 @@ impl Element for ZzClawTerminalElement {
                             &[],
                             &keyword_excluded_ranges,
                             self.palette,
-                            self.bold_default_foreground,
+                            self.colors,
                         )
                     });
                 // Off mode keeps dynamic overlays out of shaped rows. Contrast mode
@@ -2232,11 +2242,7 @@ impl Element for ZzClawTerminalElement {
                 };
                 let mut background_ranges = snapshot_row
                     .map(|row| {
-                        terminal_background_ranges_for_cells(
-                            &row.cells,
-                            self.palette,
-                            self.bold_default_foreground,
-                        )
+                        terminal_background_ranges_for_cells(&row.cells, self.palette, self.colors)
                     })
                     .unwrap_or_else(|| terminal_background_ranges_for_spans(&background_spans));
                 // Cell backgrounds are authoritative for normal rows, so keyword
@@ -2248,7 +2254,7 @@ impl Element for ZzClawTerminalElement {
                     glyph_spans,
                     snapshot_row.map(|row| row.cells.as_ref()),
                     self.palette,
-                    self.bold_default_foreground,
+                    self.colors,
                     self.minimum_contrast_ratio,
                     &self.contrast_overlays(row, decorations),
                     &mut contrast_cache.borrow_mut(),

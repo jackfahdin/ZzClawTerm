@@ -114,7 +114,7 @@ fn trimmed_row_decorations_retain_ansi_tail_and_highlight_colors() {
         &spans,
         Some(&row.cells),
         palette,
-        false,
+        crate::TerminalColors::default(),
         1.0,
         &TerminalContrastOverlays::default(),
         &mut TerminalContrastCache::default(),
@@ -148,7 +148,7 @@ fn struck_cell_graphics_cache_decorations_outside_shaped_text() {
         &spans,
         Some(&row.cells),
         palette,
-        false,
+        crate::TerminalColors::default(),
         1.0,
         &TerminalContrastOverlays::default(),
         &mut TerminalContrastCache::default(),
@@ -605,7 +605,7 @@ fn row_layout_key_uses_revision_instead_of_hashing_display_text() {
 }
 
 #[test]
-fn row_layout_key_tracks_cell_width() {
+fn row_layout_key_tracks_cell_width_and_color_policy() {
     let mut snapshot = TerminalScreen::default().snapshot();
     edit_snapshot_row(&mut snapshot, 0, |row| {
         row.text = "same".to_string();
@@ -634,6 +634,11 @@ fn row_layout_key_tracks_cell_width() {
     assert_ne!(
         narrow.row_layout_key(0, "same", None, &decorations),
         wide.row_layout_key(0, "same", None, &decorations),
+    );
+    let plain = make_element(8.0).with_disable_remote_colors(true);
+    assert_ne!(
+        plain.row_layout_key(0, "same", None, &decorations),
+        narrow.row_layout_key(0, "same", None, &decorations)
     );
 }
 
@@ -920,6 +925,31 @@ fn paint_row_cache_reuses_full_row_payload() {
 }
 
 #[test]
+fn serial_plain_colors_preserve_styles_without_background_bleed() {
+    let palette = zzclawterm_ui::theme_palette("github-dark");
+    let policy = crate::TerminalColors {
+        ignore_ansi: true,
+        bold_default_foreground: true,
+    };
+    let mut screen = TerminalScreen::new(24, 3);
+    screen.advance(b"\x1b[1;3;4;31;44;7mA    \r\n\x1b[27;38;2;255;0;0mB   ");
+    let snapshot = screen.snapshot();
+    for index in [0, 1] {
+        let row = snapshot.row(index).unwrap();
+        assert!(terminal_background_ranges_for_cells(&row.cells, palette, policy).is_empty());
+        let spans =
+            crate::ansi::ansi_to_highlight_spans_compiled(&row.styled_spans, palette, &[], policy);
+        assert_eq!(spans[0].color, Some(palette.terminal_fg));
+        assert!(spans[0].bg.is_none());
+        assert!(spans[0].bold && spans[0].italic && spans[0].underline);
+        assert!(
+            !terminal_background_ranges_for_cells(&row.cells, palette, Default::default())
+                .is_empty()
+        );
+    }
+}
+
+#[test]
 fn cell_backgrounds_cover_trailing_blanks_wide_spacers_and_reverse_video() {
     let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(24, 3);
@@ -927,13 +957,17 @@ fn cell_backgrounds_cover_trailing_blanks_wide_spacers_and_reverse_video() {
     let snapshot = screen.snapshot();
     let row = snapshot.row(0).unwrap();
     assert_eq!(row.text, "中TEXT");
-    let ranges = terminal_background_ranges_for_cells(&row.cells, palette, false);
+    let ranges =
+        terminal_background_ranges_for_cells(&row.cells, palette, crate::TerminalColors::default());
     assert_eq!(ranges.len(), 2);
     assert_eq!((ranges[0].start, ranges[0].end), (0, 6));
     assert_eq!((ranges[1].start, ranges[1].end), (6, 14));
     assert_eq!(ranges[1].bg, palette.terminal_ansi_color(4));
-    let ranges =
-        terminal_background_ranges_for_cells(&snapshot.row(1).unwrap().cells, palette, false);
+    let ranges = terminal_background_ranges_for_cells(
+        &snapshot.row(1).unwrap().cells,
+        palette,
+        crate::TerminalColors::default(),
+    );
     assert_eq!(
         (ranges[0].start, ranges[0].end, ranges[0].bg),
         (0, 4, palette.terminal_fg)
@@ -952,7 +986,11 @@ fn reverse_backgrounds_cover_spaces_wide_spacers_and_adjacent_color_ranges() {
         let snapshot = screen.snapshot();
         let row = snapshot.row(0).unwrap();
         assert_eq!(row.cells[4].width, 0);
-        let ranges = terminal_background_ranges_for_cells(&row.cells, palette, false);
+        let ranges = terminal_background_ranges_for_cells(
+            &row.cells,
+            palette,
+            crate::TerminalColors::default(),
+        );
         let actual: Vec<_> = ranges.iter().map(|r| (r.start, r.end, r.bg)).collect();
         assert_eq!(
             actual,
@@ -963,8 +1001,12 @@ fn reverse_backgrounds_cover_spaces_wide_spacers_and_adjacent_color_ranges() {
                 (9, 10, palette.terminal_ansi_color(4)),
             ]
         );
-        let spans =
-            crate::ansi::ansi_to_highlight_spans_compiled(&row.styled_spans, palette, &[], false);
+        let spans = crate::ansi::ansi_to_highlight_spans_compiled(
+            &row.styled_spans,
+            palette,
+            &[],
+            crate::TerminalColors::default(),
+        );
         let span_ranges = terminal_background_ranges_for_spans(&spans);
         let from_spans: Vec<_> = span_ranges.iter().map(|r| (r.start, r.end, r.bg)).collect();
         assert_eq!(from_spans, actual);
@@ -973,7 +1015,11 @@ fn reverse_backgrounds_cover_spaces_wide_spacers_and_adjacent_color_ranges() {
         let snapshot = screen.snapshot();
         let row = snapshot.row(0).unwrap();
         assert!(row.text.is_empty());
-        let ranges = terminal_background_ranges_for_cells(&row.cells, palette, false);
+        let ranges = terminal_background_ranges_for_cells(
+            &row.cells,
+            palette,
+            crate::TerminalColors::default(),
+        );
         assert_eq!(ranges.len(), 1);
         assert_eq!(
             (ranges[0].start, ranges[0].end, ranges[0].bg),
@@ -1037,7 +1083,11 @@ fn reverse_button_updates_invalidate_snapshot_and_layout_cache() {
                 Arc::new(ShapedLine::default()),
                 std::time::Duration::ZERO,
                 1,
-                terminal_background_ranges_for_cells(&row.cells, palette, false),
+                terminal_background_ranges_for_cells(
+                    &row.cells,
+                    palette,
+                    crate::TerminalColors::default(),
+                ),
                 TerminalRowTextDecorations::default(),
                 Vec::new(),
             )
@@ -3129,7 +3179,7 @@ fn contrast_corrects_trailing_decorations_and_conceals_hidden_trailing_cells() {
         &[],
         Some(&row.cells),
         palette,
-        false,
+        crate::TerminalColors::default(),
         7.0,
         &overlays,
         &mut TerminalContrastCache::default(),

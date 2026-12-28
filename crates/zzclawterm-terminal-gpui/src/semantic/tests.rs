@@ -1350,7 +1350,7 @@ fn semantic_foreground_respects_ansi_color_and_hidden_text() {
                 }]),
                 &[],
                 zzclawterm_ui::theme_palette("github-dark"),
-                false,
+                crate::TerminalColors::default(),
             );
             assert!(spans.iter().all(|span| !span.keyword));
             assert!(spans.iter().all(|span| span.color != Some(swatch(id))));

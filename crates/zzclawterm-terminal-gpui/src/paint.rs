@@ -93,7 +93,7 @@ pub(super) fn terminal_highlight_spans_compiled(
     link_ranges: &[(usize, usize)],
     keyword_excluded_ranges: &[(usize, usize)],
     palette: zzclawterm_ui::ThemePalette,
-    bold_default_foreground: bool,
+    colors: crate::TerminalColors,
 ) -> Vec<TerminalHighlightSpan> {
     let keyword_ranges = (!compiled_keyword_rules.is_empty() && !line.is_empty()).then(|| {
         keyword_matches_compiled(line, compiled_keyword_rules)
@@ -119,12 +119,12 @@ pub(super) fn terminal_highlight_spans_compiled(
             keyword_ranges.as_deref(),
             keyword_excluded_ranges,
             palette,
-            bold_default_foreground,
+            colors,
         )
     } else if let Some(ansi) = ansi_spans
         && !(ansi.is_empty() || (ansi.len() == 1 && ansi[0].text.is_empty()))
     {
-        ansi_to_highlight_spans_compiled(ansi, palette, &[], bold_default_foreground)
+        ansi_to_highlight_spans_compiled(ansi, palette, &[], colors)
     } else {
         terminal_highlight_spans_with_keyword_ranges_and_options(
             line,
@@ -132,7 +132,7 @@ pub(super) fn terminal_highlight_spans_compiled(
             None,
             keyword_excluded_ranges,
             palette,
-            bold_default_foreground,
+            colors,
         )
     };
     if !link_ranges.is_empty() {
@@ -275,7 +275,7 @@ pub(super) fn terminal_highlight_spans_with_keyword_ranges(
         keyword_ranges,
         keyword_excluded_ranges,
         palette,
-        false,
+        crate::TerminalColors::default(),
     )
 }
 
@@ -285,7 +285,7 @@ pub(super) fn terminal_highlight_spans_with_keyword_ranges_and_options(
     keyword_ranges: Option<&[TerminalKeywordRange]>,
     keyword_excluded_ranges: &[(usize, usize)],
     palette: zzclawterm_ui::ThemePalette,
-    bold_default_foreground: bool,
+    colors: crate::TerminalColors,
 ) -> Vec<TerminalHighlightSpan> {
     let text = if line.is_empty() { " " } else { line };
     let total_cols = terminal_cell_count(text);
@@ -293,7 +293,7 @@ pub(super) fn terminal_highlight_spans_with_keyword_ranges_and_options(
         return vec![plain_terminal_span(" ")];
     }
 
-    let base_runs = terminal_base_style_runs(text, ansi_spans, palette, bold_default_foreground);
+    let base_runs = terminal_base_style_runs(text, ansi_spans, palette, colors);
     let mut boundaries = Vec::with_capacity(
         2 + base_runs.len().saturating_mul(2)
             + keyword_ranges.map_or(0, |ranges| ranges.len().saturating_mul(2))
@@ -430,7 +430,7 @@ fn terminal_base_style_runs(
     line: &str,
     ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
     palette: zzclawterm_ui::ThemePalette,
-    bold_default_foreground: bool,
+    colors: crate::TerminalColors,
 ) -> Vec<TerminalStyleRun> {
     let default_style = TerminalSpanStyle {
         color: None,
@@ -471,11 +471,12 @@ fn terminal_base_style_runs(
         if end <= start {
             continue;
         }
-        let bg = crate::resolve_cell_bg(palette, span.style, bold_default_foreground);
+        let source = colors.style(span.style);
+        let bg = crate::resolve_cell_bg(palette, source, colors.brighten_bold());
         let color = if span.style.hidden {
             bg.unwrap_or(palette.terminal_bg)
         } else {
-            crate::resolve_cell_fg(palette, span.style, bold_default_foreground)
+            crate::resolve_cell_fg(palette, source, colors.brighten_bold())
         };
         let style = TerminalSpanStyle {
             color: Some(color),
@@ -488,9 +489,9 @@ fn terminal_base_style_runs(
             hidden: span.style.hidden,
             keyword_block: if span.style.hidden {
                 KeywordBlock::Hidden
-            } else if span.style.reverse {
+            } else if source.reverse {
                 KeywordBlock::Reverse
-            } else if span.style.fg.is_some() || span.style.fg_rgb.is_some() {
+            } else if source.fg.is_some() || source.fg_rgb.is_some() {
                 KeywordBlock::ExplicitForeground
             } else {
                 KeywordBlock::None
@@ -919,6 +920,46 @@ mod tests {
     }
 
     #[test]
+    fn ignoring_serial_colors_preserves_highlights_but_never_reveals_hidden_text() {
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        for hidden in [true, false] {
+            let ansi = styled_span(
+                "ERR",
+                zzclawterm_terminal::CellStyle {
+                    fg_rgb: Some(0xff0000),
+                    bg: Some(2),
+                    reverse: true,
+                    hidden,
+                    ..Default::default()
+                },
+            );
+            let spans = super::terminal_highlight_spans_with_keyword_ranges_and_options(
+                "ERR",
+                Some(&ansi),
+                Some(&[TerminalKeywordRange {
+                    start_col: 0,
+                    end_col: 3,
+                    color: 0x123456,
+                    background: Some(0x112233),
+                    user: true,
+                }]),
+                &[],
+                palette,
+                crate::TerminalColors {
+                    ignore_ansi: true,
+                    ..Default::default()
+                },
+            );
+            assert_eq!(spans[0].hidden, hidden);
+            assert_eq!(spans[0].keyword, !hidden);
+            if !hidden {
+                assert_eq!(spans[0].color, Some(0x123456));
+                assert_eq!(spans[0].bg, Some(0x112233));
+            }
+        }
+    }
+
+    #[test]
     fn keyword_ranges_paint_the_background_of_the_rule() {
         let palette = zzclawterm_ui::theme_palette("github-dark");
         let text_color = 0xfff0ee;
@@ -1170,7 +1211,7 @@ mod tests {
             &[],
             &[(6, 11)],
             palette,
-            false,
+            crate::TerminalColors::default(),
         );
 
         assert_eq!(spans.len(), 2);
@@ -1196,7 +1237,7 @@ mod tests {
             &link_ranges,
             &keyword_excluded_ranges,
             palette,
-            false,
+            crate::TerminalColors::default(),
         );
 
         let flat = flatten_highlight_spans(spans);
@@ -1239,7 +1280,7 @@ mod tests {
             &link_ranges,
             &keyword_excluded_ranges,
             palette,
-            false,
+            crate::TerminalColors::default(),
         );
 
         let version = spans

@@ -103,14 +103,25 @@ fn both_style_paths_correct_ansi_16_256_and_truecolor_without_changing_source_ba
         screen.advance(format!("\x1b[{sgr}mresources/\x1b[0m").as_bytes());
         let snapshot = screen.snapshot();
         let row = snapshot.row(0).unwrap();
-        let ansi = ansi_to_highlight_spans_compiled(&row.styled_spans, palette, &[], true);
+        let ansi = ansi_to_highlight_spans_compiled(
+            &row.styled_spans,
+            palette,
+            &[],
+            crate::TerminalColors {
+                bold_default_foreground: true,
+                ..Default::default()
+            },
+        );
         let runs = terminal_highlight_spans_with_keyword_ranges_and_options(
             &row.text,
             Some(&row.styled_spans),
             None,
             &[],
             palette,
-            true,
+            crate::TerminalColors {
+                bold_default_foreground: true,
+                ..Default::default()
+            },
         );
         for ratio in [1.0, 4.5, 7.0] {
             let mut cache = TerminalContrastCache::default();
@@ -161,14 +172,14 @@ fn keyword_colors_are_corrected_after_both_keyword_style_paths() {
         user: true,
     }];
     let paths = [
-        ansi_to_highlight_spans_compiled(&ansi, palette, &rules, false),
+        ansi_to_highlight_spans_compiled(&ansi, palette, &rules, crate::TerminalColors::default()),
         terminal_highlight_spans_with_keyword_ranges_and_options(
             "ERROR",
             Some(&ansi),
             Some(&ranges),
             &[],
             palette,
-            false,
+            crate::TerminalColors::default(),
         ),
     ];
     for path in paths {
@@ -195,14 +206,14 @@ fn hidden_text_remains_hidden_through_flattening_and_overlay_changes() {
         },
     }];
     let paths = [
-        ansi_to_highlight_spans_compiled(&ansi, palette, &[], false),
+        ansi_to_highlight_spans_compiled(&ansi, palette, &[], crate::TerminalColors::default()),
         terminal_highlight_spans_with_keyword_ranges_and_options(
             "secret",
             Some(&ansi),
             None,
             &[],
             palette,
-            false,
+            crate::TerminalColors::default(),
         ),
     ];
     let overlays = TerminalContrastOverlays {

@@ -6,7 +6,7 @@ pub(super) fn ansi_to_highlight_spans_compiled(
     ansi: &[zzclawterm_terminal::StyledSpan],
     palette: zzclawterm_ui::ThemePalette,
     compiled_keyword_rules: &[CompiledKeywordRule],
-    bold_default_foreground: bool,
+    colors: crate::TerminalColors,
 ) -> Vec<TerminalHighlightSpan> {
     // Build plain line for keyword overlay, then prefer keyword fg over default ANSI fg.
     let line: String = ansi.iter().map(|s| s.text.as_str()).collect();
@@ -16,13 +16,14 @@ pub(super) fn ansi_to_highlight_spans_compiled(
             .iter()
             .filter(|s| !s.text.is_empty())
             .map(|s| {
-                let bg = resolve_cell_bg(palette, s.style, bold_default_foreground);
+                let source = colors.style(s.style);
+                let bg = resolve_cell_bg(palette, source, colors.brighten_bold());
                 TerminalHighlightSpan {
                     text: s.text.clone(),
                     color: Some(if s.style.hidden {
                         bg.unwrap_or(palette.terminal_bg)
                     } else {
-                        resolve_cell_fg(palette, s.style, bold_default_foreground)
+                        resolve_cell_fg(palette, source, colors.brighten_bold())
                     }),
                     bg,
                     keyword: false,
@@ -61,8 +62,9 @@ pub(super) fn ansi_to_highlight_spans_compiled(
         let start = cursor;
         let end = cursor + s.text.len();
         cursor = end;
-        let bg = resolve_cell_bg(palette, s.style, bold_default_foreground);
-        let color = resolve_cell_fg(palette, s.style, bold_default_foreground);
+        let source = colors.style(s.style);
+        let bg = resolve_cell_bg(palette, source, colors.brighten_bold());
+        let color = resolve_cell_fg(palette, source, colors.brighten_bold());
         if s.style.hidden {
             push_ansi_segment(
                 &mut out,
@@ -75,7 +77,7 @@ pub(super) fn ansi_to_highlight_spans_compiled(
             );
             continue;
         }
-        if s.style.reverse || s.style.fg.is_some() || s.style.fg_rgb.is_some() {
+        if source.reverse || source.fg.is_some() || source.fg_rgb.is_some() {
             push_ansi_segment(&mut out, &s.text, color, None, None, bg, s.style);
             continue;
         }
@@ -182,7 +184,7 @@ mod tests {
             &snapshot.row(0).unwrap().styled_spans,
             palette,
             &compiled("SELECTED", 0xff2244),
-            false,
+            crate::TerminalColors::default(),
         );
         assert_eq!(highlighted.len(), 3);
         assert_eq!(highlighted[0].color, Some(0xff2244));
@@ -207,7 +209,7 @@ mod tests {
             ),
             palette,
             &compiled,
-            false,
+            crate::TerminalColors::default(),
         );
 
         assert_eq!(highlighted.len(), 3);
@@ -229,8 +231,12 @@ mod tests {
         };
         let compiled = compiled("ERROR", 0xff2244);
 
-        let highlighted =
-            ansi_to_highlight_spans_compiled(&spans("ERROR", style), palette, &compiled, false);
+        let highlighted = ansi_to_highlight_spans_compiled(
+            &spans("ERROR", style),
+            palette,
+            &compiled,
+            crate::TerminalColors::default(),
+        );
 
         assert_eq!(highlighted.len(), 1);
         assert_eq!(highlighted[0].color, Some(0x112233));
@@ -247,8 +253,12 @@ mod tests {
         };
         let compiled = compiled("secret", 0xff2244);
 
-        let highlighted =
-            ansi_to_highlight_spans_compiled(&spans("secret", style), palette, &compiled, false);
+        let highlighted = ansi_to_highlight_spans_compiled(
+            &spans("secret", style),
+            palette,
+            &compiled,
+            crate::TerminalColors::default(),
+        );
 
         assert_eq!(highlighted.len(), 1);
         assert_eq!(highlighted[0].color, Some(0x112233));
@@ -266,7 +276,7 @@ mod tests {
             &spans("界 ERROR", zzclawterm_terminal::CellStyle::default()),
             palette,
             &compiled,
-            false,
+            crate::TerminalColors::default(),
         );
 
         assert_eq!(highlighted.len(), 2);
