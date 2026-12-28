@@ -235,11 +235,7 @@ pub(super) fn vnc_scale_select_options(selected: &str) -> Vec<ZzClawSelectOption
 }
 
 pub(super) fn recording_mode_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
-    let mode = if selected == "raw" {
-        RecordingMode::Raw
-    } else {
-        RecordingMode::Transcript
-    };
+    let mode = RecordingMode::from_value(selected).unwrap_or_default();
     choice_options(options::recording_mode_choices(mode))
 }
 

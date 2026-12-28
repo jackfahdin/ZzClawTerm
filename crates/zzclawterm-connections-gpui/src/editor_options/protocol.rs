@@ -281,19 +281,16 @@ pub fn vnc_scale_choices(scale_mode: &str) -> Vec<ConnectionEditorChoice> {
 
 pub fn recording_mode_choices(mode: RecordingMode) -> Vec<ConnectionEditorChoice> {
     [
-        ("transcript", t!("dialog.recordingModeTranscript")),
-        ("raw", t!("dialog.recordingModeRaw")),
+        (
+            RecordingMode::Transcript,
+            t!("dialog.recordingModeTranscript"),
+        ),
+        (RecordingMode::Raw, t!("dialog.recordingModeRaw")),
+        (RecordingMode::Asciicast, t!("recording.asciicast")),
     ]
     .into_iter()
     .map(|(value, label)| {
-        ConnectionEditorChoice::new(
-            Some(value.to_string()),
-            label,
-            matches!(
-                (mode, value),
-                (RecordingMode::Transcript, "transcript") | (RecordingMode::Raw, "raw")
-            ),
-        )
+        ConnectionEditorChoice::new(Some(value.compat_value().to_string()), label, mode == value)
     })
     .collect()
 }

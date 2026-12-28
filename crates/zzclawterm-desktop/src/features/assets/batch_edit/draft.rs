@@ -1210,11 +1210,10 @@ impl BatchScopeDraft {
                     edit.recording_auto_start = self.bool_field(field);
                 }
                 BatchFieldKey::RecordingMode => {
-                    edit.recording_mode = match self.value(field).trim() {
-                        "raw" => BatchField::Set(RecordingMode::Raw),
-                        "transcript" => BatchField::Set(RecordingMode::Transcript),
-                        _ => return Err(self.invalid_option(field)),
-                    };
+                    edit.recording_mode = BatchField::Set(
+                        RecordingMode::from_value(self.value(field).trim())
+                            .ok_or_else(|| self.invalid_option(field))?,
+                    );
                 }
                 // The loop walks EDITABLE_FIELDS, so the disabled display
                 // fields are never reached and never enter a patch.

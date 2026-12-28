@@ -553,11 +553,10 @@ impl ZzClawTermApp {
                     zzclawterm_core::TerminalRightClickAction::from_compat_value(value),
                     cx,
                 ),
-            "settings.recording.default-mode" => match value {
-                "raw" => self.set_recording_default_mode(RecordingMode::Raw, cx),
-                "asciicast" => self.set_recording_default_mode(RecordingMode::Asciicast, cx),
-                _ => self.set_recording_default_mode(RecordingMode::Transcript, cx),
-            },
+            "settings.recording.default-mode" => self.set_recording_default_mode(
+                RecordingMode::from_value(value).unwrap_or_default(),
+                cx,
+            ),
             "settings.recording.rotation" => match value {
                 "daily" => self.set_recording_rotation(RecordingRotationPolicy::Daily, cx),
                 "size" => {

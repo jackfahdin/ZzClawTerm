@@ -1108,15 +1108,13 @@ pub(in crate::features) fn field_display_value(
                 .unwrap_or(false),
         )),
         BatchFieldKey::RecordingMode => Some(
-            match connection
+            connection
                 .recording
                 .as_ref()
                 .and_then(|recording| recording.mode)
-            {
-                Some(zzclawterm_core::RecordingMode::Raw) => "raw",
-                _ => "transcript",
-            }
-            .to_string(),
+                .unwrap_or_default()
+                .compat_value()
+                .to_string(),
         ),
         BatchFieldKey::AgentExternal => {
             agent_forwarding_value(connection, |sources, _| bool_text(sources.external_agent))

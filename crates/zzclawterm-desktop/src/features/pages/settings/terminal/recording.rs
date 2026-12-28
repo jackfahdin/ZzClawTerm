@@ -4,7 +4,7 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use zzclawterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
+use zzclawterm_core::{ExistingFileBehavior, RecordingRotationPolicy};
 use zzclawterm_ui::presentation::forms::caption_with_help;
 use zzclawterm_ui::{ZzClawSelectOption, ZzClawTooltip};
 
@@ -40,11 +40,11 @@ impl SettingsPanel {
             RecordingRotationPolicy::Size { max_bytes } => (max_bytes / (1024 * 1024)).max(1),
             _ => 50,
         };
-        let mode_value = match self.settings.summary().recording_default_mode {
-            RecordingMode::Raw => "raw",
-            RecordingMode::Transcript => "transcript",
-            RecordingMode::Asciicast => "asciicast",
-        };
+        let mode_value = self
+            .settings
+            .summary()
+            .recording_default_mode
+            .compat_value();
         let existing_value = match self.settings.summary().recording_existing_file_behavior {
             ExistingFileBehavior::Append => "append",
             ExistingFileBehavior::Overwrite => "overwrite",

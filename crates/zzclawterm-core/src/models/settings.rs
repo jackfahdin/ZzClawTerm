@@ -422,6 +422,25 @@ pub enum RecordingMode {
     Asciicast,
 }
 
+impl RecordingMode {
+    pub fn from_value(value: &str) -> Option<Self> {
+        match value {
+            "transcript" => Some(Self::Transcript),
+            "raw" => Some(Self::Raw),
+            "asciicast" => Some(Self::Asciicast),
+            _ => None,
+        }
+    }
+
+    pub const fn compat_value(self) -> &'static str {
+        match self {
+            Self::Transcript => "transcript",
+            Self::Raw => "raw",
+            Self::Asciicast => "asciicast",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ExistingFileBehavior {

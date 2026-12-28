@@ -1039,7 +1039,7 @@ impl ConnectionStore {
         set_nested_json_string(
             &mut value,
             &["recording", "default_mode"],
-            recording_mode_value(settings.recording_default_mode).to_string(),
+            settings.recording_default_mode.compat_value().to_string(),
         );
         set_nested_json_string(
             &mut value,
@@ -2930,19 +2930,12 @@ fn normalize_recording_path_template(template: &str) -> String {
 }
 
 fn load_recording_mode(value: &serde_json::Value) -> RecordingMode {
-    match json_string(value, &["recording", "default_mode"], "transcript").as_str() {
-        "raw" => RecordingMode::Raw,
-        "asciicast" => RecordingMode::Asciicast,
-        _ => RecordingMode::Transcript,
-    }
-}
-
-fn recording_mode_value(mode: RecordingMode) -> &'static str {
-    match mode {
-        RecordingMode::Transcript => "transcript",
-        RecordingMode::Raw => "raw",
-        RecordingMode::Asciicast => "asciicast",
-    }
+    RecordingMode::from_value(&json_string(
+        value,
+        &["recording", "default_mode"],
+        "transcript",
+    ))
+    .unwrap_or_default()
 }
 
 fn load_existing_file_behavior(value: &serde_json::Value) -> ExistingFileBehavior {

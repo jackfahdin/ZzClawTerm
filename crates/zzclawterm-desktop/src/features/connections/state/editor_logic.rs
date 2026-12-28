@@ -315,11 +315,12 @@ pub(super) fn set_connection_editor_select_value(
         }
         ConnectionEditorSelect::RecordingMode => {
             let recording = editor.recording.get_or_insert_with(Default::default);
-            recording.mode = Some(if value.as_deref() == Some("raw") {
-                zzclawterm_core::RecordingMode::Raw
-            } else {
-                zzclawterm_core::RecordingMode::Transcript
-            });
+            recording.mode = Some(
+                value
+                    .as_deref()
+                    .and_then(zzclawterm_core::RecordingMode::from_value)
+                    .unwrap_or_default(),
+            );
         }
         ConnectionEditorSelect::TelnetEnterMode => {
             editor.telnet_enter_mode = value.unwrap_or_else(|| "cr".to_string());

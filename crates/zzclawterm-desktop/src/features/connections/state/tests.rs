@@ -1315,6 +1315,18 @@ fn recording_edits_preserve_advanced_compatibility_fields() {
     assert_eq!(recording.include_timestamps, Some(false));
     assert_eq!(recording.rotation, Some(expected_rotation));
 
+    assert!(set_connection_editor_select_value(
+        &mut draft,
+        ConnectionEditorSelect::RecordingMode,
+        Some("asciicast".to_string()),
+    ));
+    let recording = draft.as_ref().unwrap().recording.as_ref().unwrap();
+    assert_eq!(recording.mode, Some(RecordingMode::Asciicast));
+    assert_eq!(
+        recording.path_template.as_deref(),
+        Some(expected_path.as_str())
+    );
+
     assert!(toggle_connection_editor_flag(
         &mut draft,
         ConnectionEditorToggle::RecordingUseGlobal,
