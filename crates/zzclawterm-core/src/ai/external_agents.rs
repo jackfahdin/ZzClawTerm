@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::SecretString;
-use crate::ai::{AiAgentKind, AiSettings, CodexThreadMode};
+use crate::ai::{AgentCommandExecutionMode, AiAgentKind, AiSettings, CodexThreadMode};
 
 pub const CODEX_PROFILE_ID: &str = "builtin-codex";
 pub const CLAUDE_PROFILE_ID: &str = "builtin-claude";
@@ -287,6 +287,21 @@ pub fn resolve_profile<'a>(
     profiles(settings).iter().find(|profile| profile.id == id)
 }
 
+/// Observer is a write prohibition, not a command approval mode.
+pub fn command_execution_mode(
+    settings: &AiSettings,
+    kind: &AiAgentKind,
+) -> Option<AgentCommandExecutionMode> {
+    if kind == &AiAgentKind::ZzClawTerm {
+        return Some(settings.agent_command_execution_mode.clone());
+    }
+    let profile = resolve_profile(settings, kind)?;
+    profile
+        .permissions(&settings.external_agent_permission_mode)
+        .commands
+        .command_mode()
+}
+
 pub fn display_name(settings: &AiSettings, kind: &AiAgentKind) -> String {
     resolve_profile(settings, kind)
         .map(|p| p.name.clone())
@@ -361,8 +376,43 @@ impl ExternalSessionBinding {
 
 #[cfg(test)]
 mod tests {
-    use crate::ai::external_agents::{ExternalAgentProfile, migrate_profiles, same_agent};
-    use crate::ai::{AiAgentKind, AiSettings};
+    use crate::ai::external_agents::{
+        ExternalAgentProfile, command_execution_mode, migrate_profiles,
+        permissions::AgentPermissions, same_agent,
+    };
+    use crate::ai::{AgentCommandExecutionMode as Mode, AiAgentKind, AiPermissionMode, AiSettings};
+
+    #[test]
+    fn command_mode_follows_the_selected_profile_and_respects_read_only_settings() {
+        let mut settings = AiSettings {
+            agent_command_execution_mode: Mode::Auto,
+            external_agent_permission_mode: AiPermissionMode::Confirm,
+            ..Default::default()
+        };
+        migrate_profiles(&mut settings);
+        settings.external_agents.as_mut().unwrap()[0].tool_permissions =
+            Some(AgentPermissions::preset(&AiPermissionMode::Auto));
+        let codex = AiAgentKind::Acp("builtin-codex".into());
+        assert_eq!(command_execution_mode(&settings, &codex), Some(Mode::Smart));
+        assert_eq!(
+            command_execution_mode(&settings, &AiAgentKind::Codex),
+            Some(Mode::Smart)
+        );
+        assert_eq!(
+            command_execution_mode(&settings, &AiAgentKind::ClaudeCode),
+            Some(Mode::ConfirmEach)
+        );
+        assert_eq!(
+            command_execution_mode(&settings, &AiAgentKind::Acp("missing".into())),
+            None
+        );
+        settings.external_agent_permission_mode = AiPermissionMode::Observer;
+        assert_eq!(command_execution_mode(&settings, &codex), None);
+        assert_eq!(
+            command_execution_mode(&settings, &AiAgentKind::ZzClawTerm),
+            Some(Mode::Auto)
+        );
+    }
 
     #[test]
     fn generic_presets_round_trip_with_arguments_secrets_and_future_fields() {

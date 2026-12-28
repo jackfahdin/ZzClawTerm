@@ -198,6 +198,35 @@ mod tests {
     use crate::ai::AiPermissionMode;
     use crate::ai::external_agents::ExternalAgentProfile;
 
+    use zzclawterm_mcp_protocol::{MCP_TOOL_REGISTRY, tool, transfers};
+
+    #[test]
+    fn every_agent_operation_has_an_explicit_policy_category() {
+        for entry in MCP_TOOL_REGISTRY {
+            let host_only = matches!(
+                entry.tool,
+                tool::GET_ENVIRONMENT
+                    | tool::CONNECTION_LIST
+                    | tool::SESSION_GET
+                    | tool::TERMINAL_POLL
+            ) || transfers::is_transfer_tool(entry.tool);
+            assert_eq!(
+                Operation::for_tool(entry.tool).is_none(),
+                host_only,
+                "{}",
+                entry.tool
+            );
+        }
+        assert_eq!(
+            Operation::for_tool(tool::SFTP_LIST),
+            Some(Operation::ReadFiles)
+        );
+        assert_eq!(
+            Operation::for_tool(tool::SFTP_DELETE),
+            Some(Operation::DeleteFiles)
+        );
+    }
+
     #[test]
     fn presets_cover_every_profile_operation() {
         let profile = ExternalAgentProfile::new("one".into(), "codex");
