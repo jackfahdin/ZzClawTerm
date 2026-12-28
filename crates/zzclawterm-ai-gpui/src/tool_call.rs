@@ -3,7 +3,7 @@
 
 use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, Div, IntoElement, RenderOnce, SharedString,
-    Transformation, Window, div, percentage, prelude::*, px, rgb, svg,
+    Transformation, Window, div, prelude::*, px, rgb, svg, turns,
 };
 use rust_i18n::t;
 use zzclawterm_core::ai::RiskLevel;
@@ -274,11 +274,7 @@ pub fn output_disclosure(
                 .size(px(10.))
                 .flex_none()
                 .text_color(rgb(palette.text_muted))
-                .with_transformation(Transformation::rotate(percentage(if open {
-                    0.25
-                } else {
-                    0.
-                }))),
+                .with_transformation(Transformation::rotate(turns(if open { 0.25 } else { 0. }))),
         )
         .child(div().flex_none().child(label.clone()))
         .when_some(
