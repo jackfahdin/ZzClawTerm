@@ -2,7 +2,9 @@ use super::{CapabilityCaller, CapabilityRequest};
 use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
-use crate::features::terminal::ai_execution::{TerminalExecutionEvent, TerminalExecutionStatus};
+use crate::features::terminal::ai_execution::{
+    AutomatedCommand, CommandDisplay, TerminalExecutionEvent, TerminalExecutionStatus,
+};
 use crate::models::SessionLaunchConfig;
 use crate::models::recording::ExecutionRecordingEvent;
 use gpui::Context;
@@ -1319,6 +1321,7 @@ impl ZzClawTermApp {
         let command = request.command.clone();
         let timeout = request.timeout.unwrap_or(Duration::from_secs(30));
         let background = request.policy.background;
+        let show_command = request.policy.max_lines > 0;
         if !background
             && !self
                 .session
@@ -1376,7 +1379,13 @@ impl ZzClawTermApp {
         self.sync_session_event_bridge_session_policy(&session_id);
         self.ensure_terminal_execution_clock(cx);
         if let Some(target) = target {
-            self.record_automated_terminal_command(&session_id, &command);
+            self.record_automated_terminal_command(
+                &session_id,
+                AutomatedCommand {
+                    text: &command,
+                    display: CommandDisplay::Silent,
+                },
+            );
             let task = self
                 .blocking_jobs
                 .submit_task("terminal-background-execute", move |_| {
@@ -1443,7 +1452,14 @@ impl ZzClawTermApp {
             })
             .detach();
         } else {
-            let recorded_command = wrapped.as_ref().map(|_| command.as_str());
+            let recorded_command = wrapped.as_ref().map(|_| AutomatedCommand {
+                text: &command,
+                display: if show_command {
+                    CommandDisplay::Inline
+                } else {
+                    CommandDisplay::Silent
+                },
+            });
             let input = wrapped.unwrap_or_else(|| format!("{command}\r"));
             // Automatic input never broadcasts or learns completion history.
             let sensitive = self.recording_input_is_sensitive(&session_id);

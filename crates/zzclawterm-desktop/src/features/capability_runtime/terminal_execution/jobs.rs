@@ -5,7 +5,9 @@ use super::{
 use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::{CapabilityRequest, idempotency::Lookup, to_value};
 use crate::features::mcp::server::rpc_failure;
-use crate::features::terminal::ai_execution::TerminalExecutionEvent;
+use crate::features::terminal::ai_execution::{
+    AutomatedCommand, CommandDisplay, TerminalExecutionEvent,
+};
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
 use serde_json::Value;
@@ -719,7 +721,17 @@ impl ZzClawTermApp {
                 .terminal_executions
                 .jobs
                 .insert(operation_id.clone(), job);
-            self.record_automated_terminal_command(&session_id, &execution.command);
+            self.record_automated_terminal_command(
+                &session_id,
+                AutomatedCommand {
+                    text: &execution.command,
+                    display: if execution.policy.max_lines > 0 {
+                        CommandDisplay::BackgroundSsh
+                    } else {
+                        CommandDisplay::Silent
+                    },
+                },
+            );
             self.mcp
                 .capabilities
                 .terminal_executions
