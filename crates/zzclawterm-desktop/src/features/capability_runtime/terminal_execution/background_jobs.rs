@@ -11,7 +11,9 @@ use zzclawterm_mcp_protocol::{
     ConnectionPollResult, ConnectionStartResult, ConnectionStopResult, ExecutionTarget, RpcError,
     TerminalBackend, TerminalJobStatus, TerminalPollArgs, TerminalProcessState, TerminalStartArgs,
 };
-use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_transport::ssh_execution::streaming::{
+    SshExecEvent, SshExecFailureStage, stream_ssh_command,
+};
 
 impl super::TerminalExecutionState {
     pub(in crate::features::capability_runtime) fn accepts_background_operations(&self) -> bool {
@@ -254,7 +256,9 @@ impl ZzClawTermApp {
                     } else if Instant::now() >= deadline {
                         SshExecEvent::TimedOut
                     } else {
-                        SshExecEvent::FailedBeforeStart
+                        SshExecEvent::Failed {
+                            stage: SshExecFailureStage::Connect,
+                        }
                     };
                     let _ = sender.send(event).await;
                 }

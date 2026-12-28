@@ -472,6 +472,11 @@ impl SshSessionConfig {
                 || self.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
     }
 
+    // Some appliances only support one session channel per SSH connection.
+    pub fn can_share_plugin_exec(&self) -> bool {
+        !self.is_network_device()
+    }
+
     pub fn remote_stats_enabled(&self) -> bool {
         !self.ssh_compatibility_mode
             && !self.is_network_device()
@@ -1051,6 +1056,7 @@ mod tests {
         };
 
         assert!(!config.remote_file_browser_enabled());
+        assert!(!config.can_share_plugin_exec());
         assert!(!config.remote_stats_enabled());
         assert_eq!(config.effective_cwd_follow_mode(), SftpCwdFollowMode::Off);
         assert!(!config.effective_terminal_shell_integration());
@@ -1061,6 +1067,7 @@ mod tests {
     #[test]
     fn standard_runtime_capabilities_remain_enabled() {
         let config = SshSessionConfig::default();
+        assert!(config.can_share_plugin_exec());
         assert!(config.remote_file_browser_enabled());
         assert!(config.remote_stats_enabled());
         assert_eq!(

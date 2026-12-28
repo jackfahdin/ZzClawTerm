@@ -6,6 +6,9 @@ use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use zzclawterm_plugin_host::desktop_bridge::DesktopRequest;
 use zzclawterm_plugin_host::tasks::MAX_TASK_BYTES;
+use zzclawterm_transport::ssh_execution::streaming::{
+    SshExecEvent, SshExecFailureStage, stream_ssh_command,
+};
 
 fn unavailable() -> PluginError {
     PluginError::new(
@@ -147,10 +150,11 @@ impl ZzClawTermApp {
                 let task = self.blocking_jobs.submit_task("extension-ssh-execute", move |_| {
                     context.check(&request)?;
                     zzclawterm_transport::ssh_execution::run_ssh_exec_operation(async move {
-                        use zzclawterm_transport::ssh_execution::streaming::{stream_ssh_command, SshExecEvent};
                         let cancel = tokio_util::sync::CancellationToken::new();
                         let (events, mut receiver) = tokio::sync::mpsc::channel(16);
-                        let worker = tokio::spawn(stream_ssh_command(config, Some(lease.handle()), command,
+                        // Keep the lease for cancellation even when the appliance needs a separate connection.
+                        let multiplex = config.can_share_plugin_exec().then(|| lease.handle());
+                        let worker = tokio::spawn(stream_ssh_command(config, multiplex, command,
                             std::time::Duration::from_secs(300), cancel.clone(), events));
                         let mut output = Vec::new();
                         let mut exit_code = None;
@@ -177,8 +181,25 @@ impl ZzClawTermApp {
                                         output.extend(data);
                                     }
                                     Some(SshExecEvent::ExitStatus(code)) => exit_code = i32::try_from(code).ok(),
-                                    Some(SshExecEvent::Failed | SshExecEvent::FailedBeforeStart | SshExecEvent::TimedOut | SshExecEvent::OutputDropped { .. }) => {
-                                        failure = Some(PluginError::new(ErrorCode::Io, "Extension SSH execution failed")); cancel.cancel(); break;
+                                    Some(SshExecEvent::Failed { stage }) => {
+                                        let message = match stage {
+                                            SshExecFailureStage::Connect => "Extension SSH connection failed",
+                                            SshExecFailureStage::OpenChannel => "Cannot open extension SSH channel",
+                                            SshExecFailureStage::ExecRequest => "Extension SSH exec request failed",
+                                        };
+                                        failure = Some(PluginError::new(ErrorCode::Io, message));
+                                        cancel.cancel();
+                                        break;
+                                    }
+                                    Some(SshExecEvent::TimedOut) => {
+                                        failure = Some(PluginError::new(ErrorCode::Io, "Extension SSH execution timed out"));
+                                        cancel.cancel();
+                                        break;
+                                    }
+                                    Some(SshExecEvent::OutputDropped { .. }) => {
+                                        failure = Some(PluginError::new(ErrorCode::Io, "Extension SSH output was incomplete"));
+                                        cancel.cancel();
+                                        break;
                                     }
                                     None => break,
                                     _ => {}

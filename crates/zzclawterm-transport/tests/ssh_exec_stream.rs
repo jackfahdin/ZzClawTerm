@@ -9,7 +9,9 @@ use std::sync::{
 use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_transport::ssh_execution::streaming::{
+    SshExecEvent, SshExecFailureStage, stream_ssh_command,
+};
 use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 
 struct Peer {
@@ -638,7 +640,18 @@ async fn exec_rejection_and_timeout_leave_established_shell_available() {
             .await;
             let mut failed = false;
             while let Some(event) = rx.recv().await {
-                failed |= matches!(event, SshExecEvent::Failed | SshExecEvent::TimedOut);
+                match event {
+                    SshExecEvent::Failed { stage } => {
+                        assert_eq!(stage, SshExecFailureStage::ExecRequest);
+                        assert_eq!(command, b"reject");
+                        failed = true;
+                    }
+                    SshExecEvent::TimedOut => {
+                        assert_eq!(command, b"wait");
+                        failed = true;
+                    }
+                    _ => {}
+                }
             }
             assert_eq!(failed, command != b"exit_first");
             assert_eq!(

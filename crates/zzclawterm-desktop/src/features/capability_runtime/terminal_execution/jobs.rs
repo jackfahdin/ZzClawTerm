@@ -21,7 +21,9 @@ use zzclawterm_mcp_protocol::{
     TerminalStartArgs, TerminalStartResult, TerminalStopArgs, TerminalStopResult,
 };
 use zzclawterm_terminal::recording_sanitizer::RecordingSanitizer;
-use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_transport::ssh_execution::streaming::{
+    SshExecEvent, SshExecFailureStage, stream_ssh_command,
+};
 
 pub(super) struct TerminalJob {
     pub mcp_owned: bool,
@@ -1015,8 +1017,12 @@ impl ZzClawTermApp {
                         }
                     }
                     SshExecEvent::TimedOut => job.unknown(TerminalJobStatus::TimedOut),
-                    SshExecEvent::Failed => job.unknown(TerminalJobStatus::Failed),
-                    SshExecEvent::FailedBeforeStart => {
+                    SshExecEvent::Failed {
+                        stage: SshExecFailureStage::ExecRequest,
+                    } => job.unknown(TerminalJobStatus::Failed),
+                    SshExecEvent::Failed {
+                        stage: SshExecFailureStage::Connect | SshExecFailureStage::OpenChannel,
+                    } => {
                         job.unknown(TerminalJobStatus::Failed);
                         job.process_state = TerminalProcessState::NotStarted;
                     }
