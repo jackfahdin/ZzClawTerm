@@ -174,6 +174,7 @@ struct FileRecording {
     context: RecordingContext,
     written_bytes: u64,
     segment_bytes: u64,
+    footer_reserve: u64,
     size_rotation_index: u64,
     daily_key: String,
     finished: bool,
@@ -257,6 +258,18 @@ fn cast_header(
     Ok(bytes)
 }
 
+fn transcript_footer_reserve(profile: &RecordingProfile, context: &RecordingContext) -> u64 {
+    if profile.mode == RecordingMode::Transcript
+        && profile.include_session_metadata
+        && matches!(profile.rotation, RecordingRotationPolicy::Size { max_bytes } if max_bytes > 0)
+    {
+        // Allow the duration field to grow to the longest u64 representation.
+        format_session_footer(context, "Rotated").len() as u64 + 19
+    } else {
+        0
+    }
+}
+
 impl FileRecording {
     fn new(
         file: File,
@@ -280,6 +293,9 @@ impl FileRecording {
         let used_paths = std::iter::once(file_path.clone())
             .chain(input_file_path.iter().cloned())
             .collect();
+        // Reserve space before writing the last payload. Rotating while
+        // writing the footer itself would recursively add another header.
+        let footer_reserve = transcript_footer_reserve(&profile, &context);
         let mut recording = Self {
             writer: RecordingWriter::new(file, &file_path, profile.mode)?,
             asciicast: (profile.mode == RecordingMode::Asciicast).then(|| {
@@ -303,6 +319,7 @@ impl FileRecording {
             context,
             written_bytes: 0,
             segment_bytes,
+            footer_reserve,
             size_rotation_index: 0,
             daily_key,
             finished: false,
@@ -338,12 +355,7 @@ impl FileRecording {
         if self.input_writer.is_none() || data.is_empty() {
             return Ok(());
         }
-        self.maybe_rotate(data.len() as u64)?;
-        if let Some(writer) = self.input_writer.as_mut() {
-            writer.write_all(data)?;
-            self.note_written(data.len());
-        }
-        Ok(())
+        self.write_rotating_bytes(data, true)
     }
 
     fn flush(&mut self) -> Result<(), RecordingError> {
@@ -358,13 +370,19 @@ impl FileRecording {
         if self.profile.mode != RecordingMode::Transcript {
             return Ok(());
         }
-        let data = record
-            .format(
-                self.profile.include_io_labels,
-                self.profile.include_timestamps,
-            )
-            .into_bytes();
-        self.write_bytes(&data)
+        let data = record.format(
+            self.profile.include_io_labels,
+            self.profile.include_timestamps,
+        );
+        let mut remaining = data.as_str();
+        while let Some(first) = remaining.chars().next() {
+            let capacity = self.segment_capacity(first.len_utf8())?;
+            let len = remaining.floor_char_boundary(capacity);
+            self.writer.write_all(&remaining.as_bytes()[..len])?;
+            self.note_written(len);
+            remaining = &remaining[len..];
+        }
+        Ok(())
     }
 
     fn write_raw_at(&mut self, data: &[u8], at: Instant) -> Result<(), RecordingError> {
@@ -375,7 +393,7 @@ impl FileRecording {
             let text = cast.output.decode_output_text(data);
             self.write_cast_event(at, "o", &text)?;
         } else if self.profile.mode == RecordingMode::Raw {
-            self.write_bytes(data)?;
+            self.write_rotating_bytes(data, false)?;
         }
         Ok(())
     }
@@ -451,10 +469,40 @@ impl FileRecording {
         Ok(())
     }
 
-    fn write_bytes(&mut self, data: &[u8]) -> Result<(), RecordingError> {
-        self.maybe_rotate(data.len() as u64)?;
-        self.writer.write_all(data)?;
-        self.note_written(data.len());
+    fn segment_capacity(&mut self, minimum: usize) -> Result<usize, RecordingError> {
+        self.maybe_rotate(self.footer_reserve + minimum as u64)?;
+        let RecordingRotationPolicy::Size { max_bytes } = self.profile.rotation else {
+            return Ok(usize::MAX);
+        };
+        if max_bytes == 0 {
+            return Ok(usize::MAX);
+        }
+        let room = max_bytes
+            .saturating_sub(self.segment_bytes)
+            .saturating_sub(self.footer_reserve);
+        if room < minimum as u64 {
+            return Err(RecordingError::Config(
+                "recording segment is too small for the next character or its metadata".into(),
+            ));
+        }
+        Ok(usize::try_from(room).unwrap_or(usize::MAX))
+    }
+
+    // Raw input and output share a single size budget for the pair of files.
+    fn write_rotating_bytes(&mut self, mut data: &[u8], input: bool) -> Result<(), RecordingError> {
+        while !data.is_empty() {
+            let len = data.len().min(self.segment_capacity(1)?);
+            let chunk = &data[..len];
+            if input {
+                if let Some(writer) = &mut self.input_writer {
+                    writer.write_all(chunk)?;
+                }
+            } else {
+                self.writer.write_all(chunk)?;
+            }
+            self.note_written(chunk.len());
+            data = &data[len..];
+        }
         Ok(())
     }
 
@@ -1516,6 +1564,19 @@ impl RecordingManager {
         {
             return Err(RecordingError::Config(
                 "recording is already active".to_string(),
+            ));
+        }
+        if let RecordingRotationPolicy::Size { max_bytes } = profile.rotation
+            && max_bytes > 0
+            && profile.mode == RecordingMode::Transcript
+            && profile.include_session_metadata
+            && max_bytes
+                < format_session_header(&context).len() as u64
+                    + transcript_footer_reserve(&profile, &context)
+                    + 4
+        {
+            return Err(RecordingError::Config(
+                "recording segment is too small for session metadata".into(),
             ));
         }
         let is_explicit = explicit_path.is_some();

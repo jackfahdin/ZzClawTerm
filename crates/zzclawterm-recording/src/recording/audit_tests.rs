@@ -299,6 +299,67 @@ fn explicit_paths_rotate_with_input_and_append_counts_existing_bytes() {
 }
 
 #[test]
+fn size_rotation_splits_large_raw_writes_with_a_shared_input_budget() {
+    let dir = TestTempDir::new("zzclawterm-recording-size-payload");
+    let manager = RecordingManager::new();
+    let (context, mut profile) = profile(dir.path(), RecordingMode::Raw);
+    profile.include_input = true;
+    profile.rotation = RecordingRotationPolicy::Size { max_bytes: 8 };
+    let path = dir.join("payload.raw");
+    manager
+        .start_with_profile("audit", context, profile, Some(path.clone()))
+        .unwrap();
+    let output = b"0123456789abcdefghijkl";
+    let input = b"hello world";
+    manager.write_raw_output("audit", output);
+    manager.write_raw_input("audit", input);
+    manager.stop("audit").unwrap();
+    let mut saved_output = Vec::new();
+    let mut saved_input = Vec::new();
+    for i in 0..5 {
+        let part = if i == 0 {
+            path.clone()
+        } else {
+            append_numbered_suffix(path.clone(), i)
+        };
+        let bytes = fs::read(&part).unwrap();
+        let typed = fs::read(input_recording_path(&part)).unwrap();
+        assert!(bytes.len() + typed.len() <= 8);
+        saved_output.extend(bytes);
+        saved_input.extend(typed);
+    }
+    assert_eq!(saved_output, output);
+    assert_eq!(saved_input, input);
+}
+
+#[test]
+fn transcript_segments_are_individually_utf8_and_reassemble_losslessly() {
+    let dir = TestTempDir::new("zzclawterm-recording-size-utf8");
+    let manager = RecordingManager::new();
+    let (context, mut profile) = profile(dir.path(), RecordingMode::Transcript);
+    profile.rotation = RecordingRotationPolicy::Size { max_bytes: 5 };
+    let path = dir.join("text.log");
+    manager
+        .start_with_profile("audit", context, profile, Some(path.clone()))
+        .unwrap();
+    let line = "测试🙂结束\n";
+    manager.write_output("audit", line);
+    manager.stop("audit").unwrap();
+    let mut saved = String::new();
+    for i in 0..5 {
+        let part = if i == 0 {
+            path.clone()
+        } else {
+            append_numbered_suffix(path.clone(), i)
+        };
+        let text = fs::read_to_string(part).unwrap();
+        assert!(text.len() <= 5);
+        saved.push_str(&text);
+    }
+    assert_eq!(saved, line);
+}
+
+#[test]
 fn daily_rotation_keeps_original_start_time_and_never_truncates_earlier_segment() {
     let dir = TestTempDir::new("zzclawterm-recording-daily-rotation");
     let manager = RecordingManager::new();
@@ -504,6 +565,8 @@ fn transcript_preserves_empty_output_lines_and_finishes_each_rotation_segment() 
     let completion = manager.stop_complete("audit").unwrap();
     assert!(completion.error.is_none());
     assert_ne!(completion.file_path, Path::new(&path));
+    assert!(fs::metadata(&path).unwrap().len() <= 1024);
+    assert!(fs::metadata(&completion.file_path).unwrap().len() <= 1024);
     assert!(fs::read_to_string(path).unwrap().contains("Rotated"));
     assert!(
         fs::read_to_string(completion.file_path)
