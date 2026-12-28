@@ -236,6 +236,7 @@ impl ZzClawTermApp {
                     match status.mode {
                         RecordingMode::Transcript => "Transcript",
                         RecordingMode::Raw => "Raw",
+                        RecordingMode::Asciicast => "Asciicast",
                     },
                     format_recording_bytes(status.written_bytes)
                 )

@@ -189,6 +189,9 @@ impl RecordingWritePipeline {
     pub fn write_raw_input(&self, session_id: impl Into<String>, data: impl Into<Vec<u8>>) {
         self.handle.write_raw_input(session_id, data);
     }
+    pub fn write_resize(&self, session_id: impl Into<String>, cols: u16, rows: u16) {
+        self.handle.write_resize(session_id, cols, rows);
+    }
     pub fn resync_input_line(&self, session_id: impl Into<String>, line: String) {
         self.handle.resync_input_line(session_id, line);
     }
@@ -356,7 +359,12 @@ impl RecordingWriteHandle {
         }
     }
     pub fn write_raw_output(&self, session_id: &str, data: &[u8]) {
-        if data.is_empty() || self.capture_policy(session_id).mode != RecordingMode::Raw {
+        if data.is_empty()
+            || !matches!(
+                self.capture_policy(session_id).mode,
+                RecordingMode::Raw | RecordingMode::Asciicast
+            )
+        {
             return;
         }
         self.enqueue_payload(
@@ -365,13 +373,16 @@ impl RecordingWriteHandle {
             RecordingWriteCommand::WriteRawOutput {
                 session_id: session_id.into(),
                 data: data.to_vec(),
+                captured_at: Instant::now(),
             },
         );
     }
     pub fn write_input(&self, session_id: impl Into<String>, data: impl Into<Vec<u8>>) {
         let session_id = session_id.into();
         let policy = self.capture_policy(&session_id);
-        if !policy.include_input || policy.mode == RecordingMode::Raw {
+        if !policy.include_input
+            || matches!(policy.mode, RecordingMode::Raw | RecordingMode::Asciicast)
+        {
             return;
         }
         let data = data.into();
@@ -388,7 +399,10 @@ impl RecordingWriteHandle {
     }
     pub fn write_raw_input(&self, session_id: impl Into<String>, data: impl Into<Vec<u8>>) {
         let session_id = session_id.into();
-        if !self.capture_policy(&session_id).include_input {
+        let policy = self.capture_policy(&session_id);
+        if !policy.include_input
+            || !matches!(policy.mode, RecordingMode::Raw | RecordingMode::Asciicast)
+        {
             return;
         }
         let data = data.into();
@@ -399,9 +413,27 @@ impl RecordingWriteHandle {
                 RecordingWriteCommand::WriteRawInput {
                     session_id: session_id.clone(),
                     data,
+                    captured_at: Instant::now(),
                 },
             );
         }
+    }
+
+    pub fn write_resize(&self, session_id: impl Into<String>, cols: u16, rows: u16) {
+        let session_id = session_id.into();
+        if self.capture_policy(&session_id).mode != RecordingMode::Asciicast {
+            return;
+        }
+        self.enqueue_payload(
+            &session_id,
+            8,
+            RecordingWriteCommand::Resize {
+                session_id: session_id.clone(),
+                cols,
+                rows,
+                captured_at: Instant::now(),
+            },
+        );
     }
     pub fn resync_input_line(&self, session_id: impl Into<String>, line: String) {
         let session_id = session_id.into();
@@ -692,6 +724,7 @@ enum RecordingWriteCommand {
     WriteRawOutput {
         session_id: String,
         data: Vec<u8>,
+        captured_at: Instant,
     },
     WriteInput {
         session_id: String,
@@ -700,6 +733,13 @@ enum RecordingWriteCommand {
     WriteRawInput {
         session_id: String,
         data: Vec<u8>,
+        captured_at: Instant,
+    },
+    Resize {
+        session_id: String,
+        cols: u16,
+        rows: u16,
+        captured_at: Instant,
     },
     ResyncInputLine {
         session_id: String,
@@ -976,9 +1016,13 @@ fn run_recording_writer(
                 }
                 handle.release_payload(&session_id, text.len());
             }
-            RecordingWriteCommand::WriteRawOutput { session_id, data } => {
+            RecordingWriteCommand::WriteRawOutput {
+                session_id,
+                data,
+                captured_at,
+            } => {
                 if let Some(id) = current_recording_id(&session_id, &rekeyed) {
-                    manager.write_raw_output(id, &data);
+                    manager.write_raw_output_at(id, &data, captured_at);
                     publisher.status(&manager, &handle, id, false);
                 }
                 handle.release_payload(&session_id, data.len());
@@ -990,12 +1034,28 @@ fn run_recording_writer(
                 }
                 handle.release_payload(&session_id, data.len());
             }
-            RecordingWriteCommand::WriteRawInput { session_id, data } => {
+            RecordingWriteCommand::WriteRawInput {
+                session_id,
+                data,
+                captured_at,
+            } => {
                 if let Some(id) = current_recording_id(&session_id, &rekeyed) {
-                    manager.write_raw_input(id, &data);
+                    manager.write_raw_input_at(id, &data, captured_at);
                     publisher.status(&manager, &handle, id, false);
                 }
                 handle.release_payload(&session_id, data.len());
+            }
+            RecordingWriteCommand::Resize {
+                session_id,
+                cols,
+                rows,
+                captured_at,
+            } => {
+                if let Some(id) = current_recording_id(&session_id, &rekeyed) {
+                    manager.write_resize_at(id, cols, rows, captured_at);
+                    publisher.status(&manager, &handle, id, false);
+                }
+                handle.release_payload(&session_id, 8);
             }
             RecordingWriteCommand::ResyncInputLine { session_id, line } => {
                 if let Some(id) = current_recording_id(&session_id, &rekeyed) {
@@ -1647,6 +1707,10 @@ mod tests {
             host: None,
             port: None,
             username: None,
+            cols: 80,
+            rows: 24,
+            term_type: Some("xterm-256color".into()),
+            encoding: "UTF-8".into(),
             started_at: OffsetDateTime::now_utc(),
         }
     }

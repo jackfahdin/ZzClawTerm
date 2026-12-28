@@ -16640,10 +16640,12 @@ version = "0.3.2"
 dependencies = [
  "futures",
  "same-file",
+ "serde_json",
  "tempfile",
  "thiserror 2.0.21",
  "time",
  "tracing",
+ "zstd",
  "zzclawterm-core",
  "zzclawterm-terminal",
 ]

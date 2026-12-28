@@ -337,6 +337,18 @@ impl ZzClawTermApp {
             host,
             port,
             username,
+            cols: self
+                .terminal_grid_size_for_session(Some(session_id))
+                .1
+                .try_into()
+                .unwrap_or(80),
+            rows: self
+                .terminal_grid_size_for_session(Some(session_id))
+                .0
+                .try_into()
+                .unwrap_or(24),
+            term_type: Some("xterm-256color".into()),
+            encoding: metadata.effective_encoding().unwrap_or("UTF-8").to_string(),
             started_at: OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc()),
         };
         let connection_recording =
@@ -556,6 +568,7 @@ fn map_recording_mode(mode: CoreRecordingMode) -> RecordingMode {
     match mode {
         CoreRecordingMode::Raw => RecordingMode::Raw,
         CoreRecordingMode::Transcript => RecordingMode::Transcript,
+        CoreRecordingMode::Asciicast => RecordingMode::Asciicast,
     }
 }
 

@@ -3053,6 +3053,10 @@ fn synthetic_command_blocks_preserve_order_without_recording_or_output_observers
         .start(
             "s1".into(),
             RecordingContext {
+                cols: 80,
+                rows: 24,
+                term_type: Some("xterm-256color".into()),
+                encoding: "UTF-8".into(),
                 session_id: "s1".into(),
                 session_name: "fixture".into(),
                 connection_id: None,

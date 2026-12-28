@@ -491,6 +491,10 @@ fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detecti
                 .start(
                     info.id.clone(),
                     RecordingContext {
+                        cols: 80,
+                        rows: 24,
+                        term_type: Some("xterm-256color".into()),
+                        encoding: "UTF-8".into(),
                         session_id: info.id.clone(),
                         session_name: "synthetic".into(),
                         connection_id: None,

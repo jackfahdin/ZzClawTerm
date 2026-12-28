@@ -18,6 +18,10 @@ mod tests {
 
     fn recording_context(session_id: &str) -> RecordingContext {
         RecordingContext {
+            cols: 80,
+            rows: 24,
+            term_type: Some("xterm-256color".into()),
+            encoding: "UTF-8".into(),
             session_id: session_id.to_string(),
             session_name: session_id.to_string(),
             connection_id: None,

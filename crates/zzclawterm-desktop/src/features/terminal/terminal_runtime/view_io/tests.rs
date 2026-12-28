@@ -2010,6 +2010,10 @@ fn assert_recording_prompt_isolation(sensitive_prompt: &str, ordinary_prompt: &s
                 .start(
                     info.id.clone(),
                     RecordingContext {
+                        cols: 80,
+                        rows: 24,
+                        term_type: Some("xterm-256color".into()),
+                        encoding: "UTF-8".into(),
                         session_id: info.id.clone(),
                         session_name: "synthetic".into(),
                         connection_id: None,

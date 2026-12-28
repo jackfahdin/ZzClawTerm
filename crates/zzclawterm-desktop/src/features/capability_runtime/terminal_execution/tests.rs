@@ -114,6 +114,10 @@ fn start_execution_recording(
         .start(
             session_id.into(),
             RecordingContext {
+                cols: 80,
+                rows: 24,
+                term_type: Some("xterm-256color".into()),
+                encoding: "UTF-8".into(),
                 session_id: session_id.into(),
                 session_name: "fixture".into(),
                 connection_id: None,
