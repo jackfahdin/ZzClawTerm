@@ -96,6 +96,7 @@ const SFTP_MAX_SESSION_POOL_SIZE: usize = 4;
 const SFTP_LARGE_FILE_CONCURRENCY: usize = 2;
 const SFTP_HANDLE_RESERVE: usize = 8;
 const SFTP_DIRECTORY_STALL_TIMEOUT: Duration = Duration::from_secs(60);
+const SFTP_PROGRESS_CHANNEL_CAPACITY: usize = 256;
 const SFTP_PROGRESS_INTERVAL: Duration = Duration::from_millis(50);
 const SFTP_CHANNEL_OPEN_RETRY_DELAYS: [Duration; 3] = [
     Duration::from_millis(50),
@@ -4360,7 +4361,7 @@ where
     let bytes_transferred = Arc::new(AtomicU64::new(0));
     let item_count_completed = Arc::new(AtomicU64::new(0));
     let large_lane = Arc::new(Semaphore::new(concurrency.large_file_concurrency));
-    let (progress_tx, mut progress_rx) = mpsc::unbounded_channel();
+    let (progress_tx, mut progress_rx) = mpsc::channel(SFTP_PROGRESS_CHANNEL_CAPACITY);
     let mut workers = JoinSet::new();
 
     for worker_index in 0..worker_count {
@@ -4497,6 +4498,8 @@ where
     }
     }
     .await;
+    // Release senders even when a failed coordinator stopped draining the queue.
+    drop(progress_rx);
     // Aborted workers must be reaped before their sessions or directory
     // snapshots can be reused. Their unfinished entries remain unsafe.
     while workers.join_next().await.is_some() {}
@@ -4525,7 +4528,7 @@ async fn upload_local_directory_entry(
     item_count_completed: Arc<AtomicU64>,
     expected_bytes: u64,
     item_count_total: u64,
-    progress_tx: mpsc::UnboundedSender<SftpTransferProgress>,
+    progress_tx: mpsc::Sender<SftpTransferProgress>,
 ) -> anyhow::Result<()> {
     let mut last_file_bytes = 0_u64;
     let progress_remote_path = entry.remote_path.clone();
@@ -4540,7 +4543,8 @@ async fn upload_local_directory_entry(
             .fetch_add(delta, Ordering::Relaxed)
             .saturating_add(delta);
         let completed_items = item_count_completed.load(Ordering::Relaxed);
-        let _ = progress_tx.send(directory_upload_aggregate_progress(
+        // Byte updates are cumulative; the next sample includes any skipped delta.
+        let _ = progress_tx.try_send(directory_upload_aggregate_progress(
             current,
             aggregate_bytes,
             expected_bytes,
@@ -4564,15 +4568,17 @@ async fn upload_local_directory_entry(
         .saturating_add(1)
         .min(item_count_total);
     let aggregate_bytes = bytes_transferred.load(Ordering::Relaxed);
-    let _ = progress_tx.send(SftpTransferProgress {
-        phase: None,
-        remote_path: progress_remote_path,
-        local_path: progress_local_path,
-        bytes_transferred: aggregate_bytes,
-        total_bytes: (expected_bytes > 0).then_some(expected_bytes),
-        item_count_completed: Some(completed_items),
-        item_count_total: Some(item_count_total),
-    });
+    let _ = progress_tx
+        .send(SftpTransferProgress {
+            phase: None,
+            remote_path: progress_remote_path,
+            local_path: progress_local_path,
+            bytes_transferred: aggregate_bytes,
+            total_bytes: (expected_bytes > 0).then_some(expected_bytes),
+            item_count_completed: Some(completed_items),
+            item_count_total: Some(item_count_total),
+        })
+        .await;
     Ok(())
 }
 
