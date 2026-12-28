@@ -21,9 +21,9 @@ impl ComposerToolbar {
 
     /// Both model pages share the right edge just before Send. Permissions
     /// occupy the trailing edge of the second row.
-    pub fn menu_position(self, execution: bool) -> (Pixels, Pixels, Pixels) {
+    pub fn menu_position(self, execution: bool, max_width: Pixels) -> (Pixels, Pixels, Pixels) {
         let bounds = self.bounds();
-        let width = bounds.size.width.min(px(260.));
+        let width = bounds.size.width.min(max_width);
         let (right, top) = if execution {
             (self.modes.right(), self.modes.top())
         } else {

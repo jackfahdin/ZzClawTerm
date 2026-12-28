@@ -12,7 +12,9 @@ use super::ai::{McpHelperStatus, mcp_helper_status};
 use futures::StreamExt;
 use gpui::Context;
 use std::collections::HashMap;
-use zzclawterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
+use zzclawterm_core::{
+    AiAgentKind, AiSettings, CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings,
+};
 
 pub(in crate::features) use zzclawterm_core::capabilities::AgentApprovalDecision as McpApprovalDecision;
 
@@ -22,8 +24,41 @@ pub(in crate::features) use super::capability_runtime::{
     CapabilityApprovalOutcome as McpApprovalOutcome,
     CapabilityApprovalRequest as McpApprovalRequest,
 };
+use zzclawterm_core::ai::external_agents::{permissions::AgentPermissions, resolve_profile};
 
 const MCP_WINDOW_OWNER_PREFIX: &str = "mcp-window-";
+
+/// Policy frozen for one embedded agent turn. Public MCP and native runs keep
+/// their own authorization paths.
+pub(in crate::features) struct AgentToolPolicy {
+    execution: TerminalExecutionPolicy,
+    permissions: Option<AgentPermissions>,
+}
+
+impl AgentToolPolicy {
+    pub(in crate::features) fn for_agent(settings: &AiSettings, kind: &AiAgentKind) -> Self {
+        Self {
+            execution: TerminalExecutionPolicy {
+                background: settings.agent_background_execution_enabled,
+                max_lines: settings.terminal_output_lines,
+            },
+            permissions: resolve_profile(settings, kind)
+                .map(|profile| profile.permissions(&settings.external_agent_permission_mode)),
+        }
+    }
+}
+
+#[cfg(test)]
+impl From<TerminalExecutionPolicy> for AgentToolPolicy {
+    fn from(execution: TerminalExecutionPolicy) -> Self {
+        Self {
+            execution,
+            permissions: None,
+        }
+    }
+}
+
+type AgentPolicies = std::sync::Arc<std::sync::Mutex<HashMap<String, AgentToolPolicy>>>;
 
 pub(in crate::features) struct McpHostFeatureState {
     runtime: Option<McpHostRuntime>,
@@ -33,8 +68,7 @@ pub(in crate::features) struct McpHostFeatureState {
     request_sender: futures::channel::mpsc::UnboundedSender<McpHostEvent>,
     pub(in crate::features) owner_window_label: String,
     generation: Option<String>,
-    ephemeral_generations:
-        std::sync::Arc<std::sync::Mutex<HashMap<String, TerminalExecutionPolicy>>>,
+    ephemeral_generations: AgentPolicies,
     pub(in crate::features) capabilities: CapabilityRuntimeState,
     approval_dialog: approval_dialog::McpApprovalPresentation,
     approval_notifications: approval_notifications::McpApprovalNotificationState,
@@ -52,7 +86,7 @@ pub(in crate::features) enum McpHostStatus {
 pub(in crate::features) struct McpEphemeralCredential {
     runtime: McpHostRuntime,
     generation: String,
-    generation_registry: std::sync::Arc<std::sync::Mutex<HashMap<String, TerminalExecutionPolicy>>>,
+    generation_registry: AgentPolicies,
     events: futures::channel::mpsc::UnboundedSender<McpHostEvent>,
 }
 
@@ -181,7 +215,7 @@ impl McpHostFeatureState {
         session_ids: Vec<String>,
         default_session_id: Option<String>,
         permission_mode: zzclawterm_core::AiPermissionMode,
-        policy: TerminalExecutionPolicy,
+        policy: impl Into<AgentToolPolicy>,
     ) -> Result<McpEphemeralCredential, String> {
         let sender = self.request_sender.clone();
         let runtime = McpHostRuntime::start(
@@ -195,7 +229,7 @@ impl McpHostFeatureState {
         self.ephemeral_generations
             .lock()
             .map_err(|_| "MCP ephemeral generation registry is unavailable".to_string())?
-            .insert(generation.clone(), policy);
+            .insert(generation.clone(), policy.into());
         Ok(McpEphemeralCredential {
             runtime,
             generation,
@@ -212,7 +246,18 @@ impl McpHostFeatureState {
             .lock()
             .ok()?
             .get(generation)
-            .copied()
+            .map(|policy| policy.execution)
+    }
+
+    pub(in crate::features) fn agent_permissions(
+        &self,
+        generation: &str,
+    ) -> Option<AgentPermissions> {
+        self.ephemeral_generations
+            .lock()
+            .ok()?
+            .get(generation)
+            .and_then(|policy| policy.permissions)
     }
 
     fn take_request_receiver(
@@ -454,10 +499,14 @@ impl ZzClawTermApp {
         session_ids: Vec<String>,
         default_session_id: Option<String>,
         permission_mode: zzclawterm_core::AiPermissionMode,
-        policy: TerminalExecutionPolicy,
+        policy: impl Into<AgentToolPolicy>,
     ) -> Result<McpEphemeralCredential, String> {
-        self.mcp
-            .create_ephemeral(session_ids, default_session_id, permission_mode, policy)
+        self.mcp.create_ephemeral(
+            session_ids,
+            default_session_id,
+            permission_mode,
+            policy.into(),
+        )
     }
 
     pub(in crate::features) fn mcp_host_status(&self) -> McpHostStatus {

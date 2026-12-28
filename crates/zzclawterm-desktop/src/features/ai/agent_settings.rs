@@ -125,6 +125,7 @@ impl AgentSettingsEditor {
                 "copy" => {
                     let mut profile = profiles[index].clone();
                     profile.id = zzclawterm_core::uuid();
+                    profile.tool_permissions = None;
                     profile.name = format!("{} ({})", profile.name, rust_i18n::t!("ai.copy"));
                     profile.enabled = false;
                     for variable in &mut profile.environment {
@@ -148,6 +149,7 @@ impl AgentSettingsEditor {
                                 profile.args = defaults.args;
                                 profile.config_directory = None;
                                 profile.default_model = None;
+                                profile.tool_permissions = None;
                                 profile.legacy_engine_path = None;
                                 profile.enabled = false;
                                 self.invalid_args.remove(id);
@@ -212,6 +214,9 @@ impl AgentSettingsEditor {
                         comparable.name.clone_from(&original.name);
                         comparable.enabled = original.enabled;
                         comparable.default_model.clone_from(&original.default_model);
+                        comparable
+                            .tool_permissions
+                            .clone_from(&original.tool_permissions);
                         comparable.revision = original.revision;
                         profile.revision = if comparable == *original {
                             original.revision

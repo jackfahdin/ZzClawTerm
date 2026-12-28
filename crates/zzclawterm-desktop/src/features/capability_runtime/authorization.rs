@@ -7,6 +7,7 @@ use gpui::Context;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use zzclawterm_core::ai::RiskLevel;
+use zzclawterm_core::ai::external_agents::permissions::{Operation, Rule};
 use zzclawterm_core::capabilities::{
     CapabilityScopeSnapshot, CommandShell, PolicyDecision, RiskAssessment,
     assess_tool_risk_for_shell, decide_native_policy, decide_policy, requires_single_approval,
@@ -223,6 +224,26 @@ impl ZzClawTermApp {
                 }
             }
         }
+        // Only an embedded external agent has a profile-specific policy. Public
+        // MCP clients and the native agent keep their independent host policy.
+        let operation = Operation::for_tool(&request.tool);
+        let agent_rule = if matches!(request.caller, CapabilityCaller::Mcp)
+            && request.permission_mode != zzclawterm_core::AiPermissionMode::Observer
+        {
+            operation.and_then(|op| {
+                self.mcp
+                    .agent_permissions(&request.generation)
+                    .map(|permissions| permissions.rule(op))
+            })
+        } else {
+            None
+        };
+        if let Some(rule) = agent_rule {
+            request.permission_mode = rule.permission_mode();
+        }
+        let agent_mode = agent_rule
+            .filter(|_| operation == Some(Operation::Commands))
+            .and_then(Rule::command_mode);
         let mut assessment = self.assess_capability_request_risk(&request);
         if saved_target.is_some()
             && request
@@ -243,7 +264,10 @@ impl ZzClawTermApp {
                     .ledger
                     .contains(&request.connection_id, &request.tool, key)
             });
-        let policy = if matches!(
+        let policy = if agent_rule == Some(Rule::Deny) {
+            // Explicit profile denials cannot be overridden by a session grant.
+            PolicyDecision::Deny
+        } else if matches!(
             request.tool.as_str(),
             tool::TERMINAL_POLL | tool::SFTP_TRANSFER_STATUS
         ) || known_operation
@@ -282,10 +306,12 @@ impl ZzClawTermApp {
             policy
         };
         let single_approval = requires_single_approval(definition.access, assessment.as_ref());
-        let confirm_each = matches!(request.caller, CapabilityCaller::Native { .. })
-            && request.tool == tool::TERMINAL_EXECUTE
-            && self.ai.run_settings().agent_command_execution_mode
-                == zzclawterm_core::AgentCommandExecutionMode::ConfirmEach;
+        let confirm_each = agent_mode.is_some()
+            || agent_rule == Some(Rule::Smart)
+            || (matches!(request.caller, CapabilityCaller::Native { .. })
+                && request.tool == tool::TERMINAL_EXECUTE
+                && self.ai.run_settings().agent_command_execution_mode
+                    == zzclawterm_core::AgentCommandExecutionMode::ConfirmEach);
         self.mcp.capabilities.owners.insert(
             request.connection_id.clone(),
             (request.caller.clone(), request.generation.clone()),

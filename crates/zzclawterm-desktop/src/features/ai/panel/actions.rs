@@ -1,12 +1,69 @@
 use crate::features::ZzClawTermApp;
+use crate::features::ai::state::PermissionEdit;
 use crate::models::AiDetectedErrorState;
 use crate::models::AiPreparedRequest;
 use gpui::Context;
 use gpui::Window;
 use rust_i18n::t;
-use zzclawterm_core::AiAction;
+use zzclawterm_core::{AiAction, AiPermissionMode};
 
 impl ZzClawTermApp {
+    pub(super) fn select_profile_permissions(
+        &mut self,
+        change: PermissionEdit,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.ai.can_edit_policy(&change.target) {
+            return;
+        }
+        self.ai.close_execution_menu();
+        self.defer_ai_panel_snapshot_flush(cx);
+        if change.next.requires_confirmation(change.target.current) {
+            let full = change.next.matching_preset() == Some(AiPermissionMode::FullAccess);
+            let name = zzclawterm_core::ai::external_agents::display_name(
+                self.ai.settings_config(),
+                &self.ai.chat_agent_kind(),
+            );
+            let (title, warning) = if full {
+                (t!("ai.fullAccess.confirmTitle"), t!("ai.tools.fullWarning"))
+            } else {
+                (t!("ai.tools.custom"), t!("ai.tools.customWarning"))
+            };
+            self.open_confirm_dialog(
+                (
+                    format!("{title} · {name}"),
+                    warning.to_string(),
+                    t!("common.apply").to_string(),
+                    true,
+                    move |app, _, cx| {
+                        app.save_profile_permissions(&change, true, cx);
+                        true
+                    },
+                ),
+                window,
+                cx,
+            );
+        } else {
+            self.save_profile_permissions(&change, false, cx);
+            self.focus_text_input_if_present("ai.chat.prompt", window, cx);
+        }
+    }
+
+    fn save_profile_permissions(
+        &mut self,
+        change: &PermissionEdit,
+        confirmed: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let before = self.ai_header_presentation();
+        if self.ai.apply_profile_permissions(change, confirmed) {
+            self.persist_ai_settings_now(cx);
+            self.notify_root_if_ai_header_changed(before, cx);
+            self.defer_ai_panel_snapshot_flush(cx);
+        }
+    }
+
     pub(in crate::features) fn dismiss_ai_detected_error(&mut self, cx: &mut Context<Self>) {
         self.ai.dismiss_detected_error();
         self.defer_ai_panel_snapshot_flush(cx);

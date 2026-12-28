@@ -37,6 +37,7 @@ mod execution;
 pub(super) mod harness;
 pub(super) mod layout;
 mod messages;
+mod permissions;
 mod reasoning;
 mod snapshot;
 mod texts;
@@ -160,6 +161,8 @@ pub(in crate::features) struct AiPanelSnapshot {
     pub history_actions_disabled: bool,
     pub execution_menu_open: bool,
     pub command_execution_mode: AgentCommandExecutionMode,
+    pub(super) profile_policy: Option<super::state::ProfilePolicy>,
+    pub(super) permission_edit: Option<super::state::PermissionEdit>,
     pub background_execution_enabled: bool,
 }
 
@@ -172,6 +175,7 @@ pub(in crate::features) struct AiHeaderPresentation {
     pub selected_model_id: Option<String>,
     pub model_label: String,
     pub execution_mode: AgentCommandExecutionMode,
+    pub(super) profile_policy: Option<super::state::ProfilePolicy>,
 }
 
 pub(in crate::features) struct AiPanel {
@@ -1267,12 +1271,15 @@ impl AiPanel {
                 }
             }))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(
-                div()
-                    .max_h(self.picker_height())
-                    .flex()
-                    .flex_col()
-                    .child(
+            .map(|menu| {
+                if let Some(edit) = &snapshot.permission_edit {
+                    return menu.child(self.permission_editor(edit, snapshot, cx));
+                }
+                let list = div().max_h(self.picker_height()).flex().flex_col();
+                let list = if let Some(profile) = &snapshot.profile_policy {
+                    list.child(self.profile_options(profile, snapshot, cx))
+                } else {
+                    list.child(
                         div()
                             .px_3()
                             .py_1()
@@ -1305,19 +1312,22 @@ impl AiPanel {
                         snapshot.command_execution_mode == AgentCommandExecutionMode::Auto,
                         cx,
                     ))
-                    .child(tab_menu_separator(palette))
-                    .child(
-                        div()
-                            .px_3()
-                            .py_1()
-                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(rgb(palette.text))
-                            .child(t!("ai.executionMethod")),
-                    )
-                    .child(self.ai_background_execution_item(snapshot, cx))
-                    .overflow_y_scrollbar(),
-            )
+                };
+                menu.child(
+                    list.child(tab_menu_separator(palette))
+                        .child(
+                            div()
+                                .px_3()
+                                .py_1()
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(rgb(palette.text))
+                                .child(t!("ai.executionMethod")),
+                        )
+                        .child(self.ai_background_execution_item(snapshot, cx))
+                        .overflow_y_scrollbar(),
+                )
+            })
     }
 
     fn ai_background_execution_item(

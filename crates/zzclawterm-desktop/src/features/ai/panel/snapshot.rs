@@ -76,6 +76,7 @@ impl ZzClawTermApp {
                 .settings_config()
                 .agent_command_execution_mode
                 .clone(),
+            profile_policy: self.ai.profile_policy(),
         }
     }
 
@@ -476,6 +477,8 @@ impl ZzClawTermApp {
                 .settings_config()
                 .agent_command_execution_mode
                 .clone(),
+            profile_policy: self.ai.profile_policy(),
+            permission_edit: self.ai.permission_edit().cloned(),
             background_execution_enabled: self
                 .ai
                 .settings_config()

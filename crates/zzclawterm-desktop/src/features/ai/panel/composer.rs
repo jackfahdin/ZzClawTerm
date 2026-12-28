@@ -223,7 +223,14 @@ impl AiPanel {
                 } else {
                     return row;
                 };
-                let (left, bottom, width) = toolbar.menu_position(snapshot.execution_menu_open);
+                let max_width = if snapshot.execution_menu_open && snapshot.profile_policy.is_some()
+                {
+                    px(368.)
+                } else {
+                    px(260.)
+                };
+                let (left, bottom, width) =
+                    toolbar.menu_position(snapshot.execution_menu_open, max_width);
                 // Keep the menu above deferred resize handles and inside the toolbar edges.
                 row.child(
                     deferred(
@@ -489,7 +496,11 @@ impl AiPanel {
                     app.focus_text_input_if_present("ai.chat.prompt", window, cx);
                 });
             }));
-        let label = execution_mode_label(&snapshot.command_execution_mode);
+        let label = if let Some(policy) = &snapshot.profile_policy {
+            super::permissions::preset_label(policy.current.matching_preset().as_ref())
+        } else {
+            execution_mode_label(&snapshot.command_execution_mode)
+        };
         let font_size = zzclawterm_ui::typography::UI_CAPTION_REMS.to_pixels(window.rem_size());
         let run = window.text_style().to_run(label.len());
         let label_width = window
@@ -584,13 +595,27 @@ impl AiPanel {
     ) -> AnyElement {
         let palette = snapshot.chrome.palette;
         let control_height = snapshot.chrome.metrics.text_height(CONTROL_HEIGHT, 1);
-        let mode = &snapshot.command_execution_mode;
+        let policy = snapshot.profile_policy.as_ref();
+        let (heading, locked) = if let Some(profile) = policy {
+            (t!("ai.tools.title"), profile.locked)
+        } else {
+            (t!("ai.agentCommandExecutionMode"), false)
+        };
+        let mode = if policy.is_some_and(|profile| {
+            use zzclawterm_core::ai::external_agents::permissions::Rule;
+            profile.current.change_files == Rule::Allow
+                || profile.current.delete_files == Rule::Allow
+        }) {
+            &AgentCommandExecutionMode::Auto
+        } else {
+            &snapshot.command_execution_mode
+        };
         let icon = match mode {
             AgentCommandExecutionMode::Auto => "icons/ai/exec-auto.svg",
             AgentCommandExecutionMode::Smart => "icons/ai/exec-smart.svg",
             AgentCommandExecutionMode::ConfirmEach => "icons/ai/exec-confirm.svg",
         };
-        let label = if short {
+        let label = if short && policy.is_none() {
             t!(match mode {
                 AgentCommandExecutionMode::ConfirmEach => "ai.executionShortConfirm",
                 AgentCommandExecutionMode::Smart => "ai.executionShortSmart",
@@ -609,11 +634,10 @@ impl AiPanel {
             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .variant(ZzClawButtonVariant::Ghost)
             .selected(snapshot.execution_menu_open)
-            .disabled(snapshot.running)
+            .disabled(snapshot.running || locked)
             .tooltip(format!(
-                "{} · {}",
-                t!("ai.agentCommandExecutionMode"),
-                full_label
+                "{} · {heading} · {}",
+                snapshot.agent_label, full_label
             ))
             .on_click(cx.listener(|panel, _, window, cx| {
                 panel.with_app(cx, |app, cx| {

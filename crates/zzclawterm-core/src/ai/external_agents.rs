@@ -1,4 +1,5 @@
-//! Persisted external-agent identities and policy-neutral ACP contracts.
+//! Persisted external-agent identities and ACP contracts.
+pub mod permissions;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -132,6 +133,9 @@ pub struct ExternalAgentProfile {
     pub config_directory: Option<String>,
     #[serde(default)]
     pub default_model: Option<String>,
+    /// Per-profile permissions for tools exposed by the embedded MCP bridge.
+    #[serde(default)]
+    pub tool_permissions: Option<permissions::AgentPermissions>,
     #[serde(default = "persistent_default")]
     pub persistent: bool,
     /// A legacy engine path is not an ACP executable and must never be launched as one.
@@ -174,6 +178,7 @@ impl ExternalAgentProfile {
             working_directory: None,
             config_directory: None,
             default_model: None,
+            tool_permissions: None,
             persistent: true,
             legacy_engine_path: None,
             extra: BTreeMap::new(),
