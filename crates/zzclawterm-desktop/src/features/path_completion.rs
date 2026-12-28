@@ -22,7 +22,12 @@ use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
 type Answer = Result<Arc<CompletionListing>, CompletionStatus>;
 type Pending = Shared<BoxFuture<'static, Answer>>;
 
+const COMPLETION_CACHE_MAX_ENTRIES: usize = 8;
+const COMPLETION_CACHE_MAX_BYTES: usize = 8 * 1024 * 1024;
+const COMPLETION_CACHE_TTL: Duration = Duration::from_secs(2);
+
 struct CacheEntry {
+    bytes: usize,
     path: RemoteFilePath,
     at: Instant,
     listing: Arc<CompletionListing>,
@@ -75,13 +80,7 @@ impl CompletionWorker {
             listing.entries.push(entry.clone());
         }
         let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        if listing.byte_size() <= 8 * 1024 * 1024 {
-            state.cache.push_front(CacheEntry {
-                path,
-                at: Instant::now(),
-                listing: Arc::new(listing),
-            });
-        }
+        state.cache_listing(path, Instant::now(), Arc::new(listing));
     }
 
     pub fn request(
@@ -113,7 +112,7 @@ impl CompletionWorker {
                             .cache
                             .iter()
                             .find(|e| {
-                                e.path == query.parent && e.at.elapsed() < Duration::from_secs(2)
+                                e.path == query.parent && e.at.elapsed() < COMPLETION_CACHE_TTL
                             })
                             .map(|e| (e.listing.clone(), e.at));
                         inner.serial = inner.serial.wrapping_add(1);
@@ -211,32 +210,46 @@ impl Claim {
             && !self.control.is_cancelled()
             && let Ok(listing) = &result
         {
-            state
-                .cache
-                .retain(|e| e.path != self.path && e.at.elapsed() < Duration::from_secs(2));
-            if listing.byte_size() <= 8 * 1024 * 1024 {
-                state.cache.push_front(CacheEntry {
-                    path: self.path.clone(),
-                    at: self.listed_at.unwrap_or_else(Instant::now),
-                    listing: listing.clone(),
-                });
-                while state.cache.len() > 8
-                    || state
-                        .cache
-                        .iter()
-                        .map(|e| e.listing.byte_size())
-                        .sum::<usize>()
-                        > 8 * 1024 * 1024
-                {
-                    state.cache.pop_back();
-                }
-            }
+            state.cache_listing(
+                self.path.clone(),
+                self.listed_at.unwrap_or_else(Instant::now),
+                listing.clone(),
+            );
         }
         if let Some(sender) = self.sender.take() {
             let _ = sender.send(result);
         }
     }
 }
+
+impl WorkerState {
+    fn cache_listing(
+        &mut self,
+        path: RemoteFilePath,
+        at: Instant,
+        listing: Arc<CompletionListing>,
+    ) {
+        self.cache
+            .retain(|entry| entry.path != path && entry.at.elapsed() < COMPLETION_CACHE_TTL);
+        let bytes = listing.byte_size();
+        if bytes > COMPLETION_CACHE_MAX_BYTES || at.elapsed() >= COMPLETION_CACHE_TTL {
+            return;
+        }
+        self.cache.push_front(CacheEntry {
+            path,
+            at,
+            listing,
+            bytes,
+        });
+        while self.cache.len() > COMPLETION_CACHE_MAX_ENTRIES
+            || self.cache.iter().map(|entry| entry.bytes).sum::<usize>()
+                > COMPLETION_CACHE_MAX_BYTES
+        {
+            self.cache.pop_back();
+        }
+    }
+}
+
 impl Drop for Claim {
     fn drop(&mut self) {
         if self.sender.is_some() {
@@ -391,7 +404,10 @@ impl Drop for PathCompletionState {
 
 #[cfg(test)]
 mod tests {
-    use super::{CompletionWorker, PathCompletionState};
+    use super::{
+        COMPLETION_CACHE_MAX_BYTES, COMPLETION_CACHE_MAX_ENTRIES, CompletionWorker,
+        PathCompletionState,
+    };
     use crate::blocking_jobs::BlockingJobScheduler;
     use futures::FutureExt;
     use std::sync::Arc;
@@ -419,6 +435,45 @@ mod tests {
                 symlink_target_is_directory: false,
             }],
         })
+    }
+
+    #[test]
+    fn repeated_seeds_replace_old_listings_and_evict_the_oldest_paths() {
+        let worker = CompletionWorker::default();
+        let entries = listing();
+        for index in 0..(COMPLETION_CACHE_MAX_ENTRIES * 2) {
+            worker.seed(
+                RemoteFilePath::new(format!("/base/{index}")),
+                &entries.entries,
+            );
+        }
+        worker.seed(RemoteFilePath::new("/base/9"), &[]);
+        let state = worker.0.lock().unwrap();
+        assert_eq!(state.cache.len(), COMPLETION_CACHE_MAX_ENTRIES);
+        assert_eq!(state.cache.front().unwrap().path.display_path, "/base/9");
+        assert!(state.cache.front().unwrap().listing.entries.is_empty());
+        assert!(
+            !state
+                .cache
+                .iter()
+                .any(|entry| entry.path.display_path == "/base/0")
+        );
+        assert_eq!(
+            state
+                .cache
+                .iter()
+                .filter(|entry| entry.path.display_path == "/base/9")
+                .count(),
+            1
+        );
+        assert!(
+            state
+                .cache
+                .iter()
+                .map(|entry| entry.listing.byte_size())
+                .sum::<usize>()
+                <= COMPLETION_CACHE_MAX_BYTES
+        );
     }
 
     #[test]
