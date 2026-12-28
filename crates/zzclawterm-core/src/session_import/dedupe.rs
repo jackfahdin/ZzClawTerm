@@ -1133,6 +1133,8 @@ fn merge_auth(
                 merged.account_id = imported.account_id.clone();
                 merged.password_id = imported.password_id.clone();
                 merged.key_id = imported.key_id.clone();
+                merged.password.clone_from(&imported.password);
+                merged.has_password = imported.has_password;
                 merged.password_source = imported.password_source;
                 merged.username_source = imported.username_source;
             }
@@ -1433,6 +1435,26 @@ mod tests {
         assert_eq!(replaced.created_at_ms, Some(10));
         assert_eq!(replaced.last_used_at_ms, Some(30));
         assert_eq!(replaced.updated_at_ms, Some(600));
+    }
+
+    #[test]
+    fn merge_fills_an_absent_inline_login_but_keeps_a_redacted_one() {
+        use crate::ConnectionAuth;
+        let mut local = stored("existing", "Web", ssh("web.test", 22, "deploy"));
+        local.auth = Some(ConnectionAuth::default());
+        let mut incoming = local.clone();
+        incoming.auth = Some(ConnectionAuth {
+            mode: "password".to_string(),
+            password: Some("test-password".to_string().into()),
+            ..ConnectionAuth::default()
+        });
+        let filled = merge_connection(&local, &incoming).auth.unwrap();
+        assert_eq!(filled.password.as_deref(), Some("test-password"));
+        assert!(!filled.has_password);
+        local.auth.as_mut().unwrap().has_password = true;
+        let kept = merge_connection(&local, &incoming).auth.unwrap();
+        assert!(kept.password.is_none());
+        assert!(kept.has_password);
     }
 
     #[test]
