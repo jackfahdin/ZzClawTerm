@@ -1184,3 +1184,28 @@ fn inactive_transfer_progress_does_not_request_ui_refresh() {
         &TransferJobEvent::Finished(Err("failed".to_string())),
     ));
 }
+
+#[test]
+fn opening_a_system_copy_finishes_the_job_without_a_write_back_target() {
+    let dir = TestConfigDir::new("zzclawterm-system-copy");
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let (app, vcx) = hosted(&mut cx, dir.path());
+    let copy = dir.path().join("copy.zip");
+    vcx.update(|window, cx| {
+        app.update(cx, |app, cx| {
+            let mut job = running_job("copy");
+            job.kind = TransferJobKind::OpenExternal {remote_path:"/doc.zip".into(),local_path:None};
+            app.transfer.enqueue_transfer_job(job);
+            app.apply_transfer_event(TransferJobResult {
+                id: "copy".into(),
+                event: TransferJobEvent::Finished(Ok(TransferJobOutput::SystemOpened { local_path:copy.clone() })),
+            }, window, cx);
+            let job = app.transfer.transfer_job("copy").unwrap();
+            assert_eq!(job.status, TransferJobStatus::Completed);
+            assert!(job.progress.is_none() && job.control.is_none());
+            assert!(matches!(&job.kind, TransferJobKind::OpenExternal{local_path:Some(path), ..} if path == &copy));
+            assert!(app.transfer.external_edit_target("copy").is_none());
+        })
+    });
+}

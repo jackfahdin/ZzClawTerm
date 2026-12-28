@@ -73,6 +73,24 @@ impl ZzClawTermApp {
                     ));
                 }
             }
+            TransferJobEvent::Finished(Ok(TransferJobOutput::SystemOpened { local_path })) => {
+                job.detail = rust_i18n::t!("transferDetail.opened", value = local_path.display())
+                    .into_owned();
+                job.status = TransferJobStatus::Completed;
+                job.progress = None;
+                job.control = None;
+                self.shell.set_operation(shell_status!(
+                    "fileTransfer.status.remoteFileOpenedExternally",
+                    Ready,
+                    arg0 = local_path.display()
+                ));
+                if let TransferJobKind::OpenExternal {
+                    local_path: path, ..
+                } = &mut job.kind
+                {
+                    *path = Some(local_path);
+                }
+            }
             TransferJobEvent::Finished(Ok(TransferJobOutput::ExternalOpened {
                 target,
                 remote_path,

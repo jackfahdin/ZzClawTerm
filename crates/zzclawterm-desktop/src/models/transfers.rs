@@ -685,6 +685,10 @@ pub(crate) enum TransferJobOutput {
         generation: RemoteTextGeneration,
         result: RemoteTextWriteResult,
     },
+    /// No editor baseline or upload target: system applications open a copy.
+    SystemOpened {
+        local_path: PathBuf,
+    },
     ExternalOpened {
         target: Option<
             std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>,
