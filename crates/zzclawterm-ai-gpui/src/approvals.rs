@@ -114,8 +114,8 @@ pub fn native_approval_card(
                 .child(t!("ai.harness.approvalTitle")),
         )
         .child(div().child(format!("{}: {}", t!("ai.mcp.capability"), capability)))
-        .when_some(request.has_target.then_some(()), |card, _target| {
-            card.child(div().child(target.expect("approval target")))
+        .when_some(target.filter(|_| request.has_target), |card, target| {
+            card.child(div().child(target))
         });
     if request.has_command {
         card = card.child(
