@@ -6,11 +6,22 @@ use std::time::Duration;
 use gpui::{Context, Window};
 
 use crate::features::formatting::{normalize_startup_command, short_id};
+use crate::features::shell::ReferencedTabHide;
 use crate::features::{AppLifecycleEvent, ZzClawTermApp};
 use crate::models::StartupCommandRequest;
 use crate::models::session::StartupCommandOrigin;
 use crate::terminal::INITIAL_TERMINAL_BANNER;
 use crate::terminal::initial_terminal_screen;
+
+/// 单个会话或面板关闭操作的实际结果。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::features) enum PaneCloseOutcome {
+    Closed,
+    Submitted,
+    Blocked,
+    Failed,
+    Hidden,
+}
 
 impl ZzClawTermApp {
     pub(in crate::features) fn schedule_startup_command(
@@ -192,14 +203,16 @@ impl ZzClawTermApp {
         &mut self,
         session_id: String,
         cx: &mut Context<Self>,
-    ) {
+    ) -> PaneCloseOutcome {
         self.terminal.cancel_pending_automatic_input(&session_id);
-        if self.hide_referenced_session_tab(&session_id, cx) {
-            return;
+        match self.hide_referenced_session_tab(&session_id, cx) {
+            ReferencedTabHide::NotReferenced => {}
+            ReferencedTabHide::Hidden => return PaneCloseOutcome::Hidden,
+            ReferencedTabHide::Locked => return PaneCloseOutcome::Blocked,
         }
         if self.tab_tree_is_locked(&session_id) {
             self.notify_locked_tab_close_blocked(cx);
-            return;
+            return PaneCloseOutcome::Blocked;
         }
         self.extension_session_event(&session_id, false, cx);
         let preferred_next = self.shell.terminal_window_tree().and_then(|mut root| {
@@ -306,7 +319,7 @@ impl ZzClawTermApp {
                 error = error
             ));
             cx.notify();
-            return;
+            return PaneCloseOutcome::Failed;
         }
         self.prune_workspace_split();
         if was_active {
@@ -369,6 +382,7 @@ impl ZzClawTermApp {
             self.session.clear_active_session();
             self.sync_ai_active_scope(cx);
         }
+        let had_close_error = close_error.is_some();
         if let Some(error) = close_error {
             self.shell.set_operation(shell_status!(
                 "terminalStatus.closeFailed",
@@ -377,34 +391,50 @@ impl ZzClawTermApp {
             ));
         }
         cx.notify();
+        if had_close_error {
+            PaneCloseOutcome::Failed
+        } else {
+            PaneCloseOutcome::Closed
+        }
     }
 
     pub(in crate::features) fn close_tab_active_pane(
         &mut self,
         tab_root_id: &str,
         cx: &mut Context<Self>,
-    ) {
+    ) -> PaneCloseOutcome {
+        let pane_id = self.active_pane_for_tab_root(tab_root_id);
+        self.close_tab_pane(tab_root_id, &pane_id, cx)
+    }
+
+    /// 关闭标签树中的指定面板，保留同一标签中的其他面板。
+    pub(in crate::features) fn close_tab_pane(
+        &mut self,
+        tab_root_id: &str,
+        pane_id: &str,
+        cx: &mut Context<Self>,
+    ) -> PaneCloseOutcome {
         if self.tab_tree_is_locked(tab_root_id) {
             self.notify_locked_tab_close_blocked(cx);
-            return;
+            return PaneCloseOutcome::Blocked;
         }
-        let pane_id = self.active_pane_for_tab_root(tab_root_id);
+        let pane_id = pane_id.to_string();
         if self.tmux.pane_for_session(&pane_id).is_some() {
-            // Pane-close is destructive; tab-close, detach and teardown are not.
-            // Let the confirmed remote layout remove the local terminal state.
+            // tmux 面板的远端关闭需要等待布局事件确认，本地不能提前销毁。
             if let Err(error) = self.session.manager().tmux_close_pane(&pane_id) {
                 self.shell.set_operation(shell_status!(
                     "terminalStatus.closeFailed",
                     Attention,
                     error = error
                 ));
+                cx.notify();
+                return PaneCloseOutcome::Failed;
             }
             cx.notify();
-            return;
+            return PaneCloseOutcome::Submitted;
         }
         if self.tab_tree_session_ids(tab_root_id).len() <= 1 {
-            self.close_session(tab_root_id.to_string(), cx);
-            return;
+            return self.close_session(tab_root_id.to_string(), cx);
         }
 
         if pane_id == tab_root_id
@@ -437,13 +467,10 @@ impl ZzClawTermApp {
             }
             self.persist_open_tabs();
             cx.notify();
-            return;
+            return PaneCloseOutcome::Hidden;
         }
         let was_active = self.session.active_id() == Some(pane_id.as_str());
         let disconnected = self.session.is_disconnected(&pane_id)
-            // Same display-only rule as `close_session`: a Failed/Disconnected
-            // remote-desktop pane has no backend owner left to release, so a
-            // manager close error must not strand its UI state.
             || matches!(
                 self.remote_desktop.session_view_state(&pane_id),
                 Some(
@@ -469,7 +496,7 @@ impl ZzClawTermApp {
                     error = error
                 ));
                 cx.notify();
-                return;
+                return PaneCloseOutcome::Failed;
             }
             Err(_) => {}
         }
@@ -497,6 +524,7 @@ impl ZzClawTermApp {
             value = short_id(&pane_id)
         ));
         cx.notify();
+        PaneCloseOutcome::Closed
     }
 
     pub(in crate::features) fn handle_window_minimize(

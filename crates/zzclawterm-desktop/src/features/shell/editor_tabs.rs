@@ -8,6 +8,17 @@ use zzclawterm_files::remote_file::RemoteTextGeneration;
 use zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot;
 use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt};
 
+/// 引用中的会话标签在关闭时的处理结果。
+///
+/// 被编辑器、文件管理器或传输任务引用的会话只能先从标签栏隐藏，不能
+/// 立即销毁；锁定的标签树则拒绝关闭。批量关闭需要区分这两种情况。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::features) enum ReferencedTabHide {
+    NotReferenced,
+    Hidden,
+    Locked,
+}
+
 pub(in crate::features) struct PendingWorkspaceClose {
     targets: Vec<String>,
     approved: HashMap<String, EditorCloseApproval>,
@@ -433,7 +444,9 @@ impl ZzClawTermApp {
                     WorkspaceTabId::FileManager(id) => {
                         self.remove_workspace_file_manager_tab(&id, cx);
                     }
-                    WorkspaceTabId::Session(id) => self.close_session(id, cx),
+                    WorkspaceTabId::Session(id) => {
+                        self.close_session(id, cx);
+                    }
                     // Filtered out in `request_workspace_tabs_close`.
                     WorkspaceTabId::Settings => {}
                     WorkspaceTabId::Assets => self.remove_assets_workspace_tab(cx),
@@ -623,17 +636,17 @@ impl ZzClawTermApp {
         &mut self,
         id: &str,
         cx: &mut Context<Self>,
-    ) -> bool {
+    ) -> ReferencedTabHide {
         let sessions = self.tab_tree_session_ids(id);
         if !sessions
             .iter()
             .any(|id| self.workspace_references_session(id, cx))
         {
-            return false;
+            return ReferencedTabHide::NotReferenced;
         }
         if self.tab_tree_is_locked(id) {
             self.notify_locked_tab_close_blocked(cx);
-            return true;
+            return ReferencedTabHide::Locked;
         }
         let active = self.active_workspace_tab();
         for session in &sessions {
@@ -658,7 +671,7 @@ impl ZzClawTermApp {
         self.release_unreferenced_hidden_sessions(cx);
         self.persist_open_tabs();
         cx.notify();
-        true
+        ReferencedTabHide::Hidden
     }
 
     pub(in crate::features) fn release_unreferenced_hidden_sessions(
