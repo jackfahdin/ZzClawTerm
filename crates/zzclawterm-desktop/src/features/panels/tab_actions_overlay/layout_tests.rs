@@ -149,6 +149,32 @@ fn localized_session_tab_menu_fits_long_plain_labels_at_the_right_edge() {
 }
 
 #[test]
+fn russian_split_commands_fit_a_narrow_tab_menu() {
+    with_menu(
+        "russian_split_commands_fit_a_narrow_tab_menu",
+        "ru",
+        720.,
+        |cx, app| {
+            for (id, key) in [
+                ("tab-ctx-split-h", "tabCtx.splitHorizontal"),
+                ("tab-ctx-split-v", "tabCtx.splitVertical"),
+                ("tab-ctx-close-others", "tabCtx.closeInactive"),
+            ] {
+                let (row, painted, full) = painted_line(cx, app, id, &t!(key, locale = "ru"));
+                assert!(
+                    (painted - full).abs() <= 1.,
+                    "{id}: {painted}px of {full}px"
+                );
+                assert!(
+                    (px(704.)..=px(712.)).contains(&row.right()),
+                    "{id}: {row:?}"
+                );
+            }
+        },
+    );
+}
+
+#[test]
 fn localized_session_tab_menu_fits_a_long_label_beside_the_submenu_arrow() {
     with_menu(
         "localized_session_tab_menu_fits_a_long_label_beside_the_submenu_arrow",

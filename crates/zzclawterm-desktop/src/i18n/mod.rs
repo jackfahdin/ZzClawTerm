@@ -52,6 +52,17 @@ mod tests {
             .collect()
     }
     #[test]
+    fn language_picker_offers_russian_by_its_native_name() {
+        zzclawterm_i18n::preload().unwrap();
+        let options = super::language_options();
+        let russian = options
+            .iter()
+            .find(|option| option.value() == "ru")
+            .unwrap();
+        assert_eq!(russian.label().as_ref(), "Русский");
+    }
+
+    #[test]
     fn shortcut_registry_translation_keys_exist_in_every_catalog() {
         for (locale, catalog) in catalogs() {
             for category in SHORTCUT_CATEGORIES {
