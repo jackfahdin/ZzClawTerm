@@ -955,8 +955,15 @@ impl ZzClawTermApp {
         keep_session_id: String,
         cx: &mut Context<Self>,
     ) {
-        let targets = self
-            .workspace_tab_ids()
+        let group = self.shell.terminal_group_for_tab(&keep_session_id);
+        let tabs = group
+            .as_deref()
+            .and_then(|group| self.shell.terminal_group_tabs(group))
+            .map(|(tabs, _)| tabs)
+            .unwrap_or_else(|| self.workspace_tab_ids());
+        let starts = self.session_start_close_targets(&group, None);
+        self.close_session_start_targets(starts, cx);
+        let targets = tabs
             .into_iter()
             .filter(|key| key != &keep_session_id)
             .collect();
@@ -969,9 +976,8 @@ impl ZzClawTermApp {
         anchor_session_id: String,
         cx: &mut Context<Self>,
     ) {
-        let tabs = self
-            .shell
-            .terminal_group_for_tab(&anchor_session_id)
+        let group = self.shell.terminal_group_for_tab(&anchor_session_id);
+        let tabs = group
             .as_deref()
             .and_then(|group| self.shell.terminal_group_tabs(group))
             .map(|(tabs, _)| tabs)
@@ -979,6 +985,8 @@ impl ZzClawTermApp {
         let Some(index) = tabs.iter().position(|key| key == &anchor_session_id) else {
             return;
         };
+        let starts = self.session_start_close_targets(&group, Some(&anchor_session_id));
+        self.close_session_start_targets(starts, cx);
         self.request_workspace_tabs_close(tabs.into_iter().skip(index + 1).collect(), None, cx);
     }
 
