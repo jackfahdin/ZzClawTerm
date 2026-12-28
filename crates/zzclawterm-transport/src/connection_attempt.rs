@@ -1,9 +1,10 @@
 use std::sync::{
     Arc,
-    atomic::{AtomicBool, AtomicU8, Ordering},
+    atomic::{AtomicU8, Ordering},
     mpsc,
 };
 use std::time::{Duration, Instant};
+use tokio_util::sync::CancellationToken;
 
 /// One dial attempt, shared by the pending tab, jump chain and authentication prompts.
 #[derive(Clone, Debug, Default)]
@@ -11,7 +12,7 @@ pub struct ConnectionAttempt(Arc<AttemptState>);
 
 #[derive(Debug, Default)]
 struct AttemptState {
-    cancelled: AtomicBool,
+    cancellation: CancellationToken,
     shell: AtomicU8,
 }
 
@@ -51,11 +52,17 @@ impl ConnectionAttempt {
     }
 
     pub fn cancel(&self) {
-        self.0.cancelled.store(true, Ordering::Release);
+        self.0.cancellation.cancel();
     }
+
     pub fn is_cancelled(&self) -> bool {
-        self.0.cancelled.load(Ordering::Acquire)
+        self.0.cancellation.is_cancelled()
     }
+
+    pub(crate) async fn cancelled(&self) {
+        self.0.cancellation.cancelled().await;
+    }
+
     pub fn check(&self) -> Result<(), String> {
         if self.is_cancelled() {
             Err("connection attempt cancelled".into())
@@ -63,6 +70,7 @@ impl ConnectionAttempt {
             Ok(())
         }
     }
+
     pub async fn until_cancelled<T>(
         &self,
         operation: impl std::future::Future<Output = T>,
@@ -70,9 +78,10 @@ impl ConnectionAttempt {
         self.check()?;
         tokio::select! {
             result = operation => { self.check()?; Ok(result) },
-            _ = async { while !self.is_cancelled() { tokio::time::sleep(Duration::from_millis(25)).await; } } => Err("connection attempt cancelled".into()),
+            _ = self.cancelled() => Err("connection attempt cancelled".into()),
         }
     }
+
     pub fn receive<T>(&self, receiver: &mpsc::Receiver<T>, timeout: Duration) -> Result<T, String> {
         let deadline = Instant::now() + timeout;
         loop {
@@ -97,24 +106,49 @@ impl ConnectionAttempt {
 #[cfg(test)]
 mod tests {
     use super::ConnectionAttempt;
+    use futures::FutureExt as _;
+    use std::future::poll_fn;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::task::Poll;
     use std::time::Duration;
 
-    #[tokio::test]
-    async fn cancellation_interrupts_a_pending_dial() {
+    #[tokio::test(start_paused = true)]
+    async fn an_idle_dial_wakes_only_on_cancel_without_a_timer_tick() {
         let attempt = ConnectionAttempt::default();
-        let cancel = attempt.clone();
-        let task =
-            tokio::spawn(
-                async move { attempt.until_cancelled(std::future::pending::<()>()).await },
-            );
-        cancel.cancel();
-        assert!(
-            tokio::time::timeout(Duration::from_secs(1), task)
+        let other = attempt.clone();
+        let polls = Arc::new(AtomicUsize::new(0));
+        let observed = polls.clone();
+        let job = tokio::spawn(async move {
+            other
+                .until_cancelled(poll_fn(|_| {
+                    observed.fetch_add(1, Ordering::Relaxed);
+                    Poll::<()>::Pending
+                }))
                 .await
-                .unwrap()
-                .unwrap()
-                .is_err()
-        );
+        });
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(polls.load(Ordering::Relaxed), 1);
+        let before = tokio::time::Instant::now();
+        attempt.cancel();
+        let result = tokio::time::timeout(Duration::from_secs(1), job)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(result.is_err());
+        assert_eq!(tokio::time::Instant::now(), before);
+    }
+
+    #[test]
+    fn an_already_cancelled_attempt_never_starts_a_late_operation() {
+        let attempt = ConnectionAttempt::default();
+        attempt.clone().cancel();
+        assert_eq!(attempt.cancelled().now_or_never(), Some(()));
+        let operation = async { panic!("cancelled dial started") };
+        assert!(matches!(
+            attempt.until_cancelled(operation).now_or_never(),
+            Some(Err(_))
+        ));
     }
 }
 
