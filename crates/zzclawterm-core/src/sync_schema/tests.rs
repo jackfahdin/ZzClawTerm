@@ -835,6 +835,31 @@ fn terminal_spacing_sync_validates_ranges_and_recognizes_legacy_defaults() {
 }
 
 #[test]
+fn post_login_sync_permits_typed_references_but_rejects_unclassified_nested_fields() {
+    use crate::sync_schema::valid_fixed_cloud_sync_value;
+    let field = SyncFieldId::new(SyncResourceId::new("connection", "ssh"), "post_login");
+    let policy = json!({"interactive_enabled":true,"steps":[{"candidates":[
+        {"pattern":"Prompt", "send":{"Password":{"credential_id":"ref"}}},
+        {"pattern":"Other", "send":{"Otp":{"otp_id":"ref"}}}
+    ]}]});
+    assert!(valid_fixed_cloud_sync_value(&field, &policy));
+    for path in [
+        "/steps/0",
+        "/steps/0/candidates/0",
+        "/steps/0/candidates/0/send/Password",
+        "/steps/0/candidates/1/send/Otp",
+    ] {
+        let mut unknown = policy.clone();
+        unknown.pointer_mut(path).unwrap()["unclassified"] = json!("fixture");
+        assert!(!valid_fixed_cloud_sync_value(&field, &unknown));
+    }
+    assert!(!valid_fixed_cloud_sync_value(
+        &field,
+        &json!({"steps":["unknown"]})
+    ));
+}
+
+#[test]
 fn post_login_escape_preference_syncs_and_clears_without_losing_local_fields() {
     let original = json!({
         "id":"ssh", "type":"ssh", "name":"Test", "host":"example.test",
@@ -843,6 +868,11 @@ fn post_login_escape_preference_syncs_and_clears_without_losing_local_fields() {
     let legacy = project_record("connection", &original).unwrap();
     let mut updated = legacy.clone();
     updated["post_login"]["interpret_escapes"] = json!(true);
+    updated["post_login"]["enabled"] = json!(false);
+    updated["post_login"]["disabled_interactive"] = json!(true);
+    updated["post_login"]["steps"] = json!([{
+        "candidates":[{"match_mode":"text","pattern":"Prompt","send":{"Otp":{"otp_id":"ref"}}}]
+    }]);
     let enabled = apply_record("connection", &original, &updated).unwrap();
     assert_eq!(project_record("connection", &enabled).unwrap(), updated);
     let cleared = apply_record("connection", &enabled, &legacy).unwrap();

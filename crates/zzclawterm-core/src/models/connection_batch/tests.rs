@@ -43,8 +43,7 @@ fn ssh_connection() -> SavedConnection {
             enabled: true,
             command: "uptime".to_string(),
             delay_ms: 1000,
-            interactive_enabled: false,
-            steps: Vec::new(),
+            ..Default::default()
         }),
         recording: None,
         ssh_algorithms: Some(SshAlgorithmPreferences {
@@ -312,6 +311,37 @@ fn post_login_partial_writes_preserve_other_fields() {
     assert!(post_login.interpret_escapes);
     assert_eq!(post_login.command, "echo hello");
     assert_eq!(post_login.delay_ms, 1000);
+}
+
+#[test]
+fn post_login_batch_toggle_restores_only_the_selected_mode() {
+    let mut connection = ssh_connection();
+    let login = connection.post_login.as_mut().unwrap();
+    login.set_active_mode(true, true);
+    login.steps.push(crate::PostLoginStep {
+        candidates: vec![crate::PostLoginCandidate {
+            pattern: "Ready".into(),
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    for enabled in [false, true] {
+        apply_connection_batch_edit(
+            &mut connection,
+            &ConnectionBatchEdit {
+                post_login_enabled: BatchField::Set(enabled),
+                ..Default::default()
+            },
+        );
+        let login = connection.post_login.as_ref().unwrap();
+        assert_eq!(login.has_automatic_input(), enabled);
+        assert_eq!(login.interactive_enabled, enabled);
+        assert!(!login.enabled);
+        assert_eq!(login.command, "uptime");
+        assert!(crate::quick_command_script::plan_post_login(login).is_empty());
+        assert_eq!(login.steps.len(), 1);
+        connection = serde_json::from_value(serde_json::to_value(&connection).unwrap()).unwrap();
+    }
 }
 
 #[test]

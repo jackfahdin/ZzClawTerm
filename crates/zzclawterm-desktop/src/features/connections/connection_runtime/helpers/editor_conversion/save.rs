@@ -197,28 +197,32 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
         editor.kind,
         ConnectionKindTab::Ssh | ConnectionKindTab::Local
     ) && (editor.post_login_enabled
+        || editor.post_login_interactive_enabled
         || editor.post_login_interpret_escapes
-        || !editor.post_login_command.trim().is_empty())
+        || !editor.post_login_command.trim().is_empty()
+        || !editor.post_login_steps.is_empty())
     {
         use zzclawterm_core::models::connection::validation;
-        validation::validate_post_login_command(
+        let mut login = ConnectionPostLogin {
+            interpret_escapes: editor.post_login_interpret_escapes,
+            command: editor.post_login_command.clone(),
+            steps: editor.post_login_steps.clone(),
+            ..Default::default()
+        };
+        login.set_active_mode(
             editor.post_login_enabled,
-            &editor.post_login_command,
-        )?;
+            editor.post_login_interactive_enabled,
+        );
+        validation::validate_post_login_command(login.enabled, &login.command)?;
+        validation::validate_post_login_steps(login.interactive_enabled, &login.steps)?;
         let delay_ms = editor
             .post_login_delay_ms
             .trim()
             .parse::<u64>()
             .map_err(|_| ConnectionEditorValidationError::PostLoginDelayInvalid)?;
         validation::validate_post_login_delay(delay_ms)?;
-        Some(ConnectionPostLogin {
-            interpret_escapes: editor.post_login_interpret_escapes,
-            enabled: editor.post_login_enabled,
-            command: editor.post_login_command.clone(),
-            delay_ms,
-            interactive_enabled: false,
-            steps: Vec::new(),
-        })
+        login.delay_ms = delay_ms;
+        Some(login)
     } else {
         None
     };

@@ -21,11 +21,25 @@ pub struct ConnectionPostLogin {
     /// legacy fixed-command fields for older clients.
     #[serde(default, skip_serializing_if = "is_false")]
     pub interactive_enabled: bool,
+    /// Remembers the selected mode when neither action is active. Never grants
+    /// permission to send input, even if both drafts are populated.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub disabled_interactive: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub steps: Vec<PostLoginStep>,
 }
 
 impl ConnectionPostLogin {
+    pub fn interactive_mode(&self) -> bool {
+        self.interactive_enabled || (!self.enabled && self.disabled_interactive)
+    }
+
+    pub fn set_active_mode(&mut self, active: bool, interactive: bool) {
+        self.enabled = active && !interactive;
+        self.interactive_enabled = active && interactive;
+        self.disabled_interactive = !active && interactive;
+    }
+
     pub fn has_automatic_input(&self) -> bool {
         self.interactive_enabled || (self.enabled && !self.command.trim().is_empty())
     }

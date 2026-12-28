@@ -167,6 +167,7 @@ pub fn valid_fixed_cloud_sync_value(field: &SyncFieldId, value: &Value) -> bool 
                             .values()
                             .all(fixed_scalar_or_list)
                 }
+                "steps" if name == "post_login" => fixed_post_login_steps(value),
                 "connect_prompt" => value.as_object().is_some_and(|flags| {
                     flags.values().all(Value::is_boolean)
                         && pick(value, SERIAL_CONNECT_PROMPT_FIELDS) == *value
@@ -218,6 +219,44 @@ pub fn valid_fixed_cloud_sync_value(field: &SyncFieldId, value: &Value) -> bool 
         };
     }
     fixed_scalar_or_list(value)
+}
+
+// Only permit the typed rule document. Serde ignores unknown fields on read,
+// so also compare each supplied property against the canonical structure.
+// This accepts omitted defaults but rejects e.g. a password beside its ID.
+fn fixed_post_login_steps(value: &Value) -> bool {
+    fn matches_schema(input: &Value, clean: &Value) -> bool {
+        match (input, clean) {
+            (Value::Object(input), Value::Object(clean)) => input.iter().all(|(key, value)| {
+                clean
+                    .get(key)
+                    .is_some_and(|field| matches_schema(value, field))
+            }),
+            (Value::Array(input), Value::Array(clean)) => {
+                input.len() == clean.len()
+                    && input.iter().zip(clean).all(|(a, b)| matches_schema(a, b))
+            }
+            _ => input == clean,
+        }
+    }
+    let Some(steps) = value.as_array() else {
+        return false;
+    };
+    steps.len() <= crate::terminal_macro::MAX_STEPS
+        && steps.iter().all(|raw| {
+            if raw
+                .get("candidates")
+                .and_then(Value::as_array)
+                .is_some_and(|items| {
+                    items.len() > crate::models::connection::validation::MAX_POST_LOGIN_CANDIDATES
+                })
+            {
+                return false;
+            }
+            serde_json::from_value::<crate::PostLoginStep>(raw.clone())
+                .and_then(serde_json::to_value)
+                .is_ok_and(|clean| matches_schema(raw, &clean))
+        })
 }
 
 fn fixed_scalar_or_list(value: &Value) -> bool {
@@ -884,6 +923,7 @@ const POST_LOGIN_FIELDS: &[&str] = &[
     "delay_ms",
     "interpret_escapes",
     "interactive_enabled",
+    "disabled_interactive",
     "steps",
 ];
 

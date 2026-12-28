@@ -692,11 +692,19 @@ fn browser_publications_upgrade_and_never_downgrade_after_deletion() {
 
 #[test]
 fn fixed_publication_round_trips_post_login_escape_preference() {
+    for login in [
+        json!({"enabled":true,"command":r"one\r\ptwo","delay_ms":500,"interpret_escapes":true}),
+        json!({"enabled":false,"interactive_enabled":true,"command":"","delay_ms":250,
+            "steps":[{"candidates":[{"pattern":"Code","send":{"Otp":{"otp_id":"token"}}}]}]}),
+    ] {
+        check_post_login_publication(login);
+    }
+}
+
+fn check_post_login_publication(login: serde_json::Value) {
     use crate::protocol::PublishedReplica;
     let (mut a, _, baseline) = seeded();
     let mut updated = baseline.clone();
-    let login =
-        json!({"enabled":true,"command":r"one\r\ptwo","delay_ms":500,"interpret_escapes":true});
     updated.insert(
         &SyncResourceId::new("connection", "a"),
         "post_login",

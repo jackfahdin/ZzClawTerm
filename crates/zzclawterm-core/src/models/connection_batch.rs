@@ -1940,7 +1940,10 @@ fn apply_post_login(post_login: &mut Option<ConnectionPostLogin>, edit: &Connect
 
     let object = post_login.get_or_insert_with(ConnectionPostLogin::default);
     if !edit.post_login_enabled.is_unchanged() {
-        object.enabled = flag_value(&edit.post_login_enabled, false);
+        object.set_active_mode(
+            flag_value(&edit.post_login_enabled, false),
+            object.interactive_mode(),
+        );
     }
     if !edit.post_login_interpret_escapes.is_unchanged() {
         object.interpret_escapes = flag_value(&edit.post_login_interpret_escapes, false);

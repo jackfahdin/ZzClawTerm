@@ -165,8 +165,7 @@ mod tests {
             command: r"first\r\psecond".into(),
             interpret_escapes: true,
             delay_ms: 750,
-            interactive_enabled: false,
-            steps: Vec::new(),
+            ..Default::default()
         };
         let chunks = super::plan_post_login(&config);
         assert_eq!(chunks.len(), 2);
@@ -188,8 +187,7 @@ mod tests {
             command: "one\r\ntwo".into(),
             interpret_escapes: false,
             delay_ms: 0,
-            interactive_enabled: false,
-            steps: Vec::new(),
+            ..Default::default()
         };
         let chunks = super::plan_post_login(&config);
         assert_eq!(chunks.len(), 1);

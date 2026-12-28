@@ -1263,7 +1263,7 @@ pub(in crate::features) fn field_display_value(
                 connection
                     .post_login
                     .as_ref()
-                    .is_some_and(|login| login.enabled),
+                    .is_some_and(|login| login.enabled || login.interactive_enabled),
             ))
         }
         BatchFieldKey::PostLoginInterpretEscapes => {

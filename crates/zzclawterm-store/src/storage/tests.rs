@@ -11167,6 +11167,48 @@ fn action_layouts_roundtrip_preserves_legacy_defaults_and_future_preferences() {
 }
 
 #[test]
+fn post_login_rules_remain_disabled_after_storage_and_portable_restore() {
+    let dir = unique_temp_dir("post-login-source");
+    let restored_dir = unique_temp_dir("post-login-restored");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut connection: SavedConnection = serde_json::from_value(serde_json::json!({
+        "id":"rules", "name":"Rules", "type":"ssh", "host":"example.test", "username":"test",
+        "post_login":{"enabled":false,"interactive_enabled":true,"command":"echo fixed","delay_ms":500,
+            "steps":[{"candidates":[{"pattern":"Prompt","send":{"Password":{"credential_id":"vault","account_id":"account"}}},
+                {"pattern":"Code","send":{"Otp":{"otp_id":"token"}}}]}]}
+    })).unwrap();
+    store.save_connection(&connection).unwrap();
+    assert_eq!(
+        store.get_connection("rules").unwrap().unwrap().post_login,
+        connection.post_login
+    );
+    connection
+        .post_login
+        .as_mut()
+        .unwrap()
+        .set_active_mode(false, true);
+    store.save_connection(&connection).unwrap();
+    let mut snapshot = store
+        .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "fixture", "test")
+        .unwrap();
+    snapshot.recalculate_hash().unwrap();
+    let restored = ConnectionStore::open(&restored_dir).unwrap();
+    restored.apply_raw_portable_snapshot(&snapshot).unwrap();
+    let login = restored
+        .get_connection("rules")
+        .unwrap()
+        .unwrap()
+        .post_login
+        .unwrap();
+    assert!(!login.has_automatic_input());
+    assert!(login.interactive_mode());
+    assert_eq!(login, connection.post_login.unwrap());
+    drop((store, restored));
+    std::fs::remove_dir_all(dir).ok();
+    std::fs::remove_dir_all(restored_dir).ok();
+}
+
+#[test]
 fn legacy_post_login_commands_keep_literal_backslashes_without_a_new_field() {
     let dir = unique_temp_dir("legacy-post-login");
     let store = ConnectionStore::open(&dir).unwrap();

@@ -336,3 +336,35 @@ fn an_unnamed_serial_connection_is_titled_after_its_device() {
         "Serial"
     );
 }
+
+#[test]
+fn post_login_editor_preserves_both_drafts_and_only_validates_the_active_one() {
+    let connection: SavedConnection = serde_json::from_value(serde_json::json!({
+        "id":"rules","name":"Local","type":"local_terminal","shell_path":"/bin/sh",
+        "post_login":{"enabled":false,"command":"echo fixed","interactive_enabled":true,"delay_ms":200,
+            "steps":[{"candidates":[{"pattern":"Prompt","send":{"Literal":"hello"}}]}]}
+    })).unwrap();
+    let mut editor = connection_editor_from_saved(connection, false);
+    assert!(editor.post_login_enabled && editor.post_login_interactive_enabled);
+    let original_steps = editor.post_login_steps.clone();
+    editor.post_login_enabled = false;
+    let saved = build_saved_connection_from_editor(&editor).unwrap();
+    let policy = saved.post_login.as_ref().unwrap();
+    assert!(!policy.has_automatic_input());
+    assert_eq!(policy.steps, original_steps);
+    let mut editor = connection_editor_from_saved(saved, false);
+    assert!(!editor.post_login_enabled && editor.post_login_interactive_enabled);
+    editor.post_login_steps[0].candidates[0].pattern.clear();
+    assert!(build_saved_connection_from_editor(&editor).is_ok());
+    editor.post_login_enabled = true;
+    assert_eq!(
+        build_saved_connection_from_editor(&editor).unwrap_err(),
+        ConnectionEditorValidationError::PostLoginInteractiveRulesInvalid
+    );
+    editor.post_login_interactive_enabled = false;
+    let saved = build_saved_connection_from_editor(&editor).unwrap();
+    let policy = saved.post_login.unwrap();
+    assert!(policy.enabled && !policy.interactive_enabled);
+    assert_eq!(policy.command, "echo fixed");
+    assert_eq!(policy.steps.len(), 1);
+}

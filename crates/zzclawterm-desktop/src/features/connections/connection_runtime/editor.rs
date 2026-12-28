@@ -179,7 +179,7 @@ impl ZzClawTermApp {
                 t!("dialog.postLoginDelayInvalid", min = "0", max = "60000").into()
             }
             ConnectionEditorValidationError::PostLoginInteractiveRulesInvalid => {
-                "登录后交互规则无效".into()
+                t!("dialog.postLoginRulesInvalid").to_string()
             }
             ConnectionEditorValidationError::SftpShellDetectionTimeoutInvalid => t!(
                 "dialog.sftpShellDetectionTimeoutInvalid",
@@ -395,9 +395,11 @@ impl ZzClawTermApp {
             telnet_auto_login_failure_prompt_regex: String::new(),
             telnet_auto_login_max_retries: "0".to_string(),
             post_login_enabled: false,
+            post_login_interactive_enabled: false,
             post_login_interpret_escapes: false,
             post_login_command: String::new(),
             post_login_delay_ms: "1000".to_string(),
+            post_login_steps: Vec::new(),
             recording: None,
 
             forwarding_tab: ConnectionEditorForwardingTab::Agent,
