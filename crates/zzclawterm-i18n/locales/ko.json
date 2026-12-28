@@ -112,6 +112,8 @@
     "manage": "동기 그룹 관리…"
   },
   "terminalCommandOutputCollapsed": "출력 %{count}줄 접힘",
+  "terminalCommandNoteTitle": "이 명령 출력에 메모 추가",
+  "terminalCommandNoteEdit": "명령 출력 메모 편집",
   "fileSudo": {
     "title": "SFTP sudo 인증",
     "enable": "sudo 활성화",
@@ -6158,6 +6160,8 @@
     "searchMatchStatus": "일치 항목 %{current}/%{total}",
     "searchWrapAround": "끝에서 처음으로",
     "searchInSelection": "선택 영역에서 찾기",
+    "searchNotes": "메모 검색",
+    "searchTerminalOutput": "터미널 출력 검색",
     "searchWholeWord": "단어 단위",
     "selectAll": "모두 선택",
     "translate": "번역",

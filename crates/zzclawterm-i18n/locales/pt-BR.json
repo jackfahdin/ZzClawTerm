@@ -112,6 +112,8 @@
     "manage": "Gerenciar grupos de sincronização…"
   },
   "terminalCommandOutputCollapsed": "%{count} linhas de saída recolhidas",
+  "terminalCommandNoteTitle": "Adicionar uma nota a esta saída",
+  "terminalCommandNoteEdit": "Editar a nota desta saída",
   "fileSudo": {
     "title": "Autorização SFTP sudo",
     "enable": "Habilitar sudo",
@@ -6158,6 +6160,8 @@
     "searchMatchStatus": "Correspondência %{current}/%{total}",
     "searchWrapAround": "Enrole",
     "searchInSelection": "Localizar na seleção",
+    "searchNotes": "Pesquisar notas",
+    "searchTerminalOutput": "Pesquisar a saída do terminal",
     "searchWholeWord": "Palavra inteira",
     "selectAll": "Selecionar tudo",
     "translate": "Traduzir",

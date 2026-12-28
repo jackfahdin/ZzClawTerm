@@ -112,6 +112,8 @@
     "manage": "Gérer les groupes de synchronisation…"
   },
   "terminalCommandOutputCollapsed": "%{count} lignes de sortie repliées",
+  "terminalCommandNoteTitle": "Ajouter une note à cette sortie",
+  "terminalCommandNoteEdit": "Modifier la note de cette sortie",
   "fileSudo": {
     "title": "Autorisation sudo SFTP",
     "enable": "Activer sudo",
@@ -6158,6 +6160,8 @@
     "searchMatchStatus": "Résultat %{current}/%{total}",
     "searchWrapAround": "Reprendre au début",
     "searchInSelection": "Rechercher dans la sélection",
+    "searchNotes": "Rechercher les notes",
+    "searchTerminalOutput": "Rechercher la sortie du terminal",
     "searchWholeWord": "Mot entier",
     "selectAll": "Tout sélectionner",
     "translate": "Traduire",

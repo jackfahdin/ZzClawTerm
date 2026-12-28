@@ -612,6 +612,7 @@ impl TerminalViewState {
         }
         self.frame_snapshot = None;
         self.frame_action_links = None;
+        self.command_blocks = Default::default();
         self.clear_terminal_query_caches();
         self.render_cache.clear();
         // Clearing restarts numbering, but shrinking the gutter would resize
@@ -645,6 +646,7 @@ impl TerminalViewState {
         let previous_history = self.history_state();
         self.observe_line_number_digits(&snapshot);
         if !snapshot.history.alternate_screen {
+            self.command_blocks.observe_snapshot(&snapshot);
             self.command_blocks.retain(&snapshot.command_blocks);
         }
         let preserved_action_links = action_links.or_else(|| {
@@ -678,6 +680,7 @@ impl TerminalViewState {
         let previous_history = self.history_state();
         self.observe_line_number_digits(&snapshot);
         if !snapshot.history.alternate_screen {
+            self.command_blocks.observe_snapshot(&snapshot);
             self.command_blocks.retain(&snapshot.command_blocks);
         }
         let preserved_action_links = action_links.or_else(|| {
@@ -715,6 +718,7 @@ impl TerminalViewState {
         if let Some(snapshot) = snapshot {
             self.observe_line_number_digits(&snapshot);
             if !snapshot.history.alternate_screen {
+                self.command_blocks.observe_snapshot(&snapshot);
                 self.command_blocks.retain(&snapshot.command_blocks);
             }
             self.detached_history = None;
@@ -819,6 +823,7 @@ impl TerminalViewState {
         }
         self.observe_line_number_digits(&snapshot);
         if offset == 0 && !snapshot.history.alternate_screen {
+            self.command_blocks.observe_snapshot(&snapshot);
             self.command_blocks.retain(&snapshot.command_blocks);
         }
         if offset == 0 {

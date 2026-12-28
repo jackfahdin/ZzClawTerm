@@ -112,6 +112,8 @@
     "manage": "管理同步群組…"
   },
   "terminalCommandOutputCollapsed": "已收起 %{count} 行輸出",
+  "terminalCommandNoteTitle": "為此命令輸出新增備註",
+  "terminalCommandNoteEdit": "編輯命令輸出備註",
   "fileSudo": {
     "title": "SFTP sudo 授權",
     "enable": "開啟 sudo",
@@ -6158,6 +6160,8 @@
     "searchMatchStatus": "相符項目 %{current}/%{total}",
     "searchWrapAround": "循環尋找",
     "searchInSelection": "在選取範圍中尋找",
+    "searchNotes": "搜尋備註",
+    "searchTerminalOutput": "搜尋終端輸出",
     "searchWholeWord": "整詞符合",
     "selectAll": "全選",
     "translate": "翻譯",

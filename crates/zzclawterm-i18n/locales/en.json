@@ -112,6 +112,8 @@
     "manage": "Manage sync groups…"
   },
   "terminalCommandOutputCollapsed": "%{count} output lines collapsed",
+  "terminalCommandNoteTitle": "Add a note to this command output",
+  "terminalCommandNoteEdit": "Edit command output note",
   "fileSudo": {
     "title": "SFTP sudo authorization",
     "enable": "Enable sudo",
@@ -6196,6 +6198,8 @@
     "searchMatchStatus": "Match %{current}/%{total}",
     "searchWrapAround": "Wrap around",
     "searchInSelection": "Find in selection",
+    "searchNotes": "Search notes",
+    "searchTerminalOutput": "Search terminal output",
     "searchWholeWord": "Whole word",
     "selectAll": "Select All",
     "translate": "Translate",
