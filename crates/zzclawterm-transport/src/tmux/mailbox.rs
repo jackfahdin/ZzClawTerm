@@ -161,6 +161,11 @@ impl Sender {
                 match command {
                     SshCommand::TmuxDetach => state.detach = true,
                     SshCommand::TmuxPaneClose { pane } => {
+                        if state.close_panes.len() >= ITEM_LIMIT
+                            && !state.close_panes.contains(&pane)
+                        {
+                            return Err(io::ErrorKind::WouldBlock.into());
+                        }
                         state.close_panes.insert(pane);
                     }
                     _ => unreachable!(),
@@ -334,6 +339,29 @@ mod tests {
             tx.write("%2", b"x").unwrap_err().kind(),
             ErrorKind::BrokenPipe
         );
+    }
+
+    #[tokio::test]
+    async fn pending_close_limit_allows_duplicates_detach_and_reuse_after_drain() {
+        let (tx, rx) = channel();
+        let close = |i| {
+            tx.send(SshCommand::TmuxPaneClose {
+                pane: format!("%{i}"),
+            })
+        };
+        for i in 0..ITEM_LIMIT {
+            close(i).unwrap();
+        }
+        close(0).unwrap();
+        assert_eq!(close(ITEM_LIMIT).unwrap_err().kind(), ErrorKind::WouldBlock);
+        tx.send(SshCommand::TmuxDetach).unwrap();
+        let control = rx.control_receiver();
+        assert!(matches!(control.recv().await, SshCommand::TmuxDetach));
+        assert!(matches!(
+            control.recv().await,
+            SshCommand::TmuxPaneClose { .. }
+        ));
+        close(ITEM_LIMIT).unwrap();
     }
 
     #[tokio::test]
