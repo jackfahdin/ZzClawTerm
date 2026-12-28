@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../README.md">简体中文</a> · <a href="./README.en.md">English</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a> · <a href="./README.fr.md">Français</a> · <a href="./README.pt-BR.md">Português (Brasil)</a>
+  <a href="../../README.md">简体中文</a> · <a href="./README.en.md">English</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a> · <a href="./README.fr.md">Français</a> · <a href="./README.pt-BR.md">Português (Brasil)</a> · <a href="./README.ru.md">Русский</a>
 </p>
 
 ZzClawTerm 以 Rust 和 GPUI 開發。你可以並排開啟本機終端機和遠端主機，在 SSH 工作階段旁瀏覽檔案、編輯設定、查看程序和 Docker 容器，也可以透過序列埠連接裝置或開啟遠端桌面。

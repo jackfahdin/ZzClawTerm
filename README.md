@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="./docs-site/i18n/README.en.md">English</a> · <a href="./docs-site/i18n/README.zh-TW.md">繁體中文</a> · <a href="./docs-site/i18n/README.ja.md">日本語</a> · <a href="./docs-site/i18n/README.ko.md">한국어</a> · <a href="./docs-site/i18n/README.fr.md">Français</a> · <a href="./docs-site/i18n/README.pt-BR.md">Português (Brasil)</a>
+  <strong>简体中文</strong> · <a href="./docs-site/i18n/README.en.md">English</a> · <a href="./docs-site/i18n/README.zh-TW.md">繁體中文</a> · <a href="./docs-site/i18n/README.ja.md">日本語</a> · <a href="./docs-site/i18n/README.ko.md">한국어</a> · <a href="./docs-site/i18n/README.fr.md">Français</a> · <a href="./docs-site/i18n/README.pt-BR.md">Português (Brasil)</a> · <a href="./docs-site/i18n/README.ru.md">Русский</a>
 </p>
 
 ZzClawTerm 使用 Rust 和 GPUI 开发。你可以把本地终端和 SSH 会话并排打开，一边查看服务日志，一边用本地编辑器修改远程配置并回传。调试设备时，也可以在同一个工作区打开串口和远程桌面。

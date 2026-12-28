@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../README.md">简体中文</a> · <a href="./README.en.md">English</a> · <a href="./README.zh-TW.md">繁體中文</a> · <a href="./README.ja.md">日本語</a> · <strong>한국어</strong> · <a href="./README.fr.md">Français</a> · <a href="./README.pt-BR.md">Português (Brasil)</a>
+  <a href="../../README.md">简体中文</a> · <a href="./README.en.md">English</a> · <a href="./README.zh-TW.md">繁體中文</a> · <a href="./README.ja.md">日本語</a> · <strong>한국어</strong> · <a href="./README.fr.md">Français</a> · <a href="./README.pt-BR.md">Português (Brasil)</a> · <a href="./README.ru.md">Русский</a>
 </p>
 
 ZzClawTerm은 Rust와 GPUI로 개발한 데스크톱 앱입니다. 로컬 터미널과 SSH 세션을 나란히 열고 원격 파일을 편집하거나 프로세스와 Docker 컨테이너를 관리할 수 있습니다. 시리얼 장치와 원격 데스크톱에도 연결할 수 있습니다.
