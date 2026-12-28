@@ -4553,6 +4553,7 @@
     "syncCategoryAiConfiguration": "AI 設定",
     "syncCategoryAiSecrets": "AI API 金鑰及驗證標頭",
     "syncCategoryKeybindings": "快捷鍵（依平台分開）",
+    "syncCategoryMonitoring": "監控儀表板",
     "syncV3Verified": "已套用並完成雲端回讀驗證；%{count} 個欄位待解決",
     "syncV3Pending": "已在本機套用，等待發佈。請重新預覽並重試同步。%{detail}",
     "syncChooseBranch": "選擇要保留的雲端分支",

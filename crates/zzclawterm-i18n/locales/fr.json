@@ -4553,6 +4553,7 @@
     "syncCategoryAiConfiguration": "Configuration IA",
     "syncCategoryAiSecrets": "Clés API IA et en-têtes d’authentification",
     "syncCategoryKeybindings": "Raccourcis (séparés par plateforme)",
+    "syncCategoryMonitoring": "Tableaux de bord de surveillance",
     "syncV3Verified": "Appliqué et vérifié par relecture cloud ; %{count} champs non résolus",
     "syncV3Pending": "Appliqué localement ; publication en attente. Actualisez l’aperçu et réessayez. %{detail}",
     "syncChooseBranch": "Choisir la branche cloud à conserver",

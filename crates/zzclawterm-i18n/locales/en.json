@@ -4580,6 +4580,7 @@
     "syncCategoryAiConfiguration": "AI configuration",
     "syncCategoryAiSecrets": "AI API keys and authentication headers",
     "syncCategoryKeybindings": "Keybindings (separate for each platform)",
+    "syncCategoryMonitoring": "Monitoring dashboards",
     "syncV3Verified": "Applied and verified in cloud; %{count} unresolved fields",
     "syncV3Pending": "Applied locally; publication is pending. Retry the sync preview. %{detail}",
     "syncChooseBranch": "Choose a cloud branch to keep",

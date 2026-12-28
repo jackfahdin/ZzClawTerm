@@ -4553,6 +4553,7 @@
     "syncCategoryAiConfiguration": "AI 설정",
     "syncCategoryAiSecrets": "AI API 키 및 인증 헤더",
     "syncCategoryKeybindings": "단축키(플랫폼별 분리)",
+    "syncCategoryMonitoring": "모니터링 대시보드",
     "syncV3Verified": "적용 및 클라우드 재읽기 검증 완료. 미해결 필드 %{count}개",
     "syncV3Pending": "로컬에 적용되었으며 게시 대기 중입니다. 미리 보기를 갱신하고 동기화를 다시 시도하세요. %{detail}",
     "syncChooseBranch": "유지할 클라우드 분기 선택",

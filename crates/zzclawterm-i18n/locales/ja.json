@@ -4553,6 +4553,7 @@
     "syncCategoryAiConfiguration": "AI 設定",
     "syncCategoryAiSecrets": "AI API キーと認証ヘッダー",
     "syncCategoryKeybindings": "キーバインド（プラットフォーム別）",
+    "syncCategoryMonitoring": "監視ダッシュボード",
     "syncV3Verified": "適用とクラウド読み戻し検証が完了。未解決フィールド：%{count}",
     "syncV3Pending": "ローカルに適用済み、公開待ちです。プレビューを更新して同期を再試行してください。%{detail}",
     "syncChooseBranch": "保持するクラウドの分岐を選択",

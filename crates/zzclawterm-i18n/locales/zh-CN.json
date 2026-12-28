@@ -4580,6 +4580,7 @@
     "syncCategoryAiConfiguration": "AI 配置",
     "syncCategoryAiSecrets": "AI API 密钥及认证请求头",
     "syncCategoryKeybindings": "快捷键（按平台隔离）",
+    "syncCategoryMonitoring": "监控仪表盘",
     "syncV3Verified": "已应用并完成云端回读验证；%{count} 个字段待解决",
     "syncV3Pending": "已在本机应用，等待发布。请重新预览并重试同步。%{detail}",
     "syncChooseBranch": "选择要保留的云端分支",

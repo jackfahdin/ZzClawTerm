@@ -4553,6 +4553,7 @@
     "syncCategoryAiConfiguration": "Configuração de IA",
     "syncCategoryAiSecrets": "Chaves de API de IA e cabeçalhos de autenticação",
     "syncCategoryKeybindings": "Atalhos (separados por plataforma)",
+    "syncCategoryMonitoring": "Painéis de monitoramento",
     "syncV3Verified": "Aplicado e verificado em nuvem; %{count} campos não resolvidos",
     "syncV3Pending": "Aplicado localmente; a publicação está pendente. Tente novamente a visualização da sincronização. %{detail}",
     "syncChooseBranch": "Escolha uma ramificação da nuvem para manter",
