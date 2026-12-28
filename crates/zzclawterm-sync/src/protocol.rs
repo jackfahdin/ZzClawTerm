@@ -6,7 +6,7 @@ use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
 pub const WRITERS_PREFIX: &str = "sync/v5/writers/";
 pub const LEGACY_WRITERS_PREFIX: &str = "sync/v4/writers/";
 pub const PUBLICATION_SCHEMA_VERSION: u32 = 5;
-pub const MAX_PUBLICATION_BYTES: usize = 64 * 1024 * 1024;
+pub const MAX_PUBLICATION_BYTES: usize = zzclawterm_core::cloud_sync::MAX_REMOTE_SYNC_OBJECT_BYTES;
 
 #[derive(Debug, thiserror::Error)]
 pub enum PublicationError {

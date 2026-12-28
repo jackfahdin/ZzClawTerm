@@ -9,7 +9,7 @@ use super::{
 };
 
 const MIN_ENCRYPTED_SNAPSHOT_BYTES: usize = 13;
-const MAX_ENCRYPTED_SNAPSHOT_BYTES: usize = 64 * 1024 * 1024;
+const MAX_ENCRYPTED_SNAPSHOT_BYTES: usize = super::MAX_REMOTE_SYNC_OBJECT_BYTES;
 
 /// Read-back verification attempts after writing a snapshot. Object stores with
 /// eventual consistency (WebDAV gateways, drives) may not serve the bytes we

@@ -55,6 +55,8 @@ pub const SYNC_CURRENT_FILE: &str = "sync/current.redb.enc";
 pub const SYNC_LATEST_FILE: &str = "sync/latest.redb";
 pub const SYNC_SNAPSHOTS_DIR: &str = "sync/snapshots/";
 pub const REMOTE_SYNC_POINTER_SCHEMA_VERSION: u32 = 3;
+/// Enforce the publication limit in storage adapters before decoding remote data.
+pub const MAX_REMOTE_SYNC_OBJECT_BYTES: usize = 64 * 1024 * 1024;
 
 #[derive(Debug, Error)]
 pub enum CloudSyncError {
