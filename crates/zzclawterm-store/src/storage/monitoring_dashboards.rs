@@ -72,6 +72,10 @@ mod tests {
         let target_dir = TestTempDir::new("zzclawterm-dashboard-restore");
         let source = ConnectionStore::open(source_dir.path()).unwrap();
         let target = ConnectionStore::open(target_dir.path()).unwrap();
+        let empty_backup = source
+            .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "device", "test")
+            .unwrap();
+        assert!(!empty_backup.has_user_content());
         let document: MonitoringDashboardsDocument = serde_json::from_value(json!({
             "future": true,
             "dashboards": [{"id":"main","name":"Ops","targets":[{"connection_id":"host","future":1}]}]
@@ -80,6 +84,7 @@ mod tests {
         let mut backup = source
             .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "device", "test")
             .unwrap();
+        assert!(backup.has_user_content());
         backup.recalculate_hash().unwrap();
         target.apply_raw_portable_snapshot(&backup).unwrap();
         assert_eq!(target.load_monitoring_dashboards().unwrap(), document);

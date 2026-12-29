@@ -234,10 +234,17 @@ impl RawPortableSnapshot {
             .unwrap_or(true);
         }
         USER_CONTENT_ENTITIES.iter().any(|key| {
-            self.entities
-                .get(*key)
-                .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
-                .is_some_and(|value| !json_is_content_free(&value))
+            let Some(raw) = self.entities.get(*key) else {
+                return false;
+            };
+            if *key == "monitoring_dashboards" {
+                // An empty backup still carries the dashboard schema version.
+                // Count unfamiliar versions and extensions as user data.
+                return !serde_json::from_str::<crate::MonitoringDashboardsDocument>(raw)
+                    .is_ok_and(|document| document == Default::default());
+            }
+            serde_json::from_str::<serde_json::Value>(raw)
+                .is_ok_and(|value| !json_is_content_free(&value))
         })
     }
 }
