@@ -46,11 +46,36 @@ fn candidate_set(ids: &[String]) -> std::collections::BTreeSet<&str> {
     ids.iter().map(String::as_str).collect()
 }
 
+fn local_value(conflict: &ConflictSummary) -> Option<&str> {
+    conflict
+        .local_candidate
+        .and_then(|index| conflict.candidate_ids.get(index))
+        .map(String::as_str)
+}
+
+fn only_remote_candidate(conflict: &ConflictSummary) -> Option<usize> {
+    let mut remote =
+        (0..conflict.choices.len()).filter(|index| Some(*index) != conflict.local_candidate);
+    let first = remote.next()?;
+    remote.next().is_none().then_some(first)
+}
+
+fn candidate_source(conflict: &ConflictSummary, index: usize) -> String {
+    if conflict.local_candidate == Some(index) {
+        return t!("settings.syncCandidateLocal").to_string();
+    }
+    let number =
+        index + 1 - usize::from(conflict.local_candidate.is_some_and(|local| local < index));
+    t!("settings.syncCandidateRemote", index = number).to_string()
+}
+
 fn group_conflicts(conflicts: &[ConflictSummary]) -> Vec<ConflictGroup> {
     let mut groups: Vec<ConflictGroup> = Vec::new();
     for conflict in conflicts {
         match groups.iter_mut().find(|group| {
-            candidate_set(&group.candidate_ids) == candidate_set(&conflict.candidate_ids)
+            // The same value may be local for one field and remote for another.
+            local_value(&group.conflicts[0]) == local_value(conflict)
+                && candidate_set(&group.candidate_ids) == candidate_set(&conflict.candidate_ids)
         }) {
             Some(group) => group.conflicts.push(conflict.clone()),
             None => groups.push(ConflictGroup {
@@ -251,11 +276,7 @@ impl SettingsPanel {
                                 if !this.cloud_sync_conflict_selection.contains(&conflict.index) {
                                     continue;
                                 }
-                                // Any candidate other than the proven local one
-                                // is a remote value; deleted candidates qualify.
-                                if let Some(candidate) = (0..conflict.choices.len())
-                                    .find(|index| Some(*index) != conflict.local_candidate)
-                                {
+                                if let Some(candidate) = only_remote_candidate(conflict) {
                                     this.cloud_sync_conflict_choices
                                         .insert(conflict.index, candidate);
                                 }
@@ -386,7 +407,11 @@ impl SettingsPanel {
                                     .text_ellipsis()
                                     .text_xs()
                                     .text_color(rgb(palette.text_muted))
-                                    .child(truncated(label, CANDIDATE_CHARS))
+                                    .child(format!(
+                                        "{} · {}",
+                                        candidate_source(&group.conflicts[0], candidate_index),
+                                        truncated(label, CANDIDATE_CHARS)
+                                    ))
                                     .tooltip(full_text_tooltip(label.clone())),
                             )
                             .child(settings_button(
@@ -461,7 +486,11 @@ impl SettingsPanel {
                         };
                         row = row.child(settings_button(
                             format!("sync-conflict-choice-{index}-{candidate_index}"),
-                            format!("{staged_mark}{}", truncated(label, CANDIDATE_CHARS)),
+                            format!(
+                                "{staged_mark}{} · {}",
+                                candidate_source(conflict, candidate_index),
+                                truncated(label, CANDIDATE_CHARS)
+                            ),
                             cx.listener(move |this, _, _, cx| {
                                 // Clicking the staged candidate again clears the
                                 // choice so a mistake is reversible without a job.
@@ -524,7 +553,8 @@ impl SettingsPanel {
 #[cfg(test)]
 mod tests {
     use super::{
-        GROUP_TOOLTIP_FIELDS, conflict_signature, group_conflicts, group_tooltip_fields, truncated,
+        GROUP_TOOLTIP_FIELDS, conflict_signature, group_conflicts, group_tooltip_fields,
+        only_remote_candidate, truncated,
     };
     use crate::features::sync::V4ConflictSummary as ConflictSummary;
 
@@ -537,6 +567,22 @@ mod tests {
             operation_ids: choices.iter().map(|c| (*c).to_string()).collect(),
             local_candidate: None,
         }
+    }
+
+    #[test]
+    fn keep_remote_skips_ambiguous_values_and_groups_respect_local_identity() {
+        let mut pair = conflict(0, "name", &["one", "two"]);
+        assert_eq!(only_remote_candidate(&pair), None);
+        pair.local_candidate = Some(1);
+        assert_eq!(only_remote_candidate(&pair), Some(0));
+        let mut reversed = conflict(1, "label", &["two", "one"]);
+        reversed.local_candidate = Some(0);
+        assert_eq!(group_conflicts(&[pair.clone(), reversed.clone()]).len(), 1);
+        reversed.local_candidate = Some(1);
+        assert_eq!(group_conflicts(&[pair, reversed]).len(), 2);
+        let mut multiple = conflict(2, "title", &["one", "two", "three"]);
+        multiple.local_candidate = Some(1);
+        assert_eq!(only_remote_candidate(&multiple), None);
     }
 
     #[test]

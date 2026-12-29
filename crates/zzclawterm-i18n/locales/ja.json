@@ -5949,6 +5949,8 @@
     "syncConflictSelectAll": "すべての競合を選択",
     "syncConflictClearSelection": "クリア",
     "syncConflictKeepLocal": "選択項目にローカル値を保持",
+    "syncCandidateLocal": "ローカル",
+    "syncCandidateRemote": "リモート %{index}",
     "syncConflictKeepRemote": "選択項目にリモート値を保持",
     "syncConflictSelectionSummary": "%{selected} / %{total} 件選択 · %{staged} 件ステージ済み",
     "syncConflictSelectGroup": "このグループを選択",

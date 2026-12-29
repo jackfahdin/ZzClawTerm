@@ -5949,6 +5949,8 @@
     "syncConflictSelectAll": "全選衝突",
     "syncConflictClearSelection": "清空",
     "syncConflictKeepLocal": "選中項保留本機值",
+    "syncCandidateLocal": "本機",
+    "syncCandidateRemote": "遠端 %{index}",
     "syncConflictKeepRemote": "選中項保留遠端值",
     "syncConflictSelectionSummary": "已選 %{selected} / %{total} 項 · 已暫存 %{staged} 項",
     "syncConflictSelectGroup": "選擇該組",

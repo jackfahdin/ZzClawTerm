@@ -5949,6 +5949,8 @@
     "syncConflictSelectAll": "Select all conflicts",
     "syncConflictClearSelection": "Clear",
     "syncConflictKeepLocal": "Keep local values for selected",
+    "syncCandidateLocal": "Local",
+    "syncCandidateRemote": "Remote %{index}",
     "syncConflictKeepRemote": "Keep remote values for selected",
     "syncConflictSelectionSummary": "%{selected} of %{total} selected · %{staged} staged",
     "syncConflictSelectGroup": "Select this group",

@@ -5948,6 +5948,8 @@
     "syncConflictSelectAll": "Выбрать все конфликты",
     "syncConflictClearSelection": "Снять выделение",
     "syncConflictKeepLocal": "Оставить локальные значения для выбранных",
+    "syncCandidateLocal": "Локальное",
+    "syncCandidateRemote": "Удалённое %{index}",
     "syncConflictKeepRemote": "Оставить удалённые значения для выбранных",
     "syncConflictSelectionSummary": "Выбрано %{selected} из %{total} · подготовлено %{staged}",
     "syncConflictSelectGroup": "Выбрать эту группу",

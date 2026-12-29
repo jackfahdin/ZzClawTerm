@@ -5949,6 +5949,8 @@
     "syncConflictSelectAll": "모든 충돌 선택",
     "syncConflictClearSelection": "지우기",
     "syncConflictKeepLocal": "선택 항목에 로컬 값 유지",
+    "syncCandidateLocal": "로컬",
+    "syncCandidateRemote": "원격 %{index}",
     "syncConflictKeepRemote": "선택 항목에 원격 값 유지",
     "syncConflictSelectionSummary": "%{selected} / %{total}개 선택 · %{staged}개 대기 중",
     "syncConflictSelectGroup": "이 그룹 선택",

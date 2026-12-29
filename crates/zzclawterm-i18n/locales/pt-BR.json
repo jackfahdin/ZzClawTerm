@@ -5949,6 +5949,8 @@
     "syncConflictSelectAll": "Selecione todos os conflitos",
     "syncConflictClearSelection": "Limpar",
     "syncConflictKeepLocal": "Mantenha os valores locais para os selecionados",
+    "syncCandidateLocal": "Local",
+    "syncCandidateRemote": "Remoto %{index}",
     "syncConflictKeepRemote": "Manter valores remotos para selecionados",
     "syncConflictSelectionSummary": "%{selected} de %{total} selecionados · %{staged} encenado",
     "syncConflictSelectGroup": "Selecione este grupo",

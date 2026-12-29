@@ -5949,6 +5949,8 @@
     "syncConflictSelectAll": "Tout sélectionner",
     "syncConflictClearSelection": "Effacer",
     "syncConflictKeepLocal": "Garder les valeurs locales pour la sélection",
+    "syncCandidateLocal": "Local",
+    "syncCandidateRemote": "Distant %{index}",
     "syncConflictKeepRemote": "Garder les valeurs distantes pour la sélection",
     "syncConflictSelectionSummary": "%{selected} sur %{total} sélectionnés · %{staged} en attente",
     "syncConflictSelectGroup": "Sélectionner ce groupe",
