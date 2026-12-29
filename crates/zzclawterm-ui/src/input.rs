@@ -510,6 +510,12 @@ impl ZzClawInputState {
 
     pub fn set_masked(&mut self, masked: bool, cx: &mut Context<Self>) {
         if self.masked != masked {
+            if masked {
+                self.focus.disable_ime_composition();
+                if let Some(component) = &self.state {
+                    component.focus_handle(cx).disable_ime_composition();
+                }
+            }
             self.masked = masked;
             cx.notify();
         }
@@ -840,7 +846,13 @@ impl ZzClawInputState {
             });
             (ComponentState::Input(state), subscription)
         };
-        register_zzclaw_input_focus(&state.focus_handle(cx), cx);
+        let focus = state.focus_handle(cx);
+        // Revealing a secret changes its presentation, not its input policy.
+        if self.kind != ZzClawInputKind::Text || masked || !self.focus.allows_ime_composition() {
+            self.focus.disable_ime_composition();
+            focus.disable_ime_composition();
+        }
+        register_zzclaw_input_focus(&focus, cx);
         self.subscription = Some(subscription);
         self.state = Some(state.clone());
         self.install_position_observation(cx);
@@ -2147,6 +2159,12 @@ mod tests {
             cx.update(|window, cx| {
                 _ = window.draw(cx);
                 assert!(!field.read(cx).is_masked());
+                assert!(
+                    !field
+                        .read(cx)
+                        .component_focus_handle(cx)
+                        .allows_ime_composition()
+                );
                 assert_eq!(field.read(cx).value(cx), "fixture secret");
                 let selection = field
                     .read(cx)
@@ -3068,7 +3086,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn composition_query_tracks_password_ime_without_confirming_marked_text(
+    fn composition_query_observes_pending_marked_text_without_confirming_it(
         cx: &mut TestAppContext,
     ) {
         use gpui::EntityInputHandler as _;
@@ -3294,6 +3312,18 @@ mod tests {
 
         cx.update(|window, cx| {
             _ = window.draw(cx);
+            assert!(
+                plain
+                    .read(cx)
+                    .component_focus_handle(cx)
+                    .allows_ime_composition()
+            );
+            assert!(
+                !masked
+                    .read(cx)
+                    .component_focus_handle(cx)
+                    .allows_ime_composition()
+            );
             window.focus(&plain.read(cx).focus_handle(), cx);
         });
         cx.simulate_keystrokes("a");
