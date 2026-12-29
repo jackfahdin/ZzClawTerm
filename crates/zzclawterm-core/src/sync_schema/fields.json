@@ -72,6 +72,7 @@
       "flow_control": "portable:serial",
       "stop_bits": "portable:serial",
       "connect_prompt": "portable:serial",
+      "disable_raw_colors": "local",
       "backend": "local",
       "security": "local",
       "display": "local",
@@ -333,6 +334,7 @@
       "command": "portable:post_login",
       "delay_ms": "portable:post_login",
       "interpret_escapes": "portable:post_login",
+      "disabled_interactive": "portable:post_login",
       "interactive_enabled": "portable:post_login",
       "steps": "portable:post_login"
     }

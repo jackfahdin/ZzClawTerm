@@ -206,6 +206,7 @@ fn local_shell_and_serial_port_are_not_portable() {
 fn serial_connect_prompt_sync_preserves_flags_and_local_extensions() {
     let original = json!({
         "type":"serial", "name":"Serial", "port_name":"COM9", "baud_rate":115200,
+        "disable_raw_colors":true,
         "connect_prompt":{"port":true,"baud_rate":true,"future_local":{"keep":true}}
     });
     let mut projected = project_record("connection", &original).unwrap();
@@ -213,6 +214,7 @@ fn serial_connect_prompt_sync_preserves_flags_and_local_extensions() {
         projected["serial"]["connect_prompt"],
         json!({"port":true,"baud_rate":true})
     );
+    assert!(projected["serial"].get("disable_raw_colors").is_none());
     let field = SyncFieldId::new(SyncResourceId::new("connection", "serial"), "serial");
     assert!(crate::sync_schema::valid_fixed_cloud_sync_value(
         &field,
@@ -234,6 +236,7 @@ fn serial_connect_prompt_sync_preserves_flags_and_local_extensions() {
         cleared["connect_prompt"],
         json!({"future_local":{"keep":true}})
     );
+    assert_eq!(cleared["disable_raw_colors"], true);
     assert_eq!(cleared["port_name"], "COM9");
 }
 
