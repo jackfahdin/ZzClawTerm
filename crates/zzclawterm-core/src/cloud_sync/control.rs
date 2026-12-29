@@ -80,6 +80,10 @@ impl CloudSyncRemote for ControlledRemote<'_> {
         self.control.checkpoint()?;
         self.remote.destination_identity()
     }
+    fn replace_file(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
+        self.control.checkpoint()?;
+        self.remote.replace_file(path, bytes)
+    }
     fn write_sync_file(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
         self.control.checkpoint()?;
         self.remote.write_sync_file(path, bytes)

@@ -174,6 +174,9 @@ impl CloudSyncRemote for ObservedRemote<'_> {
     fn destination_identity(&self) -> Result<Option<String>, CloudSyncError> {
         self.inner.destination_identity()
     }
+    fn replace_file(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
+        self.inner.replace_file(path, bytes)
+    }
     fn write_sync_file(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
         self.inner.write_sync_file(path, bytes)
     }

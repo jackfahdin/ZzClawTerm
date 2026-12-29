@@ -168,6 +168,10 @@ impl CloudSyncRemote for CachedMetadataRemote<'_> {
         self.invalidate(path);
         self.inner.write(path, bytes)
     }
+    fn replace_file(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
+        self.invalidate(path);
+        self.inner.replace_file(path, bytes)
+    }
     fn write_sync_file(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
         self.invalidate(path);
         self.inner.write_sync_file(path, bytes)
@@ -233,6 +237,7 @@ mod tests {
         not_modified: Cell<usize>,
         missing_etag: Cell<bool>,
         stray_304: Cell<bool>,
+        replacements: Cell<usize>,
         cancel_write: Cell<bool>,
     }
     impl CloudSyncRemote for Remote {
@@ -276,6 +281,10 @@ mod tests {
                 bytes: bytes.clone(),
                 etag: (!self.missing_etag.get()).then(|| current.clone()),
             })
+        }
+        fn replace_file(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
+            self.replacements.set(self.replacements.get() + 1);
+            self.write(path, bytes)
         }
         fn write(&self, path: &str, bytes: &[u8]) -> Result<(), CloudSyncError> {
             if self.cancel_write.replace(false) {
@@ -370,6 +379,29 @@ mod tests {
             }
         }
         assert_eq!(source.reads.get(), 4);
+    }
+
+    #[test]
+    fn pointer_repair_respects_cancellation_and_invalidates_cached_metadata() {
+        let source = Remote::default();
+        let cache = Mutex::new(CloudMetadataCache::default());
+        let path = "root/sync/latest.redb";
+        source.write(path, b"old").unwrap();
+        let cached = CachedMetadataRemote::new(&source, &cache, "root");
+        let control = crate::cloud_sync::control::CloudSyncOperationControl::default();
+        let remote = control.remote(&cached);
+        remote.read_if_exists(path).unwrap();
+        assert!(cache.lock().unwrap().get(path).is_some());
+        remote.replace_file(path, b"new").unwrap();
+        assert_eq!(source.replacements.get(), 1);
+        assert!(cache.lock().unwrap().get(path).is_none());
+        assert_eq!(remote.read_if_exists(path).unwrap().unwrap(), b"new");
+        control.request_cancel();
+        assert!(matches!(
+            remote.replace_file(path, b"late"),
+            Err(CloudSyncError::Cancelled)
+        ));
+        assert_eq!(source.replacements.get(), 1);
     }
 
     #[test]
