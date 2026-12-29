@@ -19,20 +19,15 @@ pub(crate) enum WindowConcealment {
 pub(crate) fn is_on_screen(window: &Window) -> bool {
     #[cfg(windows)]
     {
-        return windows::is_on_screen(window);
+        windows::is_on_screen(window)
     }
 
     #[cfg(all(target_os = "macos", not(test)))]
     {
-        return macos::is_on_screen(window);
+        macos::is_on_screen(window)
     }
 
-    #[cfg(target_os = "linux")]
-    {
-        return window.is_visible();
-    }
-
-    #[cfg(not(any(windows, all(target_os = "macos", not(test)), target_os = "linux")))]
+    #[cfg(not(any(windows, all(target_os = "macos", not(test)))))]
     {
         window.is_visible()
     }
@@ -41,39 +36,31 @@ pub(crate) fn is_on_screen(window: &Window) -> bool {
 pub(crate) fn conceal(window: &mut Window) -> WindowConcealment {
     #[cfg(windows)]
     {
-        return windows::conceal(window);
+        windows::conceal(window)
     }
 
     #[cfg(all(target_os = "macos", not(test)))]
     {
-        return macos::conceal(window);
+        macos::conceal(window)
     }
 
     #[cfg(target_os = "linux")]
     {
-        #[cfg(not(test))]
-        {
-            if crate::platform::linux::x11_window_id(window).is_some() {
-                if crate::platform::linux::unmap_window(window) {
-                    return WindowConcealment::Hidden;
-                }
-                return WindowConcealment::Unsupported;
-            }
-            // Wayland does not expose a withdrawal request to clients. Minimizing
-            // is the only client-side fallback that removes the surface from view.
-            if window.is_minimizable() {
-                window.minimize_window();
-                return WindowConcealment::Minimized;
+        // GPUI's test backend doesn't implement native minimize/withdrawal.
+        if cfg!(test) {
+            return WindowConcealment::Unsupported;
+        }
+        if crate::platform::linux::x11_window_id(window).is_some() {
+            if crate::platform::linux::unmap_window(window) {
+                return WindowConcealment::Hidden;
             }
             return WindowConcealment::Unsupported;
         }
-
-        // GPUI's test window backend intentionally leaves minimize unimplemented.
-        // Treat test windows as unsupported so privacy-lock unit tests can still
-        // exercise host selection and state transitions without panicking.
-        #[cfg(test)]
-        {
-            let _ = window;
+        // Wayland has no client-side withdrawal operation.
+        if window.is_minimizable() {
+            window.minimize_window();
+            WindowConcealment::Minimized
+        } else {
             WindowConcealment::Unsupported
         }
     }
@@ -92,18 +79,18 @@ pub(crate) fn reveal(window: &mut Window, concealment: WindowConcealment) -> boo
         WindowConcealment::Hidden => {
             #[cfg(windows)]
             {
-                return windows::reveal(window);
+                windows::reveal(window)
             }
 
             #[cfg(all(target_os = "macos", not(test)))]
             {
-                return macos::reveal(window);
+                macos::reveal(window)
             }
 
             #[cfg(target_os = "linux")]
             {
                 crate::platform::linux::map_window(window);
-                return true;
+                true
             }
 
             #[cfg(not(any(windows, all(target_os = "macos", not(test)), target_os = "linux")))]
