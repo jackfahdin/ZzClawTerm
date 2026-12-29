@@ -540,7 +540,7 @@ fn suggestions_in_decorated_windows_stay_at_cursor_and_inside_visible_frame() {
                     (menu.left() - cursor_x).abs() <= px(1.),
                     "{decorations:?}, scale={scale}, {menu:?}"
                 );
-                if !at_bottom {
+                if row == 2 {
                     assert!((menu.top() - cursor_top - cell_h - px(4.)).abs() <= px(1.));
                 } else {
                     assert!((menu.bottom() - cursor_top + px(4.)).abs() <= px(1.));
@@ -1117,7 +1117,7 @@ fn popup(app: &mut ZzClawTermApp, id: &str, target: &str) {
 fn set_popup_space(app: &mut ZzClawTermApp, id: &str, width: f32, space_below: f32) {
     let bounds = gpui::Bounds::new(
         gpui::point(gpui::px(0.), gpui::px(0.)),
-        gpui::size(gpui::px(width), gpui::px(400.)),
+        gpui::size(gpui::px(width), gpui::px(1000.)),
     );
     app.terminal
         .layout
@@ -1139,6 +1139,36 @@ fn draw_popup(app: &Entity<ZzClawTermApp>, cx: &mut gpui::VisualTestContext) {
         });
         cx.run_until_parked();
     }
+}
+
+#[test]
+fn suggestions_flip_above_the_input_and_stay_inside_the_split_pane() {
+    use gpui::{Bounds, point, px, size};
+
+    let mut f = Fixture::new();
+    f.suggest("git b", "git branch -a");
+    let pane = Bounds::new(point(px(160.), px(38.)), size(px(300.), px(410.)));
+    f.update(|app, _, id| {
+        app.shell.set_viewport_size_for_test((1000., 800.));
+        app.terminal.layout.cell_metrics = Some((9., 20.));
+        app.terminal
+            .layout
+            .session_surface_bounds
+            .insert(id.into(), pane);
+        let view = app.terminal.view.views.get_mut(id).unwrap();
+        let cursor = &mut Arc::make_mut(view.frame_snapshot.as_mut().unwrap()).cursor;
+        cursor.row = 14;
+        cursor.col = 22;
+        let popup = app.terminal.assist.commands.popup.as_mut().unwrap();
+        popup.items = vec![popup.items[0].clone(); 12];
+    });
+    let app = f.app.clone();
+    let (_, cx) = f.cx.add_window_view(|_, _| PopupView(app.clone()));
+    draw_popup(&app, cx);
+    let menu = cx.debug_bounds("command-suggestions-overlay").unwrap();
+    assert_eq!(menu.bottom(), pane.top() + px(14. * 20. - 4.));
+    assert!(menu.left() >= pane.left() && menu.right() <= pane.right());
+    assert_eq!(menu.size.height, px(50. + 7. * 28.));
 }
 
 #[test]
@@ -1164,7 +1194,7 @@ fn shortened_popup_keeps_keyboard_selection_visible_after_resize() {
             .unwrap()
             .size
             .height,
-        gpui::px(250.)
+        gpui::px(246.)
     );
     cx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -1174,7 +1204,7 @@ fn shortened_popup_keeps_keyboard_selection_visible_after_resize() {
         })
     });
     draw_popup(&app, cx);
-    for space_below in [250., 106.] {
+    for (space_below, expected_height) in [(250., 246.), (106., 106.)] {
         cx.update(|_, cx| app.update(cx, |app, _| set_popup_space(app, &id, 800., space_below)));
         draw_popup(&app, cx);
         let scroll = app.read_with(cx, |app, _| app.terminal.assist.commands.scroll.clone());
@@ -1192,7 +1222,7 @@ fn shortened_popup_keeps_keyboard_selection_visible_after_resize() {
                 .unwrap()
                 .size
                 .height,
-            gpui::px(space_below)
+            gpui::px(expected_height)
         );
     }
     let scroll = app.read_with(cx, |app, _| app.terminal.assist.commands.scroll.clone());
