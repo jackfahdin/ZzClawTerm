@@ -279,8 +279,11 @@ impl DesktopController {
         cx: &mut Context<Self>,
     ) {
         if matches!(event, crate::platform::SystemPowerEvent::Resumed) {
-            // A mapped, idle window can otherwise keep the pre-suspend frame.
-            cx.refresh_windows();
+            // Child windows can share the same lost device as a workspace.
+            // Each platform schedules its redraw without blocking the wake event.
+            for handle in cx.windows() {
+                let _ = handle.update(cx, |_, window, _| window.request_gpu_recovery());
+            }
         }
         for entry in self.windows.values() {
             let _ = entry.shell.update(cx, |shell, cx| {
