@@ -110,33 +110,12 @@ impl ZzClawTermApp {
                                         .gap(px(1.))
                                         .child(
                                             div()
-                                                .flex()
-                                                .items_center()
-                                                .gap_2()
-                                                .child(
-                                                    div()
-                                                        .min_w_0()
-                                                        .flex_1()
-                                                        .text_xs()
-                                                        .font_weight(FontWeight(600.))
-                                                        .text_color(rgb(palette.text))
-                                                        .overflow_hidden()
-                                                        .child(truncate_preview(&entry.name, 24)),
-                                                )
-                                                .child(
-                                                    div()
-                                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                                                        .text_color(if entry.enabled {
-                                                            rgb(palette.success)
-                                                        } else {
-                                                            rgb(palette.text_muted)
-                                                        })
-                                                        .child(t!(if entry.enabled {
-                                                            "credentialManager.enabled"
-                                                        } else {
-                                                            "credentialManager.disabled"
-                                                        })),
-                                                ),
+                                                .min_w_0()
+                                                .text_xs()
+                                                .font_weight(FontWeight(600.))
+                                                .text_color(rgb(palette.text))
+                                                .overflow_hidden()
+                                                .child(truncate_preview(&entry.name, 24)),
                                         )
                                         .child(
                                             div()
@@ -230,6 +209,18 @@ impl ZzClawTermApp {
                                 .flex()
                                 .items_center()
                                 .gap_1()
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .line_height(zzclawterm_ui::typography::UI_MICRO_LINE)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
+                                        .text_color(rgb(if entry.enabled { palette.success } else { palette.text_muted }))
+                                        .child(t!(if entry.enabled {
+                                            "credentialManager.enabled"
+                                        } else {
+                                            "credentialManager.disabled"
+                                        })),
+                                )
                                 .child(
                                     zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-cred-show-{id}"),
