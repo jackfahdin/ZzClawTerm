@@ -1344,6 +1344,35 @@ fn stale_auto_confirmation_cannot_change_a_new_conversation_or_overwrite_a_new_m
 }
 
 #[test]
+fn leaving_profile_permissions_discards_the_editor_without_changing_policy() {
+    let cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let mut state = state(&cx);
+    state
+        .edit_external_profile("builtin-codex", "enabled", String::new())
+        .unwrap();
+    state.replace_settings_config(state.pending_settings(), true);
+    assert!(state.set_chat_run_mode(AiMode::Agent, AiAgentKind::Acp("builtin-codex".into())));
+    let target = state.profile_policy().unwrap();
+    for destination in ["discovery", "history", "new"] {
+        assert!(state.toggle_execution_menu());
+        state.begin_permission_edit(target.clone());
+        assert!(state.permission_edit().is_some());
+        match destination {
+            "discovery" => {
+                state.toggle_discovery_menu(0);
+            }
+            "history" => {
+                state.toggle_history();
+            }
+            _ => state.start_new_chat(),
+        }
+        assert!(state.panel.permission_edit.is_none());
+        assert_eq!(state.profile_policy(), Some(target.clone()));
+    }
+}
+
+#[test]
 fn transient_ai_menus_are_mutually_exclusive() {
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);

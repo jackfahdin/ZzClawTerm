@@ -217,8 +217,7 @@ impl AiFeatureState {
     pub(in crate::features) fn close_transient_menus(&mut self) {
         self.history.open = false;
         self.discovery.menu_open = false;
-        self.panel.execution_menu_open = false;
-        self.panel.permission_edit = None;
+        self.close_execution_menu();
         self.panel.reasoning_menu_open = false;
     }
 
