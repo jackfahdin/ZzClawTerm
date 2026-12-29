@@ -313,6 +313,35 @@ fn controller_backup_refresh_restores_matching_windows_without_copying_over_unre
 }
 
 #[test]
+fn store_refresh_selects_the_imported_monitoring_dashboard() {
+    let root = TestConfigDir::new("zzclawterm-monitoring-refresh");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "local");
+    app.update(&mut cx, |app, cx| {
+        let mut snapshot = app
+            .store_blocking_client()
+            .request(0, LoadBootstrap)
+            .unwrap()
+            .outcome
+            .unwrap();
+        snapshot
+            .monitoring_dashboards
+            .dashboards
+            .push(zzclawterm_core::MonitoringDashboard {
+                id: "imported".into(),
+                name: "Imported".into(),
+                ..Default::default()
+            });
+        app.apply_store_refresh(snapshot, cx);
+        assert_eq!(
+            app.monitoring.selected_with_runtime_targets().unwrap().id,
+            "imported"
+        );
+    });
+}
+
+#[test]
 fn ordinary_refresh_keeps_window_layout_and_import_keeps_future_profile_documents() {
     let root = TestConfigDir::new("zzclawterm-backup-layout-future");
     let mut cx = TestAppContext::single();

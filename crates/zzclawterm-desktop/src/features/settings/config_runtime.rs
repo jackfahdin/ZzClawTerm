@@ -813,6 +813,8 @@ impl ZzClawTermApp {
         );
         self.settings
             .replace_keyword_config(snapshot.keyword_highlights);
+        self.monitoring
+            .replace_document(snapshot.monitoring_dashboards, cx);
         self.apply_gpui_settings(shared_settings, cx);
         self.translation.replace_settings(
             snapshot.translation_settings,
@@ -940,6 +942,8 @@ impl ZzClawTermApp {
             );
             self.settings
                 .replace_keyword_config(snapshot.keyword_highlights.clone());
+            self.monitoring
+                .replace_document(snapshot.monitoring_dashboards.clone(), cx);
             self.apply_gpui_settings(settings, cx);
             self.recording
                 .set_memory_limit(self.settings.summary().recording_memory_limit_bytes as usize);

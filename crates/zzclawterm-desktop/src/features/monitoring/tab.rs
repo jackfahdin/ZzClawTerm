@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, MouseButton, SharedString, div, prelude::*, px, rgb, rgba, svg};
+use rust_i18n::t;
 use zzclawterm_ui::ZzClawTooltip;
 use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::session_tabs::SessionStripTabId;
@@ -314,6 +314,69 @@ mod tests {
             assert!(!app.monitoring_tab_is_open());
             assert_eq!(app.active_workspace_tab().as_deref(), Some("local"));
             assert!(app.session.has_session("local"));
+        });
+    }
+
+    #[test]
+    fn settings_refresh_cancels_replaced_monitors_and_discards_queued_samples() {
+        use crate::app_shell::{SharedStateDomain, SharedStateEvent};
+        use crate::features::monitoring::MonitoringEvent;
+        use tokio_util::sync::CancellationToken;
+        use zzclawterm_store::LoadBootstrap;
+
+        let root = TestConfigDir::new("zzclawterm-monitoring-shared-refresh");
+        let mut cx = TestAppContext::single();
+        let _cleanup = TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "local");
+        cx.update_entity(&app, |app, cx| {
+            let mut snapshot = app
+                .store_blocking_client()
+                .request(0, LoadBootstrap)
+                .unwrap()
+                .outcome
+                .unwrap();
+            snapshot
+                .monitoring_dashboards
+                .dashboards
+                .push(MonitoringDashboard {
+                    id: "first".into(),
+                    name: "First".into(),
+                    ..Default::default()
+                });
+            let event = SharedStateEvent {
+                domain: SharedStateDomain::Settings,
+                revision: 1,
+                changed: true,
+            };
+            app.apply_shared_state(snapshot.clone(), event, cx);
+            assert_eq!(app.monitoring.selected().unwrap().id, "first");
+
+            let cancel = CancellationToken::new();
+            app.monitoring
+                .running
+                .insert("first".into(), cancel.clone());
+            let target = cancel.child_token();
+            app.monitoring
+                .event_tx
+                .unbounded_send(MonitoringEvent {
+                    dashboard_id: "first".into(),
+                    connection_id: "old".into(),
+                    cancel: target.clone(),
+                    sample: MonitoringSample::error("late".into(), None),
+                })
+                .unwrap();
+            app.apply_shared_state(snapshot.clone(), event, cx);
+            assert!(!target.is_cancelled());
+
+            snapshot.monitoring_dashboards.dashboards[0].id = "second".into();
+            app.apply_shared_state(snapshot, event, cx);
+            assert!(target.is_cancelled());
+            assert_eq!(app.monitoring.selected().unwrap().id, "second");
+            assert!(!app.monitoring.is_running("first"));
+        });
+        cx.run_until_parked();
+        cx.update_entity(&app, |app, _| {
+            assert!(app.monitoring.latest_sample("first", "old").is_none());
         });
     }
 

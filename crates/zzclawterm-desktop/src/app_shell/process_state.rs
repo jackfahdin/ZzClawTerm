@@ -130,6 +130,7 @@ impl ProcessStateStore {
                     preserve_workspace_local_settings(local, &mut normalized);
                     changed = normalized != self.snapshot.settings
                         || snapshot.keyword_highlights != self.snapshot.keyword_highlights
+                        || snapshot.monitoring_dashboards != self.snapshot.monitoring_dashboards
                         || snapshot.default_session_settings
                             != self.snapshot.default_session_settings;
                     snapshot.settings = normalized;
@@ -358,6 +359,28 @@ mod tests {
                 cloud_sync: 1,
             }
         );
+    }
+
+    #[test]
+    fn dashboard_only_changes_publish_a_single_settings_revision() {
+        let (_root, mut state) = process_state();
+        let mut snapshot = state.snapshot.clone();
+        snapshot
+            .monitoring_dashboards
+            .dashboards
+            .push(zzclawterm_core::MonitoringDashboard {
+                id: "prod".into(),
+                name: "Production".into(),
+                ..Default::default()
+            });
+        for changed in [true, false] {
+            let event = state.apply_mutation(GlobalStateMutation::ReplaceSnapshot {
+                snapshot: Box::new(snapshot.clone()),
+                domain: SharedStateDomain::Settings,
+            });
+            assert_eq!(event.changed, changed);
+            assert_eq!(event.revision, 1);
+        }
     }
 
     #[test]

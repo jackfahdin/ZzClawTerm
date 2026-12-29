@@ -16,6 +16,8 @@ use gpui::{
     AppContext as _, Context, Entity, ScrollHandle, Subscription, UniformListScrollHandle, Window,
     div, prelude::*,
 };
+use rust_i18n::t;
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::{
     ConnectionType, Group, MONITORING_DASHBOARD_DEFAULT_INTERVAL_SECS, MonitoringDashboard,
     MonitoringDashboardLayout, MonitoringDashboardTarget, MonitoringDashboardsDocument,
@@ -29,12 +31,10 @@ use zzclawterm_remote_ops::{
 };
 use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::{
-    ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawInputEvent, ZzClawInputState,
-    ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSelectEvent,
-    ZzClawSelectOption, ZzClawSelectState,
+    ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawInputEvent,
+    ZzClawInputState, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
+    ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState,
 };
-use rust_i18n::t;
-use tokio_util::sync::CancellationToken;
 
 mod dashboard_view;
 mod editor;
@@ -154,6 +154,7 @@ impl MonitoringSample {
 
 #[derive(Clone, Debug)]
 struct MonitoringEvent {
+    cancel: CancellationToken,
     dashboard_id: String,
     connection_id: String,
     sample: MonitoringSample,
@@ -246,6 +247,12 @@ pub(in crate::features) struct MonitoringFeatureState {
     event_rx: Option<UnboundedReceiver<MonitoringEvent>>,
 }
 
+impl Drop for MonitoringFeatureState {
+    fn drop(&mut self) {
+        self.stop_all();
+    }
+}
+
 impl MonitoringFeatureState {
     pub(in crate::features) fn new(
         document: MonitoringDashboardsDocument,
@@ -257,7 +264,8 @@ impl MonitoringFeatureState {
             .map(|dashboard| dashboard.id.clone());
         let options = dashboard_options(&document);
         let name_input = cx.new(|cx| {
-            ZzClawInputState::new(cx, "").placeholder(t!("monitoring.dashboardNameInputPlaceholder"))
+            ZzClawInputState::new(cx, "")
+                .placeholder(t!("monitoring.dashboardNameInputPlaceholder"))
         });
         let interval_input = cx.new(|cx| {
             ZzClawNumberInputState::new(
@@ -285,19 +293,21 @@ impl MonitoringFeatureState {
                 .placeholder(t!("monitoring.selectPlaceholder"))
                 .searchable(true)
         });
-        let name_subscription = cx.subscribe(&name_input, |app, _, event: &ZzClawInputEvent, cx| {
-            if let ZzClawInputEvent::Changed(value) | ZzClawInputEvent::Submitted(value) = event {
-                if let Some(draft) = app.monitoring.draft.as_mut() {
-                    draft.name = value.clone();
+        let name_subscription =
+            cx.subscribe(&name_input, |app, _, event: &ZzClawInputEvent, cx| {
+                if let ZzClawInputEvent::Changed(value) | ZzClawInputEvent::Submitted(value) = event
+                {
+                    if let Some(draft) = app.monitoring.draft.as_mut() {
+                        draft.name = value.clone();
+                    }
+                    cx.notify();
                 }
-                cx.notify();
-            }
-        });
+            });
         let interval_subscription = cx.subscribe(
             &interval_input,
             |app, _, event: &ZzClawNumberInputEvent, cx| {
-                if let ZzClawNumberInputEvent::Changed(value) | ZzClawNumberInputEvent::Submitted(value) =
-                    event
+                if let ZzClawNumberInputEvent::Changed(value)
+                | ZzClawNumberInputEvent::Submitted(value) = event
                 {
                     if let Some(draft) = app.monitoring.draft.as_mut() {
                         draft.interval_secs = value.parse::<u32>().unwrap_or(3).clamp(1, 60);
@@ -306,13 +316,16 @@ impl MonitoringFeatureState {
                 }
             },
         );
-        let target_search_subscription =
-            cx.subscribe(&target_search_input, |app, _, event: &ZzClawInputEvent, cx| {
-                if let ZzClawInputEvent::Changed(value) | ZzClawInputEvent::Submitted(value) = event {
+        let target_search_subscription = cx.subscribe(
+            &target_search_input,
+            |app, _, event: &ZzClawInputEvent, cx| {
+                if let ZzClawInputEvent::Changed(value) | ZzClawInputEvent::Submitted(value) = event
+                {
                     app.monitoring.target_query = value.clone();
                     cx.notify();
                 }
-            });
+            },
+        );
         let group_filter_subscription = cx.subscribe(
             &group_filter_select,
             |app, _, event: &ZzClawSelectEvent, cx| {
@@ -322,12 +335,14 @@ impl MonitoringFeatureState {
                 cx.notify();
             },
         );
-        let dashboard_subscription =
-            cx.subscribe(&dashboard_select, |app, _, event: &ZzClawSelectEvent, cx| {
+        let dashboard_subscription = cx.subscribe(
+            &dashboard_select,
+            |app, _, event: &ZzClawSelectEvent, cx| {
                 let ZzClawSelectEvent::Changed(value) = event;
                 app.monitoring.selected_id = value.clone();
                 cx.notify();
-            });
+            },
+        );
         let (event_tx, event_rx) = unbounded();
         Self {
             document,
@@ -375,8 +390,10 @@ impl MonitoringFeatureState {
             while let Some(event) = events.next().await {
                 if app
                     .update(cx, |app, cx| {
-                        app.monitoring.apply_event(event);
-                        cx.notify();
+                        if !event.cancel.is_cancelled() {
+                            app.monitoring.apply_event(event);
+                            cx.notify();
+                        }
                     })
                     .is_err()
                 {
@@ -568,10 +585,7 @@ impl MonitoringFeatureState {
         if self.document == document {
             return;
         }
-        for token in self.running.drain().map(|(_, token)| token) {
-            token.cancel();
-        }
-        self.target_cancellations.clear();
+        self.stop_all();
         self.document = document;
         self.ephemeral_local_targets.retain(|dashboard_id, _| {
             self.document
@@ -635,7 +649,8 @@ impl MonitoringFeatureState {
             .collect();
         group_entries.sort_by(|left, right| natural_compare(&left.1, &right.1));
         for (id, path) in group_entries {
-            options.push(ZzClawSelectOption::new(id, path.clone()).search_text(path.to_lowercase()));
+            options
+                .push(ZzClawSelectOption::new(id, path.clone()).search_text(path.to_lowercase()));
         }
         options.push(ZzClawSelectOption::new(
             UNGROUPED_FILTER_VALUE,
@@ -825,6 +840,13 @@ impl MonitoringFeatureState {
         true
     }
 
+    fn stop_all(&mut self) {
+        for (_, token) in self.running.drain() {
+            token.cancel();
+        }
+        self.target_cancellations.clear();
+    }
+
     fn stop_selected(&mut self) {
         if let Some(id) = self.selected_id.as_deref() {
             if let Some(token) = self.running.remove(id) {
@@ -880,7 +902,8 @@ impl MonitoringFeatureState {
             .find(|item| item.id == dashboard.id)
             .is_some_and(|existing| {
                 existing.targets != dashboard.targets
-                    || existing.metrics != dashboard.metrics
+                    || existing.metrics.gpu != dashboard.metrics.gpu
+                    || existing.metrics.npu != dashboard.metrics.npu
                     || existing.interval_secs != dashboard.interval_secs
             });
         if was_running && changed_configuration {
@@ -918,6 +941,8 @@ impl MonitoringFeatureState {
             .iter_mut()
             .find(|item| item.id == dashboard.id)
         {
+            dashboard.extra.clone_from(&existing.extra);
+            dashboard.metrics.extra.clone_from(&existing.metrics.extra);
             *existing = dashboard.clone();
         } else {
             self.document.dashboards.push(dashboard.clone());
@@ -1159,6 +1184,7 @@ fn spawn_monitoring_target(config: MonitoringTargetSpawn) {
         tx,
     } = config;
     let interval = interval_secs.clamp(1, 60);
+    let error_cancel = cancel.clone();
     let error_tx = tx.clone();
     let error_dashboard_id = dashboard_id.clone();
     let error_connection_id = connection_id.clone();
@@ -1175,6 +1201,7 @@ fn spawn_monitoring_target(config: MonitoringTargetSpawn) {
                     Ok(lease) => lease,
                     Err(error) => {
                         let _ = tx.unbounded_send(MonitoringEvent {
+                            cancel: cancel.clone(),
                             dashboard_id,
                             connection_id,
                             sample: MonitoringSample::error(error.to_string(), None),
@@ -1190,6 +1217,7 @@ fn spawn_monitoring_target(config: MonitoringTargetSpawn) {
             }
             Err(error) => {
                 let _ = tx.unbounded_send(MonitoringEvent {
+                    cancel: cancel.clone(),
                     dashboard_id,
                     connection_id,
                     sample: MonitoringSample::error(error, None),
@@ -1244,6 +1272,7 @@ fn spawn_monitoring_target(config: MonitoringTargetSpawn) {
                 last_sample = Some(sample.clone());
             }
             let _ = tx.unbounded_send(MonitoringEvent {
+                cancel: cancel.clone(),
                 dashboard_id: dashboard_id.clone(),
                 connection_id: connection_id.clone(),
                 sample,
@@ -1258,6 +1287,7 @@ fn spawn_monitoring_target(config: MonitoringTargetSpawn) {
     });
     if let Err(error) = result {
         let _ = error_tx.unbounded_send(MonitoringEvent {
+            cancel: error_cancel,
             dashboard_id: error_dashboard_id,
             connection_id: error_connection_id,
             sample: MonitoringSample::error(error.to_string(), None),
