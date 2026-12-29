@@ -1,6 +1,6 @@
 //! Shared ZzClawTerm catalogs. No UI or application state is owned here.
 
-rust_i18n::i18n!("locales", fallback = "en");
+rust_i18n::i18n!("i18n-bridge", fallback = "en", backend = catalog::backend());
 
 mod catalog;
 mod locale;

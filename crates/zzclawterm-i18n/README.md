@@ -8,21 +8,23 @@ picker ordering and one-time preload. It has no workspace or GPUI dependencies.
 | Location | Responsibility |
 | --- | --- |
 | `locales/<locale>.json` | Application copy, grouped by feature namespace; English defines the key and placeholder schema |
-| `src/catalog.rs` | Single language registry, incremental catalog tracking, preload and shared backend |
+| `build.rs` | Track the locale directory and compile the translations into a static table using rust-i18n's parser |
+| `src/catalog.rs` | Single language registry, preload and shared backend |
 | `src/locale.rs` | Legacy aliases, canonical locale selection and language-picker labels |
-| `src/lib.rs` | One rust-i18n catalog compilation and the public facade |
+| `src/lib.rs` | rust-i18n macro integration and the public facade |
 | `src/tests.rs`, `src/tests/catalog.rs` | Catalog structure, copy contracts and locale compatibility |
 | `tests/bridge.rs` | Consumer macro lookup, global locale, fallback and interpolation |
 | `tests/source_keys.rs` | Literal translation references across all workspace consumers of this crate |
 
 The picker order is English, 简体中文, 繁體中文, 日本語, 한국어, Français,
-Português (Brasil). The `catalogs!` invocation in `src/catalog.rs` is the only
-language list to maintain; it also generates test fixtures and rustc file tracking.
+Português (Brasil), Русский. The `catalogs!` invocation in `src/catalog.rs` is the only
+language list to maintain; it also generates test fixtures.
 
 ## Runtime integration
 
-Call `preload()` before translating on a platform UI thread. The generated
-catalog is initialized once on a joined worker with a 16 MiB stack. Repeated
+Call `preload()` before translating on a platform UI thread. A joined worker
+builds one `SimpleBackend` from borrowed entries in the static table. This avoids
+compiling a separate map insertion for each message in the same function. Repeated
 calls return the same result. `apply_locale()` projects the persisted setting
 into rust-i18n's process-wide locale; it owns no persisted settings.
 

@@ -1,13 +1,11 @@
 //! The single compiled catalog, its consumer bridge and startup initialization.
 
-// One registry controls picker order, incremental rebuild tracking and fixtures.
-// Production tracks source bytes without retaining a second runtime catalog.
+use std::borrow::Cow;
+
+// One registry controls picker order and source fixtures.
 macro_rules! catalogs {
     ($($locale:literal),+ $(,)?) => {
         pub(crate) const CANONICAL_LOCALES: &[&str] = &[$($locale),+];
-
-        // rust-i18n's macro reads files outside rustc's dependency tracking.
-        const _: &[&str] = &[$(include_str!(concat!("../locales/", $locale, ".json"))),+];
 
         #[cfg(test)]
         pub(crate) const CATALOGS: &[(&str, &str)] = &[
@@ -18,16 +16,25 @@ macro_rules! catalogs {
 
 catalogs!("en", "zh-CN", "zh-TW", "ja", "ko", "fr", "pt-BR", "ru");
 
+pub(crate) fn backend() -> rust_i18n::SimpleBackend {
+    type Messages = &'static [(&'static str, &'static str)];
+    static TABLE: &[(&str, Messages)] = include!(concat!(env!("OUT_DIR"), "/catalogs.rs"));
+    TABLE
+        .iter()
+        .map(|&(locale, messages)| {
+            let translations = messages
+                .iter()
+                .map(|&(key, value)| (Cow::Borrowed(key), Cow::Borrowed(value)))
+                .collect();
+            (Cow::Borrowed(locale), translations)
+        })
+        .collect()
+}
+
 const I18N_PRELOAD_STACK_BYTES: usize = 16 * 1024 * 1024;
 static I18N_PRELOAD_RESULT: std::sync::OnceLock<Result<(), String>> = std::sync::OnceLock::new();
 
-/// Build rust-i18n's generated backend before the first UI render.
-///
-/// rust-i18n 4.2 expands every catalog entry into one lazy initializer. With
-/// ZzClawTerm's full multilingual catalog that initializer exceeds the default
-/// Windows main-thread stack. A short-lived worker gives that one-time build a
-/// bounded stack without moving GPUI off the platform main thread or increasing
-/// the executable's stack reservation permanently.
+/// Build the shared backend once before first render, off the platform UI stack.
 pub fn preload() -> Result<(), String> {
     I18N_PRELOAD_RESULT
         .get_or_init(|| {
