@@ -56,9 +56,50 @@ impl ConnectionStore {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::ConnectionStore;
     use serde_json::json;
-    use zzclawterm_core::{MonitoringDashboardLayout, MonitoringDashboardMetrics};
+    use zzclawterm_core::{
+        MonitoringDashboard, MonitoringDashboardLayout, MonitoringDashboardMetrics,
+        MonitoringDashboardsDocument,
+    };
+
+    #[test]
+    fn portable_backup_restores_dashboards_and_rejects_invalid_replacements() {
+        use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
+        use zzclawterm_core::test_support::TestTempDir;
+
+        let source_dir = TestTempDir::new("zzclawterm-dashboard-backup");
+        let target_dir = TestTempDir::new("zzclawterm-dashboard-restore");
+        let source = ConnectionStore::open(source_dir.path()).unwrap();
+        let target = ConnectionStore::open(target_dir.path()).unwrap();
+        let document: MonitoringDashboardsDocument = serde_json::from_value(json!({
+            "future": true,
+            "dashboards": [{"id":"main","name":"Ops","targets":[{"connection_id":"host","future":1}]}]
+        })).unwrap();
+        source.save_monitoring_dashboards(&document).unwrap();
+        let mut backup = source
+            .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "device", "test")
+            .unwrap();
+        backup.recalculate_hash().unwrap();
+        target.apply_raw_portable_snapshot(&backup).unwrap();
+        assert_eq!(target.load_monitoring_dashboards().unwrap(), document);
+
+        backup.entities.remove("monitoring_dashboards");
+        backup.recalculate_hash().unwrap();
+        target.apply_raw_portable_snapshot(&backup).unwrap();
+        assert_eq!(target.load_monitoring_dashboards().unwrap(), document);
+
+        backup.entities.insert(
+            "monitoring_dashboards".into(),
+            json!({
+                "dashboards": [{"id":"bad","name":"Broken","interval_secs":0}]
+            })
+            .to_string(),
+        );
+        backup.recalculate_hash().unwrap();
+        assert!(target.apply_raw_portable_snapshot(&backup).is_err());
+        assert_eq!(target.load_monitoring_dashboards().unwrap(), document);
+    }
 
     #[test]
     fn dashboard_document_round_trips_unknown_fields() {
