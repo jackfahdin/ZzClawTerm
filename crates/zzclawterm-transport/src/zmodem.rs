@@ -523,13 +523,13 @@ enum TransferState {
     },
     /// Actively receiving files (download / remote `sz`).
     Receiving {
-        receiver: zmodem2::Receiver,
+        receiver: Box<zmodem2::Receiver>,
         save_dir: PathBuf,
         current_file: Option<ReceiveFile>,
     },
     /// Actively sending files (upload / remote `rz`).
     Sending {
-        sender: zmodem2::Sender,
+        sender: Box<zmodem2::Sender>,
         files: Vec<PathBuf>,
         file_index: usize,
         current_file: Option<SendFile>,
@@ -671,7 +671,7 @@ impl ZmodemTransfer {
         }
 
         self.state = TransferState::Receiving {
-            receiver,
+            receiver: Box::new(receiver),
             save_dir,
             current_file: None,
         };
@@ -708,7 +708,7 @@ impl ZmodemTransfer {
 
         sender.set_streaming_window(self.options.streaming_window);
         self.state = TransferState::Sending {
-            sender,
+            sender: Box::new(sender),
             files,
             file_index: 0,
             current_file: None,
