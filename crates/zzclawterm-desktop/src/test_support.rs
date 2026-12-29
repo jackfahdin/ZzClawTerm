@@ -19,7 +19,14 @@ pub(crate) fn ran_locale_test_in_child(module: &str, name: &str) -> bool {
     if std::env::var(CHILD).as_deref() == Ok(test.as_str()) {
         return false;
     }
-    let output = std::process::Command::new(std::env::current_exe().unwrap())
+    // A second Cargo invocation can relink the harness while this test is
+    // running. On Linux the procfs handle still names this exact executable,
+    // whereas current_exe() can then return a path ending in " (deleted)".
+    #[cfg(target_os = "linux")]
+    let harness = std::path::PathBuf::from("/proc/self/exe");
+    #[cfg(not(target_os = "linux"))]
+    let harness = std::env::current_exe().unwrap();
+    let output = std::process::Command::new(harness)
         .args(["--exact", &test, "--nocapture"])
         .env(CHILD, &test)
         .output()
