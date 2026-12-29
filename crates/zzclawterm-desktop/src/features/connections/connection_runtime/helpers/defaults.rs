@@ -88,7 +88,9 @@ pub(in crate::features::connections::connection_runtime) fn apply_session_defaul
     editor.ssh_algorithm_host_keys = defaults.ssh_algorithm_host_keys.clone();
     editor.post_login_enabled = defaults.post_login_enabled;
     editor.post_login_interactive_enabled = defaults.post_login_interactive_enabled;
-    editor.post_login_steps.clone_from(&defaults.post_login_steps);
+    editor
+        .post_login_steps
+        .clone_from(&defaults.post_login_steps);
     editor.post_login_interpret_escapes = defaults.post_login_interpret_escapes;
     editor.post_login_command = defaults.post_login_command.clone();
     editor.post_login_delay_ms = defaults.post_login_delay_ms.clone();

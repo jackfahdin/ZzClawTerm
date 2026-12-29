@@ -46,6 +46,10 @@ struct WizardSeed {
     incomplete: usize,
     report: Option<ConnectionImportSourceReport>,
     prepared: PreparedSessionImport,
+    catalog: WizardCatalogPlan,
+}
+
+struct WizardCatalogPlan {
     plan: ImportPlan,
     credentials: CredentialPlan,
     expected: CatalogFingerprint,
@@ -311,10 +315,13 @@ impl ZzClawTermApp {
                     incomplete,
                     report,
                     prepared,
-                    plan,
-                    credentials,
-                    expected,
-                    existing_credentials,
+                    catalog:
+                        WizardCatalogPlan {
+                            plan,
+                            credentials,
+                            expected,
+                            existing_credentials,
+                        },
                 } = *seed;
                 let source = self
                     .connection_state
@@ -394,8 +401,13 @@ impl ZzClawTermApp {
                     return;
                 };
                 match replanned {
-                    Ok(Ok((plan, credentials, expected, names))) => {
-                        wizard.revalidate(plan, credentials, expected, names);
+                    Ok(Ok(catalog)) => {
+                        wizard.revalidate(
+                            catalog.plan,
+                            catalog.credentials,
+                            catalog.expected,
+                            catalog.existing_credentials,
+                        );
                         app.shell.set_status(
                             t!("savedConnections.importWizardStepSessions").to_string(),
                         );
@@ -779,26 +791,26 @@ fn prepare_wizard_seed(
 fn plan_against_catalog(
     store: &StoreBlockingClient,
     prepared: PreparedSessionImport,
-) -> Result<
-    (
-        ImportPlan,
-        CredentialPlan,
-        CatalogFingerprint,
-        Vec<(String, String)>,
-    ),
-    String,
-> {
+) -> Result<WizardCatalogPlan, String> {
     let (catalog, names) = store
         .request_fn(StoreDomain::Connections, |database| {
             database.import_preview_catalog()
         })
         .map_err(|error| error.to_string())?;
-    Ok((
-        plan_import(&prepared, &catalog),
-        plan_credentials(&prepared, &catalog),
-        catalog.fingerprint(),
-        names,
-    ))
+    Ok(wizard_catalog_plan(&prepared, &catalog, names))
+}
+
+fn wizard_catalog_plan(
+    prepared: &PreparedSessionImport,
+    catalog: &ImportCatalog,
+    existing_credentials: Vec<(String, String)>,
+) -> WizardCatalogPlan {
+    WizardCatalogPlan {
+        plan: plan_import(prepared, catalog),
+        credentials: plan_credentials(prepared, catalog),
+        expected: catalog.fingerprint(),
+        existing_credentials,
+    }
 }
 
 fn build_wizard_seed(
@@ -808,16 +820,11 @@ fn build_wizard_seed(
     catalog: &ImportCatalog,
     existing_credentials: Vec<(String, String)>,
 ) -> WizardSeed {
-    let plan = plan_import(&prepared, catalog);
-    let credentials = plan_credentials(&prepared, catalog);
     WizardSeed {
         incomplete,
         report,
+        catalog: wizard_catalog_plan(&prepared, catalog, existing_credentials),
         prepared,
-        plan,
-        credentials,
-        expected: catalog.fingerprint(),
-        existing_credentials,
     }
 }
 
