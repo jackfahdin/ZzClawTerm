@@ -73,6 +73,9 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn open_panel(&mut self, item: NavItem, cx: &mut Context<Self>) {
+        if item == NavItem::AiAssistant {
+            self.defer_ai_panel_snapshot_flush(cx);
+        }
         if item == NavItem::Transfers {
             self.note_file_manager_manual_sidebar_open();
         }
@@ -165,6 +168,9 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn ensure_panel_open(&mut self, item: NavItem, cx: &mut Context<Self>) {
+        if item == NavItem::AiAssistant {
+            self.defer_ai_panel_snapshot_flush(cx);
+        }
         let browser_was_visible = self.transfer_browser_is_visible();
         if self.shell.panel_is_floating()
             && let Some(side) = self.panel_side_for_item(item)
@@ -233,9 +239,7 @@ impl ZzClawTermApp {
                 .set_operation(shell_status!("runtimeStatus.leftSidebarCollapsed", Ready));
         }
         self.persist_ui_layout();
-        self.ensure_visible_notes_loaded(cx);
-        self.transfer_browser_visibility_changed(browser_was_visible, cx);
-        self.sync_host_tools(cx);
+        self.refresh_visible_panel_content(browser_was_visible, cx);
         cx.notify();
     }
 
@@ -273,9 +277,7 @@ impl ZzClawTermApp {
                 .set_operation(shell_status!("runtimeStatus.rightSidebarCollapsed", Ready));
         }
         self.persist_ui_layout();
-        self.ensure_visible_notes_loaded(cx);
-        self.transfer_browser_visibility_changed(browser_was_visible, cx);
-        self.sync_host_tools(cx);
+        self.refresh_visible_panel_content(browser_was_visible, cx);
         cx.notify();
     }
 
@@ -290,9 +292,7 @@ impl ZzClawTermApp {
             self.shell.panels.left_collapsed = false;
             self.shell.panels.mobile_left_open = true;
         }
-        self.ensure_visible_notes_loaded(cx);
-        self.transfer_browser_visibility_changed(browser_was_visible, cx);
-        self.sync_host_tools(cx);
+        self.refresh_visible_panel_content(browser_was_visible, cx);
         cx.notify();
     }
 
@@ -307,10 +307,17 @@ impl ZzClawTermApp {
             self.shell.panels.right_collapsed = false;
             self.shell.panels.mobile_right_open = true;
         }
+        self.refresh_visible_panel_content(browser_was_visible, cx);
+        cx.notify();
+    }
+
+    fn refresh_visible_panel_content(&mut self, browser_was_visible: bool, cx: &mut Context<Self>) {
         self.ensure_visible_notes_loaded(cx);
+        if self.panel_is_rendered(NavItem::AiAssistant) {
+            self.defer_ai_panel_snapshot_flush(cx);
+        }
         self.transfer_browser_visibility_changed(browser_was_visible, cx);
         self.sync_host_tools(cx);
-        cx.notify();
     }
 
     pub(in crate::features) fn current_left_panel(&self) -> Option<NavItem> {

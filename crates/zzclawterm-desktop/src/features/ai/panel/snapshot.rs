@@ -172,9 +172,11 @@ impl ZzClawTermApp {
             .into();
         let target_session_ids = self.ai.chat_target_session_ids().to_vec();
         // Most snapshots don't render any session labels.
-        let session_labels = (!target_session_ids.is_empty() || self.ai.chat_mention_is_open())
-            .then(|| self.ai_session_display_labels())
-            .unwrap_or_default();
+        let session_labels = if !target_session_ids.is_empty() || self.ai.chat_mention_is_open() {
+            self.ai_session_display_labels()
+        } else {
+            Default::default()
+        };
         let target_sessions = target_session_ids
             .iter()
             .filter_map(|session_id| {
