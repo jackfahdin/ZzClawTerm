@@ -548,6 +548,33 @@ fn project_monitoring_dashboard(source: &Value) -> Result<Value, String> {
     Ok(result)
 }
 
+fn apply_monitoring_dashboard(original: &Value, projected: &Value) -> Result<Value, String> {
+    let before = project_monitoring_dashboard(original)?;
+    let mut after = project_monitoring_dashboard(projected)?;
+    if let Some(targets) = after.get_mut("targets").and_then(Value::as_array_mut) {
+        // Target order can change on another device. Keep local extensions
+        // attached to the connection identity, never to its list position.
+        let previous: BTreeMap<_, _> = original["targets"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|target| Some((target["connection_id"].as_str()?, target)))
+            .collect();
+        for target in targets {
+            if let Some(old) = target["connection_id"]
+                .as_str()
+                .and_then(|id| previous.get(id))
+            {
+                *target = overlay_classified(old, &Value::Null, target);
+            }
+        }
+    }
+    if before.get("metrics").is_some() && after.get("metrics").is_none() {
+        after["metrics"] = serde_json::json!({});
+    }
+    Ok(overlay_classified(original, &before, &after))
+}
+
 fn pick(source: &Value, fields: &[&str]) -> Value {
     Value::Object(
         fields
@@ -676,6 +703,9 @@ pub fn apply_record(kind: &str, original: &Value, projected: &Value) -> Result<V
     }
     if ai::KINDS.contains(&kind) {
         return ai::apply_record(kind, original, projected);
+    }
+    if kind == "monitoring_dashboard" {
+        return apply_monitoring_dashboard(original, projected);
     }
     let mut result = if original.is_object() {
         original.clone()
@@ -864,6 +894,13 @@ pub fn supports_field(kind: &str, field: &str) -> bool {
     if matches!(kind, "proxy" | "tunnel") {
         return matches!(field, "name" | "group_id" | "endpoint")
             || (kind == "tunnel" && field == "auto_open");
+    }
+    if kind == "monitoring_dashboard" {
+        // Object and array fields cannot be detected with the scalar probe below.
+        return matches!(
+            field,
+            "name" | "layout" | "interval_secs" | "metrics" | "targets"
+        );
     }
     if kind == "theme" {
         return matches!(field, "name" | "label" | "swatch" | "colors");

@@ -24,10 +24,11 @@ use super::notes::{replace_notes_snapshot_in_txn, validate_notes_snapshot};
 use super::{
     CONNECTION_PASSWORD_PREFIX, CONNECTION_PREFIX, CONNECTIONS_TABLE, CREDENTIALS_TABLE,
     ConnectionStore, GROUP_PREFIX, GROUPS_TABLE, META_TABLE, PROXIES_TABLE, PROXY_PREFIX,
-    PreparedConnectionForStorage, SETTINGS_DEFAULT, SETTINGS_PROXY_GROUPS, SETTINGS_QUICK_COMMANDS,
-    SETTINGS_TABLE, SETTINGS_TUNNEL_GROUPS, StorageError, TUNNEL_PREFIX, TUNNELS_TABLE,
-    current_time_ms, entity_key, remove_connection_indexes_for_ids,
-    save_connection_with_clean_indexes_in_txn, save_group_in_txn, write_json_in_txn,
+    PreparedConnectionForStorage, SETTINGS_DEFAULT, SETTINGS_MONITORING_DASHBOARDS,
+    SETTINGS_PROXY_GROUPS, SETTINGS_QUICK_COMMANDS, SETTINGS_TABLE, SETTINGS_TUNNEL_GROUPS,
+    StorageError, TUNNEL_PREFIX, TUNNELS_TABLE, current_time_ms, entity_key,
+    remove_connection_indexes_for_ids, save_connection_with_clean_indexes_in_txn,
+    save_group_in_txn, write_json_in_txn,
 };
 use crate::sync_v4::{LocalReplica, LocalView, PreparedApply};
 
@@ -162,6 +163,7 @@ fn project_entry(key: &str, bytes: Option<&[u8]>) -> Result<SyncProjection, Stor
             "tunnel_groups",
             source.get("groups").cloned().unwrap_or_else(|| json!([])),
         ),
+        SETTINGS_MONITORING_DASHBOARDS => ("monitoring_dashboards", source),
         SETTINGS_QUICK_COMMANDS => ("quick_commands", source),
         _ => return Ok(SyncProjection::default()),
     };
@@ -616,6 +618,10 @@ impl ConnectionStore {
             .to_string(),
         );
         entities.insert(
+            "monitoring_dashboards".into(),
+            serde_json::to_string(&self.load_monitoring_dashboards()?)?,
+        );
+        entities.insert(
             "notes".into(),
             serde_json::to_string(&self.load_notes_snapshot()?)?,
         );
@@ -1003,6 +1009,11 @@ fn write_sync_business(
     for (entity, key, wrapped) in [
         ("proxy_groups", SETTINGS_PROXY_GROUPS, true),
         ("tunnel_groups", SETTINGS_TUNNEL_GROUPS, true),
+        (
+            "monitoring_dashboards",
+            SETTINGS_MONITORING_DASHBOARDS,
+            false,
+        ),
         ("quick_commands", SETTINGS_QUICK_COMMANDS, false),
     ] {
         let old: Value = serde_json::from_str(&snapshot[entity])?;
@@ -1436,6 +1447,11 @@ fn reconstruct(
         ("tunnel_groups", "", "tunnel_group"),
         ("quick_commands", "commands", "command"),
         ("quick_commands", "categories", "command_category"),
+        (
+            "monitoring_dashboards",
+            "dashboards",
+            "monitoring_dashboard",
+        ),
         ("notes", "notes", "note"),
         ("notes", "folders", "note_folder"),
     ] {
@@ -1705,6 +1721,11 @@ fn write_collection(
 }
 
 fn validate_relationships(entities: &BTreeMap<String, Value>) -> Result<(), StorageError> {
+    if let Some(document) = entities.get("monitoring_dashboards") {
+        let dashboards: zzclawterm_core::MonitoringDashboardsDocument =
+            serde_json::from_value(document.clone())?;
+        dashboards.validate().map_err(|_| invalid())?;
+    }
     let sessions: SessionsConfig = serde_json::from_value(entities["sessions"].clone())?;
     let proxies: Vec<zzclawterm_core::ProxyConfig> =
         serde_json::from_value(entities["proxies"].clone())?;

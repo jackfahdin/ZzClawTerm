@@ -239,6 +239,89 @@ pub(super) fn prepared(store: &ConnectionStore) -> PreparedApply {
 }
 
 #[test]
+fn dashboard_sync_transfers_targets_preserves_local_extensions_and_excludes_fixed_snapshots() {
+    let source_dir = TestTempDir::new("zzclawterm-dashboard-source");
+    let target_dir = TestTempDir::new("zzclawterm-dashboard-target");
+    let source = ConnectionStore::open(source_dir.path()).unwrap();
+    let target = ConnectionStore::open(target_dir.path()).unwrap();
+    enable(&source);
+    enable(&target);
+    source
+        .save_monitoring_dashboards(
+            &serde_json::from_value(json!({
+                "dashboards": [{
+                    "id": "dash", "name": "Remote", "layout": "cards", "interval_secs": 7,
+                    "metrics": {"gpu": true, "npu": true, "only_source": 1},
+                    "targets": [{"connection_id": "two", "name_hint": "Second"},
+                                {"connection_id": "one", "name_hint": "First", "only_source": 2}]
+                }]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    target
+        .save_monitoring_dashboards(
+            &serde_json::from_value(json!({
+                "dashboards": [{
+                    "id": "dash", "name": "Local", "future": true,
+                    "metrics": {"only_target": 3},
+                    "targets": [{"connection_id": "one", "only_target": 4}]
+                }]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    let incoming = source
+        .load_v4_view("destination", "password", &SyncScope::default())
+        .unwrap();
+    let mut proposal = prepared(&target);
+    replace_projection(&mut proposal, incoming.projection);
+    target.apply_v4_plan(proposal, "password").unwrap();
+    let loaded = target.load_monitoring_dashboards().unwrap();
+    let dashboard = &loaded.dashboards[0];
+    assert_eq!(dashboard.name, "Remote");
+    assert_eq!(dashboard.interval_secs, 7);
+    assert!(dashboard.metrics.gpu && dashboard.metrics.npu);
+    assert_eq!(dashboard.targets.len(), 2);
+    assert_eq!(dashboard.targets[1].name_hint, "First");
+    assert_eq!(dashboard.extra["future"], true);
+    assert_eq!(dashboard.metrics.extra["only_target"], 3);
+    assert_eq!(dashboard.targets[1].extra["only_target"], 4);
+    assert!(dashboard.targets[0].extra.is_empty());
+    assert!(
+        !serde_json::to_string(&loaded)
+            .unwrap()
+            .contains("only_source")
+    );
+
+    source.delete_monitoring_dashboard("dash").unwrap();
+    let mut fixed = source.build_fixed_sync_snapshot("device", "test").unwrap();
+    fixed.recalculate_hash().unwrap();
+    assert!(!fixed.entities.contains_key("monitoring_dashboards"));
+    target
+        .apply_fixed_sync_snapshot(&fixed, "password")
+        .unwrap();
+    assert_eq!(target.load_monitoring_dashboards().unwrap(), loaded);
+
+    let mut deletion = prepared(&target);
+    replace_projection(
+        &mut deletion,
+        source
+            .load_v4_view("destination", "password", &SyncScope::default())
+            .unwrap()
+            .projection,
+    );
+    target.apply_v4_plan(deletion, "password").unwrap();
+    assert!(
+        target
+            .load_monitoring_dashboards()
+            .unwrap()
+            .dashboards
+            .is_empty()
+    );
+}
+
+#[test]
 fn fixed_snapshot_round_trip_preserves_local_vault_settings_and_unknown_fields() {
     let source_dir = TestTempDir::new("zzclawterm-fixed-snapshot-source");
     let target_dir = TestTempDir::new("zzclawterm-fixed-snapshot-target");
