@@ -10,9 +10,8 @@ use windows_sys::Win32::Graphics::Gdi::{
     BeginPaint, COLOR_BTNFACE, COLOR_HIGHLIGHT, COLOR_WINDOW, COLOR_WINDOWTEXT, CreateFontW,
     CreatePen, CreateRoundRectRgn, CreateSolidBrush, DEFAULT_CHARSET, DeleteObject, DrawTextW,
     EndPaint, FillRect, GetMonitorInfoW, GetStockObject, GetSysColor, GetSysColorBrush, HDC,
-    HGDIOBJ, LineTo, MONITORINFO, MONITOR_DEFAULTTONEAREST, MonitorFromPoint, MoveToEx, NULL_PEN,
-    OUT_DEFAULT_PRECIS,
-    PS_SOLID, RoundRect, SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
+    HGDIOBJ, LineTo, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MoveToEx, NULL_PEN,
+    OUT_DEFAULT_PRECIS, PS_SOLID, RoundRect, SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -478,7 +477,7 @@ pub(super) fn run(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{PopupState, UpdateStage, WINDOW_WIDTH, display_error};
 
     #[test]
     fn progress_percent_tracks_install_stages() {
