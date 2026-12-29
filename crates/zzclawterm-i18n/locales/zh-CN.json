@@ -5650,6 +5650,7 @@
       "view": "视图与布局"
     },
     "shortcutLabels": {
+      "browserFillCredentials": "填入浏览器登录表单",
       "commandNavPrev": "上一命令",
       "commandNavNext": "下一命令",
       "commandNavSelect": "选择命令块",

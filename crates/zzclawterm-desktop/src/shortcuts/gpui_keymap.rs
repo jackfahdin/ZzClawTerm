@@ -1,5 +1,5 @@
 use super::actions::{
-    CloseTab, CopySelectedConnections, DownloadFiles, DuplicateSession,
+    BrowserFillCredentials, CloseTab, CopySelectedConnections, DownloadFiles, DuplicateSession,
     DuplicateSessionWithCommand, LockScreen, ManageSyncGroups, MultiplexSsh,
     MultiplexSshWithCommand, NewLocalTerminal, NewSession, NextTab, NextTerminalGroup, OpenChat,
     OpenLayoutMenu, OpenNewSessionMenu, OpenSettings, PreviousTab, PreviousTerminalGroup,
@@ -224,6 +224,7 @@ fn binding_for_action(
         ShortcutId::UploadFile => binding!(UploadFile),
         ShortcutId::DownloadFiles => binding!(DownloadFiles),
         ShortcutId::CopySelectedConnections => binding!(CopySelectedConnections),
+        ShortcutId::BrowserFillCredentials => binding!(BrowserFillCredentials),
         ShortcutId::LockScreen => binding!(LockScreen),
     }
 }

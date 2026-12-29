@@ -5649,6 +5649,7 @@
       "view": "Вид и расположение"
     },
     "shortcutLabels": {
+      "browserFillCredentials": "Заполнить форму входа в браузере",
       "commandNavPrev": "Предыдущая команда",
       "commandNavNext": "Следующая команда",
       "commandNavSelect": "Выделить блок команды",

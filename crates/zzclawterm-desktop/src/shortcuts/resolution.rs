@@ -2,9 +2,9 @@
 use super::binding::parse_chord;
 use super::binding::{ShortcutBinding, ShortcutChord, normalize_key_name};
 use super::registry::{
-    FILE_EXPLORER_KEY_CONTEXT, MODAL_KEY_CONTEXT, SAVED_CONNECTIONS_KEY_CONTEXT,
-    SCREEN_LOCKED_KEY_CONTEXT, SHORTCUT_REGISTRY, ShortcutDefinition, ShortcutId, ShortcutKind,
-    ShortcutScope,
+    BROWSER_KEY_CONTEXT, FILE_EXPLORER_KEY_CONTEXT, MODAL_KEY_CONTEXT,
+    SAVED_CONNECTIONS_KEY_CONTEXT, SCREEN_LOCKED_KEY_CONTEXT, SHORTCUT_REGISTRY,
+    ShortcutDefinition, ShortcutId, ShortcutKind, ShortcutScope,
 };
 use gpui::{KeyContext, Keystroke};
 use rust_i18n::t;
@@ -213,6 +213,7 @@ pub(super) fn scope_allows(scope: ShortcutScope, context_stack: &[KeyContext]) -
         // Search fields inherit Terminal from their parent surface, but must
         // keep their own editing shortcuts in both dispatch paths.
         ShortcutScope::Terminal => has_context("Terminal") && !has_context("Input"),
+        ShortcutScope::Browser => has_context(BROWSER_KEY_CONTEXT) && !has_context("Input"),
         ShortcutScope::TextInput => has_context("Input"),
         ShortcutScope::FileExplorer => has_context(FILE_EXPLORER_KEY_CONTEXT),
         ShortcutScope::SavedConnections => has_context(SAVED_CONNECTIONS_KEY_CONTEXT),

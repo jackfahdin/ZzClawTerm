@@ -5650,6 +5650,7 @@
       "view": "보기 및 레이아웃"
     },
     "shortcutLabels": {
+      "browserFillCredentials": "브라우저 로그인 양식 채우기",
       "commandNavPrev": "Previous command",
       "commandNavNext": "Next command",
       "commandNavSelect": "Select command block",

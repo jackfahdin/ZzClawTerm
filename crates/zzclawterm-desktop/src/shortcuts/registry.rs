@@ -1,4 +1,5 @@
 use super::binding::{ShortcutBinding, ShortcutChord};
+pub(crate) const BROWSER_KEY_CONTEXT: &str = "ZzClawBrowser";
 pub(crate) const WORKSPACE_KEY_CONTEXT: &str = "ZzClawWorkspace";
 pub(crate) const RDP_FULLSCREEN_KEY_CONTEXT: &str = "ZzClawRdpFullscreen";
 pub(crate) const FILE_EXPLORER_KEY_CONTEXT: &str = "FileExplorer";
@@ -56,6 +57,7 @@ pub(crate) enum ShortcutId {
     UploadFile,
     DownloadFiles,
     CopySelectedConnections,
+    BrowserFillCredentials,
     LockScreen,
 }
 
@@ -110,6 +112,7 @@ impl ShortcutId {
             Self::UploadFile => "fileExplorer.upload",
             Self::DownloadFiles => "fileExplorer.downloadSelected",
             Self::CopySelectedConnections => "savedConnections.copySelected",
+            Self::BrowserFillCredentials => "browser.fillCredentials",
             Self::LockScreen => "special.lockScreen",
         }
     }
@@ -167,6 +170,7 @@ pub(crate) enum ShortcutNativeStatus {
 pub(crate) enum ShortcutScope {
     Global,
     Workspace,
+    Browser,
     Terminal,
     TextInput,
     FileExplorer,
@@ -178,6 +182,9 @@ impl ShortcutScope {
     pub(super) fn context(self) -> Option<&'static str> {
         match self {
             Self::Global => None,
+            Self::Browser => {
+                Some("ZzClawBrowser && !Input && !Dialog && !ZzClawModal && !ScreenLocked")
+            }
             Self::Workspace => Some("ZzClawWorkspace && !Dialog && !ZzClawModal && !ScreenLocked"),
             Self::Terminal => {
                 Some("Terminal && !Input && !Dialog && !ZzClawModal && !ScreenLocked")
@@ -193,8 +200,11 @@ impl ShortcutScope {
         use ShortcutScope::*;
         match (self, other) {
             (Global, _) | (_, Global) => true,
-            (Workspace, Workspace | Terminal | TextInput | FileExplorer | SavedConnections)
-            | (Terminal | TextInput | FileExplorer | SavedConnections, Workspace) => true,
+            (
+                Workspace,
+                Workspace | Terminal | TextInput | FileExplorer | SavedConnections | Browser,
+            )
+            | (Terminal | TextInput | FileExplorer | SavedConnections | Browser, Workspace) => true,
             _ => self == other,
         }
     }
@@ -294,7 +304,7 @@ macro_rules! shortcut {
     };
 }
 
-pub(crate) const SHORTCUT_REGISTRY: [ShortcutDefinition; 49] = [
+pub(crate) const SHORTCUT_REGISTRY: [ShortcutDefinition; 50] = [
     shortcut!(
         TerminalCopy,
         Terminal,
@@ -822,6 +832,17 @@ pub(crate) const SHORTCUT_REGISTRY: [ShortcutDefinition; 49] = [
         "meta+alt+c",
         Supported,
         "Duplicates selected saved connections without secrets."
+    ),
+    shortcut!(
+        BrowserFillCredentials,
+        View,
+        "settings.shortcutLabels.browserFillCredentials",
+        Browser,
+        ShortcutKind::Direct,
+        "ctrl+shift+u",
+        "meta+shift+u",
+        Supported,
+        "Fills the active browser form on its saved origin without submitting."
     ),
     shortcut!(
         LockScreen,

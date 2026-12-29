@@ -19,7 +19,7 @@ use std::collections::{HashMap, HashSet};
 
 #[test]
 fn registry_is_complete_unique_and_has_valid_platform_defaults() {
-    assert_eq!(SHORTCUT_REGISTRY.len(), 49);
+    assert_eq!(SHORTCUT_REGISTRY.len(), 50);
     let mut ids = HashSet::new();
     for definition in SHORTCUT_REGISTRY {
         assert!(ids.insert(definition.id));
@@ -334,6 +334,48 @@ fn empty_overrides_release_copy_alternatives_and_indexed_tab_bindings(
     assert_eq!(
         conflicting_shortcut(&default_copy.binding, ShortcutId::TerminalPaste, &overrides),
         None
+    );
+}
+
+#[test]
+fn browser_login_binding_leaves_other_surfaces_and_text_fields_alone() {
+    let resolved = ResolvedKeymap::resolve(&HashMap::new());
+    let binding = ShortcutId::BrowserFillCredentials
+        .definition()
+        .default_binding();
+    let chord = binding.chords().first().unwrap().keystroke();
+    let browser = KeyContext::parse(super::registry::BROWSER_KEY_CONTEXT).unwrap();
+    let workspace = KeyContext::parse(WORKSPACE_KEY_CONTEXT).unwrap();
+    assert_eq!(
+        resolve_invocation(&resolved, chord, &[workspace.clone(), browser.clone()]).map(|i| i.id),
+        Some(ShortcutId::BrowserFillCredentials)
+    );
+    for context in [
+        "Input",
+        "Dialog",
+        MODAL_KEY_CONTEXT,
+        SCREEN_LOCKED_KEY_CONTEXT,
+    ] {
+        assert!(
+            resolve_invocation(
+                &resolved,
+                chord,
+                &[
+                    workspace.clone(),
+                    browser.clone(),
+                    KeyContext::parse(context).unwrap()
+                ]
+            )
+            .is_none()
+        );
+    }
+    assert!(
+        resolve_invocation(
+            &resolved,
+            chord,
+            &[workspace, KeyContext::parse("Terminal").unwrap()]
+        )
+        .is_none()
     );
 }
 

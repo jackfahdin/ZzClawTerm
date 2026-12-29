@@ -7,7 +7,7 @@
 //! resolved keymap into that owned set so a rebound shortcut keeps working in
 //! a browser tab exactly as it does in a terminal.
 //!
-//! Only `Global` and `Workspace` shortcuts cross the boundary. Terminal,
+//! Only global, workspace and browser shortcuts cross the boundary. Terminal,
 //! text-input, file-explorer and saved-connection scopes belong to the surface
 //! itself: their keys (copy, paste, find, select-all, reload and so on) must
 //! reach the page, which is the whole reason the helper forwards a small set.
@@ -60,7 +60,7 @@ fn bindings(
             let definition = shortcut.id.definition();
             matches!(
                 definition.scope,
-                ShortcutScope::Global | ShortcutScope::Workspace
+                ShortcutScope::Global | ShortcutScope::Workspace | ShortcutScope::Browser
             )
             .then_some((shortcut, definition))
         })
@@ -174,6 +174,23 @@ mod tests {
                 .any(|key| key.key == 0x2D && key.modifiers == modifier::CTRL),
             "Ctrl+Insert (terminal copy) must not be taken from the page"
         );
+    }
+
+    #[test]
+    fn browser_form_fill_is_forwarded_only_while_bound() {
+        use super::{Accelerator, ShortcutId};
+        let event = Accelerator {
+            key: 0x55,
+            modifiers: modifier::CTRL | modifier::SHIFT,
+        };
+        let enabled = BrowserBindings::new(&ResolvedKeymap::resolve(&HashMap::new()));
+        assert_eq!(
+            enabled.resolve(event, false).map(|i| i.id),
+            Some(ShortcutId::BrowserFillCredentials)
+        );
+        let overrides = HashMap::from([("browser.fillCredentials".to_owned(), String::new())]);
+        let disabled = BrowserBindings::new(&ResolvedKeymap::resolve(&overrides));
+        assert!(!disabled.keys().contains(&event));
     }
 
     #[test]

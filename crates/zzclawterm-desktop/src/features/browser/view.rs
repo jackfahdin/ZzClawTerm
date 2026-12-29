@@ -246,6 +246,7 @@ impl ZzClawTermApp {
                 .into_any_element();
         }
         let mut viewport = div()
+            .key_context(crate::shortcuts::BROWSER_KEY_CONTEXT)
             .size_full()
             .flex()
             .flex_col()

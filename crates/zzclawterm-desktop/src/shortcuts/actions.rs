@@ -52,6 +52,7 @@ actions!(
         RenameFile,
         UploadFile,
         DownloadFiles,
+        BrowserFillCredentials,
         CopySelectedConnections,
         LockScreen
     ]

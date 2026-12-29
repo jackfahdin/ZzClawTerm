@@ -7,7 +7,7 @@ mod registry;
 mod resolution;
 
 pub(crate) use actions::{
-    CloseTab, CopySelectedConnections, DownloadFiles, DuplicateSession,
+    BrowserFillCredentials, CloseTab, CopySelectedConnections, DownloadFiles, DuplicateSession,
     DuplicateSessionWithCommand, LockScreen, ManageSyncGroups, MultiplexSsh,
     MultiplexSshWithCommand, NewLocalTerminal, NewSession, NextTab, NextTerminalGroup, OpenChat,
     OpenLayoutMenu, OpenNewSessionMenu, OpenSettings, PreviousTab, PreviousTerminalGroup,
@@ -26,9 +26,9 @@ pub(crate) use binding::{
 pub(crate) use browser_accelerators::{browser_accelerators, resolve_accelerator};
 pub(crate) use gpui_keymap::{init, keymap_revision, rebuild_keymap, resolve_shortcut_invocation};
 pub(crate) use registry::{
-    FILE_EXPLORER_KEY_CONTEXT, RDP_FULLSCREEN_KEY_CONTEXT, SCREEN_LOCKED_KEY_CONTEXT,
-    SHORTCUT_CATEGORIES, SHORTCUT_REGISTRY, ShortcutCategory, ShortcutDefinition, ShortcutId,
-    ShortcutNativeStatus, WORKSPACE_KEY_CONTEXT,
+    BROWSER_KEY_CONTEXT, FILE_EXPLORER_KEY_CONTEXT, RDP_FULLSCREEN_KEY_CONTEXT,
+    SCREEN_LOCKED_KEY_CONTEXT, SHORTCUT_CATEGORIES, SHORTCUT_REGISTRY, ShortcutCategory,
+    ShortcutDefinition, ShortcutId, ShortcutNativeStatus, WORKSPACE_KEY_CONTEXT,
 };
 pub(crate) use resolution::{
     CommandShortcutRegistry, CommandShortcutTarget, ResolvedKeymap, ShortcutDiagnosticKind,
