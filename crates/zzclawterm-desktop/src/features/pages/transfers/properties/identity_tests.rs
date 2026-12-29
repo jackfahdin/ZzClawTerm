@@ -120,7 +120,11 @@ fn properties_picker_filters_from_the_input_and_escape_keeps_the_dialog_open() {
     assert!(cx.debug_bounds(menu).is_none());
     cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
     open(cx);
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes(if cfg!(target_os = "macos") {
+        "cmd-a"
+    } else {
+        "ctrl-a"
+    });
     cx.simulate_input("100");
     draw(cx);
     assert!(
