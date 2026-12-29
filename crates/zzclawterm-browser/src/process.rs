@@ -455,8 +455,10 @@ fn write_commands(mut stdin: ChildStdin, receiver: Arc<CommandMailbox>, queue: A
     'write: while let Some(batch) = receiver.recv() {
         for mut command in batch.into_commands() {
             let result = write_frame(&mut stdin, &command);
-            if let BrowserCommand::SetCredentials { password, .. } = &mut command {
-                zeroize::Zeroize::zeroize(password);
+            if let BrowserCommand::SetCredentials { username, password } = &mut command {
+                use zeroize::Zeroize as _;
+                username.zeroize();
+                password.zeroize();
             }
             if let Err(error) = result {
                 queue.push(BrowserEvent::Fatal {
