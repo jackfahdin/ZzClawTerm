@@ -492,6 +492,22 @@ fn automatic_execution_records_logical_commands_and_streamed_output_without_chan
             5,
             "manual-raw",
         ),
+        (
+            AiExecutionProfile::Cmd,
+            RecordingMode::Transcript,
+            true,
+            false,
+            2,
+            "typing",
+        ),
+        (
+            AiExecutionProfile::Cmd,
+            RecordingMode::Transcript,
+            true,
+            false,
+            2,
+            "typing-raw",
+        ),
     ]
     .into_iter()
     .enumerate()
@@ -623,6 +639,8 @@ fn automatic_execution_records_logical_commands_and_streamed_output_without_chan
                     "cancel" => cancellation.cancel(),
                     "manual" => app.write_session_input_recorded(&id, b"\x03").unwrap(),
                     "manual-raw" => app.write_session_raw_input_recorded(&id, b"\x03").unwrap(),
+                    "typing" => app.write_session_input_recorded(&id, b"x").unwrap(),
+                    "typing-raw" => app.write_session_raw_input_recorded(&id, b"x").unwrap(),
                     "timeout" => {
                         app.mcp
                             .capabilities
@@ -657,7 +675,10 @@ fn automatic_execution_records_logical_commands_and_streamed_output_without_chan
             app.recording.writer().stop_complete(id.clone()).unwrap()
         });
         let result = receiver.try_recv().unwrap();
-        if matches!(ending, "cancel" | "manual" | "manual-raw") {
+        if matches!(
+            ending,
+            "cancel" | "manual" | "manual-raw" | "typing" | "typing-raw"
+        ) {
             assert_eq!(result.unwrap_err().code, "cancelled");
         } else {
             assert_eq!(
@@ -827,8 +848,7 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
             }, session.id.clone(), cx);
             assert_eq!(app.mcp.capabilities.terminal_executions.tasks[&session.id].request.policy.background, background);
             if !background {
-                assert!(app.write_session_input_recorded(&session.id, b"interference\r").is_err());
-                assert!(app.write_session_raw_input_recorded(&session.id, b"interference\r").is_err());
+                assert!(app.mcp.capabilities.terminal_executions.capturing(&session.id));
             }
             app.ai.switch_scope("terminal:unrelated");
             receiver
@@ -886,7 +906,7 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
     assert!(!transcript.contains("┌ AI #"));
     assert_eq!(
         transcript
-            .matches("[INPUT] echo %ZZCLAWTERM_CAPTURE_FIXTURE%")
+            .matches("[INPUT] [AI] echo %ZZCLAWTERM_CAPTURE_FIXTURE%")
             .count(),
         3
     );
