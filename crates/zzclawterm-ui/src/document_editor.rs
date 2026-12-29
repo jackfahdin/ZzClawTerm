@@ -549,7 +549,8 @@ mod tests {
         cx.update(gpui_kit::init);
         let first = "long source line ".repeat(100);
         let second_start = first.len() + 1;
-        let content = format!("{first}\n{}", "another line\n".repeat(200));
+        let content = format!("{first}\n{}", "another line\n".repeat(32));
+        let lines = content.lines().count();
         let (document, window_cx) = cx.add_window_view(|window, cx| {
             let mut document = ZzClawDocumentEditorState::new_source(window, cx, content, "plain");
             document.track_viewport_changes(true, cx);
@@ -595,16 +596,23 @@ mod tests {
             assert!(!document.read(cx).can_undo(cx));
         });
         window_cx.run_until_parked();
-        let before = count.get();
-        window_cx.update(|window, cx| {
-            window.draw(cx).clear(cx);
-        });
-        window_cx.run_until_parked();
-        assert_eq!(
-            count.get(),
-            before,
-            "painting unchanged geometry must not schedule another sync"
-        );
+        assert!(count.get() > 0, "the viewport observer must see the scroll");
+        // A slow frame can wrap just one offscreen line. Only a new layout
+        // should notify the viewport observer; a settled redraw must be quiet.
+        for _ in 0..=lines + 1 {
+            let before = count.get();
+            let changed = window_cx.update(|window, cx| {
+                let version = document.read(cx).source_layout_version(cx);
+                window.draw(cx).clear(cx);
+                document.read(cx).source_layout_version(cx) != version
+            });
+            window_cx.run_until_parked();
+            assert_eq!(count.get() - before, usize::from(changed));
+            if !changed {
+                return;
+            }
+        }
+        panic!("document wrapping never settled");
     }
 
     #[gpui::test]
