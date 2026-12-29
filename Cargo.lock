@@ -8575,7 +8575,7 @@ dependencies = [
 [[package]]
 name = "pageant"
 version = "0.2.5"
-source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
+source = "git+https://github.com/jackfahdinfork/russh?rev=e82433009352f98d2a2995de6b54a56a2d8990fb#e82433009352f98d2a2995de6b54a56a2d8990fb"
 dependencies = [
  "base16ct 1.0.0",
  "byteorder",
@@ -10420,8 +10420,8 @@ checksum = "5d79b4b604167921892e84afbbaad9d5ad74e091bf6c511d9dbfb0593f09fabd"
 
 [[package]]
 name = "russh"
-version = "0.66.2"
-source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
+version = "0.67.1"
+source = "git+https://github.com/jackfahdinfork/russh?rev=e82433009352f98d2a2995de6b54a56a2d8990fb#e82433009352f98d2a2995de6b54a56a2d8990fb"
 dependencies = [
  "aes 0.9.3",
  "aws-lc-rs",
@@ -10451,6 +10451,7 @@ dependencies = [
  "hmac 0.13.0",
  "inout 0.2.2",
  "keccak 0.2.2",
+ "libc",
  "log",
  "md5",
  "ml-kem",
@@ -10494,7 +10495,7 @@ dependencies = [
 [[package]]
 name = "russh-cryptovec"
 version = "0.66.2"
-source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
+source = "git+https://github.com/jackfahdinfork/russh?rev=e82433009352f98d2a2995de6b54a56a2d8990fb#e82433009352f98d2a2995de6b54a56a2d8990fb"
 dependencies = [
  "log",
  "nix 0.31.3",
@@ -10524,7 +10525,7 @@ dependencies = [
 [[package]]
 name = "russh-util"
 version = "0.66.0"
-source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
+source = "git+https://github.com/jackfahdinfork/russh?rev=e82433009352f98d2a2995de6b54a56a2d8990fb#e82433009352f98d2a2995de6b54a56a2d8990fb"
 dependencies = [
  "tokio",
  "wasm-bindgen",

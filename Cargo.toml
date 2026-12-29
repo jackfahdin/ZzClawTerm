@@ -166,7 +166,7 @@ rmcp = "=3.1.4"
 rustls = { version = "0.23.43", default-features = false, features = ["aws_lc_rs", "std"] }
 rustls-native-certs = "0.8.4"
 tokio-rustls = "0.26.5"
-russh = { git = "https://github.com/jackfahdinfork/russh", rev = "7b9131943ea722044838347723ce3d80910100eb", features = ["des", "dsa"] }
+russh = { git = "https://github.com/jackfahdinfork/russh", rev = "e82433009352f98d2a2995de6b54a56a2d8990fb", features = ["des", "dsa"] }
 russh-sftp = { git = "https://github.com/jackfahdinfork/russh-sftp", rev = "beda7394ff601ca59dfb8a62414ae789c437a794" }
 rusty-leveldb = "4.0"
 rust-embed = { version = "8.11", features = ["include-exclude", "debug-embed"] }

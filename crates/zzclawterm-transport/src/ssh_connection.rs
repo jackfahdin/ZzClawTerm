@@ -464,24 +464,21 @@ pub(crate) fn ssh_client_config(
             config.keep_alive_interval_secs,
         )))
     };
-    let preferred = resolve_preferred_algorithms(config.ssh_algorithms.as_ref())?;
-    Ok(Arc::new(russh::client::Config {
-        window_size: 32 * 1024 * 1024,
-        maximum_packet_size: 32 * 1024,
-        nodelay: true,
-        inactivity_timeout: None,
-        keepalive_interval,
-        keepalive_max: 3,
-        keepalive_mode: match config.keep_alive_mode {
-            zzclawterm_core::terminal::connection_input::KeepaliveMode::Strict => {
-                russh::client::KeepaliveMode::Strict
-            }
-            _ => russh::client::KeepaliveMode::Compatible,
-        },
-        preferred,
-        allow_short_rsa_host_keys: config.allow_short_rsa_host_keys,
-        ..Default::default()
-    }))
+    let mut client = russh::client::Config::default();
+    client.window_size = 32 * 1024 * 1024;
+    client.maximum_packet_size = 32 * 1024;
+    client.nodelay = true;
+    client.inactivity_timeout = None;
+    client.keepalive_interval = keepalive_interval;
+    client.keepalive_max = 3;
+    client.keepalive_mode = match config.keep_alive_mode {
+        zzclawterm_core::terminal::connection_input::KeepaliveMode::Strict => {
+            russh::client::KeepaliveMode::Strict
+        }
+        _ => russh::client::KeepaliveMode::Compatible,
+    };
+    client.preferred = resolve_preferred_algorithms(config.ssh_algorithms.as_ref())?;
+    Ok(Arc::new(client))
 }
 
 pub(crate) fn open_authenticated_ssh_handle(

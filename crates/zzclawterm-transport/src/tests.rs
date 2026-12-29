@@ -2625,7 +2625,8 @@ fn ssh_client_config_disables_idle_timeout_and_maps_keepalive() {
 }
 
 #[test]
-fn short_rsa_host_keys_require_explicit_opt_in_for_every_profile() {
+#[allow(deprecated)] // Check that saved legacy preferences never override the library policy.
+fn legacy_short_rsa_setting_does_not_change_client_policy() {
     for profile in [
         crate::SshSessionProfile::Standard,
         crate::SshSessionProfile::NetworkDevice,
@@ -2636,11 +2637,10 @@ fn short_rsa_host_keys_require_explicit_opt_in_for_every_profile() {
                 allow_short_rsa_host_keys: allow,
                 ..Default::default()
             };
-            assert_eq!(
-                ssh_client_config(&config)
+            assert!(
+                !ssh_client_config(&config)
                     .unwrap()
-                    .allow_short_rsa_host_keys,
-                allow
+                    .allow_short_rsa_host_keys
             );
         }
     }
