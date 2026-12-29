@@ -1187,6 +1187,7 @@ impl ZzClawTermApp {
                     "command-suggestions",
                     self.command_suggestions_overlay(
                         zzclawterm_ui::overlay::window_overlay_bounds(window),
+                        window,
                         cx,
                     ),
                 ))

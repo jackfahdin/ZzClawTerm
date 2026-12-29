@@ -420,7 +420,7 @@ fn history_navigation_echo_does_not_reopen_suggestions() {
 }
 
 impl Render for PopupView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.0.update(cx, |app, cx| {
             let viewport = app.shell.viewport_size();
             app.command_suggestions_overlay(
@@ -428,6 +428,7 @@ impl Render for PopupView {
                     gpui::point(gpui::px(0.), gpui::px(0.)),
                     gpui::size(gpui::px(viewport.0), gpui::px(viewport.1)),
                 ),
+                window,
                 cx,
             )
             .into_any_element()
@@ -444,7 +445,7 @@ impl Render for FramedPopupView {
         use gpui::{ParentElement as _, Styled as _, div};
         let visible = zzclawterm_ui::overlay::window_overlay_bounds(window);
         let popup = self.0.update(cx, |app, cx| {
-            app.command_suggestions_overlay(visible, cx)
+            app.command_suggestions_overlay(visible, window, cx)
                 .into_any_element()
         });
         div()
@@ -1169,6 +1170,36 @@ fn suggestions_flip_above_the_input_and_stay_inside_the_split_pane() {
     assert_eq!(menu.bottom(), pane.top() + px(14. * 20. - 4.));
     assert!(menu.left() >= pane.left() && menu.right() <= pane.right());
     assert_eq!(menu.size.height, px(50. + 7. * 28.));
+}
+
+#[test]
+fn popup_width_tracks_terminal_text_and_previews_clipped_short_commands() {
+    use gpui::{font, px};
+    use zzclawterm_ui::typography::TerminalTypography;
+
+    let mut f = Fixture::new();
+    f.suggest("git b", "git branch --list feature/*");
+    f.update(|app, _, id| set_popup_space(app, id, 900., 400.));
+    let app = f.app.clone();
+    let (_, cx) = f.cx.add_window_view(|_, _| PopupView(app.clone()));
+    draw_popup(&app, cx);
+    let normal = cx.debug_bounds("command-suggestions-overlay").unwrap();
+    cx.update(|_, cx| {
+        cx.set_global(TerminalTypography {
+            font: font("monospace"),
+            size: px(24.),
+        });
+    });
+    draw_popup(&app, cx);
+    let large = cx.debug_bounds("command-suggestions-overlay").unwrap();
+    assert!(large.size.width > normal.size.width);
+    assert!(cx.debug_bounds("command-suggestion-preview").is_none());
+    app.update(cx, |app, _| set_popup_space(app, &f.id, 220., 400.));
+    draw_popup(&app, cx);
+    let narrow = cx.debug_bounds("command-suggestions-overlay").unwrap();
+    assert_eq!(narrow.size.width, px(204.));
+    let preview = cx.debug_bounds("command-suggestion-preview").unwrap();
+    assert_eq!(preview.size.width, narrow.size.width);
 }
 
 #[test]

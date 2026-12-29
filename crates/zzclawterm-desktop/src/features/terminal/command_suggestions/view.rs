@@ -1,20 +1,18 @@
 //! Completion overlay layout, rendering and presentation mapping.
+mod command_row;
+
 use super::state::CommandSuggestionItem;
 use crate::features::ZzClawTermApp;
-use crate::theme::ThemePalette;
+use command_row::CommandRow;
 use gpui::{
     Bounds, Context, FontWeight, IntoElement, MouseButton, MouseDownEvent, Pixels, SharedString,
     anchored, div, point, prelude::*, px, rgb, rgba, svg,
 };
 use rust_i18n::t;
 use std::cell::Cell;
-use std::collections::HashSet;
 use std::rc::Rc;
-use zzclawterm_core::completion::types::{
-    CandidateKind, CandidateSource, CompletionCandidate, CompletionMode,
-};
-use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::typography::TerminalText as _;
+use zzclawterm_core::completion::types::{CandidateKind, CandidateSource, CompletionCandidate};
+use zzclawterm_ui::typography::{TerminalText as _, TerminalTypography};
 use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip};
 pub(in crate::features) const SUGGESTION_OVERLAY_HEADER_HEIGHT: f32 = 24.0;
 const SUGGESTION_OVERLAY_MAX_HEIGHT: f32 = 272.0;
@@ -68,6 +66,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn command_suggestions_overlay(
         &self,
         viewport_bounds: Bounds<Pixels>,
+        window: &gpui::Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let palette = self.theme_palette();
@@ -93,11 +92,18 @@ impl ZzClawTermApp {
             return div().into_any_element();
         };
         let metrics = self.effective_ui_metrics();
-        let layout = SuggestionLayout::commands(
-            metrics,
-            f32::from(zzclawterm_ui::typography::TerminalTypography::current(cx).size),
-        );
-        let menu_w = metrics.menu_default_width(380.);
+        let terminal = TerminalTypography::current(cx);
+        let layout = SuggestionLayout::commands(metrics, f32::from(terminal.size));
+        let rows: Vec<_> = state
+            .items
+            .iter()
+            .map(|item| CommandRow::measure(item, state.mode, &terminal, metrics, palette, window))
+            .collect();
+        let menu_w = rows
+            .iter()
+            .map(CommandRow::preferred_width)
+            .fold(metrics.menu_default_width(380.), f32::max)
+            .min(metrics.menu_default_width(640.));
         let menu_h = layout.desired_height(state.items.len());
         let title = t!("suggestions.title");
         let match_label = t!(if state.items.len() == 1 {
@@ -129,8 +135,11 @@ impl ZzClawTermApp {
         };
         let selected_preview = state
             .selected_index
+            .filter(|&index| {
+                rows.get(index)
+                    .is_some_and(|row| row.clipped(placement.width))
+            })
             .and_then(|index| state.items.get(index))
-            .filter(|item| item.command.chars().count() > 48)
             .and_then(|item| {
                 placement
                     .preview_height
@@ -143,24 +152,19 @@ impl ZzClawTermApp {
             state.selected_index,
             placement.height,
         );
-        for (index, item) in state.items.iter().enumerate() {
+        for (index, (item, measured)) in state.items.iter().zip(rows).enumerate() {
             let input_version = state.input_version;
             let selected = state.selected_index == Some(index);
             let source_icon = match item.source.as_str() {
                 "history" | "legacyHistory" | "tokenHistory" => "icons/history.svg",
                 _ => "icons/commands.svg",
             };
-            let label = if item.display.trim().is_empty() {
-                item.command.clone()
-            } else {
-                item.display.clone()
-            };
-            let show_full_command = label.chars().count() > 48;
+            let show_full_command = measured.clipped(placement.width);
+            let detail_width = measured.detail_width(placement.width);
             let full_command = item.command.clone();
-            let is_history = matches!(item.source.as_str(), "history" | "legacyHistory");
+            let is_history = measured.is_history;
             let description = item.description.clone();
-            let show_description = state.mode == CompletionMode::Token && !description.is_empty();
-            let multiline = item.command.contains(['\r', '\n']);
+            let multiline = measured.multiline;
             let delete_command = item.command.clone();
             let mut row = div()
                 .id(SharedString::from(format!("command-suggestion-{index}")))
@@ -170,6 +174,7 @@ impl ZzClawTermApp {
                 .flex()
                 .items_center()
                 .gap_2()
+                .overflow_hidden()
                 .border_l_2()
                 .border_color(rgb(if selected {
                     palette.primary
@@ -216,47 +221,31 @@ impl ZzClawTermApp {
                     div()
                         .min_w_0()
                         .flex_1()
-                        .when(show_description, |this| this.min_w(px(140.)))
                         .terminal_text(cx)
-                        .flex()
-                        .items_center()
-                        .overflow_hidden()
-                        .children(command_suggestion_highlight_parts(
-                            &label,
-                            &item.indices,
-                            palette,
-                            selected,
-                        )),
+                        .truncate()
+                        .child(measured.label),
                 );
-            if multiline {
-                row = row.child(
-                    div()
-                        .flex_none()
-                        .text_color(rgb(palette.text_dimmed))
-                        .child(t!("suggestions.openPasteReview")),
-                );
-            }
-            if show_description {
+            if detail_width > 0. {
                 row = row.child(
                     div()
                         .id(SharedString::from(format!(
                             "command-suggestion-description-{index}"
                         )))
                         .min_w_0()
-                        .max_w(px(180.))
+                        .max_w(px(detail_width))
                         .flex_initial()
-                        .overflow_hidden()
-                        .whitespace_nowrap()
-                        .text_ellipsis()
+                        .truncate()
                         .text_right()
                         .text_color(rgb(palette.text_dimmed))
-                        .child(description.clone()),
+                        .child(measured.detail),
                 );
             }
             if show_full_command || !description.is_empty() || multiline {
                 row = row.tooltip(move |window, cx| {
                     let label = if multiline {
                         t!("suggestions.openPasteReview").to_string()
+                    } else if show_full_command && !description.is_empty() {
+                        format!("{full_command}\n{description}")
                     } else if !description.is_empty() {
                         description.clone()
                     } else {
@@ -390,8 +379,11 @@ impl ZzClawTermApp {
                     .flex()
                     .items_center()
                     .justify_between()
+                    .overflow_hidden()
                     .child(
                         div()
+                            .min_w_0()
+                            .overflow_hidden()
                             .flex()
                             .items_center()
                             .gap_1()
@@ -404,10 +396,12 @@ impl ZzClawTermApp {
                                     .path("icons/commands.svg")
                                     .text_color(rgb(palette.text_dimmed)),
                             )
-                            .child(title),
+                            .child(div().min_w_0().truncate().child(title)),
                     )
                     .child(
                         div()
+                            .min_w_0()
+                            .truncate()
                             .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.text_dimmed))
                             .child(format!("{} {match_label}", state.items.len())),
@@ -724,50 +718,6 @@ pub(in crate::features) struct SuggestionOverlayGeometry {
 pub(in crate::features) struct SuggestionOverlayTarget {
     pub cursor: (usize, usize),
     pub menu_size: (f32, f32),
-}
-
-pub(super) fn command_suggestion_highlight_parts(
-    text: &str,
-    indices: &[u32],
-    palette: ThemePalette,
-    selected: bool,
-) -> Vec<gpui::AnyElement> {
-    let _selected = selected;
-    let clipped = truncate_preview(text, 48);
-    let index_set: HashSet<u32> = indices.iter().copied().collect();
-    let chars: Vec<char> = clipped.chars().collect();
-    let mut parts = Vec::new();
-    let mut i = 0usize;
-    while i < chars.len() {
-        let highlighted = index_set.contains(&(i as u32));
-        let start = i;
-        i += 1;
-        while i < chars.len() && index_set.contains(&(i as u32)) == highlighted {
-            i += 1;
-        }
-        let chunk: String = chars[start..i].iter().collect();
-        let color = if highlighted {
-            palette.link
-        } else {
-            palette.text
-        };
-        parts.push(
-            div()
-                .text_color(rgb(color))
-                .when(highlighted, |this| this.font_weight(FontWeight::SEMIBOLD))
-                .child(chunk)
-                .into_any_element(),
-        );
-    }
-    if parts.is_empty() {
-        parts.push(
-            div()
-                .text_color(rgb(palette.text))
-                .child(clipped)
-                .into_any_element(),
-        );
-    }
-    parts
 }
 
 #[cfg(test)]
