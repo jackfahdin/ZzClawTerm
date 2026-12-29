@@ -21,18 +21,10 @@ use tokio_util::sync::CancellationToken;
 use super::context::SshContext;
 
 /// Everything the client asked for before requesting a shell.
+#[derive(Default)]
 pub(super) struct PtyRequest {
     pub(super) term: String,
     pub(super) size: PtySize,
-}
-
-impl Default for PtyRequest {
-    fn default() -> Self {
-        Self {
-            term: String::new(),
-            size: PtySize::default(),
-        }
-    }
 }
 
 /// Commands the handler and the channel reader send to the PTY writer thread.

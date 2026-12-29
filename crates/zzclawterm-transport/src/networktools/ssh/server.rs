@@ -220,7 +220,7 @@ fn run(listener: TcpListener, context: Arc<SshContext>) {
     {
         Ok(runtime) => runtime,
         Err(error) => {
-            let _ = context.send_failed(format!("cannot start the SSH runtime: {error}"));
+            context.send_failed(format!("cannot start the SSH runtime: {error}"));
             return;
         }
     };
