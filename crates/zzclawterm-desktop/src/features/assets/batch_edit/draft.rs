@@ -285,9 +285,6 @@ impl BatchScopeDraft {
                     BatchFieldKey::SshCiphers => edit.ssh_ciphers = BatchField::Clear,
                     BatchFieldKey::SshMacs => edit.ssh_macs = BatchField::Clear,
                     BatchFieldKey::SshHostKeys => edit.ssh_host_keys = BatchField::Clear,
-                    BatchFieldKey::AllowShortRsaHostKeys => {
-                        edit.allow_short_rsa_host_keys = BatchField::Clear
-                    }
                     BatchFieldKey::RdpUseNla => edit.rdp_use_nla = BatchField::Clear,
                     BatchFieldKey::RdpCertificatePolicy => {
                         edit.rdp_certificate_policy = BatchField::Clear
@@ -744,9 +741,6 @@ impl BatchScopeDraft {
                 }
                 BatchFieldKey::SshHostKeys => {
                     edit.ssh_host_keys = self.list_field(field)?;
-                }
-                BatchFieldKey::AllowShortRsaHostKeys => {
-                    edit.allow_short_rsa_host_keys = self.bool_field(field);
                 }
                 BatchFieldKey::RdpUseNla => {
                     edit.rdp_use_nla = self.bool_field(field);

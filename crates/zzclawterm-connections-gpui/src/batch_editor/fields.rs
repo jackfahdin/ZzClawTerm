@@ -71,7 +71,6 @@ pub enum BatchFieldKey {
     SshCiphers,
     SshMacs,
     SshHostKeys,
-    AllowShortRsaHostKeys,
     RdpUseNla,
     RdpCertificatePolicy,
     RdpAdminSession,
@@ -229,7 +228,6 @@ impl BatchFieldKey {
             Self::SshCiphers => "ssh-ciphers",
             Self::SshMacs => "ssh-macs",
             Self::SshHostKeys => "ssh-host-keys",
-            Self::AllowShortRsaHostKeys => "allow-short-rsa-host-keys",
             Self::RdpUseNla => "rdp-use-nla",
             Self::RdpCertificatePolicy => "rdp-certificate-policy",
             Self::RdpAdminSession => "rdp-admin-session",
@@ -399,7 +397,6 @@ impl BatchFieldKey {
             Self::SshCiphers => "dialog.algorithmCiphersTab",
             Self::SshMacs => "dialog.algorithmMacsTab",
             Self::SshHostKeys => "dialog.algorithmHostKeysTab",
-            Self::AllowShortRsaHostKeys => "dialog.allowShortRsaHostKeys",
             Self::RdpUseNla => "dialog.rdpUseNla",
             Self::RdpCertificatePolicy => "dialog.rdpCertificatePolicy",
             Self::RdpAdminSession => "dialog.rdpAdministrativeSession",
@@ -515,7 +512,6 @@ impl BatchFieldKey {
                 | Self::IconAutoDetect
                 | Self::DynamicTabTitle
                 | Self::SshCompatibility
-                | Self::AllowShortRsaHostKeys
                 | Self::SftpEnabled
                 | Self::SftpCompatibility
                 | Self::X11
@@ -565,7 +561,7 @@ impl BatchFieldKey {
 
 /// Fields the batch editor writes. Each one keeps its connection-editor
 /// position; the connection editor labels stay in place for the rest.
-pub const EDITABLE_FIELDS: [BatchFieldKey; 146] = [
+pub const EDITABLE_FIELDS: [BatchFieldKey; 145] = [
     BatchFieldKey::EtServerPath,
     BatchFieldKey::MoshServerPath,
     BatchFieldKey::EtTcpHost,
@@ -617,7 +613,6 @@ pub const EDITABLE_FIELDS: [BatchFieldKey; 146] = [
     BatchFieldKey::SshCiphers,
     BatchFieldKey::SshMacs,
     BatchFieldKey::SshHostKeys,
-    BatchFieldKey::AllowShortRsaHostKeys,
     BatchFieldKey::RdpUseNla,
     BatchFieldKey::RdpCertificatePolicy,
     BatchFieldKey::RdpAdminSession,
@@ -822,8 +817,7 @@ impl BatchFieldKey {
             | Self::SshKex
             | Self::SshCiphers
             | Self::SshMacs
-            | Self::SshHostKeys
-            | Self::AllowShortRsaHostKeys => ConnectionEditorSection::Algorithms,
+            | Self::SshHostKeys => ConnectionEditorSection::Algorithms,
             Self::TelnetAutoLoginEnabled
             | Self::TelnetAutoLoginWake
             | Self::TelnetAutoLoginTimeout

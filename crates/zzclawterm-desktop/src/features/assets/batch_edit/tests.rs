@@ -227,16 +227,16 @@ fn ssh_compatibility_mode_builds_a_boolean_patch() {
 }
 
 #[test]
-fn allow_short_rsa_host_keys_builds_a_boolean_patch() {
-    let connections = [connection("a", "ssh")];
-    let mut draft = started(&connections);
-    draft.set_bool_value(BatchFieldKey::AllowShortRsaHostKeys, true);
-
+fn editing_ssh_compatibility_preserves_the_legacy_host_key_preference() {
+    let mut saved = connection("a", "ssh");
+    saved.allow_short_rsa_host_keys = true;
+    let mut draft = started(&[saved]);
+    draft.set_bool_value(BatchFieldKey::SshCompatibility, true);
     let edits = draft.build_edits().unwrap();
-
-    assert_eq!(
-        edits[&Some(ConnectionBatchKind::Ssh)].allow_short_rsa_host_keys,
-        BatchField::Set(true)
+    assert!(
+        edits[&Some(ConnectionBatchKind::Ssh)]
+            .allow_short_rsa_host_keys
+            .is_unchanged()
     );
 }
 

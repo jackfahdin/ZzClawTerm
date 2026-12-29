@@ -10,7 +10,6 @@ pub(in crate::features) enum ConnectionEditorToggle {
     SftpCompatibilityMode,
     FtpAsciiMode,
     SshCompatibilityMode,
-    AllowShortRsaHostKeys,
     RawTcp,
     DisableSerialRawColors,
     /// Accept the page's certificate even when the platform does not trust it.

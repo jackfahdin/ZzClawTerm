@@ -1476,26 +1476,6 @@ fn ssh_algorithms(
                         );
                     })),
                 )
-                .when(!editor.defaults_mode, |view| {
-                    view.child(editor_switch_row(
-                        palette,
-                        "connection-editor-short-rsa",
-                        t!("dialog.allowShortRsaHostKeys"),
-                        editor.allow_short_rsa_host_keys,
-                        cx.listener(|this, _, _, cx| {
-                            this.toggle_connection_editor_flag(
-                                ConnectionEditorToggle::AllowShortRsaHostKeys,
-                                cx,
-                            )
-                        }),
-                    ))
-                    .child(
-                        div()
-                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                            .text_color(rgb(palette.warning))
-                            .child(t!("dialog.allowShortRsaHostKeysDesc")),
-                    )
-                })
                 .when(editor.ssh_algorithm_mode == "custom", |this| {
                     this.child(algorithm_tabs).child(ssh_algorithm_list(
                         palette,

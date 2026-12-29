@@ -1950,8 +1950,6 @@
     "workingDirectorySelected": "Diretório de trabalho: %{path}",
     "workingDirectorySelectionCancelled": "Seleção do diretório de trabalho cancelada.",
     "x11Forwarding": "Encaminhamento X11",
-    "allowShortRsaHostKeys": "Permitir chaves curtas de host RSA",
-    "allowShortRsaHostKeysDesc": "Permite chaves de host RSA de 512 a 1023 bits. Essas chaves são inseguras; habilite apenas para dispositivos legados. A identidade e as assinaturas do host ainda são verificadas.",
     "sshCompatibilityMode": "Modo de compatibilidade",
     "sshCompatibilityModeDesc": "Desative o monitoramento remoto de recursos, o gerenciamento de processos, o Docker e as investigações em segundo plano relacionadas para esta conexão para evitar que comandos extras desconectem servidores SSH mais antigos. Os túneis de terminal, SFTP e SSH não são afetados.",
     "sshCompatibilityModeHint": "Desativa o monitoramento, o gerenciamento de processos e as consultas ao Docker para evitar desconexões em servidores antigos.",

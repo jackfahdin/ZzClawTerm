@@ -397,7 +397,6 @@ pub(in crate::features) fn batch_field_in_kind(
         | BatchFieldKey::SshCiphers
         | BatchFieldKey::SshMacs
         | BatchFieldKey::SshHostKeys
-        | BatchFieldKey::AllowShortRsaHostKeys
         | BatchFieldKey::AgentExternal
         | BatchFieldKey::AgentStoredKeys
         | BatchFieldKey::AgentPolicy
@@ -1257,12 +1256,9 @@ pub(in crate::features) fn field_display_value(
             if !supports_post_login {
                 return None;
             }
-            Some(bool_text(
-                connection
-                    .post_login
-                    .as_ref()
-                    .is_some_and(|login| login.enabled || login.interactive_enabled),
-            ))
+            Some(bool_text(connection.post_login.as_ref().is_some_and(
+                |login| login.enabled || login.interactive_enabled,
+            )))
         }
         BatchFieldKey::PostLoginInterpretEscapes => {
             if !supports_post_login {
@@ -1325,12 +1321,6 @@ pub(in crate::features) fn field_display_value(
         BatchFieldKey::SshMacs => ssh_algorithm_list(connection, |algorithms| &algorithms.macs),
         BatchFieldKey::SshHostKeys => {
             ssh_algorithm_list(connection, |algorithms| &algorithms.host_keys)
-        }
-        BatchFieldKey::AllowShortRsaHostKeys => {
-            if !is_ssh {
-                return None;
-            }
-            Some(bool_text(connection.allow_short_rsa_host_keys))
         }
         BatchFieldKey::RdpUseNla => match &connection.config {
             ConnectionType::Rdp { security, .. } => Some(bool_text(security.use_nla)),

@@ -339,10 +339,6 @@ const SSH_ALGORITHMS: &[BatchRowSpec] = &[
         BatchRowLayout::Stack,
         &[spec(BatchFieldKey::SshAlgorithmMode)],
     ),
-    row(
-        BatchRowLayout::Stack,
-        &[spec(BatchFieldKey::AllowShortRsaHostKeys)],
-    ),
     row(BatchRowLayout::Stack, &[spec(BatchFieldKey::SshKex)]),
     row(BatchRowLayout::Stack, &[spec(BatchFieldKey::SshCiphers)]),
     row(BatchRowLayout::Stack, &[spec(BatchFieldKey::SshMacs)]),
