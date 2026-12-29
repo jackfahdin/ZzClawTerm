@@ -73,8 +73,8 @@ impl ZzClawTermApp {
             tab_count: strip.len(),
             tab_index,
             has_interrupted_sessions: self.has_interrupted_sessions(),
-            rdp_fullscreen: rdp_actions.map(|actions| actions.fullscreen).flatten(),
-            rdp_refit: rdp_actions.map(|actions| actions.refit).flatten(),
+            rdp_fullscreen: rdp_actions.and_then(|actions| actions.fullscreen),
+            rdp_refit: rdp_actions.and_then(|actions| actions.refit),
             rdp_fullscreen_active: rdp_actions.is_some_and(|actions| actions.fullscreen_active),
         });
         policy.availability.android_screen &= self
