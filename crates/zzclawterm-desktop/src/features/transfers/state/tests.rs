@@ -353,6 +353,37 @@ fn cut_clipboard_only_settles_successful_jobs_from_the_current_generation() {
 }
 
 #[test]
+fn browser_typeahead_uses_visible_order_and_resets_at_directory_boundaries() {
+    let cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let mut transfer = transfer_state(&cx);
+    let visible = [
+        file_entry("/Alpha"),
+        file_entry("/Apple"),
+        file_entry("/prefix"),
+    ];
+    let now = std::time::Instant::now();
+    transfer.typeahead_select_browser("a", now, &visible);
+    assert_eq!(
+        transfer.browser.selected_remote_path.as_deref(),
+        Some("/Alpha")
+    );
+    transfer.typeahead_select_browser("a", now, &visible);
+    assert_eq!(
+        transfer.browser.selected_remote_path.as_deref(),
+        Some("/Apple")
+    );
+    transfer.begin_browser_directory_load("/next".into());
+    let next = [file_entry("/next/apple"), file_entry("/next/prefix")];
+    transfer.typeahead_select_browser("p", now, &next);
+    assert_eq!(
+        transfer.browser.selected_remote_path.as_deref(),
+        Some("/next/prefix")
+    );
+    assert!(!transfer.browser.search_expanded);
+}
+
+#[test]
 fn browser_ctrl_toggle_keeps_active_selection_consistent() {
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);

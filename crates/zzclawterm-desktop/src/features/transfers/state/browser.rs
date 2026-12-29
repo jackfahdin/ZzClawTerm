@@ -431,6 +431,7 @@ impl TransferFeatureState {
 
     pub(in crate::features) fn set_browser_search(&mut self, search: String) {
         self.browser.deferred_navigation_selection = None;
+        self.browser.typeahead.clear();
         self.browser.search = search;
         self.browser
             .list_scroll
@@ -450,6 +451,7 @@ impl TransferFeatureState {
 
     pub(in crate::features) fn clear_browser_search(&mut self) {
         self.browser.deferred_navigation_selection = None;
+        self.browser.typeahead.clear();
         self.browser.search.clear();
         self.browser
             .list_scroll
@@ -570,6 +572,7 @@ impl TransferFeatureState {
     ) -> Option<String> {
         let cache = self.browser.session_cache.get(session_id)?.clone();
         let remote_path = cache.current_path.clone();
+        self.browser.typeahead.clear();
         self.browser.path = cache.current_path;
         self.browser.raw_path_token = cache.current_raw_path_token;
         self.browser.home_dir = cache.home_dir;
@@ -603,6 +606,7 @@ impl TransferFeatureState {
     ) {
         let path = initial_directory.clone().unwrap_or_else(|| ".".into());
         self.set_remote_path(path.clone());
+        self.browser.typeahead.clear();
         self.browser.path = path;
         self.browser.raw_path_token = None;
         self.browser.home_dir = initial_directory.unwrap_or_default();
@@ -641,6 +645,7 @@ impl TransferFeatureState {
         self.cancel_browser_selection_click();
         self.browser.list_scroll = gpui::UniformListScrollHandle::new();
         self.browser.horizontal_scroll = ScrollHandle::new();
+        self.browser.typeahead.clear();
         self.browser.path = path.display_path;
         self.browser.raw_path_token = path.raw_path_token;
         self.browser.path_draft.clear();
@@ -662,6 +667,7 @@ impl TransferFeatureState {
         self.cancel_browser_selection_click();
         self.browser.list_scroll = gpui::UniformListScrollHandle::new();
         self.browser.horizontal_scroll = ScrollHandle::new();
+        self.browser.typeahead.clear();
         self.browser.path = path;
         self.browser.raw_path_token = None;
         self.browser.selected_remote_path = None;
@@ -780,6 +786,30 @@ impl TransferFeatureState {
             .is_some_and(|path| !retain(path))
         {
             self.browser.selected_remote_path = None;
+        }
+    }
+
+    pub(in crate::features) fn typeahead_select_browser(
+        &mut self,
+        text: &str,
+        now: std::time::Instant,
+        visible: &[SftpFileEntry],
+    ) {
+        let selected = self
+            .browser
+            .selected_remote_path
+            .as_deref()
+            .and_then(|key| visible.iter().position(|entry| entry.matches_identity(key)));
+        if let Some(index) = self
+            .browser
+            .typeahead
+            .select(text, now, visible, selected, |entry| Some(&entry.name))
+        {
+            self.select_browser_entry(visible[index].identity_key());
+            let parent = usize::from(!transfer_browser_path_is_root(&self.browser.path));
+            self.browser
+                .list_scroll
+                .scroll_to_item(index + parent, ScrollStrategy::Nearest);
         }
     }
 
@@ -1021,6 +1051,7 @@ impl TransferBrowserState {
 
     fn restore_navigation(&mut self, snapshot: TransferBrowserNavigationSnapshot) {
         self.pending_selection_click = None;
+        self.typeahead.clear();
         self.path = snapshot.browser_path;
         self.raw_path_token = snapshot.browser_raw_path_token;
         self.entries = snapshot.entries;

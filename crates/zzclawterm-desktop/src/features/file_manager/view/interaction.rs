@@ -87,28 +87,18 @@ impl FileManagerWorkspace {
         }
 
         let visible = self.current_visible(self.active, cx);
-        let now = Instant::now();
-        let restarted = self.pane_mut(self.active).typeahead.push(text, now);
-        let query = self.pane(self.active).typeahead.query().to_string();
         let current = self
             .active_pane()
             .selected_path
             .as_deref()
             .and_then(|key| visible.iter().position(|entry| entry.matches_identity(key)));
-        let start = if restarted {
-            0
-        } else {
-            current.map(|index| index + 1).unwrap_or(0)
-        };
-        let match_index = (0..visible.len()).find_map(|offset| {
-            let index = (start + offset) % visible.len().max(1);
-            visible
-                .get(index)
-                .filter(|entry| {
-                    crate::features::file_typeahead::name_matches_prefix(&entry.name, &query)
-                })
-                .map(|_| index)
-        });
+        let match_index = self.pane_mut(self.active).typeahead.select(
+            text,
+            Instant::now(),
+            &visible,
+            current,
+            |entry| Some(&entry.name),
+        );
         if let Some(index) = match_index {
             let identity = visible[index].identity_key();
             let pane = self.pane_mut(self.active);
@@ -116,9 +106,6 @@ impl FileManagerWorkspace {
             pane.list_scroll
                 .scroll_to_item(index + 1, gpui::ScrollStrategy::Nearest);
             window.focus(&pane.focus, cx);
-        } else if !restarted {
-            self.pane_mut(self.active).typeahead.clear();
-            let _ = self.pane_mut(self.active).typeahead.push(text, now);
         }
         cx.notify();
         true

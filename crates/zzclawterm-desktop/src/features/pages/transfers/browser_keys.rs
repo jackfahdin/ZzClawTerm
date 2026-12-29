@@ -71,9 +71,29 @@ impl ZzClawTermApp {
             return;
         }
 
-        if self.settings.summary().ui_file_explorer_view_mode
-            == zzclawterm_core::TransferBrowserViewMode::Tree
+        let tree = self.settings.summary().ui_file_explorer_view_mode
+            == zzclawterm_core::TransferBrowserViewMode::Tree;
+        let typed = transfer_browser_search_text_for_key(event);
+        if self.settings.summary().ui_file_explorer_typing_mode
+            == zzclawterm_core::FileExplorerTypingMode::Select
+            && let Some(text) = typed.as_deref()
         {
+            let now = std::time::Instant::now();
+            if tree {
+                let Some(session) = self.session.active_id_owned() else {
+                    return;
+                };
+                self.transfer.typeahead_select_tree(&session, text, now);
+            } else {
+                let visible = self.visible_transfer_browser_entries();
+                self.transfer.typeahead_select_browser(text, now, &visible);
+            }
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
+
+        if tree {
             self.handle_transfer_tree_key_down(event, window, cx);
             return;
         }
@@ -91,7 +111,7 @@ impl ZzClawTermApp {
             }
         }
 
-        if let Some(text) = transfer_browser_search_text_for_key(event) {
+        if let Some(text) = typed {
             cx.stop_propagation();
             self.focus_transfer_browser_search(Some(text), window, cx);
             return;

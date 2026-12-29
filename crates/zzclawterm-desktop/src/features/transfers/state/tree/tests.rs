@@ -61,6 +61,19 @@ fn cached_tree() -> TransferTreeState {
 }
 
 #[test]
+fn typing_in_a_tree_focuses_visible_rows_without_selecting_the_root() {
+    let mut tree = cached_tree();
+    let now = std::time::Instant::now();
+    tree.typeahead_select("a", "T", now);
+    assert_eq!(tree.selected_row("a").unwrap().key, "/target");
+    tree.typeahead_select("a", "/", now);
+    assert_eq!(tree.selected_row("a").unwrap().key, "/target");
+    tree.typeahead_select("a", "s", now);
+    assert_eq!(tree.selected_row("a").unwrap().key, "/shell");
+    assert_eq!(tree.selected_entries("a").len(), 1);
+}
+
+#[test]
 fn manual_expansions_fill_two_slots_and_leave_remaining_demand_queued() {
     let mut tree = TransferTreeState::default();
     let backend = FileBrowserBackendKind::Remote;

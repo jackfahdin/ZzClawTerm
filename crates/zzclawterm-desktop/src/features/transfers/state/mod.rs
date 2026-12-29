@@ -193,6 +193,7 @@ pub(super) struct TransferBrowserState {
     pub(super) loading: bool,
     pub(super) error: Option<String>,
     pub(super) status: String,
+    pub(super) typeahead: crate::features::file_typeahead::FileTypeaheadState,
     pub(super) search: String,
     pub(super) list_scroll: UniformListScrollHandle,
     pub(super) horizontal_scroll: ScrollHandle,
@@ -430,6 +431,7 @@ impl TransferFeatureState {
                 error: None,
                 status: rust_i18n::t!("fileTransfer.status.listADirectoryToBrowseFiles")
                     .into_owned(),
+                typeahead: Default::default(),
                 search: String::new(),
                 list_scroll: UniformListScrollHandle::new(),
                 horizontal_scroll: ScrollHandle::new(),

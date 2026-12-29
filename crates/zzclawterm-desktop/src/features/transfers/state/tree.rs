@@ -48,6 +48,7 @@ struct TreeSession {
     expanded: HashSet<String>,
     selected: HashSet<String>,
     anchor: Option<String>,
+    typeahead: crate::features::file_typeahead::FileTypeaheadState,
     focused: Option<String>,
     scroll: UniformListScrollHandle,
     scroll_to_selection: bool,
@@ -433,6 +434,28 @@ impl TransferTreeState {
         request
     }
 
+    fn typeahead_select(&mut self, session: &str, text: &str, now: std::time::Instant) {
+        let Some(state) = self.sessions.get_mut(session) else {
+            return;
+        };
+        let current = state
+            .focused
+            .as_deref()
+            .and_then(|key| state.rows.iter().position(|row| row.key == key));
+        let Some(index) = state
+            .typeahead
+            .select(text, now, &state.rows, current, |row| {
+                (!row.root).then_some(row.label.as_str())
+            })
+        else {
+            return;
+        };
+        let id = state.rows[index].key.clone();
+        let scroll = state.scroll.clone();
+        self.select(session, id, false, false);
+        scroll.scroll_to_item(index, ScrollStrategy::Nearest);
+    }
+
     pub(super) fn move_selection(&mut self, session: &str, delta: isize) {
         let Some(state) = self.sessions.get_mut(session) else {
             return;
@@ -591,6 +614,7 @@ impl TreeSession {
     }
 
     fn mark_dirty(&mut self) {
+        self.typeahead.clear();
         self.dirty = true;
         self.projection_revision = self.projection_revision.wrapping_add(1);
     }
@@ -752,6 +776,15 @@ impl super::TransferFeatureState {
     ) -> Option<RemoteFilePath> {
         self.tree.toggle(session, id, expand)
     }
+    pub(in crate::features) fn typeahead_select_tree(
+        &mut self,
+        session: &str,
+        text: &str,
+        now: std::time::Instant,
+    ) {
+        self.tree.typeahead_select(session, text, now);
+    }
+
     pub(in crate::features) fn move_tree_selection(&mut self, session: &str, delta: isize) {
         self.tree.move_selection(session, delta);
     }
