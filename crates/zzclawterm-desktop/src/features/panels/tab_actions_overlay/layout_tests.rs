@@ -1,5 +1,3 @@
-use std::process::Command;
-
 use gpui::{
     Bounds, Context, Entity, IntoElement, Pixels, Render, TestAppContext, VisualTestContext,
     Window, div, prelude::*, px, size,
@@ -31,22 +29,7 @@ fn with_menu(
     viewport_width: f32,
     verify: impl FnOnce(&mut VisualTestContext, &Entity<ZzClawTermApp>),
 ) {
-    // The overlay uses the process-wide locale. Isolate each rendering fixture
-    // in its own test process rather than changing the parallel suite's locale.
-    const CHILD_LOCALE: &str = "ZZCLAWTERM_SESSION_TAB_LAYOUT_TEST_LOCALE";
-    if std::env::var(CHILD_LOCALE).as_deref() != Ok(locale) {
-        let (_, module) = module_path!().split_once("::").unwrap();
-        let output = Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", &format!("{module}::{test_name}"), "--nocapture"])
-            .env(CHILD_LOCALE, locale)
-            .output()
-            .unwrap();
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        assert!(
-            output.status.success() && stdout.contains("running 1 test"),
-            "{locale}: {stdout}\n{}",
-            String::from_utf8_lossy(&output.stderr),
-        );
+    if crate::test_support::ran_locale_test_in_child(module_path!(), test_name) {
         return;
     }
 

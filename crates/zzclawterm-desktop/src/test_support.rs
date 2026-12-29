@@ -9,6 +9,30 @@ use zzclawterm_store::{FlushBarrier, StoreBlockingClient, StoreConfig, StoreRunt
 
 pub(crate) use zzclawterm_core::test_support::TestTempDir as TestConfigDir;
 
+/// Changing the global locale mid-frame can move a control between press and
+/// release in a parallel test. Run only the named fixture in a child process.
+#[must_use]
+pub(crate) fn ran_locale_test_in_child(module: &str, name: &str) -> bool {
+    const CHILD: &str = "ZZCLAWTERM_ISOLATED_LOCALE_TEST";
+    let (_, module) = module.split_once("::").expect("test module");
+    let test = format!("{module}::{name}");
+    if std::env::var(CHILD).as_deref() == Ok(test.as_str()) {
+        return false;
+    }
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &test, "--nocapture"])
+        .env(CHILD, &test)
+        .output()
+        .expect("start isolated locale test");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && stdout.contains("running 1 test"),
+        "{test}: {stdout}\n{}",
+        String::from_utf8_lossy(&output.stderr),
+    );
+    true
+}
+
 /// Runs GPUI's test cleanup when a plain Rust test leaves its context's scope.
 ///
 /// `add_window_view` and `add_empty_window` retain visual contexts until `quit`.

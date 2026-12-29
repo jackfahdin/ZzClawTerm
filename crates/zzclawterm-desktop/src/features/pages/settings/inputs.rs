@@ -1656,11 +1656,23 @@ mod tests {
     /// another test claiming the port or a fork inheriting a live listener.
     #[test]
     fn finished_cloud_sync_connection_test_reflushes_the_panel_snapshot() {
+        if crate::test_support::ran_locale_test_in_child(
+            module_path!(),
+            "finished_cloud_sync_connection_test_reflushes_the_panel_snapshot",
+        ) {
+            return;
+        }
         assert_failed_cloud_sync_test_reflushes_snapshot("en");
     }
 
     #[test]
     fn finished_cloud_sync_connection_test_reflushes_the_chinese_panel_snapshot() {
+        if crate::test_support::ran_locale_test_in_child(
+            module_path!(),
+            "finished_cloud_sync_connection_test_reflushes_the_chinese_panel_snapshot",
+        ) {
+            return;
+        }
         assert_failed_cloud_sync_test_reflushes_snapshot("zh-CN");
     }
 
@@ -1711,8 +1723,7 @@ mod tests {
         });
 
         cx.update_entity(&app, |app, cx| {
-            // Match a parallel fixture changing the global locale without
-            // making this app's settings draft dirty and blocking the test.
+            // Leave the settings draft clean so the connection test can start.
             zzclawterm_i18n::apply_locale(language);
             app.run_provider_cloud_sync_test(cx);
         });
@@ -1734,8 +1745,7 @@ mod tests {
 
         cx.update_entity(&app, |app, cx| {
             let status = app.cloud_sync.status().to_string();
-            // The result is typed; its display text follows the process-wide
-            // locale, which parallel app fixtures are free to change.
+            // Compare the typed result and its localized presentation.
             assert_eq!(
                 app.cloud_sync.live_state(),
                 CloudSyncLiveState::Failed,
