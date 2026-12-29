@@ -109,12 +109,12 @@ same-file = "1"
 tempfile = "3"
 glob = "0.3.4"
 global-hotkey = "0.11"
-gpui = { version = "=0.3.0", git = "https://github.com/jackfahdinfork/gpui", rev = "1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6" }
-gpui-base = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
-gpui-kit = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
-gpui-kit-assets = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
-gpui-fps = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "decb33ab8244ec3c58185a08932ec1a624e8268e" }
-gpui_platform = { git = "https://github.com/jackfahdinfork/gpui", rev = "1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6" }
+gpui = { version = "=0.3.0", git = "https://github.com/jackfahdinfork/gpui", rev = "6b8fd6c8729a8f56e4df5c3adaf056225e347d42" }
+gpui-base = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "11150e87d478f1326103ce3dae1d50864df749e4" }
+gpui-kit = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "11150e87d478f1326103ce3dae1d50864df749e4" }
+gpui-kit-assets = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "11150e87d478f1326103ce3dae1d50864df749e4" }
+gpui-fps = { git = "https://github.com/jackfahdinfork/gpui-kit", rev = "11150e87d478f1326103ce3dae1d50864df749e4" }
+gpui_platform = { git = "https://github.com/jackfahdinfork/gpui", rev = "6b8fd6c8729a8f56e4df5c3adaf056225e347d42" }
 # Pure-Rust, `#![forbid(unsafe)]` PDF rasterizer (MIT OR Apache-2.0). Pinned
 # exactly: the crate is pre-1.0 and explicitly experimental, so a caret range
 # could pull in a breaking 0.8 without review. `embed-fonts` bundles the 14

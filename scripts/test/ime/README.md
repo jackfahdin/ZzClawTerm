@@ -23,9 +23,9 @@ The repair lives in the `zzclawterm` branches of these forks:
 
 | Fork | Pinned revision | Responsibility |
 | --- | --- | --- |
-| [zed](https://github.com/jackfahdinfork/gpui) | `1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6` | Retry, handshake deadlines, per-window contexts, balanced focus, preedit replies, style negotiation, and caret reporting |
+| [gpui](https://github.com/jackfahdinfork/gpui) | `6b8fd6c8729a8f56e4df5c3adaf056225e347d42` | Retry, handshake deadlines, per-window contexts, balanced focus, preedit replies, style negotiation, and caret reporting |
 | [xim-rs](https://github.com/jackfahdinfork/xim-rs) | `b2eebcf9a7615570f14a7152ad755e8a6eb020a1` | Private X11 communication-window cleanup, server-loss detection, and test transport access |
-| [gpui-kit](https://github.com/jackfahdinfork/gpui-kit) | `051ee6e8928240ef57c335197c720c2a35ff52b9` | Align GPUI and transitive XIM pins; no component source changes |
+| [gpui-kit](https://github.com/jackfahdinfork/gpui-kit) | `11150e87d478f1326103ce3dae1d50864df749e4` | Align GPUI and transitive XIM pins; no component source changes |
 
 ZzClawTerm additionally reports changes to the terminal's composition/cursor bounds,
 viewport, active session, focus, and scale through GPUI's coordinate invalidation
@@ -50,7 +50,7 @@ tests; it is a test-runner setting, not an application runtime requirement.
 From a checkout of the pinned Zed fork:
 
 ```sh
-cargo test -p gpui_linux --lib xim
+cargo test -p gpui_platform_linux --lib xim
 cargo build -p gpui_platform --example xim_input --features x11
 python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --late-start --output /tmp/zzclawterm-xim-fcitx
 python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --on-the-spot --output /tmp/zzclawterm-xim-fcitx-callback

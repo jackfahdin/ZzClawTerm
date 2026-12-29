@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 KIT_PACKAGES = {
-    "gpui-base", "gpui-component", "gpui-component-macros", "gpui-kit", "gpui-kit-assets"
+    "gpui-base", "gpui-component", "gpui-component-macros", "gpui-fps", "gpui-kit", "gpui-kit-assets"
 }
 
 
