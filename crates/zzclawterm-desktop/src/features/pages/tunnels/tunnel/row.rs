@@ -52,15 +52,22 @@ pub(in crate::features::pages::tunnels) fn tunnel_network_row(
         None if supported => (t!("network.tunnelClosed"), palette.link),
         None => (Cow::Borrowed("porting"), palette.warning),
     };
-    let bind = if tunnel.bind_localhost {
-        "127.0.0.1"
-    } else {
-        "0.0.0.0"
-    };
     let listen = snapshot
         .filter(|_| is_open)
-        .map(|(info, _)| format!("{}:{}", info.bind_host, info.listen_port))
-        .unwrap_or_else(|| format!("{bind}:{}", tunnel.listen_port));
+        .map(|(info, _)| {
+            format!(
+                "{}:{}",
+                super::format_bind_host(&info.bind_host),
+                info.listen_port
+            )
+        })
+        .unwrap_or_else(|| {
+            format!(
+                "{}:{}",
+                super::format_bind_host(&tunnel.effective_bind_address()),
+                tunnel.listen_port
+            )
+        });
     // Tauri TunnelRow: 3-line left stack, StatusBadge, Switch, overflow actions.
     let toggle = if pending {
         status_pill("…", rgb(palette.warning), rgb(palette.hover)).into_any_element()

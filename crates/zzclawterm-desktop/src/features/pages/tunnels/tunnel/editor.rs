@@ -431,7 +431,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_option(
 }
 
 pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String {
-    let bind_host = format_bind_host(&editor.bind_address);
+    let bind_host = super::format_bind_host(&editor.bind_address);
     let listen_port = editor.listen_port.trim();
     let listen_port = if listen_port.is_empty() {
         "?"
@@ -477,14 +477,6 @@ pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String
             targetPort = target_port
         )
         .into_owned()
-    }
-}
-
-fn format_bind_host(address: &str) -> String {
-    if address.contains(':') && !address.starts_with('[') {
-        format!("[{address}]")
-    } else {
-        address.to_string()
     }
 }
 
