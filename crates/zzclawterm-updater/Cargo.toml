@@ -14,11 +14,15 @@ serde.workspace = true
 serde_json.workspace = true
 semver.workspace = true
 zed_reqwest.workspace = true
-flate2 = "1"
-tar = "0.4"
 zip.workspace = true
 
+[target.'cfg(target_os = "macos")'.dependencies]
+flate2 = "1"
+tar = "0.4"
+
 [dev-dependencies]
+flate2 = "1"
+tar = "0.4"
 zzclawterm-core = { workspace = true, features = ["test-support"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
