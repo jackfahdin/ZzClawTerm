@@ -1,4 +1,5 @@
 use crate::error::{UpdateError, UpdatePackageProblem};
+use crate::progress::ProgressAppearance;
 #[cfg(windows)]
 use std::ffi::OsString;
 #[cfg(any(windows, target_os = "macos", test))]
@@ -234,7 +235,13 @@ fn prepare_windows_portable(
 
 /// Start a detached installer only after the existing application close guards pass.
 /// The helper waits for this process before touching the installed application.
-pub fn launch_installer(prepared: &PreparedUpdate, language: &str) -> Result<(), String> {
+pub fn launch_installer(
+    prepared: &PreparedUpdate,
+    language: &str,
+    appearance: &ProgressAppearance,
+) -> Result<(), String> {
+    let appearance = serde_json::to_string(&appearance.clone().normalized())
+        .map_err(|error| format!("failed to serialize update progress appearance: {error}"))?;
     #[cfg(windows)]
     if let PreparedUpdate::WindowsInstalled {
         helper,
@@ -252,6 +259,7 @@ pub fn launch_installer(prepared: &PreparedUpdate, language: &str) -> Result<(),
                 target.as_os_str().to_owned(),
                 work_dir.as_os_str().to_owned(),
                 language.into(),
+                appearance.clone().into(),
             ],
         );
     }
@@ -272,12 +280,13 @@ pub fn launch_installer(prepared: &PreparedUpdate, language: &str) -> Result<(),
                 target_dir.as_os_str().to_owned(),
                 work_dir.as_os_str().to_owned(),
                 language.into(),
+                appearance.clone().into(),
             ],
         );
     }
     #[cfg(unix)]
     {
-        let _ = language;
+        let _ = (language, appearance);
         let (artifact, target) = match prepared {
             PreparedUpdate::Installed { artifact, target } => (artifact, target),
             #[cfg(target_os = "linux")]
@@ -333,7 +342,7 @@ fn launch_windows_helper(
 }
 
 pub fn run_update_helper_if_requested(
-    run_progress: impl FnOnce(&str, HelperOperation) -> Result<(), String>,
+    run_progress: impl FnOnce(&str, ProgressAppearance, HelperOperation) -> Result<(), String>,
 ) -> bool {
     #[cfg(not(windows))]
     let _ = run_progress;
@@ -364,11 +373,18 @@ pub fn run_update_helper_if_requested(
             .and_then(|value| value.to_str())
             .unwrap_or("en")
             .to_string();
+        let appearance = args
+            .get(7)
+            .and_then(|value| value.to_str())
+            .and_then(|value| serde_json::from_str::<ProgressAppearance>(value).ok())
+            .map(ProgressAppearance::normalized)
+            .unwrap_or_default();
         let launch_target = target.clone();
         let recovery_required = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let worker_recovery = recovery_required.clone();
         let result = run_progress(
             &language,
+            appearance,
             Box::new(move |report| {
                 if portable {
                     run_windows_portable_helper(&args, report).map_err(|error| {
@@ -439,7 +455,7 @@ fn run_windows_portable_helper(
     args: &[OsString],
     report: &mut dyn FnMut(UpdateStage),
 ) -> Result<(), PortableUpdateError> {
-    if args.len() != 7 {
+    if !(args.len() == 7 || args.len() == 8) {
         return Err("invalid portable update helper arguments".into());
     }
     let parent = args[2]
@@ -476,7 +492,7 @@ fn run_windows_installed_helper(
 ) -> Result<(), String> {
     use std::os::windows::process::CommandExt as _;
 
-    if args.len() != 7 {
+    if !(args.len() == 7 || args.len() == 8) {
         return Err("invalid installed update helper arguments".into());
     }
     let parent = parse_helper_parent(args)?;

@@ -7,24 +7,26 @@ use std::time::Duration;
 use rust_i18n::t;
 use windows_sys::Win32::Foundation::{COLORREF, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::{
-    BeginPaint, COLOR_BTNFACE, COLOR_HIGHLIGHT, COLOR_WINDOW, COLOR_WINDOWTEXT, CreateFontW,
-    CreatePen, CreateRoundRectRgn, CreateSolidBrush, DEFAULT_CHARSET, DeleteObject, DrawTextW,
-    EndPaint, FillRect, GetMonitorInfoW, GetStockObject, GetSysColor, GetSysColorBrush, HDC,
-    HGDIOBJ, LineTo, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MoveToEx, NULL_PEN,
-    OUT_DEFAULT_PRECIS, PS_SOLID, RoundRect, SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
+    BeginPaint, CreateFontW, CreatePen, CreateRoundRectRgn, CreateSolidBrush, DEFAULT_CHARSET,
+    DeleteObject, DrawTextW, EndPaint, FillRect, GetMonitorInfoW, GetStockObject, HDC, HGDIOBJ,
+    LineTo, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MoveToEx, NULL_BRUSH,
+    NULL_PEN, OUT_DEFAULT_PRECIS, PS_SOLID, RoundRect, SelectObject, SetBkMode, SetTextColor,
+    TRANSPARENT,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW,
     GWLP_USERDATA, GetClientRect, GetCursorPos, GetWindowLongPtrW, HTCLIENT, HWND_TOPMOST,
-    IDC_ARROW, LoadCursorW, MA_NOACTIVATE, MSG, PM_REMOVE, PeekMessageW, RegisterClassW, SW_HIDE,
-    SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, ShowWindow,
-    TranslateMessage, WM_CLOSE, WM_DISPLAYCHANGE, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONUP,
-    WM_MOUSEACTIVATE, WM_NCCREATE, WM_NCHITTEST, WM_PAINT, WNDCLASSW, WS_EX_NOACTIVATE,
-    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    IDC_ARROW, LoadCursorW, MA_NOACTIVATE, MSG, PM_REMOVE, PeekMessageW, RegisterClassW,
+    SM_CXSCREEN, SM_CYSCREEN, SW_HIDE, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_SHOWWINDOW,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE, WM_DISPLAYCHANGE,
+    WM_DPICHANGED, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_NCCREATE,
+    WM_NCHITTEST, WM_PAINT, WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 
 use zzclawterm_updater::install::UpdateStage;
+use zzclawterm_updater::progress::ProgressAppearance;
 
 const WINDOW_WIDTH: i32 = 360;
 const WINDOW_HEIGHT: i32 = 132;
@@ -51,15 +53,19 @@ struct PopupState {
     stage: UpdateStage,
     error: Option<String>,
     dismissed: bool,
+    appearance: ProgressAppearance,
+    dpi: u32,
 }
 
 impl PopupState {
-    fn new() -> Self {
+    fn new(appearance: ProgressAppearance) -> Self {
         Self {
             title: t!("updater.installing").to_string(),
             stage: UpdateStage::Waiting,
             error: None,
             dismissed: false,
+            appearance: appearance.normalized(),
+            dpi: 96,
         }
     }
 
@@ -76,18 +82,20 @@ impl PopupState {
         }
     }
 
-    fn close_bounds(width: i32) -> RECT {
-        let right = width - 16;
+    fn close_bounds(width: i32, dpi: u32) -> RECT {
+        let right = width - scale(16, dpi);
+        let side = scale(CLOSE_SIZE, dpi);
+        let top = scale(12, dpi);
         RECT {
-            left: right - CLOSE_SIZE,
-            top: 12,
+            left: right - side,
+            top,
             right,
-            bottom: 12 + CLOSE_SIZE,
+            bottom: top + side,
         }
     }
 
     fn close_hit(&self, width: i32, x: i32, y: i32) -> bool {
-        let bounds = Self::close_bounds(width);
+        let bounds = Self::close_bounds(width, self.dpi);
         x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom
     }
 }
@@ -96,15 +104,23 @@ fn wide(value: &str) -> Vec<u16> {
     value.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
-fn rgb(red: u8, green: u8, blue: u8) -> COLORREF {
-    u32::from(red) | (u32::from(green) << 8) | (u32::from(blue) << 16)
+fn scale(value: i32, dpi: u32) -> i32 {
+    ((i64::from(value) * i64::from(dpi.max(96)) + 48) / 96).clamp(0, i64::from(i32::MAX)) as i32
 }
 
-unsafe fn draw_text(dc: HDC, text: &str, rect: RECT, size: i32, color: COLORREF) {
-    let face = wide("Segoe UI");
+unsafe fn draw_text(
+    dc: HDC,
+    text: &str,
+    rect: RECT,
+    size: i32,
+    color: COLORREF,
+    family: &str,
+    dpi: u32,
+) {
+    let face = wide(family);
     let font = unsafe {
         CreateFontW(
-            -size,
+            -scale(size, dpi),
             0,
             0,
             0,
@@ -135,10 +151,49 @@ unsafe fn draw_text(dc: HDC, text: &str, rect: RECT, size: i32, color: COLORREF)
             value.len().min(i32::MAX as usize) as i32,
             &mut bounds,
             windows_sys::Win32::Graphics::Gdi::DT_NOPREFIX
-                | windows_sys::Win32::Graphics::Gdi::DT_WORDBREAK,
+                | windows_sys::Win32::Graphics::Gdi::DT_WORDBREAK
+                | windows_sys::Win32::Graphics::Gdi::DT_END_ELLIPSIS,
         );
         SelectObject(dc, previous);
         DeleteObject(font as HGDIOBJ);
+    }
+}
+
+fn color(value: u32) -> COLORREF {
+    ((value & 0x0000ff) << 16) | (value & 0x00ff00) | ((value & 0xff0000) >> 16)
+}
+
+unsafe fn fill_color(dc: HDC, rect: &RECT, value: u32) {
+    let brush = unsafe { CreateSolidBrush(color(value)) };
+    if brush.is_null() {
+        return;
+    }
+    unsafe {
+        FillRect(dc, rect, brush);
+        DeleteObject(brush as HGDIOBJ);
+    }
+}
+
+unsafe fn stroke_rounded(dc: HDC, rect: RECT, radius: i32, value: u32) {
+    let pen = unsafe { CreatePen(PS_SOLID, 1, color(value)) };
+    if pen.is_null() {
+        return;
+    }
+    let old_pen = unsafe { SelectObject(dc, pen as HGDIOBJ) };
+    let old_brush = unsafe { SelectObject(dc, GetStockObject(NULL_BRUSH) as HGDIOBJ) };
+    unsafe {
+        RoundRect(
+            dc,
+            rect.left,
+            rect.top,
+            rect.right,
+            rect.bottom,
+            radius,
+            radius,
+        );
+        SelectObject(dc, old_brush);
+        SelectObject(dc, old_pen);
+        DeleteObject(pen as HGDIOBJ);
     }
 }
 
@@ -165,13 +220,13 @@ unsafe fn fill_rounded(dc: HDC, rect: RECT, radius: i32, color: COLORREF) {
     }
 }
 
-unsafe fn draw_close(dc: HDC, rect: RECT, color: COLORREF) {
+unsafe fn draw_close(dc: HDC, rect: RECT, color: COLORREF, dpi: u32) {
     let pen = unsafe { CreatePen(PS_SOLID, 1, color) };
     if pen.is_null() {
         return;
     }
     let previous = unsafe { SelectObject(dc, pen as HGDIOBJ) };
-    let inset = 6;
+    let inset = scale(6, dpi);
     unsafe {
         MoveToEx(dc, rect.left + inset, rect.top + inset, null_mut());
         LineTo(dc, rect.right - inset, rect.bottom - inset);
@@ -208,28 +263,41 @@ unsafe fn paint(hwnd: HWND, state: &PopupState) {
     let mut client = RECT::default();
     unsafe { GetClientRect(hwnd, &mut client) };
 
-    let text = unsafe { GetSysColor(COLOR_WINDOWTEXT) };
-    let muted = unsafe { GetSysColor(windows_sys::Win32::Graphics::Gdi::COLOR_GRAYTEXT) };
-    let rail = unsafe { GetSysColor(COLOR_BTNFACE) };
+    let appearance = &state.appearance;
+    let text = color(appearance.text);
+    let muted = color(appearance.text_secondary);
+    let rail = color(appearance.fill_secondary);
     let accent = if state.error.is_some() {
-        rgb(196, 56, 56)
+        color(appearance.error)
     } else {
-        unsafe { GetSysColor(COLOR_HIGHLIGHT) }
+        color(appearance.primary)
     };
 
     unsafe {
-        FillRect(dc, &client, GetSysColorBrush(COLOR_WINDOW));
+        fill_color(dc, &client, appearance.background);
+        stroke_rounded(
+            dc,
+            RECT {
+                right: client.right - 1,
+                bottom: client.bottom - 1,
+                ..client
+            },
+            scale((appearance.border_radius as i32 * 2).max(8), state.dpi),
+            appearance.border,
+        );
         draw_text(
             dc,
             &state.title,
             RECT {
-                left: 18,
-                top: 16,
-                right: client.right - 48,
-                bottom: 42,
+                left: scale(18, state.dpi),
+                top: scale(16, state.dpi),
+                right: client.right - scale(48, state.dpi),
+                bottom: scale(42, state.dpi),
             },
-            16,
+            appearance.font_size.saturating_add(2) as i32,
             text,
+            &appearance.font_family,
+            state.dpi,
         );
         let stage = stage_label(state.stage);
         let message = state.error.as_deref().unwrap_or(stage.as_str());
@@ -237,27 +305,34 @@ unsafe fn paint(hwnd: HWND, state: &PopupState) {
             dc,
             message,
             RECT {
-                left: 18,
-                top: 48,
-                right: client.right - 18,
-                bottom: 82,
+                left: scale(18, state.dpi),
+                top: scale(48, state.dpi),
+                right: client.right - scale(18, state.dpi),
+                bottom: scale(82, state.dpi),
             },
-            13,
+            appearance.font_size as i32,
             if state.error.is_some() { accent } else { muted },
+            &appearance.font_family,
+            state.dpi,
         );
         let bar = RECT {
-            left: 18,
-            top: 94,
-            right: client.right - 18,
-            bottom: 101,
+            left: scale(18, state.dpi),
+            top: scale(94, state.dpi),
+            right: client.right - scale(18, state.dpi),
+            bottom: scale(101, state.dpi),
         };
-        fill_rounded(dc, bar, 4, rail);
+        fill_rounded(dc, bar, scale(4, state.dpi), rail);
         let active = RECT {
             right: bar.left + ((bar.right - bar.left) * state.percent() / 100).max(4),
             ..bar
         };
-        fill_rounded(dc, active, 4, accent);
-        draw_close(dc, PopupState::close_bounds(client.right), muted);
+        fill_rounded(dc, active, scale(4, state.dpi), accent);
+        draw_close(
+            dc,
+            PopupState::close_bounds(client.right, state.dpi),
+            muted,
+            state.dpi,
+        );
         EndPaint(hwnd, &paint);
     }
 }
@@ -306,7 +381,11 @@ unsafe extern "system" fn window_proc(
                     return 0;
                 }
                 WM_DISPLAYCHANGE => {
-                    place_window(hwnd);
+                    place_window(hwnd, &mut *state);
+                    return 0;
+                }
+                WM_DPICHANGED => {
+                    place_window(hwnd, &mut *state);
                     return 0;
                 }
                 _ => {}
@@ -353,14 +432,21 @@ unsafe fn create_window(state: &mut PopupState) -> Option<HWND> {
     if hwnd.is_null() {
         return None;
     }
-    let region = unsafe { CreateRoundRectRgn(0, 0, WINDOW_WIDTH + 1, WINDOW_HEIGHT + 1, 20, 20) };
+    let radius = (state.appearance.border_radius as i32 * 2).max(8);
+    let region =
+        unsafe { CreateRoundRectRgn(0, 0, WINDOW_WIDTH + 1, WINDOW_HEIGHT + 1, radius, radius) };
     if !region.is_null() {
         unsafe { windows_sys::Win32::Graphics::Gdi::SetWindowRgn(hwnd, region, 1) };
     }
     Some(hwnd)
 }
 
-unsafe fn place_window(hwnd: HWND) {
+unsafe fn place_window(hwnd: HWND, state: &mut PopupState) {
+    let dpi = unsafe { GetDpiForWindow(hwnd) }.max(96);
+    state.dpi = dpi;
+    let width = scale(WINDOW_WIDTH, dpi);
+    let height = scale(WINDOW_HEIGHT, dpi);
+    let margin = scale(WINDOW_MARGIN, dpi);
     let mut cursor = POINT::default();
     let _ = unsafe { GetCursorPos(&mut cursor) };
     let monitor = unsafe { MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST) };
@@ -368,22 +454,29 @@ unsafe fn place_window(hwnd: HWND) {
         cbSize: std::mem::size_of::<MONITORINFO>() as u32,
         ..Default::default()
     };
-    let (left, bottom) =
-        if !monitor.is_null() && unsafe { GetMonitorInfoW(monitor, &mut info) } != 0 {
-            (info.rcWork.left, info.rcWork.bottom)
-        } else {
-            (0, unsafe {
-                windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(1)
-            })
-        };
+    let (right, bottom) = if !monitor.is_null()
+        && unsafe { GetMonitorInfoW(monitor, &mut info) } != 0
+    {
+        (info.rcWork.right, info.rcWork.bottom)
+    } else {
+        (
+            unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(SM_CXSCREEN) },
+            unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(SM_CYSCREEN) },
+        )
+    };
+    let radius = scale((state.appearance.border_radius as i32 * 2).max(8), dpi);
+    let region = unsafe { CreateRoundRectRgn(0, 0, width + 1, height + 1, radius, radius) };
+    if !region.is_null() {
+        unsafe { windows_sys::Win32::Graphics::Gdi::SetWindowRgn(hwnd, region, 1) };
+    }
     unsafe {
         SetWindowPos(
             hwnd,
             HWND_TOPMOST,
-            left + WINDOW_MARGIN,
-            bottom - WINDOW_HEIGHT - WINDOW_MARGIN,
-            WINDOW_WIDTH,
-            WINDOW_HEIGHT,
+            right - width - margin,
+            bottom - height - margin,
+            width,
+            height,
             SWP_NOACTIVATE | SWP_SHOWWINDOW,
         );
     }
@@ -401,6 +494,7 @@ fn process_messages() {
 
 pub(super) fn run(
     language: &str,
+    appearance: ProgressAppearance,
     operation: impl FnOnce(&mut dyn FnMut(UpdateStage)) -> Result<(), String> + Send + 'static,
 ) -> Result<(), String> {
     let i18n_ready = crate::preload_i18n().is_ok();
@@ -426,11 +520,11 @@ pub(super) fn run(
             .map_err(|_| "update helper panicked".to_string())?;
     }
 
-    let mut state = Box::new(PopupState::new());
+    let mut state = Box::new(PopupState::new(appearance));
     let hwnd = unsafe { create_window(&mut state) };
     if let Some(hwnd) = hwnd {
         unsafe {
-            place_window(hwnd);
+            place_window(hwnd, &mut state);
             ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         }
     }
@@ -477,11 +571,11 @@ pub(super) fn run(
 
 #[cfg(test)]
 mod tests {
-    use super::{PopupState, UpdateStage, WINDOW_WIDTH, display_error};
+    use super::{PopupState, ProgressAppearance, UpdateStage, WINDOW_WIDTH, display_error};
 
     #[test]
     fn progress_percent_tracks_install_stages() {
-        let mut state = PopupState::new();
+        let mut state = PopupState::new(ProgressAppearance::default());
         assert_eq!(state.percent(), 12);
 
         state.stage = UpdateStage::BackingUp;
@@ -496,7 +590,7 @@ mod tests {
 
     #[test]
     fn failed_progress_is_complete_and_error_is_bounded() {
-        let mut state = PopupState::new();
+        let mut state = PopupState::new(ProgressAppearance::default());
         state.error = Some("failure".to_owned());
         assert_eq!(state.percent(), 100);
 
@@ -507,8 +601,8 @@ mod tests {
 
     #[test]
     fn close_button_hit_testing_uses_client_coordinates() {
-        let state = PopupState::new();
-        let bounds = PopupState::close_bounds(WINDOW_WIDTH);
+        let state = PopupState::new(ProgressAppearance::default());
+        let bounds = PopupState::close_bounds(WINDOW_WIDTH, 96);
         assert!(state.close_hit(WINDOW_WIDTH, bounds.left, bounds.top));
         assert!(state.close_hit(WINDOW_WIDTH, bounds.right - 1, bounds.bottom - 1));
         assert!(!state.close_hit(WINDOW_WIDTH, bounds.left - 1, bounds.top));

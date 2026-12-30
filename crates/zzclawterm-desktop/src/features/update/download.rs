@@ -122,12 +122,38 @@ impl ZzClawTermApp {
         let Some(prepared) = prepared else {
             return Ok(());
         };
-        super::install::launch_installer(&prepared, &self.settings.summary().language)?;
+        let appearance = self.update_progress_appearance();
+        super::install::launch_installer(
+            &prepared,
+            &self.settings.summary().language,
+            &appearance,
+        )?;
         self.update.update(cx, |update, cx| {
             update.mark_applying();
             cx.notify();
         });
         Ok(())
+    }
+
+    fn update_progress_appearance(&self) -> zzclawterm_updater::progress::ProgressAppearance {
+        let palette = self.theme_palette();
+        let font = self.gpui_ui_font();
+        let ui_font_size = self.settings.summary().ui_font_size.clamp(12, 24) as u32;
+        zzclawterm_updater::progress::ProgressAppearance {
+            background: palette.surface_elevated,
+            border: palette.border,
+            text: palette.text,
+            text_secondary: palette.text_muted,
+            fill_secondary: palette.surface,
+            primary: palette.primary,
+            success: palette.success,
+            error: palette.danger,
+            font_family: font.family,
+            font_size: ui_font_size,
+            small_font_size: ui_font_size.saturating_sub(2).max(10),
+            border_radius: 10,
+        }
+        .normalized()
     }
 
     pub(in crate::features) fn request_native_update_install(
