@@ -530,6 +530,15 @@ impl ZzClawTermApp {
                 cx,
             ),
         }
+        // `entries` is a transient payload used while applying a listing
+        // result. The completed transfer row never reads it, and the browser
+        // and tree own their listings through their Arc-backed caches. Keeping
+        // this Vec on a historical job duplicates a whole directory listing
+        // after an upload or refresh, which is especially expensive for large
+        // SFTP directories.
+        if event_finished {
+            job.entries.clear();
+        }
         if event_finished {
             let pending = self.transfer.finish_external_upload(&event_id);
             if let TransferJobKind::OpenExternal {

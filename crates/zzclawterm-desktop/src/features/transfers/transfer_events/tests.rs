@@ -522,6 +522,13 @@ fn adb_upload_completion_updates_the_original_sessions_cache_after_a_tab_switch(
                 app.transfer.transfer_job("adb-upload").unwrap().status,
                 TransferJobStatus::Completed
             );
+            assert!(
+                app.transfer
+                    .transfer_job("adb-upload")
+                    .unwrap()
+                    .entries
+                    .is_empty()
+            );
         })
     });
 }

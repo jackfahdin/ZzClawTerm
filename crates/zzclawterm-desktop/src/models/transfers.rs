@@ -183,6 +183,9 @@ pub(crate) struct TransferJobState {
     pub(crate) detail: String,
     pub(crate) created_at_ms: u128,
     pub(crate) display_name: String,
+    /// Transient listing payload used by older transfer event construction.
+    /// Completed jobs must leave this empty; the browser and tree retain the
+    /// authoritative listing through their shared `Arc` caches.
     pub(crate) entries: Vec<SftpFileEntry>,
     pub(crate) summary: Option<SftpTransferSummary>,
     pub(crate) progress: Option<SftpTransferProgress>,
@@ -192,11 +195,9 @@ pub(crate) struct TransferJobState {
 
 /// What a queue row actually draws.
 ///
-/// `TransferJobState` carries `entries`, the whole directory listing a navigation
-/// job returned, and the queue used to deep-copy every visible job twice per render
-/// -- once to filter and once to sort. No row reads that field. This carries the
-/// presentation fields it does read, so a snapshot rebuilt on every coalesced progress batch
-/// costs a handful of small clones instead of the catalog.
+/// No row reads the transient listing payload on `TransferJobState`. This carries
+/// only the presentation fields a row does read, so a snapshot rebuilt on every
+/// coalesced progress batch costs a handful of small clones instead of a catalog.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct TransferJobRowSnapshot {
     pub(crate) operation_label: Option<String>,

@@ -84,6 +84,7 @@ impl ZzClawTermApp {
                 properties,
                 entries,
             })) => {
+                let entry_count = entries.len();
                 job.status = TransferJobStatus::Completed;
                 job.detail = rust_i18n::t!(
                     "transferDetail.updatedPropertiesFor",
@@ -91,10 +92,9 @@ impl ZzClawTermApp {
                 )
                 .into_owned();
                 self.transfer.browser.path = parent_path.clone();
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                self.transfer.browser.entries = Arc::new(entries);
                 self.transfer.browser.status =
-                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
-                job.entries = entries;
+                    rust_i18n::t!("fileExplorer.totalItems", count = entry_count).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;

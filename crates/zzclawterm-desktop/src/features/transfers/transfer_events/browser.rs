@@ -41,12 +41,11 @@ impl ZzClawTermApp {
                 } else {
                     path.clone()
                 };
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                self.transfer.browser.entries = Arc::new(entries);
                 self.transfer.browser.loading = false;
                 self.transfer.browser.error = None;
                 self.transfer.browser.status = job.detail.clone();
                 self.transfer.record_browser_history(path);
-                job.entries = entries;
             }
             TransferJobEvent::Finished(Ok(TransferJobOutput::Entries(entries))) => {
                 effects.browser_listing_completed = true;
@@ -61,7 +60,8 @@ impl ZzClawTermApp {
                 job.detail =
                     rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
                 self.transfer.browser.path = listed_path;
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                let shared_entries = Arc::new(entries);
+                self.transfer.browser.entries = shared_entries.clone();
                 self.transfer.browser.loading = false;
                 self.transfer.browser.error = None;
                 self.transfer.browser.status = job.detail.clone();
@@ -69,7 +69,9 @@ impl ZzClawTermApp {
                     .browser
                     .selected_remote_paths
                     .retain(|identity| {
-                        entries.iter().any(|entry| entry.matches_identity(identity))
+                        shared_entries
+                            .iter()
+                            .any(|entry| entry.matches_identity(identity))
                     });
                 if let Some(select_after) = select_after {
                     let remote_browser = job_session_id.as_deref().is_some_and(|session_id| {
@@ -90,12 +92,14 @@ impl ZzClawTermApp {
                             self.transfer
                                 .restore_browser_ancestor_path_token(event_id, &select_after);
                         }
-                    } else if entries.iter().any(|entry| entry.path == select_after) {
+                    } else if shared_entries
+                        .iter()
+                        .any(|entry| entry.path == select_after)
+                    {
                         self.transfer.select_browser_entry(select_after.clone());
                         effects.remote_path_to_set = Some(select_after);
                     }
                 }
-                job.entries = entries;
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -130,7 +134,6 @@ impl ZzClawTermApp {
                     rust_i18n::t!("transferDetail.childDirectories", value = entries.len())
                         .into_owned()
                 };
-                job.entries = entries.clone();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -187,7 +190,8 @@ impl ZzClawTermApp {
                     .into_owned();
                 effects.remote_path_to_set = Some(remote_path.clone());
                 let path_changed = self.transfer.browser.path != remote_path;
-                let entries_changed = self.transfer.browser.entries.as_ref() != &entries;
+                let shared_entries = Arc::new(entries);
+                let entries_changed = self.transfer.browser.entries != shared_entries;
                 let was_loading = self.transfer.browser.loading;
                 if path_changed {
                     self.transfer.browser.list_scroll = gpui::UniformListScrollHandle::new();
@@ -198,23 +202,24 @@ impl ZzClawTermApp {
                 }
                 if entries_changed && !path_changed {
                     self.transfer.retain_browser_selection(|selected| {
-                        entries.iter().any(|entry| entry.matches_identity(selected))
+                        shared_entries
+                            .iter()
+                            .any(|entry| entry.matches_identity(selected))
                     });
                 }
                 if entries_changed {
-                    self.transfer.browser.entries = Arc::new(entries.clone());
+                    self.transfer.browser.entries = shared_entries.clone();
                 }
                 if was_loading || path_changed || entries_changed {
                     self.transfer.browser.loading = false;
                     self.transfer.browser.error = None;
                     self.transfer.browser.status =
-                        rust_i18n::t!("fileExplorer.totalItems", count = entries.len())
+                        rust_i18n::t!("fileExplorer.totalItems", count = shared_entries.len())
                             .into_owned();
                 } else {
                     // Redundant results must preserve selection and scroll state.
                     effects.dirty = false;
                 }
-                job.entries = entries;
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -231,6 +236,7 @@ impl ZzClawTermApp {
                 parent_path,
                 entries,
             })) => {
+                let entry_count = entries.len();
                 job.status = TransferJobStatus::Completed;
                 job.detail = rust_i18n::t!(
                     "transferDetail.renamed",
@@ -239,10 +245,9 @@ impl ZzClawTermApp {
                 )
                 .into_owned();
                 self.transfer.browser.path = parent_path.clone();
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                self.transfer.browser.entries = Arc::new(entries);
                 self.transfer.browser.status =
-                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
-                job.entries = entries;
+                    rust_i18n::t!("fileExplorer.totalItems", count = entry_count).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -269,6 +274,7 @@ impl ZzClawTermApp {
                 parent_path,
                 entries,
             })) => {
+                let entry_count = entries.len();
                 job.status = TransferJobStatus::Completed;
                 job.detail = rust_i18n::t!(
                     "transferDetail.moved",
@@ -277,10 +283,9 @@ impl ZzClawTermApp {
                 )
                 .into_owned();
                 self.transfer.browser.path = parent_path.clone();
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                self.transfer.browser.entries = Arc::new(entries);
                 self.transfer.browser.status =
-                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
-                job.entries = entries;
+                    rust_i18n::t!("fileExplorer.totalItems", count = entry_count).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -400,6 +405,7 @@ impl ZzClawTermApp {
                 entries,
                 open_after_create,
             })) => {
+                let entry_count = entries.len();
                 job.status = TransferJobStatus::Completed;
                 job.detail =
                     rust_i18n::t!("transferDetail.created", remote_path = remote_path).into_owned();
@@ -408,10 +414,9 @@ impl ZzClawTermApp {
                 } else {
                     parent_path.clone()
                 };
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                self.transfer.browser.entries = Arc::new(entries);
                 self.transfer.browser.status =
-                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
-                job.entries = entries;
+                    rust_i18n::t!("fileExplorer.totalItems", count = entry_count).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -435,14 +440,15 @@ impl ZzClawTermApp {
                 entries,
                 open_after_create: should_open,
             })) => {
+                let entry_count = entries.len();
+                let shared_entries = Arc::new(entries);
                 job.status = TransferJobStatus::Completed;
                 job.detail =
                     rust_i18n::t!("transferDetail.created", remote_path = remote_path).into_owned();
                 self.transfer.browser.path = parent_path.clone();
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                self.transfer.browser.entries = shared_entries.clone();
                 self.transfer.browser.status =
-                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
-                job.entries = entries.clone();
+                    rust_i18n::t!("fileExplorer.totalItems", count = entry_count).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -461,7 +467,7 @@ impl ZzClawTermApp {
                 ));
                 if should_open && job_session_id.as_deref() == self.session.active_id() {
                     effects.open_after_create = Some(
-                        entries
+                        shared_entries
                             .iter()
                             .find(|entry| entry.path == remote_path)
                             .cloned()
@@ -491,6 +497,7 @@ impl ZzClawTermApp {
                 parent_path,
                 entries,
             })) => {
+                let entry_count = entries.len();
                 job.status = TransferJobStatus::Completed;
                 job.detail = rust_i18n::t!(
                     "transferDetail.linked",
@@ -499,10 +506,9 @@ impl ZzClawTermApp {
                 )
                 .into_owned();
                 self.transfer.browser.path = parent_path.clone();
-                self.transfer.browser.entries = Arc::new(entries.clone());
+                self.transfer.browser.entries = Arc::new(entries);
                 self.transfer.browser.status =
-                    rust_i18n::t!("fileExplorer.totalItems", count = entries.len()).into_owned();
-                job.entries = entries;
+                    rust_i18n::t!("fileExplorer.totalItems", count = entry_count).into_owned();
                 job.summary = None;
                 job.progress = None;
                 job.control = None;
@@ -525,6 +531,7 @@ impl ZzClawTermApp {
                 parent_path,
                 entries,
             })) => {
+                let entry_count = entries.len();
                 job.status = TransferJobStatus::Completed;
                 job.detail = rust_i18n::t!(
                     "transferDetail.uploaded",
@@ -555,10 +562,9 @@ impl ZzClawTermApp {
                 if transfer_event_paths_match(&self.transfer.browser.path, &parent_path) {
                     effects.browser_listing_completed = true;
                     self.transfer.browser.path = parent_path.clone();
-                    self.transfer.browser.entries = Arc::new(entries.clone());
+                    self.transfer.browser.entries = Arc::new(entries);
                     self.transfer.browser.status =
-                        rust_i18n::t!("fileExplorer.totalItems", count = entries.len())
-                            .into_owned();
+                        rust_i18n::t!("fileExplorer.totalItems", count = entry_count).into_owned();
                     self.transfer.browser.selected_remote_path = Some(summary.remote_path.clone());
                     self.transfer.browser.selected_remote_paths.clear();
                     self.transfer
@@ -574,7 +580,6 @@ impl ZzClawTermApp {
                     .into_owned();
                 }
 
-                job.entries = entries;
                 self.shell.set_operation(shell_status!(
                     "fileTransfer.status.remoteUploadCompletedInParentPath",
                     Ready,
