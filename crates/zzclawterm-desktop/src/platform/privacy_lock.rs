@@ -35,6 +35,26 @@ pub(crate) fn is_on_screen(window: &Window) -> bool {
     }
 }
 
+// A covered or not-yet-shown window is not necessarily minimized. X11 reads
+// the equivalent state on its existing withdrawal worker.
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn is_minimized(window: &Window) -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::IsIconic;
+        super::windows::win32_hwnd(window).is_some_and(|hwnd| unsafe { IsIconic(hwnd as _) != 0 })
+    }
+    #[cfg(all(target_os = "macos", not(test)))]
+    {
+        macos::is_minimized(window)
+    }
+    #[cfg(not(any(windows, all(target_os = "macos", not(test)))))]
+    {
+        let _ = window;
+        false
+    }
+}
+
 pub(crate) fn conceal(window: &mut Window) -> WindowConcealment {
     #[cfg(windows)]
     {
@@ -260,6 +280,10 @@ mod macos {
 
     pub(super) fn is_on_screen(window: &Window) -> bool {
         ns_window(window).is_some_and(|window| window.isVisible())
+    }
+
+    pub(super) fn is_minimized(window: &Window) -> bool {
+        ns_window(window).is_some_and(|window| window.isMiniaturized())
     }
 
     pub(super) fn conceal(window: &mut Window) -> super::WindowConcealment {

@@ -417,16 +417,19 @@ mod tests {
         };
         let snapshot = || prepare_withdrawals(vec![window.id]).unwrap();
 
-        assert!(snapshot().is_empty());
-        map_window(&window);
+        assert!(snapshot().visible.is_empty());
+        assert!(snapshot().minimized.is_empty());
         set(wm, wm, &[3, 0]);
-        assert!(snapshot().is_empty());
+        assert_eq!(snapshot().minimized, [window.id]);
+        map_window(&window);
+        assert!(snapshot().visible.is_empty());
         set(wm, wm, &[1, 0]);
         set(states, AtomEnum::ATOM.into(), &[hidden]);
-        assert!(snapshot().is_empty());
+        assert!(snapshot().visible.is_empty());
+        assert_eq!(snapshot().minimized, [window.id]);
         set(states, AtomEnum::ATOM.into(), &[maximized, focused]);
         set(desktop, AtomEnum::CARDINAL.into(), &[2]);
-        let (id, saved) = snapshot().pop().expect("mapped window");
+        let (id, saved) = snapshot().visible.pop().expect("mapped window");
         assert_eq!(
             withdraw(&window, id + 1, saved.clone()),
             WindowConcealment::Unsupported

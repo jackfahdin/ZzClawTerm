@@ -89,7 +89,7 @@ impl DesktopController {
                     let Some(windows) = &mut controller.shutdown_windows else {
                         return;
                     };
-                    for (id, state) in saved.unwrap_or_default() {
+                    for (id, state) in saved.unwrap_or_default().visible {
                         let Some(&(handle, _)) = x11.iter().find(|(_, key)| *key == id) else {
                             continue;
                         };

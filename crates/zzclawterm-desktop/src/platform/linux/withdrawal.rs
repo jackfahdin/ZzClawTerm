@@ -20,6 +20,18 @@ pub(crate) struct X11SavedState {
     net_wm_desktop: Option<u32>,
 }
 
+enum WindowState {
+    Visible(X11SavedState),
+    Minimized,
+    Unavailable,
+}
+
+#[derive(Default)]
+pub(crate) struct X11Withdrawals {
+    pub(crate) visible: Vec<(u32, X11SavedState)>,
+    pub(crate) minimized: Vec<u32>,
+}
+
 struct X11Atoms {
     wm_state: u32,
     net_wm_state: u32,
@@ -59,19 +71,16 @@ impl X11SavedState {
         connection: &impl Connection,
         window: u32,
         atoms: &X11Atoms,
-    ) -> Result<Option<Self>, ReplyOrIdError> {
-        if connection.get_window_attributes(window)?.reply()?.map_state == MapState::UNMAPPED {
-            return Ok(None);
-        }
+    ) -> Result<WindowState, ReplyOrIdError> {
         let state = connection
             .get_property(false, window, atoms.wm_state, atoms.wm_state, 0, 2)?
             .reply()?;
-        // ICCCM: WithdrawnState = 0, IconicState = 3.
-        if matches!(
-            state.value32().and_then(|mut values| values.next()),
-            Some(0 | 3)
-        ) {
-            return Ok(None);
+        // An iconic window is usually unmapped. Inspect ICCCM state first
+        // so it remains distinguishable from a withdrawn window.
+        match state.value32().and_then(|mut values| values.next()) {
+            Some(3) => return Ok(WindowState::Minimized),
+            Some(0) => return Ok(WindowState::Unavailable),
+            _ => {}
         }
         let states = connection
             .get_property(
@@ -85,18 +94,21 @@ impl X11SavedState {
             .reply()?;
         if states.bytes_after != 0 {
             // Don't withdraw if the complete native state cannot be preserved.
-            return Ok(None);
+            return Ok(WindowState::Unavailable);
         }
         let mut net_wm_state = Vec::new();
         if let Some(values) = states.value32() {
             for atom in values {
                 if atom == atoms.net_wm_state_hidden {
-                    return Ok(None);
+                    return Ok(WindowState::Minimized);
                 }
                 if atom != atoms.net_wm_state_focused {
                     net_wm_state.push(atom);
                 }
             }
+        }
+        if connection.get_window_attributes(window)?.reply()?.map_state == MapState::UNMAPPED {
+            return Ok(WindowState::Unavailable);
         }
         let desktop = connection
             .get_property(
@@ -108,7 +120,7 @@ impl X11SavedState {
                 1,
             )?
             .reply()?;
-        Ok(Some(Self {
+        Ok(WindowState::Visible(Self {
             net_wm_state_atom: atoms.net_wm_state,
             net_wm_state,
             net_wm_desktop_atom: atoms.net_wm_desktop,
@@ -118,14 +130,18 @@ impl X11SavedState {
 }
 
 /// Query replies on a worker, never on the connection that owns GPUI's events.
-pub(crate) fn prepare_withdrawals(ids: Vec<u32>) -> Option<Vec<(u32, X11SavedState)>> {
+pub(crate) fn prepare_withdrawals(ids: Vec<u32>) -> Option<X11Withdrawals> {
     let (connection, _) = x11rb::connect(None).ok()?;
     let atoms = X11Atoms::intern(&connection).ok()?;
-    Some(
-        ids.into_iter()
-            .filter_map(|id| Some((id, X11SavedState::capture(&connection, id, &atoms).ok()??)))
-            .collect(),
-    )
+    let mut plan = X11Withdrawals::default();
+    for id in ids {
+        match X11SavedState::capture(&connection, id, &atoms) {
+            Ok(WindowState::Visible(saved)) => plan.visible.push((id, saved)),
+            Ok(WindowState::Minimized) => plan.minimized.push(id),
+            Ok(WindowState::Unavailable) | Err(_) => {}
+        }
+    }
+    Some(plan)
 }
 
 pub(crate) fn withdraw(

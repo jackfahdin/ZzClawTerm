@@ -44,6 +44,23 @@ impl QuakeMode {
     }
 }
 
+// A manual minimize leaves no Quake record. Only summon if *every* live
+// workspace is minimized, otherwise the shortcut still hides the visible ones.
+fn minimized_target<T>(
+    recent: Option<WorkspaceId>,
+    order: &[WorkspaceId],
+    live: &HashMap<WorkspaceId, T>,
+    mut is_minimized: impl FnMut(WorkspaceId, &T) -> bool,
+) -> Option<WorkspaceId> {
+    if !live.iter().all(|(&id, entry)| is_minimized(id, entry)) {
+        return None;
+    }
+    recent
+        .into_iter()
+        .chain(order.iter().copied())
+        .find(|id| live.contains_key(id))
+}
+
 impl DesktopController {
     pub(super) fn start_quake_shortcut_runtime(&self, cx: &mut Context<Self>) {
         let (sender, mut events) = global_shortcut::event_channel();
@@ -186,6 +203,21 @@ impl DesktopController {
             self.restore_quake_windows(cx);
             return;
         }
+        #[cfg(not(target_os = "linux"))]
+        if let Some(id) = minimized_target(
+            self.most_recent_workspace_id,
+            &self.device_windows.window_order,
+            &self.windows,
+            |_, entry| {
+                entry
+                    .handle
+                    .update(cx, |_, window, _| privacy_lock::is_minimized(window))
+                    .unwrap_or(false)
+            },
+        ) {
+            self.show_quake_workspace(id, cx);
+            return;
+        }
         #[cfg(target_os = "linux")]
         self.withdraw_quake_windows(cx);
         #[cfg(not(target_os = "linux"))]
@@ -235,7 +267,23 @@ impl DesktopController {
                 {
                     return;
                 }
-                for (id, state) in saved {
+                if saved.visible.is_empty() && controller.closing_workspaces.is_empty() {
+                    let minimized: std::collections::HashSet<_> = saved
+                        .minimized
+                        .iter()
+                        .filter_map(|id| windows.get(id).copied())
+                        .collect();
+                    if let Some(id) = minimized_target(
+                        controller.most_recent_workspace_id,
+                        &controller.device_windows.window_order,
+                        &controller.windows,
+                        |id, _| minimized.contains(&id),
+                    ) {
+                        controller.show_quake_workspace(id, cx);
+                    }
+                    return;
+                }
+                for (id, state) in saved.visible {
                     let workspace = windows[&id];
                     if controller.closing_workspaces.contains(&workspace) {
                         continue;
@@ -267,7 +315,13 @@ impl DesktopController {
                 })
             },
         );
-        if let Some(entry) = target.and_then(|id| self.windows.get(&id)) {
+        if let Some(id) = target {
+            self.show_quake_workspace(id, cx);
+        }
+    }
+
+    fn show_quake_workspace(&self, id: WorkspaceId, cx: &mut Context<Self>) {
+        if let Some(entry) = self.windows.get(&id) {
             let _ = entry
                 .handle
                 .update(cx, |_, window, cx| show_window(window, cx));
@@ -298,9 +352,26 @@ impl DesktopController {
 
 #[cfg(test)]
 mod tests {
-    use super::QuakeMode;
+    use super::{QuakeMode, minimized_target};
     use crate::platform::privacy_lock::WindowConcealment;
     use zzclawterm_core::WorkspaceId;
+
+    #[test]
+    fn only_an_entirely_minimized_group_summons_one_workspace() {
+        let [first, recent, closed] = std::array::from_fn(|_| WorkspaceId::new());
+        let order = [closed, first, recent];
+        let mut live = std::collections::HashMap::from([(first, true), (recent, true)]);
+        let target = |id, live: &std::collections::HashMap<_, bool>| {
+            minimized_target(id, &order, live, |_, minimized| *minimized)
+        };
+        assert_eq!(target(Some(recent), &live), Some(recent));
+        assert_eq!(target(Some(closed), &live), Some(first));
+        assert_eq!(target(None, &live), Some(first));
+        live.insert(first, false);
+        assert_eq!(target(Some(recent), &live), None);
+        live.clear();
+        assert_eq!(target(Some(recent), &live), None);
+    }
 
     #[test]
     fn quake_mode_retries_failed_reveals_without_refocusing_restored_windows() {
