@@ -349,7 +349,7 @@
     "close": "Close",
     "description": "A desktop client for SSH-centric operations and mixed terminal workflows.",
     "issues": "Issues",
-    "website": "Website"
+    "website": "Project page"
   },
   "activeSessions": {
     "disconnect": "Disconnect",

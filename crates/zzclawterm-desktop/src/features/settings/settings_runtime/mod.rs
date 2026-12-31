@@ -41,8 +41,27 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
+    fn open_manual_page(&mut self, chinese: &str, english: &str, cx: &mut Context<Self>) {
+        let language = crate::i18n::normalize_locale(&self.settings.summary().language);
+        let (directory, page) = match language.as_ref() {
+            "zh-CN" | "zh-TW" => ("docs", chinese),
+            _ => ("i18n/en/docusaurus-plugin-content-docs/current", english),
+        };
+        let url = format!(
+            "https://github.com/jackfahdin/ZzClawTerm/blob/master/docs-site/{directory}/{page}"
+        );
+        self.open_external_url_for_ui(&url, cx);
+    }
+
     pub(in crate::features) fn open_documentation(&mut self, cx: &mut Context<Self>) {
-        const DOCS_URL: &str = "https://zzclawterm.app/docs/";
-        self.open_external_url_for_ui(DOCS_URL, cx);
+        self.open_manual_page("intro.md", "intro.md", cx);
+    }
+
+    pub(in crate::features) fn open_quick_command_import_docs(&mut self, cx: &mut Context<Self>) {
+        self.open_manual_page(
+            "guide/quick-commands.md#导入快捷命令",
+            "guide/quick-commands.md#import-quick-commands",
+            cx,
+        );
     }
 }

@@ -349,7 +349,7 @@
     "close": "關閉",
     "description": "用於 SSH、序列埠和本機命令列工作的桌面終端客戶端。",
     "issues": "問題回報",
-    "website": "官方網站"
+    "website": "專案首頁"
   },
   "activeSessions": {
     "disconnect": "斷開工作階段",

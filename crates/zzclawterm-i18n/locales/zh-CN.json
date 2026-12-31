@@ -349,7 +349,7 @@
     "close": "关闭",
     "description": "用于 SSH、串口和本地命令行工作的桌面终端客户端。",
     "issues": "问题反馈",
-    "website": "官网"
+    "website": "项目主页"
   },
   "activeSessions": {
     "disconnect": "断开会话",

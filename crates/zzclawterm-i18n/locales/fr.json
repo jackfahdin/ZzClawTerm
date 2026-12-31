@@ -349,7 +349,7 @@
     "close": "Fermer",
     "description": "Un client de bureau pour les opérations centrées sur SSH et les flux de travail de terminal mixtes.",
     "issues": "Problèmes",
-    "website": "Site web"
+    "website": "Page du projet"
   },
   "activeSessions": {
     "disconnect": "Déconnecter",

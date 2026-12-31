@@ -12,17 +12,6 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let palette = self.theme_palette();
-        let docs_url = if self
-            .settings
-            .summary()
-            .language
-            .to_ascii_lowercase()
-            .starts_with("zh")
-        {
-            "https://zzclawterm.app/docs/guide/quick-commands#%E5%AF%BC%E5%85%A5%E5%BF%AB%E6%8D%B7%E5%91%BD%E4%BB%A4"
-        } else {
-            "https://zzclawterm.app/docs/guide/quick-commands#import-quick-commands"
-        };
         div()
             .id("quick-command-import-content")
             .flex()
@@ -117,8 +106,8 @@ impl ZzClawTermApp {
                         palette,
                         "quick-command-import-docs",
                         t!("quickCommands.importDocs"),
-                        cx.listener(move |this, _, _, cx| {
-                            this.open_external_url_for_ui(docs_url, cx);
+                        cx.listener(|this, _, _, cx| {
+                            this.open_quick_command_import_docs(cx);
                         }),
                     )),
             )
