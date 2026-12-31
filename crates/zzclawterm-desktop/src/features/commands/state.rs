@@ -55,6 +55,7 @@ pub(in crate::features) struct CompletionSessionTransfer {
 pub(in crate::features) struct CommandFeatureInit {
     pub commands: Vec<QuickCommand>,
     pub categories: Vec<QuickCommandCategory>,
+    pub terminal_macros: zzclawterm_core::terminal_macro::MacroCatalog,
     pub history: Vec<CommandHistoryEntry>,
     pub sort_mode: QuickCommandSortMode,
     pub view_mode: QuickCommandViewMode,
@@ -133,7 +134,10 @@ impl CommandFeatureState {
         );
         Self {
             automation: Default::default(),
-            macros: Default::default(),
+            macros: super::terminal_macros::MacroFeatureState {
+                catalog: init.terminal_macros,
+                ..Default::default()
+            },
             scripts: Default::default(),
             catalog,
             quick: QuickCommandFeatureState::new(
@@ -1718,6 +1722,7 @@ mod tests {
         CommandFeatureState::new(CommandFeatureInit {
             commands: Vec::new(),
             categories,
+            terminal_macros: Default::default(),
             history: Vec::new(),
             sort_mode: QuickCommandSortMode::Usage,
             view_mode: QuickCommandViewMode::List,

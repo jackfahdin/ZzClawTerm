@@ -1203,6 +1203,7 @@ pub struct BootstrapSnapshot {
     pub proxy_groups: Vec<ProxyGroup>,
     pub quick_commands: Vec<QuickCommand>,
     pub quick_command_categories: Vec<QuickCommandCategory>,
+    pub terminal_macros: zzclawterm_core::terminal_macro::MacroCatalog,
     pub command_history: Vec<CommandHistoryEntry>,
     pub keyword_highlights: KeywordHighlightConfig,
     pub settings: AppSettingsSummary,
@@ -1363,6 +1364,9 @@ impl LoadBootstrap {
             proxy_groups: store.list_proxy_groups()?,
             quick_commands: quick_commands.commands,
             quick_command_categories: quick_commands.categories,
+            // Leave an unreadable catalog on disk and disarm its triggers.
+            // The automation window reloads the catalog and reports read failures.
+            terminal_macros: store.load_terminal_macros().unwrap_or_default(),
             command_history: store.list_command_history(64)?,
             keyword_highlights: store.load_keyword_highlights()?,
             settings: store.load_app_settings_summary()?,

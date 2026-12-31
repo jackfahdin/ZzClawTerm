@@ -109,6 +109,7 @@ impl ZzClawTermApp {
             proxy_groups,
             quick_commands,
             quick_command_categories,
+            terminal_macros,
             command_history,
             keyword_highlights,
             settings,
@@ -387,6 +388,7 @@ impl ZzClawTermApp {
             commands: CommandFeatureState::new(CommandFeatureInit {
                 commands: quick_commands,
                 categories: quick_command_categories,
+                terminal_macros,
                 history: command_history,
                 sort_mode: quick_command_sort_mode_from_setting(&settings.ui_quick_cmd_sort_mode),
                 view_mode: quick_view_mode,

@@ -139,3 +139,46 @@ fn macro_publications_are_encrypted_retry_stable_and_reject_wrong_password_or_co
     corrupt[10] ^= 1;
     assert!(MacroPublication::open(&pending.id, &corrupt, "test-password").is_err());
 }
+
+#[test]
+fn trigger_documents_sync_and_merge_through_macro_publication_v1() {
+    use zzclawterm_core::terminal_macro::trigger::{
+        TriggerAction, TriggerDocument, TriggerKey, TriggerScope,
+    };
+
+    let mut trigger = TriggerDocument::new(
+        "--More--".into(),
+        TriggerAction::SendKey {
+            key: TriggerKey::Space,
+        },
+    );
+    trigger.enabled = true;
+    trigger.scope = TriggerScope::Connections {
+        connection_ids: vec!["conn-a".into()],
+    };
+    let doc = TerminalMacro::new_trigger("trig-sync".into(), "Pager".into(), trigger);
+    let source = MacroCatalog {
+        macros: vec![doc.clone()],
+        extra: BTreeMap::new(),
+    };
+
+    let plan = MacroSyncPlan::prepare(MacroSyncState::default(), source.clone(), &[]).unwrap();
+    let mut state = committed(&plan);
+    MacroPublication::reserve(&mut state, "sync-pass").unwrap();
+    let pending = state.pending.take().unwrap();
+    assert!(!String::from_utf8_lossy(&pending.bytes).contains("--More--"));
+    let opened = MacroPublication::open(&pending.id, &pending.bytes, "sync-pass").unwrap();
+
+    let pulled = MacroSyncPlan::prepare(
+        MacroSyncState::default(),
+        MacroCatalog::default(),
+        &[opened.replica],
+    )
+    .unwrap();
+    let synced = pulled.catalog().unwrap();
+    assert_eq!(synced, source);
+    assert_eq!(
+        synced.macros[0].trigger_document().unwrap(),
+        doc.trigger_document().unwrap()
+    );
+}
