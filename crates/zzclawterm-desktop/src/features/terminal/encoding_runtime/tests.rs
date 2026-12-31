@@ -42,7 +42,17 @@ fn encoding_boundary_keeps_old_output_and_switches_input_paste_and_recording_tog
         ] {
             app.session.push_event_bridge_ui_event_for_test(event);
         }
-        app.drain_session_events(cx);
+        // The UI pump can yield at the encoding boundary when its time slice
+        // expires. Flush the worker only after both sides of the fence arrive.
+        let mut remaining = app.session.event_bridge_queued_event_count();
+        assert!(remaining > 0);
+        while remaining > 0 {
+            app.drain_session_events(cx);
+            let pending =
+                app.session.pending_event_count() + app.session.event_bridge_queued_event_count();
+            assert!(pending < remaining, "encoding events stopped advancing");
+            remaining = pending;
+        }
         app.terminal
             .view
             .frame_pipeline
