@@ -23,6 +23,7 @@ const SSH_INJECTION_UPLOAD_TIMEOUT: Duration = Duration::from_secs(5);
 const SSH_INJECTION_CHANNEL_CLOSE_TIMEOUT: Duration = Duration::from_secs(1);
 const SUPPRESSION_DIAGNOSTIC_INITIAL: Duration = Duration::from_secs(1);
 const SUPPRESSION_DIAGNOSTIC_INTERVAL: Duration = Duration::from_secs(2);
+const CLEAR_PROMPT_LINE: &[u8] = b"\r\x1b[K";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ShellKind {
@@ -160,6 +161,7 @@ pub(super) struct SshShellIntegrationState {
     suppressed_rx_bytes: usize,
     suppressed_rx_chunks: usize,
     last_diagnostic_at: Option<Instant>,
+    initial_line_open: bool,
 }
 
 impl SshShellIntegrationState {
@@ -186,6 +188,7 @@ impl SshShellIntegrationState {
             suppressed_rx_bytes: 0,
             suppressed_rx_chunks: 0,
             last_diagnostic_at: None,
+            initial_line_open: false,
         }
     }
 
@@ -247,6 +250,7 @@ impl SshShellIntegrationState {
             "shell integration timed out; releasing queued terminal input"
         );
         self.force_normal();
+        self.initial_line_open = false;
         SshIntegrationOutput::default()
     }
 
@@ -268,9 +272,15 @@ impl SshShellIntegrationState {
     }
 
     pub(super) fn filter_output(&mut self, bytes: &[u8]) -> SshIntegrationOutput {
-        match self.phase {
+        let mut output = match self.phase {
             SshShellIntegrationPhase::Normal => self.stripper.push(bytes).into_output(),
-            SshShellIntegrationPhase::WaitInitial => self.stripper.push(bytes).into_output(),
+            SshShellIntegrationPhase::WaitInitial => {
+                let output = self.stripper.push(bytes).into_output();
+                if let Some(last) = output.visible.last() {
+                    self.initial_line_open = !matches!(last, b'\r' | b'\n');
+                }
+                return output;
+            }
             SshShellIntegrationPhase::Suppressing => {
                 if self.timeout_expired() {
                     self.force_normal_after_timeout();
@@ -318,7 +328,18 @@ impl SshShellIntegrationState {
                     }
                 }
             }
+        };
+        // Suppressing the injection echo also hides its line break. Clear only
+        // the stale prompt, once, even if the ready marker ended a packet.
+        if self.initial_line_open && self.is_normal() && !output.visible.is_empty() {
+            self.initial_line_open = false;
+            if !output.visible.starts_with(CLEAR_PROMPT_LINE) {
+                output
+                    .visible
+                    .splice(..0, CLEAR_PROMPT_LINE.iter().copied());
+            }
         }
+        output
     }
 }
 
@@ -2015,6 +2036,58 @@ mod tests {
     }
 
     #[test]
+    fn shell_repaint_replaces_the_first_prompt_without_losing_the_banner() {
+        for (tail, prompt) in [
+            (&b"\x1b]133;A\x07root@host:~# "[..], "root@host:~#"),
+            (b"\rshort$ ", "short$"),
+            (b"\nshort$ ", "short$"),
+            // zle fills the right prompt before repainting the left one.
+            (
+                b"\x1b[1m%\x1b[0m   \r \r\x1b]133;A\x07\x1b[Jmint% ",
+                "mint%",
+            ),
+            // fish emits colour and cursor changes before the first prompt.
+            (
+                b"\x1b[?25h\x1b[2m\xe2\x8f\x8e\x1b[m\r\x1b[K\x1b[92muser\x1b[m@host ~> \x1b[K",
+                "user@host ~>",
+            ),
+        ] {
+            let mut state = shell_integration_state("init");
+            let mut screen = zzclawterm_terminal::TerminalScreen::new(80, 24);
+            screen.advance(
+                &state
+                    .filter_output(b"Welcome\r\nlong-stale-prompt# ")
+                    .visible,
+            );
+            state.begin_suppression();
+            let mut packet = build_ssh_ready_marker("init").into_bytes();
+            packet.extend_from_slice(tail);
+            screen.advance(&state.filter_output(&packet).visible);
+            let snapshot = screen.snapshot();
+            let lines: Vec<_> = (0..snapshot.row_count())
+                .filter_map(|row| snapshot.line(row))
+                .map(|line| line.trim_end().to_owned())
+                .filter(|line| !line.is_empty())
+                .collect();
+            assert_eq!(lines, ["Welcome", prompt]);
+            assert_eq!(state.filter_output(b"echo").visible, b"echo");
+        }
+    }
+
+    #[test]
+    fn prompt_repaint_waits_for_the_first_visible_tail_after_split_ready() {
+        for tail in [&b"next$ "[..], b"\r\x1b[Knext$ "] {
+            let mut state = shell_integration_state("init");
+            state.filter_output(b"old# ");
+            state.begin_suppression();
+            for part in [&b"echo\r\n\x1b]7777;ZzClaw"[..], b"TermReady:init\x07", b""] {
+                assert!(state.filter_output(part).visible.is_empty());
+            }
+            assert_eq!(state.filter_output(tail).visible, b"\r\x1b[Knext$ ");
+        }
+    }
+
+    #[test]
     fn initial_delay_can_still_inject_when_remote_outputs_nothing() {
         let state = shell_integration_state("session-1");
 
@@ -2025,6 +2098,7 @@ mod tests {
     #[test]
     fn suppressing_timeout_discards_buffered_output_and_enters_normal() {
         let mut state = shell_integration_state("session-1");
+        state.filter_output(b"old# ");
         mark_injection_sent(&mut state);
         assert!(
             state
