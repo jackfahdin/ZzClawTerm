@@ -32,6 +32,7 @@ pub(in crate::features) struct CommandFeatureState {
     pub(in crate::features) automation: super::automation::AutomationUiState,
     pub(in crate::features) macros: super::terminal_macros::MacroFeatureState,
     pub(in crate::features) scripts: super::terminal_scripts::ScriptFeatureState,
+    pub(in crate::features) triggers: super::terminal_triggers::TriggerFeatureState,
     catalog: CommandCatalogState,
     quick: QuickCommandFeatureState,
     history: Arc<[CommandHistoryEntry]>,
@@ -139,6 +140,7 @@ impl CommandFeatureState {
                 ..Default::default()
             },
             scripts: Default::default(),
+            triggers: Default::default(),
             catalog,
             quick: QuickCommandFeatureState::new(
                 init.sort_mode,

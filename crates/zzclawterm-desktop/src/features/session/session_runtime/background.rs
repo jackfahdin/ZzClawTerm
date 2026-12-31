@@ -1167,6 +1167,7 @@ impl ZzClawTermApp {
                         self.session.notices.clear(old_id);
                     }
                     self.recording.rekey_session(old_id, &session_id);
+                    self.commands.triggers.rekey_session(old_id, &session_id);
                     self.register_session_for_reconnect(&session_id, metadata);
                 } else {
                     let encoding = metadata
@@ -1416,6 +1417,10 @@ impl ZzClawTermApp {
                     _ => None,
                 });
             let _ = self.session.manager().close(new_id);
+            if self.session.has_session(old_id) {
+                self.commands.triggers.rekey_session(new_id, old_id);
+                self.reconcile_session_triggers(old_id);
+            }
             if self.session.has_session(new_id) {
                 self.remove_session_state(new_id, cx);
             }

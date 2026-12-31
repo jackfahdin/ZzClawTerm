@@ -39,6 +39,7 @@ impl ZzClawTermApp {
     ) {
         if !locked {
             self.security.deactivate_screen_lock();
+            self.reconcile_terminal_triggers();
             let restore_focus = self.security.take_screen_lock_restore_focus();
             self.forget_text_inputs("lock-screen.password");
             self.shell
@@ -61,6 +62,7 @@ impl ZzClawTermApp {
         self.security.remember_screen_lock_focus(window.focused(cx));
         self.security
             .activate_screen_lock_for_reason(reason, String::new());
+        self.reconcile_terminal_triggers();
         // Native child surfaces and background panel clocks are independent of
         // the GPUI lock overlay, so stop them explicitly before the root is
         // replaced by the lock screen.
@@ -93,6 +95,7 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn unlock_app(&mut self, cx: &mut Context<Self>) {
         self.security.deactivate_screen_lock();
+        self.reconcile_terminal_triggers();
         let restore_focus = self.security.take_screen_lock_restore_focus();
         self.forget_text_inputs("lock-screen.password");
         self.shell

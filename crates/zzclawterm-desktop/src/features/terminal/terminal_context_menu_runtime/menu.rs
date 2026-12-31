@@ -355,6 +355,19 @@ impl ZzClawTermApp {
                     })),
             ],
         );
+        let trigger_session_id = session_id.clone();
+        let trigger_summary = self.session_triggers_summary(&session_id);
+        let trigger_toggle_label = if trigger_summary.tripped {
+            t!("trigger.resumeTrippedSession").into_owned()
+        } else if trigger_summary.muted {
+            t!(
+                "trigger.resumeSession",
+                count = trigger_summary.active_rules
+            )
+            .into_owned()
+        } else {
+            t!("trigger.pauseSession", count = trigger_summary.active_rules).into_owned()
+        };
         groups.insert(
             "automation",
             vec![
@@ -365,6 +378,16 @@ impl ZzClawTermApp {
                             .icon("icons/record.svg")
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.start_macro_recording(macro_session_id.clone(), cx)
+                            })),
+                        ZzClawMenuItem::action(trigger_toggle_label)
+                            .icon("icons/ai/send.svg")
+                            .disabled(
+                                trigger_summary.active_rules == 0
+                                    && !trigger_summary.muted
+                                    && !trigger_summary.tripped,
+                            )
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.toggle_session_triggers_muted(&trigger_session_id, cx)
                             })),
                         ZzClawMenuItem::action(t!("automation.library"))
                             .icon("icons/session/folder-open.svg")
@@ -1015,7 +1038,14 @@ mod tests {
         let automation = item(&selected, "Macros & Scripts")
             .children()
             .expect("automation submenu");
-        assert_eq!(labels(automation), ["Record macro", "Library"]);
+        assert_eq!(
+            labels(automation),
+            [
+                "Record macro",
+                "Pause triggers for this session (0)",
+                "Library"
+            ]
+        );
 
         let recording = item(&selected, "Session Logs")
             .children()

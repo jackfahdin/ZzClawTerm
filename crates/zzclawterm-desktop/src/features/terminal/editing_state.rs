@@ -26,6 +26,8 @@ pub(super) struct SessionEditingState {
     // Resize and focus changes can invalidate the mapping without clearing a draft.
     // Keep only this flag when the editable text has to be discarded.
     pub(super) unsubmitted_input: bool,
+    // Repeated pager keys are allowed until the next competing input.
+    pub(super) last_input_from_trigger: bool,
     pub(super) command_running: bool,
     pub(super) history_search: Option<super::history_search::HistorySearchRecovery>,
     // Survives snapshot reconciliation: recovering a history line is not typing.
@@ -206,6 +208,7 @@ impl TerminalEditingState {
             return;
         }
         let state = self.sessions.entry(session.to_owned()).or_default();
+        state.last_input_from_trigger = false;
         // Bracketed paste may contain embedded newlines without submitting.
         if bytes.starts_with(b"\x1b[200~") {
             state.unsubmitted_input = true;
@@ -299,6 +302,7 @@ impl TerminalEditingState {
         model.version = version;
         *self.state_mut() = SessionEditingState {
             unsubmitted_input: self.state_mut().unsubmitted_input,
+            last_input_from_trigger: self.state_mut().last_input_from_trigger,
             command_navigation,
             awaiting_snapshot,
             file_context,
@@ -309,9 +313,17 @@ impl TerminalEditingState {
 }
 
 impl super::state::TerminalFeatureState {
+    pub(in crate::features) fn has_unsubmitted_manual_input(&self, session_id: &str) -> bool {
+        self.has_pending_input(session_id, true)
+    }
+
     pub(in crate::features) fn has_unsubmitted_input(&self, session_id: &str) -> bool {
+        self.has_pending_input(session_id, false)
+    }
+
+    fn has_pending_input(&self, session_id: &str, allow_trigger: bool) -> bool {
         self.editing.sessions.get(session_id).is_some_and(|state| {
-            state.unsubmitted_input
+            (state.unsubmitted_input && !(allow_trigger && state.last_input_from_trigger))
                 || !state.model.input.value.is_empty()
                 || state.model.input.paste_mode
                 || state.suggestion_fill.is_some()

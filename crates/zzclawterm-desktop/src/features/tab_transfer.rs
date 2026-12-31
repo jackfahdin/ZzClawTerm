@@ -19,6 +19,10 @@ pub(crate) struct WorkspaceTabTransferBundle {
     pane_root: Option<WorkspacePaneNode>,
     catalog: SessionCatalogTransferBundle,
     completion: Vec<super::commands::CompletionSessionTransfer>,
+    triggers: Vec<(
+        String,
+        super::commands::terminal_triggers::TriggerSessionRuntime,
+    )>,
     terminal: TerminalSessionTransferBundle,
     transfer: TransferSessionTransferBundle,
     android: super::android::AndroidTabTransfer,
@@ -299,6 +303,7 @@ impl ZzClawTermApp {
             .detach_sessions_for_transfer(&session_ids, bridge_events)
             .ok_or_else(|| "the source tab changed during transfer".to_string())?;
         let completion = self.commands.take_completion_sessions(&session_ids);
+        let triggers = self.commands.triggers.take_sessions(&session_ids);
         for id in &session_ids {
             self.file_manager.remove_sftp_session(id);
         }
@@ -333,6 +338,7 @@ impl ZzClawTermApp {
             pane_root,
             catalog,
             completion,
+            triggers,
             terminal,
             transfer,
             android,
@@ -369,6 +375,7 @@ impl ZzClawTermApp {
             root_tab_id,
             catalog,
             completion,
+            triggers,
             terminal,
             transfer,
             android,
@@ -388,6 +395,7 @@ impl ZzClawTermApp {
                     pane_root,
                     catalog,
                     completion,
+                    triggers,
                     terminal,
                     transfer,
                     android,
@@ -408,6 +416,10 @@ impl ZzClawTermApp {
         self.ensure_android_clock(cx);
         self.ensure_mtp_clock(cx);
         self.commands.accept_completion_sessions(completion);
+        self.commands.triggers.accept_sessions(triggers);
+        for session_id in &session_ids {
+            self.reconcile_session_triggers(session_id);
+        }
         self.rebind_zmodem_recording();
         self.transfer.attach_sessions_from_transfer(transfer);
         self.sync_input.attach_sessions_from_transfer(sync_input);
@@ -468,6 +480,10 @@ impl ZzClawTermApp {
         self.ensure_android_clock(cx);
         self.ensure_mtp_clock(cx);
         self.commands.accept_completion_sessions(bundle.completion);
+        self.commands.triggers.accept_sessions(bundle.triggers);
+        for session_id in &bundle.session_ids {
+            self.reconcile_session_triggers(session_id);
+        }
         self.rebind_zmodem_recording();
         self.transfer.attach_sessions_from_transfer(bundle.transfer);
         self.sync_input

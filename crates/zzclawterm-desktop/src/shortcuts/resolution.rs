@@ -390,7 +390,7 @@ pub(crate) fn validate_command_shortcut(
         }
     }
     for document in &macros.macros {
-        if document.version == 2 {
+        if document.version != 1 {
             continue;
         }
         let other = CommandShortcutTarget::TerminalMacro(document.id.clone());
@@ -427,7 +427,7 @@ impl CommandShortcutRegistry {
             }
         }
         for m in &macros.macros {
-            if m.version == 2 {
+            if m.version != 1 {
                 continue;
             }
             if let Some(raw) = m.shortcut.as_deref().filter(|v| !v.trim().is_empty()) {

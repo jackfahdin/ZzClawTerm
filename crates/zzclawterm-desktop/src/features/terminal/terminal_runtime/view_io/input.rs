@@ -1344,6 +1344,29 @@ impl ZzClawTermApp {
         })
     }
 
+    pub(in crate::features) fn write_trigger_input(
+        &mut self,
+        session_id: &str,
+        bytes: &[u8],
+    ) -> Result<(), StagedQuickCommandWriteError> {
+        if !bytes.is_empty() {
+            self.mcp
+                .capabilities
+                .terminal_executions
+                .revoke_posix_shell_confirmation(session_id);
+        }
+        let previous = self.commands.macros.suppress_capture;
+        self.commands.macros.suppress_capture = true;
+        let result = self.write_terminal_input_recorded_typed(session_id, bytes, None);
+        self.commands.macros.suppress_capture = previous;
+        if result.is_ok()
+            && let Some(state) = self.terminal.editing.sessions.get_mut(session_id)
+        {
+            state.last_input_from_trigger = true;
+        }
+        result
+    }
+
     pub(in crate::features) fn record_automated_terminal_command(
         &self,
         session_id: &str,

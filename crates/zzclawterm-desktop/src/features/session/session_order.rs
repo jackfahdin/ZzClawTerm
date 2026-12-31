@@ -116,6 +116,7 @@ impl ZzClawTermApp {
                 self.terminal_scrollback_line_limit(),
             );
         }
+        self.reconcile_session_triggers(session_id);
     }
 
     fn finish_session_registration(
@@ -133,7 +134,10 @@ impl ZzClawTermApp {
         }
         self.sync_session_event_bridge_config();
         self.reconcile_terminal_windows();
-        if !is_terminal {
+        if is_terminal {
+            self.reconcile_session_triggers(session_id);
+        } else {
+            self.cleanup_trigger_session(session_id);
             self.terminal.remove_frame_session(session_id);
         }
         if self.session.restore_is_complete() {

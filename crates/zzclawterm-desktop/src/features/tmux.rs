@@ -359,6 +359,7 @@ impl ZzClawTermApp {
                 // adopted again here — clear the flag and repaint so Enter
                 // goes back to the pane instead of spawning a stray session.
                 if self.session.clear_session_disconnected(pane_session_id) {
+                    self.reconcile_session_triggers(pane_session_id);
                     self.sync_terminal_surface_paint(pane_session_id, cx);
                 }
             } else if let Some(metadata) = host_metadata.clone() {

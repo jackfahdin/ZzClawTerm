@@ -198,6 +198,12 @@ impl SessionFeatureState {
             .insert(id.to_string(), self.next_input_instance);
     }
 
+    /// Observers may bind while a session is busy. Writes must always check
+    /// the live input_instance, which additionally checks availability.
+    pub(in crate::features) fn registered_input_instance(&self, id: &str) -> Option<u64> {
+        self.input_instances.get(id).copied()
+    }
+
     pub(in crate::features) fn input_instance(&self, id: &str) -> Option<u64> {
         (self.has_session(id) && !self.is_disconnected(id) && !self.session_is_busy(id))
             .then(|| self.input_instances.get(id).copied())

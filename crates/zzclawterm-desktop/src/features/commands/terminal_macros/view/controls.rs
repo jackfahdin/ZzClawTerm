@@ -136,6 +136,50 @@ impl ZzClawTermApp {
                     ),
             );
         }
+        if let Some(active_id) = self.session.active_id_owned() {
+            let summary = self.session_triggers_summary(&active_id);
+            if summary.tripped || summary.muted {
+                let resume_id = active_id.clone();
+                let label = if summary.tripped {
+                    if let Some(rule) = self.commands.triggers.tripped_by(&active_id) {
+                        format!("{} · {}", t!("trigger.bannerTripped"), rule)
+                    } else {
+                        t!("trigger.bannerTripped").into_owned()
+                    }
+                } else {
+                    t!("trigger.bannerPaused").into_owned()
+                };
+                bar = bar.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .text_color(rgb(if summary.tripped {
+                                    palette.warning
+                                } else {
+                                    palette.text_muted
+                                }))
+                                .child(label),
+                        )
+                        .child(
+                            button("trigger-session-resume", t!("macro.resume"))
+                                .variant(ZzClawButtonVariant::Ghost)
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.toggle_session_triggers_muted(&resume_id, cx);
+                                })),
+                        )
+                        .child(
+                            button("trigger-session-library", t!("automation.library"))
+                                .variant(ZzClawButtonVariant::Ghost)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.open_terminal_macros(cx);
+                                })),
+                        ),
+                );
+            }
+        }
         bar.into_any_element()
     }
 }
