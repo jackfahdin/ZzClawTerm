@@ -161,8 +161,13 @@ impl ZzClawTermApp {
                 job.control = None;
                 // Generation guard inside: a result for a superseded generation
                 // (the user refreshed or closed the tab) is dropped.
-                self.transfer
-                    .complete_encoded_preview_tab(&tab_id, generation, content, format);
+                if !self
+                    .transfer
+                    .complete_encoded_preview_tab(&tab_id, generation, content, format)
+                {
+                    return;
+                }
+                effects.notify_document_windows = true;
                 self.transfer.browser.status =
                     rust_i18n::t!("transferDetail.previewed", remote_path = remote_path)
                         .into_owned();
@@ -189,10 +194,12 @@ impl ZzClawTermApp {
                 // (refresh/rotate) is discarded rather than cached.
                 match page {
                     Ok(page) => {
-                        self.transfer
+                        effects.notify_document_windows = self
+                            .transfer
                             .complete_pdf_page(&tab_id, generation, page_index, page);
                     }
                     Err(_) => {
+                        // A redraw would immediately schedule the failed page again.
                         self.transfer.fail_pdf_page(&tab_id, generation, page_index);
                     }
                 }

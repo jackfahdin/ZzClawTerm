@@ -229,15 +229,33 @@ impl ZzClawTermApp {
                         error.clone(),
                     );
                 }
-                if let TransferJobKind::LoadEditor {
-                    tab_id, generation, ..
-                }
-                | TransferJobKind::SaveEditor {
-                    tab_id, generation, ..
-                } = &job.kind
-                {
-                    self.transfer
-                        .fail_editor_operation_tab(tab_id, *generation, error);
+                match &job.kind {
+                    TransferJobKind::LoadEditor {
+                        tab_id, generation, ..
+                    }
+                    | TransferJobKind::SaveEditor {
+                        tab_id, generation, ..
+                    } => {
+                        self.transfer
+                            .fail_editor_operation_tab(tab_id, *generation, error);
+                    }
+                    TransferJobKind::LoadPreview {
+                        tab_id, generation, ..
+                    } => {
+                        effects.notify_document_windows =
+                            self.transfer.fail_preview_tab(tab_id, *generation, error);
+                    }
+                    TransferJobKind::RasterizePdfPage {
+                        tab_id,
+                        generation,
+                        page_index,
+                        ..
+                    } => {
+                        // As for a rasterizer error, release the pending slot without a redraw.
+                        self.transfer
+                            .fail_pdf_page(tab_id, *generation, *page_index);
+                    }
+                    _ => {}
                 }
                 job.summary = None;
                 job.control = None;

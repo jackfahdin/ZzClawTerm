@@ -715,7 +715,7 @@ impl ZzClawTermApp {
             {
                 self.mark_session_disconnected(session_id, cx);
             }
-            if editor_event {
+            if editor_event || effects.notify_document_windows {
                 cx.notify();
             }
             self.continue_workspace_tabs_close(cx);

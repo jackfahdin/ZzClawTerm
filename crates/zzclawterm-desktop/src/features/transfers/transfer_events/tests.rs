@@ -454,6 +454,103 @@ fn running_job(id: &str) -> TransferJobState {
 }
 
 #[test]
+fn pdf_page_drain_only_redraws_for_a_current_success_and_allows_failed_pages_to_retry() {
+    use crate::models::{PreviewContent, PreviewPdfDocument, PreviewPdfPage, TransferPreviewState};
+    use std::sync::Arc;
+    use zzclawterm_files::remote_file::RemoteTextGeneration;
+    let dir = TestConfigDir::new("zzclawterm-pdf-drain");
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let (app, vcx) = hosted(&mut cx, dir.path());
+    let current = RemoteTextGeneration::next();
+    let stale = RemoteTextGeneration::next();
+    let sender = vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            app.transfer.open_preview_tab(TransferPreviewState {
+                id: "pdf".into(),
+                name: "file.pdf".into(),
+                remote_path: "/file.pdf".into(),
+                session_id: None,
+                raw_path_token: None,
+                size: None,
+                modified_at: None,
+                category: zzclawterm_core::PreviewCategory::Pdf,
+                generation: current,
+                content: PreviewContent::Pdf(PreviewPdfDocument::new(Arc::new(vec![]), 1)),
+                text_encoding: Default::default(),
+                viewport: Default::default(),
+            });
+            app.start_transfer_event_drain(cx);
+            app.transfer.transfer_event_sender()
+        })
+    });
+    vcx.run_until_parked();
+    let redraws = std::rc::Rc::new(std::cell::Cell::new(0));
+    let _watch = vcx.update(|_, cx| {
+        let redraws = redraws.clone();
+        cx.observe(&app, move |_, _| redraws.set(redraws.get() + 1))
+    });
+    let page = || PreviewPdfPage {
+        image: Arc::new(gpui::RenderImage::new(vec![image::Frame::new(
+            image::RgbaImage::new(1, 1),
+        )])),
+        pixels: Arc::new(vec![0; 4]),
+        src_width: 1,
+        src_height: 1,
+        width: 1,
+        height: 1,
+    };
+    for (id, generation, result) in [
+        ("stale", stale, Ok(Ok(page()))),
+        ("decode", current, Ok(Err("decode failed".into()))),
+        ("worker", current, Err("worker failed".into())),
+        ("success", current, Ok(Ok(page()))),
+    ] {
+        vcx.update(|_, cx| {
+            app.update(cx, |app, _| {
+                // The stale completion must leave the pending current request intact.
+                assert_eq!(
+                    app.transfer.pdf_page_request_for_active_tab().is_some(),
+                    id != "decode"
+                );
+                let mut job = running_job(id);
+                job.kind = TransferJobKind::RasterizePdfPage {
+                    remote_path: "/file.pdf".into(),
+                    tab_id: "pdf".into(),
+                    generation,
+                    page_index: 0,
+                };
+                app.transfer.enqueue_transfer_job(job);
+            })
+        });
+        let event =
+            TransferJobEvent::Finished(result.map(|page| TransferJobOutput::PdfPageRendered {
+                tab_id: "pdf".into(),
+                generation,
+                page_index: 0,
+                page,
+            }));
+        sender
+            .unbounded_send(TransferJobResult {
+                id: id.into(),
+                event,
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        vcx.read(|cx| {
+            let PreviewContent::Pdf(doc) =
+                &app.read(cx).transfer.active_preview_tab().unwrap().content
+            else {
+                panic!("PDF tab lost");
+            };
+            assert_eq!(doc.pending.is_empty(), generation == current);
+            assert_eq!(doc.current_page().is_some(), id == "success");
+            assert_eq!(redraws.get(), usize::from(id == "success"));
+        });
+    }
+}
+
+#[test]
 fn adb_upload_completion_updates_the_original_sessions_cache_after_a_tab_switch() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
