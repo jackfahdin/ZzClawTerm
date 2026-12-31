@@ -62,8 +62,8 @@ fn set_taskbar_resource(hwnd: HWND, path: &Path) -> Result<()> {
     unsafe { store.Commit() }
 }
 
-use gpui::{App, Global, WindowId};
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use crate::platform::windows::win32_hwnd;
+use gpui::{AnyWindowHandle, App, AsyncApp, Global, WindowId};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateIconFromResourceEx, DestroyIcon, HICON, ICON_BIG, ICON_SMALL, SendMessageW, WM_SETICON,
 };
@@ -100,6 +100,7 @@ struct WindowIcons {
     current: Option<Rc<[Icon; 2]>>,
     resource: Option<PathBuf>,
     refreshing: bool,
+    apply_scheduled: bool,
     // WM_SETICON borrows both handles for the entire lifetime of the window.
     installed: HashMap<WindowId, Rc<[Icon; 2]>>,
 }
@@ -126,7 +127,7 @@ pub(super) fn install(
     let state = cx.default_global::<WindowIcons>();
     state.current = Some(Rc::new([small, big]));
     state.resource = resource.map(Path::to_owned);
-    cx.defer(apply_pending);
+    schedule_apply_pending(cx);
     if installed {
         refresh_shortcuts(cx);
     }
@@ -168,46 +169,74 @@ fn refresh_shortcuts(cx: &mut App) {
     .detach();
 }
 
-pub(super) fn apply_pending(cx: &mut App) {
-    let Some(icons) = cx
+pub(super) fn schedule_apply_pending(cx: &mut App) {
+    if !cx
         .try_global::<WindowIcons>()
-        .and_then(|state| state.current.clone())
-    else {
+        .is_some_and(|state| state.current.is_some() && !state.apply_scheduled)
+    {
         return;
-    };
-    let resource = cx.global::<WindowIcons>().resource.clone();
-    for handle in cx.windows() {
-        let id = handle.window_id();
-        if cx
-            .global::<WindowIcons>()
+    }
+    cx.global_mut::<WindowIcons>().apply_scheduled = true;
+    // Window options are prepared before registration. Collect handles after
+    // open_window_sync returns, then leave flush_effects before invoking COM
+    // or WM_SETICON, both of which can dispatch messages back into GPUI.
+    cx.defer(|cx| {
+        cx.global_mut::<WindowIcons>().apply_scheduled = false;
+        let handles = cx.windows();
+        cx.spawn(async move |cx| {
+            for handle in handles {
+                apply_window_icon(handle, cx);
+            }
+        })
+        .detach();
+    });
+}
+
+fn apply_window_icon(handle: AnyWindowHandle, cx: &mut AsyncApp) {
+    let id = handle.window_id();
+    let Ok(Some((hwnd, icons, resource))) = handle.update(cx, |_, window, cx| {
+        let state = cx.try_global::<WindowIcons>()?;
+        let icons = state.current.as_ref()?;
+        if state
             .installed
             .get(&id)
-            .is_some_and(|prev| Rc::ptr_eq(prev, &icons))
+            .is_some_and(|prev| Rc::ptr_eq(prev, icons))
         {
-            continue;
+            return None;
         }
-        // Resolve the HWND while the GPUI window is borrowed, then release the
-        // borrow before SendMessageW can re-enter its native window procedure.
-        let Ok(Some(hwnd)) = handle.update(cx, |_, window, _| {
-            let RawWindowHandle::Win32(raw) = HasWindowHandle::window_handle(window).ok()?.as_raw()
-            else {
-                return None;
-            };
-            Some(raw.hwnd.get() as windows_sys::Win32::Foundation::HWND)
-        }) else {
-            continue;
-        };
-        if let Some(path) = &resource
-            && set_taskbar_resource(HWND(hwnd), path).is_err()
-        {
-            tracing::warn!("could not update taskbar icon resource");
+        Some((win32_hwnd(window)?, icons.clone(), state.resource.clone()))
+    }) else {
+        return;
+    };
+    if let Some(path) = &resource
+        && set_taskbar_resource(HWND(hwnd as _), path).is_err()
+    {
+        tracing::warn!("could not update taskbar icon resource");
+    }
+    // COM may have closed the window or a newer selection may have superseded
+    // this one. Pin the new icons before sending either message, and keep the
+    // previous pair alive until both native slots have been replaced.
+    let Ok(Some(_previous)) = handle.update(cx, |_, window, cx| {
+        let state = cx.global_mut::<WindowIcons>();
+        if win32_hwnd(window)? != hwnd || !Rc::ptr_eq(state.current.as_ref()?, &icons) {
+            return None;
         }
-        unsafe {
-            SendMessageW(hwnd, WM_SETICON, ICON_SMALL as usize, icons[0].0 as isize);
-            SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, icons[1].0 as isize);
-        }
-        cx.global_mut::<WindowIcons>()
-            .installed
-            .insert(id, icons.clone());
+        Some(state.installed.insert(id, icons.clone()))
+    }) else {
+        return;
+    };
+    unsafe {
+        SendMessageW(
+            hwnd as _,
+            WM_SETICON,
+            ICON_SMALL as usize,
+            icons[0].0 as isize,
+        );
+        SendMessageW(
+            hwnd as _,
+            WM_SETICON,
+            ICON_BIG as usize,
+            icons[1].0 as isize,
+        );
     }
 }
