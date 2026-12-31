@@ -4287,7 +4287,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1#8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=674a2cf84d5c36cd10c98f0c99ec39d75087784a#674a2cf84d5c36cd10c98f0c99ec39d75087784a"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -4329,7 +4329,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1#8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=674a2cf84d5c36cd10c98f0c99ec39d75087784a#674a2cf84d5c36cd10c98f0c99ec39d75087784a"
 dependencies = [
  "anyhow",
  "core-text",
@@ -4406,7 +4406,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-macros"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1#8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=674a2cf84d5c36cd10c98f0c99ec39d75087784a#674a2cf84d5c36cd10c98f0c99ec39d75087784a"
 dependencies = [
  "proc-macro-crate 3.5.0",
  "proc-macro2",
@@ -4757,7 +4757,7 @@ dependencies = [
 [[package]]
 name = "gpui-fps"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1#8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=674a2cf84d5c36cd10c98f0c99ec39d75087784a#674a2cf84d5c36cd10c98f0c99ec39d75087784a"
 dependencies = [
  "core-graphics 0.24.0",
  "gpui",
@@ -4774,7 +4774,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1#8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=674a2cf84d5c36cd10c98f0c99ec39d75087784a#674a2cf84d5c36cd10c98f0c99ec39d75087784a"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -4790,7 +4790,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "1.1.0"
-source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1#8695d1a03b81b2a70a56d0d7f0279ab0364bf2f1"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=674a2cf84d5c36cd10c98f0c99ec39d75087784a#674a2cf84d5c36cd10c98f0c99ec39d75087784a"
 dependencies = [
  "anyhow",
  "gpui",
