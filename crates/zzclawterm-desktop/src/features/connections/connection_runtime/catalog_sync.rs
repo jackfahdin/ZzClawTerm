@@ -25,5 +25,13 @@ impl ZzClawTermApp {
         // saved a different proxy/jump for an open connection (or imported or
         // synced one), retire and re-resolve only the tabs whose route changed.
         self.refresh_browser_proxy_tabs(cx);
+        let catalog = &self.connection_state;
+        if self.browser.sync_names(|id| {
+            catalog
+                .connection_by_id(id)
+                .map(|connection| connection.name.as_str())
+        }) {
+            cx.notify();
+        }
     }
 }

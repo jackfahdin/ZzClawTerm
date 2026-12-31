@@ -96,7 +96,7 @@ pub(crate) struct BrowserTab {
     pub native: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     pub native_pending: bool,
     pub external_fallback_allowed: bool,
-    /// Connection name, shown until the page reports a title.
+    /// Stable connection label, independent of the document loaded in the page.
     pub name: String,
     /// Address the connection opens; reload and "reset" return here.
     pub start_url: String,
@@ -229,6 +229,14 @@ pub(crate) struct BrowserTab {
 
 impl BrowserTab {
     fn new(name: String, start_url: String) -> Self {
+        let name = if name.trim().is_empty() {
+            zzclawterm_core::browser::browser_url_host(&start_url)
+                .filter(|host| !host.contains('@'))
+                .unwrap_or("Browser")
+                .to_owned()
+        } else {
+            name
+        };
         Self {
             instance: uuid::Uuid::new_v4(),
             generation: 0,
@@ -334,13 +342,15 @@ impl BrowserTab {
         true
     }
 
-    /// Title for the tab strip and the window title.
-    pub fn display_title(&self) -> &str {
-        self.title
-            .as_deref()
-            .map(str::trim)
-            .filter(|title| !title.is_empty())
-            .unwrap_or(&self.name)
+    /// A page controls its document title. Keep the saved connection visible
+    /// even when several consoles report the same title.
+    pub fn display_title(&self) -> String {
+        match self.title.as_deref().map(str::trim) {
+            Some(title) if !title.is_empty() && !title.eq_ignore_ascii_case(self.name.trim()) => {
+                format!("{} - {title}", self.name)
+            }
+            _ => self.name.clone(),
+        }
     }
 
     /// Address an external browser should receive for this tab.
@@ -491,6 +501,21 @@ impl BrowserFeature {
             }
         }
         released
+    }
+
+    /// Keep the last usable name if a connection disappears from the catalog.
+    pub fn sync_names<'a>(&mut self, name_of: impl Fn(&str) -> Option<&'a str>) -> bool {
+        let mut changed = false;
+        for (id, tab) in &mut self.tabs {
+            if let Some(name) = name_of(id)
+                && !name.trim().is_empty()
+                && tab.name != name
+            {
+                name.clone_into(&mut tab.name);
+                changed = true;
+            }
+        }
+        changed
     }
 
     pub fn is_empty(&self) -> bool {
@@ -1079,7 +1104,7 @@ mod preserved_tests {
         assert_eq!(feature.tabs().count(), 1);
     }
     #[test]
-    fn a_page_title_wins_over_the_connection_name() {
+    fn page_titles_only_append_new_information_to_the_connection_name() {
         let mut tab = tab();
         assert_eq!(tab.display_title(), "switch");
         assert!(BrowserFeature::apply_event(
@@ -1088,10 +1113,28 @@ mod preserved_tests {
                 title: "  Switch 24  ".to_string()
             }
         ));
-        assert_eq!(tab.display_title(), "Switch 24");
-        // A blank title must not blank the tab.
+        assert_eq!(tab.display_title(), "switch - Switch 24");
+        tab.title = Some("  SWITCH  ".to_string());
+        assert_eq!(tab.display_title(), "switch");
         tab.title = Some("   ".to_string());
         assert_eq!(tab.display_title(), "switch");
+    }
+    #[test]
+    fn unnamed_tabs_use_the_host_without_port_path_or_query() {
+        let tab = BrowserTab::new("  ".into(), "https://[::1]:443/ui?area=overview".into());
+        assert_eq!(tab.display_title(), "[::1]");
+    }
+    #[test]
+    fn a_connection_rename_updates_the_open_page_without_losing_its_title() {
+        let mut feature = BrowserFeature::default();
+        let tab = feature.open("a", "old", "https://example.test/").unwrap();
+        tab.title = Some("console".into());
+        let name = String::from("new");
+        assert!(feature.sync_names(|id| (id == "a").then_some(name.as_str())));
+        assert!(!feature.sync_names(|_| Some(&name)));
+        assert!(!feature.sync_names(|_| Some("  ")));
+        assert!(!feature.sync_names(|_| None));
+        assert_eq!(feature.get("a").unwrap().display_title(), "new - console");
     }
     #[test]
     fn a_failed_load_explains_itself_and_clears_on_the_next_good_one() {
