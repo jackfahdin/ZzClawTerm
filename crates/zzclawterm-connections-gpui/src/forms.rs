@@ -390,41 +390,6 @@ pub fn select_field(
 }
 
 #[inline(never)]
-pub fn rdp_switch_row_body(
-    palette: ThemePalette,
-    label: SharedString,
-    description: Option<SharedString>,
-    control: ZzClawSwitch,
-) -> gpui::Div {
-    div()
-        .rounded_md()
-        .border_1()
-        .border_color(rgb(palette.border))
-        .px_3()
-        .py_2()
-        .flex()
-        .items_start()
-        .justify_between()
-        .gap_3()
-        .child(
-            div()
-                .min_w_0()
-                .flex_1()
-                .child(div().text_xs().font_weight(FontWeight(500.)).child(label))
-                .when_some(description, |this, description| {
-                    this.child(
-                        div()
-                            .mt_1()
-                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                            .text_color(rgb(palette.text_muted))
-                            .child(description),
-                    )
-                }),
-        )
-        .child(control)
-}
-
-#[inline(never)]
 pub fn telnet_switch_row_body(
     palette: ThemePalette,
     label: SharedString,

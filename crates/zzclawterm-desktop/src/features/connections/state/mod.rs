@@ -11,6 +11,7 @@ use gpui::{
 pub(in crate::features) use zzclawterm_core::connection_list::ConnectionListRowsKey;
 use zzclawterm_core::connection_list::ConnectionListSectionKey;
 use zzclawterm_core::connection_search::normalize_connection_search_query;
+use zzclawterm_core::models::connection::RdpDisplayPreset;
 use zzclawterm_core::{AppSettingsSummary, ConnectionType, Group, SavedConnection};
 use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 
@@ -1697,6 +1698,19 @@ impl ConnectionFeatureState {
             return false;
         }
         self.editor.toggle_flag(flag)
+    }
+
+    pub fn apply_editor_rdp_display_preset(&mut self, preset: RdpDisplayPreset) -> bool {
+        if self.editor_save_in_flight() {
+            return false;
+        }
+        let Some(draft) = self.editor.draft.as_mut() else {
+            return false;
+        };
+        if draft.kind != ConnectionKindTab::Rdp || draft.uses_mstsc_rdp() {
+            return false;
+        }
+        preset.apply_to(&mut draft.rdp_display)
     }
 
     pub fn insert_editor_description_newline(&mut self) -> bool {

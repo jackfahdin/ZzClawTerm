@@ -2,12 +2,16 @@ use crate::models::ConnectionEditorSection;
 use rust_i18n::t;
 
 use gpui::{
-    Context, FontWeight, IntoElement, SharedString, div,
+    Context, IntoElement, SharedString, div,
     prelude::{FluentBuilder, InteractiveElement, ParentElement, Styled},
-    px, rgb,
+    px, rgb, rgba,
 };
+use zzclawterm_connections_gpui::forms::{
+    EditorCalloutTone, editor_callout, editor_row_list, editor_section_group, editor_toggle_row,
+};
+use zzclawterm_core::models::connection::RdpDisplayPreset;
 use zzclawterm_remote_desktop::parse_rdp_drive_letters;
-use zzclawterm_ui::{ZzClawCheckbox, ZzClawSwitch};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox};
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
@@ -20,21 +24,25 @@ use super::super::super::list::{
 };
 use super::ConnectionEditorSectionContext;
 
-fn rdp_switch_row(
+fn rdp_toggle(
     palette: crate::theme::ThemePalette,
     id: &'static str,
     label: impl Into<SharedString>,
     description: Option<SharedString>,
     checked: bool,
-    on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
-) -> impl IntoElement {
-    let label: SharedString = label.into();
-    let control = ZzClawSwitch::new(id)
-        .checked(checked)
-        .on_click(move |_, window, cx| {
-            on_click(&gpui::ClickEvent::default(), window, cx);
-        });
-    zzclawterm_connections_gpui::forms::rdp_switch_row_body(palette, label, description, control)
+    flag: ConnectionEditorToggle,
+    cx: &mut Context<ZzClawTermApp>,
+) -> gpui::Div {
+    editor_toggle_row(
+        palette,
+        id,
+        label,
+        description,
+        None,
+        checked,
+        true,
+        cx.listener(move |app, _, _, cx| app.toggle_connection_editor_flag(flag, cx)),
+    )
 }
 
 /// A button that opens the native directory picker. The selected path is shown
@@ -118,46 +126,37 @@ fn rdp_drive_picker(
         let available = local_drive_letters();
         if !available.is_empty() {
             let selected = parse_rdp_drive_letters(&editor.rdp_redirection.drive_letters);
-            picker = picker
-                .child(
-                    div()
-                        .text_xs()
-                        .text_color(rgb(palette.text_muted))
-                        .child(t!("dialog.rdpDrivePickerHint")),
-                )
-                .child({
-                    let mut letters = div().flex().flex_wrap().gap_2();
-                    for letter in available {
-                        let id = format!("connection-rdp-drive-{letter}");
-                        let checked = selected.contains(&letter);
-                        let app = cx.weak_entity();
-                        letters = letters.child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_1()
-                                .child(ZzClawCheckbox::new(id).checked(checked).on_click(
-                                    move |_, _, cx| {
-                                        let _ = app.update(cx, |app, cx| {
-                                            app.toggle_connection_editor_flag(
-                                                ConnectionEditorToggle::RdpRedirectDriveLetter(
-                                                    letter,
-                                                ),
-                                                cx,
-                                            );
-                                        });
-                                    },
-                                ))
-                                .child(
-                                    div()
-                                        .text_xs()
-                                        .text_color(rgb(palette.text))
-                                        .child(format!("{letter}:")),
-                                ),
-                        );
-                    }
-                    letters
-                });
+            picker = picker.child({
+                let mut letters = div().flex().flex_wrap().gap_2();
+                for letter in available {
+                    let id = format!("connection-rdp-drive-{letter}");
+                    let checked = selected.contains(&letter);
+                    let app = cx.weak_entity();
+                    letters = letters.child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .child(ZzClawCheckbox::new(id).checked(checked).on_click(
+                                move |_, _, cx| {
+                                    let _ = app.update(cx, |app, cx| {
+                                        app.toggle_connection_editor_flag(
+                                            ConnectionEditorToggle::RdpRedirectDriveLetter(letter),
+                                            cx,
+                                        );
+                                    });
+                                },
+                            ))
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(rgb(palette.text))
+                                    .child(format!("{letter}:")),
+                            ),
+                    );
+                }
+                letters
+            });
         }
 
         let custom_checked = !editor.rdp_redirection.custom_drive_path.trim().is_empty();
@@ -205,21 +204,14 @@ fn rdp_drive_picker(
                 )),
         );
     } else {
-        picker = picker
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(rgb(palette.text_muted))
-                    .child(t!("dialog.rdpCustomDriveHint")),
-            )
-            .child(rdp_drive_directory_picker(
-                palette,
-                editor,
-                fields,
-                "connection-editor-rdp-custom-drive-picker",
-                t!("dialog.rdpCustomDrive"),
-                cx,
-            ));
+        picker = picker.child(rdp_drive_directory_picker(
+            palette,
+            editor,
+            fields,
+            "connection-editor-rdp-custom-drive-picker",
+            t!("dialog.rdpCustomDrive"),
+            cx,
+        ));
     }
 
     Some(picker)
@@ -252,14 +244,13 @@ pub(super) fn connection_editor_rdp_section(
         .debug_selector(|| "connection-editor-rdp-section".to_string())
         .flex()
         .flex_col()
-        .gap_3()
+        .gap_4()
         .when(section.editor.uses_mstsc_rdp(), |this| {
-            this.child(
-                div()
-                    .text_xs()
-                    .text_color(rgb(section.palette.text_muted))
-                    .child(t!("dialog.rdpMstscDesc")),
-            )
+            this.child(editor_callout(
+                section.palette,
+                EditorCalloutTone::Info,
+                t!("dialog.rdpMstscDesc"),
+            ))
         })
         .child(content)
 }
@@ -349,56 +340,51 @@ fn rdp_security(
         fields,
         ..
     } = section;
-    div()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .child(rdp_switch_row(
+    let toggles = editor_row_list(palette)
+        .child(rdp_toggle(
             palette,
             "connection-rdp-use-nla",
             t!("dialog.rdpUseNla"),
             Some(t!("dialog.rdpUseNlaDesc").into()),
             editor.rdp_security.use_nla,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpUseNla, cx)
-            }),
+            ConnectionEditorToggle::RdpUseNla,
+            cx,
         ))
-        .child(rdp_switch_row(
+        .child(rdp_toggle(
             palette,
             "connection-rdp-administrative-session",
             t!("dialog.rdpAdministrativeSession"),
             Some(t!("dialog.rdpAdministrativeSessionDesc").into()),
             editor.rdp_security.administrative_session,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(
-                    ConnectionEditorToggle::RdpAdministrativeSession,
-                    cx,
-                )
-            }),
-        ))
-        .when(editor.uses_windows_rdp(), |this| {
-            this.child(
-                div()
-                    .text_xs()
-                    .text_color(rgb(palette.text_muted))
-                    .child(t!("dialog.rdpWindowsAuthentication")),
-            )
-        })
-        .when(!editor.uses_windows_rdp(), |this| {
-            this.child(connection_editor_select(
-                ConnectionEditorRenderContext {
-                    palette,
-                    fields,
-                    cx,
-                },
-                "connection-editor-rdp-certificate-policy",
-                t!("dialog.rdpCertificatePolicy"),
-                ConnectionEditorSelect::RdpCertificatePolicy,
-            ))
-        })
+            ConnectionEditorToggle::RdpAdministrativeSession,
+            cx,
+        ));
+    let mut rows = toggles;
+    if editor.uses_windows_rdp() {
+        rows = rows.child(editor_callout(
+            palette,
+            EditorCalloutTone::Info,
+            t!("dialog.rdpWindowsAuthentication"),
+        ));
+    } else {
+        rows = rows.child(div().pt_2().child(connection_editor_select(
+            ConnectionEditorRenderContext {
+                palette,
+                fields,
+                cx,
+            },
+            "connection-editor-rdp-certificate-policy",
+            t!("dialog.rdpCertificatePolicy"),
+            ConnectionEditorSelect::RdpCertificatePolicy,
+        )));
+    }
+    editor_section_group(
+        palette,
+        Some(t!("dialog.editorSections.security").into()),
+        None,
+        None,
+        rows,
+    )
 }
 
 fn rdp_network(
@@ -406,35 +392,108 @@ fn rdp_network(
     cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {
-        palette, fields, ..
+        palette,
+        fields,
+        narrow,
+        ..
     } = section;
+    editor_section_group(
+        palette,
+        Some(t!("panel.network").into()),
+        None,
+        None,
+        div()
+            .flex()
+            .when(!narrow, |this| this.flex_wrap())
+            .when(narrow, |this| this.flex_col())
+            .gap_3()
+            .child(div().min_w_0().flex_1().child(connection_editor_select(
+                ConnectionEditorRenderContext {
+                    palette,
+                    fields,
+                    cx,
+                },
+                "connection-editor-rdp-proxy",
+                t!("dialog.proxySelect"),
+                ConnectionEditorSelect::Proxy,
+            )))
+            .child(div().min_w_0().flex_1().child(connection_editor_select(
+                ConnectionEditorRenderContext {
+                    palette,
+                    fields,
+                    cx,
+                },
+                "connection-editor-rdp-jump",
+                t!("dialog.proxyJump"),
+                ConnectionEditorSelect::ProxyJump,
+            ))),
+    )
+}
+
+fn rdp_preset_bar(
+    palette: crate::theme::ThemePalette,
+    active: RdpDisplayPreset,
+    cx: &mut Context<ZzClawTermApp>,
+) -> impl IntoElement {
+    let items = [
+        (
+            "connection-rdp-preset-performance",
+            RdpDisplayPreset::Performance,
+            t!("dialog.rdpPreset.performance"),
+        ),
+        (
+            "connection-rdp-preset-balanced",
+            RdpDisplayPreset::Balanced,
+            t!("dialog.rdpPreset.balanced"),
+        ),
+        (
+            "connection-rdp-preset-high-quality",
+            RdpDisplayPreset::HighQuality,
+            t!("dialog.rdpPreset.highQuality"),
+        ),
+    ];
     div()
+        .debug_selector(|| "connection-editor-rdp-presets".to_string())
         .flex()
-        .flex_col()
-        .gap_3()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .child(connection_editor_select(
-            ConnectionEditorRenderContext {
-                palette,
-                fields,
-                cx,
-            },
-            "connection-editor-rdp-proxy",
-            t!("dialog.proxySelect"),
-            ConnectionEditorSelect::Proxy,
-        ))
-        .child(connection_editor_select(
-            ConnectionEditorRenderContext {
-                palette,
-                fields,
-                cx,
-            },
-            "connection-editor-rdp-jump",
-            t!("dialog.proxyJump"),
-            ConnectionEditorSelect::ProxyJump,
-        ))
+        .flex_wrap()
+        .items_center()
+        .gap_1()
+        .children(items.into_iter().map(|(id, preset, label)| {
+            let selected = active == preset;
+            div().debug_selector(move || id.to_string()).child(
+                ZzClawButton::new(id, label)
+                    .small()
+                    .compact()
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                    .variant(if selected {
+                        ZzClawButtonVariant::Secondary
+                    } else {
+                        ZzClawButtonVariant::Ghost
+                    })
+                    .selected(selected)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if this
+                            .connection_state
+                            .apply_editor_rdp_display_preset(preset)
+                        {
+                            cx.notify();
+                        }
+                    })),
+            )
+        }))
+        .when(active == RdpDisplayPreset::Custom, |this| {
+            this.child(
+                div()
+                    .debug_selector(|| "connection-rdp-preset-custom".to_string())
+                    .px_2()
+                    .py_0p5()
+                    .rounded(px(4.))
+                    .bg(rgba((palette.primary << 8) | 0x1a))
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                    .text_color(rgb(palette.primary))
+                    .child(t!("dialog.rdpPreset.custom")),
+            )
+        })
 }
 
 fn rdp_display(
@@ -447,142 +506,159 @@ fn rdp_display(
         fields,
         ..
     } = section;
-    div()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .child(connection_editor_select(
-            ConnectionEditorRenderContext {
-                palette,
-                fields,
-                cx,
-            },
-            "connection-editor-rdp-display-mode",
-            t!("dialog.rdpDisplayMode"),
-            ConnectionEditorSelect::RdpDisplayMode,
-        ))
-        .when(editor.rdp_display.mode == "fixed", |this| {
-            this.child(
+    let display = &editor.rdp_display;
+    let active_preset = RdpDisplayPreset::from_settings(display);
+    let display_and_rendering = editor_section_group(
+        palette,
+        Some(t!("dialog.rdpDisplayRendering").into()),
+        None,
+        None,
+        div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(connection_editor_select(
+                ConnectionEditorRenderContext {
+                    palette,
+                    fields,
+                    cx,
+                },
+                "connection-editor-rdp-display-mode",
+                t!("dialog.rdpDisplayMode"),
+                ConnectionEditorSelect::RdpDisplayMode,
+            ))
+            .when(display.mode == "fixed", |this| {
+                this.child(
+                    div()
+                        .flex()
+                        .when(section.narrow, |this| this.flex_col())
+                        .gap_3()
+                        .child(div().min_w_0().flex_1().child(editor_stepper_field(
+                            palette,
+                            t!("dialog.rdpWidth"),
+                            ConnectionEditorField::RdpDisplayWidth,
+                            fields,
+                            cx,
+                        )))
+                        .child(div().min_w_0().flex_1().child(editor_stepper_field(
+                            palette,
+                            t!("dialog.rdpHeight"),
+                            ConnectionEditorField::RdpDisplayHeight,
+                            fields,
+                            cx,
+                        ))),
+                )
+            })
+            .child(
                 div()
-                    .flex()
-                    .gap_3()
-                    .child(div().min_w_0().flex_1().child(editor_stepper_field(
+                    .pt_1()
+                    .border_t_1()
+                    .border_color(rgba(palette.divider_border_rgba()))
+                    .child(rdp_toggle(
                         palette,
-                        t!("dialog.rdpWidth"),
-                        ConnectionEditorField::RdpDisplayWidth,
-                        fields,
-                        cx,
-                    )))
-                    .child(div().min_w_0().flex_1().child(editor_stepper_field(
-                        palette,
-                        t!("dialog.rdpHeight"),
-                        ConnectionEditorField::RdpDisplayHeight,
-                        fields,
-                        cx,
-                    ))),
-            )
-        })
-        .when(!editor.uses_mstsc_rdp(), |this| {
-            this.child(rdp_switch_row(
-                palette,
-                "connection-rdp-graphics-pipeline",
-                t!("dialog.rdpGraphicsPipeline"),
-                Some(t!("dialog.rdpGraphicsPipelineDesc").into()),
-                editor.rdp_display.graphics_pipeline,
-                cx.listener(|this, _, _, cx| {
-                    this.toggle_connection_editor_flag(
+                        "connection-rdp-graphics-pipeline",
+                        t!("dialog.rdpGraphicsPipeline"),
+                        Some(t!("dialog.rdpGraphicsPipelineDesc").into()),
+                        display.graphics_pipeline,
                         ConnectionEditorToggle::RdpGraphicsPipeline,
                         cx,
-                    )
-                }),
-            ))
-        })
-        .child(rdp_switch_row(
+                    )),
+            ),
+    );
+
+    // The four legacy disable flags have the opposite polarity from the switches.
+    let visual_rows = editor_row_list(palette)
+        .child(rdp_toggle(
             palette,
             "connection-rdp-display-wallpaper",
             t!("dialog.rdpWallpaper"),
             None,
-            editor.rdp_display.display_wallpaper,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpDisplayWallpaper, cx)
-            }),
+            display.display_wallpaper,
+            ConnectionEditorToggle::RdpDisplayWallpaper,
+            cx,
         ))
-        .child(rdp_switch_row(
+        .child(rdp_toggle(
             palette,
             "connection-rdp-display-themes",
             t!("dialog.rdpThemes"),
             None,
-            editor.rdp_display.display_themes,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpDisplayThemes, cx)
-            }),
+            display.display_themes,
+            ConnectionEditorToggle::RdpDisplayThemes,
+            cx,
         ))
-        .child(rdp_switch_row(
+        .child(rdp_toggle(
             palette,
             "connection-rdp-font-smoothing",
             t!("dialog.rdpFontSmoothing"),
             None,
-            editor.rdp_display.enable_font_smoothing,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpFontSmoothing, cx)
-            }),
+            display.enable_font_smoothing,
+            ConnectionEditorToggle::RdpFontSmoothing,
+            cx,
         ))
-        .child(rdp_switch_row(
+        .child(rdp_toggle(
             palette,
             "connection-rdp-desktop-composition",
             t!("dialog.rdpDesktopComposition"),
             Some(t!("dialog.rdpDesktopCompositionDesc").into()),
-            editor.rdp_display.enable_desktop_composition,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(
-                    ConnectionEditorToggle::RdpDesktopComposition,
+            display.enable_desktop_composition,
+            ConnectionEditorToggle::RdpDesktopComposition,
+            cx,
+        ))
+        .child(
+            div()
+                .debug_selector(|| "connection-rdp-full-window-drag-row".to_string())
+                .child(rdp_toggle(
+                    palette,
+                    "connection-rdp-disable-full-window-drag",
+                    t!("dialog.rdpFullWindowDrag"),
+                    Some(t!("dialog.rdpFullWindowDragDesc").into()),
+                    !display.disable_full_window_drag,
+                    ConnectionEditorToggle::RdpFullWindowDrag,
                     cx,
-                )
-            }),
-        ))
-        .child(rdp_switch_row(
-            palette,
-            "connection-rdp-disable-full-window-drag",
-            t!("dialog.rdpDisableFullWindowDrag"),
-            Some(t!("dialog.rdpDisableFullWindowDragDesc").into()),
-            editor.rdp_display.disable_full_window_drag,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpFullWindowDrag, cx)
-            }),
-        ))
-        .child(rdp_switch_row(
+                )),
+        )
+        .child(rdp_toggle(
             palette,
             "connection-rdp-disable-menu-animations",
-            t!("dialog.rdpDisableMenuAnimations"),
+            t!("dialog.rdpMenuAnimations"),
             None,
-            editor.rdp_display.disable_menu_animations,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpMenuAnimations, cx)
-            }),
+            !display.disable_menu_animations,
+            ConnectionEditorToggle::RdpMenuAnimations,
+            cx,
         ))
-        .child(rdp_switch_row(
+        .child(rdp_toggle(
             palette,
             "connection-rdp-disable-cursor-shadow",
-            t!("dialog.rdpDisableCursorShadow"),
+            t!("dialog.rdpCursorShadow"),
             None,
-            editor.rdp_display.disable_cursor_shadow,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpCursorShadow, cx)
-            }),
+            !display.disable_cursor_shadow,
+            ConnectionEditorToggle::RdpCursorShadow,
+            cx,
         ))
-        .child(rdp_switch_row(
+        .child(rdp_toggle(
             palette,
             "connection-rdp-disable-cursor-blinking",
-            t!("dialog.rdpDisableCursorBlinking"),
+            t!("dialog.rdpCursorBlinking"),
             None,
-            editor.rdp_display.disable_cursor_blinking,
-            cx.listener(|this, _, _, cx| {
-                this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpCursorBlinking, cx)
-            }),
-        ))
+            !display.disable_cursor_blinking,
+            ConnectionEditorToggle::RdpCursorBlinking,
+            cx,
+        ));
+
+    let visual_effects = editor_section_group(
+        palette,
+        Some(t!("dialog.rdpVisualEffects").into()),
+        None,
+        Some(rdp_preset_bar(palette, active_preset, cx).into_any_element()),
+        visual_rows,
+    );
+
+    div()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .child(display_and_rendering)
+        .child(visual_effects)
 }
 
 fn rdp_session(
@@ -595,167 +671,159 @@ fn rdp_session(
         fields,
         ..
     } = section;
-    div()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .child(connection_editor_select(
-            ConnectionEditorRenderContext {
-                palette,
-                fields,
-                cx,
-            },
-            "connection-editor-rdp-backend",
-            t!("dialog.rdpBackend"),
-            ConnectionEditorSelect::RdpBackend,
-        ))
-        .when(!editor.uses_mstsc_rdp(), |this| {
-            this.child(
-                div()
-                    .text_xs()
-                    .text_color(rgb(palette.text_muted))
-                    .child(t!("dialog.rdpBackendDesc")),
-            )
-        })
-        .flex()
-        .flex_col()
-        .gap_3()
-        // Only macOS puts the Command key where the guest expects Control, so
-        // the switch is offered there alone.
-        .when(cfg!(target_os = "macos"), |this| {
-            this.child(rdp_switch_row(
-                palette,
-                "connection-rdp-swap-control-command",
-                t!("dialog.rdpSwapControlCommand"),
-                Some(t!("dialog.rdpSwapControlCommandDesc").into()),
-                editor.rdp_swap_control_command,
-                cx.listener(|this, _, _, cx| {
-                    this.toggle_connection_editor_flag(
-                        ConnectionEditorToggle::RdpSwapControlCommand,
-                        cx,
-                    )
-                }),
+    let resources = &editor.rdp_redirection;
+    let engine_and_reconnect = editor_section_group(
+        palette,
+        Some(t!("dialog.rdpEngineAndReconnect").into()),
+        None,
+        None,
+        div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(connection_editor_select(
+                ConnectionEditorRenderContext {
+                    palette,
+                    fields,
+                    cx,
+                },
+                "connection-editor-rdp-backend",
+                t!("dialog.rdpBackend"),
+                ConnectionEditorSelect::RdpBackend,
             ))
-        })
-        .when(!editor.uses_mstsc_rdp(), |this| {
-            this.child(rdp_switch_row(
-                palette,
-                "connection-rdp-auto-reconnect",
-                t!("dialog.rdpAutoReconnect"),
-                Some(t!("dialog.rdpAutoReconnectDesc").into()),
-                editor.rdp_reconnect.enabled,
-                cx.listener(|this, _, _, cx| {
-                    this.toggle_connection_editor_flag(ConnectionEditorToggle::RdpReconnect, cx)
-                }),
-            ))
-            .child(editor_stepper_field(
-                palette,
-                t!("dialog.rdpReconnectAttempts"),
-                ConnectionEditorField::RdpReconnectAttempts,
-                fields,
-                cx,
-            ))
-        })
-        .child(
-            div()
-                .rounded_md()
-                .border_1()
-                .border_color(rgb(palette.border))
-                .p_3()
-                .flex()
-                .flex_col()
-                .gap_3()
-                .child(
+            .when(!editor.uses_mstsc_rdp(), |this| {
+                this.child(
                     div()
                         .text_xs()
-                        .font_weight(FontWeight(600.))
-                        .text_color(rgb(palette.text))
-                        .child(t!("dialog.rdpLocalResources")),
+                        .text_color(rgb(palette.text_muted))
+                        .child(t!("dialog.rdpBackendDesc")),
                 )
-                .child(rdp_switch_row(
-                    palette,
-                    "connection-rdp-redirect-clipboard",
-                    t!("dialog.rdpRedirectClipboard"),
-                    None,
-                    editor.rdp_redirection.clipboard,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::RdpRedirectClipboard,
+            })
+            // Only macOS puts the Command key where the guest expects Control, so
+            // the switch is offered there alone.
+            .when(cfg!(target_os = "macos"), |this| {
+                this.child(
+                    div()
+                        .pt_1()
+                        .border_t_1()
+                        .border_color(rgba(palette.divider_border_rgba()))
+                        .child(rdp_toggle(
+                            palette,
+                            "connection-rdp-swap-control-command",
+                            t!("dialog.rdpSwapControlCommand"),
+                            Some(t!("dialog.rdpSwapControlCommandDesc").into()),
+                            editor.rdp_swap_control_command,
+                            ConnectionEditorToggle::RdpSwapControlCommand,
                             cx,
-                        )
-                    }),
-                ))
-                .child(rdp_switch_row(
-                    palette,
-                    "connection-rdp-redirect-drives",
-                    t!("dialog.rdpRedirectDrives"),
-                    editor
-                        .uses_mstsc_rdp()
-                        .then(|| t!("dialog.rdpDrivesAllActiveX").into()),
-                    editor.rdp_redirection.drives,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::RdpRedirectDrives,
-                            cx,
-                        )
-                    }),
-                ))
-                .when_some(
-                    rdp_drive_picker(palette, editor, fields, cx),
-                    |this, picker| this.child(picker),
+                        )),
                 )
-                .child(rdp_switch_row(
-                    palette,
-                    "connection-rdp-redirect-printers",
-                    t!("dialog.rdpRedirectPrinters"),
-                    None,
-                    editor.rdp_redirection.printers,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::RdpRedirectPrinters,
+            })
+            .when(!editor.uses_mstsc_rdp(), |this| {
+                this.child(
+                    div()
+                        .pt_1()
+                        .border_t_1()
+                        .border_color(rgba(palette.divider_border_rgba()))
+                        .flex()
+                        .flex_col()
+                        .gap_2()
+                        .child(rdp_toggle(
+                            palette,
+                            "connection-rdp-auto-reconnect",
+                            t!("dialog.rdpAutoReconnect"),
+                            None,
+                            editor.rdp_reconnect.enabled,
+                            ConnectionEditorToggle::RdpReconnect,
                             cx,
-                        )
-                    }),
-                ))
-                .child(rdp_switch_row(
-                    palette,
-                    "connection-rdp-redirect-ports",
-                    t!("dialog.rdpRedirectPorts"),
-                    None,
-                    editor.rdp_redirection.ports,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::RdpRedirectPorts,
+                        ))
+                        .child(editor_stepper_field(
+                            palette,
+                            t!("dialog.rdpReconnectAttempts"),
+                            ConnectionEditorField::RdpReconnectAttempts,
+                            fields,
                             cx,
-                        )
-                    }),
-                ))
-                .child(rdp_switch_row(
-                    palette,
-                    "connection-rdp-redirect-smartcards",
-                    t!("dialog.rdpRedirectSmartcards"),
-                    None,
-                    editor.rdp_redirection.smartcards,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::RdpRedirectSmartcards,
-                            cx,
-                        )
-                    }),
-                ))
-                .child(rdp_switch_row(
-                    palette,
-                    "connection-rdp-redirect-microphone",
-                    t!("dialog.rdpRedirectMicrophone"),
-                    None,
-                    editor.rdp_redirection.microphone,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::RdpRedirectMicrophone,
-                            cx,
-                        )
-                    }),
-                ))
+                        )),
+                )
+            }),
+    );
+
+    let drive_row = div()
+        .flex()
+        .flex_col()
+        .child(rdp_toggle(
+            palette,
+            "connection-rdp-redirect-drives",
+            t!("dialog.rdpRedirectDrives"),
+            editor
+                .uses_mstsc_rdp()
+                .then(|| t!("dialog.rdpDrivesAllActiveX").into()),
+            resources.drives,
+            ConnectionEditorToggle::RdpRedirectDrives,
+            cx,
+        ))
+        .when_some(
+            rdp_drive_picker(palette, editor, fields, cx),
+            |this, picker| this.child(picker),
+        );
+
+    let resource_rows = editor_row_list(palette)
+        .child(rdp_toggle(
+            palette,
+            "connection-rdp-redirect-clipboard",
+            t!("dialog.rdpRedirectClipboard"),
+            None,
+            resources.clipboard,
+            ConnectionEditorToggle::RdpRedirectClipboard,
+            cx,
+        ))
+        .child(drive_row)
+        .child(rdp_toggle(
+            palette,
+            "connection-rdp-redirect-printers",
+            t!("dialog.rdpRedirectPrinters"),
+            None,
+            resources.printers,
+            ConnectionEditorToggle::RdpRedirectPrinters,
+            cx,
+        ))
+        .child(rdp_toggle(
+            palette,
+            "connection-rdp-redirect-ports",
+            t!("dialog.rdpRedirectPorts"),
+            None,
+            resources.ports,
+            ConnectionEditorToggle::RdpRedirectPorts,
+            cx,
+        ))
+        .child(rdp_toggle(
+            palette,
+            "connection-rdp-redirect-smartcards",
+            t!("dialog.rdpRedirectSmartcards"),
+            None,
+            resources.smartcards,
+            ConnectionEditorToggle::RdpRedirectSmartcards,
+            cx,
+        ))
+        .child(rdp_toggle(
+            palette,
+            "connection-rdp-redirect-microphone",
+            t!("dialog.rdpRedirectMicrophone"),
+            None,
+            resources.microphone,
+            ConnectionEditorToggle::RdpRedirectMicrophone,
+            cx,
+        ));
+
+    let local_resources = editor_section_group(
+        palette,
+        Some(t!("dialog.rdpLocalResources").into()),
+        None,
+        None,
+        div().flex().flex_col().gap_3().child(resource_rows).child(
+            div()
+                .pt_2()
+                .border_t_1()
+                .border_color(rgba(palette.divider_border_rgba()))
                 .child(connection_editor_select(
                     ConnectionEditorRenderContext {
                         palette,
@@ -766,5 +834,13 @@ fn rdp_session(
                     t!("dialog.rdpAudio"),
                     ConnectionEditorSelect::RdpAudio,
                 )),
-        )
+        ),
+    );
+
+    div()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .child(engine_and_reconnect)
+        .child(local_resources)
 }

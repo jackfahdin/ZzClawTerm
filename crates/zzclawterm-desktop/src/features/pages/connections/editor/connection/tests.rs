@@ -218,6 +218,83 @@ fn telnet_network_page_and_select_focus_work_in_raw_tcp_mode(cx: &mut TestAppCon
 }
 
 #[gpui::test]
+fn rdp_presets_change_effects_only_and_manual_edits_show_custom(cx: &mut TestAppContext) {
+    use crate::models::ConnectionEditorSection;
+    use zzclawterm_core::models::connection::RdpDisplayPreset;
+    let test_dir = TestConfigDir::new("zzclawterm-rdp-display-presets");
+    let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            let mut draft = editor(None, None);
+            draft.kind = ConnectionKindTab::Rdp;
+            draft.rdp_display.graphics_pipeline = true;
+            app.connection_state.begin_editor(draft);
+            app.connection_state.build_editor_fields(cx);
+            app.set_connection_editor_section(ConnectionEditorSection::Display, cx);
+            let generation = app.connection_state.begin_editor_save().unwrap();
+            assert!(
+                !app.connection_state
+                    .apply_editor_rdp_display_preset(RdpDisplayPreset::HighQuality)
+            );
+            assert!(app.connection_state.finish_editor_save_request(generation));
+        });
+    });
+    draw_editor(&app, vcx);
+    for (selector, expected) in [
+        (
+            "connection-rdp-preset-performance",
+            RdpDisplayPreset::Performance,
+        ),
+        ("connection-rdp-preset-balanced", RdpDisplayPreset::Balanced),
+        (
+            "connection-rdp-preset-high-quality",
+            RdpDisplayPreset::HighQuality,
+        ),
+    ] {
+        let bounds = vcx.debug_bounds(selector).unwrap();
+        vcx.simulate_click(bounds.center(), Modifiers::default());
+        draw_editor(&app, vcx);
+        let display = app.read_with(vcx, |app, _| {
+            app.connection_state
+                .active_editor_draft()
+                .unwrap()
+                .rdp_display
+        });
+        assert_eq!(RdpDisplayPreset::from_settings(&display), expected);
+        assert!(display.graphics_pipeline);
+        assert_eq!(
+            display.display_wallpaper,
+            expected != RdpDisplayPreset::Performance
+        );
+        assert_eq!(
+            display.disable_full_window_drag,
+            expected != RdpDisplayPreset::HighQuality
+        );
+        assert!(!display.disable_cursor_blinking);
+    }
+    app.read_with(vcx, |app, _| app.connection_state.editor_scroll())
+        .set_offset(point(px(0.), px(-200.)));
+    draw_editor(&app, vcx);
+    let row = vcx
+        .debug_bounds("connection-rdp-full-window-drag-row")
+        .unwrap();
+    vcx.simulate_click(
+        point(row.right() - px(16.), row.top() + px(18.)),
+        Modifiers::default(),
+    );
+    draw_editor(&app, vcx);
+    let display = app.read_with(vcx, |app, _| {
+        app.connection_state
+            .active_editor_draft()
+            .unwrap()
+            .rdp_display
+    });
+    assert!(display.disable_full_window_drag);
+    assert!(display.enable_desktop_composition);
+    assert!(vcx.debug_bounds("connection-rdp-preset-custom").is_some());
+}
+
+#[gpui::test]
 fn mstsc_editor_hides_unused_controls_and_restores_them_when_switching_back(
     cx: &mut TestAppContext,
 ) {
