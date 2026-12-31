@@ -1,8 +1,7 @@
 use std::time::Instant;
 
 use gpui::{Context, KeyDownEvent, Keystroke, Modifiers};
-use zzclawterm_core::quick_command_script::{plan_literal_quick_command, plan_quick_command};
-use zzclawterm_core::terminal_macro::trigger::{TriggerAction, TriggerKey};
+use zzclawterm_core::terminal_macro::trigger::{TriggerAction, TriggerKey, encode_trigger_text};
 use zzclawterm_ui::notification::ZzClawNotificationKind;
 
 use crate::features::ZzClawTermApp;
@@ -158,14 +157,7 @@ impl ZzClawTermApp {
                 text,
                 append_enter,
                 interpret_escapes,
-            } => {
-                let chunks = if *interpret_escapes {
-                    plan_quick_command(text, *append_enter)
-                } else {
-                    plan_literal_quick_command(text, *append_enter)
-                };
-                Some(chunks.into_iter().flat_map(|chunk| chunk.bytes).collect())
-            }
+            } => Some(encode_trigger_text(text, *append_enter, *interpret_escapes)),
             TriggerAction::SendKey { key } => match key {
                 TriggerKey::Space => Some(b" ".to_vec()),
                 other => self.terminal_key_bytes_for_event_for_session(

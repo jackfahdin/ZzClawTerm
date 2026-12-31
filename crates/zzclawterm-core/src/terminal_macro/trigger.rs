@@ -1,10 +1,14 @@
 //! Version 3 terminal automation documents for passive output triggers.
 
 use std::collections::BTreeSet;
+use std::time::Duration;
 
 use regex_syntax::ast::ErrorKind;
 use serde::{Deserialize, Serialize};
 
+use crate::send_command::{
+    SendCommandLineEnding, SendCommandMode, SendCommandPlan, TextInterpretation,
+};
 use crate::terminal_macro::{MAX_WAIT_MS, MacroError, TerminalMacro};
 
 pub const TRIGGER_DOCUMENT_VERSION: u32 = 3;
@@ -116,6 +120,29 @@ pub enum TriggerAction {
     SendKey {
         key: TriggerKey,
     },
+}
+
+/// Unlike quick commands, a trigger authorizes exactly one write. Unknown
+/// escapes, including the script pause marker in paths like `C:\projects`, stay literal.
+pub fn encode_trigger_text(text: &str, append_enter: bool, interpret_escapes: bool) -> Vec<u8> {
+    let mut bytes = if interpret_escapes {
+        SendCommandPlan::text(
+            text,
+            SendCommandMode::Packet,
+            SendCommandLineEnding::Cr,
+            TextInterpretation::EscapedControls,
+            Duration::ZERO,
+        )
+        .next()
+        .map(|chunk| chunk.bytes)
+        .unwrap_or_default()
+    } else {
+        text.as_bytes().to_vec()
+    };
+    if append_enter && !matches!(bytes.last(), Some(b'\r' | b'\n')) {
+        bytes.push(b'\r');
+    }
+    bytes
 }
 
 impl std::fmt::Debug for TriggerAction {
@@ -393,9 +420,20 @@ impl TerminalMacro {
 mod tests {
     use crate::terminal_macro::trigger::{
         TriggerAction, TriggerDocument, TriggerKey, TriggerMatchMode, TriggerScope,
-        TriggerValidationError,
+        TriggerValidationError, encode_trigger_text,
     };
     use crate::terminal_macro::{MacroError, TerminalMacro};
+
+    #[test]
+    fn trigger_text_interprets_controls_without_consuming_script_pauses_or_adding_extra_returns() {
+        assert_eq!(
+            encode_trigger_text(r"C:\projects\t\\\p\d\n", true, true),
+            b"C:\\projects\t\\\\p\\d\n"
+        );
+        assert_eq!(encode_trigger_text(r"\r", true, false), b"\\r\r");
+        assert_eq!(encode_trigger_text("a\r\nb", true, true), b"a\rb\r");
+        assert_eq!(encode_trigger_text("", true, true), b"\r");
+    }
 
     #[test]
     fn trigger_documents_round_trip_and_reject_macro_or_script_decoding() {

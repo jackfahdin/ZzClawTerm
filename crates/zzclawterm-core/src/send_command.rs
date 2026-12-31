@@ -43,6 +43,8 @@ pub enum TextInterpretation {
     Script,
     /// The send panel groups escaped controls by editor line.
     EscapedLines,
+    /// A single input write can encode controls but cannot schedule script pauses.
+    EscapedControls,
     Literal,
 }
 
@@ -182,7 +184,9 @@ impl SendCommandPlan {
             interpretation == TextInterpretation::EscapedLines && mode == SendCommandMode::Line;
         let parse_escapes = matches!(
             interpretation,
-            TextInterpretation::Script | TextInterpretation::EscapedLines
+            TextInterpretation::Script
+                | TextInterpretation::EscapedLines
+                | TextInterpretation::EscapedControls
         );
         let mut bytes = Vec::with_capacity(text.len());
         let mut lines = Vec::new();
@@ -198,7 +202,7 @@ impl SendCommandPlan {
                     continue;
                 }
                 match chars.next() {
-                    Some('p') => {
+                    Some('p') if interpretation != TextInterpretation::EscapedControls => {
                         if let Some((offset, delay)) = pauses
                             .last_mut()
                             .filter(|(offset, _)| *offset == bytes.len())
