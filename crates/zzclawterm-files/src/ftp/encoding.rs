@@ -1,5 +1,7 @@
+use std::borrow::Cow;
 use std::io;
 
+use crate::ftp::config::FtpFilenameEncodingMode;
 use suppaftp::Encoding as SuppaEncoding;
 use zzclawterm_core::character_encoding::CharacterEncoding;
 
@@ -21,6 +23,82 @@ impl SuppaEncoding for FtpEncoding {
             )
         })
     }
+}
+
+// Windows-1252 accepts almost any input. Keep it when configured, but never
+// use it to infer a different codec from unrecognized multibyte names.
+const LISTING_FALLBACKS: [CharacterEncoding; 6] = [
+    CharacterEncoding::Utf8,
+    CharacterEncoding::Gbk,
+    CharacterEncoding::Gb18030,
+    CharacterEncoding::Big5,
+    CharacterEncoding::ShiftJis,
+    CharacterEncoding::EucKr,
+];
+
+fn decode_strict(bytes: &[u8], encoding: CharacterEncoding) -> Option<Cow<'_, str>> {
+    encoding
+        .codec()
+        .decode_without_bom_handling_and_without_replacement(bytes)
+}
+
+fn fallback(bytes: &[u8], current: CharacterEncoding) -> Option<(Cow<'_, str>, CharacterEncoding)> {
+    LISTING_FALLBACKS
+        .into_iter()
+        .filter(|candidate| *candidate != current)
+        .find_map(|candidate| {
+            let text = decode_strict(bytes, candidate)?;
+            // A decoder may accept a wider range than the matching encoder.
+            // Commands must be able to send the same pathname bytes back.
+            let round_trips = candidate.encode_cow(&text).ok()?.as_ref() == bytes;
+            round_trips.then_some((text, candidate))
+        })
+}
+
+/// Prefer the negotiated codec for ambiguous listings. Only auto mode can
+/// override it or recover the readable lines of a partially corrupt listing.
+pub(super) fn decode_listing(
+    bytes: &[u8],
+    current: CharacterEncoding,
+    mode: FtpFilenameEncodingMode,
+) -> Option<(Cow<'_, str>, CharacterEncoding)> {
+    let bytes = if current == CharacterEncoding::Utf8 || mode == FtpFilenameEncodingMode::Auto {
+        bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes)
+    } else {
+        bytes
+    };
+    if let Some(text) = decode_strict(bytes, current) {
+        return Some((text, current));
+    }
+    if mode != FtpFilenameEncodingMode::Auto {
+        return None;
+    }
+    if let Some(listing) = fallback(bytes, current) {
+        return Some(listing);
+    }
+
+    let mut recovered = String::new();
+    let mut detected = None;
+    for line in bytes.split(|byte| *byte == b'\n') {
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        if line.is_empty() {
+            continue;
+        }
+        let preferred = detected.unwrap_or(current);
+        let Some((text, codec)) = decode_strict(line, preferred)
+            .map(|text| (text, preferred))
+            .or_else(|| fallback(line, preferred))
+        else {
+            continue;
+        };
+        // A leading ASCII entry gives no evidence about later filenames.
+        if !line.is_ascii() {
+            detected.get_or_insert(codec);
+        }
+        recovered.push_str(&text);
+        recovered.push('\n');
+    }
+    (!recovered.is_empty()).then(|| (Cow::Owned(recovered), detected.unwrap_or(current)))
 }
 
 /// Returns the host's native filename encoding.
@@ -106,8 +184,10 @@ pub fn encoding_from_locale(locale: &str) -> Option<CharacterEncoding> {
 #[cfg(test)]
 mod tests {
     use super::{
-        FtpEncoding, encoding_for_windows_code_page, encoding_from_locale, system_filename_encoding,
+        FtpEncoding, decode_listing, encoding_for_windows_code_page, encoding_from_locale,
+        system_filename_encoding,
     };
+    use crate::ftp::config::FtpFilenameEncodingMode;
     use suppaftp::Encoding as SuppaEncoding;
     use zzclawterm_core::character_encoding::CharacterEncoding;
 
@@ -178,5 +258,49 @@ mod tests {
     #[test]
     fn system_encoding_is_always_supported() {
         assert!(CharacterEncoding::ALL.contains(&system_filename_encoding()));
+    }
+
+    #[test]
+    fn auto_listing_uses_the_first_valid_encoding_in_both_directions() {
+        let auto = FtpFilenameEncodingMode::Auto;
+        let gbk = CharacterEncoding::Gbk.encode("文档.txt").unwrap();
+        let (text, encoding) = decode_listing(&gbk, CharacterEncoding::Utf8, auto).unwrap();
+        assert_eq!(text, "文档.txt");
+        assert_eq!(encoding, CharacterEncoding::Gbk);
+        let utf8 = "新建文件夹".as_bytes();
+        let (text, encoding) = decode_listing(utf8, CharacterEncoding::Gbk, auto).unwrap();
+        assert_eq!(text, "新建文件夹");
+        assert_eq!(encoding, CharacterEncoding::Utf8);
+        // An ambiguous sequence still belongs to the configured code page.
+        let (_, encoding) = decode_listing("é".as_bytes(), CharacterEncoding::Gbk, auto).unwrap();
+        assert_eq!(encoding, CharacterEncoding::Gbk);
+        let (_, encoding) = decode_listing(b"", CharacterEncoding::Utf8, auto).unwrap();
+        assert_eq!(encoding, CharacterEncoding::Utf8);
+    }
+
+    #[test]
+    fn recovery_skips_bad_names_and_uses_non_ascii_evidence_for_commands() {
+        let auto = FtpFilenameEncodingMode::Auto;
+        let mut bytes = b"type=dir; sub\r\ntype=file; \xff\xff\xff\r\n".to_vec();
+        bytes.extend_from_slice(
+            &CharacterEncoding::Gbk
+                .encode("type=file; 文档.txt\r\n")
+                .unwrap(),
+        );
+        let (text, encoding) = decode_listing(&bytes, CharacterEncoding::Utf8, auto).unwrap();
+        assert_eq!(
+            text.lines().collect::<Vec<_>>(),
+            ["type=dir; sub", "type=file; 文档.txt"]
+        );
+        assert_eq!(encoding, CharacterEncoding::Gbk);
+        assert!(decode_listing(b"\xff\xff\xff\r\n", CharacterEncoding::Utf8, auto).is_none());
+        assert!(
+            decode_listing(
+                &bytes,
+                CharacterEncoding::Utf8,
+                FtpFilenameEncodingMode::Utf8
+            )
+            .is_none()
+        );
     }
 }

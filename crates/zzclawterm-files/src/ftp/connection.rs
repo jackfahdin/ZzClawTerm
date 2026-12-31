@@ -39,7 +39,45 @@ impl<'a> Lease<'a> {
             move || task.is_cancelled() || deadline.is_some_and(|at| Instant::now() >= at),
             move || paused.is_paused(),
         )?;
-        Ok(Self { watch, connection })
+        let encoding = connection.pool.encoding();
+        let mut lease = Self { watch, connection };
+        lease.sync_encoding(encoding)?;
+        Ok(lease)
+    }
+
+    pub(super) fn encoding(&self) -> CharacterEncoding {
+        self.connection.encoding
+    }
+
+    pub(super) fn adopt_encoding(&mut self, encoding: CharacterEncoding) -> Result<(), FtpError> {
+        if self.encoding() != encoding {
+            self.connection.pool.set_encoding(encoding);
+            self.sync_encoding(encoding)?;
+        }
+        Ok(())
+    }
+
+    // A fresh connection negotiates its own FEAT, and idle transfer streams
+    // may still use the previous guess. Update each stream once per change.
+    fn sync_encoding(&mut self, encoding: CharacterEncoding) -> Result<(), FtpError> {
+        if self.encoding() == encoding {
+            return Ok(());
+        }
+        let utf8 = if encoding == CharacterEncoding::Utf8 {
+            "ON"
+        } else {
+            "OFF"
+        };
+        self.command(|stream| {
+            stream.set_encoding(FtpEncoding(encoding));
+            match stream.opts("UTF8", Some(utf8)) {
+                // Legacy servers may reject OPTS even when the codec works.
+                Ok(_) | Err(suppaftp::FtpError::UnexpectedResponse(_)) => Ok(()),
+                Err(error) => Err(error),
+            }
+        })?;
+        self.connection.encoding = encoding;
+        Ok(())
     }
 
     pub(super) fn invalidate(&self) {
@@ -232,12 +270,12 @@ impl FtpFileService {
         Ok(Self {
             pool: Arc::new(Pool::new(Connection {
                 stream,
+                encoding,
                 io,
                 secure: config.security_mode != FtpSecurityMode::None,
                 last_used: Instant::now(),
             })),
             config,
-            encoding,
             home,
             peer,
             username: login.username().to_owned(),

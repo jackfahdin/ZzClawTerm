@@ -9,9 +9,10 @@ use sha2::{Digest, Sha256};
 use suppaftp::Status;
 use zzclawterm_core::character_encoding::CharacterEncoding;
 
-use crate::ftp::config::{FtpConfig, FtpLogin};
+use crate::file_browser::completion::CompletionLimits;
+use crate::ftp::config::{FtpConfig, FtpFilenameEncodingMode, FtpLogin};
 use crate::ftp::connection::Lease;
-use crate::ftp::encoding::system_filename_encoding;
+use crate::ftp::encoding::{decode_listing, system_filename_encoding};
 use crate::ftp::error::FtpError;
 use crate::ftp::list::{
     FtpEntry, FtpEntryKind, entries_from_lines, entry_from_mlst_line, parent_and_name,
@@ -44,7 +45,6 @@ pub struct FtpWriteOutcome {
 /// Blocking FTP adapter. No plaintext credentials are retained for reconnects.
 pub struct FtpFileService {
     pub(super) config: FtpConfig,
-    pub(super) encoding: CharacterEncoding,
     pub(super) home: String,
     pub(super) peer: SocketAddr,
     pub(super) username: String,
@@ -55,7 +55,7 @@ pub struct FtpFileService {
 impl fmt::Debug for FtpFileService {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("FtpFileService")
-            .field("encoding", &self.encoding)
+            .field("encoding", &self.encoding())
             .field("available", &self.is_available())
             .finish_non_exhaustive()
     }
@@ -86,7 +86,7 @@ impl FtpFileService {
         Self::connect_inner(config, login, system_filename_encoding(), cancelled)
     }
     pub fn encoding(&self) -> CharacterEncoding {
-        self.encoding
+        self.pool.encoding()
     }
     pub fn home_dir(&self) -> &str {
         &self.home
@@ -199,13 +199,36 @@ impl FtpFileService {
         let path = if path.is_empty() { &self.home } else { path };
         validate_path(path)?;
         let mut lease = self.lock_stream(control)?;
-        let listing = list(&mut lease, path, self.encoding, true);
-        match listing {
-            Ok(entries) => Ok(entries),
-            Err(FtpError::Protocol(_)) => list(&mut lease, path, self.encoding, false),
-            Err(error) => Err(error),
+        let (entries, _) = self.list(&mut lease, path, None)?;
+        Ok(entries)
+    }
+    fn list(
+        &self,
+        lease: &mut Lease<'_>,
+        path: &str,
+        limits: Option<CompletionLimits>,
+    ) -> Result<(Vec<FtpEntry>, bool), FtpError> {
+        let mut attempt = |machine| {
+            let (bytes, complete) = receive_listing(lease, path, machine, limits)?;
+            if limits.is_none() && bytes.split_inclusive(|b| *b == b'\n').count() > 65_536 {
+                return Err(FtpError::LimitExceeded);
+            }
+            let (entries, detected) = parse_listing(
+                &bytes,
+                path,
+                machine,
+                lease.encoding(),
+                self.config.filename_encoding_mode,
+            )?;
+            lease.adopt_encoding(detected)?;
+            Ok((entries, complete))
+        };
+        match attempt(true) {
+            Err(FtpError::Protocol(_)) => attempt(false),
+            result => result,
         }
     }
+
     pub fn list_dir(&self, path: &str) -> Result<Vec<FtpEntry>, FtpError> {
         self.list_dir_with_control(path, &SftpTransferControl::new())
     }
@@ -226,19 +249,14 @@ impl FtpFileService {
     pub(crate) fn list_completion_directory(
         &self,
         path: &crate::sftp::RemoteFilePath,
-        limits: crate::file_browser::completion::CompletionLimits,
+        limits: CompletionLimits,
         control: &SftpTransferControl,
         deadline: std::time::Instant,
     ) -> anyhow::Result<crate::file_browser::completion::CompletionListing> {
         use crate::file_browser::completion::CompletionListing;
         validate_path(&path.display_path)?;
         let mut lease = self.lock_stream_until(control, Some(deadline))?;
-        let mut result =
-            completion_list(&mut lease, &path.display_path, self.encoding, true, limits);
-        if matches!(result, Err(FtpError::Protocol(_))) {
-            result = completion_list(&mut lease, &path.display_path, self.encoding, false, limits);
-        }
-        let (entries, complete) = result?;
+        let (entries, complete) = self.list(&mut lease, &path.display_path, Some(limits))?;
         Ok(CompletionListing {
             entries: entries
                 .iter()
@@ -885,12 +903,14 @@ pub(crate) fn normalized_path(home: &str, path: &str) -> Result<String, FtpError
     }
     Ok(format!("/{}", parts.join("/")))
 }
-fn list(
+// Completion stops at its byte or entry budget. Normal directory navigation
+// instead rejects an oversized listing so a partial result cannot be cached.
+fn receive_listing(
     lease: &mut Lease<'_>,
     path: &str,
-    encoding: CharacterEncoding,
     machine: bool,
-) -> Result<Vec<FtpEntry>, FtpError> {
+    limits: Option<CompletionLimits>,
+) -> Result<(Vec<u8>, bool), FtpError> {
     let verb = if machine { "MLSD" } else { "LIST" };
     let (_, mut data) = lease.command(|stream| {
         stream.custom_data_command(
@@ -900,62 +920,6 @@ fn list(
     })?;
     let mut bytes = Vec::new();
     let mut chunk = [0; CHUNK_BYTES];
-    let result = (|| {
-        loop {
-            lease.watch.check()?;
-            let read = data.read(&mut chunk).map_err(io_error)?;
-            if read == 0 {
-                break;
-            }
-            if bytes.len().saturating_add(read) > MAX_LIST_BYTES {
-                return Err(FtpError::LimitExceeded);
-            }
-            bytes.extend_from_slice(&chunk[..read]);
-            lease.watch.progress();
-        }
-        let (text, _, invalid) = encoding.codec().decode(&bytes);
-        if invalid {
-            return Err(FtpError::UnsupportedEncoding);
-        }
-        let lines: Vec<String> = text.lines().map(str::to_owned).collect();
-        if lines.len() > 65_536 {
-            return Err(FtpError::LimitExceeded);
-        }
-        let entries = entries_from_lines(&lines, path, machine);
-        for entry in &entries {
-            if !crate::file_browser::valid_file_browser_child_name(
-                crate::file_browser::FileBrowserBackendKind::Remote,
-                &entry.name,
-            ) {
-                return Err(FtpError::InvalidPath);
-            }
-        }
-        if machine && !lines.is_empty() && entries.is_empty() {
-            return Err(FtpError::Protocol("unsupported listing".into()));
-        }
-        Ok(entries)
-    })();
-    lease.complete(data, result)
-}
-
-// Unlike full listings, completion stops receiving at its budget. ABOR plus the
-// existing NOOP fence consumes completion replies before the lease is reused.
-fn completion_list(
-    lease: &mut Lease<'_>,
-    path: &str,
-    encoding: CharacterEncoding,
-    machine: bool,
-    limits: crate::file_browser::completion::CompletionLimits,
-) -> Result<(Vec<FtpEntry>, bool), FtpError> {
-    let verb = if machine { "MLSD" } else { "LIST" };
-    let (_, mut data) = lease.command(|stream| {
-        stream.custom_data_command(
-            format!("{verb} {path}"),
-            &[Status::AboutToSend, Status::AlreadyOpen],
-        )
-    })?;
-    let mut bytes = Vec::new();
-    let mut chunk = [0u8; CHUNK_BYTES];
     let mut complete = true;
     let result = (|| {
         let mut lines = 0usize;
@@ -966,33 +930,46 @@ fn completion_list(
                 break;
             }
             lease.watch.progress();
-            for byte in &chunk[..read] {
-                if bytes.len() >= limits.name_bytes || lines >= limits.entries {
-                    complete = false;
+            if let Some(limits) = limits {
+                for byte in &chunk[..read] {
+                    if bytes.len() >= limits.name_bytes || lines >= limits.entries {
+                        complete = false;
+                        return Err(FtpError::LimitExceeded);
+                    }
+                    bytes.push(*byte);
+                    if *byte == b'\n' {
+                        lines += 1;
+                    }
+                }
+            } else {
+                if bytes.len().saturating_add(read) > MAX_LIST_BYTES {
                     return Err(FtpError::LimitExceeded);
                 }
-                bytes.push(*byte);
-                if *byte == b'\n' {
-                    lines += 1;
-                }
+                bytes.extend_from_slice(&chunk[..read]);
             }
         }
         Ok(())
     })();
-    let finished = lease.complete(data, result);
-    if complete {
-        finished?;
-    } else {
-        if !matches!(finished, Err(FtpError::LimitExceeded)) {
-            finished?;
+    // Consume the final reply (or ABOR fence) before changing UTF8 options.
+    match lease.complete(data, result) {
+        Err(FtpError::LimitExceeded) if !complete => {
+            // A split multibyte name must not influence encoding detection.
+            bytes.truncate(bytes.iter().rposition(|b| *b == b'\n').map_or(0, |i| i + 1));
         }
-        // A truncated line is not a directory entry, especially in multibyte encodings.
-        bytes.truncate(bytes.iter().rposition(|b| *b == b'\n').map_or(0, |i| i + 1));
+        result => result?,
     }
-    let (text, _, invalid) = encoding.codec().decode(&bytes);
-    if invalid {
-        return Err(FtpError::UnsupportedEncoding);
-    }
+    Ok((bytes, complete))
+}
+
+fn parse_listing(
+    bytes: &[u8],
+    path: &str,
+    machine: bool,
+    encoding: CharacterEncoding,
+    mode: FtpFilenameEncodingMode,
+) -> Result<(Vec<FtpEntry>, CharacterEncoding), FtpError> {
+    let (text, detected) =
+        decode_listing(bytes, encoding, mode).ok_or(FtpError::UnsupportedEncoding)?;
     let lines: Vec<_> = text.lines().map(str::to_owned).collect();
     let entries = entries_from_lines(&lines, path, machine);
     if machine && !lines.is_empty() && entries.is_empty() {
@@ -1006,7 +983,7 @@ fn completion_list(
             return Err(FtpError::InvalidPath);
         }
     }
-    Ok((entries, complete))
+    Ok((entries, detected))
 }
 
 fn restart_error(error: FtpError, offset: u64) -> FtpError {

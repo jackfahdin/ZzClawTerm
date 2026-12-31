@@ -91,11 +91,14 @@ fn serve(
     let mut reader = BufReader::new(reader_stream);
     let mut data_listener: Option<TcpListener> = None;
     loop {
-        let mut line = String::new();
-        match reader.read_line(&mut line) {
+        let mut line = Vec::new();
+        match reader.read_until(b'\n', &mut line) {
             Ok(0) | Err(_) => return,
             Ok(_) => {}
         }
+        // Interpret commands with the server's actual code page to catch
+        // clients that only correct listing display but still send UTF-8.
+        let (line, _, _) = data_encoding.codec().decode(&line);
         let command = line.trim_end_matches(['\r', '\n']).to_string();
         commands
             .lock()
@@ -189,6 +192,9 @@ fn serve(
             }
             "RETR" => {
                 send_listing_bytes(&mut control, &mut data_listener, b"test");
+            }
+            "REST" if upper == "REST 0" => {
+                let _ = control.write_all(b"350 restart accepted\r\n");
             }
             "STOR" => {
                 receive_data(&mut control, &mut data_listener);
@@ -419,6 +425,125 @@ fn custom_windows_1252_decodes_western_names() {
     assert_eq!(service.encoding(), CharacterEncoding::Windows1252);
     let entries = service.list_dir("/").expect("list root");
     assert!(entries.iter().any(|entry| entry.name == "café.txt"));
+}
+
+#[test]
+fn auto_corrects_misleading_feat_for_navigation_and_a_separate_transfer_connection() {
+    use crate::ftp::pool::ConnectionFactory;
+
+    let server = FakeServer::start(
+        true,
+        true,
+        FakeLogin::PasswordRequired,
+        CharacterEncoding::Gbk,
+    );
+    let transfers = FakeServer::start(
+        true,
+        true,
+        FakeLogin::PasswordRequired,
+        CharacterEncoding::Gbk,
+    );
+    let service = FtpFileService::connect_with_local_encoding(
+        server.config(FtpFilenameEncodingMode::Auto),
+        FtpLogin::anonymous(""),
+        CharacterEncoding::Utf8,
+    )
+    .unwrap();
+    let transfer_config = transfers.config(FtpFilenameEncodingMode::Auto);
+    let factory: Arc<ConnectionFactory> = Arc::new(move |_| {
+        FtpFileService::connect_with_local_encoding(
+            transfer_config.clone(),
+            FtpLogin::anonymous(""),
+            CharacterEncoding::Utf8,
+        )
+    });
+    service.configure_connections(Arc::downgrade(&factory), 1, 0);
+    assert_eq!(service.encoding(), CharacterEncoding::Utf8);
+    let entries = service.list_dir("/").unwrap();
+    assert!(entries.iter().any(|entry| entry.name == "café.txt"));
+    assert_eq!(service.encoding(), CharacterEncoding::Gbk);
+    service.list_dir("/目录").unwrap();
+    service.create_dir("/目录/新建").unwrap();
+    assert_eq!(service.read_file_bytes("/目录/café.txt").unwrap(), b"test");
+    let commands = server.commands();
+    assert!(commands.iter().any(|cmd| cmd == "MLSD /目录"));
+    assert!(commands.iter().any(|cmd| cmd == "MKD /目录/新建"));
+    assert!(
+        transfers
+            .commands()
+            .iter()
+            .any(|cmd| cmd == "RETR /目录/café.txt")
+    );
+    for log in [commands, transfers.commands()] {
+        assert_eq!(
+            log.iter()
+                .filter(|cmd| cmd.eq_ignore_ascii_case("OPTS UTF8 OFF"))
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn completion_adopts_the_listing_encoding_when_mlsd_is_rejected() {
+    let server = FakeServer::start(
+        true,
+        false,
+        FakeLogin::PasswordRequired,
+        CharacterEncoding::Gbk,
+    );
+    let service = FtpFileService::connect_with_local_encoding(
+        server.config(FtpFilenameEncodingMode::Auto),
+        FtpLogin::anonymous(""),
+        CharacterEncoding::Utf8,
+    )
+    .unwrap();
+    let result = service
+        .list_completion_directory(
+            &RemoteFilePath::new("/"),
+            Default::default(),
+            &SftpTransferControl::new(),
+            std::time::Instant::now() + Duration::from_secs(5),
+        )
+        .unwrap();
+    assert!(result.complete && result.entries.iter().any(|entry| entry.name == "café.txt"));
+    assert_eq!(service.encoding(), CharacterEncoding::Gbk);
+    service.list_dir("/目录").unwrap();
+    assert!(server.commands().iter().any(|cmd| cmd == "LIST /目录"));
+}
+
+#[test]
+fn manual_filename_encoding_reports_invalid_listings_without_switching() {
+    for mode in [
+        FtpFilenameEncodingMode::Custom,
+        FtpFilenameEncodingMode::Utf8,
+    ] {
+        let server = FakeServer::start(
+            false,
+            true,
+            FakeLogin::PasswordRequired,
+            CharacterEncoding::Gbk,
+        );
+        let mut config = server.config(mode);
+        config.filename_encoding = "UTF-8".into();
+        let service = FtpFileService::connect_with_local_encoding(
+            config,
+            FtpLogin::anonymous(""),
+            CharacterEncoding::Gbk,
+        )
+        .unwrap();
+        assert_eq!(
+            service.list_dir("/").unwrap_err(),
+            FtpError::UnsupportedEncoding
+        );
+        assert_eq!(service.encoding(), CharacterEncoding::Utf8);
+        assert!(
+            !server
+                .commands()
+                .iter()
+                .any(|cmd| cmd.eq_ignore_ascii_case("OPTS UTF8 OFF"))
+        );
+    }
 }
 
 #[test]

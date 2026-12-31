@@ -3,6 +3,7 @@ use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::time::{Duration, Instant};
 
 use suppaftp::NativeTlsFtpStream;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 
 use crate::ftp::io::SessionIo;
 use crate::ftp::{FtpError, FtpFileService};
@@ -14,6 +15,8 @@ pub type ConnectionFactory =
 
 pub(super) struct Connection {
     pub stream: NativeTlsFtpStream,
+    /// The codec currently installed on this particular control stream.
+    pub encoding: CharacterEncoding,
     pub io: Arc<SessionIo>,
     pub secure: bool,
     pub last_used: Instant,
@@ -26,6 +29,8 @@ struct Slot {
 }
 
 struct State {
+    /// The session's filename encoding can be corrected by a successful listing.
+    encoding: CharacterEncoding,
     slots: Vec<Slot>,
     factory: Option<Weak<ConnectionFactory>>,
     limit: usize,
@@ -44,6 +49,7 @@ impl Pool {
     pub fn new(connection: Connection) -> Self {
         Self {
             state: Mutex::new(State {
+                encoding: connection.encoding,
                 slots: vec![Slot {
                     io: Some(connection.io.clone()),
                     connection: Some(connection),
@@ -58,6 +64,20 @@ impl Pool {
             stop: SftpTransferControl::new(),
             retries: std::sync::atomic::AtomicU32::new(0),
         }
+    }
+
+    pub(super) fn encoding(&self) -> CharacterEncoding {
+        self.state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .encoding
+    }
+
+    pub(super) fn set_encoding(&self, encoding: CharacterEncoding) {
+        self.state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .encoding = encoding;
     }
 
     pub fn configure(&self, factory: Weak<ConnectionFactory>, limit: usize, retries: u32) {
@@ -250,7 +270,7 @@ impl Pool {
 }
 
 pub(super) struct PooledConnection<'a> {
-    pool: &'a Pool,
+    pub(super) pool: &'a Pool,
     index: usize,
     connection: Option<Connection>,
 }
