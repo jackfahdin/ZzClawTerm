@@ -82,6 +82,12 @@ impl PrivacyShield {
         if self.concealed.iter().any(|window| window.handle == handle) {
             return;
         }
+        #[cfg(windows)]
+        self.concealed.push(ConcealedWindow {
+            handle,
+            concealment: WindowConcealment::PendingInitialShow,
+        });
+        #[cfg(not(windows))]
         self.conceal(handle, cx);
         self.ensure_host_interactive(cx);
     }
@@ -169,6 +175,31 @@ mod tests {
         shield.update(cx, |shield, cx| shield.engage(Some(host), &[], cx));
         shield.update(cx, |shield, cx| shield.engage(Some(host), &[], cx));
         shield.read_with(cx, |shield, _| assert_eq!(shield.lock_window(), Some(host)));
+    }
+
+    #[cfg(windows)]
+    #[gpui::test]
+    fn an_unshown_workspace_waits_for_unlock_and_is_released_once(cx: &mut TestAppContext) {
+        use crate::platform::privacy_lock::WindowConcealment;
+
+        let host = window(cx);
+        let mut shield = PrivacyShield::default();
+        cx.update(|cx| shield.engage(Some(host), &[], cx));
+        let workspace = window(cx);
+        cx.update(|cx| {
+            shield.conceal_new_window(workspace, cx);
+            shield.conceal_new_window(workspace, cx);
+            assert_eq!(shield.lock_window(), Some(host));
+            assert_eq!(shield.concealed.len(), 1);
+            assert_eq!(shield.concealed[0].handle, workspace);
+            assert_eq!(
+                shield.concealed[0].concealment,
+                WindowConcealment::PendingInitialShow
+            );
+            shield.release(cx);
+            assert!(shield.concealed.is_empty());
+            assert!(!shield.engaged());
+        });
     }
 
     struct Empty;

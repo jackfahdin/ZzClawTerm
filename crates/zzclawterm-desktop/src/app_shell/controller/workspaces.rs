@@ -204,6 +204,12 @@ impl DesktopController {
         let handle = cx.open_window_sync(
             WindowOptions {
                 native_child_surfaces: cfg!(target_os = "windows"),
+                // On Windows the first show runs after registration. Trying to
+                // hide the HWND here would race GPUI's pending initial show.
+                #[cfg(windows)]
+                show: !self.privacy_lock.engaged(),
+                #[cfg(windows)]
+                focus: !self.privacy_lock.engaged(),
                 app_id: Some(flavor.desktop_id().to_string()),
                 titlebar: Some(TitlebarOptions {
                     title: Some(flavor.display_name().into()),

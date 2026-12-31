@@ -10,6 +10,8 @@ use gpui::Window;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum WindowConcealment {
     Hidden,
+    #[cfg(windows)]
+    PendingInitialShow,
     #[cfg(target_os = "linux")]
     Withdrawn(crate::platform::linux::X11SavedState),
     Minimized,
@@ -74,6 +76,13 @@ pub(crate) fn conceal(window: &mut Window) -> WindowConcealment {
 
 pub(crate) fn reveal(window: &mut Window, concealment: WindowConcealment) -> bool {
     match concealment {
+        #[cfg(windows)]
+        WindowConcealment::PendingInitialShow => {
+            // Created with show=false under the privacy lock. GPUI must draw
+            // its first frame and apply the requested initial placement.
+            window.activate_window();
+            true
+        }
         #[cfg(target_os = "linux")]
         WindowConcealment::Withdrawn(saved) => crate::platform::linux::reveal(window, saved),
         WindowConcealment::Hidden => {
