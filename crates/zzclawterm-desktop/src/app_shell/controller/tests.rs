@@ -96,6 +96,14 @@ fn cold_start_restores_workspaces_and_adds_only_an_explicit_new_window() {
                     usize::from(*id == recent)
                 );
             }
+            controller.closing_workspaces.insert(recent);
+            assert!(
+                controller
+                    .deliver_activation(Some(recent), request.parse(), cx)
+                    .is_none()
+            );
+            let shell = controller.windows[&recent].shell.upgrade().unwrap();
+            assert_eq!(shell.read(cx).pending_activations.len(), 1);
         });
     }
 }

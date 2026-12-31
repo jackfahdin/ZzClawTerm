@@ -218,7 +218,8 @@ impl DesktopController {
             .remember(initial_activation.request_id);
         self.open_startup_workspaces(initial_activation.parse(), cx)?;
         self.launch_initial_bootstrap(cx);
-        if let Some(recent) = self.most_recent_workspace_id
+        if !self.screen_locked
+            && let Some(recent) = self.most_recent_workspace_id
             && let Some(entry) = self.windows.get(&recent)
         {
             let _ = entry.handle.update(cx, |_, window, cx| {
@@ -327,8 +328,9 @@ impl DesktopController {
                 cx,
             )?;
         } else {
-            let _ =
-                self.activate_and_deliver(self.most_recent_workspace_id, initial_activation, cx);
+            // GPUI owns the first show, including the Windows STARTUPINFO placement.
+            // Delivering arguments must not reveal a window before its first frame.
+            let _ = self.deliver_activation(self.most_recent_workspace_id, initial_activation, cx);
         }
         Ok(())
     }

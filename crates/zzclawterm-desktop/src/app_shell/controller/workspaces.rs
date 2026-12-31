@@ -265,7 +265,7 @@ impl DesktopController {
         if activate || self.most_recent_workspace_id.is_none() {
             self.most_recent_workspace_id = Some(workspace_id);
         }
-        if activate {
+        if activate && !self.screen_locked {
             let _ = handle.update(cx, |_, window, cx| {
                 window.activate_window();
                 cx.activate(true);
@@ -305,7 +305,9 @@ impl DesktopController {
                         })
                         .copied()
                 });
-            if self.activate_and_deliver(target, request.clone(), cx) {
+            if let Some(handle) = self.deliver_activation(target, request.clone(), cx) {
+                let target = self.privacy_lock.lock_window().unwrap_or(handle);
+                let _ = target.update(cx, |_, window, cx| show_window(window, cx));
                 return;
             }
         }
@@ -336,35 +338,26 @@ impl DesktopController {
         });
     }
 
-    pub(super) fn activate_and_deliver(
+    pub(super) fn deliver_activation(
         &mut self,
         workspace_id: Option<WorkspaceId>,
         request: ParsedActivationRequest,
         cx: &mut Context<Self>,
-    ) -> bool {
-        let Some(workspace_id) = workspace_id else {
-            return false;
-        };
+    ) -> Option<gpui::AnyWindowHandle> {
+        let workspace_id = workspace_id?;
         if self.closing_workspaces.contains(&workspace_id) {
-            return false;
+            return None;
         }
-        let Some(entry) = self.windows.get(&workspace_id) else {
-            return false;
-        };
-        if entry
+        let entry = self.windows.get(&workspace_id)?;
+        if !entry
             .shell
             .update(cx, |shell, cx| shell.receive_activation_direct(request, cx))
-            .ok()
-            != Some(true)
+            .ok()?
         {
-            return false;
+            return None;
         }
-        let target = self.privacy_lock.lock_window().unwrap_or(entry.handle);
-        let _ = target.update(cx, |_, window, cx| {
-            show_window(window, cx);
-        });
         self.most_recent_workspace_id = Some(workspace_id);
-        true
+        Some(entry.handle)
     }
 
     pub fn mark_active(&mut self, workspace_id: WorkspaceId) {
