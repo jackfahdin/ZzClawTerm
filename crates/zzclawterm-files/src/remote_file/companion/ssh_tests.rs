@@ -129,10 +129,13 @@ async fn check_refusal(allow_companion: bool) {
         config.keys = vec![test_key(23)];
         config.auth_rejection_time = Duration::ZERO;
         let config = Arc::new(config);
-        for index in 0.. {
+        // Leave the listener open so an unexpected redial is counted, rather
+        // than silently turning it into a connection-refused error.
+        let mut availability = [false, allow_companion].into_iter();
+        loop {
             let (socket, _) = listener.accept().await.unwrap();
             let peer = Device {
-                available: index == 1 && allow_companion,
+                available: availability.next().unwrap_or(false),
                 channel: None,
                 observed: peer_observed.clone(),
             };

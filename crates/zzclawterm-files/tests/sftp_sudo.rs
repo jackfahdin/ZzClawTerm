@@ -19,6 +19,7 @@ use zzclawterm_transport::{
 struct Counts {
     authentications: AtomicUsize,
     ordinary: AtomicUsize,
+    listings: AtomicUsize,
     elevated: AtomicUsize,
     renames: AtomicUsize,
     reject: AtomicBool,
@@ -57,6 +58,7 @@ impl russh_sftp::server::Handler for SftpPeer {
         if path.starts_with("/root") && !self.root {
             return Err(StatusCode::PermissionDenied);
         }
+        self.counts.listings.fetch_add(1, Ordering::SeqCst);
         self.listed = false;
         Ok(Handle {
             id,
@@ -284,10 +286,11 @@ async fn background_exec_cancellation_preserves_concurrent_sftp_on_the_same_tran
         }
     }
     let file_connection = connection.clone();
+    const BROWSE_COUNT: usize = 20;
     let files = tokio::task::spawn_blocking(move || {
         let service = RemoteFileService::with_multiplex(config, file_connection).unwrap();
         assert_eq!(service.home_dir().unwrap(), "/home/test");
-        for _ in 0..20 {
+        for _ in 0..BROWSE_COUNT {
             assert_eq!(service.list_dir(".").unwrap()[0].name, "user-file");
         }
     });
@@ -305,7 +308,10 @@ async fn background_exec_cancellation_preserves_concurrent_sftp_on_the_same_tran
     files.await.unwrap();
     assert!(exited);
     assert_eq!(output, b"exec-output");
-    assert!(counts.ordinary.load(Ordering::SeqCst) >= 20);
+    // home_dir selects the backend with one listing. The explicit listings
+    // must all reach the peer over that same subsystem after exec cancellation.
+    assert_eq!(counts.listings.load(Ordering::SeqCst), 1 + BROWSE_COUNT);
+    assert_eq!(counts.ordinary.load(Ordering::SeqCst), 1);
     assert_eq!(counts.authentications.load(Ordering::SeqCst), 1);
     assert!(!connection.is_closed());
     tokio::task::spawn_blocking(move || connection.disconnect().unwrap())
