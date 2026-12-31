@@ -23,6 +23,11 @@ pub enum TerminalFrameEvent {
         result: zzclawterm_terminal::command_navigation::CommandNavigationResult,
         frame: TerminalFrameSnapshotEvent,
     },
+    TriggerMatched {
+        session_id: String,
+        generation: u64,
+        rule_id: String,
+    },
     Output(TerminalFrameOutputEvent),
     Snapshot(TerminalFrameSnapshotEvent),
     ClearExceptInput(TerminalFrameSnapshotEvent),
@@ -41,7 +46,8 @@ impl TerminalFrameEvent {
             Self::Snapshot(event) | Self::ClearExceptInput(event) => &event.session_id,
             Self::Search(event) => &event.session_id,
             Self::Rekeyed { new_id, .. } => new_id,
-            Self::CommandNavigation { session_id, .. } => session_id,
+            Self::CommandNavigation { session_id, .. }
+            | Self::TriggerMatched { session_id, .. } => session_id,
         }
     }
 }
@@ -268,7 +274,9 @@ impl TerminalFrameEventQueue {
 
 pub(super) fn terminal_frame_event_wake_interest(event: &TerminalFrameEvent) -> u8 {
     match event {
-        TerminalFrameEvent::Output(_) => TERMINAL_FRAME_EVENT_WAKE_OUTPUT,
+        TerminalFrameEvent::Output(_) | TerminalFrameEvent::TriggerMatched { .. } => {
+            TERMINAL_FRAME_EVENT_WAKE_OUTPUT
+        }
         TerminalFrameEvent::Snapshot(_) | TerminalFrameEvent::ClearExceptInput(_) => {
             TERMINAL_FRAME_EVENT_WAKE_SNAPSHOT
         }
@@ -349,8 +357,10 @@ pub(super) fn compact_terminal_frame_event_queue(
     let mut index = queue
         .iter()
         .rposition(|event| {
-            matches!(event, TerminalFrameEvent::ClearExceptInput(frame)
-            if frame.session_id == incoming.session_id)
+            matches!(
+                event,
+                TerminalFrameEvent::ClearExceptInput(_) | TerminalFrameEvent::TriggerMatched { .. }
+            ) && event.session_id() == incoming.session_id
         })
         .map_or(0, |index| index + 1);
     while index < queue.len() {
@@ -405,6 +415,7 @@ pub(super) fn terminal_frame_event_can_drop_under_pressure(event: &TerminalFrame
         | TerminalFrameEvent::ClearExceptInput(_)
         | TerminalFrameEvent::Search(_)
         | TerminalFrameEvent::CommandNavigation { .. }
+        | TerminalFrameEvent::TriggerMatched { .. }
         | TerminalFrameEvent::Rekeyed { .. } => false,
     }
 }

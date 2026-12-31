@@ -767,6 +767,7 @@ fn terminal_frame_pipeline_background_chunks_are_deterministic_after_priority_sn
             | TerminalFrameEvent::ClearExceptInput(_)
             | TerminalFrameEvent::Search(_)
             | TerminalFrameEvent::Rekeyed { .. }
+            | TerminalFrameEvent::TriggerMatched { .. }
             | TerminalFrameEvent::CommandNavigation { .. } => None,
         })
         .expect("visible priority request should emit a snapshot");

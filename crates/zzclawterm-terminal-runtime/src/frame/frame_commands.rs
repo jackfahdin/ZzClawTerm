@@ -34,6 +34,11 @@ pub(super) enum TerminalFrameCommand {
         stream_id: zzclawterm_core::automation::stream::StreamId,
         reason: zzclawterm_core::automation::stream::StreamEndReason,
     },
+    SetSessionTriggers {
+        session_id: String,
+        generation: u64,
+        rules: Vec<zzclawterm_core::automation::trigger_matcher::TriggerMatcherSpec>,
+    },
     ObserveOutput {
         session_id: String,
         condition: super::observation::OutputCondition,
@@ -588,6 +593,7 @@ pub(super) fn terminal_frame_command_is_fence(_command: &TerminalFrameCommand) -
     if matches!(
         _command,
         TerminalFrameCommand::RekeySession { .. }
+            | TerminalFrameCommand::SetSessionTriggers { .. }
             | TerminalFrameCommand::AttachOutputStream { .. }
             | TerminalFrameCommand::DiscardOutputStream { .. }
             | TerminalFrameCommand::DetachOutputStream { .. }
