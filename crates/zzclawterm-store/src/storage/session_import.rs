@@ -986,6 +986,7 @@ mod tests {
             ..ConnectionAuth::default()
         });
         let prepared = PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),
@@ -1048,6 +1049,7 @@ mod tests {
         let jump = prepared_saved_ssh("source-jump", "Jump", None);
         let target = prepared_saved_ssh("source-target", "Target", Some("source-jump"));
         let prepared = PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),
@@ -1094,6 +1096,7 @@ mod tests {
             ..ConnectionAuth::default()
         });
         let prepared = PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),
@@ -1132,6 +1135,7 @@ mod tests {
 
     fn prepared_import() -> PreparedSessionImport {
         PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: vec![vec!["Imported".to_string()]],
@@ -1235,6 +1239,7 @@ mod tests {
 
     fn single_connection(connection: PreparedSessionConnection) -> PreparedSessionImport {
         PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),
@@ -1471,6 +1476,7 @@ mod tests {
             ..ConnectionAuth::default()
         });
         let prepared = PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: base.groups,
@@ -1650,6 +1656,7 @@ mod tests {
             ..ConnectionAuth::default()
         });
         PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: base.groups,
@@ -1666,6 +1673,7 @@ mod tests {
         let dir = crate::storage::tests::unique_temp_dir("session-import-proxy-jump");
         let store = ConnectionStore::open(&dir).expect("open store");
         let prepared = PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),
@@ -1688,6 +1696,7 @@ mod tests {
             .clone();
 
         let prepared = PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),

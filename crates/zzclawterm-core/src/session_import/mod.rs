@@ -143,8 +143,18 @@ pub struct PreparedSessionConnection {
     pub auth: Option<ConnectionAuth>,
 }
 
+/// Backup references are local to a single file. Keep them separate from the
+/// live catalog until the user has selected the connections and credentials.
+#[derive(Clone, Default)]
+pub struct BackupRecords {
+    pub otp_entries: Vec<crate::OtpEntry>,
+    pub proxies: Vec<crate::ProxyConfig>,
+    pub proxy_groups: Vec<crate::ProxyGroup>,
+}
+
 #[derive(Clone)]
 pub struct PreparedSessionImport {
+    pub backup: Option<BackupRecords>,
     pub warnings: Vec<SessionImportWarning>,
     pub custom_icons: Vec<crate::models::sessions::ConnectionCustomIcon>,
     pub groups: Vec<Vec<String>>,
@@ -313,6 +323,7 @@ fn prepare_legacy_sessions(imported: Vec<ImportedSession>) -> PreparedSessionImp
         .collect();
 
     PreparedSessionImport {
+        backup: None,
         warnings: Vec::new(),
         custom_icons: Vec::new(),
         groups: Vec::new(),

@@ -777,6 +777,7 @@ fn prepare_termius_import(store: TermiusRawStore) -> AppResult<PreparedJsonImpor
     )?;
 
     Ok(PreparedJsonImport {
+        backup: None,
         warnings: Vec::new(),
         custom_icons: Vec::new(),
         groups: group_paths.values().cloned().collect(),

@@ -1240,6 +1240,7 @@ mod tests {
 
     fn import_of(connections: Vec<PreparedSessionConnection>) -> PreparedSessionImport {
         PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),

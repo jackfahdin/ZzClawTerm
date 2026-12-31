@@ -311,6 +311,7 @@ fn prepare_zzclawterm_json_import(
     }
 
     Ok(PreparedSessionImport {
+        backup: None,
         warnings: Vec::new(),
         custom_icons: file.custom_icons,
         groups,

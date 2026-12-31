@@ -73,6 +73,10 @@ impl PreparedPortableImport {
         })
     }
 
+    pub(super) fn into_records(self) -> (RawPortableSnapshot, zzclawterm_core::SecretString) {
+        (self.snapshot, self.password)
+    }
+
     pub fn path(&self) -> &Path {
         &self.path
     }
@@ -1120,7 +1124,9 @@ fn strip_device_local_ssh_agent_settings(sessions: &mut SessionsConfig) {
     }
 }
 
-fn validate_and_migrate_agent_settings(sessions: &mut SessionsConfig) -> Result<(), StorageError> {
+pub(super) fn validate_and_migrate_agent_settings(
+    sessions: &mut SessionsConfig,
+) -> Result<(), StorageError> {
     for connection in &mut sessions.connections {
         migrate_legacy_ssh_agent_settings(connection);
         match &connection.config {
@@ -1169,7 +1175,7 @@ fn validate_and_migrate_agent_settings(sessions: &mut SessionsConfig) -> Result<
     Ok(())
 }
 
-fn normalize_backup_agent_settings(sessions: &mut SessionsConfig) {
+pub(super) fn normalize_backup_agent_settings(sessions: &mut SessionsConfig) {
     for connection in &mut sessions.connections {
         let auth_uses_agent = connection
             .auth
@@ -1291,7 +1297,7 @@ fn portable_settings_doc_array(
     serde_json::to_string(&values).map_err(StorageError::from)
 }
 
-fn read_snapshot_entity<T>(
+pub(super) fn read_snapshot_entity<T>(
     snapshot: &RawPortableSnapshot,
     entity: &'static str,
 ) -> Result<T, StorageError>

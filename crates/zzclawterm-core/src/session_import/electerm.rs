@@ -126,6 +126,7 @@ fn prepare_electerm_import(file: ElectermBookmarksFile) -> AppResult<PreparedJso
     }
 
     Ok(PreparedJsonImport {
+        backup: None,
         warnings: Vec::new(),
         custom_icons: Vec::new(),
         groups,

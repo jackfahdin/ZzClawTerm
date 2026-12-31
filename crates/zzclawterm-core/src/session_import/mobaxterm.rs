@@ -655,6 +655,7 @@ fn prepare_content(
 
     Ok(MobaXtermImportOutcome {
         prepared: PreparedSessionImport {
+            backup: None,
             warnings: incomplete,
             custom_icons: Vec::new(),
             groups,

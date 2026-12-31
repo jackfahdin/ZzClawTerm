@@ -2646,6 +2646,7 @@ mod tests {
 
     fn empty_prepared() -> PreparedSessionImport {
         PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),

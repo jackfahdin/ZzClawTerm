@@ -653,6 +653,7 @@ fn parse_content_full(
     let entries: Vec<&RawValue> = serde_json::from_str(content)
         .map_err(|_| AppError::Config("Invalid WindTerm sessions JSON".into()))?;
     let mut prepared = PreparedSessionImport {
+        backup: None,
         warnings: Vec::new(),
         custom_icons: Vec::new(),
         groups: Vec::new(),

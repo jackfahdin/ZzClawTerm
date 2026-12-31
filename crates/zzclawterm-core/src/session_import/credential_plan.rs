@@ -515,6 +515,7 @@ mod tests {
 
     fn prepared(passwords: Vec<SavedPassword>, ssh_keys: Vec<SshKey>) -> PreparedSessionImport {
         PreparedSessionImport {
+            backup: None,
             warnings: Vec::new(),
             custom_icons: Vec::new(),
             groups: Vec::new(),
