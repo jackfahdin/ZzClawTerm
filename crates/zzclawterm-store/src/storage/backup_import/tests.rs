@@ -42,7 +42,7 @@ fn backup(dir: &Path) -> PathBuf {
         .save_password(account("imported", "account value"))
         .unwrap();
     source.save_ssh_key(serde_json::from_value(json!({
-        "id":"key","name":"fixture","key":"key value","cert":"cert value","passphrase":"  phrase  "
+        "id":"key","name":"fixture","key":"key value","cert":"cert value","passphrase": "   "
     })).unwrap()).unwrap();
     source
         .save_otp_entry(
@@ -156,7 +156,7 @@ fn write(path: &Path, mut snapshot: RawPortableSnapshot) {
 fn a_backup_reopens_with_local_secrets_and_remapped_dependencies() {
     let dir = tempfile::tempdir().unwrap();
     let path = backup(dir.path());
-    let prepared = read(&path);
+    let prepared = prepare_backup_import(&path, format!(" {PASSWORD} ").into(), || false).unwrap();
     assert!(
         prepared
             .groups
@@ -253,7 +253,7 @@ fn a_backup_reopens_with_local_secrets_and_remapped_dependencies() {
         .unwrap();
     assert_eq!(key.key_data.as_deref(), Some("key value"));
     assert_eq!(key.cert_data.as_deref(), Some("cert value"));
-    assert_eq!(key.passphrase.as_deref(), Some("  phrase  "));
+    assert_eq!(key.passphrase.as_deref(), Some("   "));
     let otp = auth.otp_id.as_deref().unwrap();
     assert_ne!(otp, "otp");
     assert_eq!(
@@ -346,7 +346,7 @@ fn changed_auxiliary_data_rejects_the_entire_import() {
 fn wrong_password_cancelled_read_and_damaged_records_cannot_produce_an_import() {
     let dir = tempfile::tempdir().unwrap();
     let path = backup(dir.path());
-    for password in ["", "wrong"] {
+    for password in ["", "   ", "wrong"] {
         assert!(matches!(
             prepare_backup_import(&path, password.into(), || false),
             Err(BackupImportError::PasswordRejected)

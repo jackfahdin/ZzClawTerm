@@ -448,9 +448,10 @@ pub fn password_has_secret(password: &SavedPassword) -> bool {
 }
 
 pub fn ssh_key_has_secret(key: &SshKey) -> bool {
-    [&key.key, &key.cert, &key.passphrase]
-        .into_iter()
-        .any(|value| {
+    key.passphrase
+        .as_ref()
+        .is_some_and(|phrase| !phrase.is_empty())
+        || [&key.key, &key.cert].into_iter().any(|value| {
             value
                 .as_ref()
                 .map(SecretString::expose_secret)

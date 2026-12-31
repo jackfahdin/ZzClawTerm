@@ -590,7 +590,8 @@ fn prepare_ssh_key(
 ) -> Result<SshKey, StorageError> {
     entry.key = encrypt_import_secret(entry.key, crypto, master_key)?;
     entry.cert = encrypt_import_secret(entry.cert, crypto, master_key)?;
-    entry.passphrase = encrypt_import_secret(entry.passphrase, crypto, master_key)?;
+    // Passphrases are byte-sensitive, including all-space values.
+    entry.passphrase = super::encrypt_optional_secret(crypto, master_key, &entry.passphrase)?;
     entry.key_file_path = None;
     entry.cert_file_path = None;
     entry.has_key_data = entry.key.is_some();
@@ -605,7 +606,7 @@ fn credential_has_secret(entry: &SavedCredential) -> bool {
         && entry
             .password
             .as_ref()
-            .is_some_and(|value| !value.expose_secret().trim().is_empty())
+            .is_some_and(|value| !value.is_empty())
 }
 
 /// Encrypt what a standalone credential carries; an account-linked credential
@@ -620,7 +621,7 @@ fn prepare_credential(
         entry.has_password = false;
         return Ok(entry);
     }
-    entry.password = encrypt_import_secret(entry.password, crypto, master_key)?;
+    entry.password = super::encrypt_optional_secret(crypto, master_key, &entry.password)?;
     entry.has_password = entry.password.is_some();
     Ok(entry)
 }

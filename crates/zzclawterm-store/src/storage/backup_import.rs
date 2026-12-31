@@ -35,7 +35,7 @@ pub fn prepare_backup_import(
     password: SecretString,
     cancelled: impl Fn() -> bool,
 ) -> Result<PreparedSessionImport, BackupImportError> {
-    if password.is_empty() {
+    if password.trim().is_empty() {
         return Err(BackupImportError::PasswordRejected);
     }
     let file = PreparedPortableImport::read(path.to_owned(), password, &cancelled).map_err(
@@ -70,10 +70,17 @@ fn read_records(
     let paths = group_paths(&sessions.groups)?;
     let token: Option<String> = read_snapshot_entity(snapshot, "master_key_token")?;
     let token = token.as_deref().filter(|value| !value.trim().is_empty());
-    let crypto = CredentialCrypto::new(None, Some(password));
+    let mut crypto = CredentialCrypto::new(None, Some(password.clone()));
     if let Some(token) = token {
-        // Validate the wrapped key even if every secret in the file is empty.
-        crypto.encrypt_secret(token, "")?;
+        // The envelope trims its password. Some writers wrapped the vault
+        // with the exact input, so try that before the normalized form.
+        if let Err(error) = crypto.encrypt_secret(token, "") {
+            if password.trim() == password.expose_secret() {
+                return Err(error.into());
+            }
+            crypto = CredentialCrypto::new(None, Some(password.trim().into()));
+            crypto.encrypt_secret(token, "")?;
+        }
     }
     let decrypt = |field: &mut Option<SecretString>| -> Result<(), StorageError> {
         // Early snapshots without a vault stored plaintext inside the envelope.
