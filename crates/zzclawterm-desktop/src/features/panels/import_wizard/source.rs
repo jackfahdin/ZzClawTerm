@@ -57,13 +57,13 @@ pub(super) const SOURCES: [(ConnectionImportSource, &str, &str, &str); 10] = [
         ConnectionImportSource::FinalShell,
         "import-wizard-source-finalshell",
         "color/brand/finalshell.png",
-        "conn 目录",
+        "savedConnections.connDirectory",
     ),
     (
         ConnectionImportSource::Termius,
         "import-wizard-source-termius",
         "color/brand/termius.png",
-        "local IndexedDB",
+        "savedConnections.localIndexedDb",
     ),
     (
         ConnectionImportSource::SshConfig,
@@ -121,12 +121,17 @@ impl ZzClawTermApp {
         let mut grid = div().flex().flex_wrap().gap_2().w_full();
         for (source, id, icon, hint) in SOURCES {
             let is_selected = selected == Some(source);
+            let hint = if source.uses_directory_picker() {
+                SharedString::from(t!(hint))
+            } else {
+                SharedString::from(hint)
+            };
             grid = grid.child(source_tile(
                 palette,
                 id,
                 icon,
                 SharedString::from(source.display_name()),
-                SharedString::from(hint),
+                hint,
                 is_selected,
                 cx.listener(move |app, _, window, cx| {
                     app.import_wizard_select_source(source, window, cx);
