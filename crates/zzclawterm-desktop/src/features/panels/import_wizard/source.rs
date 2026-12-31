@@ -86,7 +86,7 @@ pub(super) const SOURCES: [(ConnectionImportSource, &str, &str, &str); 10] = [
     (
         ConnectionImportSource::ZzClawTermBackup,
         "import-wizard-source-backup",
-        "icons/files.svg",
+        "icons/settings/backup.svg",
         ".zz",
     ),
 ];
@@ -108,9 +108,8 @@ impl ZzClawTermApp {
         let termius_auto = wizard.draft.termius_automatic();
         let skip_encrypted = wizard.draft.skip_encrypted_credentials;
         let needs_passwords_slot = wizard.draft.needs_passwords_slot();
-        let needs_master =
-            wizard.draft.master_password_required || wizard.draft.master_password_optional();
-        let required = wizard.draft.master_password_required;
+        let needs_master = wizard.draft.uses_master_password();
+        let required = wizard.draft.requires_master_password();
         let picks_directory = wizard.draft.picks_directory();
         let session_path = wizard.draft.session_path.clone();
         let passwords_path = wizard.draft.passwords_path.clone();
@@ -202,116 +201,99 @@ impl ZzClawTermApp {
                 );
 
             if backup_source {
-                // Picking the tile must not close the wizard; the handoff to the
-                // snapshot restore flow is an explicit action.
+                detail = detail.child(
+                    div()
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                        .text_color(rgb(palette.text_muted))
+                        .child(t!("savedConnections.importWizardBackupHint")),
+                );
+            }
+            if source == ConnectionImportSource::Termius {
+                detail = detail.child(toggle_row(
+                    palette,
+                    t!("savedConnections.importWizardTermiusAutomatic").to_string(),
+                    termius_auto,
+                    cx.listener(|app, _, window, cx| {
+                        app.toggle_import_wizard_termius(window, cx);
+                    }),
+                ));
+            }
+
+            if !termius_auto {
+                detail = detail.child(slot_row(
+                    palette,
+                    if picks_directory {
+                        t!("savedConnections.importWizardSlotDirectory").to_string()
+                    } else {
+                        t!("savedConnections.importWizardSlotFile").to_string()
+                    },
+                    session_path,
+                    false,
+                    WizardSlot::Session,
+                    cx.listener(|app, _, window, cx| {
+                        app.import_wizard_browse(WizardSlot::Session, window, cx);
+                    }),
+                    cx.listener(|app, _, _, cx| {
+                        app.import_wizard_clear_slot(WizardSlot::Session, cx);
+                    }),
+                    cx,
+                ));
+            }
+
+            if needs_passwords_slot {
+                // The companion file is picked up automatically, so leaving
+                // this empty is the normal case and must read that way.
                 detail = detail
+                    .child(slot_row(
+                        palette,
+                        t!("savedConnections.importWizardSlotPasswords").to_string(),
+                        passwords_path,
+                        false,
+                        WizardSlot::Passwords,
+                        cx.listener(|app, _, window, cx| {
+                            app.import_wizard_browse(WizardSlot::Passwords, window, cx);
+                        }),
+                        cx.listener(|app, _, _, cx| {
+                            app.import_wizard_clear_slot(WizardSlot::Passwords, cx);
+                        }),
+                        cx,
+                    ))
                     .child(
                         div()
                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
-                            .child(t!("savedConnections.importWizardBackupHandoff")),
-                    )
-                    .child(
-                        div().flex().items_center().child(
-                            ZzClawButton::new(
-                                "import-wizard.backup-restore",
-                                t!("savedConnections.importWizardBackupStart").to_string(),
-                            )
-                            .variant(ZzClawButtonVariant::Primary)
-                            .small()
-                            .on_click(cx.listener(
-                                |app, _, window, cx| {
-                                    app.import_wizard_start_backup_restore(window, cx);
-                                },
-                            )),
-                        ),
+                            .child(t!("savedConnections.importWizardSlotPasswordsHint")),
                     );
-            } else {
-                if source == ConnectionImportSource::Termius {
-                    detail = detail.child(toggle_row(
-                        palette,
-                        t!("savedConnections.importWizardTermiusAutomatic").to_string(),
-                        termius_auto,
-                        cx.listener(|app, _, window, cx| {
-                            app.toggle_import_wizard_termius(window, cx);
-                        }),
-                    ));
-                }
-
-                if !termius_auto {
-                    detail = detail.child(slot_row(
-                        palette,
-                        if picks_directory {
-                            t!("savedConnections.importWizardSlotDirectory").to_string()
-                        } else {
-                            t!("savedConnections.importWizardSlotFile").to_string()
-                        },
-                        session_path,
-                        false,
-                        WizardSlot::Session,
-                        cx.listener(|app, _, window, cx| {
-                            app.import_wizard_browse(WizardSlot::Session, window, cx);
-                        }),
-                        cx.listener(|app, _, _, cx| {
-                            app.import_wizard_clear_slot(WizardSlot::Session, cx);
-                        }),
-                        cx,
-                    ));
-                }
-
-                if needs_passwords_slot {
-                    // The companion file is picked up automatically, so leaving
-                    // this empty is the normal case and must read that way.
-                    detail = detail
-                        .child(slot_row(
-                            palette,
-                            t!("savedConnections.importWizardSlotPasswords").to_string(),
-                            passwords_path,
-                            false,
-                            WizardSlot::Passwords,
-                            cx.listener(|app, _, window, cx| {
-                                app.import_wizard_browse(WizardSlot::Passwords, window, cx);
-                            }),
-                            cx.listener(|app, _, _, cx| {
-                                app.import_wizard_clear_slot(WizardSlot::Passwords, cx);
-                            }),
-                            cx,
-                        ))
-                        .child(
-                            div()
-                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                                .text_color(rgb(palette.text_muted))
-                                .child(t!("savedConnections.importWizardSlotPasswordsHint")),
-                        );
-                }
-
-                if needs_master && !skip_encrypted {
-                    detail = detail.child(self.import_wizard_password_row(
-                        palette,
-                        MASTER_PASSWORD_ID,
-                        if required {
-                            t!("savedConnections.importWizardMasterPassword").to_string()
-                        } else {
-                            t!("savedConnections.importWizardMasterPasswordOptional").to_string()
-                        },
-                        password_rejected,
-                        cx,
-                    ));
-                }
-
-                if source == ConnectionImportSource::MobaXterm {
-                    detail = detail.child(toggle_row(
-                        palette,
-                        t!("savedConnections.importWizardSkipEncrypted").to_string(),
-                        skip_encrypted,
-                        cx.listener(|app, _, _, cx| {
-                            app.import_wizard_toggle_skip_encrypted(cx);
-                        }),
-                    ));
-                }
             }
 
-            if let Some(missing) = missing.filter(|_| !backup_source) {
+            if needs_master {
+                detail = detail.child(self.import_wizard_password_row(
+                    palette,
+                    MASTER_PASSWORD_ID,
+                    if backup_source {
+                        t!("savedConnections.importWizardBackupPassword").to_string()
+                    } else if required {
+                        t!("savedConnections.importWizardMasterPassword").to_string()
+                    } else {
+                        t!("savedConnections.importWizardMasterPasswordOptional").to_string()
+                    },
+                    password_rejected,
+                    cx,
+                ));
+            }
+
+            if source == ConnectionImportSource::MobaXterm {
+                detail = detail.child(toggle_row(
+                    palette,
+                    t!("savedConnections.importWizardSkipEncrypted").to_string(),
+                    skip_encrypted,
+                    cx.listener(|app, _, _, cx| {
+                        app.import_wizard_toggle_skip_encrypted(cx);
+                    }),
+                ));
+            }
+
+            if let Some(missing) = missing {
                 detail = detail.child(
                     div()
                         .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)

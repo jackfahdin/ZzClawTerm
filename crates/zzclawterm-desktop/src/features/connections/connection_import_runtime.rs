@@ -245,7 +245,7 @@ impl ZzClawTermApp {
         let Some(source) = draft.source else {
             return;
         };
-        if source == ConnectionImportSource::ZzClawTermBackup {
+        if !self.import_wizard_can_parse(cx) {
             return;
         }
         let Some(wizard) = self.connection_state.import_wizard_mut() else {
@@ -254,9 +254,9 @@ impl ZzClawTermApp {
         if !wizard.begin_parse() {
             return;
         }
-        let operation = wizard.operation();
+        let operation = Arc::downgrade(&wizard.operation());
 
-        let master = if draft.master_password_optional() && !draft.skip_encrypted_credentials {
+        let master = if draft.uses_master_password() {
             self.import_secret(MASTER_PASSWORD_ID, cx)
         } else {
             None
@@ -275,8 +275,9 @@ impl ZzClawTermApp {
         let scheduler = self.blocking_jobs.clone();
 
         cx.spawn(async move |this, cx| {
+            let ticket = operation.clone();
             let task = scheduler.submit_task("connection-import", move |_| {
-                parse_wizard_draft(&store, request)
+                parse_wizard_draft(&store, request, || ticket.upgrade().is_none())
             });
             let outcome = match await_blocking_job(task).await {
                 Ok(outcome) => outcome,
@@ -284,6 +285,9 @@ impl ZzClawTermApp {
                     password_rejected: false,
                     error,
                 },
+            };
+            let Some(operation) = operation.upgrade() else {
+                return;
             };
             let _ = this.update(cx, |app, cx| {
                 if app
@@ -663,6 +667,7 @@ fn switch_picks_directory(source: ConnectionImportSource) -> bool {
 fn parse_wizard_draft(
     store: &StoreBlockingClient,
     request: WizardParseRequest,
+    cancelled: impl Fn() -> bool,
 ) -> WizardParseOutcome {
     let WizardParseRequest {
         source,
@@ -672,6 +677,9 @@ fn parse_wizard_draft(
         skip_encrypted_credentials,
     } = request;
 
+    if source == ConnectionImportSource::ZzClawTermBackup {
+        return parse_backup_draft(store, path.as_deref(), master_password, cancelled);
+    }
     let password = master_password.as_deref();
     let password_provided = master_password.is_some();
     let parsed = if source == ConnectionImportSource::WindTerm {
@@ -761,6 +769,53 @@ fn parse_wizard_draft(
         Err(error) => WizardParseOutcome::Failed {
             password_rejected: false,
             error: error.to_string(),
+        },
+    }
+}
+
+fn parse_backup_draft(
+    store: &StoreBlockingClient,
+    path: Option<&Path>,
+    password: Option<SecretString>,
+    cancelled: impl Fn() -> bool,
+) -> WizardParseOutcome {
+    use zzclawterm_store::{BackupImportError, prepare_backup_import};
+    let Some(path) = path.filter(|path| {
+        path.extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("zz"))
+            && !path.is_dir()
+    }) else {
+        return WizardParseOutcome::Failed {
+            password_rejected: false,
+            error: t!(
+                "savedConnections.importWizardSourceMismatch",
+                source = ConnectionImportSource::ZzClawTermBackup.display_name()
+            )
+            .to_string(),
+        };
+    };
+    match prepare_backup_import(path, password.unwrap_or_default(), cancelled) {
+        Ok(prepared) => match prepare_wizard_seed(store, prepared, None, 0) {
+            Ok(seed) => WizardParseOutcome::Ready(Box::new(seed)),
+            Err(error) => WizardParseOutcome::Failed {
+                password_rejected: false,
+                error,
+            },
+        },
+        Err(error) => WizardParseOutcome::Failed {
+            password_rejected: matches!(error, BackupImportError::PasswordRejected),
+            error: match error {
+                BackupImportError::PasswordRejected => {
+                    t!("savedConnections.importWizardBackupRejected")
+                }
+                BackupImportError::MissingReference => {
+                    t!("savedConnections.importWizardBackupMissingReference")
+                }
+                BackupImportError::Read | BackupImportError::InvalidBackup => {
+                    t!("savedConnections.importWizardBackupInvalid")
+                }
+            }
+            .to_string(),
         },
     }
 }

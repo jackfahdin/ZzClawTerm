@@ -188,7 +188,7 @@ pub(in crate::features) struct SourceDraft {
     pub skip_encrypted_credentials: bool,
     /// Set after a password-protected source rejected the master password, so
     /// the field is rendered and highlighted.
-    pub master_password_required: bool,
+    master_password_required: bool,
 }
 
 impl SourceDraft {
@@ -198,6 +198,16 @@ impl SourceDraft {
             termius_auto: source == ConnectionImportSource::Termius,
             ..Self::default()
         };
+    }
+
+    pub(in crate::features) fn requires_master_password(&self) -> bool {
+        self.source == Some(ConnectionImportSource::ZzClawTermBackup)
+            || (self.master_password_required && !self.skip_encrypted_credentials)
+    }
+
+    pub(in crate::features) fn uses_master_password(&self) -> bool {
+        self.requires_master_password()
+            || (self.master_password_optional() && !self.skip_encrypted_credentials)
     }
 
     /// MobaXterm only needs the master password for encrypted credentials, so
@@ -235,7 +245,7 @@ impl SourceDraft {
         if self.session_path.is_none() {
             return Some(MissingRequirement::SessionPath);
         }
-        if self.master_password_required && !self.skip_encrypted_credentials {
+        if self.requires_master_password() {
             return Some(MissingRequirement::MasterPassword);
         }
         None
@@ -892,6 +902,55 @@ impl ImportWizard {
             .iter()
             .enumerate()
             .map(|(index, credential)| {
+                if prepared.backup.is_some() && !credential.auth_source.is_direct() {
+                    let linked = credential
+                        .referenced_account_ids()
+                        .into_iter()
+                        .filter_map(|id| {
+                            let position = prepared
+                                .passwords
+                                .iter()
+                                .position(|account| account.id == id)?;
+                            let decision = credentials.entry(CredentialKind::Account, position)?;
+                            let source = &prepared.passwords[position];
+                            let name = match &decision.action {
+                                CredentialAction::Create => &source.name,
+                                CredentialAction::Skip => {
+                                    &decision
+                                        .primary()
+                                        .filter(|candidate| {
+                                            candidate.confidence == CredentialConfidence::Exact
+                                        })?
+                                        .existing
+                                        .name
+                                }
+                                CredentialAction::Reuse(target)
+                                | CredentialAction::Merge(target)
+                                | CredentialAction::Replace(target) => &target.name,
+                            };
+                            Some((name.as_str(), source))
+                        })
+                        .collect::<Vec<_>>();
+                    return WizardAutofillRow {
+                        index,
+                        name: credential.name.clone(),
+                        account_name: linked
+                            .iter()
+                            .map(|(name, _)| *name)
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                        standalone: false,
+                        username: linked
+                            .first()
+                            .filter(|_| linked.len() == 1)
+                            .map(|(_, source)| source.username.clone()),
+                        has_password: linked.iter().any(|(_, source)| source.password.is_some()),
+                        skipped: linked.is_empty() || self.autofill_skipped.contains(&index),
+                        duplicate_of: None,
+                        username_prompt_regex: credential.username_prompt_regex.clone(),
+                        password_prompt_regex: credential.password_prompt_regex.clone(),
+                    };
+                }
                 let account_index = credential.account_id.as_deref().and_then(|id| {
                     prepared
                         .passwords

@@ -38,7 +38,7 @@ pub fn prepare_backup_import(
     if password.is_empty() {
         return Err(BackupImportError::PasswordRejected);
     }
-    let file = PreparedPortableImport::read(path.to_owned(), password, cancelled).map_err(
+    let file = PreparedPortableImport::read(path.to_owned(), password, &cancelled).map_err(
         |err| match err {
             StorageError::PortableSnapshot(PortableSnapshotError::Decrypt { .. }) => {
                 BackupImportError::PasswordRejected
@@ -47,6 +47,9 @@ pub fn prepare_backup_import(
             _ => BackupImportError::Read,
         },
     )?;
+    if cancelled() {
+        return Err(BackupImportError::Read);
+    }
     let (snapshot, password) = file.into_records();
     if snapshot.meta.snapshot_kind != PortableSnapshotKind::Backup {
         return Err(BackupImportError::InvalidBackup);
