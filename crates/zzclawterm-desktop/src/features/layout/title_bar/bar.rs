@@ -352,8 +352,8 @@ impl ZzClawTermApp {
             zzclawterm_ui::ZzClawMenuItem::separator(),
             zzclawterm_ui::ZzClawMenuItem::action(t!("headerStatus.hide"))
                 .icon("icons/eye-off.svg")
-                .on_click(cx.listener(|this, _, window, cx| {
-                    this.open_header_status_hide_confirm(window, cx);
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.set_header_status_visible(false, cx);
                 })),
         ]);
 
@@ -956,27 +956,6 @@ impl ZzClawTermApp {
         self.persist_header_status_settings(cx);
         self.ensure_header_status_clock(cx);
         cx.notify();
-    }
-
-    pub(in crate::features) fn open_header_status_hide_confirm(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.open_confirm_dialog(
-            (
-                t!("headerStatus.hideConfirmTitle").to_string(),
-                t!("headerStatus.hideConfirmDesc").to_string(),
-                t!("headerStatus.hideConfirmAction").to_string(),
-                false,
-                |app, _, cx| {
-                    app.set_header_status_visible(false, cx);
-                    true
-                },
-            ),
-            window,
-            cx,
-        );
     }
 
     // Header preferences have their own persistence slot: layout debounce writes
