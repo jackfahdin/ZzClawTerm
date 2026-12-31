@@ -47,30 +47,11 @@ classic VNC Authentication 只使用密码的**前 8 字节**。超过 8 字节�
 
 **重连** 默认开启，对临时传输故障做有限次数重试，默认 5 次。连接超时为 15 秒，握手超时为 30 秒。
 
-## 传输与编码支持
+## 连接路径与画面
 
-当前实现的边界：
+直连时 VNC 组件通过 TCP 使用 RFB 协议。若已保存连接配置了代理或 SSH 跳板机，应用会先建立中继，再把连接交给 VNC 组件。中继可以改变网络路径，不能替代服务端的认证方式；VNC 组件本身不提供 TLS / VeNCrypt。
 
-- 传输只支持 direct TCP，**没有 TLS / VeNCrypt**，也不支持代理或 SSH 隧道承载
-- 画面编码按 `DesktopSizePseudo`、ZRLE、Tight、Raw 的顺序声明；Tight JPEG 在 helper 里解码成统一的 RGBA framebuffer，Raw 保留为稳定 fallback
-- 不支持 CopyRect、cursor pseudo-encoding 和远程 resize
-
-## 互通状态
-
-| 场景 | 安全模式 | 编码 | 状态 |
-| --- | --- | --- | --- |
-| Scripted RFB 3.8 fixture | 无 | ZRLE / Tight / Tight JPEG → RGBA | 已通过自动测试 |
-| Scripted RFB 3.8 fixture | VNC 密码 | ZRLE / Tight / Tight JPEG → RGBA | 已通过自动测试 |
-| TigerVNC | 无 / VNC 密码 | Raw / ZRLE / Tight / JPEG | 真实服务器待测 |
-| TightVNC | 无 / VNC 密码 | Raw / Tight / JPEG | 真实服务器待测 |
-| x11vnc / LibVNCServer | 无 / VNC 密码 | Raw / ZRLE / Tight / JPEG | 真实服务器待测 |
-| QEMU / KVM VNC | 无 / VNC 密码 | Raw / ZRLE / Tight / JPEG | 真实服务器待测 |
-
-自动测试覆盖的是脚本化的 RFB 3.8 fixture。真实服务器的互通范围仍在验证中，遇到问题请附上服务器实现和版本反馈。
-
-## 能力边界
-
-和 RDP 一样，VNC 会话不提供终端命令历史、SFTP 文件浏览器、SSH 代理 / 跳板机或远程主机监控。
+画面可使用 ZRLE、Tight（含 JPEG）或 Raw。缩放只改变本地显示。VNC 标签不提供命令历史、SFTP 或 SSH 主机监控；需要这些功能时另开 [SSH 会话](./ssh-connection.md)。
 
 ## 错误分类
 

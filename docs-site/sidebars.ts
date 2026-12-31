@@ -20,6 +20,8 @@ const sidebars: SidebarsConfig = {
         'guide/ssh-connection',
         'guide/rdp',
         'guide/vnc',
+        'guide/spice-and-browser',
+        'guide/android',
         'guide/tunnels-and-proxy',
       ],
     },

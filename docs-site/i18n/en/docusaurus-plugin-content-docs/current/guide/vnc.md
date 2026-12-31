@@ -47,30 +47,11 @@ Both gates are enforced in the helper process, not merely hidden in the UI.
 
 **Reconnect** is on by default and retries a limited number of times on transient transport failures, defaulting to 5. The connect timeout is 15 seconds and the handshake timeout is 30 seconds.
 
-## Transport and encoding support
+## Connection path and display
 
-Current boundaries:
+For direct connections the VNC component speaks RFB over TCP. If a saved connection uses a proxy or SSH jump host, the app sets up a relay before handing the connection to VNC. A relay changes the network path, not the server’s authentication method. The VNC component itself does not provide TLS or VeNCrypt.
 
-- Transport is direct TCP only — **no TLS / VeNCrypt** — and cannot be carried over a proxy or SSH tunnel
-- Encodings are advertised in the order `DesktopSizePseudo`, ZRLE, Tight, Raw. Tight JPEG is decoded in the helper into a uniform RGBA framebuffer, and Raw remains the stable fallback
-- CopyRect, cursor pseudo-encodings, and remote resize are not supported
-
-## Interoperability status
-
-| Scenario | Security mode | Encodings | Status |
-| --- | --- | --- | --- |
-| Scripted RFB 3.8 fixture | None | ZRLE / Tight / Tight JPEG → RGBA | Covered by automated tests |
-| Scripted RFB 3.8 fixture | VNC password | ZRLE / Tight / Tight JPEG → RGBA | Covered by automated tests |
-| TigerVNC | None / VNC password | Raw / ZRLE / Tight / JPEG | Pending real-server validation |
-| TightVNC | None / VNC password | Raw / Tight / JPEG | Pending real-server validation |
-| x11vnc / LibVNCServer | None / VNC password | Raw / ZRLE / Tight / JPEG | Pending real-server validation |
-| QEMU / KVM VNC | None / VNC password | Raw / ZRLE / Tight / JPEG | Pending real-server validation |
-
-Automated coverage is against a scripted RFB 3.8 fixture. Real-server interoperability is still being validated; when reporting a problem, include the server implementation and version.
-
-## Capability boundaries
-
-Like RDP, VNC sessions do not offer terminal command history, the SFTP file explorer, SSH proxy / jump hosts, or remote host monitoring.
+Display encodings include ZRLE, Tight (including JPEG) and Raw. Scaling only changes local display. A VNC tab does not provide command history, SFTP or SSH monitoring. Open a separate [SSH session](./ssh-connection.md) for these features.
 
 ## Error kinds
 

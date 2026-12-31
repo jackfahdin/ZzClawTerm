@@ -424,5 +424,17 @@
   },
   "主程序附带 MCP 助手。远程桌面、Android 和 X11 等组件可按需安装。": {
     "message": "The app includes the MCP helper. Install remote desktop, Android and X11 components as needed."
+  },
+  "SPICE 使用说明": {
+    "message": "SPICE guide"
+  },
+  "浏览器使用说明": {
+    "message": "Browser guide"
+  },
+  "Android 使用说明": {
+    "message": "Android guide"
+  },
+  "MTP 使用说明": {
+    "message": "MTP guide"
   }
 }

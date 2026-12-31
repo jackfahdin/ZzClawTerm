@@ -19,6 +19,8 @@ Install **RDP Builtin** in **Plugins**, or [import a signed component ZIP](../ge
 
 **Network Level Authentication** (NLA / CredSSP) is used when the remote host supports it.
 
+The NLA negotiation fix requires RDP Builtin 1.2.4 or newer. Updating the application leaves compatible components in place. Check for component updates manually in **Plugins**.
+
 **Certificate policy** decides what happens on first contact with an unknown certificate:
 
 | Policy | Behavior |

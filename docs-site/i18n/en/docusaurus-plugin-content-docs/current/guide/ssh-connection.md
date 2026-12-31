@@ -122,21 +122,17 @@ Typical cases include:
 
 ZzClawTerm validates jump-host chains and rejects missing or cyclic references, so a saved connection cannot recurse forever through its own proxy path.
 
-### Post-login command
+### Post-login commands and interaction rules
 
-You can configure a command that ZzClawTerm runs automatically once the SSH session is established and the shell is ready.
+Under Post-login command, use direct execution for a single command such as `cd /srv/app`. It is sent as terminal input when the shell is ready.
 
-Common uses:
+For an interactive program, choose interaction rules. For example, wait for output containing `Select environment:` and then send `test`. Check the match before adding regular expressions, timeouts, optional steps or branches. For a password or one-time code, choose the password or OTP action and select a saved credential instead of typing a secret into a text step.
 
-- Switching to a fixed working directory (`cd`)
-- Activating an environment (for example tmux/screen, conda)
-- Running a fixed setup command on connect
-
-The command is sent as terminal input after login, so it behaves exactly like typing the command yourself.
+Rules respond to terminal output after login; they do not replace SSH authentication. Manual input or a privacy lock stops automatic sending. Check the prompt text and step order if a rule does not fire.
 
 ### X11 forwarding
 
-X11 forwarding displays remote graphical applications through SSH. Enable it in the SSH connection and select a local server under **Settings → Terminal → X11**:
+X11 forwarding displays remote graphical applications through SSH. Enable it in the SSH connection and select a local server under **Settings → X11**:
 
 - **Windows x64**: Automatic mode can download the official **X11 Server** component (ZzXsrv). SSH sessions share a managed instance until you stop it or quit the application. Availability requires an officially signed component release; if unavailable, you can continue with ordinary SSH.
 - **macOS**: Install XQuartz yourself. Automatic mode detects it and starts it when needed; ZzClawTerm does not install or terminate the system service.
@@ -145,7 +141,7 @@ X11 forwarding displays remote graphical applications through SSH. Enable it in 
 
 Managed Windows instances disable system clipboard integration by default. Enable it in settings for new instances. Applications on the same X server share a desktop and trust boundary. Only enable forwarding for trusted remote hosts. The multiplex-session action creates an independent SSH connection when X11 is enabled.
 
-The remote server needs `X11Forwarding yes` in `sshd_config` and an installed `xauth`. Do not override the remote DISPLAY assigned by SSH. The Windows X11 component 1.1.1 listens on all IPv4 interfaces and requires Xauthority authentication. It does not use `-ac`. Hover over the X Server status icon to see the listening addresses.
+The remote server needs `X11Forwarding yes` in `sshd_config` and an installed `xauth`. Do not override the remote DISPLAY assigned by SSH. The managed ZzXsrv instance on Windows listens on all IPv4 interfaces and requires Xauthority authentication. It does not use `-ac`. Hover over the X Server status icon to see the listening addresses.
 
 Manage installation, enablement, removal and manual updates in Plugins. If X11 preparation fails, **Continue without X11** opens ordinary SSH without changing the saved connection setting.
 
@@ -278,6 +274,8 @@ Configuration, filtering, broadcast control, and the send command panel are docu
 
 ## Import sessions from other clients
 
+Review the sessions, accounts and keys together in the import preview. Choose how to handle duplicates in bulk and undo selections before saving. Check the results for items that still need attention.
+
 ZzClawTerm can import session definitions from other terminal clients. Current supported imports are:
 
 - **Xshell** (`.xts`)
@@ -371,4 +369,4 @@ If you operate in a stricter environment, verify the host key source before acce
 
 ## When to use SSH
 
-The file explorer / SFTP, OTP, jump hosts, proxies, tunnels, and remote host monitoring all require SSH — those capabilities exist only on SSH sessions. For a plain local shell, use [Local Terminal](./session-types.md#local-terminal).
+Choose SSH for a shell, remote files and monitoring in one session. For a file-only account use [standalone SFTP](./file-transfer.md). See [Session types](./session-types.md) for other protocols.

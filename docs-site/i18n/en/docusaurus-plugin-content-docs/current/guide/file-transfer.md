@@ -1,18 +1,15 @@
-# SFTP File Transfer
+# Browsing and transferring files
 
-SSH sessions support **remote file browsing, SFTP transfers, and local editing with upload back to the server**.
+## Choose an entry point
 
-## File explorer
+| Goal | How to start |
+| --- | --- |
+| Run commands alongside remote files | Open the file sidebar in SSH. When directory tracking is available, the list can follow the terminal. |
+| Transfer files without a remote shell | Create a standalone SFTP connection. Set local and remote starting directories independently. |
+| Access an FTP server | Create an FTP connection. Match the server’s plain FTP, explicit FTPS or implicit FTPS mode. Interrupted transfers restart from the beginning and do not preserve permissions or timestamps. |
+| Browse a phone | Use [Android files or USB MTP](./android.md). MTP starts at a storage volume and requires no USB debugging. |
 
-After connecting an SSH session, the file explorer panel lets you browse remote directories directly.
-
-Core capabilities include:
-
-- Automatically entering the remote user's home directory
-- Entering folders, going up, and jumping by typing a path
-- Refreshing the current directory
-- Syncing with the terminal's working directory
-- Disabling auto-sync when the session does not support path tracking
+Click the path bar to enter a directory. Use `~` or `~/subdir` for an SSH home directory. Type a filename prefix in the list or tree to locate an item. Available actions depend on the file service and permissions. The following sections focus on SSH and SFTP.
 
 ## Common file operations
 
@@ -20,7 +17,10 @@ From the file list or the context menu, you can perform:
 
 | Operation | Description |
 |------|------|
-| Open | Download to a local temp directory, then open with the default editor |
+| Preview | Inspect supported content in the app |
+| Open in system app | Download and open a local copy. Changes to it are not sent back automatically |
+| Open in built-in editor | Edit supported text and check the remote file when saving |
+| Open in external editor | Monitor the working copy and follow the upload prompt after saving |
 | Upload File | Upload a local file to the current remote directory |
 | Upload Folder | Upload a full local directory tree |
 | Download | Download a file or an entire directory |
@@ -30,7 +30,7 @@ From the file list or the context menu, you can perform:
 | Properties | View size, timestamps, UID/GID, permissions, and more |
 | New File / Folder / Symlink | Create entries directly in the current directory; symlinks use OpenSSH-compatible handling |
 
-Use **Open** to edit a file locally and upload changes back to the server.
+Choose an editor if you intend to save changes back. Use Download for a permanent local copy.
 
 ## Selection and bulk operations
 
@@ -162,15 +162,13 @@ The file explorer can work together with the current SSH terminal path:
 - **Manual Sync** — jump the explorer to the terminal's current directory
 - **Auto Sync** — automatically follow when the terminal changes directories
 
-After you `cd` into a deploy or log directory in the terminal, the file explorer follows to the same path.
+With automatic sync enabled, changing directories in a tracked shell also navigates the file panel. Standalone file sessions have no shell directory to follow.
 
-## Edit locally and upload back automatically
-
-This is one of ZzClawTerm's most practical workflows for real operations work.
+## Upload changes from an external editor
 
 ### How it works
 
-1. In the SSH file explorer, choose **Open** on a remote file
+1. Configure an external editor in Settings, then choose **Open in external editor** in the SSH file explorer
 2. ZzClawTerm downloads it into a local temp directory
 3. A file watcher is started
 4. After you save in your local editor, ZzClawTerm opens an upload prompt
@@ -214,7 +212,7 @@ The **Properties** view shows:
 - UID / GID
 - Octal permission values
 
-If your workflow requires checking permissions before replacing a file, this is often clearer than relying only on `ls -l`.
+With sufficient permissions you can search for an owner or group by name. Review read, write, execute and special bits before applying changes to the selected path.
 
 ## Temporary sudo root access
 

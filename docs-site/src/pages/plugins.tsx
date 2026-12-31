@@ -270,6 +270,7 @@ function getNativeComponents(): NativeComponent[] {
       category: remoteDesktop,
       description: translate({message: 'QEMU / Proxmox 虚拟机图形桌面协议。'}),
       platforms: ['Windows', 'macOS', 'Linux'],
+      doc: {to: '/docs/guide/spice-and-browser', label: translate({message: 'SPICE 使用说明'})},
     },
     {
       id: 'android',
@@ -278,6 +279,7 @@ function getNativeComponents(): NativeComponent[] {
       description: translate({message: 'ADB 设备投屏与交互控制（scrcpy）。'}),
       note: translate({message: '组件内含 ADB、投屏 helper 和 FFmpeg。'}),
       platforms: ['Windows', 'macOS', 'Linux'],
+      doc: {to: '/docs/guide/android', label: translate({message: 'Android 使用说明'})},
     },
     {
       id: 'mtp',
@@ -285,6 +287,7 @@ function getNativeComponents(): NativeComponent[] {
       category: device,
       description: translate({message: '无需 USB 调试的 USB 文件浏览与传输。'}),
       platforms: ['Windows', 'macOS', 'Linux'],
+      doc: {to: '/docs/guide/android', label: translate({message: 'MTP 使用说明'})},
     },
     {
       id: 'x11',
@@ -303,6 +306,7 @@ function getNativeComponents(): NativeComponent[] {
       category: display,
       description: translate({message: '适用于 Windows 和 Linux glibc 2.35 构建。macOS 使用系统 WKWebView。'}),
       platforms: ['Windows', 'Linux'],
+      doc: {to: '/docs/guide/spice-and-browser', label: translate({message: '浏览器使用说明'})},
     },
   ];
 }
