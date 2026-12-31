@@ -125,9 +125,6 @@
   "忘记主密码怎么办？": {
     "message": "What if I forget the master password?"
   },
-  "目前没有内建的找回主密码流程。无法提供正确密码时，受主密码保护的敏感配置将无法按原方式继续使用，锁屏解锁、云同步和 .zz 配置导入导出也会受影响。": {
-    "message": "There is currently no built-in way to recover a master password. Without the correct password, sensitive configuration protected by it can no longer be used as before, and lock-screen unlock, cloud sync, and .zz import and export are affected as well."
-  },
   "安全说明": {
     "message": "Security"
   },
@@ -436,5 +433,8 @@
   },
   "MTP 使用说明": {
     "message": "MTP guide"
+  },
+  "应用无法找回主密码。解锁应用和访问原有的云同步数据需要原主密码。已有的 .zz 离线备份使用导出时单独设置的文件密码，请分别保管。": {
+    "message": "The app cannot recover your master password. You need the original password to unlock the app and access existing cloud data. An offline .zz backup uses the separate file password you set on export. Keep both passwords safe."
   }
 }

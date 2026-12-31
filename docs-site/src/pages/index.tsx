@@ -257,7 +257,7 @@ function FaqSection() {
       question: translate({message: '忘记主密码怎么办？'}),
       answer: (
         <Translate>
-          目前没有内建的找回主密码流程。无法提供正确密码时，受主密码保护的敏感配置将无法按原方式继续使用，锁屏解锁、云同步和 .zz 配置导入导出也会受影响。
+          应用无法找回主密码。解锁应用和访问原有的云同步数据需要原主密码。已有的 .zz 离线备份使用导出时单独设置的文件密码，请分别保管。
         </Translate>
       ),
       link: {to: '/docs/guide/security', label: translate({message: '安全说明'})},
