@@ -125,13 +125,13 @@ The terminal context menu offers these AI entry points, each carrying the curren
 
 During Agent execution, an output summary appears inline near the terminal. The line count is controlled by `Terminal Output Lines` in **Settings → AI → Agent Settings**; set it to `0` to disable it.
 
-Modes, command cards, risk control, and provider/model configuration are documented in [AI Assistant](./ai-assistant).
+Modes, command cards, risk control, and provider/model configuration are documented in [AI Assistant](./ai-assistant.md).
 
 ## Command risk assessment
 
 Commands you type manually go through the same risk assessment. When a rule matches, a prompt shows the risk level, why it matched, and a safer alternative; you can proceed anyway or switch to the alternative.
 
-This requires **Command risk checking** in **Settings → AI**. The four tiers and how they are decided are documented in [AI Assistant → How the risk level is decided](./ai-assistant#how-the-risk-level-is-decided).
+This requires **Command risk checking** in **Settings → AI**. The four tiers and how they are decided are documented in [AI Assistant → How the risk level is decided](./ai-assistant.md#how-the-risk-level-is-decided).
 
 ## Optional terminal enhancements
 
@@ -275,7 +275,7 @@ The same group also has a **Keep-alive mode** with **Disabled**, **Compatible**,
 
 ### Remote host monitoring
 
-SSH sessions can open five monitoring panels on the right: Resource Monitor, NVIDIA GPU Monitor, Ascend NPU Monitor, Process Manager, and Docker Manager. Their toggles, defaults, poll intervals, and capabilities are documented in [Remote Host Monitoring](./remote-monitoring).
+SSH sessions can open five monitoring panels on the right: Resource Monitor, NVIDIA GPU Monitor, Ascend NPU Monitor, Process Manager, and Docker Manager. Their toggles, defaults, poll intervals, and capabilities are documented in [Remote Host Monitoring](./remote-monitoring.md).
 
 ## Translation and online search
 
@@ -295,7 +295,7 @@ In **Settings → Search**, you can maintain a custom search engine list, with p
 
 ### Translation providers
 
-**Google** and **Microsoft** work out of the box; **DeepL**, **Baidu**, **Alibaba**, and **Youdao** only appear in the menu after you enter credentials in **Settings → Translation**. See [Translation](./translation) for the full description.
+**Google** and **Microsoft** work out of the box; **DeepL**, **Baidu**, **Alibaba**, and **Youdao** only appear in the menu after you enter credentials in **Settings → Translation**. See [Translation](./translation.md) for the full description.
 
 ## Session recording
 

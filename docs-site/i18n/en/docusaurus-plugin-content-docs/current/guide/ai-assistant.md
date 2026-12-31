@@ -78,7 +78,7 @@ Local rules use four tiers, and they classify by command *shape* rather than com
 
 Note that tiers look at command shape: bare `chmod` / `chown` is medium and only the recursive `-R` flag raises it to high; `rm -rf /` is critical while `rm -rf ./build` is high.
 
-Commands you type manually go through the same rules — see [Terminal Features → Command risk assessment](./terminal#command-risk-assessment).
+Commands you type manually go through the same rules — see [Terminal Features → Command risk assessment](./terminal.md#command-risk-assessment).
 
 ### Command execution policy
 

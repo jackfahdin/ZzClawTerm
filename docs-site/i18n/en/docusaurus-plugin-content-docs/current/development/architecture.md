@@ -172,7 +172,7 @@ those types; installation helper protocols and package formats are unchanged.
 - Modules use normal Rust module trees and explicit imports.
 - New features prefer an existing focused feature state; add an authoritative Entity only when an independent lifecycle requires one.
 
-See [GPUI Desktop Development](./frontend) for presentation rules and [Runtime, Transport, and Storage Development](./backend) for runtime and persistence guidance.
+See [GPUI Desktop Development](./frontend.md) for presentation rules and [Runtime, Transport, and Storage Development](./backend.md) for runtime and persistence guidance.
 
 ### Terminal command completion boundaries
 

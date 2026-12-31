@@ -85,13 +85,13 @@ Serial sessions still live inside ZzClawTerm's tabbed and split workspace, so yo
 
 An RDP session connects to a Windows host or another remote desktop serving RDP. Remote desktops support tabs, split panes, and saved connections.
 
-Configuration, certificate policies, and error kinds are documented in [RDP Remote Desktop](./rdp).
+Configuration, certificate policies, and error kinds are documented in [RDP Remote Desktop](./rdp.md).
 
 ## VNC
 
 A VNC session connects to virtual machine consoles, lab environments, or lightweight graphical desktops serving RFB, sharing the remote desktop pane and the same capability boundaries as RDP.
 
-Transport is currently direct TCP only, with no TLS / VeNCrypt. Configuration, encoding support, and interoperability status are documented in [VNC Remote Desktop](./vnc).
+Transport is currently direct TCP only, with no TLS / VeNCrypt. Configuration, encoding support, and interoperability status are documented in [VNC Remote Desktop](./vnc.md).
 
 ## How to choose
 

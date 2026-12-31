@@ -188,7 +188,7 @@ ZzClawTerm 可以在同一条 SSH 连接上多路复用多个终端会话。向�
 - 只是在认证时快速取码
 - 开启 **自动填充 OTP**，在支持的交互流程中直接带入验证码
 
-这部分可以结合 [OTP 与认证](./otp-and-auth) 一起使用。
+这部分可以结合 [OTP 与认证](./otp-and-auth.md) 一起使用。
 
 ## 已保存连接的管理
 
@@ -276,7 +276,7 @@ SSH 的 `mode` 可选：
 
 需要同时对多台主机执行相同操作时，用 **同步输入组** 把一个终端里的输入广播到多个会话。它不限于 SSH，串口会话同样可以加入。
 
-配置方式、筛选、广播控制和发送命令面板见 [工作区与布局 → 同步输入组](./layout-and-workspace#同步输入组)。
+配置方式、筛选、广播控制和发送命令面板见 [工作区与布局 → 同步输入组](./layout-and-workspace.md#同步输入组)。
 
 ## 导入其他客户端的会话
 
@@ -310,7 +310,7 @@ ZzClawTerm 支持导入其他客户端的会话配置，目前可导入：
 
 选择 **ZzClawTerm JSON** 可以导入一个 `.json` 文件，用于从脚本、资产清单或其他系统批量生成会话数据。
 
-示例文件：[session-import-sample.json](/examples/session-import-sample.json)
+示例文件：[session-import-sample.json](https://raw.githubusercontent.com/jackfahdin/ZzClawTerm/master/docs-site/static/examples/session-import-sample.json)
 
 JSON 顶层字段：
 
@@ -373,4 +373,4 @@ ZzClawTerm 会为 SSH 主机维护已知主机记录，并提供三种主机密�
 
 ## 什么时候用 SSH
 
-需要远程文件浏览器 / SFTP、OTP、跳板机、代理、隧道或远程主机监控时都必须用 SSH——这些能力只在 SSH 会话上存在。只想开一个本机 shell 时用 [本地终端](./session-types#本地终端)。
+需要远程文件浏览器 / SFTP、OTP、跳板机、代理、隧道或远程主机监控时都必须用 SSH——这些能力只在 SSH 会话上存在。只想开一个本机 shell 时用 [本地终端](./session-types.md#本地终端)。

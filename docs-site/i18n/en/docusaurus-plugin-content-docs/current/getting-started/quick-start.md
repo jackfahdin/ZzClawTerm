@@ -35,7 +35,7 @@ After saving, the connection appears in the saved-connections list.
 
 ## Step 3: Import existing configuration if you have it
 
-If you already maintain many hosts in another client, you do not need to rebuild them manually. ZzClawTerm can import from Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, and ZzClawTerm / Electerm JSON — the format list and caveats are in [Importing sessions from other clients](../guide/ssh-connection#import-sessions-from-other-clients).
+If you already maintain many hosts in another client, you do not need to rebuild them manually. ZzClawTerm can import from Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, and ZzClawTerm / Electerm JSON — the format list and caveats are in [Importing sessions from other clients](../guide/ssh-connection.md#import-sessions-from-other-clients).
 
 The two paths serve different goals:
 
@@ -139,14 +139,14 @@ If you want cross-device configuration sync, continue with:
 4. Fill in the connection details and run **Test Connection** first
 5. Then decide whether to enable startup checks and auto-push
 
-If you are just evaluating ZzClawTerm for the first time, this step is optional. For the full workflow, see [Cloud Sync](../guide/sync-and-backup).
+If you are just evaluating ZzClawTerm for the first time, this step is optional. For the full workflow, see [Cloud Sync](../guide/sync-and-backup.md).
 
 ## Step 7: Keep exploring by use case
 
-- Want to understand the differences between sessions? See [Session Types](../guide/session-types)
-- Want to configure auth, proxy, or jump hosts? See [SSH Connection Management](../guide/ssh-connection)
-- Want to manage files and auto-upload? See [SFTP File Transfer](../guide/file-transfer)
-- Want to learn terminal enhancements and recording? See [Terminal Features](../guide/terminal)
-- Want to configure OTP? See [OTP and Authentication](../guide/otp-and-auth)
-- Want to enable AI assistance? See [AI Assistant](../guide/ai-assistant)
-- Want to enable cloud sync? See [Cloud Sync](../guide/sync-and-backup)
+- Want to understand the differences between sessions? See [Session Types](../guide/session-types.md)
+- Want to configure auth, proxy, or jump hosts? See [SSH Connection Management](../guide/ssh-connection.md)
+- Want to manage files and auto-upload? See [SFTP File Transfer](../guide/file-transfer.md)
+- Want to learn terminal enhancements and recording? See [Terminal Features](../guide/terminal.md)
+- Want to configure OTP? See [OTP and Authentication](../guide/otp-and-auth.md)
+- Want to enable AI assistance? See [AI Assistant](../guide/ai-assistant.md)
+- Want to enable cloud sync? See [Cloud Sync](../guide/sync-and-backup.md)

@@ -124,7 +124,7 @@ RDP 和 VNC 的协议解码器解析的是**服务器控制的字节流**，因�
 - 模块使用正常 Rust module tree 和显式 import。
 - 新功能优先放入已有 focused feature state；只有需要独立生命周期时才新增权威 Entity。
 
-更具体的界面层规则见 [GPUI 桌面开发](./frontend)，运行时与持久化规则见 [运行时、传输与存储开发](./backend)。
+更具体的界面层规则见 [GPUI 桌面开发](./frontend.md)，运行时与持久化规则见 [运行时、传输与存储开发](./backend.md)。
 
 ## Desktop 职责收敛
 

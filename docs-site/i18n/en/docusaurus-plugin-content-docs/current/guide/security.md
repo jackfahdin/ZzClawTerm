@@ -66,7 +66,7 @@ OTP management supports:
 - Viewing and generating current codes
 - Binding OTP entries to SSH connections
 
-For details, see [OTP & Authentication](./otp-and-auth).
+For details, see [OTP & Authentication](./otp-and-auth.md).
 
 ## Master password
 
@@ -90,7 +90,7 @@ Data protection for sync and backups:
 
 Cloud Sync synchronizes portable configuration across devices. Devices with field merging enabled can resolve conflicts by field. Use local `.zz` exports for full backups and migration.
 
-For the complete setup and workflow details, see [Cloud Sync](./sync-and-backup).
+For the complete setup and workflow details, see [Cloud Sync](./sync-and-backup.md).
 
 ## Screen lock and app lock
 

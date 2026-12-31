@@ -131,7 +131,7 @@ Manage them centrally in the **OTP** tab of the **Security/Auth** panel, then bi
 
 ### Which clients can ZzClawTerm import sessions from?
 
-Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, and ZzClawTerm / Electerm JSON. Each format and its caveats are documented in [Importing sessions from other clients](./guide/ssh-connection#import-sessions-from-other-clients).
+Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, and ZzClawTerm / Electerm JSON. Each format and its caveats are documented in [Importing sessions from other clients](./guide/ssh-connection.md#import-sessions-from-other-clients).
 
 After import, review the username, port, authentication method, and whether proxy / jump host / OTP binding still needs to be configured.
 

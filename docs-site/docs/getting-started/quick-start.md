@@ -36,7 +36,7 @@
 
 ## 第三步：导入已有配置
 
-已经在别的客户端维护了大量主机时不必手动重建。ZzClawTerm 可以导入 Xshell、MobaXterm、WindTerm、SecureCRT、FinalShell、Termius 和 ZzClawTerm / Electerm JSON——格式清单和注意事项见 [导入其他客户端的会话](../guide/ssh-connection#导入其他客户端的会话)。
+已经在别的客户端维护了大量主机时不必手动重建。ZzClawTerm 可以导入 Xshell、MobaXterm、WindTerm、SecureCRT、FinalShell、Termius 和 ZzClawTerm / Electerm JSON——格式清单和注意事项见 [导入其他客户端的会话](../guide/ssh-connection.md#导入其他客户端的会话)。
 
 两条路径的用途不同：
 
@@ -151,14 +151,14 @@ ZzClawTerm 支持把当前会话输出录制为日志文件。
 4. 填写连接信息后先执行 **测试连接**
 5. 再决定是否启用启动检查和自动推送
 
-首次试用可以跳过这一步。详细配置见 [云同步](../guide/sync-and-backup)。
+首次试用可以跳过这一步。详细配置见 [云同步](../guide/sync-and-backup.md)。
 
 ## 第七步：按你的场景继续深入
 
-- 想了解不同会话差异：查看 [会话类型](../guide/session-types)
-- 想配置认证、代理、跳板机：查看 [SSH 连接管理](../guide/ssh-connection)
-- 想管理文件与自动回传：查看 [SFTP 文件传输](../guide/file-transfer)
-- 想了解终端增强与录制：查看 [终端功能](../guide/terminal)
-- 想配置 OTP：查看 [OTP 与认证](../guide/otp-and-auth)
-- 想启用 AI 辅助：查看 [AI 助手](../guide/ai-assistant)
-- 想启用云同步：查看 [云同步](../guide/sync-and-backup)
+- 想了解不同会话差异：查看 [会话类型](../guide/session-types.md)
+- 想配置认证、代理、跳板机：查看 [SSH 连接管理](../guide/ssh-connection.md)
+- 想管理文件与自动回传：查看 [SFTP 文件传输](../guide/file-transfer.md)
+- 想了解终端增强与录制：查看 [终端功能](../guide/terminal.md)
+- 想配置 OTP：查看 [OTP 与认证](../guide/otp-and-auth.md)
+- 想启用 AI 辅助：查看 [AI 助手](../guide/ai-assistant.md)
+- 想启用云同步：查看 [云同步](../guide/sync-and-backup.md)

@@ -16,7 +16,7 @@ ZzClawTerm has no separate Web backend. Domain logic, protocol runtimes, and per
 
 Low-level crates do not import GPUI or desktop presentation types. Use a small typed adapter at a boundary instead of pushing application-wide models into transport or storage code.
 
-Protocol decoders that parse server-controlled bytes live only in the helper crates. `zzclawterm-remote-desktop` owns no decoder, and both helpers must translate a decoder panic into a fatal IPC error. See [Architecture → RDP / VNC process isolation](./architecture#rdp--vnc-process-isolation).
+Protocol decoders that parse server-controlled bytes live only in the helper crates. `zzclawterm-remote-desktop` owns no decoder, and both helpers must translate a decoder panic into a fatal IPC error. See [Architecture → RDP / VNC process isolation](./architecture.md#rdp--vnc-process-isolation).
 
 ## Session and transport runtime
 

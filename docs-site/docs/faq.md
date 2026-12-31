@@ -137,7 +137,7 @@
 
 ### 可以从哪些客户端导入会话？
 
-Xshell、MobaXterm、WindTerm、SecureCRT、FinalShell、Termius 和 ZzClawTerm / Electerm JSON。各自的文件格式和注意事项见 [导入其他客户端的会话](./guide/ssh-connection#导入其他客户端的会话)。
+Xshell、MobaXterm、WindTerm、SecureCRT、FinalShell、Termius 和 ZzClawTerm / Electerm JSON。各自的文件格式和注意事项见 [导入其他客户端的会话](./guide/ssh-connection.md#导入其他客户端的会话)。
 
 导入后检查用户名、端口、认证方式，以及是否需要补充代理 / 跳板机 / OTP 绑定。
 

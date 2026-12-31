@@ -184,7 +184,7 @@ After binding, you can either:
 - Quickly inspect the code during login
 - Enable **auto-fill OTP** for compatible interactive prompts
 
-This works well together with [OTP & Authentication](./otp-and-auth).
+This works well together with [OTP & Authentication](./otp-and-auth.md).
 
 ## Manage saved connections
 
@@ -274,7 +274,7 @@ Links cannot supply startup commands, proxies, jump hosts, private keys, or forw
 
 When you need to run the same operation on several hosts at once, use a **synchronized input group** to broadcast what you type in one terminal to multiple sessions. It is not SSH-only — serial sessions can join too.
 
-Configuration, filtering, broadcast control, and the send command panel are documented in [Layout & Workspace → Synchronized input groups](./layout-and-workspace#synchronized-input-groups).
+Configuration, filtering, broadcast control, and the send command panel are documented in [Layout & Workspace → Synchronized input groups](./layout-and-workspace.md#synchronized-input-groups).
 
 ## Import sessions from other clients
 
@@ -308,7 +308,7 @@ If the default path is not found, select the Termius `file__0.indexeddb.leveldb`
 
 Choose **ZzClawTerm JSON** to import a `.json` file, for session data generated from scripts, asset inventories, or other systems.
 
-Sample file: [session-import-sample.json](/examples/session-import-sample.json)
+Sample file: [session-import-sample.json](https://raw.githubusercontent.com/jackfahdin/ZzClawTerm/master/docs-site/static/examples/session-import-sample.json)
 
 Top-level JSON fields:
 
@@ -371,4 +371,4 @@ If you operate in a stricter environment, verify the host key source before acce
 
 ## When to use SSH
 
-The file explorer / SFTP, OTP, jump hosts, proxies, tunnels, and remote host monitoring all require SSH — those capabilities exist only on SSH sessions. For a plain local shell, use [Local Terminal](./session-types#local-terminal).
+The file explorer / SFTP, OTP, jump hosts, proxies, tunnels, and remote host monitoring all require SSH — those capabilities exist only on SSH sessions. For a plain local shell, use [Local Terminal](./session-types.md#local-terminal).

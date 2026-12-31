@@ -5,7 +5,7 @@ Thank you for your interest in contributing to ZzClawTerm.
 ## Before you start
 
 1. Read `AGENTS.md` and `CONTRIBUTING.md` at the repository root.
-2. Follow [Development Setup](./setup) to configure Rust and platform dependencies.
+2. Follow [Development Setup](./setup.md) to configure Rust and platform dependencies.
 3. Check [Issues](https://github.com/jackfahdin/ZzClawTerm/issues) for the expected behavior and current work.
 
 ## Choose the owning crate

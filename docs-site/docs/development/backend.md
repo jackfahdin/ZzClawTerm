@@ -16,7 +16,7 @@ ZzClawTerm 没有独立的 Web 后端。原生应用的领域逻辑、协议运�
 
 低层 crate 不导入 GPUI 或桌面呈现类型。需要跨边界时定义小型 typed adapter，不把 application-wide model 下沉到 transport 或 store。
 
-解析服务器控制字节的协议解码器只放在 helper crate 里。`zzclawterm-remote-desktop` 自己不含解码器，两个 helper 必须把解码器 panic 转换成致命 IPC 错误上报。详见 [架构说明 → RDP / VNC 的进程隔离](./architecture#rdp--vnc-的进程隔离)。
+解析服务器控制字节的协议解码器只放在 helper crate 里。`zzclawterm-remote-desktop` 自己不含解码器，两个 helper 必须把解码器 panic 转换成致命 IPC 错误上报。详见 [架构说明 → RDP / VNC 的进程隔离](./architecture.md#rdp--vnc-的进程隔离)。
 
 ## 会话与传输运行时
 
