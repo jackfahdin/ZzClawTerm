@@ -413,10 +413,21 @@ impl ZzClawTermApp {
                     )
                 })
                 .child(if documents.is_empty() {
-                    button("automation-empty-new", t!("macro.new"))
+                    let label = match kind {
+                        AutomationKind::Triggers => t!("trigger.new"),
+                        AutomationKind::Scripts => t!("script.new"),
+                        AutomationKind::Macros | AutomationKind::All => t!("macro.new"),
+                    };
+                    button("automation-empty-new", label)
                         .disabled(edit_blocked)
                         .variant(ZzClawButtonVariant::Primary)
-                        .on_click(cx.listener(|this, _, _, cx| this.new_terminal_macro(cx)))
+                        .on_click(cx.listener(move |this, _, _, cx| match kind {
+                            AutomationKind::Triggers => this.new_terminal_trigger(cx),
+                            AutomationKind::Scripts => this.new_terminal_script(cx),
+                            AutomationKind::Macros | AutomationKind::All => {
+                                this.new_terminal_macro(cx)
+                            }
+                        }))
                 } else {
                     button("automation-clear-filters", t!("automation.clearFilters")).on_click(
                         cx.listener(|this, _, _, cx| {
