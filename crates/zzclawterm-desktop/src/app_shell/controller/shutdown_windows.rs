@@ -71,7 +71,7 @@ impl DesktopController {
                     // Wayland has no reversible conceal operation on this GPUI.
                     #[cfg(not(target_os = "linux"))]
                     if let Ok(state @ WindowConcealment::Hidden) =
-                        handle.update(cx, |_, window, _| privacy_lock::conceal(window))
+                        handle.update(cx, |_, window, cx| privacy_lock::conceal(window, cx))
                     {
                         windows.hidden.push((handle, state));
                     }
@@ -113,7 +113,7 @@ impl DesktopController {
             return;
         };
         for (handle, state) in windows.hidden.into_iter().rev() {
-            let _ = handle.update(cx, |_, window, _| privacy_lock::reveal(window, state));
+            let _ = handle.update(cx, |_, window, cx| privacy_lock::reveal(window, state, cx));
         }
     }
 }

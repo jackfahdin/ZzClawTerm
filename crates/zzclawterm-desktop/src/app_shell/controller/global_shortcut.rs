@@ -224,7 +224,7 @@ impl DesktopController {
         for (&id, entry) in &self.windows {
             if let Ok(hidden @ WindowConcealment::Hidden) = entry
                 .handle
-                .update(cx, |_, window, _| privacy_lock::conceal(window))
+                .update(cx, |_, window, cx| privacy_lock::conceal(window, cx))
             {
                 self.quake.hidden.insert(id, hidden);
             }
@@ -310,7 +310,7 @@ impl DesktopController {
                 self.windows.get(&id).is_some_and(|entry| {
                     entry
                         .handle
-                        .update(cx, |_, window, _| privacy_lock::reveal(window, hidden))
+                        .update(cx, |_, window, cx| privacy_lock::reveal(window, hidden, cx))
                         .unwrap_or(false)
                 })
             },
@@ -340,11 +340,11 @@ impl DesktopController {
             .keys()
             .any(|id| self.windows.get(id).is_some_and(|w| w.handle == host))
         {
-            let _ = host.update(cx, |_, window, _| {
+            let _ = host.update(cx, |_, window, _cx| {
                 #[cfg(target_os = "linux")]
                 crate::platform::linux::unmap_window(window);
                 #[cfg(not(target_os = "linux"))]
-                privacy_lock::conceal(window);
+                privacy_lock::conceal(window, _cx);
             });
         }
     }

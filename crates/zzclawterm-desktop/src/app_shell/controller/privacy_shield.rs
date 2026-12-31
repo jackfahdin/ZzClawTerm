@@ -56,7 +56,7 @@ impl PrivacyShield {
             .filter(|handle| !already_hidden.contains(handle))
             .filter(|handle| {
                 handle
-                    .update(cx, |_, window, _| privacy_lock::is_on_screen(window))
+                    .update(cx, |_, window, cx| privacy_lock::is_on_screen(window, cx))
                     .unwrap_or(false)
             })
             .collect::<Vec<_>>();
@@ -97,14 +97,14 @@ impl PrivacyShield {
             return;
         };
         self.host_was_disabled |= host
-            .update(cx, |_, window, _| {
-                privacy_lock::enable_window(window).is_some_and(|enabled| !enabled)
+            .update(cx, |_, window, cx| {
+                privacy_lock::enable_window(window, cx).is_some_and(|enabled| !enabled)
             })
             .unwrap_or(false);
     }
 
     fn conceal(&mut self, handle: AnyWindowHandle, cx: &mut App) {
-        let Ok(concealment) = handle.update(cx, |_, window, _| privacy_lock::conceal(window))
+        let Ok(concealment) = handle.update(cx, |_, window, cx| privacy_lock::conceal(window, cx))
         else {
             return;
         };
@@ -125,21 +125,16 @@ impl PrivacyShield {
             let concealment = window.concealment;
             let restored = window
                 .handle
-                .update(cx, |_, window, _| privacy_lock::reveal(window, concealment))
+                .update(cx, |_, window, cx| {
+                    privacy_lock::reveal(window, concealment, cx)
+                })
                 .unwrap_or(false);
             if !restored {
                 tracing::debug!("a locked window was closed or could not be restored");
             }
         }
         if host_was_disabled && let Some(host) = host {
-            let still_modal = host
-                .update(cx, |_, window, _| {
-                    privacy_lock::owned_popup_is_visible(window)
-                })
-                .unwrap_or(false);
-            if still_modal {
-                let _ = host.update(cx, |_, window, _| privacy_lock::disable_window(window));
-            }
+            privacy_lock::restore_modal_owner(host, cx);
         }
     }
 }
