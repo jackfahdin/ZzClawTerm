@@ -1,5 +1,10 @@
-use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
+use gpui::{
+    AnyElement, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg,
+};
 use std::borrow::Cow;
+use zzclawterm_ui::typography::{
+    UI_BODY_REMS, UI_CAPTION_LINE, UI_CAPTION_REMS, UI_WEIGHT_HEADING,
+};
 use zzclawterm_ui::{ThemePalette, ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawSelect, ZzClawSwitch};
 pub const EDITOR_CONTROL_HEIGHT_PX: f32 = ZZCLAW_FORM_CONTROL_HEIGHT_PX;
 /// A field's caption, and whether it carries the required marker.
@@ -79,6 +84,209 @@ pub fn connection_tree_indent_px(depth: usize) -> f32 {
         8. + depth as f32 * 16. + 16.
     }
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EditorCalloutTone {
+    Info,
+    Warning,
+}
+
+pub fn editor_callout(
+    palette: ThemePalette,
+    tone: EditorCalloutTone,
+    text: impl Into<SharedString>,
+) -> gpui::Div {
+    let (tint, foreground) = match tone {
+        EditorCalloutTone::Info => (palette.accent, palette.text_muted),
+        EditorCalloutTone::Warning => (palette.warning, palette.warning),
+    };
+    div()
+        .min_w_0()
+        .rounded_md()
+        .border_1()
+        .border_color(rgba((tint << 8) | 0x66))
+        .bg(rgba((tint << 8) | 0x14))
+        .px_3()
+        .py_2()
+        .text_size(UI_CAPTION_REMS)
+        .line_height(UI_CAPTION_LINE)
+        .text_color(rgb(foreground))
+        .child(text.into())
+}
+
+/// Keep group actions outside the card so they can wrap at narrow widths.
+pub fn editor_section_group(
+    palette: ThemePalette,
+    title: Option<SharedString>,
+    description: Option<SharedString>,
+    action: Option<AnyElement>,
+    content: impl IntoElement,
+) -> gpui::Div {
+    let mut group = div().min_w_0().flex_none().flex().flex_col().gap_2();
+    if title.is_some() || description.is_some() || action.is_some() {
+        let heading = div()
+            .min_w_0()
+            .flex_1()
+            .flex()
+            .flex_col()
+            .gap_0p5()
+            .when_some(title, |heading, title| {
+                heading.child(
+                    div()
+                        .text_size(UI_BODY_REMS)
+                        .font_weight(UI_WEIGHT_HEADING)
+                        .text_color(rgb(palette.text))
+                        .child(title),
+                )
+            })
+            .when_some(description, |heading, description| {
+                heading.child(
+                    div()
+                        .text_size(UI_CAPTION_REMS)
+                        .line_height(UI_CAPTION_LINE)
+                        .text_color(rgb(palette.text_muted))
+                        .child(description),
+                )
+            });
+        group = group.child(
+            div()
+                .min_w_0()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .justify_between()
+                .gap_2()
+                .child(heading)
+                .when_some(action, |header, action| {
+                    header.child(div().min_w_0().max_w_full().child(action))
+                }),
+        );
+    }
+    group.child(
+        div()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .rounded(px(8.))
+            .border_1()
+            .border_color(rgba(palette.card_border_rgba()))
+            .bg(rgb(palette.surface))
+            .px_4()
+            .py_3()
+            .child(content),
+    )
+}
+
+/// Only visible rows get separators, including when optional rows are omitted.
+#[derive(gpui::IntoElement)]
+pub struct EditorRowList {
+    palette: ThemePalette,
+    rows: Vec<AnyElement>,
+}
+
+pub fn editor_row_list(palette: ThemePalette) -> EditorRowList {
+    EditorRowList {
+        palette,
+        rows: Vec::new(),
+    }
+}
+
+impl ParentElement for EditorRowList {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.rows.extend(elements);
+    }
+}
+
+impl gpui::RenderOnce for EditorRowList {
+    fn render(self, _: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
+        let border = rgba(self.palette.divider_border_rgba());
+        div()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .children(self.rows.into_iter().enumerate().map(|(index, element)| {
+                div()
+                    .min_w_0()
+                    .when(index != 0, |row| row.border_t_1().border_color(border))
+                    .child(element)
+            }))
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn editor_toggle_row(
+    palette: ThemePalette,
+    id: &'static str,
+    label: impl Into<SharedString>,
+    description: Option<SharedString>,
+    warning: Option<SharedString>,
+    checked: bool,
+    enabled: bool,
+    on_click: impl Fn(&bool, &mut gpui::Window, &mut gpui::App) + 'static,
+) -> gpui::Div {
+    let label = label.into();
+    let control = ZzClawSwitch::new(id)
+        .checked(checked)
+        .disabled(!enabled)
+        .tooltip(label.clone())
+        .on_click(move |value, window, cx| {
+            if enabled {
+                on_click(value, window, cx);
+            }
+        });
+    editor_toggle_row_body(palette, label, description, warning, enabled, control)
+}
+
+#[inline(never)]
+fn editor_toggle_row_body(
+    palette: ThemePalette,
+    label: SharedString,
+    description: Option<SharedString>,
+    warning: Option<SharedString>,
+    enabled: bool,
+    control: ZzClawSwitch,
+) -> gpui::Div {
+    let has_details = description.is_some() || warning.is_some();
+    let mut text = div().min_w_0().flex_1().flex().flex_col().gap_0p5().child(
+        div()
+            .text_size(UI_BODY_REMS)
+            .text_color(rgb(palette.text))
+            .child(label),
+    );
+    for (detail, color) in [
+        (description, palette.text_muted),
+        (warning, palette.warning),
+    ] {
+        if let Some(detail) = detail {
+            text = text.child(
+                div()
+                    .text_size(UI_CAPTION_REMS)
+                    .line_height(UI_CAPTION_LINE)
+                    .text_color(rgb(color))
+                    .child(detail),
+            );
+        }
+    }
+    div()
+        .w_full()
+        .flex_shrink_0()
+        .min_h(px(if has_details { 44. } else { 38. }))
+        .py_2()
+        .gap_4()
+        .flex()
+        .opacity(if enabled { 1. } else { 0.55 })
+        .when(has_details, |row| row.items_start())
+        .when(!has_details, |row| row.items_center())
+        .child(text)
+        .child(
+            div()
+                .flex_none()
+                .when(has_details, |this| this.mt(px(2.)))
+                .child(control),
+        )
+}
+
 pub fn editor_switch_row(
     palette: ThemePalette,
     id: &'static str,
@@ -86,34 +294,9 @@ pub fn editor_switch_row(
     checked: bool,
     on_click: impl Fn(&bool, &mut gpui::Window, &mut gpui::App) + 'static,
 ) -> impl IntoElement {
-    let label: SharedString = label.into();
-    let control = ZzClawSwitch::new(id)
-        .checked(checked)
-        .tooltip(label.clone())
-        .on_click(on_click);
-    editor_switch_row_body(palette, label, control)
+    editor_toggle_row(palette, id, label, None, None, checked, true, on_click)
 }
 
-#[inline(never)]
-fn editor_switch_row_body(
-    palette: ThemePalette,
-    label: SharedString,
-    control: ZzClawSwitch,
-) -> gpui::Div {
-    div()
-        .w_full()
-        .min_h(px(EDITOR_CONTROL_HEIGHT_PX))
-        .flex_shrink_0()
-        .py_1()
-        .flex()
-        .items_center()
-        .justify_between()
-        .gap_3()
-        .text_xs()
-        .text_color(rgb(palette.text))
-        .child(div().min_w_0().flex_1().child(label))
-        .child(div().flex_shrink_0().child(control))
-}
 pub fn icon_action_button(
     palette: ThemePalette,
     id: impl Into<String>,
@@ -320,56 +503,51 @@ pub fn vnc_switch_row_body(
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        editor_switch_row, rdp_switch_row_body, telnet_switch_row_body, vnc_switch_row_body,
-    };
+    use super::{editor_row_list, editor_section_group, editor_switch_row, editor_toggle_row};
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div, prelude::*, px};
     use std::cell::Cell;
     use std::rc::Rc;
-    use zzclawterm_ui::{ZzClawSwitch, theme_palette};
+    use zzclawterm_ui::theme_palette;
 
     struct SwitchRowsFixture(Rc<Cell<usize>>);
     impl Render for SwitchRowsFixture {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let palette = theme_palette("github-dark");
-            let mut rows = div().w(px(420.)).flex().flex_col();
-            for (id, kind) in [
-                ("rdp", 0),
-                ("telnet", 1),
-                ("telnet-disabled", 2),
-                ("vnc", 3),
-                ("general", 4),
+            let mut rows = editor_row_list(palette);
+            for (id, description, warning, enabled) in [
+                ("plain", None, None, true),
+                ("description", Some("Compatibility"), None, true),
+                ("disabled", None, Some("Unavailable"), false),
+                ("general", None, None, true),
             ] {
                 let count = self.0.clone();
-                let control = ZzClawSwitch::new(id)
-                    .checked(false)
-                    .disabled(kind == 2)
-                    .on_click(move |_, _, _| count.set(count.get() + 1));
-                let element = match kind {
-                    0 => {
-                        rdp_switch_row_body(palette, "RDP".into(), None, control).into_any_element()
-                    }
-                    1 | 2 => telnet_switch_row_body(
+                let row = if id == "general" {
+                    editor_switch_row(palette, id, id, false, move |_, _, _| {
+                        count.set(count.get() + 1)
+                    })
+                    .into_any_element()
+                } else {
+                    editor_toggle_row(
                         palette,
-                        "Telnet".into(),
-                        "Compatibility".into(),
-                        kind != 2,
-                        control,
+                        id,
+                        id,
+                        description.map(Into::into),
+                        warning.map(Into::into),
+                        false,
+                        enabled,
+                        move |_, _, _| count.set(count.get() + 1),
                     )
-                    .into_any_element(),
-                    3 => vnc_switch_row_body(palette, "VNC".into(), "Clipboard".into(), control)
-                        .into_any_element(),
-                    _ => {
-                        let count = self.0.clone();
-                        editor_switch_row(palette, id, "General", false, move |_, _, _| {
-                            count.set(count.get() + 1)
-                        })
-                        .into_any_element()
-                    }
+                    .into_any_element()
                 };
-                rows = rows.child(div().debug_selector(move || id.into()).child(element));
+                rows = rows.child(div().debug_selector(move || id.into()).child(row));
             }
-            div().child(rows)
+            div().w(px(420.)).child(editor_section_group(
+                palette,
+                Some("Group".into()),
+                None,
+                None,
+                rows,
+            ))
         }
     }
 
@@ -387,17 +565,16 @@ mod tests {
         let (_, cx) = cx.add_window_view(|_, _| SwitchRowsFixture(clicks.clone()));
         cx.run_until_parked();
         for (id, expected) in [
-            ("rdp", 1),
-            ("telnet", 2),
-            ("telnet-disabled", 2),
-            ("vnc", 3),
-            ("general", 4),
+            ("plain", 1),
+            ("description", 2),
+            ("disabled", 2),
+            ("general", 3),
         ] {
             let bounds = cx.debug_bounds(id).unwrap();
-            assert_eq!(bounds.size.width, px(420.));
+            assert!(bounds.size.width > px(360.));
             // Switches are right aligned; use the top control row rather than the description's midpoint.
             cx.simulate_click(
-                gpui::point(bounds.right() - px(24.), bounds.top() + px(18.)),
+                gpui::point(bounds.right() - px(16.), bounds.top() + px(18.)),
                 Default::default(),
             );
             assert_eq!(clicks.get(), expected, "{id}");

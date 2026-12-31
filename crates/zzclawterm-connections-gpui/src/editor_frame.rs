@@ -120,13 +120,14 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
     };
     let navigation = div()
         .id("connection-editor-navigation")
+        .debug_selector(|| "connection-editor-nav-list".to_string())
         .track_focus(&navigation_focus)
         .flex()
         .flex_col()
         .gap_1()
         .p_3()
-        .w(px(navigation_width))
-        .flex_none()
+        .size_full()
+        .min_h_0()
         .overflow_y_scrollbar()
         .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
             if this.editor_frame_navigation_key(event, window, cx) {
@@ -134,20 +135,37 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
             }
         }))
         .children(sections.iter().copied().map(|section| {
-            ZzClawButton::new(
-                format!("connection-editor-nav-{}", section.id()),
-                section.label(),
-            )
-            .variant(ZzClawButtonVariant::Ghost)
-            .full_width()
-            .height(px(40.))
-            .label_left()
-            .cursor_pointer()
-            .tooltip(section.label())
-            .selected(chrome.section == section)
-            .on_click(cx.listener(move |this, _, window, cx| {
-                this.editor_frame_select_section(section, true, window, cx);
-            }))
+            let id = format!("connection-editor-nav-{}", section.id());
+            let selected = chrome.section == section;
+            let label = section.label();
+            let button = ZzClawButton::new(id.clone(), label.clone())
+                .variant(ZzClawButtonVariant::Ghost)
+                .full_width()
+                .height(px(36.))
+                .icon(section.icon_path())
+                .label_left()
+                .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
+                .text_color(rgb(if selected {
+                    palette.text
+                } else {
+                    palette.text_muted
+                }))
+                .font_weight(if selected {
+                    zzclawterm_ui::typography::UI_WEIGHT_ACTIVE
+                } else {
+                    gpui::FontWeight::NORMAL
+                })
+                .cursor_pointer()
+                .tooltip(label)
+                .selected(selected)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.editor_frame_select_section(section, true, window, cx);
+                }));
+            div()
+                .debug_selector(move || id.clone())
+                .w_full()
+                .flex_none()
+                .child(button)
         }));
     let navigation = div()
         .debug_selector(|| "connection-editor-navigation".to_string())
@@ -155,7 +173,44 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
         .h_full()
         .min_h_0()
         .flex_none()
-        .child(navigation.size_full());
+        .border_r_1()
+        .border_color(rgba(palette.hairline_border_rgba()))
+        .bg(rgba((palette.surface_elevated << 8) | 0x33))
+        .child(navigation);
+
+    let form = div()
+        .flex_1()
+        .min_w_0()
+        .min_h_0()
+        .flex()
+        .flex_col()
+        .child(
+            div()
+                .relative()
+                .flex_1()
+                .min_w_0()
+                .min_h_0()
+                .flex()
+                .child(content)
+                .vertical_scrollbar(&scroll),
+        )
+        .when_some(validation_error.clone(), |this, error| {
+            this.child(
+                div()
+                    .id("connection-editor-error")
+                    .mx_4()
+                    .mb_3()
+                    .rounded_md()
+                    .border_1()
+                    .border_color(rgb(palette.danger))
+                    .bg(rgba((palette.danger << 8) | 0x18))
+                    .px_3()
+                    .py_2()
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                    .text_color(rgb(palette.danger))
+                    .child(error),
+            )
+        });
 
     let card = div()
         .id(SharedString::from("connection-editor-panel"))
@@ -189,8 +244,10 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
             div()
                 .flex_none()
                 .px(px(20.))
-                .pt(px(20.))
+                .pt_4()
                 .when(!native_window, |this| this.pt_3())
+                .border_b_1()
+                .border_color(rgba(palette.hairline_border_rgba()))
                 .child(
                     div()
                         .debug_selector(|| "connection-editor-protocols".to_string())
@@ -236,29 +293,14 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
                 .min_h_0()
                 .min_w_0()
                 .child(navigation)
-                .child(content)
-                .vertical_scrollbar(&scroll),
+                .child(form),
         )
-        .when_some(validation_error.clone(), |this, error| {
-            this.child(
-                div()
-                    .id("connection-editor-error")
-                    .rounded_sm()
-                    .border_1()
-                    .border_color(rgb(palette.danger))
-                    .bg(rgba((palette.danger << 8) | 0x18))
-                    .p_2()
-                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                    .text_color(rgb(palette.danger))
-                    .child(error),
-            )
-        })
         .child(
             div()
                 .h(px(60.))
                 .flex_none()
                 .border_t_1()
-                .border_color(rgb(palette.border))
+                .border_color(rgba(palette.hairline_border_rgba()))
                 .bg(rgb(palette.section_header))
                 .px_5()
                 .py_3()
