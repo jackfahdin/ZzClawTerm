@@ -956,6 +956,56 @@ impl Default for RdpDisplaySettings {
     }
 }
 
+/// A projection of the existing effect flags. It is never stored in a connection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RdpDisplayPreset {
+    Performance,
+    Balanced,
+    HighQuality,
+    Custom,
+}
+
+impl RdpDisplayPreset {
+    pub fn from_settings(display: &RdpDisplaySettings) -> Self {
+        // Wallpaper, themes, smoothing and cursor shadows move together, as
+        // do composition, window contents during drag and menu animations.
+        let desktop = display.display_wallpaper;
+        let motion = display.enable_desktop_composition;
+        if display.display_themes != desktop
+            || display.enable_font_smoothing != desktop
+            || display.disable_cursor_shadow == desktop
+            || display.disable_full_window_drag == motion
+            || display.disable_menu_animations == motion
+            || display.disable_cursor_blinking
+        {
+            return Self::Custom;
+        }
+        match (desktop, motion) {
+            (false, false) => Self::Performance,
+            (true, false) => Self::Balanced,
+            (true, true) => Self::HighQuality,
+            (false, true) => Self::Custom,
+        }
+    }
+
+    pub fn apply_to(self, display: &mut RdpDisplaySettings) -> bool {
+        if self == Self::Custom || self == Self::from_settings(display) {
+            return false;
+        }
+        let desktop = self != Self::Performance;
+        let motion = self == Self::HighQuality;
+        display.display_wallpaper = desktop;
+        display.display_themes = desktop;
+        display.enable_font_smoothing = desktop;
+        display.enable_desktop_composition = motion;
+        display.disable_full_window_drag = !motion;
+        display.disable_menu_animations = !motion;
+        display.disable_cursor_shadow = !desktop;
+        display.disable_cursor_blinking = false;
+        true
+    }
+}
+
 /// Retained for saved-connection and backup compatibility; runtime always enables RDP clipboard.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RdpClipboardSettings {
@@ -1570,6 +1620,71 @@ mod rdp_swap_control_command_compatibility_tests {
             value.get("swap_control_command").is_none(),
             "the default must not be written back to disk"
         );
+    }
+}
+
+#[cfg(test)]
+mod rdp_display_preset_tests {
+    use super::{RdpDisplayPreset, RdpDisplaySettings};
+
+    #[test]
+    fn legacy_display_settings_infer_balanced_and_keep_transport_options_across_presets() {
+        let mut display: RdpDisplaySettings = serde_json::from_str(
+            r#"{"mode":"fixed","width":2560,"height":1440,"color_depth":24,"graphics_pipeline":true}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            RdpDisplayPreset::from_settings(&display),
+            RdpDisplayPreset::Balanced
+        );
+        let original = serde_json::to_value(&display).unwrap();
+        for preset in [
+            RdpDisplayPreset::Performance,
+            RdpDisplayPreset::HighQuality,
+            RdpDisplayPreset::Balanced,
+        ] {
+            assert!(preset.apply_to(&mut display));
+            assert!(!preset.apply_to(&mut display));
+            let stored = serde_json::to_value(&display).unwrap();
+            assert!(stored.get("preset").is_none());
+            for key in [
+                "mode",
+                "width",
+                "height",
+                "color_depth",
+                "graphics_pipeline",
+            ] {
+                assert_eq!(stored[key], original[key]);
+            }
+            let restored = serde_json::from_value(stored).unwrap();
+            assert_eq!(RdpDisplayPreset::from_settings(&restored), preset);
+        }
+        assert_eq!(serde_json::to_value(display).unwrap(), original);
+    }
+
+    #[test]
+    fn manual_changes_to_any_effect_select_custom_without_resetting_other_effects() {
+        for key in [
+            "display_wallpaper",
+            "display_themes",
+            "enable_font_smoothing",
+            "enable_desktop_composition",
+            "disable_full_window_drag",
+            "disable_menu_animations",
+            "disable_cursor_shadow",
+            "disable_cursor_blinking",
+        ] {
+            let mut stored = serde_json::to_value(RdpDisplaySettings::default()).unwrap();
+            stored[key] = (!stored[key].as_bool().unwrap()).into();
+            let mut custom = serde_json::from_value(stored.clone()).unwrap();
+            assert_eq!(
+                RdpDisplayPreset::from_settings(&custom),
+                RdpDisplayPreset::Custom,
+                "{key}"
+            );
+            assert!(!RdpDisplayPreset::Custom.apply_to(&mut custom));
+            assert_eq!(serde_json::to_value(custom).unwrap(), stored);
+        }
     }
 }
 
