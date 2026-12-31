@@ -210,14 +210,6 @@ def validate_version(raw: str, expected: str | None = None) -> str:
     return version
 
 
-def validate_artifact_version(raw: str) -> str:
-    """Validate a public filename label without changing package metadata."""
-    value = raw.strip()
-    if value == "continuous-build":
-        return value
-    return validate_version(value)
-
-
 def target_info(target: str) -> TargetInfo:
     try:
         return TARGETS[target]
@@ -227,7 +219,7 @@ def target_info(target: str) -> TargetInfo:
 
 def artifact_names(target: str, version: str) -> set[str]:
     info = target_info(target)
-    prefix = f"{APP_NAME}_{validate_artifact_version(version)}_{info.label}"
+    prefix = f"{APP_NAME}_{validate_version(version)}_{info.label}"
     if info.os_name == "macos":
         return {f"{prefix}.dmg", f"{prefix}.app.tar.gz"}
     if info.os_name == "linux":
@@ -238,9 +230,8 @@ def artifact_names(target: str, version: str) -> set[str]:
     return names
 
 
-def includes_windows_msi(artifact_version: str) -> bool:
-    label = validate_artifact_version(artifact_version)
-    return label != "continuous-build" and parse_version(label).group("pre") is None
+def includes_windows_msi(version: str) -> bool:
+    return parse_version(version).group("pre") is None
 
 
 def windows_msi_version(version: str) -> str:
@@ -416,11 +407,9 @@ def find_makensis() -> str:
     raise RuntimeError("makensis not found; install NSIS before packaging Windows")
 
 
-def create_windows_packages(
-    binary: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
+def create_windows_packages(binary: Path, info: TargetInfo, version: str) -> None:
     identity = release_identity(version)
-    if includes_windows_msi(artifact_version):
+    if includes_windows_msi(version):
         windows_msi_version(version)
     portable_root = WORK_DIR / windows_portable.LAYOUT["root"]
     portable_root.mkdir()
@@ -440,7 +429,7 @@ def create_windows_packages(
     if actual != expected:
         raise RuntimeError(f"portable payload differs from contract: {actual ^ expected}")
     portable_output = (
-        DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}_portable.zip"
+        DIST_DIR / f"{APP_NAME}_{version}_{info.label}_portable.zip"
     )
     archive_zip(portable_root, portable_output)
 
@@ -479,7 +468,7 @@ def create_windows_packages(
         for path in conpty_dirs
     )
 
-    output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}-setup.exe"
+    output = DIST_DIR / f"{APP_NAME}_{version}_{info.label}-setup.exe"
     script = WORK_DIR / "zzclawterm-installer.nsi"
     protocol_command = r'$\"$INSTDIR\ZzClawTerm.exe$\" $\"%1$\"'
     document_id = ("ZzClawTerm.SpiceConnection" if identity == STABLE_IDENTITY
@@ -631,24 +620,20 @@ def create_windows_packages(
         encoding="utf-8",
     )
     run([find_makensis(), str(script)])
-    if includes_windows_msi(artifact_version):
-        create_windows_msi(installer_root, info, version, artifact_version)
+    if includes_windows_msi(version):
+        create_windows_msi(installer_root, info, version)
 
 
-def create_windows_msi(
-    installer_root: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
+def create_windows_msi(installer_root: Path, info: TargetInfo, version: str) -> None:
     numeric = windows_msi_version(version)
     source = WORK_DIR / "zzclawterm-installer.wxs"
     windows_msi.write_source(installer_root, source, numeric, info.arch)
-    output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.msi"
+    output = DIST_DIR / f"{APP_NAME}_{version}_{info.label}.msi"
     run([windows_msi.find_wix(), "build", "-arch", info.arch,
          "-pdbtype", "none", "-o", str(output), str(source)])
 
 
-def create_macos_packages(
-    binary: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
+def create_macos_packages(binary: Path, info: TargetInfo, version: str) -> None:
     identity = release_identity(version)
     bundle = WORK_DIR / identity.macos_bundle_name
     macos_dir = bundle / "Contents" / "MacOS"
@@ -698,7 +683,7 @@ def create_macos_packages(
     run([codesign, "--force", "--sign", "-", "--timestamp=none", str(bundle)])
     run([codesign, "--verify", "--deep", "--strict", str(bundle)])
 
-    tar_output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.app.tar.gz"
+    tar_output = DIST_DIR / f"{APP_NAME}_{version}_{info.label}.app.tar.gz"
     with tarfile.open(tar_output, "w:gz", compresslevel=9) as archive:
         archive.add(bundle, arcname=identity.macos_bundle_name)
 
@@ -706,7 +691,7 @@ def create_macos_packages(
     dmg_root.mkdir()
     shutil.copytree(bundle, dmg_root / identity.macos_bundle_name, symlinks=True)
     (dmg_root / "Applications").symlink_to("/Applications")
-    dmg_output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.dmg"
+    dmg_output = DIST_DIR / f"{APP_NAME}_{version}_{info.label}.dmg"
     run_with_retry(
         [
             require_tool("hdiutil"),
@@ -806,9 +791,7 @@ def linux_deb_dependencies(binaries: list[Path]) -> str:
     return parse_dpkg_dependencies(output)
 
 
-def create_linux_appimage(
-    binary: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
+def create_linux_appimage(binary: Path, info: TargetInfo, version: str) -> None:
     identity = release_identity(version)
     appdir = WORK_DIR / "ZzClawTerm.AppDir"
     usr_bin = appdir / "usr" / "bin"
@@ -838,16 +821,14 @@ def create_linux_appimage(
     make_executable(apprun)
     linux_icons.normalize_permissions(appdir)
 
-    output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.AppImage"
+    output = DIST_DIR / f"{APP_NAME}_{version}_{info.label}.AppImage"
     env = os.environ.copy()
     env["ARCH"] = linux_appimage_arch(info.target)
     env.setdefault("APPIMAGE_EXTRACT_AND_RUN", "1")
     run([require_tool("appimagetool"), str(appdir), str(output)], env=env)
 
 
-def create_linux_deb(
-    binary: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
+def create_linux_deb(binary: Path, info: TargetInfo, version: str) -> None:
     identity = release_identity(version)
     root = WORK_DIR / "deb"
     app_root = root / "opt" / identity.desktop_id
@@ -891,14 +872,12 @@ def create_linux_deb(
         ).lstrip(),
         encoding="utf-8",
     )
-    output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.deb"
+    output = DIST_DIR / f"{APP_NAME}_{version}_{info.label}.deb"
     linux_icons.normalize_permissions(root)
     run([require_tool("dpkg-deb"), "--build", "--root-owner-group", str(root), str(output)])
 
 
-def create_linux_rpm(
-    binary: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
+def create_linux_rpm(binary: Path, info: TargetInfo, version: str) -> None:
     identity = release_identity(version)
     rpm_root = WORK_DIR / "rpm"
     top_dir = rpm_root / "rpmbuild"
@@ -988,16 +967,14 @@ def create_linux_rpm(
     if len(built) != 1:
         raise RuntimeError(f"expected one RPM artifact, found {len(built)}")
     shutil.copy2(
-        built[0], DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.rpm"
+        built[0], DIST_DIR / f"{APP_NAME}_{version}_{info.label}.rpm"
     )
 
 
-def create_linux_packages(
-    binary: Path, info: TargetInfo, version: str, artifact_version: str
-) -> None:
-    create_linux_appimage(binary, info, version, artifact_version)
-    create_linux_deb(binary, info, version, artifact_version)
-    create_linux_rpm(binary, info, version, artifact_version)
+def create_linux_packages(binary: Path, info: TargetInfo, version: str) -> None:
+    create_linux_appimage(binary, info, version)
+    create_linux_deb(binary, info, version)
+    create_linux_rpm(binary, info, version)
 
 
 def main() -> None:
@@ -1008,25 +985,22 @@ def main() -> None:
     version = validate_version(
         os.environ.get("ZZCLAWTERM_VERSION", expected_version), expected_version
     )
-    artifact_version = validate_artifact_version(
-        os.environ.get("ZZCLAWTERM_ARTIFACT_VERSION", version)
-    )
-    if info.os_name == "windows" and includes_windows_msi(artifact_version):
+    if info.os_name == "windows" and includes_windows_msi(version):
         windows_msi_version(version)
     reset_output()
     print(f"==> Packaging {APP_NAME} {version} for {info.target}", flush=True)
     binary = build_application(info.target)
 
     if info.os_name == "macos":
-        create_macos_packages(binary, info, version, artifact_version)
+        create_macos_packages(binary, info, version)
     elif info.os_name == "linux":
-        create_linux_packages(binary, info, version, artifact_version)
+        create_linux_packages(binary, info, version)
     else:
-        create_windows_packages(binary, info, version, artifact_version)
+        create_windows_packages(binary, info, version)
 
 
     actual = {path.name for path in DIST_DIR.iterdir() if path.is_file()}
-    expected = artifact_names(info.target, artifact_version)
+    expected = artifact_names(info.target, version)
     if actual != expected:
         raise RuntimeError(
             f"package output mismatch: expected {sorted(expected)}, got {sorted(actual)}"

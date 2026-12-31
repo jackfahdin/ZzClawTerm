@@ -282,9 +282,6 @@ jobs:
       labels: ${{ needs.preflight.outputs.native }}
       source_sha: ${{ needs.preflight.outputs.source_sha }}
       version: ${{ needs.preflight.outputs.version }}
-      artifact_version: ${{ needs.preflight.outputs.version }}
-      release_type: release
-      artifact_prefix: ZzClawTerm
       self_hosted_linux: ${{ github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux }}
 
   focal:
@@ -422,7 +419,7 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: >-
           python3 scripts/ci/check_release_assets.py --dist dist-release
-          --version "${VERSION}" --artifact-version "${VERSION}" --include-focal
+          --version "${VERSION}" --include-focal
       - name: Prepare release notes
         if: needs.preflight.outputs.recovery_mode != 'signed'
         id: metadata

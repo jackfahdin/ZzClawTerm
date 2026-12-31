@@ -12,15 +12,6 @@ on:
       version:
         required: true
         type: string
-      artifact_version:
-        required: true
-        type: string
-      release_type:
-        required: true
-        type: string
-      artifact_prefix:
-        required: true
-        type: string
       self_hosted_linux:
         description: Use the Ubuntu 22.04 ZzClawTerm Linux runners for tag releases
         required: false
@@ -76,13 +67,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate frozen package request
+        id: request
         shell: bash
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           VERSION: ${{ inputs.version }}
-          ARTIFACT_VERSION: ${{ inputs.artifact_version }}
-          RELEASE_TYPE: ${{ inputs.release_type }}
-          ARTIFACT_PREFIX: ${{ inputs.artifact_prefix }}
         run: |
           python - <<'PY'
           import os, re, subprocess, tomllib
@@ -90,18 +79,17 @@ jobs:
           if not re.fullmatch('[0-9a-f]{40}', sha) or subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() != sha:
               raise SystemExit('package source must be the frozen checkout SHA')
           version = tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version']
-          kind = os.environ['RELEASE_TYPE']
-          if kind not in ('release', 'snapshot') or version != os.environ['VERSION']:
-              raise SystemExit('invalid package version or release type')
-          label, prefix = ('continuous-build', 'continuous-build') if kind == 'snapshot' else (version, 'ZzClawTerm')
-          if os.environ['ARTIFACT_VERSION'] != label or os.environ['ARTIFACT_PREFIX'] != prefix:
-              raise SystemExit('package filename contract mismatch')
+          if version != os.environ['VERSION']:
+              raise SystemExit('package version must match the frozen workspace')
+          stable = '-' not in version.partition('+')[0]
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print(f'stable={str(stable).lower()}', file=output)
           PY
       - name: Set up Rust
         uses: ./.github/actions/setup-rust
         with:
           targets: ${{ env.TARGET }}
-          cache-key: package-${{ inputs.release_type }}-${{ env.TARGET }}
+          cache-key: package-release-${{ env.TARGET }}
           cache-on-failure: 'true'
           save-cache: always
       - name: Install Linux system dependencies
@@ -121,16 +109,16 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/install-nsis.ps1
       - name: Install .NET for WiX
-        if: runner.os == 'Windows' && inputs.release_type == 'release' && !contains(inputs.version, '-')
+        if: runner.os == 'Windows' && steps.request.outputs.stable == 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
       - name: Install WiX
-        if: runner.os == 'Windows' && inputs.release_type == 'release' && !contains(inputs.version, '-')
+        if: runner.os == 'Windows' && steps.request.outputs.stable == 'true'
         shell: pwsh
         run: ./scripts/ci/install-wix.ps1
       - name: Test MSI packaging contracts
-        if: runner.os == 'Windows' && inputs.release_type == 'release' && !contains(inputs.version, '-')
+        if: runner.os == 'Windows' && steps.request.outputs.stable == 'true'
         run: python scripts/ci/test_scripts.py --suite windows-msi
       - name: Prepare bundled ConPTY
         if: runner.os == 'Windows'
@@ -158,7 +146,6 @@ jobs:
         shell: bash
         env:
           APPIMAGE_EXTRACT_AND_RUN: ${{ runner.os == 'Linux' && '1' || '' }}
-          ZZCLAWTERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
           ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
           ZZCLAWTERM_VERSION: ${{ inputs.version }}
         run: |
@@ -172,7 +159,6 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          ZZCLAWTERM_ARTIFACT_VERSION: ${{ inputs.artifact_version }}
           ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
           ZZCLAWTERM_VERSION: ${{ inputs.version }}
         run: |
@@ -189,20 +175,18 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ inputs.version }}
-          ARTIFACT_VERSION: ${{ inputs.artifact_version }}
         run: >-
           python scripts/release/verify_native_package.py
-          --target "${TARGET}" --version "${VERSION}"
-          --artifact-version "${ARTIFACT_VERSION}" --dist dist
+          --target "${TARGET}" --version "${VERSION}" --dist dist
       - name: Test macOS updater against packaged archive
         if: runner.os == 'macOS'
         shell: bash
         env:
-          ARTIFACT_VERSION: ${{ inputs.artifact_version }}
+          VERSION: ${{ inputs.version }}
         run: |
           arch=x64
           if [[ "${TARGET}" == 'aarch64-apple-darwin' ]]; then arch=arm64; fi
-          export ZZCLAWTERM_TEST_MACOS_ARCHIVE="${PWD}/dist/ZzClawTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz"
+          export ZZCLAWTERM_TEST_MACOS_ARCHIVE="${PWD}/dist/ZzClawTerm_${VERSION}_macos_${arch}.app.tar.gz"
           cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
       # Run host tests even when the package contains ARM64 executables.
       - name: Configure MSVC for host tests
@@ -215,22 +199,20 @@ jobs:
         shell: pwsh
         env:
           VERSION: ${{ inputs.version }}
-          ARTIFACT_VERSION: ${{ inputs.artifact_version }}
         run: |
           $arch = if ($env:TARGET -eq 'aarch64-pc-windows-msvc') { 'arm64' } else { 'x64' }
           $env:ZZCLAWTERM_TEST_PORTABLE_ARCH = if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' }
-          $env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/ZzClawTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
+          $env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/ZzClawTerm_$($env:VERSION)_windows_${arch}_portable.zip").Path
           cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
       - name: Record package provenance
         shell: bash
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           VERSION: ${{ inputs.version }}
-          ARTIFACT_VERSION: ${{ inputs.artifact_version }}
         run: >-
           python scripts/release/release_provenance.py record
           --dist dist --records provenance --source-sha "${SOURCE_SHA}"
-          --version "${VERSION}" --artifact-version "${ARTIFACT_VERSION}"
+          --version "${VERSION}"
           --run-id "${GITHUB_RUN_ID}" --target "${TARGET}"
       - name: Upload package provenance
         uses: actions/upload-artifact@v4
@@ -239,13 +221,12 @@ jobs:
           path: provenance/*.json
           overwrite: true
           if-no-files-found: error
-          retention-days: ${{ inputs.release_type == 'snapshot' && 7 || 30 }}
+          retention-days: 30
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.artifact_prefix }}-${{ matrix.label }}
+          name: ZzClawTerm-${{ matrix.label }}
           path: dist/*
           overwrite: true
           if-no-files-found: error
-          retention-days: ${{ inputs.release_type == 'snapshot' && 7 || 30 }}
-
+          retention-days: 30

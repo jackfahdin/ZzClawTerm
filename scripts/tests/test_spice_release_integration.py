@@ -177,8 +177,8 @@ class SpiceReleaseTests(unittest.TestCase):
                     mock.patch.object(package_native, "spice_runtime", return_value=runtime), \
                     mock.patch.object(package_native, "copy_android_resources", side_effect=android):
                 info = package_native.target_info(target)
-                package_native.create_linux_rpm(binary, info, "2.0.0", "2.0.0")
-                package_native.create_linux_deb(binary, info, "2.0.0", "2.0.0")
+                package_native.create_linux_rpm(binary, info, "2.0.0")
+                package_native.create_linux_deb(binary, info, "2.0.0")
             rpm = next(dist.glob("*.rpm"))
             floor = spice_release.linux_glibc_requirement(runtime)
             provides = subprocess.check_output(["rpm", "-qp", "--provides", str(rpm)], text=True)

@@ -91,7 +91,7 @@ class PackageNativeTests(unittest.TestCase):
                     mock.patch.object(package_native, "run", side_effect=lambda command: subprocess.run(
                         command, check=True, stdout=subprocess.DEVNULL)),
                 ):
-                    package_native.create_linux_deb(binary, info, version, version)
+                    package_native.create_linux_deb(binary, info, version)
                 identity = package_native.release_identity(version)
                 deb = next((root / "dist").glob("*.deb"))
                 verify_native_package.verify_deb(deb, info.target, version)
@@ -145,7 +145,7 @@ class PackageNativeTests(unittest.TestCase):
     def test_portable_packages_match_shared_contract_for_both_architectures(self) -> None:
         for target in ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"):
             with self.subTest(target=target), staged_package(target) as (root, binary, info):
-                package_native.create_windows_packages(binary, info, "2.0.1", "2.0.1")
+                package_native.create_windows_packages(binary, info, "2.0.1")
                 path = root / f"dist/ZzClawTerm_2.0.1_{info.label}_portable.zip"
                 with zipfile.ZipFile(path) as archive:
                     actual = {entry.filename for entry in archive.infolist()
@@ -166,7 +166,7 @@ class PackageNativeTests(unittest.TestCase):
                     ),
                 ),
             ):
-                package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
+                package_native.create_windows_packages(binary, info, "2.0.0")
             self.assertGreater(
                 (root / "dist/ZzClawTerm_2.0.0_windows_x64-setup.exe").stat().st_size,
                 1024,
@@ -177,7 +177,7 @@ class PackageNativeTests(unittest.TestCase):
         import winreg
 
         with staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
-            package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
+            package_native.create_windows_packages(binary, info, "2.0.0")
             script = (root / "work" / "zzclawterm-installer.nsi").read_text()
             init = script[script.index("Function .onInit"):].split("FunctionEnd", 1)[0]
             # Run only the generated initializer, without installing files or changing associations.
@@ -225,7 +225,7 @@ class PackageNativeTests(unittest.TestCase):
         for version in ("2.0.0", "2.0.0-preview.1"):
             with self.subTest(version=version), staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
                 identity = package_native.release_identity(version)
-                package_native.create_windows_packages(binary, info, version, version)
+                package_native.create_windows_packages(binary, info, version)
                 script = (root / "work" / "zzclawterm-installer.nsi").read_text()
                 verify_native_package.verify_windows_installer_script(script, version)
                 numeric_version = package_native.windows_numeric_version(version)
@@ -253,7 +253,7 @@ class PackageNativeTests(unittest.TestCase):
         for version in ("2.0.0", "2.0.0-preview.1"):
             with self.subTest(version=version), staged_package("aarch64-apple-darwin") as (root, binary, info):
                 identity = package_native.release_identity(version)
-                package_native.create_macos_packages(binary, info, version, version)
+                package_native.create_macos_packages(binary, info, version)
                 bundle = root / "work" / identity.macos_bundle_name
                 plist = plistlib.loads((bundle / "Contents" / "Info.plist").read_bytes())
                 self.assertEqual(plist["CFBundleDisplayName"], identity.display_name)
@@ -277,7 +277,7 @@ class PackageNativeTests(unittest.TestCase):
         for target in ("x86_64-apple-darwin", "aarch64-apple-darwin"):
             with self.subTest(target=target), staged_package(target) as (root, binary, info):
                 with mock.patch.object(package_native, "run") as run:
-                    package_native.create_macos_packages(binary, info, "2.0.0", "2.0.0")
+                    package_native.create_macos_packages(binary, info, "2.0.0")
                 commands = [call.args[0] for call in run.call_args_list]
                 self.assertTrue(any(command[0] == "codesign" and command[-1].endswith("zzclawterm-mcp") for command in commands))
                 with tarfile.open(next((root / "dist").glob("*.tar.gz"))) as archive:
@@ -291,7 +291,7 @@ class PackageNativeTests(unittest.TestCase):
 
     def test_nsis_base_installer_does_not_own_optional_component_directories(self) -> None:
         with staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
-            package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
+            package_native.create_windows_packages(binary, info, "2.0.0")
             script = (root / "work/zzclawterm-installer.nsi").read_text(encoding="utf-8")
             self.assertNotIn('File "spice', script)
             self.assertNotIn('RMDir "$INSTDIR\\spice', script)
@@ -314,7 +314,7 @@ class PackageNativeTests(unittest.TestCase):
         for version in ("2.0.0", "2.0.0-preview.1"):
             with self.subTest(version=version), staged_package("x86_64-unknown-linux-gnu") as (root, binary, info):
                 identity = package_native.release_identity(version)
-                package_native.create_linux_packages(binary, info, version, version)
+                package_native.create_linux_packages(binary, info, version)
                 control = (root / "work" / "deb" / "DEBIAN" / "control").read_text()
                 self.assertIn(f"Package: {identity.desktop_id}\n", control)
                 spec = (root / "work" / "rpm" / "rpmbuild" / "SPECS" / "zzclawterm.spec").read_text()
@@ -348,24 +348,10 @@ class PackageNativeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             package_native.validate_version("v2.0.1", "2.0.0")
 
-    def test_snapshot_is_only_allowed_as_an_artifact_label(self) -> None:
-        self.assertEqual(
-            package_native.validate_artifact_version("continuous-build"),
-            "continuous-build",
-        )
-        with self.assertRaises(ValueError):
-            package_native.validate_version("continuous-build")
-        with self.assertRaises(ValueError):
-            package_native.validate_artifact_version("nightly")
-        self.assertEqual(
-            package_native.artifact_names(
-                "x86_64-pc-windows-msvc", "continuous-build"
-            ),
-            {
-                "ZzClawTerm_continuous-build_windows_x64_portable.zip",
-                "ZzClawTerm_continuous-build_windows_x64-setup.exe",
-            },
-        )
+    def test_artifact_names_reject_non_version_labels(self) -> None:
+        for target in package_native.TARGETS:
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                package_native.artifact_names(target, "release-candidate")
 
     def test_all_release_targets_have_expected_artifact_names(self) -> None:
         expected = {
@@ -485,7 +471,7 @@ class PackageNativeTests(unittest.TestCase):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(b"MZ")
                 package_native.create_windows_packages(
-                    application, info, "2.0.0", "2.0.0"
+                    application, info, "2.0.0"
                 )
                 script = (
                     package_native.WORK_DIR / "zzclawterm-installer.nsi"

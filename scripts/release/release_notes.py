@@ -4,7 +4,6 @@ import argparse
 import os
 from pathlib import Path
 import re
-import subprocess
 
 from release_io import command
 
@@ -31,14 +30,6 @@ def formal(tag: str) -> str:
     tags = command(["git", "tag", "--merged", "HEAD", "--sort=-version:refname", "-l", "v*"])
     previous = next((t for t in tags.splitlines() if t != tag and re.fullmatch(r"v\d+\.\d+\.\d+", t)), None)
     return f"## {tag}\n\n" + changes(previous, current)
-
-
-def snapshot(sha: str, previous: str | None) -> str:
-    # The rolling tag can refer to a commit from before a history rewrite.
-    if previous and subprocess.run(["git", "merge-base", "--is-ancestor", previous, sha],
-                                   stderr=subprocess.DEVNULL).returncode:
-        previous = None
-    return f"master 每日测试版 · `{sha}`\n\n仅供测试，不参与正式版在线更新。\n\n" + changes(previous, sha)
 
 
 if __name__ == "__main__":

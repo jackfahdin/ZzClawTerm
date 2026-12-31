@@ -18,27 +18,27 @@ FOCAL_TARGETS = {
 }
 
 
-def packages(artifact_version: str, *, include_focal: bool = False) -> dict[tuple[str, str], set[str]]:
-    result = {(target, "native"): package_native.artifact_names(target, artifact_version)
+def packages(version: str, *, include_focal: bool = False) -> dict[tuple[str, str], set[str]]:
+    result = {(target, "native"): package_native.artifact_names(target, version)
               for target in package_native.TARGETS}
     if include_focal:
         for target in FOCAL_TARGETS:
-            result[(target, "glibc231")] = names(target, "glibc231", artifact_version)
+            result[(target, "glibc231")] = names(target, "glibc231", version)
     return result
 
 
-def names(target: str, variant: str, artifact_version: str) -> set[str]:
-    package_native.validate_artifact_version(artifact_version)
+def names(target: str, variant: str, version: str) -> set[str]:
+    version = package_native.validate_version(version)
     if variant == "native":
-        return package_native.artifact_names(target, artifact_version)
+        return package_native.artifact_names(target, version)
     if target not in FOCAL_TARGETS or variant != "glibc231":
         raise ValueError("unsupported package target/variant")
-    prefix = f"ZzClawTerm_{artifact_version}_linux_{FOCAL_TARGETS[target]}_glibc231"
+    prefix = f"ZzClawTerm_{version}_linux_{FOCAL_TARGETS[target]}_glibc231"
     return {prefix + suffix for suffix in (".tar.gz", ".deb")}
 
 
-def expected(artifact_version: str, *, include_focal: bool = False) -> set[str]:
-    return set().union(*packages(artifact_version, include_focal=include_focal).values())
+def expected(version: str, *, include_focal: bool = False) -> set[str]:
+    return set().union(*packages(version, include_focal=include_focal).values())
 
 
 def sha256(path: Path) -> str:

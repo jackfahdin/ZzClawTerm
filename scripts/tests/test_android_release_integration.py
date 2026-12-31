@@ -106,7 +106,7 @@ class AndroidReleaseTests(unittest.TestCase):
                     mock.patch.object(package_native, "helper_binary_paths", return_value=helpers), \
                     mock.patch.object(package_native, "copy_spice_resources") as spice_resources, \
                     mock.patch.object(package_native, "copy_android_resources") as android_resources:
-                package_native.create_linux_rpm(binary, package_native.target_info(target), "2.0.0", "2.0.0")
+                package_native.create_linux_rpm(binary, package_native.target_info(target), "2.0.0")
             spice_resources.assert_not_called()
             android_resources.assert_not_called()
             artifact = next(dist.glob("*.rpm"))
@@ -180,7 +180,7 @@ class AndroidReleaseTests(unittest.TestCase):
         target = "x86_64-unknown-linux-gnu"
         with staged_package(target) as (root, binary, info), \
                 mock.patch.object(package_native, "copy_android_resources", side_effect=lambda path, _: stage_android_fixture(path, target)):
-            package_native.create_linux_rpm(binary, info, "2.0.0", "2.0.0")
+            package_native.create_linux_rpm(binary, info, "2.0.0")
             commands = [call.args[0] for call in package_native.run.call_args_list]
             rpm = next(command for command in commands if command[0] == "rpmbuild")
             self.assertIn("__strip /bin/true", rpm)

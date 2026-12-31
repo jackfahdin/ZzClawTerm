@@ -136,7 +136,7 @@ class AppImageRuntimeTests(unittest.TestCase):
                 package_native.target_info(
                     "aarch64-unknown-linux-gnu" if self.machine == 183 else "x86_64-unknown-linux-gnu"
                 ),
-                "2.0.8", "2.0.8",
+                "2.0.8",
             )
         packaged = self.root / "package/ZzClawTerm.AppDir"
         executables = [packaged / "usr/bin" / path.name for path in self.executables]

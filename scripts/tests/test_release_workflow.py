@@ -38,7 +38,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         ).group(1)
         self.assertIn("if: runner.os == 'macOS'", validation)
         self.assertIn('export ZZCLAWTERM_TEST_MACOS_ARCHIVE=', validation)
-        self.assertIn('ZzClawTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz', validation)
+        self.assertIn('ZzClawTerm_${VERSION}_macos_${arch}.app.tar.gz', validation)
         self.assertIn(
             "cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored",
             validation,
@@ -58,41 +58,40 @@ class ReleaseWorkflowTests(unittest.TestCase):
             validation,
         )
 
-    def test_windows_packaging_preserves_msvc_path_in_release_and_snapshot(self) -> None:
-        for workflow in (WORKFLOW.with_name("native-package.yml"),):
-            with self.subTest(workflow=workflow.name):
-                content = workflow.read_text(encoding="utf-8")
-                linux_macos = re.search(
-                    r"      - name: Package native application\n(.*?)(?=      - name:)",
-                    content, re.S,
-                ).group(1)
-                windows = re.search(
-                    r"      - name: Package native application \(Windows MSVC\)\n(.*?)(?=      - name:)",
-                    content, re.S,
-                ).group(1)
-                self.assertIn("if: runner.os != 'Windows'", linux_macos)
-                self.assertIn("shell: bash", linux_macos)
-                self.assertIn("if: runner.os == 'Windows'", windows)
-                self.assertIn("shell: pwsh", windows)
-                self.assertIn("Get-Command link.exe -CommandType Application", windows)
-                self.assertIn("Select-Object -First 1).Source", windows)
-                self.assertNotIn("Application -ErrorAction Stop).Source", windows)
-                self.assertIn(r"\\VC\\Tools\\MSVC", windows)
-                linker_pattern = re.search(
-                    r"if \(\$linker -notmatch '([^']+)'\)", windows
-                ).group(1)
-                for arch in ("x64", "arm64"):
-                    with self.subTest(arch=arch):
-                        msvc = rf"C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.51.36231\bin\HostX64\{arch}\link.exe"
-                        self.assertRegex(msvc, re.compile(linker_pattern, re.I))
-                self.assertIsNone(re.search(linker_pattern, r"C:\Program Files\Git\usr\bin\link.exe", re.I))
-                self.assertIn('python scripts/release/package_native.py "$env:TARGET"', windows)
-                self.assertIn("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }", windows)
+    def test_windows_packaging_preserves_msvc_path_in_release(self) -> None:
+        workflow = WORKFLOW.with_name("native-package.yml")
+        content = workflow.read_text(encoding="utf-8")
+        linux_macos = re.search(
+            r"      - name: Package native application\n(.*?)(?=      - name:)",
+            content, re.S,
+        ).group(1)
+        windows = re.search(
+            r"      - name: Package native application \(Windows MSVC\)\n(.*?)(?=      - name:)",
+            content, re.S,
+        ).group(1)
+        self.assertIn("if: runner.os != 'Windows'", linux_macos)
+        self.assertIn("shell: bash", linux_macos)
+        self.assertIn("if: runner.os == 'Windows'", windows)
+        self.assertIn("shell: pwsh", windows)
+        self.assertIn("Get-Command link.exe -CommandType Application", windows)
+        self.assertIn("Select-Object -First 1).Source", windows)
+        self.assertNotIn("Application -ErrorAction Stop).Source", windows)
+        self.assertIn(r"\\VC\\Tools\\MSVC", windows)
+        linker_pattern = re.search(
+            r"if \(\$linker -notmatch '([^']+)'\)", windows
+        ).group(1)
+        for arch in ("x64", "arm64"):
+            with self.subTest(arch=arch):
+                msvc = rf"C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.51.36231\bin\HostX64\{arch}\link.exe"
+                self.assertRegex(msvc, re.compile(linker_pattern, re.I))
+        self.assertIsNone(re.search(linker_pattern, r"C:\Program Files\Git\usr\bin\link.exe", re.I))
+        self.assertIn('python scripts/release/package_native.py "$env:TARGET"', windows)
+        self.assertIn("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }", windows)
 
     def test_stable_windows_packages_install_pinned_wix_and_sign_msi(self) -> None:
         package = WORKFLOW.with_name("native-package.yml").read_text(encoding="utf-8")
         install = re.search(r"      - name: Install WiX\n(.*?)(?=      - name:)", package, re.S).group(1)
-        self.assertIn("runner.os == 'Windows' && inputs.release_type == 'release' && !contains(inputs.version, '-')", install)
+        self.assertIn("runner.os == 'Windows' && steps.request.outputs.stable == 'true'", install)
         self.assertIn("./scripts/ci/install-wix.ps1", install)
         preparation = jobs()["prepare_release"]
         self.assertIn('if [[ "${PRERELEASE}" == \'false\' ]]; then', preparation)
@@ -100,8 +99,6 @@ class ReleaseWorkflowTests(unittest.TestCase):
             self.assertIn(f'"dist-release/ZzClawTerm_${{VERSION}}_windows_{architecture}.msi"', preparation)
         installer = WORKFLOW.parents[2] / "scripts/ci/install-wix.ps1"
         self.assertIn("$version = '6.0.2'", installer.read_text(encoding="utf-8"))
-        snapshot = WORKFLOW.with_name("continuous-build.yml").read_text(encoding="utf-8")
-        self.assertNotIn("install-wix", snapshot)
 
     def test_rehearsal_never_enables_publication(self) -> None:
         blocks = jobs()
@@ -143,13 +140,6 @@ class ReleaseWorkflowTests(unittest.TestCase):
                 "needs.package.result": "success", "needs.focal.result": "success", "inputs.source_run_id": "",
             }
             self.assertFalse(gate(blocks["prepare_release"], values))
-        snapshot = WORKFLOW.with_name("continuous-build.yml").read_text()
-        self.assertIn("uses: ./.github/workflows/rust-tests.yml", snapshot)
-        self.assertIn("needs: [prepare, checks, test, package, focal]", snapshot)
-        self.assertIn("uses: ./.github/workflows/linux-focal.yml", snapshot)
-        self.assertIn("source_ref: ${{ needs.prepare.outputs.source_sha }}", snapshot)
-        self.assertIn("snapshot: true", snapshot)
-        self.assertEqual(snapshot.count("--artifact-version continuous-build --include-focal"), 2)
 
     def test_manual_rehearsal_routes_every_linux_stage_to_the_selected_runners(self):
         blocks = jobs()
@@ -177,7 +167,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("ubuntu-24.04-arm", focal)
         self.assertIn('"ARM64", "zzclawterm-arm64"', focal)
         self.assertIn('--target "$TARGET" --variant glibc231', focal)
-        for prefix in ("${{ inputs.snapshot && 'continuous-build' || 'ZzClawTerm' }}-linux-", "provenance-linux-"):
+        for prefix in ("ZzClawTerm-linux-", "provenance-linux-"):
             self.assertIn(prefix + "${{ matrix.arch }}-glibc231", focal)
         for arch in ("x64", "arm64"):
             self.assertIn('"dist-release/ZzClawTerm_${VERSION}_linux_' + arch + '_glibc231.deb"', jobs()["prepare_release"])
@@ -200,9 +190,6 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("source_sha: ${{ needs.preflight.outputs.source_sha }}", blocks["package"])
         self.assertIn("source_ref: ${{ needs.preflight.outputs.source_sha }}", blocks["focal"])
         self.assertIn("uses: ./.github/workflows/native-package.yml", blocks["package"])
-        snapshot = WORKFLOW.with_name("continuous-build.yml").read_text(encoding="utf-8")
-        self.assertIn("uses: ./.github/workflows/native-package.yml", snapshot)
-        self.assertIn("cancel-in-progress: false", snapshot)
 
     def test_publication_lock_covers_channel_commit(self) -> None:
         publication = jobs()["publish"]
@@ -298,7 +285,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("docker run --rm", preflight)
 
     def test_auto_discovered_historical_compatibility_fixtures_have_git_history(self) -> None:
-        for filename, job_name in (("rust.yml", "python"), ("release.yml", "preflight"), ("continuous-build.yml", "checks")):
+        for filename, job_name in (("rust.yml", "python"), ("release.yml", "preflight")):
             content = WORKFLOW.with_name(filename).read_text(encoding="utf-8")
             checkout = content.split(f"\n  {job_name}:\n", 1)[1].split("      - name: Install Python", 1)[0]
             with self.subTest(workflow=filename):

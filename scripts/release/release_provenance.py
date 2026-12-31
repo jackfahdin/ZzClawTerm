@@ -51,19 +51,18 @@ def verify(dist: Path, records: Path, source_sha: str, version: str, run_id: str
 
 
 def record_v2(dist: Path, target: str, source_sha: str, version: str, run_id: str,
-              *, variant: str = "native", artifact_version: str | None = None,
+              *, variant: str = "native",
               compiler: str, root: Path = artifact_catalog.ROOT) -> dict:
-    label = artifact_version or version
     pinned = artifact_catalog.toolchain(root)
     if not compiler.startswith(f"rustc {pinned} "):
         raise ValueError("compiler does not match pinned Rust toolchain")
     result = identity(source_sha, version, run_id)
-    result.update(schema_version=2, target=target, variant=variant, artifact_version=label,
+    result.update(schema_version=2, target=target, variant=variant, artifact_version=version,
                   compiler=compiler, toolchain=pinned,
                   lockfile_sha256=artifact_catalog.text_sha256(root / "Cargo.lock"),
                   build_config_sha256=artifact_catalog.build_config_digest(variant, root),
                   artifacts={name: artifact_catalog.sha256(dist / name)
-                             for name in sorted(artifact_catalog.names(target, variant, label))})
+                             for name in sorted(artifact_catalog.names(target, variant, version))})
     return result
 
 
@@ -83,10 +82,9 @@ def focal_gate(root: Path, patched: bool):
 
 
 def verify_v2(dist: Path, records: Path, source_sha: str, version: str, run_id: str,
-              *, include_focal: bool = True, artifact_version: str | None = None,
+              *, include_focal: bool = True,
               root: Path = artifact_catalog.ROOT, repair: dict | None = None) -> None:
-    label = artifact_version or version
-    packages = artifact_catalog.packages(label, include_focal=include_focal)
+    packages = artifact_catalog.packages(version, include_focal=include_focal)
     expected = {f"{target}-{variant}.json" for target, variant in packages}
     if {path.name for path in records.iterdir()} != expected:
         raise ValueError("incomplete v2 provenance; rebuild all packages including required variants")
@@ -107,7 +105,7 @@ def verify_v2(dist: Path, records: Path, source_sha: str, version: str, run_id: 
         repaired = platform in rebuilt
         with focal_gate(root, repaired and variant == "glibc231"):
             expected_record = record_v2(dist, target, source_sha, version, run_id if repaired else source_run,
-                                        variant=variant, artifact_version=label,
+                                        variant=variant,
                                         compiler=actual.get("compiler", ""), root=root)
         if actual != expected_record:
             raise ValueError(f"package provenance mismatch for {target}/{variant}; rebuild packages")
@@ -123,7 +121,6 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--target")
     parser.add_argument("--variant", choices=("native", "glibc231"), default="native")
-    parser.add_argument("--artifact-version")
     parser.add_argument("--include-focal", action="store_true")
     parser.add_argument("--repair", type=Path)
     parser.add_argument("--legacy", action="store_true", help="validate supported v1 records without permitting new publication")
@@ -136,7 +133,7 @@ def main() -> None:
         compiler = (args.compiler_file.read_text(encoding="utf-8") if args.compiler_file else
                     subprocess.check_output(["rustc", "-Vv"], text=True)).strip()
         result = record_v2(args.dist, args.target, args.source_sha, args.version, args.run_id,
-                           variant=args.variant, artifact_version=args.artifact_version, compiler=compiler)
+                           variant=args.variant, compiler=compiler)
         args.records.mkdir(parents=True, exist_ok=True)
         (args.records / f"{args.target}-{args.variant}.json").write_text(
             json.dumps(result, indent=2) + "\n", encoding="utf-8"
@@ -146,7 +143,7 @@ def main() -> None:
             verify(args.dist, args.records, args.source_sha, args.version, args.run_id)
         else:
             verify_v2(args.dist, args.records, args.source_sha, args.version, args.run_id,
-                      include_focal=args.include_focal, artifact_version=args.artifact_version,
+                      include_focal=args.include_focal,
                       repair=json.loads(args.repair.read_text()) if args.repair else None)
 
 
