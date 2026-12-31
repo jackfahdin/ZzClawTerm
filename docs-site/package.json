@@ -9,6 +9,7 @@
     "start:zh": "docusaurus start --locale zh-CN",
     "start:en": "docusaurus start --locale en",
     "build": "docusaurus build",
+    "typecheck": "tsc --noEmit",
     "swizzle": "docusaurus swizzle",
     "deploy": "pnpm run build && wrangler deploy",
     "clear": "docusaurus clear",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.0",
     "@docusaurus/types": "^3.10.0",
+    "@types/react": "19.2.14",
     "typescript": "~5.6.0",
     "wrangler": "^4.100.0"
   },

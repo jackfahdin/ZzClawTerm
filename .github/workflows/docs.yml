@@ -87,6 +87,9 @@ jobs:
       - name: Install documentation dependencies
         run: pnpm --dir docs-site install --frozen-lockfile
 
+      - name: Type-check pages and components
+        run: pnpm --dir docs-site typecheck
+
       - name: Build all locales
         run: pnpm --dir docs-site build
 

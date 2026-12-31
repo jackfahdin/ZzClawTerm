@@ -64,6 +64,7 @@ Use Python 3.12, Node.js 22.13 or newer and the pnpm version pinned in [package.
 ```bash
 python3 scripts/ci/check_docs_translations.py
 pnpm --dir docs-site install --frozen-lockfile
+pnpm --dir docs-site typecheck
 pnpm --dir docs-site build
 ```
 

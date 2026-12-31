@@ -83,6 +83,7 @@ pages to [sidebars.ts](docs-site/sidebars.ts). From the repository root:
 ```bash
 python3 scripts/ci/check_docs_translations.py
 pnpm --dir docs-site install --frozen-lockfile
+pnpm --dir docs-site typecheck
 pnpm --dir docs-site build
 ```
 
