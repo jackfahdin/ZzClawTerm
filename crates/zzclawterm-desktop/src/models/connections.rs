@@ -34,6 +34,34 @@ pub(crate) struct ConnectionEditorSeed {
     pub(crate) name: Option<String>,
 }
 
+impl ConnectionEditorSeed {
+    /// The terminal and host scan share editor defaults. A browser stores its
+    /// address in the URL field, including any non-standard port.
+    pub(crate) fn from_endpoint(
+        kind: ConnectionKindTab,
+        host: &str,
+        port: u16,
+        display_host: Option<&str>,
+    ) -> Self {
+        let browser = kind == ConnectionKindTab::Browser;
+        Self {
+            kind,
+            host: (!browser).then(|| host.to_owned()),
+            url: browser.then(|| match port {
+                443 => format!("https://{host}"),
+                80 => format!("http://{host}"),
+                _ => format!("http://{host}:{port}"),
+            }),
+            port: Some(port),
+            name: Some(format!(
+                "{} ({})",
+                display_host.unwrap_or(host),
+                kind.label()
+            )),
+        }
+    }
+}
+
 /// Logical drive letters currently present on this machine (Windows only).
 /// Shared by the drive picker and its toggle handler so an explicit selection
 /// never contains drives the user cannot see in the editor.

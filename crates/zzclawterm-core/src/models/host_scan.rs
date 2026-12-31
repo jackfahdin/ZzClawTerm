@@ -16,6 +16,8 @@
 use std::sync::LazyLock;
 
 use super::connection_batch::ConnectionBatchKind;
+use crate::ConnectionType;
+use crate::browser::{browser_url_host, browser_url_port};
 
 /// One probed port and the connection type it stands for.
 pub type HostScanPort = (u16, ConnectionBatchKind);
@@ -67,6 +69,26 @@ pub fn connection_kind_for_host_scan_port(port: u16) -> Option<ConnectionBatchKi
         .iter()
         .find(|(probed, _)| *probed == port)
         .map(|(_, kind)| *kind)
+}
+
+/// Borrow the public TCP endpoint shared by terminal links and host scan
+/// cells. Never resolve names or expose a SPICE host, which can hold a ticket.
+pub fn saved_connection_endpoint(
+    config: &ConnectionType,
+) -> Option<(ConnectionBatchKind, &str, u16)> {
+    let (host, port) = match config {
+        ConnectionType::Ssh { host, port, .. }
+        | ConnectionType::Sftp { host, port, .. }
+        | ConnectionType::Telnet { host, port, .. }
+        | ConnectionType::Rdp { host, port, .. }
+        | ConnectionType::Vnc { host, port, .. }
+        | ConnectionType::Ftp { host, port, .. } => (host.as_str(), *port),
+        ConnectionType::Browser { url, .. } => {
+            (browser_url_host(url.trim())?, browser_url_port(url)?)
+        }
+        _ => return None,
+    };
+    Some((ConnectionBatchKind::from_config(config), host.trim(), port))
 }
 
 /// Whether a port is one of the columns rather than an "other port".

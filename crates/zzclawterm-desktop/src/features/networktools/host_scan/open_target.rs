@@ -13,6 +13,7 @@ use gpui::Context;
 use rust_i18n::t;
 use zzclawterm_connections_gpui::models::ConnectionKindTab;
 use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
+use zzclawterm_core::models::host_scan::saved_connection_endpoint;
 use zzclawterm_core::{ConnectionType, SavedConnection};
 
 use crate::features::ZzClawTermApp;
@@ -50,23 +51,12 @@ pub(in crate::features) fn open_target(
         return;
     }
 
-    let kind = ConnectionKindTab::from_batch_kind(target.kind);
-    // A browser connection carries a URL instead of a host and port, so the
-    // seeded field differs by kind.
-    let browser = kind == ConnectionKindTab::Browser;
-    let seed = crate::models::ConnectionEditorSeed {
-        kind,
-        host: (!browser).then(|| target.ip.to_string()),
-        url: browser.then(|| {
-            let scheme = if target.port == 443 { "https" } else { "http" };
-            format!("{scheme}://{}", target.ip)
-        }),
-        port: Some(target.port),
-        name: Some(match target.hostname.as_deref() {
-            Some(hostname) => format!("{hostname} ({})", kind.label()),
-            None => format!("{} ({})", target.ip, kind.label()),
-        }),
-    };
+    let seed = crate::models::ConnectionEditorSeed::from_endpoint(
+        ConnectionKindTab::from_batch_kind(target.kind),
+        &target.ip.to_string(),
+        target.port,
+        target.hostname.as_deref(),
+    );
     app.open_connection_editor_prefilled(seed, cx);
 }
 
@@ -116,56 +106,14 @@ pub(in crate::features) fn existing_endpoints(
 /// scan result, so it never matches and its cell keeps offering to create a
 /// new connection.
 fn saved_endpoint(config: &ConnectionType) -> Option<(ConnectionBatchKind, Ipv4Addr, u16)> {
-    let (kind, host, port) = match config {
-        ConnectionType::Ssh { host, port, .. }
-        | ConnectionType::Telnet { host, port, .. }
-        | ConnectionType::Rdp { host, port, .. }
-        | ConnectionType::Vnc { host, port, .. }
-        | ConnectionType::Ftp { host, port, .. } => (
-            ConnectionBatchKind::from_config(config),
-            host.as_str(),
-            *port,
-        ),
-        // A browser stores a URL, so its port is the one the URL implies.
-        ConnectionType::Browser { url, .. } => (
-            ConnectionBatchKind::Browser,
-            zzclawterm_core::browser::browser_url_host(url)?,
-            browser_port(url),
-        ),
-        // SPICE keeps its address in a secret wrapper this crate cannot read
-        // without pulling in the secrecy API, and the remaining kinds own no
-        // TCP port a scan could have opened.
-        _ => return None,
-    };
-    Some((kind, host.trim().parse().ok()?, port))
-}
-
-/// The port a stored browser URL implies: an explicit one wins over the scheme
-/// default, exactly like a browser would read it.
-fn browser_port(url: &str) -> u16 {
-    let Some((scheme, rest)) = url.split_once("://") else {
-        return 0;
-    };
-    let authority = rest
-        .split(['/', '?', '#'])
-        .next()
-        .unwrap_or_default()
-        .trim();
-    if let Some((_, port)) = authority.rsplit_once(':')
-        && let Ok(port) = port.parse::<u16>()
-    {
-        return port;
-    }
-    if scheme.eq_ignore_ascii_case("https") {
-        443
-    } else {
-        80
-    }
+    let (kind, host, port) = saved_connection_endpoint(config)?;
+    Some((kind, host.parse().ok()?, port))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{browser_port, saved_endpoint};
+    use super::saved_endpoint;
+    use crate::models::{ConnectionEditorSeed, ConnectionKindTab};
     use std::net::Ipv4Addr;
     use zzclawterm_core::ConnectionType;
     use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
@@ -249,11 +197,35 @@ mod tests {
     }
 
     #[test]
-    fn a_browser_url_port_comes_from_the_url_then_the_scheme() {
-        assert_eq!(browser_port("https://10.0.0.5"), 443);
-        assert_eq!(browser_port("http://10.0.0.5/console"), 80);
-        assert_eq!(browser_port("http://10.0.0.5:8080/admin"), 8080);
-        assert_eq!(browser_port("HTTPS://10.0.0.5"), 443);
-        assert_eq!(browser_port("not a url"), 0);
+    fn editor_uses_the_resolved_name_only_for_display() {
+        let seed = ConnectionEditorSeed::from_endpoint(
+            ConnectionKindTab::Ssh,
+            "192.0.2.1",
+            2222,
+            Some("lab.example"),
+        );
+        assert_eq!(seed.host.as_deref(), Some("192.0.2.1"));
+        assert_eq!(seed.name.as_deref(), Some("lab.example (SSH)"));
+        assert_eq!(seed.port, Some(2222));
+        assert_eq!(seed.url, None);
+    }
+
+    #[test]
+    fn browser_editor_preserves_the_authority_and_uses_the_url_field() {
+        for (port, url) in [
+            (80, "http://lab.example"),
+            (443, "https://lab.example"),
+            (8080, "http://lab.example:8080"),
+        ] {
+            let seed = ConnectionEditorSeed::from_endpoint(
+                ConnectionKindTab::Browser,
+                "lab.example",
+                port,
+                None,
+            );
+            assert_eq!(seed.host, None);
+            assert_eq!(seed.url.as_deref(), Some(url));
+            assert_eq!(seed.port, Some(port));
+        }
     }
 }
