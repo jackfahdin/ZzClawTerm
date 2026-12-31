@@ -2774,6 +2774,44 @@ fn category_navigation_preserves_input_entities_and_keyboard_focus(cx: &mut Test
 }
 
 #[gpui::test]
+fn standalone_sftp_shows_both_starting_directories_and_reveals_invalid_legacy_timeout(
+    cx: &mut TestAppContext,
+) {
+    use crate::models::ConnectionEditorSection;
+    let test_dir = TestConfigDir::new("zzclawterm-standalone-sftp-fields");
+    let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 680., 12.);
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            let mut draft = editor(None, None);
+            draft.kind = ConnectionKindTab::Sftp;
+            app.connection_state.begin_editor(draft);
+            app.connection_state.build_editor_fields(cx);
+            app.set_connection_editor_section(ConnectionEditorSection::Sftp, cx);
+        });
+    });
+    draw_editor(&app, vcx);
+    for id in [
+        "connection-editor-field-SftpInitialDirectory",
+        "connection-editor-field-SftpLocalInitialDirectory",
+    ] {
+        assert!(vcx.debug_bounds(id).is_some(), "{id}");
+    }
+    let timeout = "connection-editor-field-SftpShellDetectionTimeout";
+    assert!(vcx.debug_bounds(timeout).is_none());
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            app.connection_state.set_editor_field_error(
+                ConnectionEditorField::SftpShellDetectionTimeout,
+                "invalid timeout".into(),
+            );
+            cx.notify();
+        });
+    });
+    draw_editor(&app, vcx);
+    assert!(vcx.debug_bounds(timeout).is_some());
+}
+
+#[gpui::test]
 fn save_reveals_focuses_and_scrolls_to_an_invalid_hidden_field(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
     let test_dir = TestConfigDir::new("zzclawterm-editor-validation-navigation");

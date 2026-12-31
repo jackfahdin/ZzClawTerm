@@ -16,7 +16,7 @@ use zzclawterm_ui::{
 use super::super::super::list::{
     ConnectionEditorFields, editor_field, editor_stepper_field, editor_switch_row,
 };
-use super::{ConnectionEditorSectionContext, ssh::ssh_advanced_content};
+use super::ConnectionEditorSectionContext;
 use crate::features::{
     ZzClawTermApp,
     connections::{
@@ -27,6 +27,7 @@ use crate::features::{
 use crate::models::{
     ConnectionEditorField, ConnectionEditorState, ConnectionKindTab, PostLoginStepDraft,
 };
+use zzclawterm_connections_gpui::forms::editor_section_group;
 
 impl ZzClawTermApp {
     pub(super) fn populate_login_fields(
@@ -197,18 +198,15 @@ pub(super) fn section(
             cx,
         ));
     }
-    div().flex().flex_col().gap_3().child(ssh_advanced_content(
+    let hint = (editor.post_login_enabled && editor.post_login_interactive_enabled)
+        .then(|| t!("dialog.postLoginStepHint").into());
+    editor_section_group(
         palette,
-        t!("dialog.postLoginCommand"),
-        if editor.post_login_enabled && editor.post_login_interactive_enabled {
-            t!("dialog.postLoginStepHint")
-        } else if editor.kind == ConnectionKindTab::Local {
-            t!("dialog.localPostLoginCommandDesc")
-        } else {
-            t!("dialog.postLoginCommandDesc")
-        },
+        Some(t!("dialog.postLoginCommand").into()),
+        hint,
+        None,
         content,
-    ))
+    )
 }
 
 fn hint(section: ConnectionEditorSectionContext<'_>, label: impl Into<SharedString>) -> Div {

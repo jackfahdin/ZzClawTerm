@@ -1,5 +1,9 @@
+use super::layout::editor_flag_row;
 use crate::models::ConnectionEditorSection;
 use rust_i18n::t;
+use zzclawterm_connections_gpui::forms::{
+    EditorCalloutTone, editor_callout, editor_row_list, editor_section_group,
+};
 
 use std::collections::HashSet;
 
@@ -20,7 +24,7 @@ use zzclawterm_ui::{
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
     ConnectionEditorCredentialOverlay, ConnectionEditorField, ConnectionEditorForwardingTab,
-    ConnectionEditorSelect, ConnectionEditorSshAlgorithmTab,
+    ConnectionEditorSelect, ConnectionEditorSshAlgorithmTab, ConnectionKindTab,
 };
 
 use super::super::super::list::{
@@ -40,43 +44,20 @@ pub(super) struct SshConnectionSectionOptions {
     pub(super) auth: Vec<ConnectionEditorChoice>,
 }
 
-pub(super) fn ssh_advanced_content(
+fn ssh_advanced_content(
     palette: crate::theme::ThemePalette,
     title: impl Into<SharedString>,
     description: impl Into<SharedString>,
     content: impl IntoElement,
 ) -> impl IntoElement {
-    let title: SharedString = title.into();
-    let description = description.into();
-    div()
-        .rounded_md()
-        .border_1()
-        .border_color(rgb(palette.border))
-        .bg(rgb(palette.bg))
-        .p_3()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .child(
-            div()
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(
-                    div()
-                        .text_xs()
-                        .font_weight(FontWeight(600.))
-                        .text_color(rgb(palette.text))
-                        .child(title),
-                )
-                .child(
-                    div()
-                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                        .text_color(rgb(palette.text_muted))
-                        .child(description),
-                ),
-        )
-        .child(content)
+    let description: SharedString = description.into();
+    editor_section_group(
+        palette,
+        Some(title.into()),
+        (!description.is_empty()).then_some(description),
+        None,
+        content,
+    )
 }
 
 fn ssh_algorithm_move_button(
@@ -283,25 +264,19 @@ pub(super) fn connection_editor_ssh_section(
             .gap_3()
             .child(ssh_basic(section, cx))
             .child(ssh_authentication(section, labels.otp, options.auth, cx))
-            .when(
-                section.editor.kind == crate::models::ConnectionKindTab::Et,
-                |panel| panel.child(super::et::settings(section, cx)),
-            )
-            .when(
-                section.editor.kind == crate::models::ConnectionKindTab::Mosh,
-                |panel| panel.child(super::mosh::settings(section, cx)),
-            ),
+            .when(section.editor.kind == ConnectionKindTab::Et, |panel| {
+                panel.child(super::et::settings(section, cx))
+            })
+            .when(section.editor.kind == ConnectionKindTab::Mosh, |panel| {
+                panel.child(super::mosh::settings(section, cx))
+            }),
         ConnectionEditorSection::Network => ssh_network(section, labels.proxy, labels.jump, cx),
         ConnectionEditorSection::Forwarding => ssh_forwarding(section, cx),
         ConnectionEditorSection::PostLogin => super::post_login::section(section, cx),
-        ConnectionEditorSection::Terminal
-            if section.editor.kind == crate::models::ConnectionKindTab::Et =>
-        {
+        ConnectionEditorSection::Terminal if section.editor.kind == ConnectionKindTab::Et => {
             super::et::terminal(section, cx)
         }
-        ConnectionEditorSection::Terminal
-            if section.editor.kind == crate::models::ConnectionKindTab::Mosh =>
-        {
+        ConnectionEditorSection::Terminal if section.editor.kind == ConnectionKindTab::Mosh => {
             super::mosh::terminal(section, cx)
         }
         ConnectionEditorSection::Terminal => ssh_terminal(section, cx),
@@ -313,7 +288,7 @@ pub(super) fn connection_editor_ssh_section(
         .debug_selector(|| "connection-editor-ssh-section".to_string())
         .flex()
         .flex_col()
-        .gap_3()
+        .gap_4()
         .child(content)
 }
 
@@ -463,12 +438,6 @@ fn ssh_authentication(
                                             .font_weight(FontWeight(600.))
                                             .text_color(rgb(palette.text))
                                             .child(t!("dialog.sshAgentEndpoint")),
-                                    )
-                                    .child(
-                                        div()
-                                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                                            .text_color(rgb(palette.text_muted))
-                                            .child(t!("dialog.sshAgentAuthDesc")),
                                     ),
                             )
                             .child(
@@ -1137,132 +1106,88 @@ fn ssh_terminal(
         narrow,
         ..
     } = section;
+    let mut controls = div().grid().grid_cols(if narrow { 1 } else { 2 }).gap_3();
+    for (id, label, select) in [
+        (
+            "connection-editor-ssh-profile",
+            t!("dialog.sshProfile"),
+            ConnectionEditorSelect::SshProfile,
+        ),
+        (
+            "connection-editor-ssh-terminal-type",
+            t!("dialog.sshTerminalType"),
+            ConnectionEditorSelect::SshTerminalType,
+        ),
+        (
+            "connection-editor-ssh-encoding",
+            t!("connection.encoding"),
+            ConnectionEditorSelect::Encoding,
+        ),
+        (
+            "connection-editor-backspace",
+            t!("dialog.backspaceMode"),
+            ConnectionEditorSelect::Backspace,
+        ),
+    ] {
+        controls = controls.child(connection_editor_select(
+            ConnectionEditorRenderContext {
+                palette,
+                fields,
+                cx,
+            },
+            id,
+            label,
+            select,
+        ));
+    }
+    let emulation = div().flex().flex_col().gap_3().child(controls).when(
+        editor.ssh_profile == zzclawterm_core::SshProfile::NetworkDevice,
+        |view| {
+            view.child(editor_callout(
+                palette,
+                EditorCalloutTone::Warning,
+                t!("dialog.sshNetworkDeviceLimitations"),
+            ))
+        },
+    );
+    let behavior = editor_row_list(palette)
+        .child(editor_flag_row(
+            palette,
+            "connection-editor-ssh-compatibility",
+            t!("dialog.sshCompatibilityMode"),
+            Some(t!("dialog.sshCompatibilityModeDesc").into()),
+            editor.ssh_compatibility_mode,
+            ConnectionEditorToggle::SshCompatibilityMode,
+            cx,
+        ))
+        .child(editor_flag_row(
+            palette,
+            "connection-editor-dynamic-tab-title",
+            t!("dialog.dynamicTabTitle"),
+            Some(t!("dialog.dynamicTabTitleDesc").into()),
+            editor.dynamic_tab_title,
+            ConnectionEditorToggle::DynamicTabTitle,
+            cx,
+        ));
     div()
         .flex()
         .flex_col()
-        .gap_3()
-        .child(ssh_advanced_content(
+        .gap_4()
+        .child(editor_section_group(
             palette,
-            t!("dialog.encodingSettings"),
-            t!("connection.encodingFollowGlobal"),
-            div()
-                .flex()
-                .flex_col()
-                .gap_3()
-                .child(
-                    div()
-                        .flex()
-                        .when(!narrow, |this| this.flex_wrap())
-                        .when(narrow, |this| this.flex_col())
-                        .gap_3()
-                        .child(
-                            div()
-                                .min_w(px(180.))
-                                .flex_1()
-                                .child(connection_editor_select(
-                                    ConnectionEditorRenderContext {
-                                        palette,
-                                        fields,
-                                        cx,
-                                    },
-                                    "connection-editor-ssh-profile",
-                                    t!("dialog.sshProfile"),
-                                    ConnectionEditorSelect::SshProfile,
-                                )),
-                        )
-                        .child(
-                            div()
-                                .min_w(px(180.))
-                                .flex_1()
-                                .child(connection_editor_select(
-                                    ConnectionEditorRenderContext {
-                                        palette,
-                                        fields,
-                                        cx,
-                                    },
-                                    "connection-editor-ssh-terminal-type",
-                                    t!("dialog.sshTerminalType"),
-                                    ConnectionEditorSelect::SshTerminalType,
-                                )),
-                        ),
-                )
-                .child(connection_editor_select(
-                    ConnectionEditorRenderContext {
-                        palette,
-                        fields,
-                        cx,
-                    },
-                    "connection-editor-ssh-encoding",
-                    t!("connection.encoding"),
-                    ConnectionEditorSelect::Encoding,
-                ))
-                .when(
-                    editor.ssh_profile == zzclawterm_core::SshProfile::NetworkDevice,
-                    |this| {
-                        this.child(
-                            div()
-                                .rounded_md()
-                                .border_1()
-                                .border_color(rgb(palette.warning))
-                                .bg(rgba((palette.warning << 8) | 0x18))
-                                .p_2()
-                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                                .text_color(rgb(palette.text_muted))
-                                .child(t!("dialog.sshNetworkDeviceLimitations",)),
-                        )
-                    },
-                )
-                .child(editor_switch_row(
-                    palette,
-                    "connection-editor-ssh-compatibility",
-                    t!("dialog.sshCompatibilityMode"),
-                    editor.ssh_compatibility_mode,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::SshCompatibilityMode,
-                            cx,
-                        );
-                    }),
-                ))
-                .child(
-                    zzclawterm_ui::presentation::forms::caption_with_help(
-                        palette,
-                        "connection-ssh-compatibility-help",
-                        t!("dialog.sshCompatibilityModeHint"),
-                        t!("dialog.sshCompatibilityModeDesc"),
-                    )
-                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                    .text_color(rgb(palette.text_muted)),
-                )
-                .child(editor_switch_row(
-                    palette,
-                    "connection-editor-dynamic-tab-title",
-                    t!("dialog.dynamicTabTitle"),
-                    editor.dynamic_tab_title,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::DynamicTabTitle,
-                            cx,
-                        );
-                    }),
-                ))
-                .child(connection_editor_recording_section(section, cx)),
+            Some(t!("dialog.encodingSettings").into()),
+            None,
+            None,
+            emulation,
         ))
-        .child(ssh_advanced_content(
+        .child(editor_section_group(
             palette,
-            t!("dialog.backspaceMode"),
-            t!("dialog.sshBackspaceModeDesc"),
-            connection_editor_select(
-                ConnectionEditorRenderContext {
-                    palette,
-                    fields,
-                    cx,
-                },
-                "connection-editor-backspace",
-                t!("dialog.backspaceMode"),
-                ConnectionEditorSelect::Backspace,
-            ),
+            Some(t!("dialog.sectionBehaviorCompatibility").into()),
+            None,
+            None,
+            behavior,
         ))
+        .child(connection_editor_recording_section(section, cx))
 }
 
 fn ssh_sftp(
@@ -1275,111 +1200,98 @@ fn ssh_sftp(
         fields,
         ..
     } = section;
-    let initial_directories = if editor.kind == crate::models::ConnectionKindTab::Sftp {
-        Some(
-            div()
-                .flex()
-                .flex_col()
-                .gap_2()
-                .child(editor_field(
-                    palette,
-                    t!("dialog.sftpInitialDirectory"),
-                    ConnectionEditorField::SftpInitialDirectory,
-                    fields,
-                    cx,
-                ))
-                .child(editor_field(
-                    palette,
-                    t!("dialog.sftpLocalInitialDirectory"),
-                    ConnectionEditorField::SftpLocalInitialDirectory,
-                    fields,
-                    cx,
-                )),
-        )
-    } else {
-        None
-    };
-    div()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .children(initial_directories)
-        .child(ssh_advanced_content(
+    let standalone = editor.kind == ConnectionKindTab::Sftp;
+    let mut rows = editor_row_list(palette);
+    if !standalone {
+        rows = rows.child(editor_flag_row(
             palette,
-            t!("dialog.sftpAdvanced"),
-            t!("dialog.sftpAdvancedDesc"),
-            div()
-                .flex()
-                .flex_col()
-                .gap_2()
-                .child(editor_switch_row(
-                    palette,
-                    "connection-editor-sftp-enabled",
-                    t!("dialog.enabled"),
-                    editor.sftp_enabled,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(ConnectionEditorToggle::SftpEnabled, cx);
-                    }),
-                ))
-                .child(editor_switch_row(
-                    palette,
-                    "connection-editor-sftp-compatibility",
-                    t!("dialog.sftpCompatibilityMode"),
-                    editor.sftp_compatibility_mode,
-                    cx.listener(|this, _, _, cx| {
-                        this.toggle_connection_editor_flag(
-                            ConnectionEditorToggle::SftpCompatibilityMode,
-                            cx,
-                        );
-                    }),
-                ))
-                .when(
-                    !matches!(
-                        editor.kind,
-                        crate::models::ConnectionKindTab::Mosh
-                            | crate::models::ConnectionKindTab::Et
-                    ),
-                    |panel| {
-                        panel.child(connection_editor_select(
-                            ConnectionEditorRenderContext {
-                                palette,
-                                fields,
-                                cx,
-                            },
-                            "connection-editor-sftp-cwd",
-                            t!("dialog.sftpCwdFollowMode"),
-                            ConnectionEditorSelect::SftpCwdFollowMode,
-                        ))
-                    },
-                )
-                .child(editor_stepper_field(
-                    palette,
-                    t!("dialog.sftpShellDetectionTimeout"),
-                    ConnectionEditorField::SftpShellDetectionTimeout,
-                    fields,
-                    cx,
-                ))
-                .child(connection_editor_select(
-                    ConnectionEditorRenderContext {
-                        palette,
-                        fields,
-                        cx,
-                    },
-                    "connection-editor-sftp-filename-encoding",
-                    t!("dialog.sftpFilenameEncoding"),
-                    ConnectionEditorSelect::SftpFilenameEncoding,
-                ))
-                .child(connection_editor_select(
-                    ConnectionEditorRenderContext {
-                        palette,
-                        fields,
-                        cx,
-                    },
-                    "connection-editor-sftp-pipeline-depth",
-                    t!("dialog.sftpPipelineDepth"),
-                    ConnectionEditorSelect::SftpPipelineDepth,
-                )),
+            "connection-editor-sftp-enabled",
+            t!("dialog.enabled"),
+            None,
+            editor.sftp_enabled,
+            ConnectionEditorToggle::SftpEnabled,
+            cx,
+        ));
+    }
+    rows = rows.child(editor_flag_row(
+        palette,
+        "connection-editor-sftp-compatibility",
+        t!("dialog.sftpCompatibilityMode"),
+        None,
+        editor.sftp_compatibility_mode,
+        ConnectionEditorToggle::SftpCompatibilityMode,
+        cx,
+    ));
+
+    let mut settings = div().pt_2().flex().flex_col().gap_3();
+    if standalone {
+        settings = settings
+            .child(editor_field(
+                palette,
+                t!("dialog.sftpInitialDirectory"),
+                ConnectionEditorField::SftpInitialDirectory,
+                fields,
+                cx,
+            ))
+            .child(editor_field(
+                palette,
+                t!("dialog.sftpLocalInitialDirectory"),
+                ConnectionEditorField::SftpLocalInitialDirectory,
+                fields,
+                cx,
+            ));
+    } else if editor.kind == ConnectionKindTab::Ssh {
+        settings = settings.child(connection_editor_select(
+            ConnectionEditorRenderContext {
+                palette,
+                fields,
+                cx,
+            },
+            "connection-editor-sftp-cwd",
+            t!("dialog.sftpCwdFollowMode"),
+            ConnectionEditorSelect::SftpCwdFollowMode,
+        ));
+    }
+    // The legacy timeout is still validated when saving an SFTP-only draft.
+    // Keep an invalid value reachable until the user has finished correcting it.
+    let timeout = ConnectionEditorField::SftpShellDetectionTimeout;
+    if !standalone || fields.errors.contains_key(&timeout) || editor.focused_field == timeout {
+        settings = settings.child(editor_stepper_field(
+            palette,
+            t!("dialog.sftpShellDetectionTimeout"),
+            timeout,
+            fields,
+            cx,
+        ));
+    }
+    settings = settings
+        .child(connection_editor_select(
+            ConnectionEditorRenderContext {
+                palette,
+                fields,
+                cx,
+            },
+            "connection-editor-sftp-filename-encoding",
+            t!("dialog.sftpFilenameEncoding"),
+            ConnectionEditorSelect::SftpFilenameEncoding,
         ))
+        .child(connection_editor_select(
+            ConnectionEditorRenderContext {
+                palette,
+                fields,
+                cx,
+            },
+            "connection-editor-sftp-pipeline-depth",
+            t!("dialog.sftpPipelineDepth"),
+            ConnectionEditorSelect::SftpPipelineDepth,
+        ));
+    editor_section_group(
+        palette,
+        Some(t!("dialog.sftpAdvanced").into()),
+        None,
+        None,
+        rows.child(settings),
+    )
 }
 
 fn ssh_algorithms(
@@ -1442,7 +1354,7 @@ fn ssh_algorithms(
         ssh_advanced_content(
             palette,
             t!("dialog.sshAlgorithms"),
-            t!("dialog.sshAlgorithmsDesc"),
+            "",
             div()
                 .flex()
                 .flex_col()
