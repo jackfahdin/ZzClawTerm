@@ -1,9 +1,11 @@
 use crate::models::ConnectionEditorSection;
 use rust_i18n::t;
-use zzclawterm_ui::ZzClawSwitch;
+use zzclawterm_connections_gpui::forms::{
+    editor_row_list, editor_section_group, editor_toggle_row,
+};
 
 use gpui::{
-    Context, FontWeight, div,
+    Context, div,
     prelude::{FluentBuilder, InteractiveElement, ParentElement, Styled},
     px, rgb,
 };
@@ -31,7 +33,7 @@ pub(super) fn connection_editor_local_section(
         .debug_selector(|| "connection-editor-local-section".to_string())
         .flex()
         .flex_col()
-        .gap_3()
+        .gap_4()
         .child(content)
 }
 
@@ -142,76 +144,45 @@ fn local_terminal(
         fields,
         ..
     } = section;
-    div().flex().flex_col().gap_3().child(
+    let warning = (editor.dynamic_tab_title && !editor.shell_args.trim().is_empty())
+        .then(|| t!("dialog.dynamicTabTitleCustomArgsHint").into());
+    let rows = editor_row_list(palette)
+        .child(div().pb_3().child(connection_editor_select(
+            ConnectionEditorRenderContext {
+                palette,
+                fields,
+                cx,
+            },
+            "connection-editor-local-encoding",
+            t!("connection.encoding"),
+            ConnectionEditorSelect::Encoding,
+        )))
+        .child(editor_toggle_row(
+            palette,
+            "connection-editor-local-dynamic-tab-title",
+            t!("dialog.dynamicTabTitle"),
+            Some(t!("dialog.dynamicTabTitleDesc").into()),
+            warning,
+            editor.dynamic_tab_title,
+            true,
+            cx.listener(|app, _, _, cx| {
+                app.toggle_connection_editor_flag(ConnectionEditorToggle::DynamicTabTitle, cx);
+            }),
+        ));
+    div().child(
         div()
             .id("connection-editor-local-terminal")
-            .debug_selector(|| "connection-editor-local-advanced".to_string())
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(palette.border))
-            .bg(rgb(palette.bg))
-            .p_3()
+            .debug_selector(|| "connection-editor-local-advanced".to_owned())
             .flex()
             .flex_col()
-            .gap_3()
-            .child(connection_editor_select(
-                ConnectionEditorRenderContext {
-                    palette,
-                    fields,
-                    cx,
-                },
-                "connection-editor-local-encoding",
-                t!("connection.encoding"),
-                ConnectionEditorSelect::Encoding,
+            .gap_4()
+            .child(editor_section_group(
+                palette,
+                Some(t!("dialog.encodingSettings").into()),
+                None,
+                None,
+                rows,
             ))
-            .child(
-                div()
-                    .flex()
-                    .items_start()
-                    .justify_between()
-                    .gap_3()
-                    .child(
-                        div()
-                            .min_w_0()
-                            .flex_1()
-                            .child(
-                                div()
-                                    .text_xs()
-                                    .font_weight(FontWeight(500.))
-                                    .child(t!("dialog.dynamicTabTitle")),
-                            )
-                            .child(
-                                div()
-                                    .mt_1()
-                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                                    .text_color(rgb(palette.text_muted))
-                                    .child(t!("dialog.dynamicTabTitleDesc")),
-                            )
-                            .when(
-                                editor.dynamic_tab_title && !editor.shell_args.trim().is_empty(),
-                                |this| {
-                                    this.child(
-                                        div()
-                                            .mt_1()
-                                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                                            .text_color(rgb(palette.warning))
-                                            .child(t!("dialog.dynamicTabTitleCustomArgsHint")),
-                                    )
-                                },
-                            ),
-                    )
-                    .child(
-                        ZzClawSwitch::new("connection-editor-local-dynamic-tab-title")
-                            .checked(editor.dynamic_tab_title)
-                            .tooltip(t!("dialog.dynamicTabTitle"))
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.toggle_connection_editor_flag(
-                                    ConnectionEditorToggle::DynamicTabTitle,
-                                    cx,
-                                );
-                            })),
-                    ),
-            )
             .child(connection_editor_recording_section(section, cx)),
     )
 }

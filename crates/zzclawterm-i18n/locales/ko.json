@@ -1440,6 +1440,8 @@
       "startup": "시작 설정"
     },
     "serialSoftwareFlowControlModemDisabled": "XON/XOFF가 바이너리 데이터를 소비할 수 있으므로 소프트웨어 흐름 제어에서는 XMODEM/YMODEM/ZMODEM 파일 전송이 비활성화됩니다.",
+    "serialRenderRawColors": "시리얼 원시 색상 렌더링",
+    "serialRenderRawColorsDesc": "끄면 시리얼 출력에서 ANSI 색상 시퀀스를 제거합니다.",
     "serialDisableRawColors": "직렬 장치의 ANSI 색상 무시",
     "serialFlowControl": "흐름 제어",
     "serialFlowControlNone": "없음",

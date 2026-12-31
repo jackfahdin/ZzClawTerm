@@ -1440,6 +1440,8 @@
       "startup": "啟動設定"
     },
     "serialSoftwareFlowControlModemDisabled": "軟體流控下停用 XMODEM/YMODEM/ZMODEM 檔案傳輸，因為 XON/XOFF 可能吞掉二進位資料。",
+    "serialRenderRawColors": "顯示序列埠原始色彩",
+    "serialRenderRawColorsDesc": "關閉後將略過序列埠輸出中的 ANSI 色彩序列。",
     "serialDisableRawColors": "忽略序列埠裝置輸出的 ANSI 色彩",
     "serialFlowControl": "流量控制",
     "serialFlowControlNone": "無",

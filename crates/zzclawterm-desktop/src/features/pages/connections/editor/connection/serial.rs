@@ -1,5 +1,8 @@
+use super::layout::editor_flag_row;
+use crate::features::connections::ConnectionEditorToggle;
 use crate::models::ConnectionEditorSection;
 use rust_i18n::t;
+use zzclawterm_connections_gpui::forms::{editor_row_list, editor_section_group};
 
 use gpui::{
     Context, FontWeight, IntoElement, SharedString, div,
@@ -15,7 +18,7 @@ use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, FieldLabel, connection_editor_select,
-    connection_editor_select_on_open, editor_stepper_field, editor_switch_row, required,
+    connection_editor_select_on_open, editor_stepper_field, required,
 };
 use super::{ConnectionEditorSectionContext, recording::connection_editor_recording_section};
 
@@ -412,69 +415,57 @@ fn serial_terminal(
     let ConnectionEditorSectionContext {
         palette,
         fields,
+        editor,
         narrow,
         ..
     } = section;
-    div().flex().flex_col().gap_3().child(
-        div()
-            .id("connection-editor-serial-advanced")
-            .debug_selector(|| "connection-editor-serial-advanced".to_string())
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(palette.border))
-            .p_3()
-            .flex()
-            .flex_col()
-            .gap_3()
-            .child(
-                div()
-                    .flex()
-                    .when(!narrow, |this| this.flex_wrap())
-                    .when(narrow, |this| this.flex_col())
-                    .gap_3()
-                    .child(
-                        div()
-                            .min_w(px(180.))
-                            .flex_1()
-                            .child(connection_editor_select(
-                                ConnectionEditorRenderContext {
-                                    palette,
-                                    fields,
-                                    cx,
-                                },
-                                "connection-editor-serial-backspace",
-                                t!("dialog.backspaceMode"),
-                                ConnectionEditorSelect::Backspace,
-                            )),
-                    )
-                    .child(
-                        div()
-                            .min_w(px(180.))
-                            .flex_1()
-                            .child(connection_editor_select(
-                                ConnectionEditorRenderContext {
-                                    palette,
-                                    fields,
-                                    cx,
-                                },
-                                "connection-editor-serial-encoding",
-                                t!("connection.encoding"),
-                                ConnectionEditorSelect::Encoding,
-                            )),
-                    ),
-            )
-            .child(editor_switch_row(
+    let choices = div()
+        .grid()
+        .grid_cols(if narrow { 1 } else { 2 })
+        .gap_3()
+        .pb_3()
+        .child(connection_editor_select(
+            ConnectionEditorRenderContext {
                 palette,
-                "connection-editor-serial-disable-raw-colors",
-                t!("dialog.serialDisableRawColors"),
-                section.editor.disable_raw_colors,
-                cx.listener(|app, _, _, cx| {
-                    app.toggle_connection_editor_flag(
-                        crate::features::connections::ConnectionEditorToggle::DisableSerialRawColors,
-                        cx,
-                    )
-                }),
-            ))
-            .child(connection_editor_recording_section(section, cx)),
+                fields,
+                cx,
+            },
+            "connection-editor-serial-backspace",
+            t!("dialog.backspaceMode"),
+            ConnectionEditorSelect::Backspace,
+        ))
+        .child(connection_editor_select(
+            ConnectionEditorRenderContext {
+                palette,
+                fields,
+                cx,
+            },
+            "connection-editor-serial-encoding",
+            t!("connection.encoding"),
+            ConnectionEditorSelect::Encoding,
+        ));
+    // Keep the stored flag in its historical negative form.
+    let colors = editor_flag_row(
+        palette,
+        "connection-editor-serial-disable-raw-colors",
+        t!("dialog.serialRenderRawColors"),
+        Some(t!("dialog.serialRenderRawColorsDesc").into()),
+        !editor.disable_raw_colors,
+        ConnectionEditorToggle::DisableSerialRawColors,
+        cx,
     )
+    .debug_selector(|| "connection-editor-serial-raw-colors-row".to_owned());
+    div()
+        .debug_selector(|| "connection-editor-serial-advanced".to_owned())
+        .flex()
+        .flex_col()
+        .gap_4()
+        .child(editor_section_group(
+            palette,
+            Some(t!("dialog.encodingSettings").into()),
+            None,
+            None,
+            editor_row_list(palette).child(choices).child(colors),
+        ))
+        .child(connection_editor_recording_section(section, cx))
 }

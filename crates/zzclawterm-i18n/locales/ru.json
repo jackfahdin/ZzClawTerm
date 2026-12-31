@@ -1439,6 +1439,8 @@
       "startup": "Запуск"
     },
     "serialSoftwareFlowControlModemDisabled": "При программном управлении потоком передача по XMODEM/YMODEM/ZMODEM отключена, так как XON/XOFF может перехватывать байты двоичных данных.",
+    "serialRenderRawColors": "Отображать исходные цвета COM-порта",
+    "serialRenderRawColorsDesc": "При отключении ANSI-последовательности цветов удаляются.",
     "serialDisableRawColors": "Игнорировать цвета ANSI от устройства на последовательном порту",
     "serialFlowControl": "Управление потоком",
     "serialFlowControlNone": "Нет",

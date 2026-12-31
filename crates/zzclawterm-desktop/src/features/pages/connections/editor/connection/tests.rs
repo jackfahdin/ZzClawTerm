@@ -295,6 +295,41 @@ fn rdp_presets_change_effects_only_and_manual_edits_show_custom(cx: &mut TestApp
 }
 
 #[gpui::test]
+fn serial_color_switch_preserves_the_legacy_disable_flag(cx: &mut TestAppContext) {
+    let test_dir = TestConfigDir::new("zzclawterm-serial-color-switch");
+    let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            let mut draft = editor(None, None);
+            draft.kind = ConnectionKindTab::Serial;
+            draft.disable_raw_colors = false;
+            app.connection_state.begin_editor(draft);
+            app.connection_state.build_editor_fields(cx);
+            app.set_connection_editor_section(crate::models::ConnectionEditorSection::Terminal, cx);
+        });
+    });
+    draw_editor(&app, vcx);
+    for disabled in [true, false] {
+        let row = vcx
+            .debug_bounds("connection-editor-serial-raw-colors-row")
+            .unwrap();
+        vcx.simulate_click(
+            point(row.right() - px(16.), row.top() + px(18.)),
+            Modifiers::default(),
+        );
+        draw_editor(&app, vcx);
+        assert_eq!(
+            app.read_with(vcx, |app, _| app
+                .connection_state
+                .active_editor_draft()
+                .unwrap()
+                .disable_raw_colors),
+            disabled
+        );
+    }
+}
+
+#[gpui::test]
 fn mstsc_editor_hides_unused_controls_and_restores_them_when_switching_back(
     cx: &mut TestAppContext,
 ) {
