@@ -1,142 +1,61 @@
 # FAQ
 
-## Sessions and connections
+## Installation and updates
 
-### SSH works, so why do Local Terminal, Telnet, Serial, RDP, and VNC behave differently?
+### Which file should I download? What if there is no update action?
 
-Because ZzClawTerm supports multiple session types, and their capabilities are not identical:
+Choose the package matching your OS, architecture and installation type on [GitHub Releases](https://github.com/jackfahdin/ZzClawTerm/releases/latest). Use a `.dmg` for an initial macOS install. Older systems such as Ubuntu 20.04 need a Linux compatibility package. In-app updates depend on the package type; otherwise use the original channel. See [Installation](./getting-started/installation.md) and [Upgrade and recovery](./getting-started/upgrade.md).
 
-- **SSH** — the most complete workflow, including SFTP, OTP, resource monitoring, proxy, jump host, and tunnels
-- **Local Terminal** — local shell workflow only
-- **Telnet** — lightweight remote terminal without SSH-specific features
-- **Serial** — serial debugging, not an SSH network path
-- **RDP** — graphical remote desktop without text-terminal behavior
-- **VNC** — traditional RFB graphical desktop; some real-server combinations are still being validated
+### Why are my connections missing after an upgrade?
 
-If you need the file explorer, remote resource monitoring, or OTP, make sure the current tab is an **SSH session**.
+Check that you launched the original installed, compatibility or portable build. Regular installations default to `~/.zzclawterm/`, the Linux compatibility DEB uses `~/.zzclawterm-compat/` and portable packages use `data/` beside the program. Reconnect a custom data drive if offline. Avoid overwriting old data with an empty directory.
 
-### Why is the file explorer missing for some sessions?
+### Why did a component download fail or stay on the previous version?
 
-The file explorer depends on SFTP, so it is only available for **SSH sessions**.
+Compatible components stay installed. Check for component updates separately in **Plugins**. Verify GitHub access, platform, architecture and runtime dependencies. You can also [import a matching signed ZIP](./getting-started/installation.md#install-optional-components). Get a fresh official package if verification fails.
 
-These session types do not provide the remote file explorer:
+## Connections and files
 
-- Local Terminal
-- Telnet
-- Serial
-- RDP
-- VNC
+### How can I transfer files with SFTP access but no shell?
 
-### Why can’t I see remote resource monitoring?
+Create a standalone SFTP connection. If SSH login works but browsing fails, check the SFTP setting, server subsystem and directory permissions. FTP/FTPS uses a different connection type. See [File transfer](./guide/file-transfer.md).
 
-Check both of these:
+### Why did editing a downloaded file leave the server unchanged?
 
-1. The current tab is an **SSH session**
-2. **Show Remote Resource Stats** is enabled in **Settings → Terminal**
+Opening with the system application gives you a local copy. To send changes back, configure an editor and choose the external editor action. Save the original temporary file and check the upload prompt. If you saved a new copy, upload it manually. See [File transfer](./guide/file-transfer.md).
 
-Resource monitoring is on by default; turning this setting off also hides the Resource Monitor icon in the right activity bar.
+### Why does the file browser not follow `cd`?
 
-### What should I do if the serial port list is empty?
+The SSH terminal needs to report its directory, and automatic following must be enabled in the file panel. Navigate manually when the path is unknown. Check transfer settings for the download destination.
 
-Check that:
+### Can I mirror a phone attached to another computer over SSH?
 
-- The device is physically connected
-- The operating system recognizes the serial port
-- Another tool is not already holding the port open
+SSH does not attach a remote USB device locally. The computer running ZzClawTerm needs ADB access to an authorized device. MTP supports USB file transfers only. See [Android](./guide/android.md).
 
-When you reopen the port dropdown on the Serial tab, ZzClawTerm reloads the available ports.
+### Where can I troubleshoot X11, remote desktops or serial ports?
 
-## Terminal experience
+- **X11:** Check forwarding in the SSH connection, the local server under **Settings → X11** and the [remote setup](./guide/ssh-connection.md#x11-forwarding).
+- **Desktop:** See [RDP](./guide/rdp.md), [VNC](./guide/vnc.md) or [SPICE](./guide/spice-and-browser.md). Windows Native RDP and RDP Builtin have different requirements.
+- **No serial ports:** Check OS detection, permissions and exclusive access, then reopen the port list.
 
-### Why can’t I click action links?
+## Workspace and security
 
-Usually one of these is true:
+### How do I keep sessions running? Why can I unlock without a password?
 
-1. **Action Links** is not enabled in **Settings → Terminal**
-2. You are not using **Ctrl / Cmd + click**
+Minimize the window or use the [global window shortcut](./guide/keyboard-shortcuts.md#global-window-shortcut). Closing the last workspace exits the app. Hiding does not lock it. Enable a master password under [Security](./guide/security.md) to require authentication.
 
-Action links are disabled by default, and opening them requires a modifier key to avoid accidental activation.
+### Can I restore a backup if I forgot my master password?
 
-### Why can’t I see keyword highlighting?
+There is no master password recovery feature. Preserve the original data. If you have a `.zz` backup and its file password, follow the [restore procedure](./guide/sync-and-backup.md). Check the backup date and contents first; restoring replaces the current configuration.
 
-Keyword highlighting is disabled by default. Enable it first in **Settings → Terminal**, then confirm the current output actually matches one of the configured rules.
+### Why is there no copy feedback? Why are links inactive?
 
-### Why are line numbers and timestamps not visible?
+Check both copy on selection and copy feedback under **Settings → Interaction**. Enable action links under **Settings → Terminal** and hold `Ctrl` (`Cmd` on macOS) while clicking. Keyword highlighting, line numbers and timestamps have separate switches. See [Terminal features](./guide/terminal.md).
 
-These are also optional enhancements. Enable them separately in **Settings → Terminal**.
+### Why are host metrics missing or different from Task Manager?
 
-### Why are there no models available in the AI Assistant?
+Select a supported terminal and check panel visibility under **Settings → Terminal**. Host panels and the application performance monitor measure different things. See [Host monitoring and application FPS](./guide/remote-monitoring.md).
 
-Check, in order:
+### Why does Ask have no models? Does translation require AI?
 
-1. Whether AI is enabled in **Settings → AI**
-2. Whether at least one provider is configured and enabled
-3. Whether at least one model is enabled for that provider
-
-When using a custom provider, confirm it is OpenAI-compatible and that the base URL, API key, and model discovery results are all correct.
-
-### How do I keep sessions running in the background?
-
-Minimize the window to keep SSH sessions and tunnels running.
-
-Clicking × closes the current workspace. Closing the last workspace exits the app. Enable **Confirm on close** in **Settings → General** to get a prompt when sessions are open.
-
-## File transfer
-
-### Why didn’t the auto-upload prompt appear after I opened a remote file?
-
-The auto-upload prompt only appears in this workflow:
-
-1. You choose **Open** on a remote file from the SSH file explorer
-2. ZzClawTerm downloads it into a local temporary directory and starts watching it
-3. You save that watched file in your local editor
-
-If you copied the file elsewhere and edited that copy manually, ZzClawTerm no longer knows it maps back to the remote file.
-
-### Why didn’t the file explorer follow my `cd` command automatically?
-
-Auto-follow depends on terminal path tracking support for the session. If the current session does not support it, automatic sync is disabled and you need to trigger sync manually.
-
-### Where do uploads and downloads go?
-
-That depends on your transfer settings:
-
-- If **ask every time** is enabled, ZzClawTerm prompts for a destination on each download
-- Otherwise it uses the default download directory
-
-You can also change the default download path and the default editor in settings.
-
-## Security and authentication
-
-### Why can I unlock the screen without entering a password?
-
-Because screen lock is enabled, but **no master password is set yet**.
-
-In the current behavior:
-
-- With a master password: unlocking requires the master password
-- Without a master password: unlocking can be done directly
-
-### What if I forget the master password?
-
-There is currently no built-in recovery flow for the master password. If your local data is protected by it and you can no longer provide the correct password, those protected sensitive settings cannot continue to be used in the original way.
-
-Before making manual changes, back up the data directory for the current mode: usually `~/.zzclawterm/` for an installed build, or the adjacent `data/` directory for portable mode.
-
-### Where should OTP entries be managed?
-
-Manage them centrally in the **OTP** tab of the **Security/Auth** panel, then bind them to individual SSH connections in the connection form.
-
-## Import and migration
-
-### Which clients can ZzClawTerm import sessions from?
-
-Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, and ZzClawTerm / Electerm JSON. Each format and its caveats are documented in [Importing sessions from other clients](./guide/ssh-connection.md#import-sessions-from-other-clients).
-
-After import, review the username, port, authentication method, and whether proxy / jump host / OTP binding still needs to be configured.
-
-### Where are ZzClawTerm’s config files stored?
-
-In installed mode, the main data file is normally `~/.zzclawterm/zzclawterm.redb`; portable mode uses configuration data under the adjacent `data/config/` directory. This data includes settings, connections, keys, OTP data, tunnels, proxies, history, and other local state.
-
-Legacy Dragonfly data is handled through compatibility fallbacks for old encryption prefixes and storage documents.
+[Ask](./guide/ai-assistant.md) needs both an enabled provider and an enabled model. External agents do not add models to Ask. [Translation](./guide/translation.md) is separate. Google and Microsoft need network access but no API key.

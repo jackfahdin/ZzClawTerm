@@ -114,17 +114,9 @@ The directory is read on a separate background worker. Scans above 4,096 entries
 
 ## Invoking AI from the terminal
 
-The terminal context menu offers these AI entry points, each carrying the current session context automatically:
+Select output, hold `Ctrl` (`Cmd` on macOS) and right-click. Choose an action under **AI** to explain the selection or generate a suggested fix. Choosing the action starts a request with terminal context and the selection. To review the question first, paste an excerpt into [AI Assistant](./ai-assistant.md) in Ask mode and edit before sending.
 
-- **Generate command** — describe the goal and let AI produce a command card
-- **Explain recent output** — send the session's latest terminal output to AI without copying logs by hand
-- **Explain selected text** — explain a highlighted log fragment, error, or snippet
-- **Analyze error** — hand the error context to AI for a fix suggestion
-- **Fix selected text** — derive the next command from a selected error
-
-During Agent execution, an output summary appears inline near the terminal. The line count is controlled by `Terminal Output Lines` in **Settings → AI → Agent Settings**; set it to `0` to disable it.
-
-Modes, command cards, risk control, and provider/model configuration are documented in [AI Assistant](./ai-assistant.md).
+Action names and visibility depend on your terminal context menu actions under **Settings → AI**. If the menu is missing, check that the assistant and the action are enabled.
 
 ## Command risk assessment
 
