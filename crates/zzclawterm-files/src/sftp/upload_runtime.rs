@@ -24,6 +24,7 @@ pub(crate) struct UploadRuntime {
 struct UploadState {
     selected: HashMap<SftpDuplicateCacheKey, Option<String>>,
     entries: HashMap<Vec<u8>, UploadEntry>,
+    retained_backups: Vec<Vec<u8>>,
     blocked: bool,
 }
 
@@ -67,7 +68,59 @@ pub(super) struct RemoteSnapshot {
     handle: Option<Fingerprint>,
 }
 
+/// A confirmed partial creation also has a checkpoint. Only the current task's
+/// own creations may be truncated through a verified handle on retry.
+pub(super) enum UploadTarget {
+    Direct(Option<RemoteSnapshot>),
+    Replacement(RemoteSnapshot),
+}
+
 impl RemoteSnapshot {
+    pub(super) fn attributes(&self) -> &FileAttributes {
+        &self.attrs
+    }
+
+    pub(super) async fn verify_path(
+        &self,
+        session: &SftpSession,
+        path: &[u8],
+        control: &SftpTransferControl,
+    ) -> anyhow::Result<()> {
+        let attrs = await_sftp_request(control, session.symlink_metadata_bytes(path)).await?;
+        anyhow::ensure!(
+            attrs.file_type() == FileType::File
+                && Fingerprint::from(&self.attrs) == Fingerprint::from(&attrs),
+            UploadRetryUnsafe
+        );
+        Ok(())
+    }
+
+    pub(super) async fn staged_file(
+        session: &SftpSession,
+        path: &[u8],
+        file: &File,
+        control: &SftpTransferControl,
+    ) -> anyhow::Result<Self> {
+        let attrs = await_sftp_request(control, session.symlink_metadata_bytes(path)).await?;
+        let handle = await_sftp_request(control, file.metadata()).await?;
+        let snapshot = Self {
+            attrs,
+            link: None,
+            handle: Some(Fingerprint::from(&handle)),
+        };
+        anyhow::ensure!(
+            snapshot.complete()
+                && snapshot.attrs.file_type() == FileType::File
+                && snapshot.matches_handle(&handle),
+            UploadRetryUnsafe
+        );
+        Ok(snapshot)
+    }
+
+    pub(super) fn handle_mode(&self) -> Option<u32> {
+        self.handle.as_ref()?.permissions
+    }
+
     fn matches(&self, other: &Self) -> bool {
         Fingerprint::from(&self.attrs) == Fingerprint::from(&other.attrs) && self.link == other.link
     }
@@ -92,7 +145,7 @@ impl RemoteSnapshot {
         path == handle
     }
 
-    fn consistent_modes(&self, opened: &Self) -> bool {
+    pub(super) fn consistent_modes(&self, opened: &Self) -> bool {
         let handle = self.handle.as_ref().expect("verified upload handle");
         let opened_handle = opened.handle.as_ref().expect("verified upload handle");
         if opened.attrs.permissions == opened_handle.permissions {
@@ -117,6 +170,24 @@ impl RemoteSnapshot {
 }
 
 impl UploadRuntime {
+    pub(super) fn retain_backup(&self, path: Vec<u8>) {
+        self.state
+            .lock()
+            .expect("upload state lock")
+            .retained_backups
+            .push(path);
+    }
+
+    pub(super) fn retained_backups(&self, codec: &super::SftpPathCodec) -> Vec<String> {
+        self.state
+            .lock()
+            .expect("upload state lock")
+            .retained_backups
+            .iter()
+            .map(|path| codec.decode_path_lossy(path))
+            .collect()
+    }
+
     pub(super) async fn require_new_file(
         &self,
         session: &SftpSession,
@@ -243,7 +314,7 @@ impl UploadRuntime {
         session: &SftpSession,
         path: &[u8],
         control: &SftpTransferControl,
-    ) -> anyhow::Result<Option<RemoteSnapshot>> {
+    ) -> anyhow::Result<UploadTarget> {
         let planned_creation = self
             .state
             .lock()
@@ -260,6 +331,10 @@ impl UploadRuntime {
             read_snapshot(session, path, control).await?
         };
         if let Some(current) = &current {
+            anyhow::ensure!(
+                current.link.is_none(),
+                "Upload replacement refuses symbolic-link destinations"
+            );
             anyhow::ensure!(
                 current.attrs.permissions.is_some(),
                 "Upload refused: original permissions are unavailable"
@@ -296,9 +371,16 @@ impl UploadRuntime {
             // A previous uncertain OPEN/WRITE must not be reclassified as new.
             anyhow::ensure!(entry.planned && current.is_none(), UploadRetryUnsafe);
         }
+        let target = if entry.existed {
+            let original = current.ok_or(UploadRetryUnsafe)?;
+            anyhow::ensure!(original.complete(), UploadRetryUnsafe);
+            UploadTarget::Replacement(original)
+        } else {
+            UploadTarget::Direct(current)
+        };
         entry.checkpoint = None;
         entry.planned = false;
-        Ok(current)
+        Ok(target)
     }
 
     pub(super) async fn verify_handle(
@@ -335,7 +417,7 @@ impl UploadRuntime {
         // OPEN (which already supplied the requested creation permissions).
         // Windows chmod cannot reproduce the ACL established during creation.
         let preserve_created_mode = current.attrs.permissions != handle.permissions;
-        if (entry.existed || preserve_created_mode) && entry.original_handle.is_none() {
+        if preserve_created_mode && entry.original_handle.is_none() {
             entry.original_handle = Some(handle);
         }
         Ok((current, entry.original_handle.clone()))
@@ -492,7 +574,7 @@ async fn target_exists(
     }
 }
 
-async fn require_absent_file(
+pub(super) async fn require_absent_file(
     session: &SftpSession,
     path: &[u8],
     control: &SftpTransferControl,

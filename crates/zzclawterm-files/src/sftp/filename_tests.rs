@@ -38,8 +38,13 @@ pub(super) struct Files {
     pub(super) links: HashMap<Vec<u8>, Vec<u8>>,
     pub(super) stat_error: Option<u32>,
     pub(super) rename_error_once: Option<u32>,
+    pub(super) fail_publish: bool,
+    pub(super) occupy_on_publish: bool,
+    pub(super) remove_error: Option<u32>,
+    pub(super) posix_rename: bool,
     pub(super) chmod_error: Option<u32>,
     pub(super) ignore_chmod: bool,
+    pub(super) ignore_chown: bool,
     pub(super) fail_chmod_once: bool,
     pub(super) clear_special_on_write: bool,
     pub(super) change_owner_on_write: bool,
@@ -200,6 +205,10 @@ fn reply(
             push_string(&mut version, b"limits@openssh.com");
             push_string(&mut version, b"1");
         }
+        if files.posix_rename {
+            push_string(&mut version, b"posix-rename@openssh.com");
+            push_string(&mut version, b"1");
+        }
         push_string(&mut version, b"fsync@openssh.com");
         push_string(&mut version, b"1");
         return version;
@@ -339,10 +348,14 @@ fn reply(
             {
                 current.permissions = Some(0o100000 | mode);
             }
-            if let Some(uid) = update.uid {
+            if !files.ignore_chown
+                && let Some(uid) = update.uid
+            {
                 current.uid = Some(uid);
             }
-            if let Some(gid) = update.gid {
+            if !files.ignore_chown
+                && let Some(gid) = update.gid
+            {
                 current.gid = Some(gid);
             }
             if let Some(mtime) = update.mtime {
@@ -542,6 +555,10 @@ fn reply(
         }
         13 => {
             let path = string(&mut input);
+            if let Some(error) = files.remove_error {
+                return status(id, error);
+            }
+            files.attributes.remove(&path);
             return status(
                 id,
                 if files.contents.remove(&path).is_some() {
@@ -555,14 +572,47 @@ fn reply(
             files.directories.insert(string(&mut input));
             return status(id, 0);
         }
-        18 => {
+        18 | 200
+            if kind == 18
+                || input
+                    .get(4..)
+                    .is_some_and(|request| request.starts_with(b"posix-rename@openssh.com")) =>
+        {
+            if kind == 200 {
+                assert_eq!(string(&mut input), b"posix-rename@openssh.com");
+            }
             let source = string(&mut input);
             let target = string(&mut input);
             if let Some(error) = files.rename_error_once.take() {
                 return status(id, error);
             }
-            let content = files.contents.remove(&source).unwrap();
-            files.contents.insert(target, content);
+            if source
+                .windows(b".zzclawterm-upload-".len())
+                .any(|part| part == b".zzclawterm-upload-")
+            {
+                if files.occupy_on_publish {
+                    files
+                        .contents
+                        .insert(target.clone(), b"concurrent".to_vec());
+                }
+                if files.fail_publish {
+                    return status(id, 4);
+                }
+            }
+            if kind == 18
+                && (files.contents.contains_key(&target) || files.links.contains_key(&target))
+            {
+                return status(id, 4);
+            }
+            let Some(content) = files.contents.remove(&source) else {
+                return status(id, 2);
+            };
+            files.contents.insert(target.clone(), content);
+            if let Some(attrs) = files.attributes.remove(&source) {
+                files.attributes.insert(target, attrs);
+            } else {
+                files.attributes.remove(&target);
+            }
             return status(id, 0);
         }
         19 => {
@@ -603,6 +653,15 @@ pub(super) fn service_with_config(
     client_config: russh_sftp::client::Config,
     limits: Option<[u64; 4]>,
 ) -> (SftpService, Arc<Mutex<Files>>) {
+    service_with_rename(encoding, client_config, limits, false)
+}
+
+pub(super) fn service_with_rename(
+    encoding: &str,
+    client_config: russh_sftp::client::Config,
+    limits: Option<[u64; 4]>,
+    posix_rename: bool,
+) -> (SftpService, Arc<Mutex<Files>>) {
     let service = SftpService::new(SshSessionConfig {
         encoding: encoding.to_string(),
         sftp: SftpSettings {
@@ -614,6 +673,7 @@ pub(super) fn service_with_config(
     let files = Arc::new(Mutex::new(Files::default()));
     files.lock().unwrap().directories.insert(b"/".to_vec());
     files.lock().unwrap().server_limits = limits;
+    files.lock().unwrap().posix_rename = posix_rename;
     let peer_files = files.clone();
     let compatibility = service.compatibility.as_ref().unwrap();
     let session = compatibility

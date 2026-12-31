@@ -1,8 +1,11 @@
-//! Direct uploads retain one verified handle through writing and metadata restoration.
+//! New uploads write through one verified handle. Existing targets remain
+//! untouched until their staged replacement has been closed and verified.
+
+mod replacement;
 
 use super::upload_metadata::finish_upload_metadata;
 use super::upload_runtime::{
-    UploadRetryUnsafe, UploadRuntime, classify_create_failure, confirmed_failure,
+    UploadRetryUnsafe, UploadRuntime, UploadTarget, classify_create_failure, confirmed_failure,
 };
 use super::upload_source::UploadReader;
 use super::{
@@ -95,10 +98,27 @@ where
     control.wait_if_paused().await?;
     // A retry rewinds the original handle, never reopens the source pathname.
     reader.file.rewind().await?;
+    let before = match runtime.begin_file(sftp, &raw_path, control).await? {
+        UploadTarget::Replacement(original) => {
+            return replacement::upload(
+                sftp,
+                &raw_path,
+                local_path,
+                remote_path,
+                control,
+                options,
+                runtime,
+                reader,
+                progress,
+                original,
+            )
+            .await;
+        }
+        UploadTarget::Direct(before) => before,
+    };
     let local = &mut reader.file;
     let local_metadata = &reader.metadata;
     let total_bytes = local_metadata.as_ref().map(|metadata| metadata.len());
-    let before = runtime.begin_file(sftp, &raw_path, control).await?;
     let flags = if before.is_none() {
         OpenFlags::WRITE | OpenFlags::CREATE | OpenFlags::EXCLUDE
     } else {
@@ -212,26 +232,10 @@ where
             .err()
             .is_some_and(|error| !confirmed_failure(error));
         metadata?;
-        if options.preserve_timestamps
-            && let Some(metadata) = local_metadata.as_ref()
-            && let Some(mtime) = metadata.modified().ok().and_then(sftp_timestamp_secs)
-        {
-            let atime = metadata
-                .accessed()
-                .ok()
-                .and_then(sftp_timestamp_secs)
-                .unwrap_or(mtime);
+        if let Some(times) = preserved_times(options, local_metadata.as_ref()) {
             // Preserve the existing best-effort timestamp behavior, but an
             // unconfirmed request may not produce a retry checkpoint.
-            let preserved = await_sftp_request(
-                control,
-                remote.set_metadata(FileAttributes {
-                    atime: Some(atime),
-                    mtime: Some(mtime),
-                    ..FileAttributes::empty()
-                }),
-            )
-            .await;
+            let preserved = await_sftp_request(control, remote.set_metadata(times)).await;
             uncertain = preserved
                 .as_ref()
                 .err()
@@ -275,4 +279,23 @@ where
         }
     }
     result
+}
+
+fn preserved_times(
+    options: &SftpTransferOptions,
+    metadata: Option<&std::fs::Metadata>,
+) -> Option<FileAttributes> {
+    let metadata = metadata.filter(|_| options.preserve_timestamps)?;
+    let mtime = metadata.modified().ok().and_then(sftp_timestamp_secs)?;
+    Some(FileAttributes {
+        atime: Some(
+            metadata
+                .accessed()
+                .ok()
+                .and_then(sftp_timestamp_secs)
+                .unwrap_or(mtime),
+        ),
+        mtime: Some(mtime),
+        ..FileAttributes::empty()
+    })
 }

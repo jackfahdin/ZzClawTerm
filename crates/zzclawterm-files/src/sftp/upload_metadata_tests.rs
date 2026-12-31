@@ -61,16 +61,18 @@ fn overwrite_preserves_ownership_and_full_mode_despite_configured_default() -> a
                 files
                     .attribute_updates
                     .iter()
-                    .all(|attrs| attrs.uid.is_none() && attrs.gid.is_none())
+                    .any(|attrs| attrs.uid == Some(1234) && attrs.gid == Some(4321))
             );
-            if mode & 0o6000 == 0 {
+            if mode & 0o6000 != 0 {
                 assert!(
                     files
                         .attribute_updates
                         .iter()
-                        .all(|attrs| attrs.permissions.is_none())
+                        .any(|attrs| attrs.permissions == Some(mode))
                 );
+                assert_eq!(files.open_permissions, [Some(mode & 0o755)]);
             }
+            assert_eq!(files.contents.len(), 1);
         }
     }
     Ok(())
@@ -150,19 +152,21 @@ fn rejected_or_ignored_permission_restore_and_ownership_changes_are_reported() -
             match failure {
                 "denied" => files.chmod_error = Some(3),
                 "ignored" => files.ignore_chmod = true,
-                "owner" => files.change_owner_on_write = true,
+                "owner" => files.ignore_chown = true,
                 _ => unreachable!(),
             }
         }
         let root = tempfile::tempdir()?;
         let local = root.path().join("source");
         fs::write(&local, b"new")?;
-        let error = service.upload_file(&local, "/file").unwrap_err();
-        assert!(
-            format!("{error:#}").contains("contents may already have changed"),
-            "{error:#}"
+        assert!(service.upload_file(&local, "/file").is_err());
+        let peer = files.lock().unwrap();
+        assert_eq!(peer.contents[b"/file".as_slice()], b"old");
+        assert_eq!(peer.contents.len(), 1);
+        assert_eq!(
+            peer.attributes[b"/file".as_slice()].permissions,
+            Some(0o106755)
         );
-        assert_eq!(files.lock().unwrap().contents[b"/file".as_slice()], b"new");
     }
     Ok(())
 }
@@ -276,7 +280,7 @@ fn manual_retry_restores_the_first_mode_and_preserves_requested_timestamps() -> 
     );
     assert_eq!(
         files.lock().unwrap().attributes[b"/file".as_slice()].permissions,
-        Some(0o100755)
+        Some(0o106755)
     );
     service.upload_path_with_progress_and_path_options(
         &source,
@@ -304,7 +308,7 @@ fn manual_retry_restores_the_first_mode_and_preserves_requested_timestamps() -> 
 }
 
 #[test]
-fn upload_through_symlink_preserves_referent_mode_and_keeps_link() -> anyhow::Result<()> {
+fn overwrite_rejects_symlink_without_touching_link_or_referent() -> anyhow::Result<()> {
     let (service, files) = service("UTF-8");
     {
         let mut files = files.lock().unwrap();
@@ -317,15 +321,20 @@ fn upload_through_symlink_preserves_referent_mode_and_keeps_link() -> anyhow::Re
     let root = tempfile::tempdir()?;
     let local = root.path().join("source");
     fs::write(&local, b"new")?;
-    service.upload_file_with_progress_and_control_options(
-        &local,
-        "/link",
-        SftpTransferControl::new(),
-        SftpTransferOptions::default().with_default_file_permissions("644"),
-        |_| {},
-    )?;
+    assert!(
+        service
+            .upload_file_with_progress_and_control_options(
+                &local,
+                "/link",
+                SftpTransferControl::new(),
+                SftpTransferOptions::default().with_default_file_permissions("644"),
+                |_| {},
+            )
+            .is_err()
+    );
     let files = files.lock().unwrap();
-    assert_eq!(files.contents[b"/target".as_slice()], b"new");
+    assert_eq!(files.contents[b"/target".as_slice()], b"old");
+    assert!(files.open_flags.is_empty());
     assert_eq!(
         files.attributes[b"/target".as_slice()].permissions,
         Some(0o100755)

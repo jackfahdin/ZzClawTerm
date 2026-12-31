@@ -2700,7 +2700,7 @@ impl SftpService {
                     close_upload_session(session, &upload_state).await;
                     let bytes = bytes?;
                     Ok(SftpTransferSummary {
-                        retained_backups: Vec::new(),
+                        retained_backups: upload_state.retained_backups(&codec),
                         remote_path: remote_path.clone(),
                         local_path: local_path.clone(),
                         bytes,
@@ -2778,7 +2778,7 @@ impl SftpService {
                     close_upload_session(session, &upload_state).await;
                     let bytes = bytes?;
                     Ok(SftpTransferSummary {
-                        retained_backups: Vec::new(),
+                        retained_backups: upload_state.retained_backups(&codec),
                         remote_path: remote_path.display_path.clone(),
                         local_path: local_path.clone(),
                         bytes,
@@ -3000,7 +3000,7 @@ impl SftpService {
                             .await?
                         };
                         Ok(SftpTransferSummary {
-                            retained_backups: Vec::new(),
+                            retained_backups: upload_state.retained_backups(&codec),
                             remote_path: remote_target,
                             local_path: local_path.clone(),
                             bytes,
@@ -3031,6 +3031,7 @@ impl SftpService {
                 match result {
                     Ok(summary) => return Ok(summary),
                     Err(error) if is_sftp_transfer_cancelled(&error) => return Err(error),
+                    Err(error) if error.is::<SftpUploadDestinationExists>() => return Err(error),
                     Err(error)
                         if error.is::<UploadRetryUnsafe>() || !upload_state.retry_ready() =>
                     {

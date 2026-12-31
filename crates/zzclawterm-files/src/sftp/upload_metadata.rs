@@ -1,3 +1,4 @@
+use super::upload_runtime::RemoteSnapshot;
 use super::{SftpTransferControl, await_sftp_request, is_sftp_transfer_cancelled};
 use russh_sftp::client::fs::File;
 use russh_sftp::protocol::FileAttributes;
@@ -6,7 +7,51 @@ pub(super) fn upload_file_mode(existing: Option<u32>, default: Option<u32>) -> O
     existing.map(|mode| mode & 0o7777).or(default)
 }
 
+pub(super) async fn restore_staged_metadata(
+    file: &File,
+    original: &FileAttributes,
+    staged: &RemoteSnapshot,
+    control: &SftpTransferControl,
+) -> anyhow::Result<()> {
+    let current = staged.attributes();
+    if let Some(owner) = original.uid.zip(original.gid)
+        && current.uid.zip(current.gid) != Some(owner)
+    {
+        await_sftp_request(
+            control,
+            file.set_metadata(FileAttributes {
+                uid: original.uid,
+                gid: original.gid,
+                ..FileAttributes::empty()
+            }),
+        )
+        .await?;
+    }
+    // A Windows OPEN applies an ACL that its CRT-based FSTAT and chmod cannot
+    // reproduce. Keep the handle view when the path mode already matches.
+    let mut expected = original.clone();
+    if current.permissions == original.permissions {
+        expected.permissions = staged.handle_mode();
+    }
+    // chown may have cleared setuid/setgid, so check and restore mode last.
+    restore_mode(file, Some(&expected), None, control).await
+}
+
 pub(super) async fn finish_upload_metadata(
+    file: &File,
+    original: Option<&FileAttributes>,
+    default_mode: Option<u32>,
+    control: &SftpTransferControl,
+) -> anyhow::Result<()> {
+    restore_mode(file, original, default_mode, control).await.map_err(|error| {
+        if is_sftp_transfer_cancelled(&error) {
+            return error;
+        }
+        error.context("Upload attributes could not be restored or verified; remote contents may already have changed")
+    })
+}
+
+async fn restore_mode(
     file: &File,
     original: Option<&FileAttributes>,
     default_mode: Option<u32>,
@@ -16,39 +61,30 @@ pub(super) async fn finish_upload_metadata(
     else {
         return Ok(());
     };
-    let result = async {
-        let current = await_sftp_request(control, file.metadata()).await?;
-        let verified = if current.permissions.map(|mode| mode & 0o7777) != Some(mode) {
-            await_sftp_request(
-                control,
-                file.set_metadata(FileAttributes {
-                    permissions: Some(mode),
-                    ..FileAttributes::empty()
-                }),
-            )
-            .await?;
-            await_sftp_request(control, file.metadata()).await?
-        } else {
-            current
-        };
+    let current = await_sftp_request(control, file.metadata()).await?;
+    let verified = if current.permissions.map(|mode| mode & 0o7777) != Some(mode) {
+        await_sftp_request(
+            control,
+            file.set_metadata(FileAttributes {
+                permissions: Some(mode),
+                ..FileAttributes::empty()
+            }),
+        )
+        .await?;
+        await_sftp_request(control, file.metadata()).await?
+    } else {
+        current
+    };
+    anyhow::ensure!(
+        verified.permissions.map(|mode| mode & 0o7777) == Some(mode),
+        "remote permissions verification failed"
+    );
+    if let Some(original) = original {
         anyhow::ensure!(
-            verified.permissions.map(|mode| mode & 0o7777) == Some(mode),
-            "remote permissions verification failed"
+            original.uid.is_none_or(|uid| verified.uid == Some(uid))
+                && original.gid.is_none_or(|gid| verified.gid == Some(gid)),
+            "remote ownership verification failed"
         );
-        if let Some(original) = original {
-            anyhow::ensure!(
-                original.uid.is_none_or(|uid| verified.uid == Some(uid))
-                    && original.gid.is_none_or(|gid| verified.gid == Some(gid)),
-                "remote ownership verification failed"
-            );
-        }
-        Ok::<_, anyhow::Error>(())
     }
-    .await;
-    result.map_err(|error| {
-        if is_sftp_transfer_cancelled(&error) {
-            return error;
-        }
-        error.context("Upload attributes could not be restored or verified; remote contents may already have changed")
-    })
+    Ok(())
 }
