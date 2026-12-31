@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>안정 버전 다운로드</strong></a> ·
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build">일일 빌드</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/intro.md">사용 설명서(영어)</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">문제 신고</a>
 </p>
 
@@ -20,23 +20,23 @@ ZzClawTerm은 Rust와 GPUI로 개발한 데스크톱 앱입니다. 로컬 터미
 
 ## 다운로드 및 설치
 
-일상적으로는 [안정 버전](https://github.com/jackfahdin/ZzClawTerm/releases/latest)을 사용하세요. 개발 중인 기능은 [일일 빌드](https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build)에서 미리 사용해 볼 수 있습니다.
+[최신 안정 버전](https://github.com/jackfahdin/ZzClawTerm/releases/latest)에서 운영 체제와 CPU에 맞는 설치 파일을 선택하세요.
 
 <table>
   <thead>
     <tr><th>운영 체제</th><th>설치 파일</th><th>용도</th></tr>
   </thead>
   <tbody>
-    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>.exe</code></td><td>일반 설치</td></tr>
-    <tr><td align="center"><code>.zip</code></td><td>압축을 풀어 사용하는 포터블 버전</td></tr>
+    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>-setup.exe</code></td><td>일반 설치</td></tr>
+    <tr><td align="center"><code>_portable.zip</code></td><td>압축을 풀어 사용하는 포터블 버전</td></tr>
     <tr><td align="center"><code>.msi</code></td><td>모든 사용자용 설치 (안정 버전만 제공)</td></tr>
     <tr><td rowspan="2" align="center"><strong>macOS</strong></td><td align="center"><code>_arm64.dmg</code></td><td>Apple Silicon (M 시리즈)</td></tr>
     <tr><td align="center"><code>_x64.dmg</code></td><td>Intel 프로세서</td></tr>
     <tr><td rowspan="3" align="center"><strong>Linux</strong><br><sub>glibc 2.35+</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 22.04 이상, Debian 12 이상</td></tr>
     <tr><td align="center"><code>.rpm</code></td><td>Fedora, openSUSE</td></tr>
     <tr><td align="center"><code>.AppImage</code></td><td>실행 권한을 부여한 후 바로 실행</td></tr>
-    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 20.04 등을 위한 호환 버전</td></tr>
-    <tr><td align="center"><code>.tar.gz</code></td><td>포터블 호환 버전</td></tr>
+    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>_glibc231.deb</code></td><td>Ubuntu 20.04 등을 위한 호환 버전</td></tr>
+    <tr><td align="center"><code>_glibc231.tar.gz</code></td><td>포터블 호환 버전</td></tr>
   </tbody>
 </table>
 

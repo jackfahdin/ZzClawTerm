@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Stable release</strong></a> ·
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build">Daily build</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/intro.md">User guide</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">Report an issue</a>
 </p>
 
@@ -20,23 +20,23 @@ ZzClawTerm is built with Rust and GPUI. Keep a local shell and a remote server s
 
 ## Download and install
 
-Choose the [stable release](https://github.com/jackfahdin/ZzClawTerm/releases/latest) for everyday use or try new features in the [daily build](https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build).
+Choose the package for your operating system and processor from the [latest stable release](https://github.com/jackfahdin/ZzClawTerm/releases/latest).
 
 <table>
   <thead>
     <tr><th>Platform</th><th>Package</th><th>Use case</th></tr>
   </thead>
   <tbody>
-    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>.exe</code></td><td>Standard installation</td></tr>
-    <tr><td align="center"><code>.zip</code></td><td>Portable copy, no installation needed</td></tr>
+    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>-setup.exe</code></td><td>Standard installation</td></tr>
+    <tr><td align="center"><code>_portable.zip</code></td><td>Portable copy, no installation needed</td></tr>
     <tr><td align="center"><code>.msi</code></td><td>Install for all users (stable releases only)</td></tr>
     <tr><td rowspan="2" align="center"><strong>macOS</strong></td><td align="center"><code>_arm64.dmg</code></td><td>Apple silicon (M series)</td></tr>
     <tr><td align="center"><code>_x64.dmg</code></td><td>Intel processor</td></tr>
     <tr><td rowspan="3" align="center"><strong>Linux</strong><br><sub>glibc 2.35+</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 22.04+, Debian 12+</td></tr>
     <tr><td align="center"><code>.rpm</code></td><td>Fedora, openSUSE</td></tr>
     <tr><td align="center"><code>.AppImage</code></td><td>Run directly after making the file executable</td></tr>
-    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>.deb</code></td><td>Compatibility package for Ubuntu 20.04 and similar systems</td></tr>
-    <tr><td align="center"><code>.tar.gz</code></td><td>Portable compatibility build</td></tr>
+    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>_glibc231.deb</code></td><td>Compatibility package for Ubuntu 20.04 and similar systems</td></tr>
+    <tr><td align="center"><code>_glibc231.tar.gz</code></td><td>Portable compatibility build</td></tr>
   </tbody>
 </table>
 

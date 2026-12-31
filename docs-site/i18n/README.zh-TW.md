@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>下載正式版</strong></a> ·
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build">每日建置</a> ·
+  <a href="../docs/intro.md">使用手冊</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">回報問題</a>
 </p>
 
@@ -20,23 +20,23 @@ ZzClawTerm 以 Rust 和 GPUI 開發。你可以並排開啟本機終端機和遠
 
 ## 下載與安裝
 
-日常使用建議下載[正式版](https://github.com/jackfahdin/ZzClawTerm/releases/latest)，想體驗新功能可試用[每日建置版](https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build)。
+請依作業系統和處理器架構，從[最新正式版](https://github.com/jackfahdin/ZzClawTerm/releases/latest)的附件選擇安裝檔。
 
 <table>
   <thead>
     <tr><th>平台</th><th>安裝套件</th><th>適用情境</th></tr>
   </thead>
   <tbody>
-    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>.exe</code></td><td>一般安裝</td></tr>
-    <tr><td align="center"><code>.zip</code></td><td>可攜版，解壓縮即可使用</td></tr>
+    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>-setup.exe</code></td><td>一般安裝</td></tr>
+    <tr><td align="center"><code>_portable.zip</code></td><td>可攜版，解壓縮即可使用</td></tr>
     <tr><td align="center"><code>.msi</code></td><td>為所有使用者安裝（僅限正式版）</td></tr>
     <tr><td rowspan="2" align="center"><strong>macOS</strong></td><td align="center"><code>_arm64.dmg</code></td><td>Apple 晶片（M 系列）</td></tr>
     <tr><td align="center"><code>_x64.dmg</code></td><td>Intel 處理器</td></tr>
     <tr><td rowspan="3" align="center"><strong>Linux</strong><br><sub>glibc 2.35+</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 22.04+、Debian 12+</td></tr>
     <tr><td align="center"><code>.rpm</code></td><td>Fedora、openSUSE</td></tr>
     <tr><td align="center"><code>.AppImage</code></td><td>加上執行權限即可使用</td></tr>
-    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>.deb</code></td><td>相容安裝版，適用於 Ubuntu 20.04 等系統</td></tr>
-    <tr><td align="center"><code>.tar.gz</code></td><td>相容可攜版，解壓縮即可使用</td></tr>
+    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>_glibc231.deb</code></td><td>相容安裝版，適用於 Ubuntu 20.04 等系統</td></tr>
+    <tr><td align="center"><code>_glibc231.tar.gz</code></td><td>相容可攜版，解壓縮即可使用</td></tr>
   </tbody>
 </table>
 

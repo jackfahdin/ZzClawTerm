@@ -12,8 +12,8 @@ Choose the crate that owns the behavior:
 - Pure models, parsing, compatibility formats, and policies belong in
   `zzclawterm-core`.
 - Database execution and compatibility readers belong in `zzclawterm-store`.
-- PTY, SSH, Telnet, Serial, SFTP, transfer, and tunnel runtime code belongs in
-  `zzclawterm-transport`.
+- PTY, SSH, Telnet, serial and tunnel runtimes belong in `zzclawterm-transport`.
+  File operations, SFTP services and transfer policies belong in `zzclawterm-files`.
 - Terminal parsing and snapshots belong in `zzclawterm-terminal`; GPUI layout and
   painting belong in `zzclawterm-terminal-gpui`.
 - GPUI state, views, and background coordination belong in
@@ -52,53 +52,39 @@ cargo check -p <crate-name> --locked
 cargo test -p <crate-name> --locked
 ```
 
-Before review, reproduce the exact Rust CI commands. Formatting and clippy run
-on Linux; the workspace test runs independently on Linux x64, macOS arm64, and
-Windows x64:
+Before review, check the whole workspace locally:
 
 ```bash
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked --no-fail-fast
 ```
 
-The Linux packaging-helper job, which needs neither Rust nor native GUI
-libraries, runs this exact command:
+For the CI test split, install the nextest version pinned in
+[the test workflow](.github/workflows/rust-tests.yml) and run
+`python3 scripts/ci/test_rust.py --suite full`. It combines nextest with Cargo
+test harnesses and doctests. See the [release runbook](scripts/release/README.md)
+for individual suites and runner coverage. For scripts, install
+`scripts/completion/requirements.txt` in a virtual environment, then run
+`python3 scripts/ci/test_scripts.py`. Check skip counts and test filters.
 
-```bash
-python -m unittest scripts.tests.test_check_release_assets scripts.tests.test_package_native scripts.tests.test_verify_native_package scripts.tests.test_generate_release_metadata
-```
+Run `cargo run --locked -p zzclawterm-app --bin zzclawterm` for a graphical
+smoke test. Install optional components through **Plugins**. The helper crates
+and their lifecycle tests live in the separate
+[plugins workspace](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native);
+the host workspace does not build or test those executables. See
+[component verification](NATIVE_COMPONENTS.md) for host-side checks.
 
-Documentation CI runs these exact commands on Linux with Python 3.12, Node.js
-22, and the repository-pinned pnpm version:
+For the documentation site, use Node.js 22.13+ and the pnpm version specified
+in [package.json](docs-site/package.json). Mirror changes to `docs-site/docs/`
+under `docs-site/i18n/en/docusaurus-plugin-content-docs/current/` and add new
+pages to [sidebars.ts](docs-site/sidebars.ts). From the repository root:
 
 ```bash
 python3 scripts/ci/check_docs_translations.py
 pnpm --dir docs-site install --frozen-lockfile
 pnpm --dir docs-site build
 ```
-
-`cargo test --workspace` builds every test target, so a separate `cargo check
---workspace` before it is redundant. `--no-fail-fast` matters: without it the
-first failing crate hides every crate after it. The non-ignored RDP and VNC
-helper lifecycle integration tests are included automatically in the workspace
-test; they can also be reproduced directly:
-
-```bash
-cargo test -p zzclawterm-rdp-helper --test lifecycle --locked
-cargo test -p zzclawterm-vnc-helper --test lifecycle --locked
-```
-
-Use `cargo run -p zzclawterm-app --bin zzclawterm` for a local graphical smoke test.
-That command builds only the application, not the RDP/VNC helpers. Build the
-helpers first when the smoke test includes those protocols:
-
-```bash
-cargo build -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper --locked
-```
-
-The full workspace and application checks may need platform-native GPUI, PTY,
-serial, clipboard, and window-system dependencies.
 
 ### Ignored benchmarks and SFTP integration test
 
@@ -110,7 +96,7 @@ tests and unrelated ignored fixtures:
 ```bash
 cargo test -p zzclawterm-desktop --release --locked dense_action_link_selection_drag_benchmark -- --ignored --nocapture --test-threads=1
 cargo test -p zzclawterm-desktop --release --locked overview_marker_fast_scroll_benchmark -- --ignored --nocapture --test-threads=1
-cargo test -p zzclawterm-desktop --release --locked selected_occurrence_search_large_scrollback_benchmark -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-terminal-runtime --release --locked selected_occurrence_search_large_scrollback_benchmark -- --ignored --nocapture --test-threads=1
 cargo test -p zzclawterm-desktop --release --locked root_render_hundred_sessions_eight_terminal_leaves_benchmark -- --ignored --nocapture --test-threads=1
 cargo test -p zzclawterm-terminal-gpui --release --locked keyword_highlight_benchmark -- --ignored --nocapture --test-threads=1
 cargo test -p zzclawterm-core --release --locked sustained_in_place_input_and_deletion -- --ignored --nocapture --test-threads=1
@@ -129,46 +115,16 @@ for the test to create and remove children. Use only an isolated test server and
 disposable root, keep credentials out of command lines and logs, then run:
 
 ```bash
-cargo test -p zzclawterm-transport --test sftp_service_e2e --locked sftp_service_round_trips_file_manager_operations -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-files --test sftp_service_e2e --locked sftp_service_round_trips_file_manager_operations -- --ignored --nocapture --test-threads=1
 ```
 
-### Release packaging matrix
+### Release checks
 
-Release CI packages and verifies six native targets:
-
-| Runner | Rust target | Artifacts |
-| --- | --- | --- |
-| macOS arm64 | `aarch64-apple-darwin` | `.dmg`, `.app.tar.gz` |
-| macOS x64 | `x86_64-apple-darwin` | `.dmg`, `.app.tar.gz` |
-| Linux x64 | `x86_64-unknown-linux-gnu` | `.AppImage`, `.deb`, `.rpm` |
-| Linux arm64 | `aarch64-unknown-linux-gnu` | `.AppImage`, `.deb`, `.rpm` |
-| Windows x64 | `x86_64-pc-windows-msvc` | `_portable.zip`, `-setup.exe` |
-| Windows arm64 | `aarch64-pc-windows-msvc` | `_portable.zip`, `-setup.exe` |
-
-The release preflight uses the same locked workspace test and Python packaging
-unit tests shown above. Each matrix leg runs `package_native.py` and
-`verify_native_package.py`; publishing additionally checks that the combined
-asset set is exact. Those automated checks validate package structure,
-metadata, helper presence, and binary architecture. They do not replace manual
-installation, launch, upgrade/uninstall, URL-handler, platform trust/signing,
-GUI, PTY, GPU/IME, or real RDP/VNC acceptance on the target OS.
-
-`ZZCLAWTERM_ARTIFACT_VERSION` changes only the version segment in artifact names;
-package metadata still uses the workspace SemVer. This is reserved for the
-continuous build workflow and must be passed to both packaging and verification:
-
-```bash
-ZZCLAWTERM_ARTIFACT_VERSION=continuous-build \
-  python scripts/release/package_native.py "${TARGET}"
-python scripts/release/verify_native_package.py \
-  --target "${TARGET}" --version "${VERSION}" \
-  --artifact-version continuous-build --dist dist
-```
-
-Push a version tag matching Cargo to publish tested, signed update packages
-on GitHub Releases. Continuous Build updates the `continuous-build` prerelease
-daily when master changes or on manual dispatch. It does not replace Latest
-or publish update manifests. See [release tooling](scripts/release/README.md).
+The [packaging matrix](scripts/release/README.md#package-matrix) covers six
+native targets and two Linux compatibility builds. Check the behavior on each
+affected OS: automated archive, architecture and signature checks cannot
+validate installation, restart, uninstallation, platform trust, PTYs, input
+methods, rendering or real remote desktop interoperability.
 
 Tests should live beside the behavior they cover. Storage, credentials,
 encryption, backup, cloud-sync, known-host, and session changes must include

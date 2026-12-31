@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>下载正式版</strong></a> ·
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build">每日构建</a> ·
+  <a href="./docs-site/docs/intro.md">使用手册</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">反馈问题</a>
 </p>
 
@@ -20,23 +20,23 @@ ZzClawTerm 使用 Rust 和 GPUI 开发。你可以把本地终端和 SSH 会话�
 
 ## 下载与安装
 
-日常使用推荐下载 [正式版](https://github.com/jackfahdin/ZzClawTerm/releases/latest)，想体验新功能可以试用 [每日构建](https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build)。
+从 [最新正式版](https://github.com/jackfahdin/ZzClawTerm/releases/latest) 的附件中，按操作系统和处理器架构选择安装包。
 
 <table>
   <thead>
     <tr><th>平台</th><th>安装包</th><th>适用场景</th></tr>
   </thead>
   <tbody>
-    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>.exe</code></td><td>常规安装，适合日常使用</td></tr>
-    <tr><td align="center"><code>.zip</code></td><td>便携版，解压即用</td></tr>
+    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>-setup.exe</code></td><td>常规安装，适合日常使用</td></tr>
+    <tr><td align="center"><code>_portable.zip</code></td><td>便携版，解压即用</td></tr>
     <tr><td align="center"><code>.msi</code></td><td>为所有用户安装（仅正式版）</td></tr>
     <tr><td rowspan="2" align="center"><strong>macOS</strong></td><td align="center"><code>_arm64.dmg</code></td><td>Apple 芯片（M 系列）</td></tr>
     <tr><td align="center"><code>_x64.dmg</code></td><td>Intel 处理器</td></tr>
     <tr><td rowspan="3" align="center"><strong>Linux</strong><br><sub>glibc 2.35+</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 22.04+、Debian 12+</td></tr>
     <tr><td align="center"><code>.rpm</code></td><td>Fedora、openSUSE</td></tr>
     <tr><td align="center"><code>.AppImage</code></td><td>免安装，添加执行权限后运行</td></tr>
-    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>.deb</code></td><td>兼容安装版，适用于 Ubuntu 20.04 等系统</td></tr>
-    <tr><td align="center"><code>.tar.gz</code></td><td>兼容便携版，解压即用</td></tr>
+    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>_glibc231.deb</code></td><td>兼容安装版，适用于 Ubuntu 20.04 等系统</td></tr>
+    <tr><td align="center"><code>_glibc231.tar.gz</code></td><td>兼容便携版，解压即用</td></tr>
   </tbody>
 </table>
 

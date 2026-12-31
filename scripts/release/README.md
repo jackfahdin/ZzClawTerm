@@ -1,6 +1,6 @@
 # Release tooling
 
-## Tag and continuous builds
+## Tag builds
 
 Push a tag matching the Cargo workspace version (for example `v0.3.0`) to
 build and publish on GitHub-hosted runners. The workflow checks the tag SHA,
@@ -16,6 +16,37 @@ Use `self_hosted_linux=true` only for a manual run with configured runners:
 Ubuntu 22.04, labels `zzclawterm-x64` and `zzclawterm-arm64`, passwordless
 sudo, and Docker on x64. Tag builds do not require those machines.
 
+## Package matrix
+
+The [Release workflow](../../.github/workflows/release.yml) freezes one commit.
+All filenames use the Cargo workspace version. Each row builds both x64 and
+ARM64. The two Linux variants use the same Rust targets but different builders.
+
+| Platform | Target suffix | Files per architecture |
+| --- | --- | --- |
+| Windows | `pc-windows-msvc` | `-setup.exe`, `_portable.zip`, `.msi` (stable only) |
+| macOS | `apple-darwin` | `.dmg`, `.app.tar.gz` (updater) |
+| Linux glibc 2.35 | `unknown-linux-gnu` | `.AppImage`, `.deb`, `.rpm` |
+| Linux glibc 2.31 | `unknown-linux-gnu` | `_glibc231.deb`, `_glibc231.tar.gz` |
+
+Stable releases have 20 packages, prereleases 18. The three additional files
+are `SHA256SUMS`, `downloads.json` and `latest.json`. Only the main application
+and MCP ship as application executables. Install the optional
+[native components](../../NATIVE_COMPONENTS.md) separately.
+
+With the native packaging tools from the [build workflow](../../.github/workflows/native-package.yml)
+installed, set `TARGET` to a Rust target such as `x86_64-unknown-linux-gnu` and
+`VERSION` to the workspace version without `v`. Run from the repository root:
+
+```sh
+python3 scripts/release/package_native.py "$TARGET"
+python3 scripts/release/verify_native_package.py --target "$TARGET" --version "$VERSION" --dist dist
+```
+
+For the full inventory, collect the unsigned packages from all eight builds
+in an empty `dist-release/`, without metadata, and run
+`python3 scripts/ci/check_release_assets.py --version "$VERSION" --include-focal`.
+
 ## Release size and diagnostics
 
 Ordinary release builds disable cross-crate LTO (`lto = false`) and use
@@ -23,8 +54,7 @@ optimization level 3 and symbol stripping for the application and MCP on all
 desktop platforms. Codegen units default to
 one, with a package override of 16 for `zzclawterm-app` to allow parallel code
 generation. Its dependencies and MCP retain the default of one.
-The `zzclawterm-i18n` optimization-level override remains in place for the known
-macOS x64 compiler issue. Linux Focal builds inherit the same release profile.
+Linux Focal builds inherit the same release profile.
 Development builds and separately released native components are unaffected.
 Build time, peak memory and binary size with this profile still require
 measurement, including in the Focal builder. With `lto = false`, Cargo can still
@@ -49,14 +79,14 @@ set in ordinary release jobs. This does not add a release-symbol archive; a
 separately rebuilt diagnostic executable cannot symbolize an older release's
 addresses reliably.
 
-## Windows crash diagnostic builds (#1065)
+## Windows crash diagnostic builds
 
 Run from an x64 MSVC developer shell on Windows, with Python 3.11+, Git, and
 the selected compiler installed:
 
 ```powershell
 rustup toolchain install 1.100.1 --profile minimal --component rustfmt
-python scripts/release/package_diagnostic.py --source-ref HEAD --toolchain 1.100.1 --id issue1065-test1
+python scripts/release/package_diagnostic.py --source-ref HEAD --toolchain 1.100.1 --id local-crash-test
 ```
 
 The manual `Windows Diagnostic` workflow runs the same command and retains its
@@ -107,7 +137,7 @@ Validation:
 python -m unittest scripts.tests.test_package_diagnostic -v
 ```
 
-## Release version
+## Linux desktop integration
 
 Linux packages stage the original 32/64/128/256/512 pixel icons with 0644
 permissions and traversable 0755 directories, independent of checkout modes or
@@ -118,21 +148,23 @@ Wayland retains the lowercase desktop ID. See the separate
 [focal compatibility builder](../compat/linux-focal/README.md) for glibc 2.31 and
 private software OpenGL artifacts.
 
+## Release version
+
 Use Python 3.11 or newer to preview and apply a release version from the repository root:
 
 ```sh
-python scripts/release/bump_version.py 2.0.0-preview.5 --dry-run
-python scripts/release/bump_version.py 2.0.0-preview.5
+python scripts/release/bump_version.py 0.3.4-rc.1 --dry-run
+python scripts/release/bump_version.py 0.3.4-rc.1
 git diff -- Cargo.toml Cargo.lock
 
 # Update and commit the release version in one step:
-python scripts/release/bump_version.py 2.0.0-preview.5 --commit
+python scripts/release/bump_version.py 0.3.4-rc.1 --commit
 
 # Preview both the edits and the commit message:
-python scripts/release/bump_version.py 2.0.0-preview.5 --commit --dry-run
+python scripts/release/bump_version.py 0.3.4-rc.1 --commit --dry-run
 ```
 
-Stable versions such as `2.0.0` and a leading `v` are also accepted. The script
+Stable versions such as `0.3.4` and a leading `v` are also accepted. The script
 validates SemVer and both files before writing. It preserves comments and line
 endings and works without invoking Cargo, accessing the network, or updating
 dependency resolutions. Repeating the same version is a no-op.
@@ -154,8 +186,8 @@ platform version metadata and release manifests automatically.
 
 Windows application and installer numeric versions use four 16-bit components:
 `major.minor.patch.revision`. The revision is the final prerelease identifier if
-it is numeric, otherwise zero: `2.0.0-preview.9` becomes `2.0.0.9`, while `2.0.0`
-and `2.0.0-beta` become `2.0.0.0`. Build metadata is ignored for numeric versions.
+it is numeric, otherwise zero: `0.3.4-rc.9` becomes `0.3.4.9`, while `0.3.4`
+and `0.3.4-beta` become `0.3.4.0`. Build metadata is ignored for numeric versions.
 Components above 65535 fail the Windows build or packaging rather than truncate.
 The application's product version retains the full Cargo SemVer string.
 
@@ -173,10 +205,7 @@ tag. The release workflow requires the tag/input version to match the Cargo
 workspace version. The script can create a local commit with `--commit`; tags,
 pushes, and release publishing remain separate steps.
 
-## Signed rehearsal and GPUI cutover
-
-See [GPUI_CUTOVER.md](GPUI_CUTOVER.md) for frozen sources, migration acceptance,
-PowerShell commands, release gates and distribution recovery.
+## Signed rehearsal and reuse
 
 `Release` accepts `verify_release` (default `false`) in both dispatch and reusable
 workflow calls. Set it to `true` with `upload_release=false` to build all targets,
@@ -188,12 +217,12 @@ days. This is distinct from OS code signing/notarization.
 `source_ref` is resolved once to a full SHA. Reusing `source_run_id` requires a
 completed run of this repository's Release workflow and complete v2
 source/version/target/variant/compiler/lockfile/build-configuration records and
-package hashes. Recovery automatically selects one of two paths:
+package hashes. Recovery automatically prefers the signed candidate:
 
 - An existing signed `release-candidate` is verified and reused byte for byte,
   without resigning or regenerating manifests. An expired or ambiguous candidate
   fails recovery rather than falling back to raw packages.
-- If no candidate exists, all seven `ZzClawTerm-*` and seven `provenance-*` artifacts
+- If no candidate exists, all eight `ZzClawTerm-*` and eight `provenance-*` artifacts
   must be present, unexpired and carry GitHub SHA256 digests. The source Preflight
   and all six Rust test jobs must have succeeded. Package jobs may have been
   cancelled after uploading their artifacts. Recovery strictly verifies each
@@ -201,8 +230,14 @@ package hashes. Recovery automatically selects one of two paths:
   before signing updater payloads and generating a new candidate. It skips Rust
   tests and compilation in the new run.
 
-Incomplete raw inventories must rebuild the missing packages in the original
-run before recovery. Supported v1 records remain
+If an entire platform and its matching record are missing, first try
+**Re-run failed jobs**. For partial recovery use `repair_missing=true` with
+the original `source_run_id` and full `source_ref`. The source run must match
+the frozen commit, with passing preflight and tests and at least one complete
+platform. Missing pairs are rebuilt. Partial, duplicate or expired uploads
+cannot be reused. The repair record binds rebuilt platforms to the new run.
+
+Supported v1 records remain
 readable with `release_provenance.py verify --legacy`, but cannot authorize a
 new publication. Reuse is
 allowed for signed rehearsals as well as publication; build-only mode does not
@@ -215,25 +250,16 @@ Release notes use the full tag as the filename, for example
 `scripts/release/notes/v0.3.0.md`. If the file is missing, the release script
 summarizes local Git history. Check in the notes before freezing the candidate.
 
-## macOS update recovery after native component separation
+## macOS update archive
 
-The v2.0.9 and v2.1.0 macOS updaters still require bundled RDP/VNC helpers,
-although these versions package native helpers as independently installed
-components. They reject a valid base application with
-`update bundle is missing an application helper`, displayed as a download
-failure. Retrying cannot repair the installed updater. Affected users must quit
-ZzClawTerm and manually replace the application using the matching architecture's
-DMG from Releases, retaining the same stable/preview identity and existing user
-data. Include this manual upgrade requirement in the next release notes.
-
-The corrected updater and packager share
+The updater and packager share
 `crates/zzclawterm-core/src/packaging/macos-bundle.json`. Only the main executable
 and MCP are required; missing required binaries produce a package error with
-the missing path. Release and snapshot jobs validate their actual `.app.tar.gz`
+the missing path. Release jobs validate their actual `.app.tar.gz`
 through the Rust bundle validator before upload. To repeat this check locally:
 
 ```sh
-ZZCLAWTERM_TEST_MACOS_ARCHIVE="$PWD/dist/ZzClawTerm_2.1.0_macos_arm64.app.tar.gz" \
+ZZCLAWTERM_TEST_MACOS_ARCHIVE="$PWD/dist/ZzClawTerm_0.3.3_macos_arm64.app.tar.gz" \
   cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
 ```
 
@@ -243,23 +269,20 @@ the source version; verify application replacement and restart on macOS too.
 The shared contract prevents same-release packaging drift; changing required
 files still needs compatibility checks against already released updaters.
 
-## Windows portable update recovery (#1089)
+## Windows portable update archive
 
-The v2.0.0 portable updater rejects the ConPTY files in normal release ZIPs.
-Updating the published ZIP cannot repair that already installed updater.
-For affected users, close ZzClawTerm and back up the entire `data/` directory, then
-download the matching architecture's portable ZIP and replace the complete
-program file set, including helpers and `conpty/`. Preserve the existing `data/`
-directory; do not replace it with the ZIP's empty data directory.
+An in-place manual upgrade must replace the complete program set, including
+MCP and `conpty/`. Close the application, back up `data/`, and keep that
+directory intact instead of replacing it with the empty one from the ZIP.
 
 Portable packaging and update validation share
 `crates/zzclawterm-core/src/packaging/windows-portable.json`. Change this contract
-when adding a packaged component. Release and snapshot jobs test their actual
+when adding a packaged component. Release jobs test their actual
 ZIPs through the Rust extraction and replacement code before uploading them.
 To repeat this check locally in PowerShell:
 
 ```powershell
-$env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/ZzClawTerm_2.0.1_windows_x64_portable.zip').Path
+$env:ZZCLAWTERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/ZzClawTerm_0.3.3_windows_x64_portable.zip').Path
 $env:ZZCLAWTERM_TEST_PORTABLE_ARCH = 'x86_64' # 'aarch64' for the ARM64 ZIP
 cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
 ```
@@ -268,9 +291,7 @@ The test operates on isolated temporary directories and does not run the ZIP's
 executables. Before release, also verify helper launch, file-lock recovery and
 application restart on Windows 10 and Windows 11. If rollback fails, retain the
 reported `portable-backup` directory for recovery; it must not be automatically
-cleaned or followed by an automatic application restart. Include
-[the prepared upgrade notice](notes/portable-update-recovery.md) in the next
-version's release notes.
+cleaned or followed by an automatic application restart.
 
 ## CI and publication topology
 
@@ -280,8 +301,8 @@ full regular CI. `Rust gate` and `Docs gate` always report. Rust changes retain
 Linux x64, macOS arm64 and Windows x64 tests. Rust 1.100.1 is pinned in the root
 `rust-toolchain.toml`; frozen diagnostic builds keep their requested compiler.
 
-Rust CI, snapshots and formal releases call the same `rust-tests.yml` workflow
-at a frozen full source SHA. Snapshots, formal releases, manual dispatches, the
+Rust CI and releases call the same `rust-tests.yml` workflow
+at a frozen full source SHA. Releases, manual dispatches, the
 weekly schedule and PRs carrying `run-full-tests` run the `full` tier: six jobs
 covering desktop/rest separately on Linux, macOS and Windows. Ordinary PRs,
 branch pushes and Merge Queue checks select the `fast` tier, which runs full
@@ -329,15 +350,14 @@ Windows using `--suite windows-resources`, `--suite windows-msi` and
 `--suite diagnostic`. Selected native suites fail on missing tools, and every
 suite records its run/skip/failure counts in Job Summary.
 
-Release and Continuous Build call the same native packaging workflow. Release also
-calls Linux glibc 2.31, whose ABI audit, helper lifecycle and CPU fallback smoke
+Release runs native packaging and the Linux glibc 2.31 builder, whose ABI audit, helper lifecycle and CPU fallback smoke
 must pass. All compatibility packages and their sidecars enter `SHA256SUMS` and
 versioned GitHub Release assets.
 
 Starting with ZzClawTerm 0.3.0, application updates use only GitHub Releases
 in `jackfahdin/ZzClawTerm`. Stable builds fetch `releases/latest/download/latest.json`.
 Preview builds discover published `v<semver-prerelease>` tags containing
-`latest.json` through the Releases API, excluding drafts and snapshots.
+`latest.json` through the Releases API, excluding drafts and non-version tags.
 Before downloading, the updater reads `releases/download/v<version>/latest.json`
 and verifies the selected artifact against the exact versioned GitHub URL and
 the signature using `scripts/release/updater-public-key.txt`. CI verifies the
@@ -362,48 +382,20 @@ The source run must have completed; its overall conclusion may be failed or
 cancelled. Keep repository build variables unchanged; build configuration
 identity is checked during reuse. Keep the existing tag and draft release.
 
-For example, after the recovery workflow changes reach `master`:
+To verify a previous run without publishing, set `SOURCE_SHA` and `RUN_ID`
+to the original commit and completed workflow run ID:
 
 ```sh
 gh workflow run release.yml --ref master \
-  -f version=2.1.0 -f upload_release=true \
-  -f source_run_id=47499437141 \
-  -f source_ref=13013b0b79ca88e1030e358f30e0b0e0994f6460
+  -f upload_release=false -f verify_release=true \
+  -f source_run_id="$RUN_ID" -f source_ref="$SOURCE_SHA"
 ```
 
-Use `upload_release=false` and `verify_release=true` to validate and sign without
-publishing. Do not omit `source_ref` after updating `master`: it must still match
+For publication set `upload_release=true` and provide the matching `version`.
+Do not omit `source_ref` after updating `master`: it must still match
 the original package provenance and, for publication, the existing version tag.
 
 If publication fails after the release becomes public, confirm that the
 published assets still match the candidate and that GitHub Latest points to
 the correct stable tag. Retry the same candidate to repeat verification.
 Publish a new version to correct a faulty public package.
-
-## Fixed Snapshot recovery
-
-Continuous Build checks `master` daily at 16:00 UTC. A scheduled run skips
-an unchanged `continuous-build` tag. Manual dispatch on master forces a build.
-The six native builds and two glibc 2.31 builds run alongside tests. The latter
-keep the workspace version inside the DEBs and archives, with fixed filenames
-for daily downloads. All 18 packages require provenance. Only a passing run replaces the
-rolling prerelease with the packages and SHA256SUMS, without an update
-manifest. Snapshot runs are serialized. Before overwriting any fixed-name asset, the workflow saves the old
-release metadata, tag object and all assets in `snapshot-preimage-<attempt>`.
-It uploads and reads back every new asset before changing the tag/notes, then
-removes obsolete assets. Fixed attachment replacement is not atomic; partial
-uploads retain the old tag and can be restored. A first-ever snapshot is created
-as a draft until uploads pass. Recovery artifacts are retained for seven days.
-
-After stopping competing Snapshot runs, download the matching preimage or
-recovery artifact into a fresh directory and use an existing repository token
-with the same release permissions as the workflow:
-
-```sh
-python scripts/release/snapshot_release.py restore --recovery /path/to/snapshot-recovery
-```
-
-Restore verifies backup hashes and refuses a tag moved by a later snapshot. It
-restores old attachments, metadata and the exact previous tag object, or removes
-only the initial snapshot created by the interrupted first run. The progress
-journal is retained as `snapshot-recovery-<attempt>` even when publication fails.

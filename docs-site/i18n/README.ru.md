@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Стабильная версия</strong></a> ·
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build">Ежедневная сборка</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/intro.md">Руководство (англ.)</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">Сообщить о проблеме</a>
 </p>
 
@@ -20,23 +20,23 @@ ZzClawTerm написан на Rust с использованием GPUI. Отк
 
 ## Загрузка и установка
 
-Для повседневной работы выберите [стабильную версию](https://github.com/jackfahdin/ZzClawTerm/releases/latest). Новые возможности можно попробовать в [ежедневной сборке](https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build).
+Выберите пакет для своей ОС и процессора на странице [последней стабильной версии](https://github.com/jackfahdin/ZzClawTerm/releases/latest).
 
 <table>
   <thead>
     <tr><th>Платформа</th><th>Пакет</th><th>Назначение</th></tr>
   </thead>
   <tbody>
-    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>.exe</code></td><td>Обычная установка</td></tr>
-    <tr><td align="center"><code>.zip</code></td><td>Переносная версия без установки</td></tr>
+    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>-setup.exe</code></td><td>Обычная установка</td></tr>
+    <tr><td align="center"><code>_portable.zip</code></td><td>Переносная версия без установки</td></tr>
     <tr><td align="center"><code>.msi</code></td><td>Установка для всех пользователей (только стабильные версии)</td></tr>
     <tr><td rowspan="2" align="center"><strong>macOS</strong></td><td align="center"><code>_arm64.dmg</code></td><td>Процессоры Apple серии M</td></tr>
     <tr><td align="center"><code>_x64.dmg</code></td><td>Процессоры Intel</td></tr>
     <tr><td rowspan="3" align="center"><strong>Linux</strong><br><sub>glibc 2.35+</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 22.04+, Debian 12+</td></tr>
     <tr><td align="center"><code>.rpm</code></td><td>Fedora, openSUSE</td></tr>
     <tr><td align="center"><code>.AppImage</code></td><td>Дайте файлу право на выполнение и запустите его</td></tr>
-    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>.deb</code></td><td>Для Ubuntu 20.04 и аналогичных систем</td></tr>
-    <tr><td align="center"><code>.tar.gz</code></td><td>Переносная сборка для старых систем</td></tr>
+    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>_glibc231.deb</code></td><td>Для Ubuntu 20.04 и аналогичных систем</td></tr>
+    <tr><td align="center"><code>_glibc231.tar.gz</code></td><td>Переносная сборка для старых систем</td></tr>
   </tbody>
 </table>
 

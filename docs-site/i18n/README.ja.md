@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>安定版をダウンロード</strong></a> ·
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build">デイリービルド</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/intro.md">マニュアル（英語）</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">問題を報告</a>
 </p>
 
@@ -20,23 +20,23 @@ ZzClawTerm は Rust と GPUI で開発されています。ローカル端末と
 
 ## ダウンロードとインストール
 
-通常は[安定版](https://github.com/jackfahdin/ZzClawTerm/releases/latest)をお使いください。開発中の機能は[デイリービルド](https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build)で試せます。
+[最新の安定版](https://github.com/jackfahdin/ZzClawTerm/releases/latest)から、OS と CPU に合うパッケージを選んでください。
 
 <table>
   <thead>
     <tr><th>OS</th><th>パッケージ</th><th>用途・対象環境</th></tr>
   </thead>
   <tbody>
-    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>.exe</code></td><td>通常のインストール</td></tr>
-    <tr><td align="center"><code>.zip</code></td><td>展開して使うポータブル版</td></tr>
+    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>-setup.exe</code></td><td>通常のインストール</td></tr>
+    <tr><td align="center"><code>_portable.zip</code></td><td>展開して使うポータブル版</td></tr>
     <tr><td align="center"><code>.msi</code></td><td>すべてのユーザー向けにインストール（安定版のみ）</td></tr>
     <tr><td rowspan="2" align="center"><strong>macOS</strong></td><td align="center"><code>_arm64.dmg</code></td><td>Apple シリコン（M シリーズ）</td></tr>
     <tr><td align="center"><code>_x64.dmg</code></td><td>Intel プロセッサ</td></tr>
     <tr><td rowspan="3" align="center"><strong>Linux</strong><br><sub>glibc 2.35+</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 22.04 以降、Debian 12 以降</td></tr>
     <tr><td align="center"><code>.rpm</code></td><td>Fedora、openSUSE</td></tr>
     <tr><td align="center"><code>.AppImage</code></td><td>実行権限を付けて直接起動</td></tr>
-    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 20.04 などに対応する互換版</td></tr>
-    <tr><td align="center"><code>.tar.gz</code></td><td>互換版のポータブルパッケージ</td></tr>
+    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>_glibc231.deb</code></td><td>Ubuntu 20.04 などに対応する互換版</td></tr>
+    <tr><td align="center"><code>_glibc231.tar.gz</code></td><td>互換版のポータブルパッケージ</td></tr>
   </tbody>
 </table>
 

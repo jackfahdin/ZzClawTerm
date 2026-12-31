@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Version stable</strong></a> ·
-  <a href="https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build">Version quotidienne</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/intro.md">Guide (anglais)</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">Signaler un problème</a>
 </p>
 
@@ -20,23 +20,23 @@ ZzClawTerm est une application de bureau développée en Rust avec GPUI. Affiche
 
 ## Installation
 
-Choisissez la [version stable](https://github.com/jackfahdin/ZzClawTerm/releases/latest) pour un usage quotidien ou la [version quotidienne](https://github.com/jackfahdin/ZzClawTerm/releases/tag/continuous-build) pour tester les nouveautés.
+Dans la [dernière version stable](https://github.com/jackfahdin/ZzClawTerm/releases/latest), choisissez le fichier adapté à votre système et à votre processeur.
 
 <table>
   <thead>
     <tr><th>Système</th><th>Fichier</th><th>Usage</th></tr>
   </thead>
   <tbody>
-    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>.exe</code></td><td>Installation classique</td></tr>
-    <tr><td align="center"><code>.zip</code></td><td>Version portable à décompresser</td></tr>
+    <tr><td rowspan="3" align="center"><strong>Windows</strong></td><td align="center"><code>-setup.exe</code></td><td>Installation classique</td></tr>
+    <tr><td align="center"><code>_portable.zip</code></td><td>Version portable à décompresser</td></tr>
     <tr><td align="center"><code>.msi</code></td><td>Installation pour tous les utilisateurs (version stable uniquement)</td></tr>
     <tr><td rowspan="2" align="center"><strong>macOS</strong></td><td align="center"><code>_arm64.dmg</code></td><td>Puce Apple (série M)</td></tr>
     <tr><td align="center"><code>_x64.dmg</code></td><td>Processeur Intel</td></tr>
     <tr><td rowspan="3" align="center"><strong>Linux</strong><br><sub>glibc 2.35+</sub></td><td align="center"><code>.deb</code></td><td>Ubuntu 22.04+, Debian 12+</td></tr>
     <tr><td align="center"><code>.rpm</code></td><td>Fedora, openSUSE</td></tr>
     <tr><td align="center"><code>.AppImage</code></td><td>Exécution directe après ajout du droit d’exécution</td></tr>
-    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>.deb</code></td><td>Version compatible avec Ubuntu 20.04 et les systèmes similaires</td></tr>
-    <tr><td align="center"><code>.tar.gz</code></td><td>Version portable de compatibilité</td></tr>
+    <tr><td rowspan="2" align="center"><strong>Linux</strong><br><sub>glibc 2.31</sub></td><td align="center"><code>_glibc231.deb</code></td><td>Version compatible avec Ubuntu 20.04 et les systèmes similaires</td></tr>
+    <tr><td align="center"><code>_glibc231.tar.gz</code></td><td>Version portable de compatibilité</td></tr>
   </tbody>
 </table>
 
