@@ -19,6 +19,10 @@
 
 #[cfg(windows)]
 use crate::features::ZzClawTermApp;
+#[cfg(windows)]
+use crate::models::WorkspaceTabId;
+#[cfg(windows)]
+use gpui::Context;
 
 /// A feature that can require the native child-window presentation scope.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,11 +93,38 @@ impl ZzClawTermApp {
             NativeSurfaceOwner::RemoteDesktop,
             self.remote_desktop.native_presentation_needed(),
         );
-        owners.set(
-            NativeSurfaceOwner::Browser,
-            self.browser.native_surface_needed(),
-        );
+        // An overlay may temporarily hide the child. Its pane is still part
+        // of the layout and must keep the scope alive until the pane goes away.
+        if !self.browser.is_empty() {
+            let displayed = self.displayed_workspace_tabs();
+            owners.set(
+                NativeSurfaceOwner::Browser,
+                self.browser.tabs().any(|(id, tab)| {
+                    tab.is_displayable()
+                        && displayed.contains(&WorkspaceTabId::Browser(id.clone()).layout_key())
+                }),
+            );
+        }
         owners
+    }
+
+    /// Use the actual presentation state for fallback, not the requested scope.
+    pub(in crate::features) fn overlays_present_above_native(&self, cx: &Context<Self>) -> bool {
+        self.shell
+            .title_menu_bar()
+            .is_some_and(|bar| bar.read(cx).presents_above_native())
+    }
+
+    pub(in crate::features) fn set_title_menu_above_native(
+        &self,
+        present: bool,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(bar) = self.shell.title_menu_bar()
+            && bar.read(cx).presents_above_native() != present
+        {
+            bar.update(cx, |bar, cx| bar.set_present_above_native(present, cx));
+        }
     }
 
     /// Single answer for the scope toggle and for overlay placement.

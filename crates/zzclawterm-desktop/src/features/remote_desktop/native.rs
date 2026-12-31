@@ -171,13 +171,17 @@ impl ZzClawTermApp {
     pub(in crate::features) fn sync_native_child_surface_scope(
         &mut self,
         window: &mut gpui::Window,
-        _cx: &mut Context<Self>,
+        cx: &mut Context<Self>,
     ) -> bool {
         let needs_native = self.native_surface_needed();
         if needs_native {
             if let Err(error) = zzclawterm_ui::enable_native_child_overlays(window) {
+                // A browser can continue without native overlays. Repeated
+                // failures alone must not trigger an endless repaint cycle.
+                let mut changed = self.overlays_present_above_native(cx);
                 for session in self.remote_desktop.sessions.values_mut() {
                     if session.native_rdp_config.take().is_some() || session.native_rdp.is_some() {
+                        changed = true;
                         session.native_rdp = None;
                         session.set_state(RemoteDesktopViewState::Failed);
                         session.error = Some(RdpError::new(RdpErrorKind::Unsupported,
@@ -187,8 +191,10 @@ impl ZzClawTermApp {
                 // Builtin and ordinary GPUI presentation remain usable after a
                 // composition failure. Native owners are retired outside this borrow.
                 let _ = window.set_native_child_surface_mode(false);
-                return true;
+                self.set_title_menu_above_native(false, cx);
+                return changed;
             }
+            self.set_title_menu_above_native(true, cx);
         } else {
             // A native presentation scope must not outlive the surfaces that need
             // it. Left on, it keeps the owned input popup (raised to `HWND_TOP` on
@@ -201,6 +207,7 @@ impl ZzClawTermApp {
             // drops the popup and the hook and restores ordinary GPUI
             // composition for the next session.
             let _ = window.set_native_child_surface_mode(false);
+            self.set_title_menu_above_native(false, cx);
         }
         false
     }

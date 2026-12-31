@@ -33,11 +33,36 @@ const PLACEHOLDER_BOUNDS: PhysicalRect = PhysicalRect::new(0, 0, 1024, 720);
 /// explicit failure; only a user retry may start another credential read.
 const CREDENTIAL_WAIT_LIMIT: Duration = Duration::from_secs(5);
 
+/// Both overlay modes take keyboard focus. Only ordinary scene content needs
+/// the native page to move out of the way.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BrowserOverlay {
+    None,
+    AbovePage,
+    HidePage,
+}
+
+impl BrowserOverlay {
+    fn resolve(active: bool, above_native: bool, needs_window_scene: bool) -> Self {
+        if !active {
+            Self::None
+        } else if above_native && !needs_window_scene {
+            Self::AbovePage
+        } else {
+            Self::HidePage
+        }
+    }
+
+    fn owns_keyboard(self) -> bool {
+        self != Self::None
+    }
+}
+
 #[derive(Clone, PartialEq, Eq)]
 struct SurfaceContext {
     active: Option<String>,
     visible: bool,
-    obscured: bool,
+    overlay: BrowserOverlay,
     scale_milli: u32,
 }
 
@@ -51,7 +76,7 @@ pub(super) struct SurfaceSchedule {
 impl SurfaceSchedule {
     fn request(&mut self, context: SurfaceContext, force: bool) -> Option<(u64, bool)> {
         let changed = self.context.as_ref() != Some(&context);
-        let urgent = !context.visible || context.obscured;
+        let urgent = !context.visible || context.overlay.owns_keyboard();
         self.context = Some(context);
         if !changed && !force {
             return None;
@@ -79,18 +104,19 @@ impl SurfaceSchedule {
 }
 
 impl ZzClawTermApp {
-    /// Whether something the page cannot paint under currently covers it.
-    ///
-    /// The page is a native child window on every platform, so it sits above
-    /// everything GPUI itself paints. The desktop hides it while a dialog, a
-    /// popup, or an overlay such as quick switch is up instead of trying to
-    /// paint over it.
-    pub(in crate::features) fn browser_surface_obscured(
-        &mut self,
-        dialog: bool,
-        cx: &mut Context<Self>,
-    ) -> bool {
-        dialog || self.root_overlay_visibility(cx).obscures_native_surface()
+    fn browser_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) -> BrowserOverlay {
+        let popup = zzclawterm_ui::zzclaw_popup_is_active(window, cx);
+        let root = self.root_overlay_visibility(cx);
+        let active = popup || window.has_active_zzclaw_dialog(cx) || root.obscures_native_surface();
+        #[cfg(windows)]
+        let above_native = self.overlays_present_above_native(cx);
+        #[cfg(not(windows))]
+        let above_native = false;
+        let needs_window_scene = root.requires_hidden_browser()
+            || (above_native
+                && popup
+                && zzclawterm_ui::zzclaw_popup_obscures_native_surface(window, cx));
+        BrowserOverlay::resolve(active, above_native, needs_window_scene)
     }
 
     /// Root state changes and layout changes share one pending foreground drive.
@@ -121,13 +147,11 @@ impl ZzClawTermApp {
         let browser_active = self.browser.tabs().any(|(id, _)| {
             active.as_deref() == Some(WorkspaceTabId::Browser(id.clone()).layout_key().as_str())
         });
-        let dialog = window.has_active_zzclaw_dialog(cx)
-            || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
-        let obscured = self.browser_surface_obscured(dialog, cx);
+        let overlay = self.browser_overlay(window, cx);
         let context = SurfaceContext {
             active,
             visible: window.is_visible() && browser_active,
-            obscured,
+            overlay,
             scale_milli: (window.scale_factor() * 1000.).round().clamp(100., 5000.) as u32,
         };
         let Some((token, urgent)) = self.browser.surface_schedule.request(context, force) else {
@@ -159,10 +183,7 @@ impl ZzClawTermApp {
         }
         // Re-read overlay and tab state: a queued layout must never show a tab
         // that was closed, switched away from, or covered in the meantime.
-        let dialog = window.has_active_zzclaw_dialog(cx)
-            || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
-        let obscured = self.browser_surface_obscured(dialog, cx);
-        if self.drive_browser_tabs(window, obscured, cx) {
+        if self.drive_browser_tabs(window, cx) {
             cx.notify();
         }
     }
@@ -269,7 +290,7 @@ impl ZzClawTermApp {
     /// so the focused tab is not the only one that has to be shown: a page in
     /// the pane the user is not typing into is still visible. A session tab the
     /// shell hides is not on screen even when it is its leaf's active tab.
-    fn displayed_workspace_tabs(&self) -> HashSet<String> {
+    pub(in crate::features) fn displayed_workspace_tabs(&self) -> HashSet<String> {
         if self.shell.pane_focus_mode() {
             return self.active_workspace_tab().into_iter().collect();
         }
@@ -300,7 +321,6 @@ impl ZzClawTermApp {
     pub(in crate::features) fn drive_browser_tabs(
         &mut self,
         window: &mut Window,
-        obscured: bool,
         cx: &mut Context<Self>,
     ) -> bool {
         if self.browser.is_empty() || self.browser.shutting_down {
@@ -319,7 +339,8 @@ impl ZzClawTermApp {
             return false;
         };
         let scale_milli = (window.scale_factor() * 1000.).round().clamp(100., 5000.) as u32;
-        let window_visible = window.is_visible() && !obscured;
+        let overlay = self.browser_overlay(window, cx);
+        let window_visible = window.is_visible() && overlay != BrowserOverlay::HidePage;
         let active = self.active_workspace_tab();
         // A split paints one tab per pane, so being on screen is not the same
         // as being focused: the page in the pane the user is not typing into
@@ -350,6 +371,7 @@ impl ZzClawTermApp {
             }
             let pending = std::mem::take(&mut tab.pending_accelerators);
             if is_focused
+                && !overlay.owns_keyboard()
                 && visible
                 && tab.visible
                 && tab.error.is_none()
@@ -479,7 +501,7 @@ impl ZzClawTermApp {
             // from whether it is on screen: two panes are visible at once and
             // exactly one of them takes keystrokes.
             let keyboard = next_page_keyboard(
-                is_focused && !obscured && tab.error.is_none(),
+                is_focused && !overlay.owns_keyboard() && tab.error.is_none(),
                 tab.visible,
                 tab.keyboard,
             );
@@ -568,7 +590,7 @@ impl ZzClawTermApp {
             // Each action can switch tabs, open a modal, or replace the helper.
             // Recheck ownership even for consecutive keys in the same batch.
             if !window.is_visible()
-                || obscured
+                || overlay.owns_keyboard()
                 || !shortcut_source_is_active(&id, self.active_workspace_tab().as_deref())
                 || revision != crate::shortcuts::keymap_revision(cx)
                 || window.has_active_zzclaw_dialog(cx)
@@ -777,14 +799,58 @@ fn focus_application_view(ns_view: u64) {
 
 #[cfg(test)]
 mod scheduling_tests {
-    use crate::features::browser::drive::{SurfaceContext, SurfaceSchedule, next_page_keyboard};
+    use crate::features::browser::drive::{
+        BrowserOverlay, SurfaceContext, SurfaceSchedule, next_page_keyboard,
+    };
 
     fn visible() -> SurfaceContext {
         SurfaceContext {
             active: Some("browser-a".into()),
             visible: true,
-            obscured: false,
+            overlay: BrowserOverlay::None,
             scale_milli: 1000,
+        }
+    }
+
+    #[test]
+    fn opening_a_native_overlay_releases_keys_even_without_a_visibility_change() {
+        let mut schedule = SurfaceSchedule::default();
+        let (pending, urgent) = schedule.request(visible(), false).unwrap();
+        assert!(!urgent);
+        let menu = SurfaceContext {
+            overlay: BrowserOverlay::resolve(true, true, false),
+            ..visible()
+        };
+        assert_eq!(menu.overlay, BrowserOverlay::AbovePage);
+        assert!(!next_page_keyboard(
+            !menu.overlay.owns_keyboard(),
+            true,
+            true
+        ));
+        assert_eq!(schedule.request(menu.clone(), false), Some((pending, true)));
+        assert!(schedule.complete(pending));
+        assert!(schedule.request(menu, false).is_none());
+
+        let (token, urgent) = schedule.request(visible(), false).unwrap();
+        assert!(!urgent);
+        assert!(schedule.complete(token));
+        assert!(next_page_keyboard(
+            !visible().overlay.owns_keyboard(),
+            true,
+            false
+        ));
+    }
+
+    #[test]
+    fn a_failed_overlay_or_a_scene_only_popup_hides_the_native_page() {
+        for (available, scene_only) in [(false, false), (true, true), (false, true)] {
+            let overlay = BrowserOverlay::resolve(true, available, scene_only);
+            assert_eq!(overlay, BrowserOverlay::HidePage);
+            assert!(overlay.owns_keyboard());
+            assert_eq!(
+                BrowserOverlay::resolve(false, available, false),
+                BrowserOverlay::None
+            );
         }
     }
 

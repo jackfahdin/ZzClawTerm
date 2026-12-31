@@ -90,6 +90,12 @@ impl OverlayFlags {
         .blocks_workspace_focus()
     }
 
+    /// Locking must conceal page contents even if an overlay cannot be drawn.
+    /// The tab docking preview is painted directly into the workspace.
+    pub(in crate::features) fn requires_hidden_browser(self) -> bool {
+        self.locked || self.tab_dock_drop_open
+    }
+
     pub(in crate::features) fn blocks_workspace_focus(self) -> bool {
         let Self {
             tab_actions_open,
@@ -1740,6 +1746,21 @@ mod tests {
                 Some("  \n")
             );
         });
+    }
+
+    #[test]
+    fn a_lock_or_tab_preview_hides_the_browser_even_over_a_native_quick_switch() {
+        let mut flags = OverlayFlags {
+            quick_switch_open: true,
+            ..OverlayFlags::default()
+        };
+        assert!(flags.obscures_native_surface());
+        assert!(!flags.requires_hidden_browser());
+        flags.locked = true;
+        assert!(flags.requires_hidden_browser());
+        flags.locked = false;
+        flags.tab_dock_drop_open = true;
+        assert!(flags.requires_hidden_browser());
     }
 
     #[test]

@@ -15,6 +15,7 @@ use zzclawterm_remote_desktop::{
     VncRuntimeEvent, VncServerCapabilities, VncSessionState,
 };
 use zzclawterm_store::StoreDomain;
+#[cfg(windows)]
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 /// Cadence for remote-desktop maintenance when no pointer move is waiting.
@@ -387,26 +388,16 @@ impl ZzClawTermApp {
                 || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
             let overlay = self.native_rdp_overlay_state(dialog_open, cx);
             let visible_tab_roots = self.native_rdp_visible_tab_roots();
-            let mut dirty =
-                self.drive_native_rdp_sessions(window, &visible_tab_roots, overlay.obscured, cx);
-            dirty |= self.drive_browser_tabs(window, overlay.obscured, cx);
-            dirty
+            self.drive_native_rdp_sessions(window, &visible_tab_roots, overlay.obscured, cx)
         };
         #[cfg(not(windows))]
         let mut dirty = false;
-        // Browser tabs drive on every platform that can host a webview. The RDP
-        // overlay above is Windows-only, so everyone else asks the shared root
-        // state: a dialog, a popup, or an overlay that blocks workspace focus
-        // (quick switch, screen lock, the quit confirmation) covers the page,
-        // and a native child window cannot be painted over, so it has to go.
-        #[cfg(not(windows))]
+        // The browser resolves its own presentation after native scope changes.
+        // RDP and the webview have different visibility and focus policies.
         if zzclawterm_core::browser::platform_supports_embedded(
             zzclawterm_core::browser::host_platform(),
         ) {
-            let dialog = window.has_active_zzclaw_dialog(cx)
-                || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
-            let obscured = self.browser_surface_obscured(dialog, cx);
-            dirty |= self.drive_browser_tabs(window, obscured, cx);
+            dirty |= self.drive_browser_tabs(window, cx);
         }
         dirty |= self.drive_deferred_rdp_starts(cx);
         dirty |= self.drive_rdp_resize_debounce();
