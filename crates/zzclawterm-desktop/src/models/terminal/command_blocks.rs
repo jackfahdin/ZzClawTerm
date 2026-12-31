@@ -8,7 +8,7 @@ pub(crate) struct TerminalCommandBlockState {
     pub collapsed: BTreeSet<CommandBlockId>,
     /// Session-local annotations keyed by the stable command-block identity.
     notes: BTreeMap<CommandBlockId, String>,
-    // Only annotated or folded blocks keep absolute row anchors off screen.
+    // Absolute row anchors survive viewport-only changes until the next observation.
     known_starts: BTreeMap<CommandBlockId, usize>,
     /// Validation tags for requested folds, owned by this presentation state.
     collapsed_revisions: BTreeMap<CommandBlockId, u64>,
@@ -44,9 +44,7 @@ impl TerminalCommandBlockState {
         let note = note.trim();
         if note.is_empty() {
             self.notes.remove(&id);
-            if !self.collapsed.contains(&id) {
-                self.known_starts.remove(&id);
-            }
+            self.known_starts.remove(&id);
         } else {
             self.notes.insert(id, note.to_owned());
         }
@@ -58,15 +56,26 @@ impl TerminalCommandBlockState {
         })
     }
 
-    pub fn observe_snapshot(&mut self, snapshot: &TerminalSnapshot) {
-        let source_start = snapshot
-            .total_rows
-            .saturating_sub(snapshot.display_offset)
-            .saturating_sub(snapshot.row_count());
-        for block in snapshot.command_blocks.iter() {
-            self.known_starts
-                .insert(block.id, source_start.saturating_add(block.rows.start));
+    /// A block already uses retained-grid coordinates. Only the snapshot's text
+    /// needs conversion to a local viewport row.
+    pub fn observe_tracked_snapshot(&mut self, snapshot: &TerminalSnapshot) {
+        for &id in self.notes.keys() {
+            if let Ok(index) = snapshot
+                .command_blocks
+                .binary_search_by_key(&id, |block| block.id)
+            {
+                self.known_starts
+                    .insert(id, snapshot.command_blocks[index].rows.start);
+            }
         }
+    }
+
+    pub fn sync_snapshot(&mut self, snapshot: &TerminalSnapshot) {
+        if self.notes.is_empty() && self.collapsed.is_empty() && self.selected.is_none() {
+            return;
+        }
+        self.observe_tracked_snapshot(snapshot);
+        self.retain(&snapshot.command_blocks);
     }
 
     pub fn known_start(&self, id: CommandBlockId) -> Option<usize> {
@@ -97,8 +106,6 @@ impl TerminalCommandBlockState {
         });
         self.collapsed_revisions
             .retain(|id, _| self.collapsed.contains(id));
-        self.known_starts
-            .retain(|id, _| self.notes.contains_key(id) || self.collapsed.contains(id));
         if self.selected.is_some_and(|id| !retained(&id)) {
             self.selected = None;
         }
@@ -232,8 +239,8 @@ mod tests {
         let snapshot = screen.snapshot();
         let id = snapshot.command_blocks[0].id;
         let mut state = TerminalCommandBlockState::default();
-        state.observe_snapshot(&snapshot);
         state.set_note(id, "  release check  ");
+        state.sync_snapshot(&snapshot);
         let pattern = regex::Regex::new("release").unwrap();
         assert_eq!(state.matching_notes(&pattern).collect::<Vec<_>>(), vec![id]);
         assert_eq!(
@@ -244,8 +251,7 @@ mod tests {
         state.expand_all();
         screen.resize(6, 8);
         let resized = screen.snapshot();
-        state.observe_snapshot(&resized);
-        state.retain(&resized.command_blocks);
+        state.sync_snapshot(&resized);
         assert_eq!(state.note(id), Some("release check"));
         assert_eq!(state.matching_notes(&pattern).next(), Some(id));
         state.set_note(id, "   ");
@@ -265,18 +271,21 @@ mod tests {
         let first = screen.snapshot();
         let id = first.command_blocks[0].id;
         let mut state = TerminalCommandBlockState::default();
-        state.observe_snapshot(&first);
         state.set_note(id, "keep me");
+        state.sync_snapshot(&first);
         screen.advance(b"\r\n");
         screen.advance(&b"history\r\n".repeat(20));
         screen.advance(b"$ ");
         let current = screen.viewport_snapshot(0);
-        state.observe_snapshot(&current);
+        state.sync_snapshot(&current);
         // Retaining the current frame must keep note anchors even when the
         // command block is no longer present in that frame.
         state.retain(&[]);
         let pattern = regex::Regex::new("keep").unwrap();
         assert_eq!(state.matching_notes(&pattern).collect::<Vec<_>>(), vec![id]);
-        assert!(state.known_start(id).is_some());
+        assert_eq!(
+            state.known_start(id),
+            Some(first.command_blocks[0].rows.start)
+        );
     }
 }

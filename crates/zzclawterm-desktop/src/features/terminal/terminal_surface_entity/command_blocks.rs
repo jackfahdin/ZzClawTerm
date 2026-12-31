@@ -1,5 +1,6 @@
 use super::{TerminalSurface, terminal_surface_visible_rows_for_viewport};
 use crate::features::ZzClawTermApp;
+use crate::features::terminal::state::TerminalSearchMode;
 use crate::models::terminal::command_blocks::{CommandBlockAction, TerminalCommandBlockState};
 use gpui::{
     AnyElement, Context, IntoElement, MouseButton, SharedString, WeakEntity, Window, div,
@@ -46,17 +47,29 @@ impl ZzClawTermApp {
                     let Some(view) = app.terminal.view.views.get_mut(&session_id) else {
                         return true;
                     };
-                    if !view.frame_snapshot.as_ref().is_some_and(|snapshot| {
-                        snapshot
+                    let Some(snapshot) = view.frame_snapshot.as_ref() else {
+                        return true;
+                    };
+                    if snapshot.history.alternate_screen
+                        || snapshot
                             .command_blocks
                             .binary_search_by_key(&id, |block| block.id)
-                            .is_ok()
-                    }) {
+                            .is_err()
+                    {
                         return true;
                     }
                     view.command_blocks
                         .set_note(id, &submit_field.read(cx).value(cx));
-                    app.notify_terminal_surface_only(Some(&session_id), cx);
+                    view.command_blocks.observe_tracked_snapshot(snapshot);
+                    if app.session.active_id() == Some(&session_id)
+                        && app.terminal.search.open
+                        && app.terminal.search.mode == TerminalSearchMode::Notes
+                    {
+                        app.refresh_terminal_search_state(cx);
+                    } else {
+                        app.notify_terminal_surface_only(Some(&session_id), cx);
+                        cx.notify();
+                    }
                     true
                 },
                 |_, _| {},

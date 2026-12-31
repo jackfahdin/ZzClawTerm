@@ -16,6 +16,7 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use zzclawterm_terminal::command_blocks::CommandBlockId;
+use zzclawterm_terminal::display_rows::TerminalDisplayRows;
 use zzclawterm_terminal::search::TerminalSearchSelection;
 
 #[derive(Clone, Debug, Default)]
@@ -703,16 +704,7 @@ impl ZzClawTermApp {
                     cx,
                 );
             }
-            if let Some(view) = self.terminal.view.views.get_mut(&session_id) {
-                let total = view.total_rows_for_ui();
-                let rows = view.viewport_rows_for_ui();
-                let max_start = total.saturating_sub(rows);
-                let start = abs_line.min(max_start);
-                let offset = total.saturating_sub(start + rows);
-                view.scroll_offset = offset.min(view.scrollback_len_for_ui());
-                self.clear_terminal_scroll_residual_for_session(Some(&session_id));
-            }
-            self.notify_terminal_scroll_after_state_change(Some(session_id.as_str()), cx);
+            self.scroll_terminal_to_source_line(&session_id, abs_line, hidden.is_some(), cx);
         } else {
             let total = self.terminal.view.screen.total_rows().max(1);
             let rows = self
@@ -729,38 +721,86 @@ impl ZzClawTermApp {
         }
     }
 
-    fn reveal_terminal_note_block(&mut self, id: CommandBlockId, cx: &mut Context<Self>) {
-        let Some(session_id) = self.session.active_id_owned() else {
+    fn scroll_terminal_to_source_line(
+        &mut self,
+        session_id: &str,
+        line: usize,
+        folds_changed: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(view) = self.terminal.view.views.get(session_id) else {
             return;
         };
-        let line = {
-            let Some(view) = self.terminal.view.views.get_mut(&session_id) else {
-                return;
-            };
-            let line = view
-                .frame_snapshot
-                .as_ref()
-                .and_then(|snapshot| {
-                    snapshot
-                        .command_blocks
-                        .binary_search_by_key(&id, |block| block.id)
-                        .ok()
-                        .map(|index| {
-                            let source_start = snapshot
-                                .total_rows
-                                .saturating_sub(snapshot.display_offset)
-                                .saturating_sub(snapshot.row_count());
-                            source_start.saturating_add(snapshot.command_blocks[index].rows.start)
-                        })
-                })
-                .or_else(|| view.command_blocks.known_start(id));
-            let Some(line) = line else {
-                return;
-            };
-            view.command_blocks.selected = Some(id);
-            line
+        let snapshot = view.frame_snapshot.as_deref();
+        let rows = view.viewport_rows_for_ui();
+        // A search may just have expanded a fold. The worker's new index
+        // arrives asynchronously, so derive the same mapping for this jump.
+        let updated_index = snapshot.filter(|_| folds_changed).map(|snapshot| {
+            let (start, _) =
+                zzclawterm_terminal_gpui::decorations::terminal_snapshot_absolute_range(snapshot);
+            TerminalDisplayRows::new(
+                snapshot.history.scrollback_len + snapshot.viewport_rows,
+                snapshot.logical_lines.clone(),
+                &snapshot.command_blocks,
+                &view.command_blocks.collapsed,
+                start.saturating_add(snapshot.cursor.row),
+            )
+        });
+        let index = updated_index
+            .as_ref()
+            .or_else(|| snapshot?.display_rows.as_deref());
+        let offset = if let Some(index) = index {
+            let remaining = index
+                .rows()
+                .saturating_sub(rows)
+                .saturating_sub(index.display_row(line));
+            index.physical_offset(remaining, rows)
+        } else if let Some(index) = snapshot.and_then(|snapshot| snapshot.logical_lines.as_deref())
+        {
+            let remaining = index
+                .logical_rows()
+                .saturating_sub(rows)
+                .saturating_sub(index.logical_row(line));
+            index.physical_offset_for_logical_offset(remaining, rows)
+        } else {
+            view.total_rows_for_ui()
+                .saturating_sub(rows)
+                .saturating_sub(line)
+        }
+        .min(view.scrollback_len_for_ui());
+        let needs_snapshot = offset > 0 && !view.scrollback_snapshots.contains_key(&offset);
+        self.set_terminal_scroll_offset_for_session_state_only(Some(session_id), offset);
+        self.clear_terminal_scroll_residual_for_session(Some(session_id));
+        if needs_snapshot {
+            self.request_terminal_frame_snapshot_for_user_scroll(session_id, offset);
+        }
+        self.notify_terminal_scroll_after_state_change(Some(session_id), cx);
+    }
+
+    fn reveal_terminal_note_block(&mut self, id: CommandBlockId, cx: &mut Context<Self>) {
+        if let Some(session_id) = self.session.active_id_owned() {
+            self.jump_to_terminal_note(&session_id, id, cx);
+        }
+    }
+
+    pub(super) fn jump_to_terminal_note(
+        &mut self,
+        session_id: &str,
+        id: CommandBlockId,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(view) = self.terminal.view.views.get_mut(session_id) else {
+            return;
         };
-        self.reveal_terminal_absolute_line(line, cx);
+        if view.protocol_state.alternate_screen || view.command_blocks.note(id).is_none() {
+            return;
+        }
+        let Some(line) = view.command_blocks.known_start(id) else {
+            return;
+        };
+        view.command_blocks.selected = Some(id);
+        self.scroll_terminal_to_source_line(session_id, line, false, cx);
+        self.notify_terminal_surface_only(Some(session_id), cx);
     }
 
     /// Deliver recording-writer replies as they arrive.
@@ -1018,11 +1058,10 @@ mod tests {
             screen.set_collapsed_commands([first, second].into());
             let view = app.terminal.view.views.get_mut("s1").unwrap();
             view.frame_snapshot = Some(Arc::new(screen.viewport_snapshot(0)));
-            view.command_blocks
-                .observe_snapshot(view.frame_snapshot.as_ref().unwrap());
             view.command_blocks.collapsed = [first, second].into();
             view.command_blocks.set_note(second, "Release 2");
             view.command_blocks.set_note(first, "release release 1");
+            view.command_blocks.sync_snapshot(view.frame_snapshot.as_ref().unwrap());
             let max = view.scrollback_len_for_ui();
             assert!(max > 0);
             app.terminal.search.open = true;
@@ -1053,6 +1092,59 @@ mod tests {
             app.toggle_terminal_note_search(cx);
             assert_eq!(app.terminal_search_key().unwrap().query, "release.*1");
         });
+    }
+
+    #[gpui::test]
+    fn note_jumps_align_the_command_row_across_frames_and_preserve_folds(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::features::test_support::app_with_visible_local_session;
+        use crate::test_support::{TestAppCleanup, TestConfigDir};
+        use std::sync::Arc;
+        use zzclawterm_terminal::TerminalScreen;
+
+        let dir = TestConfigDir::new("zzclawterm-command-note-offset");
+        let _cleanup = TestAppCleanup::new(cx);
+        cx.update(zzclawterm_ui::init_components);
+        let app = app_with_visible_local_session(cx, dir.path(), "s1");
+        for no_wrap in [false, true] {
+            app.update(cx, |app, cx| {
+                let mut screen = TerminalScreen::new(20, 6);
+                screen.set_logical_line_snapshots(no_wrap);
+                let filler = b"long line that spans more than one terminal row\r\n";
+                let command = b"$ \x1b]133;B\x07run\r\n\x1b]133;C\x07a\r\nb\r\nc\r\n\x1b]133;D;0\x07\x1b]133;A\x07";
+                screen.advance(&filler.repeat(4));
+                screen.advance(command);
+                screen.advance(&filler.repeat(6));
+                screen.advance(command);
+                let blocks = screen.snapshot().command_blocks;
+                let ids = [blocks[0].id, blocks[1].id];
+                screen.set_collapsed_commands(ids.into());
+                let view = app.terminal.view.views.get_mut("s1").unwrap();
+                view.command_blocks = Default::default();
+                view.command_blocks.collapsed = ids.into();
+                for id in ids {
+                    view.command_blocks.set_note(id, "retained");
+                }
+                view.command_blocks.sync_snapshot(&screen.viewport_snapshot(0));
+                screen.advance(&filler.repeat(10));
+                let snapshot = Arc::new(screen.viewport_snapshot(0));
+                view.screen = screen;
+                view.frame_snapshot = Some(snapshot.clone());
+                view.command_blocks.sync_snapshot(&snapshot);
+                view.grid_resize_pending = false;
+                view.scroll_offset = 0;
+                for block in blocks.iter().take(2) {
+                    app.jump_to_terminal_note("s1", block.id, cx);
+                    let view = &app.terminal.view.views["s1"];
+                    let index = snapshot.display_rows.as_ref().unwrap();
+                    assert!(view.scroll_offset > 0);
+                    assert_eq!(index.top(view.scroll_offset, snapshot.viewport_rows), index.display_row(block.rows.start));
+                    assert_eq!(view.command_blocks.collapsed.len(), 2);
+                    assert_eq!(view.command_blocks.selected, Some(block.id));
+                }
+            });
+        }
     }
 
     #[test]
