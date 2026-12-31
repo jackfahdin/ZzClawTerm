@@ -5,16 +5,65 @@ pub(crate) fn show_window(window: &mut Window, cx: &mut gpui::App) {
     crate::platform::linux::map_window(window);
 
     #[cfg(windows)]
-    if let Ok(handle) = raw_window_handle::HasWindowHandle::window_handle(window)
-        && let raw_window_handle::RawWindowHandle::Win32(handle) = handle.as_raw()
-    {
-        unsafe { show_native_window(handle.hwnd.get() as _) };
-        // Native activation must finish before opening a dialog.
-        // GPUI's queued activation could otherwise run after the dialog opens.
+    if super::windows::win32_hwnd(window).is_some() {
+        let handle = window.window_handle();
+        // Win32 dispatches messages into GPUI synchronously. A deferred callback
+        // still runs inside App::flush_effects, so use a foreground task here.
+        cx.spawn(async move |cx| {
+            if let Some(hwnd) = reveal_target(handle, cx, super::windows::win32_hwnd) {
+                unsafe { show_native_window(hwnd as _) };
+            }
+        })
+        .detach();
         return;
     }
     cx.activate(true);
     window.activate_window();
+}
+
+// AsyncApp's window update fails if the window has closed, the application is
+// quitting or the App is already borrowed. Return only the resolved target so
+// the borrow has ended before any native message is sent.
+#[cfg(any(windows, test))]
+pub(crate) fn reveal_target<T>(
+    handle: gpui::AnyWindowHandle,
+    cx: &mut gpui::AsyncApp,
+    resolve: impl FnOnce(&Window) -> Option<T>,
+) -> Option<T> {
+    handle
+        .update(cx, |_, window, cx| {
+            let controller = cx.try_global::<crate::app_shell::DesktopControllerGlobal>()?;
+            if !controller.0.read(cx).permits_window_reveal(handle) {
+                return None;
+            }
+            resolve(window)
+        })
+        .ok()
+        .flatten()
+}
+
+#[cfg(windows)]
+pub(crate) fn restore_maximized_child(window: &Window, cx: &mut gpui::App) -> bool {
+    if !window.is_maximized() || super::windows::win32_hwnd(window).is_none() {
+        return false;
+    }
+    let handle = window.window_handle();
+    cx.spawn(async move |cx| {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{SW_RESTORE, ShowWindow};
+        let Some(hwnd) = reveal_target(handle, cx, |window| {
+            window
+                .is_maximized()
+                .then(|| super::windows::win32_hwnd(window))
+                .flatten()
+        }) else {
+            return;
+        };
+        unsafe { ShowWindow(hwnd as _, SW_RESTORE) };
+        // Native restoration can finish before GPUI processes its resize event.
+        let _ = handle.update(cx, |_, window, cx| window.bounds_changed(cx));
+    })
+    .detach();
+    true
 }
 
 #[cfg(windows)]

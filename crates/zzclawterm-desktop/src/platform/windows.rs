@@ -238,7 +238,7 @@ pub(crate) fn cancel_window_attention(hwnd: isize) {
     flash_window(hwnd, FLASHW_STOP);
 }
 
-fn win32_hwnd(window: &impl HasWindowHandle) -> Option<isize> {
+pub(super) fn win32_hwnd(window: &impl HasWindowHandle) -> Option<isize> {
     let handle = window.window_handle().ok()?;
     let RawWindowHandle::Win32(handle) = handle.as_raw() else {
         return None;

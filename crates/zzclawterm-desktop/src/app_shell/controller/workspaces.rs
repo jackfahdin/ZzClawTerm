@@ -30,6 +30,12 @@ impl DesktopController {
         self.screen_locked
     }
 
+    #[cfg(any(windows, test))]
+    pub(crate) fn permits_window_reveal(&self, handle: gpui::AnyWindowHandle) -> bool {
+        (!self.screen_locked && !self.privacy_lock.engaged())
+            || self.privacy_lock.keeps_window(handle)
+    }
+
     pub fn set_screen_locked(&mut self, locked: bool, source: WorkspaceId, cx: &mut Context<Self>) {
         self.set_screen_locked_for_reason(
             locked,

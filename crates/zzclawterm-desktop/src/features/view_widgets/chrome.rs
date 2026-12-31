@@ -57,19 +57,7 @@ fn window_control_button_with_area(
 
 fn toggle_child_window_zoom(window: &mut Window, _cx: &mut App) {
     #[cfg(target_os = "windows")]
-    if window.is_maximized()
-        && let Ok(handle) = raw_window_handle::HasWindowHandle::window_handle(window)
-        && let raw_window_handle::RawWindowHandle::Win32(handle) = handle.as_raw()
-    {
-        unsafe {
-            windows_sys::Win32::UI::WindowsAndMessaging::ShowWindow(
-                handle.hwnd.get() as _,
-                windows_sys::Win32::UI::WindowsAndMessaging::SW_RESTORE,
-            );
-        }
-        // The native restore can complete before GPUI's queued resize callback.
-        // Synchronize its viewport now and force a full redraw of the child window.
-        window.bounds_changed(_cx);
+    if crate::platform::window::restore_maximized_child(window, _cx) {
         return;
     }
 

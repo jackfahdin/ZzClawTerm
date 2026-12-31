@@ -215,6 +215,50 @@ fn shared_state_refresh_does_not_retrigger_startup_screen_lock() {
 }
 
 #[test]
+fn deferred_reveal_checks_the_current_lock_and_requires_an_unborrowed_live_window() {
+    use super::{DesktopController, DesktopControllerGlobal};
+    use crate::app_shell::AppShellStartup;
+    use crate::platform::window::reveal_target;
+    use crate::test_support::TestAppCleanup;
+    use gpui::{AnyWindowHandle, AppContext as _, TestAppContext};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
+
+    let root = TestTempDir::new("zzclawterm-deferred-reveal");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let runtime = AppRuntime::from_parts_for_test(
+        RuntimeMode::Portable,
+        root.path().into(),
+        root.join("config"),
+        root.join("logs"),
+        root.join("cache"),
+        None,
+    );
+    let startup = AppShellStartup::prepare(&runtime);
+    let controller = cx.new(|cx| DesktopController::new(runtime, startup, cx));
+    cx.update(|cx| cx.set_global(DesktopControllerGlobal(controller.clone())));
+    let host: AnyWindowHandle = cx.add_window(|_, _| gpui::Empty).into();
+    let child: AnyWindowHandle = cx.add_window(|_, _| gpui::Empty).into();
+    let mut async_cx = cx.to_async();
+    let mut can_reveal = |handle| reveal_target(handle, &mut async_cx, |_| Some(())).is_some();
+    assert!(can_reveal(child));
+    controller.update(&mut cx, |controller, cx| {
+        assert!(!can_reveal(child));
+        controller.privacy_lock.engage(Some(host), &[], cx);
+    });
+    assert!(can_reveal(host));
+    assert!(!can_reveal(child));
+    controller.update(&mut cx, |controller, cx| {
+        controller.privacy_lock.release(cx)
+    });
+    assert!(can_reveal(child));
+    child
+        .update(&mut cx, |_, window, _| window.remove_window())
+        .unwrap();
+    assert!(!can_reveal(child));
+}
+
+#[test]
 fn startup_lock_protects_the_workspace_and_releases_the_shield_after_unlock() {
     use super::{DesktopController, idle_lock::ScreenLockReason};
     use crate::app_shell::AppShellStartup;
