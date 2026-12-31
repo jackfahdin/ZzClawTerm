@@ -2,7 +2,7 @@
 
 An RDP session connects to a Windows host or any other remote desktop serving RDP. Remote desktops support tabs, split panes, and saved connections.
 
-RDP protocol decoding runs in a separate helper process. When running from source you must build the helper first, or connections fail with `HelperMissing` — see [Development Setup](../development/setup#rdp--vnc-need-their-helpers-built-first).
+Install **RDP Builtin** in **Plugins**, or [import a signed component ZIP](../getting-started/installation.md#install-optional-components) offline. On Windows you can instead select Windows Native RDP to use the system component.
 
 ## Connection configuration
 
@@ -58,5 +58,5 @@ The error kind on a failed connection narrows down where to look:
 | `CertificateRejected` | The certificate policy refused the server certificate |
 | `ConnectionRefused` / `Timeout` | Port unreachable, firewall block, or RDP not enabled on the host |
 | `Tls` / `Negotiation` | TLS handshake or protocol negotiation failed |
-| `HelperMissing` | The helper executable is not beside the application |
+| `HelperMissing` | Install or repair RDP Builtin in Plugins and check the platform and architecture |
 | `HelperCrashed` | The helper process exited during a live session |

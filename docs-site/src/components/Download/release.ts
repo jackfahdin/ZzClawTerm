@@ -13,7 +13,7 @@ export type PackageKey =
   | 'linux-x86_64'
   | 'linux-aarch64';
 
-export type LinuxPackageKey = 'linux-x86_64-deb' | 'linux-aarch64-deb' | 'linux-x86_64-rpm' | 'linux-aarch64-rpm';
+export type LinuxPackageKey = `linux-${'x86_64' | 'aarch64'}-${'deb' | 'rpm' | 'glibc231-deb' | 'glibc231-tar'}`;
 
 export type LatestRelease = {
   version: string;
@@ -57,6 +57,10 @@ const packageFiles: Record<PackageKey | LinuxPackageKey, string> = {
   'linux-aarch64-deb': 'linux_arm64.deb',
   'linux-x86_64-rpm': 'linux_x64.rpm',
   'linux-aarch64-rpm': 'linux_arm64.rpm',
+  'linux-x86_64-glibc231-deb': 'linux_x64_glibc231.deb',
+  'linux-aarch64-glibc231-deb': 'linux_arm64_glibc231.deb',
+  'linux-x86_64-glibc231-tar': 'linux_x64_glibc231.tar.gz',
+  'linux-aarch64-glibc231-tar': 'linux_arm64_glibc231.tar.gz',
 };
 
 function parseRelease(document: unknown): LatestRelease {

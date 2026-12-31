@@ -2,7 +2,7 @@
 
 VNC 会话连接提供 RFB 服务的虚拟机控制台、实验环境或轻量图形桌面。它和 RDP 共用远程桌面 pane，并共享已保存连接、最近使用、标签页和分屏。
 
-VNC 的协议解码运行在独立的 helper 进程中。从源码运行时需要先构建 helper，否则连接会以 `HelperMissing` 失败，见 [开发环境搭建](../development/setup#rdp--vnc-需要先构建-helper)。
+在「插件」中安装 **VNC**。离线环境可[导入签名组件包](../getting-started/installation.md#安装可选组件)。
 
 ## 连接配置
 
@@ -81,5 +81,5 @@ classic VNC Authentication 只使用密码的**前 8 字节**。超过 8 字节�
 | `Encoding` | 收到无法解码的编码，例如未协商的 pseudo-encoding |
 | `Transport` | 端口不可达、连接被拒或链路中断 |
 | `Clipboard` | 剪贴板内容超出 Latin-1 或 1 MiB 限制 |
-| `HelperMissing` | helper 可执行文件不在应用旁边 |
+| `HelperMissing` | 在「插件」中安装或修复 VNC，核对平台和架构 |
 | `HelperCrashed` | helper 进程在会话期间退出 |

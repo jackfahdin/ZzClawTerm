@@ -176,17 +176,11 @@
   "SSH 远程图形应用显示支持。": {
     "message": "Display support for remote graphical applications over SSH."
   },
-  "仅用于 Windows x64（VcXsrv）；macOS 使用自行安装的 XQuartz，Linux 复用当前桌面的 X 服务。": {
-    "message": "Windows x64 only (VcXsrv). macOS uses an XQuartz you install yourself, and Linux reuses the X server of the current desktop."
-  },
   "SSH 连接说明": {
     "message": "SSH connection guide"
   },
   "浏览器": {
     "message": "Browser"
-  },
-  "隔离运行的内嵌浏览器组件。": {
-    "message": "An embedded browser component that runs in isolation."
   },
   "访问指定网站": {
     "message": "Access specific websites"
@@ -281,9 +275,6 @@
   "需要时再安装的组件与扩展": {
     "message": "Components and extensions, installed when you need them"
   },
-  "主安装包只含应用本身，远程桌面、Android、X11 等能力按需安装。": {
-    "message": "The main installer contains only the app. Remote desktop, Android, X11, and more are installed on demand."
-  },
   "官方原生组件": {
     "message": "Official native components"
   },
@@ -332,9 +323,6 @@
   "磁盘映像": {
     "message": "Disk image"
   },
-  "2.0 迁移指南": {
-    "message": "2.0 migration guide"
-  },
   "下载 ZzClawTerm": {
     "message": "Download ZzClawTerm"
   },
@@ -343,12 +331,6 @@
   },
   "当前系统": {
     "message": "Your system"
-  },
-  "复制": {
-    "message": "Copy"
-  },
-  "已复制": {
-    "message": "Copied"
   },
   "下载 {platform}": {
     "message": "Download for {platform}"
@@ -368,23 +350,8 @@
   "Windows 10 / 11。便携版的数据保存在程序旁的 {data} 目录。": {
     "message": "Windows 10 / 11. The portable build keeps its data in the {data} directory next to the program."
   },
-  "从 1.x 升级前，请先阅读 {guide}。": {
-    "message": "Before upgrading from 1.x, read the {guide}."
-  },
-  "macOS 12 及以上。": {
-    "message": "macOS 12 or later."
-  },
-  "应用尚未使用 Apple 开发者证书签名。如果系统提示已损坏或无法打开，请执行 {command}": {
-    "message": "The app is not yet signed with an Apple Developer certificate. If macOS reports it as damaged or refuses to open it, run {command}"
-  },
   "需要 glibc 2.35 及以上、可用的 Vulkan 驱动，以及 X11 或 Wayland 会话。": {
     "message": "Requires glibc 2.35 or later, a working Vulkan driver, and an X11 or Wayland session."
-  },
-  "glibc 2.31 兼容包": {
-    "message": "glibc 2.31 compatibility packages"
-  },
-  "Ubuntu 20.04 请使用 {compat}。": {
-    "message": "On Ubuntu 20.04, use the {compat}."
   },
   "下载适用于 Windows、macOS 和 Linux 的 ZzClawTerm 安装包": {
     "message": "Download ZzClawTerm packages for Windows, macOS and Linux"
@@ -394,9 +361,6 @@
   },
   "安装指南": {
     "message": "installation guide"
-  },
-  "安装步骤见 {guide}。RDP、VNC、SPICE、Android 等原生组件不在安装包内，首次使用时按需安装，详见 {plugins}。": {
-    "message": "See the {guide} for installation steps. Native components such as RDP, VNC, SPICE and Android are not bundled and are installed on demand the first time you use them; see {plugins}."
   },
   "ZzClawTerm 左右分屏：左侧查看示例代码，右侧查看运行结果。点击查看原图。": {
     "message": "ZzClawTerm split view with sample code on the left and its output on the right. Open the full-size screenshot."
@@ -424,5 +388,41 @@
   },
   "普通安装默认使用用户主目录下的 .zzclawterm，Windows 便携版使用程序旁的 data 目录。更改过数据目录或使用 Linux 兼容版时，以设置中显示的路径为准。": {
     "message": "Standard installations default to .zzclawterm in your home directory. Windows portable builds use data beside the executable. Check Settings for a custom directory or a Linux compatibility build."
+  },
+  "日常使用选安装程序，批量部署可选正式版 MSI。": {
+    "message": "Choose the installer for everyday use or the stable MSI for managed deployments."
+  },
+  "macOS 12 及以上。Apple 芯片选 Apple Silicon，英特尔处理器选 Intel。": {
+    "message": "Requires macOS 12 or later. Choose the image that matches your Apple or Intel processor."
+  },
+  "打开 DMG，将 ZzClawTerm 拖入「应用程序」。无法打开时先核对来源和校验值。": {
+    "message": "Open the DMG and drag ZzClawTerm to Applications. If it won’t open, verify the source and checksum first."
+  },
+  "AppImage 无需安装，赋予执行权限后即可启动。": {
+    "message": "Make the AppImage executable and run it directly."
+  },
+  "Linux 兼容版": {
+    "message": "Linux compatibility"
+  },
+  "适用于 Ubuntu 20.04 等 glibc 2.31 环境。文件名含 glibc231，配置与普通版分开。": {
+    "message": "For glibc 2.31 systems such as Ubuntu 20.04. Files include glibc231 in the name and use separate settings."
+  },
+  "解压 tar.gz 后运行 {script}。": {
+    "message": "Extract the tar.gz archive and run {script}."
+  },
+  "升级与恢复": {
+    "message": "Upgrade and recovery"
+  },
+  "第一次安装请看{guide}，已有配置请先阅读{upgrade}。远程桌面、投屏等功能可按需安装{plugins}。": {
+    "message": "See the {guide} for a first installation, or {upgrade} to keep an existing setup. For remote desktops and screen mirroring, see {plugins}."
+  },
+  "仅用于 Windows x64（ZzXsrv）。macOS 使用 XQuartz，Linux 使用本机 Xorg 或 Xwayland。": {
+    "message": "Windows x64 only (ZzXsrv). Use XQuartz on macOS, or Xorg or Xwayland on Linux."
+  },
+  "适用于 Windows 和 Linux glibc 2.35 构建。macOS 使用系统 WKWebView。": {
+    "message": "For Windows and Linux glibc 2.35 builds. macOS uses the system WKWebView."
+  },
+  "主程序附带 MCP 助手。远程桌面、Android 和 X11 等组件可按需安装。": {
+    "message": "The app includes the MCP helper. Install remote desktop, Android and X11 components as needed."
   }
 }

@@ -145,8 +145,8 @@ const config: Config = {
               to: '/docs/guide/session-types',
             },
             {
-              label: '2.0 迁移指南',
-              to: '/docs/getting-started/migration-v2',
+              label: '升级与恢复',
+              to: '/docs/getting-started/upgrade',
             },
             {
               label: '常见问题',

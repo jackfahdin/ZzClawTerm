@@ -94,7 +94,7 @@ pnpm --dir docs-site build
 
 ## Changing third-party dependencies
 
-The third-party dependencies ZzClawTerm patches are not in this repository. Each is a patch series on a fork under [github.com/jackfahdinfork](https://github.com/jackfahdinfork) on branch `zzclawterm`. The workflow is documented in [Development Setup → Changing third-party dependencies](./setup#changing-third-party-dependencies).
+The third-party dependencies ZzClawTerm patches are not in this repository. Each is a patch series on a fork under [github.com/jackfahdinfork](https://github.com/jackfahdinfork) on branch `zzclawterm`. The workflow is documented in [Development Setup → Changing third-party dependencies](./setup.md#maintain-dependencies).
 
 In short: commit to the fork branch and push, then bump the pinned revision in the root `Cargo.toml`; keep the patch series split by concern; record the reason and the validation performed on the patch commit and in that branch's `ZZCLAWTERM.md`. Note the fork branch and revision in your PR description.
 

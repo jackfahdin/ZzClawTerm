@@ -1,4 +1,4 @@
-import React, {useState, type ReactNode} from 'react';
+import React, {type ReactNode} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
@@ -32,34 +32,10 @@ type PackageRow = {
 type Platform = {
   name: string;
   icon: string;
-  keyPrefix: string;
+  keyPrefix?: string;
   rows: PackageRow[];
   notes: ReactNode[];
-  warning?: ReactNode;
 };
-
-function Command({children}: {children: string}) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard?.writeText(children).then(
-      () => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1600);
-      },
-      () => {},
-    );
-  };
-
-  return (
-    <span className={styles.command}>
-      <code>{children}</code>
-      <button type="button" className={styles.copy} onClick={copy}>
-        {copied ? <Translate>已复制</Translate> : <Translate>复制</Translate>}
-      </button>
-    </span>
-  );
-}
 
 function HeroActions({release}: {release: Remote<LatestRelease>}) {
   const platformKey = useDetectedPlatform();
@@ -102,12 +78,14 @@ function PlatformCard({
 }) {
   const packages = release.status === 'ready' ? release.data.packages : undefined;
   const rows = packages ? platform.rows.filter((row) => packages[row.key]) : platform.rows;
+  const icon = useBaseUrl(platform.icon);
+  if (!rows.length) return null;
 
   return (
     <article className={clsx(styles.card, current && styles.cardCurrent)}>
       <header className={styles.cardHead}>
         <span className={styles.osIcon}>
-          <img src={useBaseUrl(platform.icon)} alt="" width={22} height={22} />
+          <img src={icon} alt="" width={22} height={22} />
         </span>
         <Heading as="h2" className={styles.cardTitle}>
           {platform.name}
@@ -137,7 +115,6 @@ function PlatformCard({
         ))}
       </ul>
 
-      {platform.warning && <p className={styles.warning}>{platform.warning}</p>}
     </article>
   );
 }
@@ -172,17 +149,7 @@ export default function Download(): React.ReactElement {
         <Translate key="portable" values={{data: <code>data/</code>}}>
           {'Windows 10 / 11。便携版的数据保存在程序旁的 {data} 目录。'}
         </Translate>,
-        <Translate
-          key="migration"
-          values={{
-            guide: (
-              <Link to="/docs/getting-started/migration-v2">
-                <Translate>2.0 迁移指南</Translate>
-              </Link>
-            ),
-          }}>
-          {'从 1.x 升级前，请先阅读 {guide}。'}
-        </Translate>,
+        <Translate key="setup">日常使用选安装程序，批量部署可选正式版 MSI。</Translate>,
       ],
     },
     {
@@ -194,13 +161,9 @@ export default function Download(): React.ReactElement {
         {key: 'darwin-x86_64', extension: '.dmg', kind: diskImage, arch: 'Intel'},
       ],
       notes: [
-        <Translate key="macos">macOS 12 及以上。</Translate>,
+        <Translate key="macos">macOS 12 及以上。Apple 芯片选 Apple Silicon，英特尔处理器选 Intel。</Translate>,
+        <Translate key="install">打开 DMG，将 ZzClawTerm 拖入「应用程序」。无法打开时先核对来源和校验值。</Translate>,
       ],
-      warning: (
-        <Translate values={{command: <Command>sudo xattr -cr /Applications/ZzClawTerm.app</Command>}}>
-          {'应用尚未使用 Apple 开发者证书签名。如果系统提示已损坏或无法打开，请执行 {command}'}
-        </Translate>
-      ),
     },
     {
       name: 'Linux',
@@ -216,16 +179,22 @@ export default function Download(): React.ReactElement {
       ],
       notes: [
         <Translate key="requirements">需要 glibc 2.35 及以上、可用的 Vulkan 驱动，以及 X11 或 Wayland 会话。</Translate>,
-        <Translate
-          key="alternatives"
-          values={{
-            compat: (
-              <Link to={latestReleaseUrl}>
-                <Translate>glibc 2.31 兼容包</Translate>
-              </Link>
-            ),
-          }}>
-          {'Ubuntu 20.04 请使用 {compat}。'}
+        <Translate key="appimage">AppImage 无需安装，赋予执行权限后即可启动。</Translate>,
+      ],
+    },
+    {
+      name: translate({message: 'Linux 兼容版'}),
+      icon: '/img/os/linux.svg',
+      rows: [
+        {key: 'linux-x86_64-glibc231-deb', extension: '.deb', kind: deb, arch: 'x64'},
+        {key: 'linux-aarch64-glibc231-deb', extension: '.deb', kind: deb, arch: 'ARM64'},
+        {key: 'linux-x86_64-glibc231-tar', extension: '.tar.gz', kind: portable, arch: 'x64'},
+        {key: 'linux-aarch64-glibc231-tar', extension: '.tar.gz', kind: portable, arch: 'ARM64'},
+      ],
+      notes: [
+        <Translate key="compat">适用于 Ubuntu 20.04 等 glibc 2.31 环境。文件名含 glibc231，配置与普通版分开。</Translate>,
+        <Translate key="tar" values={{script: <code>./start-zzclawterm.sh</code>}}>
+          {'解压 tar.gz 后运行 {script}。'}
         </Translate>,
       ],
     },
@@ -248,7 +217,7 @@ export default function Download(): React.ReactElement {
               key={platform.name}
               platform={platform}
               release={release}
-              current={platformKey?.startsWith(platform.keyPrefix) ?? false}
+              current={!!platform.keyPrefix && !!platformKey?.startsWith(platform.keyPrefix)}
             />
           ))}
         </div>
@@ -261,13 +230,18 @@ export default function Download(): React.ReactElement {
                   <Translate>安装指南</Translate>
                 </Link>
               ),
+              upgrade: (
+                <Link to="/docs/getting-started/upgrade">
+                  <Translate>升级与恢复</Translate>
+                </Link>
+              ),
               plugins: (
                 <Link to="/plugins">
                   <Translate>插件与组件</Translate>
                 </Link>
               ),
             }}>
-            {'安装步骤见 {guide}。RDP、VNC、SPICE、Android 等原生组件不在安装包内，首次使用时按需安装，详见 {plugins}。'}
+            {'第一次安装请看{guide}，已有配置请先阅读{upgrade}。远程桌面、投屏等功能可按需安装{plugins}。'}
           </Translate>
         </p>
       </main>

@@ -1,65 +1,36 @@
-# Installation
+# Download and install
 
-## System Requirements
+Choose one file under **Assets** on the [latest stable release](https://github.com/jackfahdin/ZzClawTerm/releases/latest). Use `x64` for 64-bit Intel and AMD processors, or `arm64` for 64-bit ARM and Apple silicon. If you already have a setup, read [Upgrade and recovery](./upgrade.md) first.
 
-ZzClawTerm supports the following operating systems:
+## Windows
 
-- **Windows** 10/11 (x64 / ARM64)
-- **macOS** 12+ (Intel / Apple Silicon)
-- **Linux** (x64 / ARM64; Ubuntu 20.04+, Fedora 36+, Arch Linux, and similar distributions)
+On Windows 10 or 11, choose one of these:
 
-ZzClawTerm renders natively on the GPU through GPUI, so it has graphics requirements:
+- **Installer:** Run `-setup.exe` and follow the wizard. This is the usual choice for a personal computer.
+- **Portable:** Extract the entire `_portable.zip` into a writable folder and run `ZzClawTerm.exe`. Keep the `zzclawterm-portable` marker, `conpty/` and the helper beside it. The first launch creates or uses `data/`.
+- **MSI:** For machine-wide or managed installation. Stable releases only.
 
-- **Linux**: a working Vulkan driver (for example `libvulkan1` and `mesa-vulkan-drivers`) plus an X11 or Wayland session. The application will not start without a Vulkan driver
-- **macOS**: uses Metal, which ships with the system
-- **Windows**: uses the system graphics driver; usually nothing extra is needed
+## macOS
 
-ZzClawTerm is a desktop client, not a terminal multiplexer, so it is not applicable on a headless SSH-only server.
+Check About This Mac. On macOS 12 or later, choose `_arm64.dmg` for Apple silicon or `_x64.dmg` for Intel. Open the image, drag ZzClawTerm to Applications, eject the image and launch the installed app.
 
-## Download and install
+The updater uses `.app.tar.gz`. If macOS refuses to open the app, check the source, architecture and file integrity. Run `shasum -a 256 filename.dmg` and compare the result with `SHA256SUMS` from the same release. Download the file again if the values differ.
 
-### From releases
+## Linux
 
-Visit the [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) page and download the installer for your OS:
+Use `ldd --version` to check glibc and `uname -m` to check the architecture. Choose `x64` for `x86_64` and `arm64` for `aarch64`.
 
-| Platform | Format |
-|----------|--------|
-| Windows | installer `-setup.exe` / portable `.zip` |
-| macOS | `.dmg` / `.app.tar.gz` |
-| Linux | `.deb` / `.AppImage` / `.rpm` |
+| Environment | Installation |
+| --- | --- |
+| glibc 2.35 or later | Choose the standard `.deb` on Debian or Ubuntu, or `.rpm` on distributions such as Fedora. Alternatively, make the `.AppImage` executable and run it. |
+| glibc 2.31 to 2.34, including Ubuntu 20.04 | Choose the `_glibc231.deb`, or extract `_glibc231.tar.gz` to a writable location and run `./start-zzclawterm.sh` inside it. |
 
-For the Windows portable edition, extract the ZIP and run `ZzClawTerm.exe`; data lives in the adjacent `data/` directory. GPUI **Help → Check Updates** uses signed manifests and supports downloading and installing updates for supported installation types. deb/rpm installations use their package manager.
+The standard build needs a working graphics driver and an X11 or Wayland desktop. For graphics issues with the compatibility build, try `zzclawterm-compat --software` in an X11 session, or `./start-zzclawterm.sh --software` for the archive. See the [compatibility build notes](https://github.com/jackfahdin/ZzClawTerm/blob/master/scripts/compat/linux-focal/README.md).
 
-**Migrating from 1.x: Windows portable and old MSI installations require manual upgrades.** Quit and back up all data and keys first. Replace the complete portable program payload while preserving `data/`; for MSI, back up, uninstall the old version, and install NSIS. Replacing only the main executable is insufficient, and automatic migration is not promised for all legacy installers. See the [2.0 migration guide](./migration-v2).
+## Install optional components
 
-### Install native components on demand
+Local terminals, SSH, standalone SFTP and serial sessions work out of the box. Use **Plugins** to install RDP Builtin, VNC, SPICE, Android, Android MTP, Browser or X11 Server as needed.
 
-The main package includes the application and MCP helper. Install SPICE, RDP Builtin, VNC, and Android from the Plugins panel as needed; the Android component includes ADB, the screen helper, and FFmpeg. The first connection asks before downloading, then resumes if the connection request is still valid. Windows Native RDP uses the system component and does not require RDP Builtin.
+For offline installation, get the signed ZIP matching your OS, architecture and runtime from [component releases](https://github.com/jackfahdinfork/zzclawterm-plugins/releases). Import it in Plugins **without extracting it**. Windows Native RDP, the system web view on macOS and external X servers on macOS or Linux do not need the corresponding managed component.
 
-The Plugins panel supports download progress, cancellation, enabling/disabling, uninstalling, and importing officially signed component ZIPs. For offline installation, enter the ZIP path in the package path field and click the component's import button. Components must support the application's version and target platform. Compatible installed versions remain available after application upgrades; component updates are manual.
-
-When migrating an old portable package to the slim layout, quit the application and back up the complete `data/` directory. Extract the slim package into a new directory and copy the complete `data/` directory into it, leaving old helpers and runtime libraries behind. Reinstall components when first needed. Later slim-package upgrades preserve components and user data.
-
-### macOS
-
-Download the `.dmg` from [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) and drag ZzClawTerm to `/Applications`.
-
-ZzClawTerm is currently not signed with an Apple Developer certificate. If macOS reports that the app is damaged or cannot be opened after installation, remove the quarantine attribute and open it again:
-
-```bash
-sudo xattr -cr /Applications/ZzClawTerm.app
-```
-
-### Build from source
-
-If you prefer to build ZzClawTerm yourself, see [Development Setup](../development/setup).
-
-## Migrating an existing environment
-
-If you maintained sessions in another client, you can import from Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, or ZzClawTerm / Electerm JSON after installing. The full format list and import caveats are in [SSH Connections → Importing sessions from other clients](../guide/ssh-connection#import-sessions-from-other-clients).
-
-To restore a complete ZzClawTerm environment, use a `.zz` encrypted configuration backup rather than session import — it restores more than the connection list. `.zz` import and export require a master password set in **Settings → Security** first, and importing usually needs an application restart.
-
-## Next steps
-
-Continue with [Quick Start](./quick-start), which walks through creating your first connection, understanding the workspace, and which settings are worth reviewing early.
+Continue to [Your first connection](./quick-start.md), [Session types](../guide/session-types.md) or [Development setup](../development/setup.md).

@@ -2,7 +2,7 @@
 
 A VNC session connects to virtual machine consoles, lab environments, or lightweight graphical desktops serving RFB. It shares the remote desktop pane with RDP, along with saved connections, recents, tabs, and split panes.
 
-VNC protocol decoding runs in a separate helper process. When running from source you must build the helper first, or connections fail with `HelperMissing` — see [Development Setup](../development/setup#rdp--vnc-need-their-helpers-built-first).
+Install **VNC** in **Plugins**, or [import a signed component ZIP](../getting-started/installation.md#install-optional-components) offline.
 
 ## Connection configuration
 
@@ -81,5 +81,5 @@ Like RDP, VNC sessions do not offer terminal command history, the SFTP file expl
 | `Encoding` | An undecodable encoding arrived, such as an unnegotiated pseudo-encoding |
 | `Transport` | Port unreachable, connection refused, or the link dropped |
 | `Clipboard` | Clipboard content exceeded the Latin-1 or 1 MiB limit |
-| `HelperMissing` | The helper executable is not beside the application |
+| `HelperMissing` | Install or repair VNC in Plugins and check the platform and architecture |
 | `HelperCrashed` | The helper process exited during a live session |

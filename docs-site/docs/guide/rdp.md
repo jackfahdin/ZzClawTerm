@@ -2,7 +2,7 @@
 
 RDP 会话连接 Windows 主机或其他提供 RDP 服务的远程桌面。远程桌面支持标签页、分屏和保存连接。
 
-RDP 的协议解码运行在独立的 helper 进程中。从源码运行时需要先构建 helper，否则连接会以 `HelperMissing` 失败，见 [开发环境搭建](../development/setup#rdp--vnc-需要先构建-helper)。
+在「插件」中安装 **RDP Builtin**。离线环境可[导入签名组件包](../getting-started/installation.md#安装可选组件)。Windows 用户也可在连接中选择 Windows 原生 RDP，使用系统组件。
 
 ## 连接配置
 
@@ -62,5 +62,5 @@ NLA 协商修复需要配套的 RDP 原生组件 1.2.4 或更新版本。应用�
 | `CertificateRejected` | 证书策略拒绝了服务器证书 |
 | `ConnectionRefused` / `Timeout` | 端口不可达、防火墙拦截或主机未启用 RDP |
 | `Tls` / `Negotiation` | TLS 握手或协议协商失败；主机要求 NLA 但连接未提供凭据 |
-| `HelperMissing` | helper 可执行文件不在应用旁边 |
+| `HelperMissing` | 在「插件」中安装或修复 RDP Builtin，核对平台和架构 |
 | `HelperCrashed` | helper 进程在会话期间退出 |

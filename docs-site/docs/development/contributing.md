@@ -94,7 +94,7 @@ pnpm --dir docs-site build
 
 ## 修改第三方依赖
 
-打了补丁的第三方依赖不在仓库里，而是 [github.com/jackfahdinfork](https://github.com/jackfahdinfork) 下 fork 的 `zzclawterm` 分支上的补丁序列。改动流程见 [开发环境搭建 → 修改第三方依赖](./setup#修改第三方依赖)。
+打了补丁的第三方依赖不在仓库里，而是 [github.com/jackfahdinfork](https://github.com/jackfahdinfork) 下 fork 的 `zzclawterm` 分支上的补丁序列。改动流程见 [开发环境搭建 → 修改第三方依赖](./setup.md#维护依赖)。
 
 要点：提交到 fork 分支并推送，再在根 `Cargo.toml` 里 bump revision；补丁按关注点拆分；在提交信息和该分支的 `ZZCLAWTERM.md` 里记录原因和验证方式。PR 描述中需注明改动的 fork 分支和 revision。
 

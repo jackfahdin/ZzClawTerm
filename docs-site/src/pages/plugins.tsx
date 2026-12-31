@@ -292,7 +292,7 @@ function getNativeComponents(): NativeComponent[] {
       category: display,
       description: translate({message: 'SSH 远程图形应用显示支持。'}),
       note: translate({
-        message: '仅用于 Windows x64（VcXsrv）；macOS 使用自行安装的 XQuartz，Linux 复用当前桌面的 X 服务。',
+        message: '仅用于 Windows x64（ZzXsrv）。macOS 使用 XQuartz，Linux 使用本机 Xorg 或 Xwayland。',
       }),
       platforms: ['Windows'],
       doc: {to: '/docs/guide/ssh-connection', label: translate({message: 'SSH 连接说明'})},
@@ -301,7 +301,7 @@ function getNativeComponents(): NativeComponent[] {
       id: 'browser',
       name: translate({message: '浏览器'}),
       category: display,
-      description: translate({message: '隔离运行的内嵌浏览器组件。'}),
+      description: translate({message: '适用于 Windows 和 Linux glibc 2.35 构建。macOS 使用系统 WKWebView。'}),
       platforms: ['Windows', 'Linux'],
     },
   ];
@@ -663,7 +663,7 @@ export default function PluginsPage(): React.ReactElement {
             />
           </label>
         }>
-        <Translate>主安装包只含应用本身，远程桌面、Android、X11 等能力按需安装。</Translate>
+        <Translate>主程序附带 MCP 助手。远程桌面、Android 和 X11 等组件可按需安装。</Translate>
       </PageHero>
 
       <main className={styles.page}>
