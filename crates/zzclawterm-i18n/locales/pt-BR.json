@@ -1876,6 +1876,8 @@
     "selectShellFileTitle": "Selecione o arquivo shell",
     "selectedItemMissing": "Item removido",
     "serial": "Série",
+    "sectionDeviceMode": "Modo do dispositivo",
+    "sectionResolutionBitrate": "Resolução e taxa de bits",
     "serialPort": "Série",
     "serialPortPlaceholder": "COM1 ou /dev/ttyS0",
     "serialPortRequired": "Porta serial necessária",

@@ -1875,6 +1875,8 @@
     "selectShellFileTitle": "Выбрать файл оболочки",
     "selectedItemMissing": "Элемент удалён",
     "serial": "Последовательный порт",
+    "sectionDeviceMode": "Режим устройства",
+    "sectionResolutionBitrate": "Разрешение и битрейт",
     "serialPort": "Последовательный порт",
     "serialPortPlaceholder": "COM1 или /dev/ttyS0",
     "serialPortRequired": "Укажите последовательный порт",

@@ -1876,6 +1876,8 @@
     "selectShellFileTitle": "셸 파일 선택",
     "selectedItemMissing": "항목이 제거되었습니다",
     "serial": "시리얼",
+    "sectionDeviceMode": "장치 모드",
+    "sectionResolutionBitrate": "해상도 및 비트레이트",
     "serialPort": "시리얼",
     "serialPortPlaceholder": "COM1 또는 /dev/ttyS0",
     "serialPortRequired": "시리얼 포트가 필요합니다",

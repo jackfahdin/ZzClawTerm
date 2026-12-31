@@ -1876,6 +1876,8 @@
     "selectShellFileTitle": "选择终端文件",
     "selectedItemMissing": "选择项已删除",
     "serial": "串口",
+    "sectionDeviceMode": "设备模式",
+    "sectionResolutionBitrate": "分辨率与码率",
     "serialPort": "串口名",
     "serialPortPlaceholder": "例如 COM1 或 /dev/ttyS0",
     "serialPortRequired": "串口名不能为空",

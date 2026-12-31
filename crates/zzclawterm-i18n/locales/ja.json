@@ -1876,6 +1876,8 @@
     "selectShellFileTitle": "シェルファイルを選択",
     "selectedItemMissing": "項目が削除されました",
     "serial": "シリアル",
+    "sectionDeviceMode": "デバイスモード",
+    "sectionResolutionBitrate": "解像度とビットレート",
     "serialPort": "シリアル",
     "serialPortPlaceholder": "COM1 または /dev/ttyS0",
     "serialPortRequired": "シリアルポートは必須です",

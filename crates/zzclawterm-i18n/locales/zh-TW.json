@@ -1876,6 +1876,8 @@
     "selectShellFileTitle": "選擇終端檔案",
     "selectedItemMissing": "選擇項已刪除",
     "serial": "序列埠",
+    "sectionDeviceMode": "裝置模式",
+    "sectionResolutionBitrate": "解析度與位元率",
     "serialPort": "序列埠名",
     "serialPortPlaceholder": "例如 COM1 或 /dev/ttyS0",
     "serialPortRequired": "序列埠名不能為空",
