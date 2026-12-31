@@ -583,7 +583,10 @@ fn opaque_rgb(color: gpui::Hsla) -> u32 {
 }
 
 #[test]
-fn reading_styles_scale_headings_but_use_the_terminal_stack_for_code() {
+fn markdown_inline_code_matches_prose_while_blocks_keep_the_terminal_size() {
+    use crate::text::ZzClawTextStyle;
+    use crate::typography::{UI_BODY_REMS, UI_CAPTION_REMS};
+
     let cx = gpui::TestAppContext::single();
     cx.update(|cx| {
         let mut font = gpui::font("Code");
@@ -595,12 +598,13 @@ fn reading_styles_scale_headings_but_use_the_terminal_stack_for_code() {
         let palette = crate::theme::theme_palette("github-light");
         for size in [12., 14., 16., 18., 20., 24.] {
             let rem = gpui::px(size);
-            for style in [
-                super::ZzClawTextStyle::transcript(palette, true),
-                super::ZzClawTextStyle::note_preview(palette),
-                super::ZzClawTextStyle::note_runbook(palette),
+            for (style, body) in [
+                (ZzClawTextStyle::transcript(palette, true), UI_BODY_REMS),
+                (ZzClawTextStyle::note_preview(palette), UI_BODY_REMS),
+                (ZzClawTextStyle::note_runbook(palette), UI_BODY_REMS),
+                (ZzClawTextStyle::document_preview(palette), UI_CAPTION_REMS),
             ] {
-                let style = style.terminal_code(cx);
+                let style = style.markdown_code(body.into(), cx);
                 let heading = |level| {
                     style
                         .0
@@ -611,11 +615,18 @@ fn reading_styles_scale_headings_but_use_the_terminal_stack_for_code() {
                         .to_pixels(rem)
                 };
                 assert!(heading(1) > heading(2) && heading(2) > heading(3));
-                assert!(heading(3) > crate::typography::UI_BODY_REMS.to_pixels(rem));
-                for code in [style.0.code_block(), style.0.inline_code_style()] {
-                    assert_eq!(code.text.font_size.unwrap().to_pixels(rem), gpui::px(21.));
-                    assert_eq!(code.text.font_family.as_ref(), Some(&font.family));
-                    assert_eq!(code.text.font_fallbacks, font.fallbacks);
+                assert!(heading(3) > body.to_pixels(rem));
+                let inline = &style.0.inline_code_style().text;
+                let block = &style.0.code_block().text;
+                assert_eq!(
+                    inline.font_size.unwrap().to_pixels(rem),
+                    body.to_pixels(rem)
+                );
+                assert!(inline.line_height.is_none());
+                assert_eq!(block.font_size.unwrap().to_pixels(rem), gpui::px(21.));
+                for code in [block, inline] {
+                    assert_eq!(code.font_family.as_ref(), Some(&font.family));
+                    assert_eq!(code.font_fallbacks, font.fallbacks);
                 }
             }
         }

@@ -15,7 +15,7 @@ use gpui_base::{ElementExt as _, TextSelection};
 
 use crate::markdown::ZzClawMarkdownImagePolicy;
 use crate::theme::ThemePalette;
-use crate::typography::{TerminalText as _, UI_WEIGHT_HEADING};
+use crate::typography::{TerminalText as _, TerminalTypography, UI_WEIGHT_HEADING};
 
 mod code;
 mod retention;
@@ -497,10 +497,22 @@ impl ZzClawTextStyle {
         self
     }
 
-    pub(crate) fn terminal_code(mut self, cx: &App) -> Self {
+    pub(crate) fn markdown_code(mut self, body_size: gpui::AbsoluteLength, cx: &App) -> Self {
+        // Without an explicit size gpui-kit shrinks inline code to 87.5% of the prose.
+        // Keep the host's rem or pixel value and leave line height to the paragraph.
+        let inline = self
+            .0
+            .inline_code_style()
+            .clone()
+            .font(TerminalTypography::current(cx).font)
+            .text_size(body_size);
+        self.0 = self.0.with_inline_code_style(inline);
+        self.terminal_code_block(cx)
+    }
+
+    fn terminal_code_block(mut self, cx: &App) -> Self {
         let block = self.0.code_block().clone().terminal_text(cx);
-        let inline = self.0.inline_code_style().clone().terminal_text(cx);
-        self.0 = self.0.with_code_block(block).with_inline_code_style(inline);
+        self.0 = self.0.with_code_block(block);
         self
     }
 

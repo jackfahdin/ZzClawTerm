@@ -168,11 +168,12 @@ impl RenderOnce for ZzClawMarkdown {
                 view
             };
         let fragment_handler = self.fragment_handler;
+        let body = window.text_style();
         let style = self
             .style
             .unwrap_or_else(|| ZzClawTextStyle::themed(cx))
-            .terminal_code(cx)
-            .foreground_color(window.text_style().color);
+            .markdown_code(body.font_size, cx)
+            .foreground_color(body.color);
         let view = self
             .image_policy
             .apply(style.apply(view).selectable(true).on_link_click(
