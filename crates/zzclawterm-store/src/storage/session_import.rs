@@ -1,3 +1,4 @@
+mod backup;
 mod catalog;
 pub(super) mod report;
 mod resolution;
@@ -166,15 +167,28 @@ impl ConnectionStore {
             &mut summary,
             &mut outcomes,
         )?;
-        let credentials = resolve_credentials(
-            std::mem::take(&mut prepared.credentials),
-            &password_links.mapped,
-            &password_links.unlinked,
-            &stored_credentials,
-            &source_accounts,
-            &linked_accounts,
-            &mut outcomes,
-        );
+        let mut backup_links = prepared
+            .backup
+            .as_mut()
+            .map(|records| backup::BackupLinks::new(records, &password_links.mapped));
+        let credentials = if let Some(links) = &mut backup_links {
+            links.resolve_credentials(
+                std::mem::take(&mut prepared.credentials),
+                &password_links.mapped,
+                &stored_credentials,
+                &mut outcomes,
+            )
+        } else {
+            resolve_credentials(
+                std::mem::take(&mut prepared.credentials),
+                &password_links.mapped,
+                &password_links.unlinked,
+                &stored_credentials,
+                &source_accounts,
+                &linked_accounts,
+                &mut outcomes,
+            )
+        };
         summary.autofill_credentials = credentials.len();
         progress(ImportProgress {
             phase: ImportProgressPhase::Credentials,
@@ -260,6 +274,11 @@ impl ConnectionStore {
                 && let Some(auth) = imported.auth.as_mut()
             {
                 summary.dropped_credentials += remap_login(auth, &password_links, &key_links);
+            }
+            if action != ImportAction::Skip
+                && let Some(links) = &backup_links
+            {
+                summary.dropped_credentials += links.remap(&mut imported, &password_links.mapped);
             }
             let target = entry.primary().map(|candidate| &candidate.existing_id);
             let existing = target.and_then(|id| existing_by_id.get(id));
@@ -415,7 +434,20 @@ impl ConnectionStore {
         });
 
         let crypto = self.credential_crypto()?;
-        let needs_master_key = passwords.iter().any(password_has_secret)
+        if let Some(records) = &mut prepared.backup {
+            backup::retain_dependencies(records, &connections);
+            let icons = connections
+                .iter()
+                .filter_map(|connection| connection.icon.as_deref())
+                .collect::<HashSet<_>>();
+            prepared
+                .custom_icons
+                .retain(|icon| icons.contains(icon.id.as_str()));
+        }
+        let needs_master_key = prepared.backup.as_ref().is_some_and(|records| {
+            records.otp_entries.iter().any(|otp| otp.secret.is_some())
+                || records.proxies.iter().any(|proxy| proxy.password.is_some())
+        }) || passwords.iter().any(password_has_secret)
             || ssh_keys.iter().any(ssh_key_has_secret)
             || credentials.iter().any(credential_has_secret)
             || connections
@@ -430,6 +462,9 @@ impl ConnectionStore {
         let master_key = existing_master_key
             .as_deref()
             .or(generated_master_key.as_deref());
+        if let Some(records) = &mut prepared.backup {
+            backup::encrypt(records, &crypto, master_key)?;
+        }
         let passwords = passwords
             .into_iter()
             .map(|entry| prepare_password(entry, &crypto, master_key))
@@ -488,10 +523,16 @@ impl ConnectionStore {
                 credential,
             )?;
         }
+        if let Some(records) = &prepared.backup {
+            backup::write(&txn, records)?;
+        }
         for group in &groups[existing_group_count..] {
             save_group_in_txn(&txn, group)?;
         }
         for icon in &prepared.custom_icons {
+            if prepared.backup.is_some() && backup::reuse_icon(&txn, icon)? {
+                continue;
+            }
             write_json_in_txn(
                 &txn,
                 super::CONNECTIONS_TABLE,
@@ -509,7 +550,13 @@ impl ConnectionStore {
             save_connection_with_clean_indexes_in_txn(&txn, connection)?;
         }
         txn.commit()?;
-        if !passwords.is_empty() || !credentials.is_empty() {
+        if !passwords.is_empty()
+            || !credentials.is_empty()
+            || prepared
+                .backup
+                .as_ref()
+                .is_some_and(|records| !records.otp_entries.is_empty())
+        {
             self.invalidate_credential_inputs();
         }
         if !ssh_keys.is_empty() {

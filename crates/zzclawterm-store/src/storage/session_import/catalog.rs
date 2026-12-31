@@ -9,7 +9,8 @@ use zzclawterm_core::{SavedConnection, SavedCredential, SavedPassword, SshKey};
 
 use crate::storage::{
     CONNECTION_PASSWORD_PREFIX, CONNECTION_PREFIX, CONNECTIONS_TABLE, CREDENTIAL_PREFIX,
-    CREDENTIALS_TABLE, ConnectionStore, GROUP_PREFIX, GROUPS_TABLE, PASSWORD_PREFIX,
+    CREDENTIALS_TABLE, ConnectionStore, GROUP_PREFIX, GROUPS_TABLE, OTP_ACCOUNTS_TABLE, OTP_PREFIX,
+    PASSWORD_PREFIX, PROXIES_TABLE, PROXY_PREFIX, SETTINGS_PROXY_GROUPS, SETTINGS_TABLE,
     SSH_KEY_PREFIX, StorageError, deserialize_json, migrate_legacy_ssh_agent_settings,
     sort_connections,
 };
@@ -49,7 +50,9 @@ impl ConnectionStore {
         // plan carries the encrypted values back to the UI.
         for (definition, prefix) in [
             (GROUPS_TABLE, GROUP_PREFIX),
-            (CONNECTIONS_TABLE, CONNECTION_PREFIX),
+            (CONNECTIONS_TABLE, ""),
+            (OTP_ACCOUNTS_TABLE, OTP_PREFIX),
+            (PROXIES_TABLE, PROXY_PREFIX),
             (CREDENTIALS_TABLE, ""),
         ] {
             let table = match read.open_table(definition) {
@@ -62,6 +65,16 @@ impl ConnectionStore {
                 let key = key.value();
                 let bytes = bytes.value();
                 if !key.starts_with(prefix) {
+                    continue;
+                }
+                if key.starts_with("connection_custom_icons/")
+                    || key.starts_with(OTP_PREFIX)
+                    || key.starts_with(PROXY_PREFIX)
+                {
+                    // Auxiliary records affect a backup import even though their
+                    // secrets never travel with the preview catalog.
+                    key.hash(&mut revision);
+                    bytes.hash(&mut revision);
                     continue;
                 }
                 if key.starts_with(GROUP_PREFIX) {
@@ -95,6 +108,15 @@ impl ConnectionStore {
                 key.hash(&mut revision);
                 bytes.hash(&mut revision);
             }
+        }
+        match read.open_table(SETTINGS_TABLE) {
+            Ok(table) => {
+                if let Some(groups) = table.get(SETTINGS_PROXY_GROUPS)? {
+                    groups.value().hash(&mut revision);
+                }
+            }
+            Err(redb::TableError::TableDoesNotExist(_)) => {}
+            Err(error) => return Err(error.into()),
         }
         catalog.credential_fingerprint = revision.finish();
         for connection in &mut catalog.connections {
