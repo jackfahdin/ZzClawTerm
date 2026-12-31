@@ -11,9 +11,39 @@ use gpui::{
     prelude::{ParentElement, Styled},
 };
 use rust_i18n::t;
-use zzclawterm_connections_gpui::forms::editor_toggle_row;
+use zzclawterm_connections_gpui::forms::{
+    editor_row_list, editor_section_group, editor_toggle_row,
+};
 
 impl ConnectionEditorSectionContext<'_> {
+    pub(super) fn terminal_group(
+        self,
+        description: SharedString,
+        title_switch_id: &'static str,
+        controls: gpui::Div,
+        cx: &mut Context<ZzClawTermApp>,
+    ) -> gpui::Div {
+        let palette = self.palette;
+        let rows = editor_row_list(palette)
+            .child(controls.pb_3())
+            .child(editor_flag_row(
+                palette,
+                title_switch_id,
+                t!("dialog.dynamicTabTitle"),
+                Some(t!("dialog.dynamicTabTitleDesc").into()),
+                self.editor.dynamic_tab_title,
+                ConnectionEditorToggle::DynamicTabTitle,
+                cx,
+            ));
+        editor_section_group(
+            palette,
+            Some(t!("dialog.encodingSettings").into()),
+            Some(description),
+            None,
+            rows,
+        )
+    }
+
     pub(super) fn routing_fields(
         self,
         proxy_id: &'static str,
