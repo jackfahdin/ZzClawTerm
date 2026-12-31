@@ -131,10 +131,6 @@ const config: Config = {
               label: '插件',
               to: '/plugins',
             },
-            {
-              label: '赞助',
-              to: '/docs/sponsor',
-            },
           ],
         },
         {
@@ -142,11 +138,11 @@ const config: Config = {
           items: [
             {
               label: '快速开始',
-              to: '/docs/getting-started/installation',
+              to: '/docs/getting-started/quick-start',
             },
             {
               label: '使用指南',
-              to: '/docs/guide/ssh-connection',
+              to: '/docs/guide/session-types',
             },
             {
               label: '2.0 迁移指南',

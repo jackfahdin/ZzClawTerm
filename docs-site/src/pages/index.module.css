@@ -18,7 +18,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(24rem, 1fr);
+  grid-template-columns: minmax(22rem, 4fr) minmax(0, 6fr);
   gap: 2.75rem;
   align-items: center;
   max-width: 78rem;
@@ -87,6 +87,7 @@
 .heroButtons {
   display: flex;
   justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 0.875rem;
   margin-bottom: 1.75rem;
 }
@@ -96,6 +97,7 @@
   align-items: center;
   justify-content: center;
   min-width: 9.5rem;
+  min-height: 3rem;
   border: 1px solid rgba(15, 23, 42, 0.18);
   border-radius: 8px;
   color: #0f172a !important;
@@ -121,48 +123,6 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
-.heroNotice {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  width: fit-content;
-  margin: 0 0 1.25rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid rgba(37, 99, 235, 0.2);
-  border-radius: 8px;
-  background: rgba(37, 99, 235, 0.06);
-  color: #1e3a8a;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  text-align: left;
-  transition: border-color 0.2s ease;
-}
-
-.heroNotice::after {
-  flex: none;
-  content: '→';
-}
-
-.heroNotice:hover {
-  border-color: rgba(37, 99, 235, 0.5);
-  color: #1e3a8a;
-  text-decoration: none;
-}
-
-[data-theme='dark'] .heroNotice,
-[data-theme='dark'] .heroNotice:hover {
-  color: #c7ddff;
-}
-
-[data-theme='dark'] .heroNotice {
-  border-color: rgba(125, 183, 255, 0.24);
-  background: rgba(125, 183, 255, 0.08);
-}
-
-[data-theme='dark'] .heroNotice:hover {
-  border-color: rgba(125, 183, 255, 0.5);
-}
-
 .heroProtocols {
   display: flex;
   flex-wrap: wrap;
@@ -185,14 +145,14 @@
   color: #96a3b5;
 }
 
-/* ThemedImage sets `display: initial` on its images, so the wrapper is a flex
-   container to make them behave as blocks. */
 .heroPreview {
-  display: flex;
+  display: block;
+  cursor: zoom-in;
   min-width: 0;
 }
 
 .heroPreview img {
+  display: block;
   width: 100%;
   height: auto;
   border: 1px solid rgba(148, 163, 184, 0.28);
@@ -203,18 +163,6 @@
 [data-theme='dark'] .heroPreview img {
   border-color: rgba(150, 163, 181, 0.2);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-}
-
-/* On desktop the capture is shown larger than its column and runs off the
-   right edge of the page, which keeps the interface readable. */
-@supports (overflow-x: clip) {
-  @media (min-width: 997px) {
-    .heroPreview img {
-      flex: none;
-      width: max(100%, min(68rem, 75vw));
-      max-width: none;
-    }
-  }
 }
 
 /* Shared sections */
@@ -437,10 +385,6 @@
 
   .secondaryButton {
     width: 100%;
-  }
-
-  .heroNotice {
-    margin-inline: auto;
   }
 
   .heroProtocols {

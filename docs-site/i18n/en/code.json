@@ -41,122 +41,17 @@
   "SFTP": {
     "message": "SFTP"
   },
-  "WebDAV / S3": {
-    "message": "WebDAV / S3"
-  },
   "RDP / VNC": {
     "message": "RDP / VNC"
   },
   "home.hero.titleLead": {
-    "message": "SSH, serial, and local shells"
+    "message": "Local terminals and remote connections"
   },
   "home.hero.titleTail": {
-    "message": "in one desktop terminal"
-  },
-  "ZzClawTerm 将终端会话、远程文件、认证信息、端口转发和配置备份放在同一个桌面应用中，适合日常开发、服务器维护和设备调试。": {
-    "message": "ZzClawTerm brings terminal sessions, remote files, credentials, port forwarding, and configuration backups into one desktop app for daily development, server maintenance, and device debugging."
-  },
-  "功能展示": {
-    "message": "Feature showcase"
-  },
-  "上游项目 NyaTerm 的用户反馈": {
-    "message": "Feedback on the upstream project, NyaTerm"
-  },
-  "工作区": {
-    "message": "Workspace"
-  },
-  "在一个工作区中组织多种会话": {
-    "message": "Organize multiple session types in one workspace"
-  },
-  "用标签页区分不同连接、任务或环境": {
-    "message": "Use tabs to separate different connections, tasks, or environments"
-  },
-  "在单个标签页内横向或纵向拆分终端区域": {
-    "message": "Split terminal areas horizontally or vertically within a single tab"
-  },
-  "在侧边区域查看会话列表、文件和资源信息": {
-    "message": "View session lists, files, and resource information in side panels"
-  },
-  "终端": {
-    "message": "Terminal"
-  },
-  "改进命令输入和输出阅读": {
-    "message": "Improve command input and output reading"
-  },
-  "终端区域提供搜索、命令历史建议和输出标记，减少在长日志、重复命令和排错信息之间来回查找的成本。": {
-    "message": "The terminal area provides search, command history suggestions, and output markers to reduce the effort of navigating long logs, repeated commands, and troubleshooting output."
-  },
-  "根据历史命令提供输入建议": {
-    "message": "Suggest input based on command history"
-  },
-  "支持终端内搜索、选中文本搜索和翻译": {
-    "message": "Support in-terminal search, selected-text search, and translation"
-  },
-  "可显示时间戳、动作链接和关键词高亮": {
-    "message": "Show timestamps, action links, and keyword highlighting"
-  },
-  "文件传输": {
-    "message": "File transfer"
-  },
-  "在终端旁处理远程文件": {
-    "message": "Work with remote files beside the terminal"
-  },
-  "SFTP 文件浏览器与终端工作区并列使用，适合查看日志、上传构建产物或调整远程配置文件。": {
-    "message": "Use the SFTP file explorer alongside the terminal workspace to inspect logs, upload build artifacts, or adjust remote configuration files."
-  },
-  "支持上传、下载、重命名、移动、删除和属性查看": {
-    "message": "Supports upload, download, rename, move, delete, and property inspection"
-  },
-  "传输任务可暂停、继续、取消和失败重试": {
-    "message": "Transfer tasks can be paused, resumed, canceled, and retried after failure"
-  },
-  "本地编辑文件后可自动回传到远端路径": {
-    "message": "Automatically upload files back to the remote path after local editing"
-  },
-  "安全与网络": {
-    "message": "Security and networking"
-  },
-  "管理连接认证和网络访问方式": {
-    "message": "Manage connection auth and network access methods"
-  },
-  "围绕 SSH 连接所需的凭据、主机校验、一次性口令、代理和端口转发提供统一配置入口。": {
-    "message": "Provides a unified place to configure credentials, host verification, one-time passwords, proxies, and port forwarding for SSH connections."
-  },
-  "保存密码、私钥和 known hosts，并使用本地加密存储": {
-    "message": "Store passwords, private keys, and known hosts with local encryption"
-  },
-  "支持 TOTP / HOTP、二维码导入和 SSH 登录自动填充": {
-    "message": "Supports TOTP / HOTP, QR code import, and SSH login autofill"
-  },
-  "配置代理、跳板机、本地转发、远程转发和动态转发": {
-    "message": "Configure proxies, jump hosts, local forwarding, remote forwarding, and dynamic forwarding"
-  },
-  "同步与备份": {
-    "message": "Cloud Sync"
-  },
-  "同步和恢复可移植配置": {
-    "message": "Sync portable configuration"
-  },
-  "ZzClawTerm 可将连接、凭据配置和常用设置打包为加密快照，用于备份、迁移或在多台设备之间同步。": {
-    "message": "ZzClawTerm can package connections, credential settings, and common preferences into encrypted snapshots for sync across devices."
-  },
-  "支持 WebDAV 和 S3 兼容存储": {
-    "message": "Supports WebDAV and S3-compatible storage"
-  },
-  "使用主密码保护同步和备份数据": {
-    "message": "Protect cloud sync data with a master password"
-  },
-  "支持 `.zz` 导入导出，并处理远端与本地版本冲突": {
-    "message": "Supports `.zz` import/export and handles version conflicts between remote and local data"
-  },
-  "SSH、本地 shell、Telnet、串口、RDP 和 VNC 会话使用同一套标签页与分屏布局，便于同时查看不同主机、设备或任务。": {
-    "message": "SSH, local shell, Telnet, serial, RDP, and VNC sessions share the same tab and split-pane layout, making it easy to view different hosts, devices, or tasks side by side."
+    "message": "in one workspace"
   },
   "支持 SSH、RDP、VNC、串口、本地 shell、SFTP 和加密配置同步的原生桌面终端客户端": {
     "message": "A native desktop terminal client for SSH, RDP, VNC, serial, local shell, SFTP, and encrypted configuration sync"
-  },
-  "home.migrationV2": {
-    "message": "Upgrading from 1.x to 2.0: read the manual migration guide for portable and MSI installations"
   },
   "Windows ARM64": {
     "message": "Windows ARM64"
@@ -164,14 +59,8 @@
   "Linux ARM64": {
     "message": "Linux ARM64"
   },
-  "ZzClawTerm 产品截图": {
-    "message": "ZzClawTerm product screenshot"
-  },
   "远程桌面": {
     "message": "Remote desktop"
-  },
-  "连接 Windows 主机和提供 RFB 服务的图形桌面，与终端共用标签页、分屏和已保存连接。": {
-    "message": "Connect to Windows hosts and to graphical desktops that serve RFB, sharing tabs, split panes, and saved connections with terminals."
   },
   "远程主机监控": {
     "message": "Remote host monitoring"
@@ -215,17 +104,8 @@
   "按需安装远程桌面、Android、X11 等原生组件，并支持 WASM 扩展。": {
     "message": "Install native components for remote desktop, Android, X11, and more on demand, with support for WASM extensions."
   },
-  "更多功能": {
-    "message": "More features"
-  },
-  "除了终端、文件和认证，这些功能也在同一个工作区里。": {
-    "message": "Beyond terminals, files, and authentication, these live in the same workspace too."
-  },
   "不同会话类型的功能有什么区别？": {
     "message": "How do the session types differ?"
-  },
-  "SSH 功能最完整，支持 SFTP、OTP、资源监控、代理、跳板机和隧道；本地终端、Telnet 和串口只提供文本终端；RDP 和 VNC 是图形远程桌面，不提供文本终端能力。": {
-    "message": "SSH is the most complete, with SFTP, OTP, resource monitoring, proxies, jump hosts, and tunnels. Local shell, Telnet, and Serial provide a text terminal only. RDP and VNC are graphical remote desktops and have no text-terminal features."
   },
   "会话类型说明": {
     "message": "Session types"
@@ -233,17 +113,11 @@
   "RDP、VNC 这些功能需要另外安装吗？": {
     "message": "Do features like RDP and VNC need a separate install?"
   },
-  "内置 RDP、VNC、SPICE、Android 和 X11 Server 等功能由独立的原生组件提供。第一次用到时 ZzClawTerm 会询问是否下载，也可以提前在应用的“插件”中安装，或者下载离线包后从文件导入。": {
-    "message": "Built-in RDP, VNC, SPICE, Android, and the X11 Server are provided by separate native components. ZzClawTerm asks before downloading one the first time it is needed; you can also install it ahead of time under Plugins in the app, or download an offline package and import it from a file."
-  },
   "查看插件与组件": {
     "message": "Plugins and components"
   },
   "配置数据保存在哪里？": {
     "message": "Where is configuration data stored?"
-  },
-  "安装模式下主要数据默认保存在 {file}；便携模式使用程序旁 {directory} 下的配置数据。其中包括设置、连接、密钥、OTP、隧道、代理和历史等本地内容。": {
-    "message": "In installed mode, most data is stored in {file} by default; portable mode uses the configuration data under {directory} next to the program. That covers local content such as settings, connections, keys, OTP entries, tunnels, proxies, and history."
   },
   "同步与备份说明": {
     "message": "Sync and backup"
@@ -461,9 +335,6 @@
   "2.0 迁移指南": {
     "message": "2.0 migration guide"
   },
-  "原生组件": {
-    "message": "Native components"
-  },
   "下载 ZzClawTerm": {
     "message": "Download ZzClawTerm"
   },
@@ -478,9 +349,6 @@
   },
   "已复制": {
     "message": "Copied"
-  },
-  "更多": {
-    "message": "More"
   },
   "下载 {platform}": {
     "message": "Download for {platform}"
@@ -529,5 +397,32 @@
   },
   "安装步骤见 {guide}。RDP、VNC、SPICE、Android 等原生组件不在安装包内，首次使用时按需安装，详见 {plugins}。": {
     "message": "See the {guide} for installation steps. Native components such as RDP, VNC, SPICE and Android are not bundled and are installed on demand the first time you use them; see {plugins}."
+  },
+  "ZzClawTerm 左右分屏：左侧查看示例代码，右侧查看运行结果。点击查看原图。": {
+    "message": "ZzClawTerm split view with sample code on the left and its output on the right. Open the full-size screenshot."
+  },
+  "功能指南": {
+    "message": "Feature guides"
+  },
+  "Android": {
+    "message": "Android"
+  },
+  "并排查看代码和运行结果，连接 SSH 主机，编辑远程文件。支持 Windows、macOS 和 Linux。": {
+    "message": "View code beside its output, connect to SSH hosts and edit remote files on Windows, macOS and Linux."
+  },
+  "选择一项任务，查看操作步骤和所需组件。": {
+    "message": "Choose a task to see how to get started and which components you need."
+  },
+  "按主机类型选择 RDP、VNC 或 SPICE，在标签页中操作远程桌面。": {
+    "message": "Choose RDP, VNC or SPICE for your host and open the desktop in a tab."
+  },
+  "要执行命令并浏览文件，选择 SSH；只需要传输文件时，可直接新建 SFTP 或 FTP 连接。图形桌面可选择 RDP、VNC 或 SPICE。": {
+    "message": "Choose SSH for a terminal with file browsing, SFTP or FTP for file transfers only, or RDP, VNC or SPICE for graphical desktops."
+  },
+  "Windows 原生 RDP 使用系统组件。RDP Builtin、VNC 和 SPICE 可在「插件」中安装，也支持导入离线 ZIP。": {
+    "message": "Windows Native RDP uses the system component. Install RDP Builtin, VNC or SPICE in Plugins, or import a signed ZIP offline."
+  },
+  "普通安装默认使用用户主目录下的 .zzclawterm，Windows 便携版使用程序旁的 data 目录。更改过数据目录或使用 Linux 兼容版时，以设置中显示的路径为准。": {
+    "message": "Standard installations default to .zzclawterm in your home directory. Windows portable builds use data beside the executable. Check Settings for a custom directory or a Linux compatibility build."
   }
 }

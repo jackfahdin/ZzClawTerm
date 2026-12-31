@@ -2,24 +2,19 @@ import React, {type ReactNode} from 'react';
 import clsx from 'clsx';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import ThemedImage from '@theme/ThemedImage';
 import Link from '@docusaurus/Link';
 import Translate, {translate} from '@docusaurus/Translate';
 
 import DownloadButton from '@site/src/components/Download';
-import FeatureShowcase, {type ShowcaseFeature} from '@site/src/components/FeatureShowcase';
-import Testimonials from '@site/src/components/Testimonials';
 
 import styles from './index.module.css';
 
 function HomepageHeader() {
-  const {siteConfig} = useDocusaurusContext();
+  const {siteConfig, i18n} = useDocusaurusContext();
   const logoUrl = useBaseUrl('/img/zzclawterm.svg');
-  const productLight = useBaseUrl('/img/home/product-light.webp');
-  const productDark = useBaseUrl('/img/home/product-dark.webp');
+  const workspace = useBaseUrl(`/img/home/workspace-${i18n.currentLocale === 'en' ? 'en' : 'zh'}.webp`);
 
   const protocols = [
     translate({message: 'SSH'}),
@@ -27,7 +22,7 @@ function HomepageHeader() {
     translate({message: 'Telnet / Serial'}),
     translate({message: 'RDP / VNC'}),
     translate({message: 'SFTP'}),
-    translate({message: 'WebDAV / S3'}),
+    translate({message: 'Android'}),
   ];
 
   return (
@@ -42,15 +37,15 @@ function HomepageHeader() {
 
             <Heading as="h1" className={styles.heroTitle}>
               <span>
-                <Translate id="home.hero.titleLead">SSH、串口和本地命令行</Translate>
+                <Translate id="home.hero.titleLead">本地终端与远程连接</Translate>
               </span>{' '}
               <span>
-                <Translate id="home.hero.titleTail">一个桌面终端</Translate>
+                <Translate id="home.hero.titleTail">共用一个工作区</Translate>
               </span>
             </Heading>
             <p className={styles.heroDescription}>
               <Translate>
-                ZzClawTerm 将终端会话、远程文件、认证信息、端口转发和配置备份放在同一个桌面应用中，适合日常开发、服务器维护和设备调试。
+                并排查看代码和运行结果，连接 SSH 主机，编辑远程文件。支持 Windows、macOS 和 Linux。
               </Translate>
             </p>
 
@@ -62,10 +57,6 @@ function HomepageHeader() {
                 <Translate>快速开始</Translate>
               </Link>
             </div>
-            <Link className={styles.heroNotice} to="/docs/getting-started/migration-v2">
-              <Translate id="home.migrationV2">1.x 升级到 2.0：便携版与 MSI 请先阅读手动迁移说明</Translate>
-            </Link>
-
             <ul className={styles.heroProtocols}>
               {protocols.map((protocol) => (
                 <li key={protocol}>{protocol}</li>
@@ -73,15 +64,14 @@ function HomepageHeader() {
             </ul>
           </div>
 
-          <div className={styles.heroPreview}>
-            <ThemedImage
-              sources={{light: productLight, dark: productDark}}
-              alt={translate({message: 'ZzClawTerm 产品截图'})}
-              width={1920}
-              height={1032}
-              loading="lazy"
+          <a className={styles.heroPreview} href={workspace} target="_blank" rel="noopener noreferrer">
+            <img
+              src={workspace}
+              alt={translate({message: 'ZzClawTerm 左右分屏：左侧查看示例代码，右侧查看运行结果。点击查看原图。'})}
+              width={1420}
+              height={864}
             />
-          </div>
+          </a>
         </div>
       </div>
     </header>
@@ -165,8 +155,8 @@ function CapabilitySection() {
     {
       icon: 'desktop',
       title: translate({message: '远程桌面'}),
-      description: translate({message: '连接 Windows 主机和提供 RFB 服务的图形桌面，与终端共用标签页、分屏和已保存连接。'}),
-      to: '/docs/guide/rdp',
+      description: translate({message: '按主机类型选择 RDP、VNC 或 SPICE，在标签页中操作远程桌面。'}),
+      to: '/docs/guide/session-types',
     },
     {
       icon: 'assistant',
@@ -210,11 +200,11 @@ function CapabilitySection() {
     <section className={styles.section}>
       <div className="container">
         <div className={styles.sectionHeading}>
-          <Heading as="h2" className={styles.sectionTitle}>
-            <Translate>更多功能</Translate>
+          <Heading as="h2" id="features" className={styles.sectionTitle}>
+            <Translate>功能指南</Translate>
           </Heading>
           <p className={styles.sectionDescription}>
-            <Translate>除了终端、文件和认证，这些功能也在同一个工作区里。</Translate>
+            <Translate>选择一项任务，查看操作步骤和所需组件。</Translate>
           </p>
         </div>
 
@@ -242,7 +232,7 @@ function FaqSection() {
       question: translate({message: '不同会话类型的功能有什么区别？'}),
       answer: (
         <Translate>
-          SSH 功能最完整，支持 SFTP、OTP、资源监控、代理、跳板机和隧道；本地终端、Telnet 和串口只提供文本终端；RDP 和 VNC 是图形远程桌面，不提供文本终端能力。
+          要执行命令并浏览文件，选择 SSH；只需要传输文件时，可直接新建 SFTP 或 FTP 连接。图形桌面可选择 RDP、VNC 或 SPICE。
         </Translate>
       ),
       link: {to: '/docs/guide/session-types', label: translate({message: '会话类型说明'})},
@@ -251,7 +241,7 @@ function FaqSection() {
       question: translate({message: 'RDP、VNC 这些功能需要另外安装吗？'}),
       answer: (
         <Translate>
-          内置 RDP、VNC、SPICE、Android 和 X11 Server 等功能由独立的原生组件提供。第一次用到时 ZzClawTerm 会询问是否下载，也可以提前在应用的“插件”中安装，或者下载离线包后从文件导入。
+          Windows 原生 RDP 使用系统组件。RDP Builtin、VNC 和 SPICE 可在「插件」中安装，也支持导入离线 ZIP。
         </Translate>
       ),
       link: {to: '/plugins', label: translate({message: '查看插件与组件'})},
@@ -259,15 +249,7 @@ function FaqSection() {
     {
       question: translate({message: '配置数据保存在哪里？'}),
       answer: (
-        <Translate
-          values={{
-            file: <code>~/.zzclawterm/zzclawterm.redb</code>,
-            directory: <code>data/config/</code>,
-          }}>
-          {
-            '安装模式下主要数据默认保存在 {file}；便携模式使用程序旁 {directory} 下的配置数据。其中包括设置、连接、密钥、OTP、隧道、代理和历史等本地内容。'
-          }
-        </Translate>
+        <Translate>普通安装默认使用用户主目录下的 .zzclawterm，Windows 便携版使用程序旁的 data 目录。更改过数据目录或使用 Linux 兼容版时，以设置中显示的路径为准。</Translate>
       ),
       link: {to: '/docs/guide/sync-and-backup', label: translate({message: '同步与备份说明'})},
     },
@@ -313,102 +295,15 @@ function FaqSection() {
   );
 }
 
-function TestimonialSection() {
-  return (
-    <section className={styles.section}>
-      <div className="container">
-        <div className={styles.sectionHeading}>
-          <Heading as="h2" className={styles.sectionTitle}>
-            <Translate>上游项目 NyaTerm 的用户反馈</Translate>
-          </Heading>
-        </div>
-
-        <Testimonials />
-      </div>
-    </section>
-  );
-}
-
 export default function Home(): React.ReactElement {
-  useBrokenLinks().collectAnchor('features');
-  const features: ShowcaseFeature[] = [
-    {
-      id: 'workspace',
-      label: translate({message: '工作区'}),
-      title: translate({message: '在一个工作区中组织多种会话'}),
-      description: translate({message: 'SSH、本地 shell、Telnet、串口、RDP 和 VNC 会话使用同一套标签页与分屏布局，便于同时查看不同主机、设备或任务。'}),
-      bullets: [
-        translate({message: '用标签页区分不同连接、任务或环境'}),
-        translate({message: '在单个标签页内横向或纵向拆分终端区域'}),
-        translate({message: '在侧边区域查看会话列表、文件和资源信息'}),
-      ],
-      lightImage: '/img/home/overview-light.png',
-      darkImage: '/img/home/overview-dark.png',
-    },
-    {
-      id: 'terminal',
-      label: translate({message: '终端'}),
-      title: translate({message: '改进命令输入和输出阅读'}),
-      description: translate({message: '终端区域提供搜索、命令历史建议和输出标记，减少在长日志、重复命令和排错信息之间来回查找的成本。'}),
-      bullets: [
-        translate({message: '根据历史命令提供输入建议'}),
-        translate({message: '支持终端内搜索、选中文本搜索和翻译'}),
-        translate({message: '可显示时间戳、动作链接和关键词高亮'}),
-      ],
-      lightImage: '/img/home/terminal-light.png',
-      darkImage: '/img/home/terminal-dark.png',
-    },
-    {
-      id: 'files',
-      label: translate({message: '文件传输'}),
-      title: translate({message: '在终端旁处理远程文件'}),
-      description: translate({message: 'SFTP 文件浏览器与终端工作区并列使用，适合查看日志、上传构建产物或调整远程配置文件。'}),
-      bullets: [
-        translate({message: '支持上传、下载、重命名、移动、删除和属性查看'}),
-        translate({message: '传输任务可暂停、继续、取消和失败重试'}),
-        translate({message: '本地编辑文件后可自动回传到远端路径'}),
-      ],
-      lightImage: '/img/home/files-light.png',
-      darkImage: '/img/home/files-dark.png',
-    },
-    {
-      id: 'security',
-      label: translate({message: '安全与网络'}),
-      title: translate({message: '管理连接认证和网络访问方式'}),
-      description: translate({message: '围绕 SSH 连接所需的凭据、主机校验、一次性口令、代理和端口转发提供统一配置入口。'}),
-      bullets: [
-        translate({message: '保存密码、私钥和 known hosts，并使用本地加密存储'}),
-        translate({message: '支持 TOTP / HOTP、二维码导入和 SSH 登录自动填充'}),
-        translate({message: '配置代理、跳板机、本地转发、远程转发和动态转发'}),
-      ],
-      lightImage: '/img/home/security-light.png',
-      darkImage: '/img/home/security-dark.png',
-    },
-    {
-      id: 'sync',
-      label: translate({message: '同步与备份'}),
-      title: translate({message: '同步和恢复可移植配置'}),
-      description: translate({message: 'ZzClawTerm 可将连接、凭据配置和常用设置打包为加密快照，用于备份、迁移或在多台设备之间同步。'}),
-      bullets: [
-        translate({message: '支持 WebDAV 和 S3 兼容存储'}),
-        translate({message: '使用主密码保护同步和备份数据'}),
-        translate({message: '支持 `.zz` 导入导出，并处理远端与本地版本冲突'}),
-      ],
-      lightImage: '/img/home/sync-light.png',
-      darkImage: '/img/home/sync-dark.png',
-    },
-  ];
-
   return (
     <Layout
       title={translate({message: '首页'})}
       description={translate({message: '支持 SSH、RDP、VNC、串口、本地 shell、SFTP 和加密配置同步的原生桌面终端客户端'})}>
       <HomepageHeader />
       <main>
-        <FeatureShowcase id="features" heading={translate({message: '功能展示'})} features={features} />
         <CapabilitySection />
         <FaqSection />
-        <TestimonialSection />
       </main>
     </Layout>
   );

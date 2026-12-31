@@ -66,7 +66,6 @@ const sidebars: SidebarsConfig = {
       ],
     },
     'faq',
-    'sponsor',
   ],
 };
 
