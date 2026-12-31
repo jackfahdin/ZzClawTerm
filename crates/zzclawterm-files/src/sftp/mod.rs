@@ -2646,8 +2646,8 @@ impl SftpService {
             let codec = SftpPathCodec::from_ssh_config(&config)?;
             let raw_path = codec.encode_path(&remote_path)?;
             let mut target_prepared = overwrite;
-            let mut last_error = None;
-            for _attempt in 0..=options.max_retries() {
+            upload_state.start_attempts(options.max_retries());
+            loop {
                 control.check_cancelled()?;
                 anyhow::ensure!(upload_state.retry_ready(), UploadRetryUnsafe);
                 let result = async {
@@ -2723,10 +2723,10 @@ impl SftpService {
                     Err(error) if !upload_state.retry_ready() => {
                         return Err(error.context(UploadRetryUnsafe));
                     }
-                    Err(error) => last_error = Some(error),
+                    Err(_) if upload_state.take_retry() => continue,
+                    Err(error) => return Err(error),
                 }
             }
-            Err(last_sftp_retry_error(last_error))
         })
     }
 
@@ -2750,8 +2750,8 @@ impl SftpService {
             let upload_state = UploadRuntime::default();
             let codec = SftpPathCodec::from_ssh_config(&config)?;
             let raw_path = remote_file_path_bytes(&codec, &remote_path)?;
-            let mut last_error = None;
-            for _attempt in 0..=options.max_retries() {
+            upload_state.start_attempts(options.max_retries());
+            loop {
                 control.check_cancelled()?;
                 anyhow::ensure!(upload_state.retry_ready(), UploadRetryUnsafe);
                 let result = async {
@@ -2796,10 +2796,10 @@ impl SftpService {
                     Err(error) if !upload_state.retry_ready() => {
                         return Err(error.context(UploadRetryUnsafe));
                     }
-                    Err(error) => last_error = Some(error),
+                    Err(_) if upload_state.take_retry() => continue,
+                    Err(error) => return Err(error),
                 }
             }
-            Err(last_sftp_retry_error(last_error))
         })
     }
 
@@ -2933,8 +2933,8 @@ impl SftpService {
             let remote_path = resolve_remote_upload_target(&local_path, &remote_path)?;
             let codec = SftpPathCodec::from_ssh_config(&config)?;
             codec.encode_path(&remote_path)?;
-            let mut last_error = None;
-            for _attempt in 0..=path_options.transfer_options().max_retries() {
+            upload_state.start_attempts(path_options.transfer_options().max_retries());
+            loop {
                 control.check_cancelled()?;
                 anyhow::ensure!(upload_state.retry_ready(), UploadRetryUnsafe);
                 let result = async {
@@ -3038,10 +3038,10 @@ impl SftpService {
                         upload_state.block();
                         return Err(error.context(UploadRetryUnsafe));
                     }
-                    Err(error) => last_error = Some(error),
+                    Err(_) if upload_state.take_retry() => continue,
+                    Err(error) => return Err(error),
                 }
             }
-            Err(last_sftp_retry_error(last_error))
         })
     }
 }

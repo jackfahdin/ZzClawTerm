@@ -25,6 +25,7 @@ struct UploadState {
     selected: HashMap<SftpDuplicateCacheKey, Option<String>>,
     entries: HashMap<Vec<u8>, UploadEntry>,
     retained_backups: Vec<Vec<u8>>,
+    retries_remaining: u32,
     blocked: bool,
 }
 
@@ -170,6 +171,24 @@ impl RemoteSnapshot {
 }
 
 impl UploadRuntime {
+    // A resumed WRITE and a whole new attempt spend the same bounded budget.
+    // Directory workers share it; only the public entry point resets it.
+    pub(super) fn start_attempts(&self, max_retries: u32) {
+        self.state
+            .lock()
+            .expect("upload state lock")
+            .retries_remaining = max_retries;
+    }
+
+    pub(super) fn take_retry(&self) -> bool {
+        let mut state = self.state.lock().expect("upload state lock");
+        if state.blocked || state.retries_remaining == 0 {
+            return false;
+        }
+        state.retries_remaining -= 1;
+        true
+    }
+
     pub(super) fn retain_backup(&self, path: Vec<u8>) {
         self.state
             .lock()

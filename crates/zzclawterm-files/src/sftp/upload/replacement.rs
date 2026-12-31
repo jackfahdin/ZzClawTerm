@@ -19,7 +19,7 @@ use russh_sftp::client::{SftpSession, fs::File};
 use russh_sftp::protocol::{FileAttributes, OpenFlags};
 use std::path::Path;
 use std::time::Duration;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 
 fn sibling(path: &[u8], kind: &str) -> Vec<u8> {
     // Stay below NAME_MAX even if the destination itself is at the limit.
@@ -121,8 +121,14 @@ pub(super) async fn upload<F: FnMut(SftpTransferProgress) + Send>(
                 "Upload source grew while reading"
             );
             pending_end = bytes + read as u64;
-            await_sftp_request(control, file.write_all(&buffer[..read])).await?;
-            await_sftp_request(control, file.drain_writes()).await?;
+            write_chunk(
+                &mut file,
+                &buffer[..read],
+                bytes,
+                control,
+                options.resume_broken_transfer.then_some(runtime),
+            )
+            .await?;
             bytes += read as u64;
             report(bytes);
         }
@@ -179,7 +185,7 @@ pub(super) async fn upload<F: FnMut(SftpTransferProgress) + Send>(
                     ready
                 } else {
                     let opened = opened.as_ref().ok_or(UploadRetryUnsafe)?;
-                    file.drain_writes().await?;
+                    settle_pending(&mut file, &cleanup_control).await?;
                     let current =
                         RemoteSnapshot::staged_file(session, &staged, &file, &cleanup_control)
                             .await?;
@@ -223,6 +229,52 @@ pub(super) async fn upload<F: FnMut(SftpTransferProgress) + Send>(
             Err(error)
         }
     }
+}
+
+/// Keep the local bytes until the entire window is acknowledged. A failed
+/// WRITE may have later packets already on the server, leaving a hole. Rewind
+/// the verified handle to this window's start, never to a path-reported size.
+async fn write_chunk(
+    file: &mut File,
+    chunk: &[u8],
+    offset: u64,
+    control: &SftpTransferControl,
+    resume: Option<&UploadRuntime>,
+) -> anyhow::Result<()> {
+    loop {
+        let result = async {
+            await_sftp_request(control, file.write_all(chunk)).await?;
+            await_sftp_request(control, file.drain_writes()).await
+        }
+        .await;
+        let Err(error) = result else {
+            return Ok(());
+        };
+        if is_sftp_transfer_cancelled(&error) {
+            return Err(error);
+        }
+        if !confirmed_failure(&error) {
+            return Err(error.context(UploadRetryUnsafe));
+        }
+        if !resume.is_some_and(UploadRuntime::take_retry) {
+            return Err(error);
+        }
+        settle_pending(file, control).await?;
+        file.seek(std::io::SeekFrom::Start(offset)).await?;
+    }
+}
+
+async fn settle_pending(file: &mut File, control: &SftpTransferControl) -> anyhow::Result<()> {
+    // One rejection consumes one outstanding ACK in the bounded write window.
+    for _ in 0..=64 {
+        match await_sftp_request(control, file.drain_writes()).await {
+            Ok(()) => return Ok(()),
+            Err(error) if confirmed_failure(&error) => continue,
+            Err(error) if is_sftp_transfer_cancelled(&error) => return Err(error),
+            Err(error) => return Err(error.context(UploadRetryUnsafe)),
+        }
+    }
+    Err(UploadRetryUnsafe.into())
 }
 
 async fn publish(

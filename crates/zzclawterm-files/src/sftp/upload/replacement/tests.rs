@@ -3,6 +3,57 @@ use crate::sftp::{SftpTransferControl, is_sftp_transfer_cancelled};
 use crate::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferOptions};
 
 #[test]
+fn resume_replays_the_failed_window_on_the_same_handle_and_obeys_the_retry_limit()
+-> anyhow::Result<()> {
+    for fail_publish in [false, true] {
+        let (service, files) = service_with_rename(
+            "UTF-8",
+            Default::default(),
+            Some([65536, 32768, 8192, 32]),
+            false,
+        );
+        let options = SftpTransferOptions::default()
+            .with_buffer_size_bytes(8192)
+            .with_resume_broken_transfer(true)
+            .with_max_retries(1);
+        let window = crate::sftp::sftp_upload_buffer_size(&options);
+        {
+            let mut peer = files.lock().unwrap();
+            peer.contents
+                .insert(b"/file".to_vec(), b"original".to_vec());
+            // The second window can have successful writes after this failure.
+            peer.fail_write_once_at = Some(window as u64 + 8192);
+            peer.fail_publish = fail_publish;
+        }
+        let directory = tempfile::tempdir()?;
+        let source = directory.path().join("source");
+        let payload = vec![0xab; 3 * window + 7];
+        std::fs::write(&source, &payload)?;
+        let result = service.upload_file_with_progress_and_control_options(
+            source,
+            "/file",
+            SftpTransferControl::new(),
+            options,
+            |_| {},
+        );
+        let peer = files.lock().unwrap();
+        assert_eq!(peer.open_flags.len(), 1);
+        assert_eq!(peer.open_handles, 0);
+        assert_eq!(peer.contents.len(), 1);
+        assert!(peer.fail_write_once_at.is_none());
+        assert!(peer.writes.iter().all(|size| *size <= 8192));
+        if fail_publish {
+            assert!(result.is_err());
+            assert_eq!(peer.contents[b"/file".as_slice()], b"original");
+        } else {
+            assert_eq!(result?.bytes, payload.len() as u64);
+            assert_eq!(peer.contents[b"/file".as_slice()], payload);
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn publish_prefers_posix_rename_and_rolls_back_a_failed_v3_publish() -> anyhow::Result<()> {
     for posix in [true, false] {
         for fail in [true, false] {
