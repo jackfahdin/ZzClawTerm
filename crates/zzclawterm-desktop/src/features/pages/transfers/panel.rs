@@ -2133,21 +2133,18 @@ mod tests {
         );
         let (app, vcx) = host_app(&mut cx, app);
         assert!(vcx.activate_accessibility());
-        for (selector, kind, hint) in [
+        for (selector, kind) in [
             (
                 "transfer-browser-upload-menu-files",
                 TransferPathPromptKind::UploadFile,
-                rust_i18n::t!("fileExplorer.uploadFilesHint"),
             ),
             (
                 "transfer-browser-upload-menu-folder",
                 TransferPathPromptKind::UploadDirectory,
-                rust_i18n::t!("fileExplorer.uploadFolderHint"),
             ),
             (
                 "transfer-browser-upload-menu-folder-contents",
                 TransferPathPromptKind::UploadDirectoryContents,
-                rust_i18n::t!("fileExplorer.uploadFolderContentsHint"),
             ),
         ] {
             vcx.update(|_, cx| {
@@ -2172,9 +2169,10 @@ mod tests {
                 let tree = window
                     .debug_a11y_tree_json()
                     .expect("accessible upload menu");
-                assert!(
-                    tree.contains(hint.as_ref()),
-                    "missing tooltip for {selector}"
+                assert_eq!(
+                    tree.contains(rust_i18n::t!("fileExplorer.uploadFolderContentsHint").as_ref()),
+                    matches!(kind, TransferPathPromptKind::UploadDirectoryContents),
+                    "unexpected scope hint for {selector}"
                 );
             });
             vcx.simulate_click(item.center(), Modifiers::none());

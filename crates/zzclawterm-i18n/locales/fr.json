@@ -2361,8 +2361,6 @@
     "uploadFolderContentsEmpty": "Le dossier sélectionné ne contient aucun élément à téléverser.",
     "uploadOnce": "Téléverser une fois",
     "uploadPrompt": "Fichier distant modifié. Téléverser les modifications ?",
-    "uploadFilesHint": "Envoie un ou plusieurs fichiers dans le dossier distant actuel.",
-    "uploadFolderHint": "Envoie le dossier sélectionné et son contenu.",
     "uploadFolderContentsHint": "Envoie tout le contenu du dossier sélectionné, y compris les sous-dossiers, mais pas le dossier lui-même.",
     "uploadSelectFiles": "Sélectionner les fichiers à envoyer",
     "uploadSelectDirectories": "Sélectionner les dossiers à envoyer",
