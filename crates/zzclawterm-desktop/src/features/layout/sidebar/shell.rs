@@ -1,5 +1,7 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use gpui_fps::fps_panel;
+use zzclawterm_ui::ZzClawScrollable;
+use zzclawterm_ui::typography::{UI_COMPACT_LINE, UI_COMPACT_REMS};
 
 use crate::features::ZzClawTermApp;
 use crate::features::pages::remote::{HostToolKind, RemoteMonitorKind};
@@ -97,6 +99,8 @@ impl ZzClawTermApp {
                 div()
                     .relative()
                     .size_full()
+                    .text_size(UI_COMPACT_REMS)
+                    .line_height(UI_COMPACT_LINE)
                     .child(fps_panel(window, cx).colors(
                         rgb(palette.text).into(),
                         rgb(palette.text_muted).into(),
@@ -104,6 +108,7 @@ impl ZzClawTermApp {
                         rgb(palette.warning).into(),
                         rgb(palette.danger).into(),
                     ))
+                    .overflow_y_scrollbar()
                     .into_any_element()
             }
             NavItem::GpuMonitor => self
