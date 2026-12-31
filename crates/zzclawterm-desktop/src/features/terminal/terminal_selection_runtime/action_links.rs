@@ -1,3 +1,5 @@
+mod addresses;
+
 use crate::features::shell::status::shell_status;
 use std::time::{Duration, Instant};
 
@@ -436,7 +438,7 @@ impl ZzClawTermApp {
         event: &ClickEvent,
         cx: &mut Context<Self>,
     ) -> bool {
-        let Some((item, actions)) = self.action_link_at_click(event, cx) else {
+        let Some((item, mut actions)) = self.action_link_at_click(event, cx) else {
             return false;
         };
         if actions.is_empty() {
@@ -451,6 +453,9 @@ impl ZzClawTermApp {
         if !self.action_link_source_is_active(&session_id) {
             return false;
         }
+        // Catalog lookups are needed only for the menu. Hover and Ctrl/Cmd
+        // clicks always use the platform's original command plan.
+        addresses::add_menu_actions(&item, self.connection_state.connections(), &mut actions);
         let menu_actions = actions
             .into_iter()
             .map(|action| ActionLinkMenuAction {
@@ -646,6 +651,16 @@ impl ZzClawTermApp {
                 }
             }
             ActionLinkTarget::OpenUrl(url) => self.open_external_url_for_ui(&url, cx),
+            ActionLinkTarget::OpenConnection {
+                kind,
+                host,
+                port,
+                saved_id,
+            } => {
+                self.open_address_connection(kind, &host, port, saved_id.as_deref(), window, cx);
+                // The new session or editor owns focus.
+                return;
+            }
             ActionLinkTarget::CopyText(text) => {
                 cx.write_to_clipboard(ClipboardItem::new_string(text));
                 self.shell

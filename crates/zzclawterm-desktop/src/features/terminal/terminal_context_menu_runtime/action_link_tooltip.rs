@@ -23,6 +23,15 @@ impl ActionLinkTooltipPresentation {
                 activation_key: "terminal.actionLinkOpen",
                 icon_path: "icons/settings/link.svg",
             },
+            ActionLinkTarget::OpenConnection { kind, saved_id, .. } => Self {
+                title_key: None,
+                activation_key: if saved_id.is_some() {
+                    "terminal.actionLinkOpen"
+                } else {
+                    "terminal.actionLinkCreate"
+                },
+                icon_path: crate::action_links::connection_action_icon(*kind),
+            },
             ActionLinkTarget::CopyText(_) => Self {
                 // The raw default copies the matched text verbatim and carries
                 // no format, so MAC-ness comes from the action id, not the format.

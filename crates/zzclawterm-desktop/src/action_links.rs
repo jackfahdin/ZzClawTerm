@@ -4,6 +4,14 @@ pub(crate) use zzclawterm_core::action_links::{
     match_at_offset,
 };
 
+use zzclawterm_connections_gpui::models::ConnectionKindTab;
+use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
+
+pub(crate) fn connection_action_icon(kind: ConnectionBatchKind) -> &'static str {
+    let tab = ConnectionKindTab::from_batch_kind(kind);
+    zzclawterm_ui::icons::resolve_connection_icon(None, tab.label()).path
+}
+
 /// Plan actions for a known execution platform and localize their labels.
 pub(crate) fn actions_for_match_on(
     item: &ActionLinkMatch,

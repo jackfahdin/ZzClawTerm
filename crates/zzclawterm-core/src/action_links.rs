@@ -2,8 +2,11 @@
 
 use crate::ActionLinksMatcherSettings;
 use crate::mac_address::{MacAddress, MacAddressCase, MacAddressFormat};
+use crate::models::connection_batch::ConnectionBatchKind;
 use regex::Regex;
 use std::sync::OnceLock;
+
+pub mod connection;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActionLinkKind {
@@ -67,6 +70,14 @@ pub enum ActionLinkTarget {
     OpenUrl(String),
     CopyText(String),
     PasteText(String),
+    /// Snapshot only the public endpoint and identity. The desktop must
+    /// revalidate the saved connection before starting a session.
+    OpenConnection {
+        kind: ConnectionBatchKind,
+        host: String,
+        port: u16,
+        saved_id: Option<String>,
+    },
 }
 
 impl ActionLinkTarget {
@@ -76,6 +87,7 @@ impl ActionLinkTarget {
             | Self::OpenUrl(text)
             | Self::CopyText(text)
             | Self::PasteText(text) => text,
+            Self::OpenConnection { host, .. } => host,
         }
     }
 }
