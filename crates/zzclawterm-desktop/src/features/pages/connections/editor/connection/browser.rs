@@ -12,16 +12,15 @@ use rust_i18n::t;
 use gpui::{
     Context, div,
     prelude::{InteractiveElement, ParentElement, Styled},
-    rgb,
 };
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 
 use super::super::super::list::{
-    ConnectionEditorRenderContext, connection_editor_select, editor_field, editor_switch_row,
-    required,
+    ConnectionEditorRenderContext, connection_editor_select, editor_field, required,
 };
-use super::{ConnectionEditorSectionContext, authentication};
+use super::{ConnectionEditorSectionContext, authentication, layout::editor_flag_row};
+use zzclawterm_connections_gpui::forms::{EditorCalloutTone, editor_callout, editor_section_group};
 
 pub(super) fn connection_editor_browser_section(
     section: ConnectionEditorSectionContext<'_>,
@@ -36,7 +35,7 @@ pub(super) fn connection_editor_browser_section(
         .debug_selector(|| "connection-editor-browser-section".to_string())
         .flex()
         .flex_col()
-        .gap_3()
+        .gap_4()
         .child(content)
 }
 
@@ -96,48 +95,37 @@ fn browser_basic(
         ));
     if embedded_unavailable {
         body = body.child(
-            div()
-                .debug_selector(|| "connection-editor-browser-embedded-unavailable".to_string())
-                .rounded_md()
-                .border_1()
-                .border_color(rgb(palette.warning))
-                .px_3()
-                .py_2()
-                .text_xs()
-                .text_color(rgb(palette.warning))
-                .child(t!("dialog.browserEmbeddedUnavailable")),
+            editor_callout(
+                palette,
+                EditorCalloutTone::Warning,
+                t!("dialog.browserEmbeddedUnavailable"),
+            )
+            .debug_selector(|| "connection-editor-browser-embedded-unavailable".to_owned()),
         );
-    }
-    if proxy_embedded_unavailable {
+    } else if proxy_embedded_unavailable {
         body = body.child(
-            div()
-                .debug_selector(|| {
-                    "connection-editor-browser-proxy-embedded-unavailable".to_string()
-                })
-                .rounded_md()
-                .border_1()
-                .border_color(rgb(palette.warning))
-                .px_3()
-                .py_2()
-                .text_xs()
-                .text_color(rgb(palette.warning))
-                .child(t!("dialog.browserProxyEmbeddedUnavailable")),
+            editor_callout(
+                palette,
+                EditorCalloutTone::Warning,
+                t!("dialog.browserProxyEmbeddedUnavailable"),
+            )
+            .debug_selector(|| "connection-editor-browser-proxy-embedded-unavailable".to_owned()),
         );
     }
-    // Appliance consoles ship a self-signed certificate, which WebView2 refuses
-    // with a blank page. The switch is the only way in, so it sits with the
-    // address rather than behind an advanced section.
-    body = body.child(editor_switch_row(
+    body = body.child(editor_section_group(
         palette,
-        "connection-editor-browser-allow-invalid-certificates",
-        t!("dialog.browserAllowInvalidCertificates"),
-        editor.browser_allow_invalid_certificates,
-        cx.listener(|this, _, _, cx| {
-            this.toggle_connection_editor_flag(
-                ConnectionEditorToggle::BrowserAllowInvalidCertificates,
-                cx,
-            );
-        }),
+        None,
+        None,
+        None,
+        editor_flag_row(
+            palette,
+            "connection-editor-browser-allow-invalid-certificates",
+            t!("dialog.browserAllowInvalidCertificates"),
+            None,
+            editor.browser_allow_invalid_certificates,
+            ConnectionEditorToggle::BrowserAllowInvalidCertificates,
+            cx,
+        ),
     ));
     // One account picker, at the top: the saved credential is what the page will
     // be signed in with, so it belongs with the identity rather than after the
@@ -162,31 +150,15 @@ fn browser_network(
     section: ConnectionEditorSectionContext<'_>,
     cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
-    let ConnectionEditorSectionContext {
-        palette, fields, ..
-    } = section;
-    div()
-        .flex()
-        .flex_col()
-        .gap_3()
-        .child(connection_editor_select(
-            ConnectionEditorRenderContext {
-                palette,
-                fields,
-                cx,
-            },
+    editor_section_group(
+        section.palette,
+        Some(t!("panel.network").into()),
+        None,
+        None,
+        section.routing_fields(
             "connection-editor-browser-proxy",
-            t!("dialog.proxySelect"),
-            ConnectionEditorSelect::Proxy,
-        ))
-        .child(connection_editor_select(
-            ConnectionEditorRenderContext {
-                palette,
-                fields,
-                cx,
-            },
             "connection-editor-browser-proxy-jump",
-            t!("dialog.proxyJump"),
-            ConnectionEditorSelect::ProxyJump,
-        ))
+            cx,
+        ),
+    )
 }
