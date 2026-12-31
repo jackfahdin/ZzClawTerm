@@ -4,8 +4,7 @@ use futures::StreamExt as _;
 use gpui::{Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
 use zzclawterm_core::TranslationSettings;
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::ZzClawDialogWindowExt as _;
-use zzclawterm_ui::ZzClawScrollable;
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawScrollable, ZzClawSelectableText};
 
 use crate::features::ZzClawTermApp;
 use crate::http::translation::translate_text;
@@ -226,8 +225,7 @@ impl ZzClawTermApp {
         let Some(dialog) = self.translation.dialog_snapshot() else {
             return div().into_any_element();
         };
-        let provider_label = dialog.provider_label.clone();
-        let source = dialog.source_text.clone();
+        let provider_label = dialog.provider_label;
         let pending = self.translation.is_pending();
         let status = self.translation.status().to_string();
         let source_label = t!("translation.sourceText");
@@ -242,10 +240,7 @@ impl ZzClawTermApp {
             .as_ref()
             .map(|item| item.detected_language.clone())
             .filter(|s| !s.trim().is_empty());
-        let translated = result
-            .as_ref()
-            .map(|item| item.translated.clone())
-            .unwrap_or_default();
+        let translated = result.map(|item| item.translated).unwrap_or_default();
         let can_copy = !translated.trim().is_empty();
         let error_detail = status
             .strip_prefix("translation failed:")
@@ -255,6 +250,13 @@ impl ZzClawTermApp {
             .as_ref()
             .map(|language| t!("translation.detectedLang", lang = language));
 
+        let selectable_text = |id: &'static str, text: String| {
+            div()
+                .min_w_0()
+                .w_full()
+                .debug_selector(move || id.to_string())
+                .child(ZzClawSelectableText::new(id, text))
+        };
         let source_box = div()
             .id(SharedString::from("translation-dialog-source"))
             .rounded_sm()
@@ -268,7 +270,10 @@ impl ZzClawTermApp {
             .line_height(gpui::rems(1.25))
             .whitespace_normal()
             .text_color(rgb(palette.text))
-            .child(source.clone());
+            .child(selectable_text(
+                "translation-dialog-source-text",
+                dialog.source_text,
+            ));
 
         let mut result_box = div()
             .id(SharedString::from("translation-dialog-result"))
@@ -297,7 +302,10 @@ impl ZzClawTermApp {
                     .child(format!("{error_label}: {detail}")),
             );
         } else if !translated.is_empty() {
-            result_box = result_box.child(translated.clone());
+            result_box = result_box.child(selectable_text(
+                "translation-dialog-result-text",
+                translated,
+            ));
         }
 
         div()

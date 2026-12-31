@@ -1,12 +1,16 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use gpui::{AppContext as _, Entity, TestAppContext};
-use zzclawterm_core::{AppRuntime, RuntimeMode, translation::TranslationSettings};
+use gpui::{
+    AppContext as _, EmptyView, Entity, IntoElement as _, MouseButton, TestAppContext,
+    VisualTestContext, point, px, size,
+};
+use zzclawterm_core::{AppRuntime, RuntimeMode, TranslateResult, translation::TranslationSettings};
 use zzclawterm_store::StoreDomain;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
+use crate::features::translation::state::TranslateJobResult;
 use crate::features::translation::state::settings::{TranslationProvider, TranslationTestStatus};
 use crate::models::{NavItem, SettingsTab, TranslateInputField};
 use crate::test_support::TestConfigDir;
@@ -56,6 +60,79 @@ fn stored_settings(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> Tran
             })
             .unwrap()
     })
+}
+
+#[test]
+fn translation_dialog_copies_selected_source_and_result_as_plain_text() {
+    let dir = TestConfigDir::new("zzclawterm-translation-selection");
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    cx.update(|cx| {
+        zzclawterm_ui::init_components(cx);
+        cx.set_reduce_motion(true);
+    });
+    let app = app(&mut cx, dir.path());
+    let (_, cx) = cx.add_window_view(|window, cx| {
+        let host = cx.new(|_| EmptyView);
+        zzclawterm_ui::zzclaw_root(host, window, cx)
+    });
+    cx.simulate_resize(size(px(720.), px(520.)));
+    draw_translation_dialog(cx);
+    let source = "Original <text> & more";
+    let translated = "Translated result";
+    cx.update(|window, cx| {
+        app.update(cx, |app, cx| {
+            assert!(
+                app.translation
+                    .open_dialog(source.into(), "google".into(), "Google".into())
+            );
+            assert!(app.translation.begin_run().is_some());
+            let result = TranslateResult {
+                original: source.into(),
+                translated: translated.into(),
+                detected_language: "en".into(),
+                provider: "google".into(),
+            };
+            assert!(
+                app.translation
+                    .apply_event(TranslateJobResult::new(Ok(result)))
+            );
+            app.open_content_dialog(
+                rust_i18n::t!("translation.title").into_owned(),
+                540.,
+                |app, _, cx| app.translation_dialog_content(cx).into_any_element(),
+                |_, _| {},
+                window,
+                cx,
+            );
+        });
+    });
+    draw_translation_dialog(cx);
+    for (selector, expected) in [
+        ("translation-dialog-source-text", source),
+        ("translation-dialog-result-text", translated),
+    ] {
+        let bounds = cx
+            .debug_bounds(selector)
+            .expect("selectable translation text");
+        let start = point(bounds.left() + px(1.), bounds.center().y);
+        let end = point(bounds.right() - px(1.), bounds.center().y);
+        cx.simulate_mouse_move(start, None, Default::default());
+        cx.simulate_mouse_down(start, MouseButton::Left, Default::default());
+        cx.simulate_mouse_move(end, Some(MouseButton::Left), Default::default());
+        cx.simulate_mouse_up(end, MouseButton::Left, Default::default());
+        draw_translation_dialog(cx);
+        cx.simulate_keystrokes("secondary-c");
+        cx.run_until_parked();
+        let copied = cx.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
+        assert_eq!(copied.as_deref(), Some(expected));
+    }
+}
+
+fn draw_translation_dialog(cx: &mut VisualTestContext) {
+    cx.run_until_parked();
+    cx.update(|window, cx| window.draw(cx).clear(cx));
+    cx.run_until_parked();
 }
 
 #[test]
