@@ -42,6 +42,8 @@ Creation, duplication, and import produce drafts until saved. Leaving an edited 
 
 JSON import and export remain compatible with Tauri single-theme files. Conflicting imported IDs receive a new ID. Exporting a valid draft does not save or apply it. Unknown fields and unsupported records are preserved. Concurrent edits produce a conflict while preserving the draft; export it, or discard and reload before retrying.
 
+Syncing [custom themes](./sync-and-backup.md) shares their definitions. Each device keeps its own choice of active interface and terminal themes.
+
 ## Minimum contrast
 
 **Settings → Appearance → Minimum contrast** automatically adjusts the terminal foreground color when it sits too close to the background, so a remote program's color choices stay readable under your current theme. Available steps:
@@ -69,17 +71,12 @@ This only affects the main window workspace. Settings and child windows stay sol
 
 ## Fonts and font size
 
-In **Settings → Appearance**, you can adjust:
+In **Settings → Appearance**, adjust two font lists independently:
 
-- **Font family** — primary font plus multi-level fallback fonts
-- **Terminal font size**
-- **UI font size**
+- **UI font family:** menus, panels and dialogs. The first choice is `Inter`. Increase UI font size to enlarge panel text.
+- **Terminal font family:** terminal character cells. The first choice is `JetBrains Mono`. Pick a monospaced font for alignment and adjust the terminal size separately.
 
-The default font family is `JetBrains Mono, Noto Sans SC Variable, Inter`: the terminal falls back to `JetBrains Mono` and the UI falls back to `Inter`.
-
-These are **font names, not font files shipped with the app**. ZzClawTerm resolves them from your system-installed fonts, so on a machine without `JetBrains Mono` the terminal falls back to the platform's default monospace font. If you want this exact stack, install the fonts yourself.
-
-The font picker lists system-installed fonts so you can build a fallback chain, and the terminal font dropdown only offers families that measure as monospace. System font discovery runs asynchronously, so you may briefly see `Loading system fonts...` when opening the picker; you can still type a font name in the meantime.
+Missing characters use fallback fonts in order. Names are resolved against locally installed fonts, so the result can differ between systems. Check the effective list on the Appearance page. If only certain characters or symbols look wrong, check whether a fallback font contains those glyphs.
 
 ## Cursor
 
@@ -92,15 +89,7 @@ If you switch between dark and light themes often, it is worth checking the term
 
 ## Language switching
 
-ZzClawTerm currently provides:
-
-- Simplified Chinese
-- English
-
-You can switch language in either of these places:
-
-- **Settings → General → Language**
-- **View → Language** in the top menu
+Choose Simplified Chinese, Traditional Chinese, English, Japanese, Korean, French, Brazilian Portuguese or Russian in **Settings → General → Language**. The manual is available in Simplified Chinese and English. The interface language, [translation target](./translation.md) and language used by a terminal program can differ.
 
 ## Panels and workspace appearance
 

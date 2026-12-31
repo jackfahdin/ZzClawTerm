@@ -1,50 +1,17 @@
-# Translation
+# Translate terminal text
 
-ZzClawTerm includes multi-provider text translation for logs, errors, and command descriptions in the terminal.
+The translation menu uses online translation services independently of the [AI assistant](./ai-assistant.md) and its model settings. The selected text is sent to the service you choose. Remove secrets and personal information from logs first.
 
-## How to use it
+## Translate for the first time
 
-1. Select text in the terminal
-2. Right-click to open the context menu
-3. Open the **Translate** submenu
-4. Choose one of the available providers
-5. Read the result in the popup dialog
+1. Choose a target language in **Settings → Translation**. Google and Microsoft need no API key. For DeepL, Baidu, Alibaba and Youdao, enter the required credentials for the service first.
+2. Select a short message in the terminal. Hold `Ctrl` (`Cmd` on macOS) and right-click to open the menu even if a regular right-click pastes.
+3. Choose **Translate** and a service. The dialog shows the source, translation and detected language when available. Use **Copy translation** for the entire result.
 
-The dialog shows:
+**In development:** You can also select and copy part of either the source or translated text.
 
-- The original text
-- The translated result
-- The detected source language, when provided
-- A one-click copy action for the translated text
+## Troubleshooting
 
-## Which providers appear
-
-### Available out of the box
-
-These providers do not require extra setup:
-
-- **Google**
-- **Microsoft**
-
-### Shown after credentials are configured
-
-These providers appear only after credentials are entered in **Settings → Translation**:
-
-- **DeepL**
-- **Baidu**
-- **Alibaba**
-- **Youdao**
-
-## Translation settings
-
-In **Settings → Translation**, you can configure:
-
-- **Target language**
-- **API credentials** for each provider
-
-## Good use cases
-
-- Quickly understanding English errors or third-party logs
-- Reading mixed-language output more efficiently
-- Comparing translated operational notes or config comments
-- Translating selected output before forwarding it to a teammate
+- **Missing service:** Check that all required credentials are filled in and the settings have been applied.
+- **Request failed:** Test the connection in translation settings. If just one service fails, check its availability, credentials, target languages and quota. If several fail, check the local network and proxy.
+- **Unexpected output:** Verify the target language. A single word or line of code can be hard to detect; try selecting the surrounding text too.

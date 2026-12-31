@@ -88,18 +88,13 @@ The **File Explorer** can follow the current SSH terminal working directory and 
 
 ### Right side
 
-The right side is mainly for live state and navigation:
+Open saved connections, active sessions, command history and AI Assistant here. Depending on the active terminal and host, you can inspect resources, GPUs, NPUs, processes, ports, services and containers. **Performance Monitor** measures the application itself. See [Host monitoring and application FPS](./remote-monitoring.md).
 
-- Saved connections
-- Active sessions
-- Command history
-- Resource Monitor, NVIDIA GPU Monitor, Ascend NPU Monitor, Process Manager, and Docker Manager (SSH sessions)
-
-The five monitoring panels only make sense for SSH sessions, and each is shown or hidden by its own toggle in **Settings → Terminal**; turning a toggle off also hides its activity-bar icon. Resource Monitor, Process Manager, and Docker Manager are on by default; the two accelerator panels are off. See [Remote Host Monitoring](./remote-monitoring.md).
+Search settings for **Menus and Toolbars**. For saved connections or the file browser, move actions between the header and the toolbar below it, then reorder each area separately.
 
 ## AI Assistant panel
 
-The **AI Assistant** is a persistent panel on the right rather than a separate popup, so it always has the active pane as context:
+Open [AI Assistant](./ai-assistant.md) on the right and check the selected session and attached context. You can:
 
 - Generate a terminal command from natural language
 - Explain recent terminal output or the current selection
@@ -138,11 +133,12 @@ Child-window position and size are not persisted yet, so each one re-centers whe
 
 ## Minimizing and closing windows
 
-Minimize a window to keep sessions, sync and backups running. Clicking × prompts for confirmation when required, saves the workspace and closes it. If other windows remain open, the closed workspace is removed from the restore list. Closing the last workspace window exits the app.
+- **Minimize** to keep the window, sessions and background jobs running.
+- **Hide or restore** workspaces from another application using **Settings → General → Quake Mode**. Linux requires X11. Hiding windows does not lock them.
+- **Lock** with `Ctrl+Shift+L` (`Cmd+Shift+L` on macOS). Set a [master password](./security.md) first to require authentication when unlocking.
+- **Close** a workspace to end its sessions. Closing the last workspace exits the app. Use **Quit ZzClawTerm** to save and close all workspaces together.
 
-Launching the app again activates an existing window. Choose **New Window** or use `--new-window` to create an independent workspace. **Quit ZzClawTerm** saves and closes all workspaces.
-
-The session-tab restoration setting only controls session tabs; independent workspace windows still restore from the saved list. Existing extra workspaces are not deleted automatically; close unwanted windows individually.
+Launching the program again normally activates an existing window. Use **New Window** or `--new-window` for a separate workspace. Search settings for **Startup** to start empty, restore previous sessions or open specific sessions. Restoring tabs reconnects sessions; it cannot revive terminated remote processes.
 
 ## Synchronized input groups
 

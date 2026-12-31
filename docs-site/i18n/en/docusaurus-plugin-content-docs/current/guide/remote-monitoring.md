@@ -1,13 +1,22 @@
-# Remote Host Monitoring
+# Host monitoring and application FPS
 
-ZzClawTerm provides five right-side monitoring panels for SSH sessions: **Resource Monitor**, **NVIDIA GPU Monitor**, **Ascend NPU Monitor**, **Process Manager**, and **Docker Manager**. They share some behavior:
+To compare computers, open **Monitoring** on the start page. To inspect one session, open the resource, process or container panel next to its terminal. For ZzClawTerm's own usage, choose **Performance Monitor** on the right.
 
-- They only make sense for an **SSH session**, and bind only to a genuinely active SSH session
-- Each is shown or hidden by its own toggle in **Settings → Terminal**; turning a toggle off also hides its activity-bar icon
-- GPU, NPU, process, and Docker panels accept **3 to 120 seconds**; the resource-monitor panel separately accepts **1 to 60 seconds**
-- A panel stops refreshing after several consecutive polling failures, to avoid repeatedly hitting an unsupported host
+## Create a dashboard
 
-Default toggle states are below. Note that Process Manager and Docker Manager are **on by default**:
+1. Create a dashboard, name it and select saved SSH hosts. To include the current local terminal, open one in this workspace first.
+2. Choose cards or a list and set the sampling interval (1–60 seconds). CPU, memory, disk and network are included. Enable GPU or NPU metrics where useful.
+3. Save the dashboard and start monitoring. Wait for the first sample. If one host shows an error, verify that connection, authentication and access to metrics separately. Stop monitoring when finished.
+
+## Performance Monitor
+
+- **MAX FPS** estimates the rate supported by rendering time and the display refresh interval. Right-click to switch to observed FPS. `MAX 60 FPS` does not mean the window redraws 60 times each second. It is separate from remote desktop and Android streaming rates.
+- **CPU** measures the application process. One fully used logical core counts as 100%, so the value can exceed 100%.
+- **MEM** covers this process only. Windows reports its private committed bytes. Task Manager can show different numbers if it uses whole-machine CPU percentages or private working sets. Separate helper processes are excluded here.
+
+## Panels for the current session
+
+Select an SSH session or a supported local terminal. Use **Settings → Terminal** to configure panel visibility and intervals. Available metrics depend on the host OS, installed tools and account permissions.
 
 | Panel | Setting | Default | Default interval |
 |-------|---------|---------|------------------|
@@ -15,16 +24,11 @@ Default toggle states are below. Note that Process Manager and Docker Manager ar
 | NVIDIA GPU Monitor | Show NVIDIA GPU Monitor | Off | 3 s |
 | Ascend NPU Monitor | Show Ascend NPU Monitor | Off | 3 s |
 | Process Manager | Show Process Manager | On | 5 s |
-| Docker Manager | Show Docker Manager | On | 10 s |
+| Containers | Show Containers | On | 10 s |
 
 ## Resource Monitor
 
-Remote resource monitoring is on by default. To see data, both of these must be true:
-
-1. The current tab is an **SSH session**
-2. **Show Remote Resource Stats** is enabled in **Settings → Terminal**
-
-When enabled, the **Resource Monitor** icon appears in the right activity bar and the panel polls the host on the configured interval. The default interval is **3 seconds**, and you can change it manually.
+Open **Resource Monitor** next to the terminal. Remote probes are unavailable in SSH compatibility mode. Standalone SFTP connections have no terminal monitoring.
 
 The panel displays:
 
@@ -73,17 +77,19 @@ Key capabilities:
 
 If the remote host does not support process queries, the panel shows a distinct message.
 
-## Docker Manager
+## Ports and services
 
-The **Docker Manager** panel manages Docker on the remote host. It is **on by default**; turn off **Show Docker Manager** in **Settings → Terminal** to hide it.
+In an SSH session or supported local terminal, use **Ports** to filter by port, process or PID. Open **Services** to inspect services on that host. Some details and management actions require elevated privileges. These panels do not currently support local Windows terminals. Supported SSH hosts remain available on Windows.
 
-Key capabilities:
+These panels inspect existing services. To start a temporary file share on this computer, use [Network Tools](./network-tools.md).
 
-- Overview: running / stopped container counts and image count, with the Docker engine version in the header
-- Global search plus tabs for containers, images, volumes, networks, and Compose (when available); extra tabs collapse into a **More** dropdown
-- **Containers**: a state-sorted virtualized list; a row menu views logs (runs `docker logs -f` in the terminal), enters the container (opens a shell), starts / stops / restarts / kills (confirm) / removes (confirm); clicking a row opens a live-refreshing details dialog
-- **Images / Volumes / Networks**: fetched on demand, each row supports removal (confirm)
-- **Compose**: lists projects; expand to lazily load services; supports project-level up / restart / down and service-level logs / enter / up / stop / restart
-- The **More** menu offers `docker system prune` (destructive, confirmed)
+## Containers
 
-Logs and enter-container actions run in the real terminal session; remove, kill, Compose down, prune, and other destructive operations route through a confirmation dialog showing the exact command.
+The **Containers** panel supports Docker and Podman on Linux and macOS local terminals and supported SSH hosts. Choose Auto, Docker or Podman. Auto first tries Docker without elevation, then the current user's Podman. A refresh failure does not silently switch engines. The selection lasts for this host session.
+
+- Check the host, engine, execution identity and version before acting. Use search and the tabs for containers, images, volumes and networks.
+- Open a container to inspect its live details. Row actions include logs, shell access, start, stop, restart, kill and remove. Logs and shell access run in the actual terminal.
+- With Docker Compose, expand a project to view services and access project or service actions. Podman Compose and pod management are not supported.
+- Review the command in the confirmation dialog for destructive actions such as removal, killing a container, Compose down and system prune.
+
+Unavailable metrics are marked accordingly. Switching engine or identity discards the previous environment's data, pending confirmations and late results.
