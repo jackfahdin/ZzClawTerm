@@ -7,7 +7,7 @@ ZzClawTerm provides a workspace with multiple sessions and independent tab group
 A typical workspace is made up of these areas:
 
 - **Center area** — tabs and terminal panes
-- **Left activity bar / panels** — file explorer, network, Security/Auth, Cloud Sync
+- **Left activity bar / panels** — file explorer, network, Security, Cloud Sync
 - **Right activity bar / panels** — saved connections, active sessions, command history, resource monitor
 - **Bottom helper area** — quick commands, serial send, recording, lock actions
 
@@ -79,7 +79,7 @@ The left side is mainly for capability entry points:
 
 - File explorer
 - Network
-- Security/Auth
+- Security
 - Cloud Sync
 
 The **Cloud Sync** panel is a runtime entry point for cross-device config sync. It surfaces current status, recent sync activity, and direct conflict-handling actions when a conflict is detected.

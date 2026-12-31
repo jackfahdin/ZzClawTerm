@@ -21,7 +21,7 @@ When creating or editing an OTP entry, you can configure:
 
 ## Where to manage OTP
 
-Open the **OTP** tab inside the **Security/Auth** panel.
+Open the **OTP** tab inside the **Security** panel.
 
 There you can:
 
@@ -83,16 +83,10 @@ Good fits include:
 
 It is best enabled only on connections whose authentication prompts you understand well, so you avoid filling the wrong value into an unexpected interactive prompt.
 
-## OTP with passwords and keys
+## Login and moving devices
 
-OTP does not replace passwords or private keys. It is used alongside them:
+When the SSH server asks for a second factor, use it alongside the required password or private key. If a program asks for a code after the remote shell is ready, see [post-login commands and interaction rules](./ssh-connection.md#post-login-commands-and-interaction-rules).
 
-- **Password + OTP**
-- **Private key + OTP**
-
-A clean workflow is:
-
-1. Organize passwords, keys, and OTP entries in **Security/Auth**
-2. Bind them to specific SSH connections afterward
-
-Connection records stay cleaner, and credentials can be replaced in one place later.
+- **TOTP** depends on time. If a code fails, check the computer clock, period and number of digits.
+- **HOTP** relies on a counter. Avoid advancing the same account on two devices alternately.
+- [Cloud sync](./sync-and-backup.md) includes TOTP only when selected and excludes HOTP. A full `.zz` backup can include OTP. When restoring an older HOTP entry, make sure its counter still agrees with the service.

@@ -1,74 +1,62 @@
-# Cloud Sync
+# Cloud sync and backups
 
-## Sync scope and existing field-merge configurations
+Choose the task before transferring data to another computer.
 
-The basic sync scope includes connections and groups, connection icons, proxies and groups, tunnels and groups, quick commands and categories, notes and folders, and custom themes. Passwords, private keys, OTP, AI configuration and keys, shortcuts, host trust and appearance preferences stay on each device by default. Set up any authentication data that did not sync on the new device.
+| Goal | Where to start | Effect on existing data |
+| --- | --- | --- |
+| Keep selected settings in sync | Settings → Cloud Sync | Each device chooses which categories participate. |
+| Save the full configuration | File → Export | Creates an encrypted `.zz` file including sensitive settings, independently of cloud categories. |
+| Restore a complete configuration | File → Import → Restore ZzClawTerm backup | **Replaces this computer's configuration.** Back up first. |
+| Add connections from another client | [Import wizard](./ssh-connection.md#import-sessions-from-other-clients) | Review records, credential associations and duplicates before saving. |
+| Change the local data drive | Data directory in installed builds | Migrates the database, plugins and managed recordings. Takes effect after restart. |
 
-The settings page no longer shows the version introduction or mode selector. Snapshot mode remains the default. Existing field-merge configurations retain their mode and support Local Directory, WebDAV, S3, Google Drive, OneDrive and Aliyun Drive. Click Push Now or Pull Now to prepare a preview, review and resolve conflicts in Conflict Handling, then click Confirm, apply and publish to synchronize. Independent fields merge automatically; conflicting fields and concurrent deletion/editing retain candidates for local resolution. Missing local credentials or changes redirecting an existing secret defer the affected fields.
+## Set up cloud sync
 
-New field publications use schema 5 under `sync/v5/`. New sync snapshots use Sync schema 4; full `.zz` backups retain schema 3 and their complete data contract. All participating devices must upgrade. The first field confirmation creates and verifies an encrypted `cloud-sync-v3-safety-<id>.zz` backup. Old cloud publications and local replicas remain migration inputs; old scope settings remain readable but do not control sync. Only core values enter new publications, while causal references, core conflicts and deletions remain intact. Old pending payloads are retained and never retried in the new space. Later legacy writes require a manual import preview.
+1. On the computer with the data to keep, first export a `.zz` backup. Set a master password in **Settings → Security** and apply the change.
+2. Open **Settings → Cloud Sync**. Choose storage, configure the account, location and remote namespace, and give this computer a recognizable name.
+3. Review the sync categories, enable sync, save and test the connection. A successful test only verifies access to storage.
+4. Choose **Push Now** for a new, empty remote space. If data is already present, review the differences first. If a preview appears, check additions, changes, deletions and deferred items before confirming, applying and publishing.
+5. Check the result in the Cloud Sync panel before enabling startup checks, automatic pulls or automatic pushes.
 
-Apply and publication retain the existing workflow: business changes commit atomically, then immutable ciphertext is published and read back. Failure retains a pending publication for exact-byte retry. Password changes publish and verify a new `rotation-<id>` subspace before switching the local password and namespace. Other devices must use the new password and namespace. `.zz` backup/restore continues to include credentials, secrets and settings independently of cloud sync.
+### What gets synced
 
-The sections below describe snapshot mode and provider setup.
+| Initial selection | Categories |
+| --- | --- |
+| Enabled (7) | Connections and groups, proxies and groups, tunnels and groups, commands and categories, notes and folders, custom themes, monitoring dashboards |
+| Optional (6) | Saved accounts and connection passwords, managed SSH private keys, TOTP accounts (excluding HOTP), AI configuration, AI API keys and authentication headers, platform-specific shortcuts |
 
-ZzClawTerm's **Cloud Sync** synchronizes encrypted application configuration across devices.
+- Selecting connections does not select passwords or keys. AI configuration does not automatically include API keys. Another device may require credential associations or local file paths to be set again.
+- Turning off a category takes effect after saving. **It does not erase existing local or cloud data.** Custom theme definitions can sync; the active theme, global window shortcut and host trust records remain device-specific.
+- Anything you type in commands or notes is part of that category. Use the [security panel](./security.md) to manage credentials.
 
-Remote storage uses immutable snapshots and independent device commits:
+## Connect a second computer
 
-- `sync/snapshots/<revision>.redb.enc` stores encrypted snapshots used by the current protocol
-- `sync/heads/` stores device commits and temporary upload markers, preserving concurrent branches
-- `sync/latest.redb` is a compatibility pointer with revision, device, timestamp, and hash metadata
-- `sync/current.redb.enc` is a best-effort compatibility/recovery copy, not the sole authority
+Back up the second computer's existing configuration. Use the master password for the same cloud data. Specify the same storage location, directory or Gist ID and namespace, but a different device name. Review shared categories and save.
 
-Simultaneous device uploads preserve both commits. A subsequent check detects concurrent branches and asks you to choose local or cloud explicitly. Providers with delayed visibility may reveal the conflict on a later check. Causal records, rather than device wall clocks, determine which changes supersede others.
+**Start with Pull Now and inspect the preview.** If storage appears empty, check the directory or Gist ID. Avoid overwriting existing data from a blank device. Once complete, check several connections, groups, commands, credentials and dashboards before enabling automatic sync.
 
-Local `.zz` export / import remains the backup and migration path. Maintenance retains referenced device snapshots, unresolved branches, and staged uploads while collecting eligible older snapshots. It does not delete existing `backups/` objects. Retained sync snapshots do not replace independent backups.
+## Resolve conflicts
 
-ZzClawTerm currently supports these remote storage provider types:
+Pause edits on other devices and keep a backup from each before resolving conflicts.
 
-- **WebDAV**
-- **S3-compatible** storage
-- **Gitee Snippet**
-- **GitHub Gist**
-- **Google Drive**
-- **OneDrive**
-- **AliyunDrive**
+- **Local and cloud versions:** Compare device names, timestamps and change counts. Downloading the remote version replaces local changes within the sync scope. Uploading the local version supersedes the remote versions shown in the preview. If multiple branches exist, select a readable version to keep.
+- **Category or field preview:** Check the origin of competing values and choose which to apply. Missing credentials or changed targets may defer some entries, leaving their local values intact. A successful publication does not guarantee every field was applied.
+- **Stale preview or failed publication:** Preview again and check for other edits. If changes were applied locally but publication is pending, retry as instructed. Do not delete cloud objects by hand.
 
-## Prerequisite: set a master password first
+## Export and restore
 
-Before using **Settings → Cloud Sync**, you must first set a **Master Password** in **Settings → Security**.
+1. Choose **File → Export**, set a **backup file password** and save the `.zz` file. The file password is separate from the master password used for cloud sync. Keep the password and file in separate safe places.
+2. Back up the destination first. Finish transfers, disconnect active or starting connections in all windows, and apply or discard unsaved settings.
+3. Choose **File → Import → Restore ZzClawTerm backup**. Review the replacement prompt, pick the file and enter its export password. Restart as prompted, then verify saved connections, accounts and notes.
+4. The full backup contains application settings and sensitive configuration. Keep separate copies of external key files, recordings and other files. Install platform-specific components again if needed.
 
-New encrypted snapshots use Argon2id with a random salt and AES-256-GCM. The version header, KDF parameters, salt, and nonce are authenticated along with the payload.
+**Import individual records (in development):** Select connections, accounts and keys from a `.zz` file in the import wizard. Review duplicates and missing associations before saving. Avoid full restore if you only want to add a few records.
 
-Existing ZzClawTerm and Dragonfly ciphertext remains readable. The next actual upload or explicit overwrite writes the new envelope; an unchanged-content check does not rewrite old ciphertext. Upgrade every participating device before publishing new-format snapshots: older clients cannot decrypt them or participate in the new concurrency protocol. Keep a local `.zz` backup before upgrading.
+## Change the data directory
 
-An old sync baseline cannot prove that all entities are unchanged. The first check after upgrade can therefore require explicit conflict resolution, protecting VNC trust records and extension data omitted by the historical change hash.
+Installed builds default to `~/.zzclawterm/`. The Linux compatibility DEB uses `~/.zzclawterm-compat/`. Use the data directory setting to migrate or select an existing directory, then restart as prompted. Logs and bootstrap settings remain local to the original installation. Reconnect an offline disk and retry from recovery.
 
-## Where to access it
-
-This feature has two main entry points.
-
-### 1. Settings → Cloud Sync
-
-Use the settings page to:
-
-- choose a provider
-- configure the remote namespace and provider root
-- define automatic sync behavior
-- run test connection, push now, and pull now
-- resolve conflicts when they happen
-
-### 2. The Cloud Sync panel in the workspace
-
-The workspace **Cloud Sync** panel shows:
-
-- current status
-- recent sync activity
-- last check and sync times
-- conflict state and quick resolution actions
-
-Use the settings page to configure the feature, and the workspace panel to watch its live state.
+Portable builds use `data/` beside the program and do not offer directory switching. Quit before preserving the entire folder. See [Upgrade and recovery](../getting-started/upgrade.md).
 
 ## Provider configuration
 
@@ -190,170 +178,13 @@ You can control:
 
 That makes the behavior closer to "push shortly after save" than to real-time bidirectional sync.
 
-## Manual actions
+## Troubleshooting
 
-### Test Connection
+- **Unavailable controls:** Check the master password, save any settings drafts, select at least one category and verify the endpoint and account authorization.
+- **Connected but no data:** Compare the namespace, storage root and account. Check recent Cloud Sync activity. Testing access does not pull your data.
+- **Changing the master password:** Save cloud account changes separately first. If the app creates and verifies a new sync space, check the new namespace and password on other devices. Existing offline backups still need their original file passwords.
+- **Network usage:** Startup checks, periodic checks, upload verification, recovery and conflict handling all access storage. Unchanged data may be cached. Actual traffic depends on the provider and cache state.
 
-Validate the provider configuration and confirm the remote layout is reachable.
+### Older configurations and sync history
 
-### Push Now
-
-Upload the current device's portable configuration snapshot to the cloud.
-
-Useful when:
-
-- you just finished a meaningful batch of settings changes
-- you want explicit control over when cloud state is updated
-
-### Pull Now
-
-Fetch the current latest sync snapshot from the cloud and apply it locally.
-
-Useful when:
-
-- another device has already pushed an update
-- the current device needs to align with the latest remote state on demand
-
-## How conflicts happen
-
-A conflict occurs when both local state and remote state changed since the last sync baseline.
-
-A typical example looks like this:
-
-- Device A changed settings but has not pulled Device B's update
-- Device B already pushed a newer sync snapshot to the cloud
-- Device A then tries to push or performs a startup check and discovers both sides changed
-
-When this happens, ZzClawTerm can show conflict details such as:
-
-- local snapshot hash
-- remote revision
-- remote device information
-- current remote snapshot time and hash
-- a human-readable conflict message
-
-## How conflict resolution works
-
-The current implementation offers two resolution actions.
-
-### Download Remote Version
-
-The branch list shows every concurrent revision, device name (short UUID for old snapshots), time, readability and difference counts. One readable branch is selected automatically; multiple readable branches require an explicit choice. Summaries show record counts, custom theme changes without credentials, OTP values, notes or command text.
-
-Pull the selected immutable revision and apply it to the current device.
-
-Use this when:
-
-- the cloud copy is the version you want to keep
-- the current device's local changes should be discarded
-
-### Upload Local Version
-
-Force the current device's local snapshot to become the new remote state.
-
-Use this when:
-
-- the current device has the correct latest version
-- you want other devices to follow this state later
-
-In snapshot mode, conflicts are resolved by choosing the local or remote snapshot.
-
-Device commits and causal records preserve concurrent branches. Explicitly choosing local or cloud publishes a new commit resolving the observed branches; cloud uses the immutable revision explicitly selected in the preview. Later concurrent edits can produce another conflict. Do not manually clear `sync/snapshots/`: it is the current data path.
-
-## What gets synced?
-
-Both modes sync connections and groups, connection icons, proxies and groups, tunnels and groups, quick commands and categories, notes and folders, and custom themes.
-
-Passwords, private keys, OTP, AI configuration and keys, trusted hosts, appearance preferences, history, device paths and window state remain local by default. Enable **Keybindings (separate for each platform)** to sync custom and disabled shortcuts between devices on the same platform. Selecting a theme remains local even though custom theme definitions sync. Use a full encrypted `.zz` backup to migrate secrets and application settings.
-
-## Recommended first-time setup order
-
-If you are enabling this for the first time, this order works well:
-
-1. Set a master password in **Settings → Security**
-2. Open **Settings → Cloud Sync**
-3. Choose the provider, then fill in endpoint / bucket / root / credentials
-4. Set the device name and remote namespace
-5. Run **Test Connection** first
-6. Then decide whether to enable:
-   - check on startup
-   - auto-pull remote changes
-   - auto-push
-7. Finally run **Push Now** once to verify the full path works
-
-## Troubleshooting hints
-
-If buttons are disabled or actions are blocked, check these first:
-
-- whether a master password has been configured
-- whether current settings have been saved or applied
-- whether provider-required fields are complete
-- whether the remote namespace, provider root, and endpoint values are correct
-
-If your main question is "what happened recently?", start with the workspace **Cloud Sync** panel. If your main goal is changing config, go back to the settings page.
-
-:::tip Practical advice
-- When connecting a new provider for the first time, run **Test Connection** before enabling automatic strategies.
-- Before making large changes to connections, OTP, or quick commands, use local `.zz` export if you need a rollback point.
-- If you switch between devices often, keep a clear device-name convention and a predictable remote-namespace strategy.
-:::
-
-
-## Credentials, devices and activity history
-
-Google Drive, OneDrive and Aliyun Drive encrypt and save refreshed access tokens
-and any returned refresh token before the next authenticated request. An absent
-refresh token retains the previous one. Save failure stops the operation; later
-sync failure or cancellation does not undo saved credentials. Unedited draft
-tokens follow rotation while explicit credential edits retain save-conflict checks.
-
-Device names are inside encrypted snapshots; UUIDs remain the identity. A rename
-appears on the next actual publication and does not cause a name-only upload.
-
-Resolution confirms the displayed observed branches and selected revision.
-Changed local content, changed branch sets and missing/unreadable selected
-snapshots refresh the preview for another confirmation. A concurrent publication
-arriving afterwards remains preserved and can cause a later conflict.
-
-Automatic uploads, downloads, conflicts, failures and successful recovery are
-recorded once per process across windows. Disabled, busy, debounce and unchanged
-checks do not add entries. Identical classification/trigger/revision failures are
-deduplicated for 15 minutes. HTTP diagnostics contain controlled classifications,
-provider, operation and status, without URLs, signed addresses or response bodies.
-History write failures do not change an already successful sync outcome.
-
-
-## Background checks and traffic
-
-Automatic checks inspect the pointer and every device head. An authenticated,
-unchanged snapshot is fully downloaded and validated at most once per 24-hour
-receipt lifetime; lightweight checks do not extend that lifetime. When S3
-supports ETags, unchanged pointers return 304 and fresh listing validators allow
-head metadata reuse. Services without conditional support fall back to GET.
-
-Windows share memory-only caches within one process. Restarting, changing remote
-configuration/accounts/credentials/master passwords, eviction and changed
-branches may require full reads. Actual push, pull, recovery and conflict
-confirmation still validate snapshots. Daily cleanup, upload readback and the
-compatibility snapshot also consume traffic.
-
-Local notifications with unchanged synchronized content can skip networking.
-Continuous editing does not delay periodic remote checks, while upload debounce
-still applies. Successful manual or automatic inspections postpone the next
-periodic check and suppress duplicate focus checks for 120 seconds. Connection
-tests do not count as inspections. Disabling startup checks does not disable the
-15-minute periodic checks.
-
-Other providers still transfer their pointer and directory API responses.
-Gist/Snippet container responses may also include file contents. The daily limit
-applies to explicit snapshot reads and validation; it does not guarantee that
-every provider sends only metadata during a lightweight check.
-
-Controlled logs summarize request counts, upload/download body bytes, 304s,
-cache hits and full validations. All providers count at the HTTP boundary,
-including authentication retries and consumed error bodies. Upload bytes measure
-the buffered body submitted for each attempt; downloads include partial reads
-before failure. These exclude headers and TLS and are not billing figures.
-Summaries contain no addresses, object
-paths, ETags, credentials or synchronized content. Actual traffic depends on
-uptime, device count, snapshot size, edits, retries and storage capabilities.
+Earlier snapshot and field-merge configurations can present different previews. Snapshot sync keeps per-device commits, so simultaneous pushes may only show conflicts on a later check. Field merging keeps competing values for the same field. Initial migration may create and check an encrypted safety backup. Use compatible versions on all devices and retain your earlier backups and remote objects.

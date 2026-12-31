@@ -43,7 +43,7 @@ You can select saved passwords or saved keys instead of re-entering them every t
 
 Password authentication covers temporary test hosts, environments that have not issued private keys yet, and accounts combined with OTP. Private key authentication covers daily operations work, reusing one identity across many hosts, and workflows involving jump hosts or automation.
 
-Both passwords and keys are managed centrally in **Security/Auth**.
+Both passwords and keys are managed centrally in **Security**.
 
 #### SSH Agent authentication
 

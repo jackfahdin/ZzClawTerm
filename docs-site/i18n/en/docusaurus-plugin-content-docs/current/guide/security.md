@@ -1,96 +1,24 @@
-# Security
+# Security and authentication
 
-ZzClawTerm's security features mainly focus on three areas:
+Use **Security** in the sidebar for identities and trusted hosts. Use **Settings → Security** for the master password, locking and host key policy.
 
-1. Safely storing local credentials and authentication materials
-2. Managing host verification and second-factor flows during SSH login
-3. Providing master-password and screen-lock protection in the desktop workspace
+## Choose the right identity
 
-## How sensitive local data is stored
+| Tab | Purpose |
+| --- | --- |
+| Keys | Manage SSH identities. Add a local key, paste one or generate a pair. For external files, check paths and permissions after moving to another machine. |
+| Accounts | Share a username and password between connections. Updating an account affects all connections that reference it. |
+| Credentials | Offer fill suggestions for matching terminal prompts. Verify the host, prompt and matching scope before choosing a suggestion. |
+| OTP | Manage [TOTP and HOTP](./otp-and-auth.md) and bind entries to connections. |
+| Known hosts | Inspect remembered SSH host identities. Verify the new fingerprint if the identity changes. |
 
-ZzClawTerm stores connection-related configuration locally, but sensitive values are encrypted before being written to disk. Typical sensitive data includes:
+See [SSH identities](./ssh-connection.md) to choose between asking at connection time, storing a password in one connection and referencing an account. Terminal fill suggestions are separate from SSH authentication. Use post-login interaction rules for program prompts after login.
 
-- Saved passwords
-- SSH private keys and key passphrases
-- OTP secrets
-- The persisted representation of the master password
-- Proxy or other authentication materials that need protection
+## Master password, cloud sync and offline backups
 
-## The Security/Auth panel
-
-The **Security/Auth** panel in the left activity bar centralizes authentication-related records into three groups:
-
-- **Keys**
-- **Passwords**
-- **OTP**
-
-This means you do not need to re-enter every secret in every connection. You save reusable entries first, then reference them from the connection form.
-
-### SSH key management
-
-Good for storing:
-
-- Common login keys
-- Keys protected by passphrases
-- Multiple identities separated by environment
-
-When you switch an SSH connection to **Private Key** authentication, you can pick from these saved keys directly.
-
-### Password management
-
-Good for storing:
-
-- SSH passwords
-- Proxy passwords
-- Other credentials you need to reuse
-
-In the SSH connection form, password authentication can reference these saved password entries directly.
-
-### Credential auto-fill
-
-Credential management is separate from SSH password authentication and can respond to password prompts in an interactive terminal.
-
-1. Create an entry with a name, prompt-matching regular expression, value to send, and enabled/disabled state.
-2. When terminal output matches the prompt expression, ZzClawTerm shows an autofill prompt.
-3. You can approve the fill or ignore it.
-
-Values remain encrypted locally. Viewing saved passwords requires unlocking sensitive data.
-
-### OTP management
-
-OTP management supports:
-
-- **TOTP**
-- **HOTP**
-- Import from QR code images
-- Viewing and generating current codes
-- Binding OTP entries to SSH connections
-
-For details, see [OTP & Authentication](./otp-and-auth.md).
-
-## Master password
-
-You can configure it in **Settings → Security**. After it is set:
-
-- The app uses it for unlock verification
-- Sensitive local configuration protection is built around it
-- The lock screen requires it before unlocking
-- **Cloud Sync** actions become eligible to be enabled and used
-
-If you have not set a master password, the lock screen is only a visual lock layer, not full password-based protection.
-
-## Cloud Sync security model
-
-Set a master password before enabling **Settings → Cloud Sync**.
-
-Data protection for sync and backups:
-- Cloud-provider credentials are treated as protected local secrets
-- ZzClawTerm uploads **encrypted portable snapshots**
-- In snapshot mode, pulling overwrites local data within the sync scope; credentials and device appearance preferences stay local
-
-Cloud Sync synchronizes portable configuration across devices. Devices with field merging enabled can resolve conflicts by field. Use local `.zz` exports for full backups and migration.
-
-For the complete setup and workflow details, see [Cloud Sync](./sync-and-backup.md).
+- **Master password:** Set it in **Settings → Security** to require verification when unlocking. It is also required to enable cloud sync.
+- **Cloud sync:** Data is encrypted before transfer. Passwords, managed private keys, TOTP and AI credentials are optional. Selecting them includes that sensitive data. Disabling a category does not remove previously synced data.
+- **Backup file password:** Enter it separately under **File → Export**. To restore a `.zz` file, enter the password used when it was exported. Full backups can contain credentials, OTP and settings. See [Cloud sync and backups](./sync-and-backup.md).
 
 ## Screen lock and app lock
 
@@ -124,15 +52,11 @@ When SSH first connects to an unknown host, ZzClawTerm supports three policies:
 | Accept | Automatically accept new host keys |
 | Strict | Reject all unknown host keys |
 
-Known host records are stored in the local redb `known_hosts` document. Legacy `known_hosts` content from the old redb text-document path can be imported through the compatibility reader.
+On first connection, compare the fingerprint with a trusted record or ask the administrator. If a known key changes, check for a reinstall or rotation first. Update only the verified entry; there is no need to clear other hosts.
 
-If host identity validation matters in your environment, prefer **Prompt** or **Strict** over unconditional acceptance.
+## Recordings and diagnostics
 
-## Local persistence model
-
-In installed mode, the main local data file is normally `~/.zzclawterm/zzclawterm.redb`. Portable mode stores configuration under the adjacent `data/config/` directory. Legacy Dragonfly data is handled through compatibility fallbacks for old encryption prefixes and storage documents.
-
-The **Export Configuration** action creates an encrypted `.zz` backup for migration or offline storage. The **Export Diagnostics** action is intended for troubleshooting and packages recent logs and runtime summaries; review diagnostic contents before sharing them.
+**Record user input** is off by default. Enabling it may capture passwords or one-time codes. Even output alone can contain sensitive information. Review [recordings](./terminal.md) and the logs and runtime summaries from **Export Diagnostics** before sharing. A diagnostics bundle cannot restore configuration.
 
 ## Practical security advice
 
