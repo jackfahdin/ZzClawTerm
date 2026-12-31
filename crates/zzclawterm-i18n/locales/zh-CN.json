@@ -4265,7 +4265,7 @@
     "importWizardResultIgnored": "已忽略",
     "importWizardResultFailed": "失败",
     "importWizardResultSummary": "已写入 %{written}，已忽略 %{ignored}，失败 %{failed}",
-    "importWizardBackupHint": "选择 .zz 文件并输入备份密码，即可按记录导入连接、账号和密钥。要恢复整份备份，请前往“设置 › 数据”。",
+    "importWizardBackupHint": "选择 .zz 文件并输入备份密码，即可按记录导入连接、账号和密钥。",
     "importWizardBackupPassword": "备份密码",
     "importWizardBackupRejected": "备份密码错误或文件已损坏。",
     "importWizardBackupMissingReference": "备份中缺少关联的凭据、代理或连接，未导入任何记录。",

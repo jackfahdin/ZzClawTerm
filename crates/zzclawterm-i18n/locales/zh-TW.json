@@ -4265,7 +4265,7 @@
     "importWizardResultIgnored": "已忽略",
     "importWizardResultFailed": "失敗",
     "importWizardResultSummary": "已寫入 %{written}，已忽略 %{ignored}，失敗 %{failed}",
-    "importWizardBackupHint": "選擇 .zz 檔案並輸入備份密碼，即可逐筆匯入連線、帳號和金鑰。若要還原整份備份，請前往「設定 › 資料」。",
+    "importWizardBackupHint": "選擇 .zz 檔案並輸入備份密碼，即可逐筆匯入連線、帳號和金鑰。",
     "importWizardBackupPassword": "備份密碼",
     "importWizardBackupRejected": "備份密碼錯誤或檔案已損毀。",
     "importWizardBackupMissingReference": "備份中缺少關聯的認證資料、代理伺服器或連線，未匯入任何記錄。",

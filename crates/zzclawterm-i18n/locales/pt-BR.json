@@ -4265,7 +4265,7 @@
     "importWizardResultIgnored": "Descartado",
     "importWizardResultFailed": "Falhou",
     "importWizardResultSummary": "%{written} gravados, %{ignored} descartados, %{failed} falharam",
-    "importWizardBackupHint": "Escolha um arquivo .zz e digite a senha do backup para selecionar conexões, contas e chaves. Para restaurar tudo, acesse Configurações › Dados.",
+    "importWizardBackupHint": "Escolha um arquivo .zz e digite a senha do backup para selecionar conexões, contas e chaves.",
     "importWizardBackupPassword": "Senha do backup",
     "importWizardBackupRejected": "A senha do backup está incorreta ou o arquivo está danificado.",
     "importWizardBackupMissingReference": "Falta uma credencial, um proxy ou uma conexão referenciada no backup. Nenhum registro foi importado.",

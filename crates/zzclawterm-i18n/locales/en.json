@@ -4265,7 +4265,7 @@
     "importWizardResultIgnored": "Ignored",
     "importWizardResultFailed": "Failed",
     "importWizardResultSummary": "%{written} written, %{ignored} ignored, %{failed} failed",
-    "importWizardBackupHint": "Choose a .zz file and enter its backup password to review connections, accounts and keys. To restore the entire profile, go to Settings › Data.",
+    "importWizardBackupHint": "Choose a .zz file and enter its backup password to review connections, accounts and keys.",
     "importWizardBackupPassword": "Backup password",
     "importWizardBackupRejected": "The backup password is incorrect or the file is damaged.",
     "importWizardBackupMissingReference": "The backup is missing a referenced credential, proxy or connection. No records were imported.",

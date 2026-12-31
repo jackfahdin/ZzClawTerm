@@ -624,6 +624,26 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
+    // Whole-profile replacement has its own file picker, password and
+    // confirmation. Never carry a selective import's draft or password over.
+    fn import_wizard_start_backup_restore(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(main) = self.shell.main_window() else {
+            return;
+        };
+        if !self.discard_import_wizard(cx) {
+            return;
+        }
+        window.remove_window();
+        let app = cx.entity();
+        cx.defer(move |cx| {
+            let _ = main.update(cx, |_, window, cx| {
+                app.update(cx, |app, cx| {
+                    app.prompt_encrypted_portable_snapshot_import(window, cx);
+                });
+            });
+        });
+    }
+
     pub(in crate::features) fn import_wizard_clear_slot(
         &mut self,
         slot: crate::features::connections::state::import_wizard::WizardSlot,

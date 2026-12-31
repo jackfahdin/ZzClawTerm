@@ -4265,7 +4265,7 @@
     "importWizardResultIgnored": "無視",
     "importWizardResultFailed": "失敗",
     "importWizardResultSummary": "書き込み %{written}、無視 %{ignored}、失敗 %{failed}",
-    "importWizardBackupHint": ".zz ファイルを選び、バックアップのパスワードを入力すると、接続、アカウント、鍵を選んでインポートできます。全体を復元するには「設定 › データ」を開いてください。",
+    "importWizardBackupHint": ".zz ファイルを選び、バックアップのパスワードを入力すると、接続、アカウント、鍵を選んでインポートできます。",
     "importWizardBackupPassword": "バックアップのパスワード",
     "importWizardBackupRejected": "バックアップのパスワードが正しくないか、ファイルが破損しています。",
     "importWizardBackupMissingReference": "参照先の認証情報、プロキシ、または接続がバックアップにないため、インポートを中止しました。",

@@ -303,6 +303,39 @@ impl ZzClawTermApp {
             }
 
             body = body.child(detail);
+            if backup_source {
+                body = body.child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .flex_none()
+                                .debug_selector(|| "import-wizard.backup-restore".into())
+                                .child(
+                                    ZzClawButton::new(
+                                        "import-wizard.backup-restore",
+                                        t!("savedConnections.restoreBackupTitle").to_string(),
+                                    )
+                                    .variant(ZzClawButtonVariant::Secondary)
+                                    .small()
+                                    .on_click(cx.listener(
+                                        |app, _, window, cx| {
+                                            app.import_wizard_start_backup_restore(window, cx);
+                                        },
+                                    )),
+                                ),
+                        )
+                        .child(
+                            div()
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                .text_color(rgb(palette.text_muted))
+                                .child(t!("savedConnections.restoreBackupDesc")),
+                        ),
+                );
+            }
         }
 
         scroll_body(body.into_any_element())
@@ -391,6 +424,7 @@ fn source_tile(
     };
     div()
         .id(id)
+        .debug_selector(move || id.to_owned())
         .flex_none()
         .w(px(132.))
         .min_h(px(78.))

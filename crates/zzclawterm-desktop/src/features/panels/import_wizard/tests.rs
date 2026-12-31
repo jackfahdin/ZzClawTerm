@@ -1,6 +1,6 @@
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
-    TestAppContext, Window, div, px,
+    TestAppContext, VisualTestContext, Window, div, px,
 };
 use zzclawterm_core::session_import::credential_plan::plan_credentials;
 use zzclawterm_core::session_import::dedupe::{ImportCatalog, plan_import};
@@ -24,6 +24,71 @@ impl Render for Host {
             .update(cx, |app, cx| app.import_wizard_surface(window, cx));
         div().w(px(720.)).h(px(480.)).child(body)
     }
+}
+
+#[gpui::test]
+fn choosing_backup_keeps_record_import_open_until_restore_is_explicit(cx: &mut TestAppContext) {
+    let root = TestTempDir::new("zzclawterm-import-wizard-restore");
+    let app = app_with_visible_local_session(cx, root.path(), "fixture");
+    cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
+    let main = cx.add_window(|window, cx| {
+        let view = cx.new(|_| gpui::Empty);
+        zzclawterm_ui::zzclaw_root(view, window, cx)
+    });
+    main.update(cx, |_, window, cx| {
+        app.update(cx, |app, cx| {
+            app.shell.remember_main_window(main);
+            app.open_session_import_wizard(window, cx);
+        });
+    })
+    .unwrap();
+    cx.run_until_parked();
+    let child = app.read_with(cx, |app, _| {
+        app.connection_state.import_wizard_window_handle().unwrap()
+    });
+    let mut wizard = VisualTestContext::from_window(child.into(), cx);
+    let draw = |vcx: &mut VisualTestContext| {
+        vcx.run_until_parked();
+        vcx.update(|window, cx| {
+            window.refresh();
+            _ = window.draw(cx);
+        });
+    };
+    draw(&mut wizard);
+    assert!(
+        wizard
+            .debug_bounds("import-wizard.backup-restore")
+            .is_none()
+    );
+    let tile = wizard.debug_bounds("import-wizard-source-backup").unwrap();
+    wizard.simulate_click(tile.center(), Default::default());
+    draw(&mut wizard);
+    app.read_with(cx, |app, _| {
+        let draft = &app.connection_state.import_wizard().unwrap().draft;
+        assert_eq!(draft.source, Some(ConnectionImportSource::ZzClawTermBackup));
+        assert!(
+            app.existing_text_input("import-wizard.master-password")
+                .is_some()
+        );
+        assert!(!app.settings.config_path_prompt_active());
+    });
+    let restore = wizard.debug_bounds("import-wizard.backup-restore").unwrap();
+    wizard.simulate_click(restore.center(), Default::default());
+    cx.run_until_parked();
+    app.read_with(cx, |app, _| {
+        assert!(app.connection_state.import_wizard().is_none());
+        assert!(
+            app.existing_text_input("import-wizard.master-password")
+                .is_none()
+        );
+        assert!(app.settings.config_path_prompt_active());
+        assert!(!app.settings.snapshot_password_prompt_active());
+    });
+    cx.simulate_path_prompt_response(|_| None);
+    cx.run_until_parked();
+    app.read_with(cx, |app, _| {
+        assert!(!app.settings.config_path_prompt_active())
+    });
 }
 
 #[gpui::test]
