@@ -120,7 +120,7 @@ fn command_notes_panel_stays_in_the_canvas_and_routes_input_locally(cx: &mut gpu
     });
     vcx.run_until_parked();
     assert_eq!(events.load(Ordering::SeqCst), 0);
-    let expected = vcx.update(|_, cx| {
+    vcx.update(|_, cx| {
         assert_eq!(
             cx.read_from_clipboard()
                 .and_then(|item| item.text())
@@ -135,9 +135,8 @@ fn command_notes_panel_stays_in_the_canvas_and_routes_input_locally(cx: &mut gpu
         assert_eq!(panel.entries.len(), 2);
         assert!(panel.entries[0].preview.contains("docker ps"));
         assert!(panel.entries[0].collapsed);
-        view.scrollback_len_for_ui()
+        assert!(view.scrollback_len_for_ui() > 0);
     });
-    assert!(expected > 0);
     let row = vcx.debug_bounds("terminal-command-note-row-idx-0").unwrap();
     vcx.simulate_click(
         point(row.left() + px(24.), row.center().y),
@@ -147,7 +146,14 @@ fn command_notes_panel_stays_in_the_canvas_and_routes_input_locally(cx: &mut gpu
     vcx.update(|_, cx| {
         let view = &app.read(cx).terminal.view.views["s1"];
         assert_eq!(view.command_blocks.selected, Some(first));
-        assert_eq!(view.scroll_offset, expected);
+        // The canvas resizes the 12-row fixture, but the last worker frame
+        // still reports its old history length. Check the visible source row.
+        let rows = view.viewport_rows_for_ui();
+        let snapshot = view.frame_snapshot.as_ref().unwrap();
+        let index = snapshot.display_rows.as_ref().unwrap();
+        assert!(view.scroll_offset > 0);
+        assert_eq!(index.source_window(view.scroll_offset, rows).start, 0);
+        assert!(view.command_blocks.collapsed.contains(&first));
     });
     vcx.simulate_keystrokes("down enter");
     vcx.run_until_parked();
