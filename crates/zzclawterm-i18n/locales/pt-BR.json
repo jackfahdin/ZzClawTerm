@@ -4269,6 +4269,7 @@
     "importWizardBackupPassword": "Senha do backup",
     "importWizardBackupRejected": "A senha do backup está incorreta ou o arquivo está danificado.",
     "importWizardBackupMissingReference": "Falta uma credencial, um proxy ou uma conexão referenciada no backup. Nenhum registro foi importado.",
+    "importWizardBackupDropped": "Referências a credenciais ignoradas removidas: %{count}. Verifique as configurações de login automático.",
     "importWizardBackupInvalid": "Não foi possível ler o backup .zz. Verifique o arquivo e sua versão.",
     "importWizardBrowse": "Procurar",
     "importWizardBulkCaption": "Ações em lote",

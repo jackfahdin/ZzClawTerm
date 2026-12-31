@@ -175,7 +175,7 @@ impl BackupLinks {
         }
         if dropped != 0 {
             // Do not run later steps against a prompt that is no longer answered.
-            login.interactive_enabled = false;
+            login.set_active_mode(false, true);
             login.steps.retain(|step| !step.candidates.is_empty());
         }
         dropped

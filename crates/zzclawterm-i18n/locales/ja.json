@@ -4269,6 +4269,7 @@
     "importWizardBackupPassword": "バックアップのパスワード",
     "importWizardBackupRejected": "バックアップのパスワードが正しくないか、ファイルが破損しています。",
     "importWizardBackupMissingReference": "参照先の認証情報、プロキシ、または接続がバックアップにないため、インポートを中止しました。",
+    "importWizardBackupDropped": "スキップした認証情報への参照を %{count} 件削除しました。自動ログインの設定を確認してください。",
     "importWizardBackupInvalid": "この .zz バックアップを読み取れません。ファイルとバージョンを確認してください。",
     "importWizardBrowse": "参照",
     "importWizardBulkCaption": "一括処理",

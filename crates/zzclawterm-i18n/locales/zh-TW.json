@@ -4269,6 +4269,7 @@
     "importWizardBackupPassword": "備份密碼",
     "importWizardBackupRejected": "備份密碼錯誤或檔案已損毀。",
     "importWizardBackupMissingReference": "備份中缺少關聯的認證資料、代理伺服器或連線，未匯入任何記錄。",
+    "importWizardBackupDropped": "已移除 %{count} 處指向未匯入認證資料的參照，請檢查自動登入設定。",
     "importWizardBackupInvalid": "無法讀取此 .zz 備份，請檢查檔案及其版本。",
     "importWizardBrowse": "瀏覽",
     "importWizardBulkCaption": "批次處理",

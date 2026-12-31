@@ -462,3 +462,44 @@ fn deselecting_a_linked_account_disables_its_interactive_login_step() {
     assert_eq!(login.steps[0].candidates.len(), 1);
     assert_eq!(target.list_proxies().unwrap()[0].password_id, None);
 }
+
+#[test]
+fn a_group_credential_keeps_only_selected_accounts_and_prompt_references() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut prepared = read(&backup(dir.path()));
+    let mut secondary = account("disallowed", "not selected");
+    secondary.id = "secondary".into();
+    prepared.passwords.push(secondary);
+    let credential = &mut prepared.credentials[0];
+    credential.auth_source = CredentialAuthSource::AccountGroup;
+    credential.account_id = None;
+    credential.account_ids = vec!["secondary".into(), "account".into()];
+    let target = ConnectionStore::open(dir.path().join("target")).unwrap();
+    let catalog = target.import_catalog().unwrap();
+    let mut decisions = plan_credentials(&prepared, &catalog);
+    decisions.entries[1].action = CredentialAction::Skip;
+    let plan = plan_import(&prepared, &catalog);
+    target
+        .commit_import_plan(prepared, plan, Some(decisions), None, &mut |_| {})
+        .unwrap();
+    let credential = target.list_credentials().unwrap().pop().unwrap();
+    assert_eq!(credential.auth_source, CredentialAuthSource::Account);
+    assert_eq!(credential.account_id.as_deref(), Some("account"));
+    assert!(credential.account_ids.is_empty());
+    assert!(target.load_password_by_id("secondary").unwrap().is_none());
+    let sessions = target.load_sessions().unwrap();
+    let imported = sessions
+        .connections
+        .iter()
+        .find(|entry| entry.name == "box")
+        .unwrap();
+    let login = imported.post_login.as_ref().unwrap();
+    assert!(login.interactive_enabled);
+    assert_eq!(
+        login.steps[0].candidates[0].send,
+        PostLoginSend::Password {
+            credential_id: credential.id,
+            account_id: Some("account".into())
+        }
+    );
+}

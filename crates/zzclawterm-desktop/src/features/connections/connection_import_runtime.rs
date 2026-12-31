@@ -613,10 +613,21 @@ impl ZzClawTermApp {
         match outcome {
             Ok(Ok(report)) => {
                 let message = self.connection_state.import_wizard_mut().map(|wizard| {
-                    let proxy_downgraded = report.summary.proxy_downgraded;
+                    let summary = report.summary;
                     wizard.finish(report);
                     wizard.result_notices =
-                        import_result_notices(wizard.report.as_ref(), proxy_downgraded);
+                        import_result_notices(wizard.report.as_ref(), summary.proxy_downgraded);
+                    if wizard.draft.source == Some(ConnectionImportSource::ZzClawTermBackup)
+                        && summary.dropped_credentials > 0
+                    {
+                        wizard.result_notices.push(
+                            t!(
+                                "savedConnections.importWizardBackupDropped",
+                                count = summary.dropped_credentials
+                            )
+                            .to_string(),
+                        );
+                    }
                     let (written, ignored, failed) = wizard.result_counts();
                     t!(
                         "savedConnections.importWizardResultSummary",

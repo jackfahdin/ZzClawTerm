@@ -4269,6 +4269,7 @@
     "importWizardBackupPassword": "Backup password",
     "importWizardBackupRejected": "The backup password is incorrect or the file is damaged.",
     "importWizardBackupMissingReference": "The backup is missing a referenced credential, proxy or connection. No records were imported.",
+    "importWizardBackupDropped": "Removed %{count} references to skipped credentials. Check your automatic login settings.",
     "importWizardBackupInvalid": "Cannot read this .zz backup. Check the file and its version.",
     "importWizardBrowse": "Browse",
     "importWizardBulkCaption": "Bulk actions",

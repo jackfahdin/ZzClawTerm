@@ -4269,6 +4269,7 @@
     "importWizardBackupPassword": "백업 비밀번호",
     "importWizardBackupRejected": "백업 비밀번호가 잘못되었거나 파일이 손상되었습니다.",
     "importWizardBackupMissingReference": "백업에 참조된 자격 증명, 프록시 또는 연결이 없어 아무 레코드도 가져오지 않았습니다.",
+    "importWizardBackupDropped": "건너뛴 자격 증명에 대한 참조 %{count}개를 제거했습니다. 자동 로그인 설정을 확인하세요.",
     "importWizardBackupInvalid": "이 .zz 백업을 읽을 수 없습니다. 파일과 버전을 확인하세요.",
     "importWizardBrowse": "찾아보기",
     "importWizardBulkCaption": "일괄 처리",

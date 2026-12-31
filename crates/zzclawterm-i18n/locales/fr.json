@@ -4269,6 +4269,7 @@
     "importWizardBackupPassword": "Mot de passe de la sauvegarde",
     "importWizardBackupRejected": "Le mot de passe de la sauvegarde est incorrect ou le fichier est endommagé.",
     "importWizardBackupMissingReference": "Un identifiant, un proxy ou une connexion référencés manquent dans la sauvegarde. Aucun enregistrement importé.",
+    "importWizardBackupDropped": "Nombre de références aux identifiants ignorés supprimées : %{count}. Vérifiez les paramètres de connexion automatique.",
     "importWizardBackupInvalid": "Lecture de la sauvegarde .zz impossible. Vérifiez le fichier et sa version.",
     "importWizardBrowse": "Parcourir",
     "importWizardBulkCaption": "Actions groupées",

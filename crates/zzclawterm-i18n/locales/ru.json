@@ -4268,6 +4268,7 @@
     "importWizardBackupPassword": "Пароль резервной копии",
     "importWizardBackupRejected": "Неверный пароль резервной копии или файл повреждён.",
     "importWizardBackupMissingReference": "В резервной копии отсутствуют связанные учётные данные, прокси или подключения. Записи не импортированы.",
+    "importWizardBackupDropped": "Удалено ссылок на пропущенные учётные данные: %{count}. Проверьте настройки автоматического входа.",
     "importWizardBackupInvalid": "Не удалось прочитать резервную копию .zz. Проверьте файл и его версию.",
     "importWizardBrowse": "Обзор",
     "importWizardBulkCaption": "Групповые действия",
