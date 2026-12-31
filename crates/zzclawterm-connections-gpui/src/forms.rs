@@ -433,39 +433,6 @@ pub fn telnet_switch_row_body(
         .child(div().mt(px(2.)).flex_none().child(control))
 }
 
-#[inline(never)]
-pub fn vnc_switch_row_body(
-    palette: ThemePalette,
-    label: SharedString,
-    description: SharedString,
-    control: ZzClawSwitch,
-) -> gpui::Div {
-    div()
-        .rounded_md()
-        .border_1()
-        .border_color(rgb(palette.border))
-        .px_3()
-        .py_2()
-        .flex()
-        .items_start()
-        .justify_between()
-        .gap_3()
-        .child(
-            div()
-                .min_w_0()
-                .flex_1()
-                .child(div().text_xs().font_weight(FontWeight(500.)).child(label))
-                .child(
-                    div()
-                        .mt_1()
-                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                        .text_color(rgb(palette.text_muted))
-                        .child(description),
-                ),
-        )
-        .child(control)
-}
-
 #[cfg(test)]
 mod tests {
     use super::{editor_row_list, editor_section_group, editor_switch_row, editor_toggle_row};

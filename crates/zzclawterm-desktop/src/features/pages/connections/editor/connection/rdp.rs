@@ -7,7 +7,7 @@ use gpui::{
     px, rgb, rgba,
 };
 use zzclawterm_connections_gpui::forms::{
-    EditorCalloutTone, editor_callout, editor_row_list, editor_section_group, editor_toggle_row,
+    EditorCalloutTone, editor_callout, editor_row_list, editor_section_group,
 };
 use zzclawterm_core::models::connection::RdpDisplayPreset;
 use zzclawterm_remote_desktop::parse_rdp_drive_letters;
@@ -24,26 +24,7 @@ use super::super::super::list::{
 };
 use super::ConnectionEditorSectionContext;
 
-fn rdp_toggle(
-    palette: crate::theme::ThemePalette,
-    id: &'static str,
-    label: impl Into<SharedString>,
-    description: Option<SharedString>,
-    checked: bool,
-    flag: ConnectionEditorToggle,
-    cx: &mut Context<ZzClawTermApp>,
-) -> gpui::Div {
-    editor_toggle_row(
-        palette,
-        id,
-        label,
-        description,
-        None,
-        checked,
-        true,
-        cx.listener(move |app, _, _, cx| app.toggle_connection_editor_flag(flag, cx)),
-    )
-}
+use super::layout::editor_flag_row;
 
 /// A button that opens the native directory picker. The selected path is shown
 /// in place of a manually editable input, so the stored value is always a
@@ -341,7 +322,7 @@ fn rdp_security(
         ..
     } = section;
     let toggles = editor_row_list(palette)
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-use-nla",
             t!("dialog.rdpUseNla"),
@@ -350,7 +331,7 @@ fn rdp_security(
             ConnectionEditorToggle::RdpUseNla,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-administrative-session",
             t!("dialog.rdpAdministrativeSession"),
@@ -391,42 +372,16 @@ fn rdp_network(
     section: ConnectionEditorSectionContext<'_>,
     cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::Div {
-    let ConnectionEditorSectionContext {
-        palette,
-        fields,
-        narrow,
-        ..
-    } = section;
     editor_section_group(
-        palette,
+        section.palette,
         Some(t!("panel.network").into()),
         None,
         None,
-        div()
-            .flex()
-            .when(!narrow, |this| this.flex_wrap())
-            .when(narrow, |this| this.flex_col())
-            .gap_3()
-            .child(div().min_w_0().flex_1().child(connection_editor_select(
-                ConnectionEditorRenderContext {
-                    palette,
-                    fields,
-                    cx,
-                },
-                "connection-editor-rdp-proxy",
-                t!("dialog.proxySelect"),
-                ConnectionEditorSelect::Proxy,
-            )))
-            .child(div().min_w_0().flex_1().child(connection_editor_select(
-                ConnectionEditorRenderContext {
-                    palette,
-                    fields,
-                    cx,
-                },
-                "connection-editor-rdp-jump",
-                t!("dialog.proxyJump"),
-                ConnectionEditorSelect::ProxyJump,
-            ))),
+        section.routing_fields(
+            "connection-editor-rdp-proxy",
+            "connection-editor-rdp-jump",
+            cx,
+        ),
     )
 }
 
@@ -554,7 +509,7 @@ fn rdp_display(
                     .pt_1()
                     .border_t_1()
                     .border_color(rgba(palette.divider_border_rgba()))
-                    .child(rdp_toggle(
+                    .child(editor_flag_row(
                         palette,
                         "connection-rdp-graphics-pipeline",
                         t!("dialog.rdpGraphicsPipeline"),
@@ -568,7 +523,7 @@ fn rdp_display(
 
     // The four legacy disable flags have the opposite polarity from the switches.
     let visual_rows = editor_row_list(palette)
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-display-wallpaper",
             t!("dialog.rdpWallpaper"),
@@ -577,7 +532,7 @@ fn rdp_display(
             ConnectionEditorToggle::RdpDisplayWallpaper,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-display-themes",
             t!("dialog.rdpThemes"),
@@ -586,7 +541,7 @@ fn rdp_display(
             ConnectionEditorToggle::RdpDisplayThemes,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-font-smoothing",
             t!("dialog.rdpFontSmoothing"),
@@ -595,7 +550,7 @@ fn rdp_display(
             ConnectionEditorToggle::RdpFontSmoothing,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-desktop-composition",
             t!("dialog.rdpDesktopComposition"),
@@ -607,7 +562,7 @@ fn rdp_display(
         .child(
             div()
                 .debug_selector(|| "connection-rdp-full-window-drag-row".to_string())
-                .child(rdp_toggle(
+                .child(editor_flag_row(
                     palette,
                     "connection-rdp-disable-full-window-drag",
                     t!("dialog.rdpFullWindowDrag"),
@@ -617,7 +572,7 @@ fn rdp_display(
                     cx,
                 )),
         )
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-disable-menu-animations",
             t!("dialog.rdpMenuAnimations"),
@@ -626,7 +581,7 @@ fn rdp_display(
             ConnectionEditorToggle::RdpMenuAnimations,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-disable-cursor-shadow",
             t!("dialog.rdpCursorShadow"),
@@ -635,7 +590,7 @@ fn rdp_display(
             ConnectionEditorToggle::RdpCursorShadow,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-disable-cursor-blinking",
             t!("dialog.rdpCursorBlinking"),
@@ -707,7 +662,7 @@ fn rdp_session(
                         .pt_1()
                         .border_t_1()
                         .border_color(rgba(palette.divider_border_rgba()))
-                        .child(rdp_toggle(
+                        .child(editor_flag_row(
                             palette,
                             "connection-rdp-swap-control-command",
                             t!("dialog.rdpSwapControlCommand"),
@@ -727,7 +682,7 @@ fn rdp_session(
                         .flex()
                         .flex_col()
                         .gap_2()
-                        .child(rdp_toggle(
+                        .child(editor_flag_row(
                             palette,
                             "connection-rdp-auto-reconnect",
                             t!("dialog.rdpAutoReconnect"),
@@ -750,7 +705,7 @@ fn rdp_session(
     let drive_row = div()
         .flex()
         .flex_col()
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-redirect-drives",
             t!("dialog.rdpRedirectDrives"),
@@ -767,7 +722,7 @@ fn rdp_session(
         );
 
     let resource_rows = editor_row_list(palette)
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-redirect-clipboard",
             t!("dialog.rdpRedirectClipboard"),
@@ -777,7 +732,7 @@ fn rdp_session(
             cx,
         ))
         .child(drive_row)
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-redirect-printers",
             t!("dialog.rdpRedirectPrinters"),
@@ -786,7 +741,7 @@ fn rdp_session(
             ConnectionEditorToggle::RdpRedirectPrinters,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-redirect-ports",
             t!("dialog.rdpRedirectPorts"),
@@ -795,7 +750,7 @@ fn rdp_session(
             ConnectionEditorToggle::RdpRedirectPorts,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-redirect-smartcards",
             t!("dialog.rdpRedirectSmartcards"),
@@ -804,7 +759,7 @@ fn rdp_session(
             ConnectionEditorToggle::RdpRedirectSmartcards,
             cx,
         ))
-        .child(rdp_toggle(
+        .child(editor_flag_row(
             palette,
             "connection-rdp-redirect-microphone",
             t!("dialog.rdpRedirectMicrophone"),
