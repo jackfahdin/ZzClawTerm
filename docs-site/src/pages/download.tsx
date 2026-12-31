@@ -5,7 +5,6 @@ import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import Translate, {translate} from '@docusaurus/Translate';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import useIsBrowser from '@docusaurus/useIsBrowser';
 
 import PageHero from '@site/src/components/PageHero';
 import {
@@ -37,16 +36,24 @@ type Platform = {
   notes: ReactNode[];
 };
 
-function HeroActions({release}: {release: Remote<LatestRelease>}) {
-  const platformKey = useDetectedPlatform();
+function HeroActions({
+  release,
+  platformKey,
+}: {
+  release: Remote<LatestRelease>;
+  platformKey: PackageKey | undefined;
+}) {
   const data = release.status === 'ready' ? release.data : undefined;
+  const recommended = platformKey && data?.packages[platformKey];
 
   return (
     <>
       <a
         className={clsx('button button--lg', styles.downloadButton)}
-        href={data?.packages[platformKey] ?? latestReleaseUrl}>
-        <Translate values={{platform: getPackageLabel(platformKey)}}>{'下载 {platform}'}</Translate>
+        href={recommended ?? '#packages'}>
+        {recommended && platformKey
+          ? <Translate values={{platform: getPackageLabel(platformKey)}}>{'下载 {platform}'}</Translate>
+          : <Translate>全部安装包</Translate>}
       </a>
 
       <p className={styles.meta}>
@@ -114,16 +121,13 @@ function PlatformCard({
           <li key={index}>{note}</li>
         ))}
       </ul>
-
     </article>
   );
 }
 
 export default function Download(): React.ReactElement {
   const release = useLatestRelease();
-  const detectedKey = useDetectedPlatform();
-  // The detected platform is only known in the browser; the server render marks none.
-  const platformKey = useIsBrowser() ? detectedKey : undefined;
+  const platformKey = useDetectedPlatform();
 
   const installer = translate({message: '安装程序'});
   const msi = translate({message: 'MSI 安装包'});
@@ -206,11 +210,11 @@ export default function Download(): React.ReactElement {
       description={translate({message: '下载适用于 Windows、macOS 和 Linux 的 ZzClawTerm 安装包'})}>
       <PageHero
         title={<Translate>下载 ZzClawTerm</Translate>}
-        actions={<HeroActions release={release} />}>
+        actions={<HeroActions release={release} platformKey={platformKey} />}>
         <Translate>适用于 Windows、macOS 和 Linux。</Translate>
       </PageHero>
 
-      <main className={clsx('container', styles.page)}>
+      <main id="packages" className={clsx('container', styles.page)}>
         <div className={styles.grid}>
           {platforms.map((platform) => (
             <PlatformCard

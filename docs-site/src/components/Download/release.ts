@@ -120,61 +120,55 @@ export function useLatestRelease(): Remote<LatestRelease> {
   return release;
 }
 
-function detectPlatform(): PackageKey {
-  const platform = navigator.platform.toLowerCase();
-  const userAgent = navigator.userAgent.toLowerCase();
-
-  if (platform.includes('mac') || userAgent.includes('mac os')) {
-    return 'darwin-x86_64';
-  }
-
-  if (platform.includes('linux') || userAgent.includes('linux')) {
-    return 'linux-x86_64';
-  }
-
-  return 'windows-x86_64';
+function packageFor(os: string, arch: string): PackageKey | undefined {
+  const suffix = /^(arm|arm64|aarch64)$/.test(arch) ? 'aarch64'
+    : /^(x86|x86_64|x64|amd64)$/.test(arch) ? 'x86_64' : undefined;
+  if (!suffix) return;
+  if (os === 'windows') return `windows-${suffix}`;
+  if (os === 'macos') return `darwin-${suffix}`;
+  if (os === 'linux') return `linux-${suffix}`;
 }
 
-function getPlatformKeyFromHints(os: string, architecture: string): PackageKey {
-  const isArm = architecture.includes('arm') || architecture.includes('aarch64');
-
-  if (os.includes('mac')) {
-    return isArm ? 'darwin-aarch64' : 'darwin-x86_64';
-  }
-
-  if (os.includes('linux')) {
-    return isArm ? 'linux-aarch64' : 'linux-x86_64';
-  }
-
-  return isArm && os.includes('win') ? 'windows-aarch64' : 'windows-x86_64';
-}
-
-export function useDetectedPlatform(): PackageKey {
-  const [platformKey, setPlatformKey] = useState<PackageKey>('windows-x86_64');
+export function useDetectedPlatform(): PackageKey | undefined {
+  const [platformKey, setPlatformKey] = useState<PackageKey>();
 
   useEffect(() => {
-    setPlatformKey(detectPlatform());
+    const hints = (navigator as Navigator & {
+      userAgentData?: {
+        mobile?: boolean;
+        platform?: string;
+        getHighEntropyValues?: (keys: string[]) => Promise<{
+          architecture?: string; bitness?: string; platform?: string;
+        }>;
+      };
+    }).userAgentData;
+    const ua = navigator.userAgent.toLowerCase();
+    if (hints?.mobile || /android|iphone|ipad|ipod|cros|mobile/.test(ua)) return;
+    if (hints?.platform && !/^(windows|macos|linux)$/i.test(hints.platform)) return;
 
-    const userAgentData = (
-      navigator as Navigator & {
-        userAgentData?: {
-          platform?: string;
-          getHighEntropyValues?: (hints: string[]) => Promise<{architecture?: string; platform?: string}>;
-        };
-      }
-    ).userAgentData;
-
-    userAgentData
-      ?.getHighEntropyValues?.(['architecture', 'platform'])
-      .then((values) => {
-        const detectedOs = values.platform?.toLowerCase() ?? userAgentData.platform?.toLowerCase() ?? '';
-        if (detectedOs) {
-          setPlatformKey(getPlatformKeyFromHints(detectedOs, values.architecture?.toLowerCase() ?? ''));
+    // Safari reports Intel even on Apple Silicon. Avoid guessing from MacIntel or Win32.
+    const fallback = () => {
+      const os = ua.includes('windows nt') ? 'windows' : ua.includes('linux') ? 'linux' : '';
+      const arch = ua.match(/arm64|aarch64|x86_64|amd64|x64/)?.[0];
+      if (arch) setPlatformKey(packageFor(os, arch));
+    };
+    if (!hints?.getHighEntropyValues) {
+      fallback();
+      return;
+    }
+    hints.getHighEntropyValues(['architecture', 'bitness', 'platform'])
+      .then(({architecture, bitness, platform}) => {
+        if (bitness === '32') return;
+        if (!architecture) {
+          fallback();
+          return;
         }
+        const arch = architecture.toLowerCase();
+        if ((arch === 'arm' || arch === 'x86') && bitness !== '64') return;
+        const os = (platform || hints.platform || '').toLowerCase();
+        setPlatformKey(packageFor(os, arch));
       })
-      .catch(() => {
-        // The synchronous detector above is sufficient when high entropy hints are unavailable.
-      });
+      .catch(fallback);
   }, []);
 
   return platformKey;

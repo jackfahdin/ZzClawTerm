@@ -13,7 +13,7 @@ export default function DownloadButton(): React.ReactElement {
   const release = useLatestRelease();
   const platformKey = useDetectedPlatform();
   const packages = release.status === 'ready' ? release.data.packages : {};
-  const recommended = packages[platformKey];
+  const recommended = platformKey && packages[platformKey];
   const className = clsx('button button--lg', styles.primary);
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -39,7 +39,9 @@ export default function DownloadButton(): React.ReactElement {
   const label = (
     <>
       <Translate>下载</Translate>
-      <span className={styles.platform}>{getPackageLabel(platformKey)}</span>
+      {recommended && platformKey && (
+        <span className={styles.platform}>{getPackageLabel(platformKey)}</span>
+      )}
     </>
   );
 
