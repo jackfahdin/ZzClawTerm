@@ -23,6 +23,7 @@ const sidebars: SidebarsConfig = {
         'guide/spice-and-browser',
         'guide/android',
         'guide/tunnels-and-proxy',
+        'guide/network-tools',
       ],
     },
     {

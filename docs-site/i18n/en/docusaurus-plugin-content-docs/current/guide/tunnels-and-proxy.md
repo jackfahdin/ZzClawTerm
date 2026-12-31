@@ -80,60 +80,19 @@ SSH encrypts the connection from the client to the jump host; the connection fro
 
 ## Tunnels
 
-ZzClawTerm provides a dedicated tunnel management area in the Network panel, so port mappings can be saved and reused instead of retyped as one-off commands.
+In **Network → Tunnels**, create a rule and choose a saved SSH connection. First decide **which computer should listen**. The address `127.0.0.1` refers to a different machine depending on the direction.
 
-### Tunnel types
+| Type | Listener | Connection to the destination |
+| --- | --- | --- |
+| Local | The computer running ZzClawTerm | The SSH host connects to a destination such as an internal database. |
+| Remote | The SSH host | Your computer connects to a destination such as a local development server. |
+| Dynamic | A local SOCKS5 port | An application supplies the destination over SOCKS5. The SSH host connects to it. |
 
-- **Local tunnel**
-- **Remote tunnel**
-- **Dynamic tunnel (SOCKS5)**
+Use loopback (`127.0.0.1`) for access from the listening machine only. To accept connections from other devices, select an interface address or enter a custom bind address. `0.0.0.0` listens on all IPv4 interfaces; clients need a reachable IP address. Remote forwarding also depends on the SSH server's forwarding policy.
 
-### Local tunnel
+Check the forwarding preview before saving. Open or close the tunnel from the list, or configure it to open when the associated connection starts. Verify the listening endpoint shown after opening. If it fails, check for a port conflict, the server's forwarding policy and whether the destination can be reached from the outgoing end.
 
-A local tunnel binds a local listening port and forwards traffic to a remote target. Use it to:
-
-- Accessing internal databases
-- Opening web consoles that are only reachable from the remote host
-- Securely forwarding service ports through SSH
-
-### Remote tunnel
-
-A remote tunnel binds a port on the remote side and forwards it back to a local service. Use it to:
-
-- Temporarily exposing a local service to the remote environment
-- Reverse debugging or temporary integration work
-
-### Dynamic tunnel
-
-A dynamic tunnel creates a local SOCKS5 proxy port. Use it to:
-
-- Pointing a browser or tool at an SSH-backed proxy temporarily
-- Quickly building an outbound path through SSH
-
-## Tunnel configuration
-
-When creating a tunnel, you typically configure:
-
-- Tunnel name
-- Tunnel type
-- Associated SSH connection
-- Listen port
-- Target host / target port for local and remote tunnels
-- Whether to bind only to `127.0.0.1`
-- Whether to auto-open the tunnel
-
-If the port only needs to be used locally, keeping it bound to `127.0.0.1` is usually safer than listening on `0.0.0.0`.
-
-## Daily operations in the Network panel
-
-In the Network panel, you can:
-
-- Create / edit / delete proxies
-- Create / edit / delete tunnels
-- Open or close a tunnel directly
-- See whether a tunnel is currently active
-
-This turns network setup into something reusable and visible instead of a collection of one-off shell commands.
+To share files from your computer without setting up a separate server, use the [HTTP service in Network Tools](./network-tools.md).
 
 ## Common combinations
 
