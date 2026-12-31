@@ -11,7 +11,7 @@ use zzclawterm_terminal_gpui::command_blocks::{COMMAND_RAIL_WIDTH, command_rail_
 use zzclawterm_ui::{ZzClawIconButton, ZzClawInputShell, ZzClawInputState, ZzClawTooltip};
 
 impl ZzClawTermApp {
-    fn edit_terminal_command_block_note(
+    pub(in crate::features::terminal) fn edit_terminal_command_block_note(
         &mut self,
         session_id: &str,
         id: zzclawterm_terminal::command_blocks::CommandBlockId,
@@ -30,6 +30,9 @@ impl ZzClawTermApp {
         let field = cx.new(|cx| {
             ZzClawInputState::new(cx, note.unwrap_or_default().to_owned()).max_chars(Some(256))
         });
+        // Capture the authoritative viewport while editing a command in
+        // scrollback. The live frame may contain only its row metadata.
+        let source = self.terminal_snapshot_for_session(Some(session_id), view.scroll_offset);
         let render_field = field.clone();
         let submit_field = field.clone();
         let session_id = session_id.to_owned();
@@ -60,6 +63,9 @@ impl ZzClawTermApp {
                     }
                     view.command_blocks
                         .set_note(id, &submit_field.read(cx).value(cx));
+                    if snapshot.history.preserves_coordinates_from(source.history) {
+                        view.command_blocks.observe_tracked_snapshot(&source);
+                    }
                     view.command_blocks.observe_tracked_snapshot(snapshot);
                     if app.session.active_id() == Some(&session_id)
                         && app.terminal.search.open
@@ -90,6 +96,7 @@ impl ZzClawTermApp {
         let enabled = self.settings.summary().terminal_show_command_blocks;
         let mut expanded_sessions = Vec::new();
         if !enabled {
+            self.reset_command_notes_panel();
             self.terminal.focused_command_note = None;
             for (session_id, view) in &mut self.terminal.view.views {
                 if !view.command_blocks.expand_all() {

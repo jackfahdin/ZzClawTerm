@@ -376,13 +376,17 @@ impl ZzClawTermApp {
         let keep_hidden_snapshot = !self.runtime_output_pressure_active();
         let mut need_live_snapshot = false;
         let mut shell_edit_snapshot_available = false;
-        let (unread_changed, output_scroll_offset) = {
+        let (unread_changed, output_scroll_offset, note_visibility_changed) = {
             let view = self
                 .terminal
                 .view
                 .views
                 .entry(session_id.clone())
                 .or_insert_with(TerminalViewState::new);
+            let note_visibility_changed = is_active
+                && view.protocol_state.alternate_screen != protocol_state.alternate_screen
+                && (view.command_blocks.note_count() > 0
+                    || self.terminal.command_notes_panel.is_some());
             let unread_changed = !self.security.screen_locked()
                 && view.attention.observe(
                     self.settings.summary(),
@@ -456,8 +460,12 @@ impl ZzClawTermApp {
                     revision,
                 );
             }
-            (unread_changed, view.scroll_offset)
+            (unread_changed, view.scroll_offset, note_visibility_changed)
         };
+        if note_visibility_changed && protocol_state.alternate_screen {
+            self.terminal.focused_command_note = None;
+            self.reset_command_notes_panel();
+        }
         self.reanchor_terminal_selection_for_session(&session_id, cx);
         if shell_edit_snapshot_available {
             if let Some(state) = self.terminal.editing.sessions.get_mut(&session_id) {
@@ -528,7 +536,9 @@ impl ZzClawTermApp {
             accepted_bytes,
         );
         let chrome_notify =
-            terminal_output_frame_needs_chrome_notify(unread_changed, effects_need_chrome_update);
+            terminal_output_frame_needs_chrome_notify(unread_changed, effects_need_chrome_update)
+                || note_visibility_changed
+                || self.command_notes_panel_needs_refresh(&session_id);
         if chrome_notify {
             self.shell.note_terminal_chrome_frame_notify();
         }
@@ -810,7 +820,7 @@ impl ZzClawTermApp {
             action_link_rebuilt_rows = frame.action_link_stats.rebuilt_rows,
             "terminal frame snapshot row reuse"
         );
-        // Snapshot applies only dirties the surface, not chrome.
+        // A scrollback snapshot may complete a missing preview in an open notes panel.
         let current_action_link_matcher_key = self
             .settings
             .summary()
@@ -862,7 +872,7 @@ impl ZzClawTermApp {
             );
         }
         TerminalFrameApplyResult {
-            chrome_dirty: false,
+            chrome_dirty: self.command_notes_panel_needs_refresh(&frame.session_id),
             surface_notify: if should_paint {
                 Some(TerminalSurfaceFrameNotify::Full(frame.session_id))
             } else {

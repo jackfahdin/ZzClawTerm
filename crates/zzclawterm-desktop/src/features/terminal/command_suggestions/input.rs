@@ -133,6 +133,8 @@ impl ZzClawTermApp {
 
     pub(super) fn command_suggestion_session_available(&self, session_id: &str) -> bool {
         self.session.active_id() == Some(session_id)
+            && self.terminal.command_notes_panel.is_none()
+            && self.terminal.focused_command_note.is_none()
             && !self.session.is_disconnected(session_id)
             && !self.active_terminal_input_blocked()
             && !self.security.screen_locked()

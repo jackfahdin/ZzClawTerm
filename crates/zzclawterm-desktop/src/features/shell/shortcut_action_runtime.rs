@@ -13,8 +13,8 @@ use crate::shortcuts::{
     TerminalCommandNext, TerminalCommandPrevious, TerminalCommandSelect, TerminalCopy,
     TerminalCopyOrInterrupt, TerminalFind, TerminalLocalMode, TerminalPaste, TerminalPasteSelected,
     TerminalSelectAll, ToggleLeftSidebar, ToggleNativeFullscreen, TogglePaneFocus,
-    ToggleRdpFullscreen, ToggleRecording, ToggleRightSidebar, ToggleWorkspaceFocus, UploadFile,
-    ZoomIn, ZoomOut,
+    ToggleRdpFullscreen, ToggleRecording, ToggleRightSidebar, ToggleTerminalCommandNotesPanel,
+    ToggleWorkspaceFocus, UploadFile, ZoomIn, ZoomOut,
 };
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
@@ -32,6 +32,7 @@ fn shortcut_interceptor_dispatches(id: ShortcutId) -> bool {
             | ShortcutId::TerminalCommandNext
             | ShortcutId::TerminalCommandSelect
             | ShortcutId::FocusTerminalCommandNotes
+            | ShortcutId::ToggleTerminalCommandNotesPanel
             | ShortcutId::ToggleWorkspaceFocus
     )
 }
@@ -217,6 +218,9 @@ impl ZzClawTermApp {
                 cx,
             ),
             ShortcutId::FocusTerminalCommandNotes => self.focus_terminal_command_notes(window, cx),
+            ShortcutId::ToggleTerminalCommandNotesPanel => {
+                self.toggle_terminal_command_notes_panel(window, cx)
+            }
             ShortcutId::TerminalSelectAll => {
                 self.execute_title_menu_command(&TitleMenuCommand::TerminalSelectAll, window, cx)
             }
@@ -446,6 +450,10 @@ impl ZzClawTermApp {
             .on_action(direct_handler!(
                 FocusTerminalCommandNotes,
                 FocusTerminalCommandNotes
+            ))
+            .on_action(direct_handler!(
+                ToggleTerminalCommandNotesPanel,
+                ToggleTerminalCommandNotesPanel
             ))
             .on_action(direct_handler!(TerminalSelectAll, TerminalSelectAll))
             .on_action(direct_handler!(TerminalLocalMode, TerminalLocalMode))

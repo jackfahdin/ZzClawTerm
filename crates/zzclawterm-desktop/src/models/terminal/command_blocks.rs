@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 use zzclawterm_terminal::TerminalSnapshot;
 use zzclawterm_terminal::command_blocks::{CommandBlock, CommandBlockId};
 
@@ -7,11 +8,74 @@ pub(crate) struct TerminalCommandBlockState {
     pub selected: Option<CommandBlockId>,
     pub collapsed: BTreeSet<CommandBlockId>,
     /// Session-local annotations keyed by the stable command-block identity.
-    notes: BTreeMap<CommandBlockId, String>,
-    // Absolute row anchors survive viewport-only changes until the next observation.
-    known_starts: BTreeMap<CommandBlockId, usize>,
+    notes: BTreeMap<CommandBlockId, CommandNote>,
+    note_revision: u64,
     /// Validation tags for requested folds, owned by this presentation state.
     collapsed_revisions: BTreeMap<CommandBlockId, u64>,
+}
+
+#[derive(Clone, Default, PartialEq, Eq)]
+struct CommandNote {
+    text: Arc<str>,
+    line: Option<usize>,
+    preview: Arc<str>,
+    output_lines: usize,
+    complete: bool,
+}
+
+impl std::fmt::Debug for CommandNote {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CommandNote")
+            .field("line", &self.line)
+            .field("output_lines", &self.output_lines)
+            .field("complete", &self.complete)
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct CommandNoteEntry {
+    pub id: CommandBlockId,
+    pub line: usize,
+    pub note: Arc<str>,
+    pub preview: Arc<str>,
+    pub output_lines: usize,
+    pub complete: bool,
+    pub collapsed: bool,
+}
+
+impl CommandNote {
+    fn observe(&mut self, block: &CommandBlock, snapshot: &TerminalSnapshot) -> bool {
+        let mut changed = self.line != Some(block.rows.start)
+            || self.complete != block.complete
+            || self.output_lines != block.output_lines;
+        if self.preview.is_empty() || !self.complete {
+            let start = snapshot
+                .total_rows
+                .saturating_sub(snapshot.display_offset)
+                .saturating_sub(snapshot.row_count());
+            if let Some(row) = block
+                .rows
+                .start
+                .checked_sub(start)
+                .and_then(|row| snapshot.row(row))
+            {
+                let text = row.text.trim();
+                let end = text
+                    .char_indices()
+                    .nth(256)
+                    .map_or(text.len(), |(index, _)| index);
+                if end > 0 && self.preview.as_ref() != &text[..end] {
+                    self.preview = Arc::from(&text[..end]);
+                    changed = true;
+                }
+            }
+        }
+        self.line = Some(block.rows.start);
+        self.complete = block.complete;
+        self.output_lines = block.output_lines;
+        changed
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -37,40 +101,74 @@ pub(crate) fn expanded_command_snapshot(
 
 impl TerminalCommandBlockState {
     pub fn note(&self, id: CommandBlockId) -> Option<&str> {
-        self.notes.get(&id).map(String::as_str)
+        self.notes.get(&id).map(|note| note.text.as_ref())
+    }
+
+    pub fn note_count(&self) -> usize {
+        self.notes.len()
+    }
+
+    pub fn note_revision(&self) -> u64 {
+        self.note_revision
     }
 
     pub fn set_note(&mut self, id: CommandBlockId, note: &str) {
-        let note = note.trim();
-        if note.is_empty() {
+        let text = note.trim();
+        if text.is_empty() {
             self.notes.remove(&id);
-            self.known_starts.remove(&id);
         } else {
-            self.notes.insert(id, note.to_owned());
+            self.notes.entry(id).or_default().text = Arc::from(text);
         }
+        self.note_revision = self.note_revision.wrapping_add(1);
     }
 
     pub fn note_anchors(&self) -> impl DoubleEndedIterator<Item = (CommandBlockId, usize)> + '_ {
         // Terminal command ids are ordered by start row, including after reflow.
-        self.known_starts.iter().map(|(&id, &line)| (id, line))
+        self.notes
+            .iter()
+            .filter_map(|(&id, note)| Some((id, note.line?)))
+    }
+
+    pub fn note_entries(&self, query: &str) -> Arc<[CommandNoteEntry]> {
+        let query = query.trim().to_lowercase();
+        self.notes
+            .iter()
+            .filter_map(|(&id, note)| {
+                if !query.is_empty()
+                    && !note.text.to_lowercase().contains(&query)
+                    && !note.preview.to_lowercase().contains(&query)
+                {
+                    return None;
+                }
+                Some(CommandNoteEntry {
+                    id,
+                    line: note.line?,
+                    note: note.text.clone(),
+                    preview: note.preview.clone(),
+                    output_lines: note.output_lines,
+                    complete: note.complete,
+                    collapsed: self.collapsed.contains(&id),
+                })
+            })
+            .collect()
     }
 
     pub fn matching_notes(&self, pattern: &regex::Regex) -> impl Iterator<Item = CommandBlockId> {
         self.notes.iter().filter_map(|(&id, note)| {
-            (self.known_starts.contains_key(&id) && pattern.is_match(note)).then_some(id)
+            (note.line.is_some() && pattern.is_match(&note.text)).then_some(id)
         })
     }
 
     /// A block already uses retained-grid coordinates. Only the snapshot's text
     /// needs conversion to a local viewport row.
     pub fn observe_tracked_snapshot(&mut self, snapshot: &TerminalSnapshot) {
-        for &id in self.notes.keys() {
+        for (&id, note) in &mut self.notes {
             if let Ok(index) = snapshot
                 .command_blocks
                 .binary_search_by_key(&id, |block| block.id)
+                && note.observe(&snapshot.command_blocks[index], snapshot)
             {
-                self.known_starts
-                    .insert(id, snapshot.command_blocks[index].rows.start);
+                self.note_revision = self.note_revision.wrapping_add(1);
             }
         }
     }
@@ -84,11 +182,14 @@ impl TerminalCommandBlockState {
     }
 
     pub fn known_start(&self, id: CommandBlockId) -> Option<usize> {
-        self.known_starts.get(&id).copied()
+        self.notes.get(&id)?.line
     }
 
     pub fn expand_all(&mut self) -> bool {
         let changed = !self.collapsed.is_empty();
+        if changed && !self.notes.is_empty() {
+            self.note_revision = self.note_revision.wrapping_add(1);
+        }
         self.collapsed.clear();
         self.collapsed_revisions.clear();
         changed
@@ -97,6 +198,7 @@ impl TerminalCommandBlockState {
     pub fn retain(&mut self, blocks: &[CommandBlock]) {
         let retained =
             |id: &CommandBlockId| blocks.binary_search_by_key(id, |block| block.id).is_ok();
+        let previous_count = self.collapsed.len();
         self.collapsed.retain(|id| {
             blocks
                 .binary_search_by_key(id, |block| block.id)
@@ -109,6 +211,9 @@ impl TerminalCommandBlockState {
                             == block.collapse_revision
                 })
         });
+        if previous_count != self.collapsed.len() && !self.notes.is_empty() {
+            self.note_revision = self.note_revision.wrapping_add(1);
+        }
         self.collapsed_revisions
             .retain(|id, _| self.collapsed.contains(id));
         if self.selected.is_some_and(|id| !retained(&id)) {
@@ -132,6 +237,9 @@ impl TerminalCommandBlockState {
         };
         self.selected = Some(id);
         if matches!(action, CommandBlockAction::Toggle(_)) && block.can_collapse(cursor) {
+            if self.notes.contains_key(&id) {
+                self.note_revision = self.note_revision.wrapping_add(1);
+            }
             if !self.collapsed.remove(&id) {
                 self.collapsed.insert(id);
                 self.collapsed_revisions.insert(id, block.collapse_revision);
@@ -265,6 +373,43 @@ mod tests {
         state.retain(&[]);
         assert_eq!(state.note(id), Some("another release"));
         assert_eq!(state.matching_notes(&pattern).next(), None);
+    }
+
+    #[test]
+    fn a_scrollback_frame_fills_the_preview_without_reindexing_unchanged_commands() {
+        let mut screen = TerminalScreen::new(40, 6);
+        screen.advance(&b"earlier\r\n".repeat(10));
+        screen.advance(b"$ \x1b]133;B\x07docker ps\r\n\x1b]133;C\x07a\r\nb\r\n\x1b]133;D;0\x07\x1b]133;A\x07$ ");
+        let earlier = screen.viewport_snapshot(0);
+        let id = earlier.command_blocks[0].id;
+        screen.advance(&b"later\r\n".repeat(50));
+        let current = screen.viewport_snapshot(0);
+        let mut state = TerminalCommandBlockState::default();
+        state.set_note(id, "Production");
+        state.sync_snapshot(&current);
+        assert!(state.note_entries("docker").is_empty());
+        assert_eq!(state.note_entries("production").len(), 1);
+        state.observe_tracked_snapshot(&earlier);
+        let revision = state.note_revision();
+        state.sync_snapshot(&current);
+        assert_eq!(state.note_revision(), revision);
+        let entries = state.note_entries("  DOCKER ");
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].line, 10);
+        assert!(entries[0].preview.contains("docker ps"));
+        assert!(state.apply(
+            CommandBlockAction::Toggle(id),
+            &current.command_blocks,
+            current.total_rows - 1
+        ));
+        assert_ne!(state.note_revision(), revision);
+        assert!(state.note_entries("docker")[0].collapsed);
+        state.set_note(id, "Staging");
+        assert!(state.note_entries("production").is_empty());
+        assert_eq!(state.note_entries("docker")[0].note.as_ref(), "Staging");
+        state.set_note(id, "");
+        assert!(state.note_entries("").is_empty());
+        assert!(state.known_start(id).is_none());
     }
 
     #[test]

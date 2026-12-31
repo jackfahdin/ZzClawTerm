@@ -794,11 +794,41 @@ impl ZzClawTermApp {
         let context_menu_enabled = !session_id.is_empty();
         let context_menu_app = cx.entity().downgrade();
         let context_menu_session_id = session_id.clone();
+        let is_adb_shell = matches!(
+            self.session
+                .metadata(&output_session_id)
+                .map(|metadata| &metadata.launch_config),
+            Some(SessionLaunchConfig::AdbShell(_))
+        );
+        let notes_top = 6.0
+            + if local_mode_active { 28.0 } else { 0.0 }
+            + if show_sync_action_overlay { 28.0 } else { 0.0 }
+            + if is_adb_shell { 36.0 } else { 0.0 };
+        let notes_count = self
+            .terminal
+            .view
+            .views
+            .get(&session_id)
+            .filter(|view| {
+                is_active
+                    && !session_id.is_empty()
+                    && show_command_blocks
+                    && !view.protocol_state.alternate_screen
+                    && !self.terminal.search.open
+            })
+            .map(|view| view.command_blocks.note_count());
+        let notes_panel_open = notes_count.is_some()
+            && self
+                .terminal
+                .command_notes_panel
+                .as_ref()
+                .is_some_and(|panel| panel.session_id == session_id);
 
         // Menus and terminal chrome inherit the UI typography. Terminal text
         // surfaces set their own font so it cannot leak into popup labels.
         let canvas = div()
             .debug_selector(|| format!("terminal-canvas-{session_id}"))
+            .relative()
             .flex_1()
             .h_full()
             .min_h_0()
@@ -1146,10 +1176,7 @@ impl ZzClawTermApp {
                                                 .relative()
                                                 .child(output)
                                                 .when(
-                                                    matches!(
-                                                        self.session.metadata(&output_session_id).map(|metadata| &metadata.launch_config),
-                                                        Some(SessionLaunchConfig::AdbShell(_))
-                                                    ),
+                                                    is_adb_shell,
                                                     |this| this.child(self.android_screen_button(output_session_id.clone(), cx)),
                                                 )
                                                 .when(output_session_id.is_empty(), |this| {
@@ -1403,6 +1430,10 @@ impl ZzClawTermApp {
                     )
                     .when(is_active && self.terminal.search.open, |this| {
                         this.child(self.terminal_search_bar(cx))
+                    })
+                    .when(notes_panel_open, |this| this.child(self.command_notes_overlay(notes_top, cx)))
+                    .when_some(notes_count.filter(|&count| count > 0 && !notes_panel_open), |this, count| {
+                        this.child(self.command_notes_trigger(count, notes_top, cx))
                     }),
             );
         let element_construction_duration = element_stage_started_at.elapsed();

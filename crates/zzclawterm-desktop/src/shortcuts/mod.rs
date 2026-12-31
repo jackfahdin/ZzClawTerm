@@ -17,7 +17,7 @@ pub(crate) use actions::{
     TerminalCopy, TerminalCopyOrInterrupt, TerminalFind, TerminalLocalMode, TerminalPaste,
     TerminalPasteSelected, TerminalSelectAll, ToggleLeftSidebar, ToggleNativeFullscreen,
     TogglePaneFocus, ToggleRdpFullscreen, ToggleRecording, ToggleRightSidebar,
-    ToggleWorkspaceFocus, UploadFile, ZoomIn, ZoomOut,
+    ToggleTerminalCommandNotesPanel, ToggleWorkspaceFocus, UploadFile, ZoomIn, ZoomOut,
 };
 pub(crate) use binding::{
     ShortcutBinding, compact_indexed_hotkey_keystrokes_for_display, format_hotkey_for_display,

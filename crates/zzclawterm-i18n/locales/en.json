@@ -114,6 +114,18 @@
   "terminalCommandOutputCollapsed": "%{count} output lines collapsed",
   "terminalCommandNoteTitle": "Add a note to this command output",
   "terminalCommandNoteEdit": "Edit command output note",
+  "terminalCommandNotes": {
+    "title": "Command notes",
+    "open": "Open command notes",
+    "searchPlaceholder": "Search command notes",
+    "empty": "No command notes yet. Add a note from a command block summary.",
+    "noMatches": "No command notes match this search.",
+    "collapsed": "Collapsed",
+    "expanded": "Expanded",
+    "running": "Running",
+    "outputLines": "output lines",
+    "delete": "Delete note"
+  },
   "fileSudo": {
     "title": "SFTP sudo authorization",
     "enable": "Enable sudo",
@@ -5654,6 +5666,7 @@
       "commandNavNext": "Next command",
       "commandNavSelect": "Select command block",
       "focusCommandNotes": "Focus command notes",
+      "toggleCommandNotesPanel": "Open command notes panel",
       "clearScreen": "Clear Screen",
       "copy": "Copy",
       "find": "Find",

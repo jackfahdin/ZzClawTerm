@@ -114,6 +114,18 @@
   "terminalCommandOutputCollapsed": "출력 %{count}줄 접힘",
   "terminalCommandNoteTitle": "이 명령 출력에 메모 추가",
   "terminalCommandNoteEdit": "명령 출력 메모 편집",
+  "terminalCommandNotes": {
+    "title": "명령 메모",
+    "open": "명령 메모 열기",
+    "searchPlaceholder": "명령 메모 검색",
+    "empty": "아직 명령 메모가 없습니다. 명령 블록 요약에서 메모를 추가하세요.",
+    "noMatches": "일치하는 명령 메모가 없습니다.",
+    "collapsed": "접힘",
+    "expanded": "펼침",
+    "running": "실행 중",
+    "outputLines": "출력 줄",
+    "delete": "메모 삭제"
+  },
   "fileSudo": {
     "title": "SFTP sudo 인증",
     "enable": "sudo 활성화",
@@ -5654,6 +5666,7 @@
       "commandNavNext": "Next command",
       "commandNavSelect": "Select command block",
       "focusCommandNotes": "명령 메모 포커스",
+      "toggleCommandNotesPanel": "명령 메모 패널 열기",
       "clearScreen": "화면 지우기",
       "copy": "복사",
       "find": "찾기",

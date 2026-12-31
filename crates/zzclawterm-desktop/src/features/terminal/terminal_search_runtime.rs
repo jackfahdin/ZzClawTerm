@@ -83,6 +83,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.reset_command_notes_panel();
         self.terminal.focused_command_note = None;
         self.terminal.menus.actions_open = false;
         self.terminal.search.open = true;
@@ -113,6 +114,7 @@ impl ZzClawTermApp {
         next: &str,
         cx: &mut Context<Self>,
     ) {
+        self.reset_command_notes_panel();
         self.terminal.focused_command_note = None;
         self.terminal.search.scope = None;
         let query = std::mem::take(&mut self.terminal.search.query);

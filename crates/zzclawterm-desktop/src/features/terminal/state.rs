@@ -46,6 +46,7 @@ pub(in crate::features) struct TerminalFeatureState {
     pub(super) paint: TerminalPaintCacheState,
     pub(super) keyword_popup: KeywordHighlightPopupState,
     pub(super) local_mode: TerminalLocalModeState,
+    pub(super) command_notes_panel: Option<super::command_notes::CommandNotesPanel>,
     pub(super) focused_command_note:
         Option<(String, zzclawterm_terminal::command_blocks::CommandBlockId)>,
 }
@@ -620,6 +621,7 @@ impl TerminalFeatureState {
             },
             keyword_popup: KeywordHighlightPopupState::default(),
             focused_command_note: None,
+            command_notes_panel: None,
             local_mode: TerminalLocalModeState {
                 session_id: None,
                 cursor: TerminalBufferCellPos::new(0, 0),

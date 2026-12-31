@@ -114,6 +114,18 @@
   "terminalCommandOutputCollapsed": "已收起 %{count} 行输出",
   "terminalCommandNoteTitle": "为此命令输出添加备注",
   "terminalCommandNoteEdit": "编辑命令输出备注",
+  "terminalCommandNotes": {
+    "title": "命令备注",
+    "open": "打开命令备注",
+    "searchPlaceholder": "搜索命令备注",
+    "empty": "还没有命令备注，可从命令块摘要添加。",
+    "noMatches": "没有匹配的命令备注。",
+    "collapsed": "已折叠",
+    "expanded": "已展开",
+    "running": "运行中",
+    "outputLines": "输出行",
+    "delete": "删除备注"
+  },
   "fileSudo": {
     "title": "SFTP sudo 授权",
     "enable": "开启 sudo",
@@ -5654,6 +5666,7 @@
       "commandNavNext": "下一命令",
       "commandNavSelect": "选择命令块",
       "focusCommandNotes": "聚焦命令备注",
+      "toggleCommandNotesPanel": "打开命令备注面板",
       "clearScreen": "清屏",
       "copy": "复制",
       "find": "查找",
