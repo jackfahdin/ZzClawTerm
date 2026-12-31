@@ -1,44 +1,23 @@
-# Runtime, Transport, and Storage Development
+# Runtime, transport and storage development
 
-ZzClawTerm has no separate Web backend. Domain logic, protocol runtimes, and persistence are split across Rust crates and communicate with the GPUI desktop layer through typed interfaces.
+Native Rust modules coordinate sessions, files, terminals and persistence. Desktop applies typed results to GPUI state.
 
-## Crate boundaries
+## Find the owner
 
-| Crate | Behavior it owns |
-|------|------------------|
-| `zzclawterm-core` | Pure models, parsing, policies, compatibility formats, schema-neutral serialization |
-| `zzclawterm-transport` | PTY, SSH, SFTP, Telnet, Serial, tunnels, remote operations, and transfer runtimes |
-| `zzclawterm-store` | redb, transactions, storage workers, encryption adapters, compatibility readers |
-| `zzclawterm-terminal` | Terminal state, snapshots, control sequences, encodings, and graphics protocols |
-| `zzclawterm-remote-desktop` | RDP/VNC session management, framebuffer and input models, certificate policy, clipboard state, and the helper IPC contracts |
-| `zzclawterm-rdp-helper` / `zzclawterm-vnc-helper` | Isolated helper processes owning their protocol decoders |
-| `zzclawterm-otp` | HOTP/TOTP compatibility implementation |
+| Change | Main location |
+| --- | --- |
+| SSH authentication, channels, tunnels, PTYs, Telnet and serial | `zzclawterm-transport`; Mosh and ET protocol state lives in `zzclawterm-mosh` and `zzclawterm-et`. |
+| SFTP directories, file operations, transfer policies and external editing | `zzclawterm-files`; desktop owns navigation, caches, targets and upload jobs. |
+| Metrics, processes, containers and accelerators | `zzclawterm-remote-ops`; desktop owns the SSH lease and caches. |
+| Control sequences, grid and encodings | `zzclawterm-terminal`; `zzclawterm-terminal-runtime` handles frame queues, chunked search and event bridging. |
+| Recording, transcripts, rotation and history search | `zzclawterm-recording`; desktop controls lifecycle and playback UI. |
+| Protocol helpers, remote desktops and browser | [Native components and process boundaries](./architecture.md#native-components-and-process-boundaries) |
 
-Low-level crates do not import GPUI or desktop presentation types. Use a small typed adapter at a boundary instead of pushing application-wide models into transport or storage code.
+## Session events and cancellation
 
-Protocol decoders that parse server-controlled bytes live only in the helper crates. `zzclawterm-remote-desktop` owns no decoder, and both helpers must translate a decoder panic into a fatal IPC error. See [Architecture → RDP / VNC process isolation](./architecture.md#rdp--vnc-process-isolation).
+`SessionManager` in `zzclawterm-transport` manages terminal sessions. `SessionEvent` carries output, working directory changes, command acknowledgments, exits and errors. Preserve byte order and use bounded queues for backpressure. On close, cancel the session and wake waiters before closing channels and reaping workers. Other sessions must continue unaffected.
 
-## Session and transport runtime
-
-The `SessionManager` in `zzclawterm-transport` manages active sessions and provides a common lifecycle entry point for local PTY, SSH, Telnet, raw TCP, Serial, RDP, and VNC sessions.
-
-Session output returns through `SessionEvent` variants:
-
-- `Output` / `OutputDropped`
-- `CwdChanged`
-- `CommandAccepted`
-- `Exited`
-- `Error`
-
-The event queue coalesces and bounds high-throughput output. The desktop drains events in batches instead of allowing background threads to mutate GPUI state. New session events use typed enum variants and include tests for ordering, queue limits, and close behavior.
-
-SSH, SFTP, tunnel, remote-process, and Docker operations also remain asynchronous or run on dedicated workers. Transport code does not depend on windows, dialogs, or desktop feature types.
-
-## Terminal runtime
-
-Transport wire bytes enter `zzclawterm-terminal`. That crate maintains the grid, scrollback, modes, OSC marks, search results, and graphics-protocol state, then produces UI-neutral snapshots.
-
-Terminal-semantic keyboard and mouse protocol encoding stays at the terminal/core boundary. Pixel sizing, GPUI key events, and painting stay in `zzclawterm-terminal-gpui`.
+Run blocking operations in a dedicated runtime or worker. Desktop checks session identity and generation before applying results. Workers must not mutate GPUI state directly, and render paths must not block.
 
 ## StoreRuntime and persistence
 
@@ -49,28 +28,17 @@ Database implementation is grouped under `zzclawterm-store/src/storage/`. Storag
 - Existing redb table names, keys, and document keys
 - Serialized field names and unknown-field handling
 - Master-key wrapping, encryption prefixes, and fallback decryption
-- `.zz` backups, portable snapshots, and Dragonfly compatibility readers
+- `.zz` backups, portable snapshots, and legacy format compatibility readers
 - Existing user data until replacement data has passed validation
 
 Pure compatibility models and policies belong in `zzclawterm-core`; database transactions, file I/O, and compatibility readers belong in `zzclawterm-store`.
 
-## AI, sync, and native HTTP
+See the [data directory contract](https://github.com/jackfahdin/ZzClawTerm/blob/master/crates/zzclawterm-store/DATA_DIRECTORY.md) for migration, verification and recovery. `zzclawterm-sync` owns the sync protocol and policies. `zzclawterm-cloud-storage` owns provider requests. Decrypt, parse and validate cloud data before applying it locally.
 
-AI providers, translation, cloud sync, and update checks use native HTTP adapters. Request construction, risk policy, and schema-neutral provider settings stay in `zzclawterm-core` where practical. The desktop owns secret masking, interaction state, and task coordination.
+## AI, translation and updates
 
-Cloud sync treats portable snapshots as a compatibility contract. Pulled data is decrypted, parsed, and validated before it is applied; conflicts, retries, and errors return to the UI as typed results.
-
-## Errors and security
-
-Low-level libraries return typed errors, and desktop adapters decide how to present them. Errors, logs, and `Debug` output must never include passwords, private keys, OTP values, API secrets, or unredacted terminal context.
-
-Background tasks handle cancellation, window closure, and runtime shutdown. On exit, `AppShell` requests a store flush and shutdown so database writes do not outlive the UI lifecycle.
+`zzclawterm-ai-client` handles provider requests and streamed responses. `zzclawterm-agent-client` supervises external agents. `zzclawterm-mcp-host` runs the local MCP service. Desktop coordinates approvals, target validation and execution. Translation requests belong to `zzclawterm-translation-client`. Application checks, package verification and recovery belong to `zzclawterm-updater`.
 
 ## Tests
 
-- Pure parsing, policy, and compatibility-format tests live in `zzclawterm-core`.
-- PTY, SSH, SFTP, Telnet, Serial, tunnel, and event-queue tests live in `zzclawterm-transport`.
-- Terminal parsing, snapshots, graphics, and encoding tests live in `zzclawterm-terminal`.
-- Storage changes include new-data round trips, representative legacy data, invalid-password cases, and corrupted data.
-- RDP/VNC protocol, framebuffer, input mapping, IPC, certificate, clipboard, and reconnect tests belong in `zzclawterm-remote-desktop`, `zzclawterm-rdp-helper`, or `zzclawterm-vnc-helper`. Both helper crates' `tests/lifecycle.rs` cover the handshake, an ordinary disconnect, and crash/hang reaping; keep them in step when the IPC contract changes.
-- Cross-crate behavior is tested through small adapters without real credentials or production services.
+Test behavior, failure, cancellation and shutdown in the owning crate. For storage, cover round trips, historical formats, wrong passwords and corrupted data. Keep credentials and real terminal data out of logs, test output and errors. Run helper lifecycle tests separately in the [plugin workspace](./setup.md#debug-native-components).

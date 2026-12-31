@@ -6,7 +6,7 @@ ZzClawTerm 的原生界面位于 `crates/zzclawterm-desktop`，共享控件位�
 
 `zzclawterm-app` 创建根窗口和 `AppShell`。存储启动完成后，`AppShell` 创建 `ZzClawTermApp` Entity 并启动工作区恢复。
 
-设置、连接编辑、快捷命令、远程文本编辑等独立窗口通过 GPUI `open_window` 创建。窗口之间传递 Entity、typed state 或明确的回调，不使用 URL 路由或消息桥。
+创建原生工作区和子窗口使用当前 GPUI 分支的 `App::open_window_sync`。工作区 ID 返回前必须完成窗口注册，保证紧接着到达的会话路由能找到窗口。上游 `open_window` 返回可取消的任务，不能直接替换。窗口之间通过 Entity、有类型的状态或回调传递信息。
 
 ## 模块结构
 
@@ -48,23 +48,18 @@ crates/zzclawterm-desktop/src/
 
 平台相关窗口、剪贴板、拖放、PTY 和输入法行为需要在受影响的操作系统上验证。创建子窗口时复用已有窗口生命周期和 modal 协调模式。
 
-## 终端展示
+## 终端展示与字体
 
-终端职责分为两层：
-
-- `zzclawterm-terminal` 维护终端网格、scrollback、控制序列、搜索和图形协议状态。
-- `zzclawterm-terminal-gpui` 负责像素布局、键盘事件转换、选区、高亮、图片和绘制。
-
-桌面层把会话输出送入终端状态机，再把 snapshot 和交互状态交给 GPUI terminal element。不要在视图中重新实现控制序列解析或 wire protocol。
+- `zzclawterm-terminal` 维护网格、回滚、控制序列和图形协议。`zzclawterm-terminal-runtime` 处理事件桥接、搜索和帧任务。
+- `zzclawterm-terminal-gpui` 负责像素布局、键盘事件转换、选区、高亮和绘制。界面菜单和面板使用界面字体，终端字符网格使用终端字体。调整字号、字体回退或缩放后，检查测量与绘制是否一致，尤其是分屏边缘的弹窗。
+- `zzclawterm-ui::ZzClawMarkdown` 统一 Markdown 展示；笔记和文件预览只允许 HTTPS 图片来源，桌面层持有预览文本状态。
+- 普通滚动区域使用 `ZzClawScrollable`。在虚拟列表或定位弹窗中，将滚动条附在不滚动的外壳，避免滚动时一起移走。
 
 ## 国际化
 
-应用语言包位于：
+应用目录 `crates/zzclawterm-i18n/locales/` 有八份 JSON：`zh-CN`、`zh-TW`、`en`、`ja`、`ko`、`fr`、`pt-BR`、`ru`。新增界面文案时同步更新八份翻译，保持键名和插值变量一致。桌面层处理语言切换与组件标签，不要重复编译语言目录。
 
-- `crates/zzclawterm-i18n/locales/zh-CN.json`
-- `crates/zzclawterm-i18n/locales/en.json`
-
-新增或修改用户可见文本时同步更新两种语言，并复用现有 translation key 命名方式。
+文档站独立维护简体中文和英文。页面、导航与站点组件的翻译检查见[开发文档站](./setup.md#开发文档站)。
 
 ## 后台任务与测试
 

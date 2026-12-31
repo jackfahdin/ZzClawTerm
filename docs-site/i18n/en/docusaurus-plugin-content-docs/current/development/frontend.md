@@ -6,7 +6,7 @@ ZzClawTerm's native interface lives in `crates/zzclawterm-desktop`, while shared
 
 `zzclawterm-app` creates the root window and `AppShell`. After storage bootstrap completes, `AppShell` creates the `ZzClawTermApp` Entity and starts workspace restoration.
 
-Independent settings, connection editor, quick-command, and remote-text-editor windows are created with GPUI `open_window`. Windows exchange Entities, typed state, or explicit callbacks rather than URL routing or message bridges.
+Use `App::open_window_sync` from the pinned GPUI fork for native workspaces and child windows. Register a window before returning its workspace ID so session routing can find it immediately. Upstream `open_window` returns a cancellable task and cannot replace this call directly. Windows communicate through Entities, typed state or callbacks.
 
 ## Module structure
 
@@ -48,23 +48,18 @@ Global shortcuts and pointer events route from the root view into the active fea
 
 Platform-specific window, clipboard, drag-and-drop, PTY, and IME behavior requires validation on the affected operating system. New child windows should reuse the established window lifecycle and modal coordination patterns.
 
-## Terminal presentation
+## Terminal presentation and fonts
 
-Terminal responsibilities are split across two layers:
-
-- `zzclawterm-terminal` owns the grid, scrollback, control-sequence state, search, and graphics protocols.
-- `zzclawterm-terminal-gpui` owns pixel layout, key-event conversion, selection, highlighting, images, and painting.
-
-The desktop feeds session output into terminal state, then provides snapshots and interaction state to the GPUI terminal element. Do not reimplement control-sequence parsing or wire protocols in views.
+- `zzclawterm-terminal` owns the grid, scrollback, control sequences and graphics protocols. `zzclawterm-terminal-runtime` handles event bridging, search and frame work.
+- `zzclawterm-terminal-gpui` handles pixel layout, key events, selection, highlights and painting. Use the UI font for menus and panels and the terminal font for the character grid. Check measurement against painting after changing fonts, fallback or zoom, especially near split-pane boundaries.
+- `ZzClawMarkdown` in `zzclawterm-ui` provides shared Markdown presentation. Notes and file previews allow only HTTPS image sources. Desktop owns persistent preview text state.
+- Use `ZzClawScrollable` for ordinary scrolling regions. For virtual lists and positioned popups, attach the scrollbar to a stationary shell so the bar stays in place as content moves.
 
 ## Internationalization
 
-Application locale files are stored at:
+The application has eight JSON catalogs in `crates/zzclawterm-i18n/locales/`: `zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `fr`, `pt-BR` and `ru`. Update all eight for new interface text. Keep keys and placeholders consistent. Desktop owns language switching and component labels without compiling a second catalog.
 
-- `crates/zzclawterm-i18n/locales/zh-CN.json`
-- `crates/zzclawterm-i18n/locales/en.json`
-
-Update both languages for new or changed user-facing text and follow the existing translation-key conventions.
+The documentation site separately maintains Simplified Chinese and English. See [documentation site setup](./setup.md#develop-the-documentation-site) for pages, navigation and component checks.
 
 ## Background work and tests
 

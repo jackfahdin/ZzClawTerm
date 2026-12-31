@@ -1,53 +1,22 @@
 # Architecture
 
-ZzClawTerm is a native Rust desktop application built with **GPUI**. Its interface, terminal emulator, connection transports, and persistence implementation live in one Cargo workspace without a browser runtime or an IPC bridge.
+The Rust and GPUI application workspace owns interaction, terminals and data management. Optional native components are built and released separately. This overview groups responsibilities and omits some `zzclawterm-` prefixes. Each crate's `Cargo.toml` defines its exact dependencies.
 
 ## Layers
 
 ```text
-zzclawterm-app
-  └─ starts GPUI, registers assets, creates the root window
-       └─ zzclawterm-desktop
-            ├─ AppShell / ZzClawTermApp / feature state / views
-            ├─ zzclawterm-i18n              shared catalogs and locale normalization
-            ├─ zzclawterm-completion-runtime completion worker and spec loader
-            ├─ zzclawterm-ui                shared GPUI controls and theme
-            ├─ zzclawterm-terminal-gpui     terminal layout, input, and painting
-            ├─ zzclawterm-terminal-runtime  frame worker, search, and ingress routing
-            ├─ zzclawterm-terminal          terminal state machine and snapshots
-            ├─ zzclawterm-transport         PTY, SSH, SFTP, and other protocols
-            ├─ zzclawterm-recording         recording, history search, and writer pipeline
-            ├─ zzclawterm-updater           update checks, verification, installation, and recovery
-            ├─ zzclawterm-remote-desktop    RDP/VNC session management and helper IPC
-            ├─ zzclawterm-store             redb, transactions, compatibility readers
-            └─ zzclawterm-core              pure models, formats, and policies
-
-  separate processes (IPC only; never linked into the application)
-       ├─ zzclawterm-rdp-helper            IronRDP decoding
-       └─ zzclawterm-vnc-helper            vnc-rs decoding
+zzclawterm-app → zzclawterm-desktop (AppShell / ZzClawTermApp)
+                   ├─ zzclawterm-ui + *-gpui + zzclawterm-i18n
+                   ├─ zzclawterm-terminal-runtime → terminal / transport / recording
+                   ├─ zzclawterm-files / remote-ops / preview
+                   ├─ zzclawterm-store / sync / cloud-storage
+                   ├─ zzclawterm-ai-client / agent-client / mcp-host
+                   ├─ zzclawterm-automation-runtime / completion-runtime
+                   ├─ zzclawterm-translation-client / updater
+                   └─ zzclawterm-plugin-host → IPC → zzclawterm-plugins/native
 ```
 
-The main responsibilities are:
-
-| Crate | Responsibility |
-|------|----------------|
-| `zzclawterm-app` | Executable entry point, logging, embedded assets, and root-window creation |
-| `zzclawterm-desktop` | GPUI composition, state, views, platform adapters, and background coordination |
-| `zzclawterm-i18n` | Shared catalogs, locale normalization and preload; no workspace dependencies |
-| `zzclawterm-completion-runtime` | Completion worker, queue and spec loader; desktop injects the history repository and event sink |
-| `zzclawterm-ui` | Shared controls, theme tokens, child-window shells/placement, panel headers and the `gpui-kit` integration boundary |
-| `zzclawterm-terminal` | UI-independent terminal state, control sequences, encodings, and graphics protocols |
-| `zzclawterm-terminal-runtime` | UI-independent frame worker, coalesced events, searches, ordered recording and transport event routing; desktop retains visibility, UI application and shutdown scheduling |
-| `zzclawterm-terminal-gpui` | GPUI terminal input, layout, selection, highlighting, images, and painting |
-| `zzclawterm-transport` | PTY, SSH, Telnet, Serial, SFTP, tunnels, remote operations, and transfer protocols |
-| `zzclawterm-recording` | UI-independent recording, transcripts, rotation, and history search; `pipeline` owns the writer thread, bounded queues, and coalesced events |
-| `zzclawterm-updater` | UI-independent update HTTP checks, signed downloads, installation preparation, helper execution, and portable recovery |
-| `zzclawterm-store` | redb persistence, transactions, encryption adapters, and compatibility readers |
-| `zzclawterm-core` | Domain models, compatibility formats, parsing, policies, and pure logic |
-| `zzclawterm-remote-desktop` | UI-independent RDP/VNC session management, framebuffer and input models, certificate policy, clipboard state, and the helper IPC contracts |
-| `zzclawterm-rdp-helper` | Isolated IronRDP helper process |
-| `zzclawterm-vnc-helper` | Isolated VNC helper process; owns the forked `vnc-rs` decoders, the reconnect ladder, and the server-facing policy gates |
-| `zzclawterm-otp` | HOTP/TOTP compatibility implementation |
+`zzclawterm-core` defines UI-independent models, formats and policies. `zzclawterm-desktop` composes features, validates sessions and coordinates jobs. `zzclawterm-ui` provides controls and typography. Presentation crates receive snapshots and emit typed interactions. See [runtime development](./backend.md) for files, transport and monitoring.
 
 ## Startup
 
@@ -72,109 +41,37 @@ Each value has one writable owner. The remaining independent Entity stores own o
 
 Views read authoritative state directly when building GPUI elements. Do not introduce same-frame publish/read-back projections or keep independently mutable copies in both a feature state and an Entity.
 
-## Background work and events
-
-Filesystem, database, network, SSH, SFTP, subprocess, and image-decoding work does not run in render paths.
-
-Background jobs return typed results or events to GPUI state. For example, session runtimes use `zzclawterm_transport::SessionEvent` for output, working-directory changes, accepted commands, exits, and errors. The desktop window-runtime pump consumes those events, updates feature state, and notifies GPUI when a repaint is needed.
-
-`zzclawterm-recording::pipeline` owns the recording writer thread, queue limits, and coalescing of status and search results. Desktop coordinates its lifecycle and executes the shutdown task returned by `take_shutdown()` on a background worker. Synchronous helpers for cross-crate tests use the default-off `test-support` feature, which desktop enables only in development dependencies.
-
-`zzclawterm-updater` executes update checks, signed downloads, installation, and recovery. Desktop retains update state, generation checks, scheduling, close guards, and the Windows native progress window; cancellation checks, byte progress, and helper progress execution are injected through callbacks. Helper arguments, the cleanup environment variable, and package formats retain their existing contracts.
-
 ## Terminal data flow
 
 ```text
 PTY / SSH / Telnet / Serial
-        │
-        ▼
-zzclawterm-transport typed events
-        │
-        ▼
-zzclawterm-terminal-runtime ingress bridge and ordered frame worker
-        │ uses zzclawterm-terminal for parsing and snapshots
-        ▼
-zzclawterm-desktop event application and presentation state
-        │
-        ▼
-zzclawterm-terminal-gpui layout, input, and painting
+   → zzclawterm-transport (SessionEvent)
+   → zzclawterm-terminal-runtime (ingress, frame worker)
+   → zzclawterm-terminal (parser, grid, snapshot)
+   → zzclawterm-desktop (session, viewport, window)
+   → zzclawterm-terminal-gpui (layout, input, paint)
 ```
 
-`zzclawterm-terminal` uses Alacritty terminal components for its grid and control-sequence state, while also owning UI-independent search, encoding, Kitty graphics, and Sixel behavior. GPUI sizing, keyboard adaptation, selection, highlighting, images, and per-frame painting remain in `zzclawterm-terminal-gpui`.
+Bounded queues deliver output. The runtime owns frame work, chunked search and event coalescing. During window transfers, desktop pauses ingress, drains ordered work and transfers the opaque `TerminalFrameSession`. The terminal state machine handles control sequences, encoding, Kitty graphics and Sixel. The rendering layer does not reparse output.
 
 ## Persistence and compatibility
 
 `zzclawterm-store` executes database work through a dedicated `StoreRuntime`; the desktop submits typed requests through its UI or blocking clients. GPUI views never access redb directly.
 
-Schema-neutral contracts such as configuration models, backup formats, cloud-sync documents, and encryption policies live in `zzclawterm-core`. Database implementation and legacy-data readers live in `zzclawterm-store`. Existing table names, keys, field names, encryption prefixes, `.zz` backups, and Dragonfly fallbacks are compatibility boundaries.
+Schema-neutral contracts such as configuration models, backup formats, cloud-sync documents, and encryption policies live in `zzclawterm-core`. Database implementation and legacy-data readers live in `zzclawterm-store`. Existing table names, keys, field names, encryption prefixes, `.zz` backups, and legacy fallbacks are compatibility boundaries.
 
-## RDP / VNC process isolation
+## Native components and process boundaries
 
-The RDP and VNC protocol decoders parse **server-controlled bytes**, so they live in no crate the application links. Each runs in its own helper process and talks to the application through the typed IPC protocol in `zzclawterm-remote-desktop`.
-
-What that boundary means:
-
-- A decoder crash cannot take the application down. Both helpers must translate a decoder panic into a fatal IPC error rather than dying silently
-- `zzclawterm-remote-desktop` owns no decoder. It handles session management, framebuffer and input models, certificate policy, and clipboard state
-- The VNC server-facing policy gates (`view_only`, `shared`, clipboard enablement) must stay enforced in the helper, not only in the application
-- The application resolves helper paths beside its own executable; `ZZCLAWTERM_RDP_HELPER` / `ZZCLAWTERM_VNC_HELPER` override that
-
-Both helper crates carry a `tests/lifecycle.rs` covering the handshake, an ordinary disconnect, and crash/hang reaping. Keep both in step when the IPC contract changes.
-
-The runtime transfers `TerminalFrameSession` as an opaque ownership value. Desktop
-pauses ingress, drains ordered work and pending events, and coordinates insertion
-into the destination pipeline. Runtime shutdown closures execute on a blocking
-worker. Queue and search tests live with the runtime; GPUI state-application tests
-stay in desktop, using its default-off `test-support` feature.
-
-Static icon catalogs and rendering belong to `zzclawterm-ui::icons`. Completion
-queries, credential metadata matching and connection validation belong to core.
-`zzclawterm-files::external_edit` owns private editor workspaces and blocking file
-watching; desktop injects platform permissions and owns editor/upload jobs.
-`StoreBlockingClient::export_verified_v4_safety_backup` exports in the database
-actor and verifies the durable file on the caller's blocking worker, using the
-existing backup format and reader.
-
-## Desktop extraction boundaries
-
-Pure process sorting, Docker matching and accelerator queries live in
-`zzclawterm-remote-ops::query`; query state and caches stay in desktop. AI reasoning
-text parsing lives in `zzclawterm-core::ai::reasoning_text`. Transfer paths and the
-50 ms progress gate live in `zzclawterm-files`; task identity and event delivery stay
-in desktop. `zzclawterm-preview::icons` renders application icons, and desktop applies them to windows.
-
-Child-window shells, placement and header elements live in `zzclawterm-ui`.
-Desktop injects application identity, window decorations, Windows zoom handling
-and business close callbacks. Large feature panels remain in desktop.
-
-`zzclawterm-i18n` builds the catalogs once. Desktop uses rust-i18n's public `backend`
-option with an empty bridge catalog, retaining language persistence and component
-label updates. Locale aliases, keys and serialized settings are unchanged.
-
-`zzclawterm-completion-runtime` uses core queries and injected blocking repository
-operations. Snapshot rows and generation are read in one store request. The
-bounded worker queue preserves mutation ordering while coalescing searches;
-external generation changes refresh history. Store integration tests remain in
-desktop; worker, spec loader and queue tests live with the runtime.
-
-Updater download and preparation errors carry package problem types and optional
-details from their source. Desktop chooses localized text and retry actions from
-those types; installation helper protocols and package formats are unchanged.
+- **RDP Builtin and VNC:** `zzclawterm-remote-desktop` owns sessions, framebuffers, input, certificate policy and clipboard state. Separate helpers decode server data. They report decoder panics over IPC. The VNC helper also enforces view-only, sharing and clipboard policy.
+- **Windows Native RDP:** When explicitly selected, the application hosts the system ActiveX/ATL component in process. COM objects stay on their creating UI/STA thread.
+- **Other helpers:** The [plugin repository](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native) owns SPICE, Android, Android MTP, managed Windows x64 X11 and Browser for Windows and regular Linux builds. Embedded browsing on macOS uses WKWebView.
+- **Protocol and distribution:** The host pins a Git revision of the native protocol. `zzclawterm-plugin-host` verifies and installs [separately released components](https://github.com/jackfahdin/ZzClawTerm/blob/master/NATIVE_COMPONENTS.md). For application updates, `zzclawterm-updater` checks, downloads, verifies and prepares packages. Desktop handles scheduling, exit guards and progress UI.
 
 ## Dependency rules
 
-- `zzclawterm-i18n` has no workspace dependencies. `zzclawterm-completion-runtime` may depend only on core among workspace crates, including tests; core cannot depend back on it.
-- `zzclawterm-terminal-runtime` may depend only on core, terminal, transport and recording among workspace crates, including tests. None of these lower-level crates may depend back on the runtime.
-- `zzclawterm-core`, `zzclawterm-terminal`, `zzclawterm-transport`, and `zzclawterm-remote-desktop` stay independent of GPUI.
-- `zzclawterm-updater` may depend only on `zzclawterm-core` within the project; ordinary, development, build, and platform dependencies must not introduce GPUI, desktop, store, or other business crates. `zzclawterm-recording` also remains independent of GPUI, desktop, transport, and other business crates.
-- Protocol decoders that parse server-controlled bytes live only in the helper crates, never in a crate the application links.
-- Desktop features use `zzclawterm-ui` for ordinary inputs, selects, menus, switches, and dialogs.
-- Modules use normal Rust module trees and explicit imports.
-- New features prefer an existing focused feature state; add an authoritative Entity only when an independent lifecycle requires one.
+Presentation crates must not depend on desktop, store, transport or each other. Use `zzclawterm-ui` for ordinary controls. See the [repository guidelines](https://github.com/jackfahdin/ZzClawTerm/blob/master/AGENTS.md) for allowed dependencies, test features and exceptions, and [GPUI desktop development](./frontend.md) for window and input rules.
 
-See [GPUI Desktop Development](./frontend.md) for presentation rules and [Runtime, Transport, and Storage Development](./backend.md) for runtime and persistence guidance.
-
-### Terminal command completion boundaries
+## Terminal command completion boundaries
 
 `TerminalAssistState.commands` is the sole mutable completion owner.
 `CommandSuggestionFeatureState` holds the popup, selection, scroll, mode,

@@ -47,7 +47,7 @@ Replace `zzclawterm-core` with the crate you changed. For the workspace use `car
 
 ## Debug native components
 
-Install components through **Plugins**. To work on a helper, build and test it in the [plugins repository’s native workspace](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native). For debugging, place the helper and its runtime libraries next to the app or point `ZZCLAWTERM_RDP_HELPER`, `ZZCLAWTERM_VNC_HELPER`, `ZZCLAWTERM_SPICE_HELPER` or `ZZCLAWTERM_ANDROID_HELPER` to the executable.
+Install components through **Plugins**. To work on a helper, build and test it in the [plugins repository’s native workspace](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native). For debugging, place the helper and its runtime libraries next to the app or point `ZZCLAWTERM_RDP_HELPER`, `ZZCLAWTERM_VNC_HELPER`, `ZZCLAWTERM_SPICE_HELPER`, `ZZCLAWTERM_ANDROID_HELPER`, `ZZCLAWTERM_MTP_HELPER`, `ZZCLAWTERM_BROWSER_HELPER` or `ZZCLAWTERM_X11_HELPER` to the executable.
 
 The host pins the shared protocol by Git revision. Components ship and update independently. See [native components](https://github.com/jackfahdin/ZzClawTerm/blob/master/NATIVE_COMPONENTS.md) for index and offline package verification.
 

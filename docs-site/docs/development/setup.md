@@ -47,7 +47,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 
 ## 调试原生组件
 
-在应用的「插件」中安装所需组件即可使用。若要改助手，进入 [插件仓库的 native 工作区](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native) 构建和测试。调试时可以将助手及其运行库放在应用旁，或通过 `ZZCLAWTERM_RDP_HELPER`、`ZZCLAWTERM_VNC_HELPER`、`ZZCLAWTERM_SPICE_HELPER`、`ZZCLAWTERM_ANDROID_HELPER` 指定相应程序。
+在应用的「插件」中安装所需组件即可使用。若要改助手，进入 [插件仓库的 native 工作区](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native) 构建和测试。调试时可以将助手及其运行库放在应用旁，或通过 `ZZCLAWTERM_RDP_HELPER`、`ZZCLAWTERM_VNC_HELPER`、`ZZCLAWTERM_SPICE_HELPER`、`ZZCLAWTERM_ANDROID_HELPER`、`ZZCLAWTERM_MTP_HELPER`、`ZZCLAWTERM_BROWSER_HELPER` 或 `ZZCLAWTERM_X11_HELPER` 指定相应程序。
 
 主仓只锁定共享协议的 Git 提交。组件独立发布和更新，离线包和索引的验证方式见[原生组件说明](https://github.com/jackfahdin/ZzClawTerm/blob/master/NATIVE_COMPONENTS.md)。
 
