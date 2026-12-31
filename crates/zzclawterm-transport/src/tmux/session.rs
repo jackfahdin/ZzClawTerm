@@ -467,7 +467,13 @@ impl<'a> ControlSession<'a> {
             return PendingKind::Ignore;
         }
         if let Some(PendingKind::UserCommand { barrier }) = self.pending_responses.front() {
-            if !failed && lines.len() == 1 && lines[0] == barrier.as_bytes() {
+            // A macOS PTY can emit CRCRLF at a write boundary. The parser
+            // removes the normal CRLF; tolerate the extra CR only on our
+            // own marker so captured text and pane output stay byte-exact.
+            if !failed
+                && let [line] = lines
+                && line.strip_suffix(b"\r").unwrap_or(line) == barrier.as_bytes()
+            {
                 self.pending_responses.pop_front();
                 return PendingKind::Ignore;
             }
@@ -2601,6 +2607,32 @@ mod stability_tests {
         ));
         assert!(session.pending_responses.is_empty());
         assert!(!session.queue_user_command("new-window\nkill-server"));
+    }
+
+    #[tokio::test]
+    async fn extra_carriage_return_on_a_command_barrier_does_not_block_window_refresh() {
+        let connection = connect().await;
+        let queue = SessionEventQueue::new();
+        let sessions = Arc::new(Mutex::new(HashMap::new()));
+        let (tx, _rx) = mailbox::channel();
+        let mut session = ControlSession::new(&queue, "host", &sessions, tx);
+        session.pending_responses.extend([
+            PendingKind::UserCommand {
+                barrier: "end_marker".into(),
+            },
+            PendingKind::WindowsRefresh,
+        ]);
+        session.parser.push(
+            b"%begin 1 1 1\r\nend_marker \r\n%end 1 1 1\r\n\
+              %begin 1 2 1\r\nend_marker\r\r\n%error 1 2 1\r\n\
+              %begin 1 3 1\r\nend_marker\r\r\n%end 1 3 1\r\n\
+              %begin 1 4 1\r\n@1 1 1 b25e,80x24,0,0,1 b25e,80x24,0,0,1 * %1 work\r\n%end 1 4 1\r\n",
+        );
+        while let Some(line) = session.parser.next_line() {
+            session.handle_message(&connection.tx, line).await;
+        }
+        assert!(session.panes.contains_key("%1"));
+        assert_eq!(session.active_window.as_deref(), Some("@1"));
     }
 
     #[tokio::test]
