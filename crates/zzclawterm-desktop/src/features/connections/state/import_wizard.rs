@@ -3101,6 +3101,36 @@ mod tests {
     }
 
     #[test]
+    fn a_backup_requires_its_own_password_even_after_replacing_the_file() {
+        let mut wizard = ImportWizard::draft();
+        wizard.select_source(ConnectionImportSource::ZzClawTermBackup);
+        assert_eq!(
+            wizard.missing_requirement(true),
+            Some(MissingRequirement::SessionPath)
+        );
+        wizard.set_slot(WizardSlot::Session, PathBuf::from("profile.zz"));
+        assert!(wizard.draft.uses_master_password());
+        assert_eq!(
+            wizard.missing_requirement(false),
+            Some(MissingRequirement::MasterPassword)
+        );
+        assert!(wizard.can_parse(true));
+        assert!(wizard.begin_parse());
+        let pending = std::sync::Arc::downgrade(&wizard.operation());
+        wizard.cancel_parse();
+        assert!(pending.upgrade().is_none());
+        assert!(wizard.commit_input().is_none());
+        wizard.fail_parse("rejected".into(), true);
+        wizard.set_slot(WizardSlot::Session, PathBuf::from("replacement.zz"));
+        assert!(!wizard.password_rejected);
+        assert!(!wizard.can_parse(false));
+        wizard.select_source(ConnectionImportSource::ZzClawTermJson);
+        assert!(!wizard.draft.uses_master_password());
+        wizard.set_slot(WizardSlot::Session, PathBuf::from("sessions.json"));
+        assert!(wizard.can_parse(false));
+    }
+
+    #[test]
     fn the_source_step_reports_the_first_missing_input() {
         let mut wizard = ImportWizard::draft();
         assert_eq!(

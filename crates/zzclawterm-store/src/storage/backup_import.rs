@@ -315,3 +315,6 @@ fn validate_references(prepared: &PreparedSessionImport) -> Result<(), BackupImp
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

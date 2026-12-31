@@ -92,7 +92,13 @@ impl BackupLinks {
                         .filter(|id| seen.insert(*id))
                         .cloned()
                         .collect();
-                    !entry.account_ids.is_empty()
+                    if entry.account_ids.len() == 1 {
+                        entry.account_id = entry.account_ids.pop();
+                        entry.auth_source = CredentialAuthSource::Account;
+                        true
+                    } else {
+                        !entry.account_ids.is_empty()
+                    }
                 }
                 CredentialAuthSource::Direct => {
                     entry.account_id = None;
