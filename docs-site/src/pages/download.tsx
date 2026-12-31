@@ -76,9 +76,6 @@ function HeroActions({release}: {release: Remote<LatestRelease>}) {
       <p className={styles.meta}>
         {data && <strong>v{data.version}</strong>}
         {data?.date && <span>{data.date}</span>}
-        <Link to="/changelog">
-          <Translate>更新日志</Translate>
-        </Link>
         {data && <Link to={data.checksumsUrl}>SHA256SUMS</Link>}
         <Link to={releasesUrl}>
           <Translate>历史版本</Translate>

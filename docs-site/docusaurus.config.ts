@@ -53,8 +53,6 @@ const config: Config = {
     ],
   ],
 
-  plugins: ['./src/plugins/changelog/index.ts'],
-
   themes: [
     [
       "@easyops-cn/docusaurus-search-local",
@@ -108,12 +106,6 @@ const config: Config = {
           className: 'navbar__center-link',
         },
         {
-          to: '/changelog',
-          position: 'left',
-          label: '日志',
-          className: 'navbar__center-link',
-        },
-        {
           type: 'localeDropdown',
           position: 'right',
         },
@@ -137,10 +129,6 @@ const config: Config = {
             {
               label: '插件',
               to: '/plugins',
-            },
-            {
-              label: '更新日志',
-              to: '/changelog',
             },
             {
               label: '赞助',

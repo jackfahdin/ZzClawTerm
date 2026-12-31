@@ -149,15 +149,6 @@
   "支持 `.zz` 导入导出，并处理远端与本地版本冲突": {
     "message": "Supports `.zz` import/export and handles version conflicts between remote and local data"
   },
-  "更新日志": {
-    "message": "Changelog"
-  },
-  "查看 ZzClawTerm 的版本演进与功能更新记录": {
-    "message": "View ZzClawTerm's release history and feature updates"
-  },
-  "项目日志与版本演进": {
-    "message": "Project changelog and release evolution"
-  },
   "SSH、本地 shell、Telnet、串口、RDP 和 VNC 会话使用同一套标签页与分屏布局，便于同时查看不同主机、设备或任务。": {
     "message": "SSH, local shell, Telnet, serial, RDP, and VNC sessions share the same tab and split-pane layout, making it easy to view different hosts, devices, or tasks side by side."
   },
@@ -448,33 +439,6 @@
   },
   "信任与吊销说明": {
     "message": "Trust and revocation"
-  },
-  "未发布": {
-    "message": "Unreleased"
-  },
-  "版本列表": {
-    "message": "Releases"
-  },
-  "跳转到版本": {
-    "message": "Jump to release"
-  },
-  "最新": {
-    "message": "Latest"
-  },
-  "预发布": {
-    "message": "Pre-release"
-  },
-  "本版内容": {
-    "message": "In this release"
-  },
-  "GitHub 发布页": {
-    "message": "GitHub release"
-  },
-  "1.x 升级到 2.x 指南": {
-    "message": "1.x to 2.x migration guide"
-  },
-  "2.x 为原生 GPUI 桌面应用；1.x 记录对应早期 Tauri/WebView 实现（含历史 Web 测试版）。1.x 稳定版与 2.0.0 预览版曾并行开发；未发布部分记录最新版本标签之后的改动。": {
-    "message": "2.x is the native GPUI desktop application. 1.x entries describe the earlier Tauri/WebView implementation, including its historical web beta. The 1.x stable line and 2.0.0 previews were developed in parallel; Unreleased covers changes after the latest release tag."
   },
   "Windows x86_64 MSI": {
     "message": "Windows x86_64 MSI"
