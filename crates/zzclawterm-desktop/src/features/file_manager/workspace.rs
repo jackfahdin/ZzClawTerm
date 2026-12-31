@@ -316,9 +316,10 @@ impl FileManagerWorkspace {
     pub(in crate::features) fn mark_disconnected(&mut self, session_id: &str, disconnected: bool) {
         for pane in [&mut self.left, &mut self.right] {
             if pane.endpoint.session_id() == Some(session_id) {
-                pane.disconnected = disconnected;
                 if disconnected {
-                    pane.loading = false;
+                    pane.disconnect();
+                } else {
+                    pane.disconnected = false;
                 }
             }
         }

@@ -2,7 +2,7 @@ use super::pane::{PaneEndpoint, PaneId};
 use super::state::FileManagerSidebarRestore;
 use super::workspace::{FileManagerSeed, FileManagerWorkspace};
 use crate::features::ZzClawTermApp;
-use crate::models::{NavItem, PanelSide, WorkspaceTabId};
+use crate::models::{NavItem, PanelSide, SessionLaunchConfig, WorkspaceTabId};
 use gpui::{Context, div, prelude::*};
 use rust_i18n::t;
 use zzclawterm_core::{FileManagerPaneRestore, FileManagerPaneSide, FileManagerSourceRestore};
@@ -627,8 +627,20 @@ impl ZzClawTermApp {
             == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
             || matches!(
                 metadata.launch_config,
-                crate::models::SessionLaunchConfig::Ftp(_)
+                SessionLaunchConfig::Ftp(_) | SessionLaunchConfig::Sftp(_)
             )
+    }
+
+    /// The file-only tab can attach before the SSH connection is registered.
+    pub(super) fn file_session_ready(&self, id: &str) -> bool {
+        let Some(metadata) = self.session.metadata(id) else {
+            return false;
+        };
+        match &metadata.launch_config {
+            SessionLaunchConfig::Ftp(_) => self.ftp.service(id).is_some(),
+            SessionLaunchConfig::Sftp(_) => metadata.confirmed_ssh_runtime_mode.is_some(),
+            _ => true,
+        }
     }
 
     pub(in crate::features) fn ensure_sftp_session_view(
@@ -649,66 +661,37 @@ impl ZzClawTermApp {
             }
             return;
         }
-        let ftp_config =
-            self.session
-                .metadata(id)
-                .and_then(|metadata| match &metadata.launch_config {
-                    crate::models::SessionLaunchConfig::Ftp(config) => Some(config.clone()),
-                    _ => None,
-                });
-        let sftp_dirs =
-            self.session
-                .metadata(id)
-                .and_then(|metadata| match &metadata.launch_config {
-                    crate::models::SessionLaunchConfig::Sftp(config) => Some((
-                        config.initial_directory.clone(),
-                        config.local_initial_directory.clone(),
-                    )),
-                    _ => None,
-                });
-        if let Some(metadata) = self.session.metadata_mut(id) {
-            metadata.ai_execution_profile = zzclawterm_core::AiExecutionProfile::Disabled;
-        }
+        let Some(metadata) = self.session.metadata_mut(id) else {
+            return;
+        };
+        metadata.ai_execution_profile = zzclawterm_core::AiExecutionProfile::Disabled;
+        let initial_path = |value: &str| {
+            let value = value.trim();
+            (!value.is_empty()).then(|| RemoteFilePath::new(value))
+        };
+        let (left_path, right_path, single_pane) = match &metadata.launch_config {
+            SessionLaunchConfig::Ftp(config) => (
+                initial_path(&config.initial_directory).or_else(|| {
+                    self.ftp
+                        .service(id)
+                        .map(|service| RemoteFilePath::new(service.home_dir()))
+                }),
+                initial_path(&config.local_initial_directory),
+                false,
+            ),
+            SessionLaunchConfig::Sftp(config) => (
+                initial_path(&config.initial_directory),
+                initial_path(&config.local_initial_directory),
+                false,
+            ),
+            _ => (None, None, true),
+        };
         let app = cx.entity();
-        let (seed, single_pane) = if let Some(config) = ftp_config {
-            let left_path = if config.initial_directory.trim().is_empty() {
-                self.ftp
-                    .service(id)
-                    .map(|service| RemoteFilePath::new(service.home_dir().to_string()))
-            } else {
-                Some(RemoteFilePath::new(config.initial_directory.clone()))
-            };
-            let right_path = (!config.local_initial_directory.trim().is_empty())
-                .then(|| RemoteFilePath::new(config.local_initial_directory.clone()));
-            (
-                FileManagerSeed {
-                    left: PaneEndpoint::Session(id.to_string()),
-                    left_path,
-                    right: PaneEndpoint::Local,
-                    right_path,
-                },
-                false,
-            )
-        } else if let Some((remote, local)) = sftp_dirs {
-            (
-                FileManagerSeed {
-                    left: PaneEndpoint::Session(id.to_string()),
-                    left_path: (!remote.trim().is_empty()).then(|| RemoteFilePath::new(remote)),
-                    right: PaneEndpoint::Local,
-                    right_path: (!local.trim().is_empty()).then(|| RemoteFilePath::new(local)),
-                },
-                false,
-            )
-        } else {
-            (
-                FileManagerSeed {
-                    left: PaneEndpoint::Session(id.to_string()),
-                    left_path: None,
-                    right: PaneEndpoint::Local,
-                    right_path: None,
-                },
-                true,
-            )
+        let seed = FileManagerSeed {
+            left: PaneEndpoint::Session(id.to_string()),
+            left_path,
+            right: PaneEndpoint::Local,
+            right_path,
         };
         let view = cx.new(|cx| {
             let mut workspace = FileManagerWorkspace::new(app, format!("sftp-{id}"), seed, cx);

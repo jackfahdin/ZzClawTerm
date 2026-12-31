@@ -3,6 +3,7 @@ use super::workspace::{FileManagerListResult, FileManagerWorkspace};
 use crate::features::ZzClawTermApp;
 use crate::features::transfers::directory_browser::DirectoryKey;
 use gpui::{Context, Entity};
+use rust_i18n::t;
 use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::sftp::RemoteFilePath;
 
@@ -70,7 +71,9 @@ impl ZzClawTermApp {
                             {
                                 return false;
                             }
-                            if snapshot.error.is_some() && !displayed && snapshot.entries.is_empty()
+                            if let Some(error) = &snapshot.error
+                                && !displayed
+                                && snapshot.entries.is_empty()
                             {
                                 workspace.apply_list_result(
                                     FileManagerListResult {
@@ -79,7 +82,7 @@ impl ZzClawTermApp {
                                         endpoint: endpoint.clone(),
                                         path: path.clone(),
                                         snapshot: baseline.clone(),
-                                        result: Err(snapshot.error.clone().unwrap()),
+                                        result: Err(error.clone()),
                                     },
                                     show_hidden,
                                 );
@@ -109,10 +112,21 @@ impl ZzClawTermApp {
                             cx.notify();
                             true
                         });
-                        if applied && finished && snapshot.error.is_some() && !displayed {
+                        if applied
+                            && finished
+                            && !displayed
+                            && let Some(error) = &snapshot.error
+                        {
                             let id = workspace.read(cx).id.clone();
                             if app.file_manager.workspace(&id).as_ref() == Some(&workspace) {
-                                app.retry_initial_sftp_listing(&id, pane_id, cx);
+                                let pane = workspace.read(cx).pane(pane_id);
+                                if pane.should_open_home_after_error(&path, error) {
+                                    app.shell
+                                        .set_error(t!("fileManager.directoryMissing").to_string());
+                                    app.navigate_file_manager_home(id, pane_id, cx);
+                                } else {
+                                    app.retry_initial_sftp_listing(&id, pane_id, cx);
+                                }
                             }
                         }
                         applied

@@ -219,6 +219,7 @@ impl ZzClawTermApp {
                     let pane = workspace.pane_mut(pane_id);
                     pane.disconnected = true;
                     pane.loading = false;
+                    pane.waiting_for_backend = false;
                     pane.home_dir_pending = false;
                     pane.error = Some(crate::features::android::labels::file_error_message(&error));
                     cx.notify();
@@ -233,6 +234,7 @@ impl ZzClawTermApp {
             pane.path_menu = None;
             pane.path_editing = false;
             pane.loading = true;
+            pane.waiting_for_backend = false;
             pane.error = None;
             cx.notify();
             pane.generation
@@ -326,8 +328,14 @@ impl ZzClawTermApp {
             .pane(pane_id)
             .endpoint
             .session_id()
-            .is_some_and(|id| self.session.is_disconnected(id))
+            .is_some_and(|id| self.session.is_disconnected(id) || !self.file_session_ready(id))
         {
+            return;
+        }
+        // A confirmation (or the end of a path edit that deferred it) starts
+        // the first request immediately. Only actual failures spend retries.
+        if workspace.read(cx).pane(pane_id).waiting_for_backend {
+            self.refresh_file_manager_pane(manager_id.to_owned(), pane_id, cx);
             return;
         }
         let Some((generation, delay_ms)) = workspace.update(cx, |view, _| {
@@ -348,16 +356,21 @@ impl ZzClawTermApp {
                 if app.file_manager.workspace(&id).as_ref() != Some(&workspace) {
                     return;
                 }
-                let disconnected = workspace
+                let available = workspace
                     .read(cx)
                     .pane(pane_id)
                     .endpoint
                     .session_id()
-                    .is_some_and(|id| app.session.is_disconnected(id));
+                    .is_none_or(|id| {
+                        !app.session.is_disconnected(id) && app.file_session_ready(id)
+                    });
+                if !available {
+                    return;
+                }
                 let retry = workspace.update(cx, |view, _| {
                     view.pane_mut(pane_id).take_initial_retry(generation)
                 });
-                if retry && !disconnected {
+                if retry {
                     app.refresh_file_manager_pane(id, pane_id, cx);
                 }
             });
@@ -379,6 +392,20 @@ impl ZzClawTermApp {
             return;
         }
         let endpoint = pane.endpoint.clone();
+        if let PaneEndpoint::Session(id) = &endpoint
+            && manager_id.strip_prefix("sftp-") == Some(id.as_str())
+            && !self.session.is_disconnected(id)
+            && !self.file_session_ready(id)
+            && pane.last_successful_path.is_none()
+        {
+            if !pane.waiting_for_backend {
+                workspace.update(cx, |workspace, cx| {
+                    workspace.pane_mut(pane_id).waiting_for_backend = true;
+                    cx.notify();
+                });
+            }
+            return;
+        }
         let path = pane.path.clone();
         self.transfer
             .directory_browser

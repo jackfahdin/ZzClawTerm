@@ -267,6 +267,22 @@ impl FileManagerWorkspace {
                         }),
                     )),
             );
+        } else if state.waiting_for_backend
+            && !state.loading
+            && state.error.is_none()
+            && state.entries.is_empty()
+        {
+            chrome = chrome.child(
+                div()
+                    .h(px(28.))
+                    .min_w_0()
+                    .flex()
+                    .items_center()
+                    .px_2()
+                    .text_xs()
+                    .text_color(rgb(palette.text_muted))
+                    .child(t!("fileManager.connecting").to_string()),
+            );
         }
         if let Some(error) = &state.error {
             chrome = chrome.child(

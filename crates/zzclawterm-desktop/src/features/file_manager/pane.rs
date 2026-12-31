@@ -71,6 +71,7 @@ pub(in crate::features) struct BrowserPaneState {
     pub loading: bool,
     pub error: Option<String>,
     pub disconnected: bool,
+    pub(super) waiting_for_backend: bool,
     pub search: String,
     pub search_expanded: bool,
     pub(super) typeahead: crate::features::file_typeahead::FileTypeaheadState,
@@ -117,6 +118,12 @@ impl Drop for BrowserPaneState {
     }
 }
 
+fn directory_missing(lowercase: &str) -> bool {
+    lowercase.contains("no such file")
+        || lowercase.contains("nosuchfile")
+        || lowercase.contains("not a directory")
+}
+
 impl BrowserPaneState {
     pub(in crate::features) fn new(endpoint: PaneEndpoint, focus: FocusHandle) -> Self {
         Self {
@@ -130,6 +137,7 @@ impl BrowserPaneState {
             loading: false,
             error: None,
             disconnected: false,
+            waiting_for_backend: false,
             search: String::new(),
             search_expanded: false,
             typeahead: Default::default(),
@@ -329,15 +337,59 @@ impl BrowserPaneState {
         self.select_after_load = None;
     }
 
-    fn needs_initial_listing(&self) -> bool {
-        !self.loading && !self.path_editing && self.last_successful_path.is_none()
+    pub(super) fn disconnect(&mut self) {
+        self.disconnected = true;
+        self.loading = false;
+        self.waiting_for_backend = false;
+        self.initial_retries = 0;
+        self.retry_generation = None;
+        self.generation = self.generation.wrapping_add(1);
+        if let Some(cancel) = self.directory_cancellation.take() {
+            cancel.cancel();
+        }
+    }
+
+    pub(super) fn should_open_home_after_error(
+        &self,
+        failed: &RemoteFilePath,
+        error: &str,
+    ) -> bool {
+        !self.path_editing
+            && self.home_dir != failed.display_path
+            && directory_missing(&error.to_ascii_lowercase())
+    }
+
+    fn may_retry_initial_listing(&self) -> bool {
+        if self.loading
+            || self.path_editing
+            || self.last_successful_path.is_some()
+            || self.waiting_for_backend
+        {
+            return false;
+        }
+        // These failures require user intervention even while the backend settles.
+        !self.error.as_deref().is_some_and(|message| {
+            let message = message.to_ascii_lowercase();
+            directory_missing(&message)
+                || [
+                    "permission denied",
+                    "permissiondenied",
+                    "authentication failed",
+                    "authentication failures",
+                    "no supported authentication",
+                    "host key verification failed",
+                    "host key mismatch",
+                ]
+                .iter()
+                .any(|marker| message.contains(marker))
+        })
     }
 
     pub(super) fn schedule_initial_retry(&mut self) -> Option<(u64, u64)> {
-        if !self.needs_initial_listing() || self.retry_generation == Some(self.generation) {
+        if !self.may_retry_initial_listing() || self.retry_generation == Some(self.generation) {
             return None;
         }
-        let delay_ms = *[150, 500].get(usize::from(self.initial_retries))?;
+        let delay_ms = *[300, 1000, 3000, 5000].get(usize::from(self.initial_retries))?;
         self.retry_generation = Some(self.generation);
         Some((self.generation, delay_ms))
     }
@@ -347,7 +399,7 @@ impl BrowserPaneState {
             return false;
         }
         self.retry_generation = None;
-        if self.generation != generation || !self.needs_initial_listing() {
+        if self.generation != generation || !self.may_retry_initial_listing() {
             return false;
         }
         self.initial_retries += 1;
@@ -378,6 +430,7 @@ impl BrowserPaneState {
         self.select_after_load = select_after_load;
         self.path = path;
         self.loading = true;
+        self.waiting_for_backend = false;
         self.error = None;
         self.list_scroll = UniformListScrollHandle::new();
         self.horizontal_scroll = ScrollHandle::new();
@@ -414,6 +467,8 @@ impl BrowserPaneState {
         self.loading = false;
         self.error = None;
         self.disconnected = false;
+        self.initial_retries = 0;
+        self.retry_generation = None;
         self.last_successful_path = Some(self.path.clone());
         self.recent_paths.retain(|path| path != &self.path);
         self.recent_paths.push_front(self.path.clone());
@@ -491,6 +546,7 @@ impl BrowserPaneState {
             self.source_history.insert(self.endpoint.clone(), snapshot);
         }
         self.endpoint = endpoint;
+        self.waiting_for_backend = false;
         self.last_successful_path = None;
         self.initial_retries = 0;
         self.retry_generation = None;
@@ -694,7 +750,59 @@ mod tests {
     }
 
     #[test]
-    fn initial_retry_stops_at_two_and_never_overwrites_edits_or_a_new_target() {
+    fn initial_listing_waits_for_ready_and_stops_on_permanent_errors() {
+        let cx = TestAppContext::single();
+        cx.update(|cx| {
+            let mut pane =
+                BrowserPaneState::new(PaneEndpoint::Session("ssh".into()), cx.focus_handle());
+            pane.waiting_for_backend = true;
+            assert!(pane.schedule_initial_retry().is_none());
+            pane.waiting_for_backend = false;
+            for message in [
+                "Permission denied",
+                "Authentication failed",
+                "host key verification failed",
+            ] {
+                pane.error = Some(message.into());
+                assert!(pane.schedule_initial_retry().is_none());
+            }
+            pane.error = Some("Connection timed out".into());
+            let (current, _) = pane.schedule_initial_retry().unwrap();
+            assert!(pane.take_initial_retry(current));
+            let (old, _) = pane.schedule_initial_retry().unwrap();
+            pane.disconnect();
+            pane.disconnected = false;
+            let (new, delay) = pane.schedule_initial_retry().unwrap();
+            assert_eq!(delay, 300);
+            assert!(!pane.take_initial_retry(old));
+            assert!(pane.take_initial_retry(new));
+        });
+    }
+
+    #[test]
+    fn remote_listing_falls_back_only_for_a_missing_non_home_directory_without_an_edit() {
+        let cx = TestAppContext::single();
+        cx.update(|cx| {
+            let mut pane =
+                BrowserPaneState::new(PaneEndpoint::Session("ssh".into()), cx.focus_handle());
+            let path = RemoteFilePath::new("/removed");
+            let missing = "SFTP error: No such file or directory";
+            assert!(pane.should_open_home_after_error(&path, missing));
+            assert!(pane.should_open_home_after_error(&path, "SFTP: NoSuchFile"));
+            assert!(!pane.should_open_home_after_error(&path, "Permission denied"));
+            assert!(!pane.should_open_home_after_error(&path, "Connection timed out"));
+            pane.path_editing = true;
+            assert!(!pane.should_open_home_after_error(&path, missing));
+            pane.path_editing = false;
+            pane.home_dir = path.display_path.clone();
+            assert!(!pane.should_open_home_after_error(&path, missing));
+            pane.error = Some(missing.into());
+            assert!(pane.schedule_initial_retry().is_none());
+        });
+    }
+
+    #[test]
+    fn initial_retry_is_bounded_and_never_overwrites_edits_or_a_new_target() {
         let cx = TestAppContext::single();
         cx.update(|cx| {
             let mut pane =
@@ -707,8 +815,9 @@ mod tests {
             pane.path_editing = false;
             let (stale, _) = pane.schedule_initial_retry().unwrap();
             pane.set_endpoint(PaneEndpoint::Local);
-            for _ in 0..2 {
-                let (current, _) = pane.schedule_initial_retry().unwrap();
+            for expected in [300, 1000, 3000, 5000] {
+                let (current, delay) = pane.schedule_initial_retry().unwrap();
+                assert_eq!(delay, expected);
                 assert!(!pane.take_initial_retry(stale));
                 assert!(pane.take_initial_retry(current));
             }

@@ -396,6 +396,58 @@ fn opening_an_sftp_session_loads_the_local_pane_without_a_manual_refresh(cx: &mu
 }
 
 #[gpui::test]
+fn standalone_sftp_defers_only_the_remote_listing_until_runtime_confirmation(
+    cx: &mut TestAppContext,
+) {
+    use crate::models::{SessionLaunchConfig, SftpLaunchConfig};
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+
+    cx.executor().allow_parking();
+    let root = TestTempDir::new("zzclawterm-sftp-first-listing");
+    let session = "sftp-first-listing";
+    let app = app_with_visible_ssh_session(cx, root.path(), session);
+    app.update(cx, |app, cx| {
+        let metadata = app.session.metadata_mut(session).unwrap();
+        let mut ssh = metadata.ssh_config.clone().unwrap();
+        ssh.runtime_mode = SshRuntimeMode::Sftp;
+        metadata.confirmed_ssh_runtime_mode = None;
+        metadata.launch_config = SessionLaunchConfig::Sftp(Box::new(SftpLaunchConfig {
+            ssh: Box::new(ssh),
+            initial_directory: "  /srv/files\n".into(),
+            local_initial_directory: format!("  {}\n", root.path().display()),
+        }));
+        app.ensure_sftp_session_view(session, cx);
+        let workspace = app
+            .file_manager
+            .workspace(&format!("sftp-{session}"))
+            .unwrap();
+        app.ensure_sftp_session_view(session, cx);
+        let remote = workspace.read(cx).pane(PaneId::Left);
+        assert_eq!(remote.path.display_path, "/srv/files");
+        assert!(remote.waiting_for_backend);
+        assert_eq!(remote.generation, 0);
+        assert!(!remote.loading && remote.error.is_none());
+        let local = workspace.read(cx).pane(PaneId::Right);
+        assert_eq!(local.path.display_path, root.path().to_string_lossy());
+        assert!(local.loading && !local.waiting_for_backend);
+        let local_generation = local.generation;
+        // No real SSH backend is needed to observe the first navigation.
+        let metadata = app.session.metadata_mut(session).unwrap();
+        assert!(metadata.confirm_ssh_runtime_mode(SshRuntimeMode::Sftp));
+        metadata.ssh_config = None;
+        app.ensure_sftp_session_view(session, cx);
+        app.ensure_sftp_session_view(session, cx);
+        let remote = workspace.read(cx).pane(PaneId::Left);
+        assert!(!remote.waiting_for_backend);
+        assert_eq!(remote.generation, 1);
+        assert_eq!(
+            workspace.read(cx).pane(PaneId::Right).generation,
+            local_generation
+        );
+    });
+}
+
+#[gpui::test]
 fn navigation_releases_workspace_before_app_updates_the_same_pane(cx: &mut TestAppContext) {
     // Directory listings use real blocking workers, which wake the test executor.
     cx.executor().allow_parking();
