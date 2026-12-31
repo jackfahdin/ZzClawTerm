@@ -96,33 +96,25 @@ pub(super) fn parse_xsh_content(content: &str, entry_path: &str) -> Option<Impor
         .is_some_and(|k| !k.is_empty());
     let auth_type = if has_user_key { "key" } else { "password" }.to_string();
 
-    let path_obj = Path::new(entry_path);
+    // Some Windows exports use backslashes even inside the archive.
+    let entry_path = entry_path.replace('\\', "/");
+    let path_obj = Path::new(&entry_path);
     let name = path_obj
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("Unnamed")
         .to_string();
 
-    let group_path = path_obj.parent().and_then(|p| {
-        let p_str = p.to_str().unwrap_or("");
-        let stripped = p_str
-            .strip_prefix("Xshell/Sessions/")
-            .or_else(|| p_str.strip_prefix("Xshell/"))
-            .unwrap_or(p_str);
-        if stripped.is_empty() {
-            None
-        } else {
-            let segments: Vec<String> = stripped
-                .split('/')
-                .filter(|s| !s.is_empty())
-                .map(|s| s.to_string())
-                .collect();
-            if segments.is_empty() {
-                None
-            } else {
-                Some(segments)
-            }
-        }
+    let group_path = path_obj.parent().and_then(|parent| {
+        let groups = parent
+            .strip_prefix("Xshell/Sessions")
+            .or_else(|_| parent.strip_prefix("Xshell"))
+            .unwrap_or(parent);
+        let segments: Vec<_> = groups
+            .iter()
+            .filter_map(|s| s.to_str().map(str::to_owned))
+            .collect();
+        (!segments.is_empty()).then_some(segments)
     });
 
     Some(ImportedSession {

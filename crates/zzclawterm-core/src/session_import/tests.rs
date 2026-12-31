@@ -89,6 +89,28 @@ const SAMPLE_JSON: &str = r#"
 "#;
 
 #[test]
+fn xshell_archive_roots_are_not_groups_and_only_whole_folder_names_match() {
+    let content = "[CONNECTION]\nProtocol=SSH\nHost=host.example\n";
+    for (path, groups) in [
+        ("server.xsh", vec![]),
+        ("Xshell/server.xsh", vec![]),
+        ("Xshell/Sessions/server.xsh", vec![]),
+        ("Xshell/Sessions2/server.xsh", vec!["Sessions2"]),
+        ("Xshell2/Sessions/server.xsh", vec!["Xshell2", "Sessions"]),
+        (
+            r"Xshell\Sessions\开发\数据库\server.xsh",
+            vec!["开发", "数据库"],
+        ),
+    ] {
+        let session = parse_xsh_content(content, path).unwrap();
+        assert_eq!(session.name, "server");
+        let expected =
+            (!groups.is_empty()).then(|| groups.into_iter().map(str::to_owned).collect());
+        assert_eq!(session.group_path, expected, "{path}");
+    }
+}
+
+#[test]
 fn xshell_session_parser_preserves_group_and_key_auth() {
     let session = parse_xsh_content(
         r#"
