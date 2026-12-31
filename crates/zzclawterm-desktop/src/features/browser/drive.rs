@@ -327,6 +327,7 @@ impl ZzClawTermApp {
         let displayed = self.displayed_workspace_tabs();
         let wake = self.browser.wake_handle();
         let shutting_down = self.browser.shutting_down;
+        let live_budget = self.settings.browser_live_budget();
 
         let ids: Vec<String> = self.browser.tabs().map(|(id, _)| id.clone()).collect();
         let mut dirty = false;
@@ -394,7 +395,7 @@ impl ZzClawTermApp {
                 && (tab.native.is_some() || cfg!(target_os = "macos"))
                 && restart_allowed
             {
-                match launch_helper(parent, &wake, &id, tab) {
+                match launch_helper(parent, &wake, &id, tab, live_budget) {
                     Ok(helper) => {
                         tab.helper = Some(helper);
                         tab.certificate = None;
@@ -672,6 +673,7 @@ fn launch_helper(
     wake: &zzclawterm_core::runtime::wake::EventWake,
     id: &str,
     tab: &BrowserTab,
+    live_budget: usize,
 ) -> Result<BrowserHelper, zzclawterm_browser::HelperError> {
     let _ = id;
     // Per-tab spawn options, shared by every host: one profile per tab (a
@@ -689,13 +691,14 @@ fn launch_helper(
     // boundary, so there is no helper executable and no native component —
     // only the profile and its lease carry over.
     #[cfg(target_os = "macos")]
-    let helper = BrowserHelper::spawn_in_process(
+    let helper = BrowserHelper::spawn_in_process_with_budget(
         options,
         Some(tab.profile.clone()),
         tab.native
             .as_ref()
             .map(|launch| launch.lease.clone())
             .unwrap_or_else(|| Arc::new(())),
+        live_budget,
     )?;
     // Windows (WebView2 helper) and Linux (webkit2gtk helper) go through the
     // executable the native component registry resolved.
@@ -705,11 +708,12 @@ fn launch_helper(
             .native
             .as_ref()
             .ok_or(zzclawterm_browser::HelperError::Closed)?;
-        BrowserHelper::spawn_managed(
+        BrowserHelper::spawn_managed_with_budget(
             &launch.executable,
             options,
             Some(tab.profile.clone()),
             launch.lease.clone(),
+            live_budget,
         )?
     };
     let wake = wake.clone();

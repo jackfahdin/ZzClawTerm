@@ -8,8 +8,9 @@
 use redb::{ReadableTable, ReadableTableMetadata};
 use std::collections::HashMap;
 use zzclawterm_core::models::settings::{
-    TERMINAL_LETTER_SPACING_TENTHS, TERMINAL_LINE_HEIGHT_PERCENT, TerminalWrapMode,
-    default_terminal_line_height_percent, normalize_terminal_scrollback_lines,
+    DEFAULT_BROWSER_MAX_LIVE_TABS, TERMINAL_LETTER_SPACING_TENTHS, TERMINAL_LINE_HEIGHT_PERCENT,
+    TerminalWrapMode, default_terminal_line_height_percent, normalize_browser_max_live_tabs,
+    normalize_terminal_scrollback_lines,
 };
 use zzclawterm_core::models::window_decoration::WindowDecoration;
 use zzclawterm_core::models::window_material::{WindowMaterial, default_window_background_opacity};
@@ -877,6 +878,11 @@ impl ConnectionStore {
                 .map(serde_json::from_value)
                 .transpose()?
                 .unwrap_or_default(),
+            browser_max_live_tabs: normalize_browser_max_live_tabs(json_u32(
+                &value,
+                &["browser", "max_live_tabs"],
+                u32::from(DEFAULT_BROWSER_MAX_LIVE_TABS),
+            )),
             open_new_connection_after_save: json_bool(
                 &value,
                 &["general", "open_new_connection_after_save"],
@@ -2094,6 +2100,13 @@ impl ConnectionStore {
             &mut value,
             &["general", "open_new_connection_after_save"],
             serde_json::Value::Bool(settings.open_new_connection_after_save),
+        );
+        set_nested_json_value(
+            &mut value,
+            &["browser", "max_live_tabs"],
+            serde_json::Value::from(normalize_browser_max_live_tabs(u32::from(
+                settings.browser_max_live_tabs,
+            ))),
         );
         if let Some(layouts) = json_path(&value, &["general", "action_layouts"]) {
             serde_json::from_value::<

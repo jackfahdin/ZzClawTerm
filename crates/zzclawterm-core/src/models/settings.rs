@@ -818,6 +818,9 @@ pub struct AppSettingsSummary {
     /// data keeps saving without opening.
     #[serde(default)]
     pub open_new_connection_after_save: bool,
+    /// Maximum live embedded pages across all windows on this device.
+    #[serde(default = "default_browser_max_live_tabs")]
+    pub browser_max_live_tabs: u8,
     #[serde(default)]
     pub connection_type_layout: connection_type_layout::ConnectionTypeLayout,
     #[serde(default)]
@@ -950,6 +953,21 @@ pub struct KeywordHighlightImportRejection {
 
 // Grid line indices are signed 32-bit values. Leave room for the visible rows.
 pub const MAX_TERMINAL_SCROLLBACK_LINES: u32 = i32::MAX as u32 - u16::MAX as u32;
+
+pub const MIN_BROWSER_MAX_LIVE_TABS: u8 = 1;
+pub const MAX_BROWSER_MAX_LIVE_TABS: u8 = 16;
+pub const DEFAULT_BROWSER_MAX_LIVE_TABS: u8 = 4;
+
+fn default_browser_max_live_tabs() -> u8 {
+    DEFAULT_BROWSER_MAX_LIVE_TABS
+}
+
+pub fn normalize_browser_max_live_tabs(value: u32) -> u8 {
+    value.clamp(
+        u32::from(MIN_BROWSER_MAX_LIVE_TABS),
+        u32::from(MAX_BROWSER_MAX_LIVE_TABS),
+    ) as u8
+}
 
 pub fn normalize_terminal_scrollback_lines(lines: u32) -> u32 {
     match lines {
@@ -1156,6 +1174,7 @@ impl Default for AppSettingsSummary {
             quake_mode_hotkey: String::new(),
             confirm_on_close: true,
             open_new_connection_after_save: false,
+            browser_max_live_tabs: DEFAULT_BROWSER_MAX_LIVE_TABS,
             connection_type_layout: Default::default(),
             action_layouts: Default::default(),
             enable_screen_lock: false,
@@ -1357,6 +1376,32 @@ fn default_highlight_color_light() -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn browser_page_limit_preserves_the_previous_default_and_bounds_large_inputs() {
+        use super::{AppSettingsSummary, normalize_browser_max_live_tabs};
+
+        let settings = AppSettingsSummary::default();
+        assert_eq!(settings.browser_max_live_tabs, 4);
+        let mut raw = serde_json::to_value(settings).unwrap();
+        raw.as_object_mut().unwrap().remove("browser_max_live_tabs");
+        let mut legacy: AppSettingsSummary = serde_json::from_value(raw).unwrap();
+        assert_eq!(legacy.browser_max_live_tabs, 4);
+        legacy.browser_max_live_tabs = 12;
+        let restored: AppSettingsSummary =
+            serde_json::from_value(serde_json::to_value(legacy).unwrap()).unwrap();
+        assert_eq!(restored.browser_max_live_tabs, 12);
+        for (value, expected) in [
+            (0, 1),
+            (1, 1),
+            (12, 12),
+            (16, 16),
+            (257, 16),
+            (u32::MAX, 16),
+        ] {
+            assert_eq!(normalize_browser_max_live_tabs(value), expected);
+        }
+    }
+
     #[test]
     fn alternate_screen_policy_defaults_off_independently_of_wheel_setting() {
         use super::AppSettingsSummary;

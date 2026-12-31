@@ -4865,6 +4865,8 @@
     "actionLayoutClear": "清除畫面與捲動歷史",
     "actionLayoutExtensions": "擴充操作",
     "connectionTypes": "連線類型顯示與排序",
+    "browserLiveTabs": "內嵌瀏覽器同時執行的頁面數",
+    "browserLiveTabsDesc": "達到上限（1–16）後，最久未檢視的背景頁面會停止執行，再次檢視時重新載入。",
     "connectionTypesDescription": "拖曳排序，首項為預設類型。隱藏類型不影響現有連線。",
     "connectionTypesDefaultBadge": "預設",
     "connectionTypesKeepOneHint": "至少保留一項可見類型",

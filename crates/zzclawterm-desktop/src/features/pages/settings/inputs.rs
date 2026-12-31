@@ -149,7 +149,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         match tab {
-            SettingsTab::General => {}
+            SettingsTab::General => self.ensure_general_inputs(cx),
             SettingsTab::Appearance => self.ensure_appearance_inputs(cx),
             SettingsTab::Interaction => self.ensure_interaction_inputs(cx),
             SettingsTab::Keybindings => self.ensure_keybinding_inputs(cx),
@@ -469,6 +469,25 @@ impl ZzClawTermApp {
             ZzClawNumberInputOptions::default()
                 .range(0.0, 600.0)
                 .step(5.0)
+                .decimal_places(0),
+            cx,
+        );
+    }
+
+    fn ensure_general_inputs(&mut self, cx: &mut Context<Self>) {
+        use zzclawterm_core::models::settings::{
+            MAX_BROWSER_MAX_LIVE_TABS, MIN_BROWSER_MAX_LIVE_TABS,
+        };
+
+        self.ensure_number_input(
+            "settings.number.browser-live-tabs",
+            &self.settings.browser_live_budget().to_string(),
+            ZzClawNumberInputOptions::default()
+                .range(
+                    f64::from(MIN_BROWSER_MAX_LIVE_TABS),
+                    f64::from(MAX_BROWSER_MAX_LIVE_TABS),
+                )
+                .step(1.0)
                 .decimal_places(0),
             cx,
         );
@@ -1020,6 +1039,39 @@ mod tests {
                 "flushing the {tab:?} tab again changed its input handle set"
             );
         }
+    }
+
+    #[test]
+    fn browser_page_limit_edits_use_the_general_draft_and_cancel_restores_the_input() {
+        use zzclawterm_ui::ZzClawNumberInputEvent;
+
+        let test_dir = TestConfigDir::new("zzclawterm-browser-page-limit");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = hosted(&mut cx, test_dir.path());
+        let input = cx.update_entity(&app, |app, cx| {
+            app.begin_settings_draft(cx);
+            app.ensure_settings_tab_inputs(SettingsTab::General, cx);
+            app.number_input_fields_snapshot()["settings.number.browser-live-tabs"].clone()
+        });
+        cx.update(|cx| assert_eq!(input.read(cx).value(cx), "4"));
+        for (text, expected) in [("7", 7), ("257", 16), ("0", 1)] {
+            input.update(&mut cx, |_, cx| {
+                cx.emit(ZzClawNumberInputEvent::Changed(text.into()))
+            });
+            cx.run_until_parked();
+            cx.update_entity(&app, |app, cx| {
+                assert!(app.settings_draft_dirty());
+                assert_eq!(app.settings.browser_live_budget(), expected);
+                app.sync_browser_live_tabs_input(cx);
+                assert_eq!(input.read(cx).value(cx), expected.to_string());
+            });
+        }
+        cx.update_entity(&app, |app, cx| {
+            app.cancel_settings(cx);
+            assert_eq!(app.settings.browser_live_budget(), 4);
+            assert_eq!(input.read(cx).value(cx), "4");
+        });
     }
 
     #[test]

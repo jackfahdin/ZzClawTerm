@@ -485,6 +485,17 @@ impl ZzClawTermApp {
         }
     }
 
+    pub(in crate::features) fn sync_browser_live_tabs_input(&mut self, cx: &mut Context<Self>) {
+        if let Some(input) = self
+            .text_inputs
+            .number_fields
+            .get("settings.number.browser-live-tabs")
+        {
+            let text = self.settings.browser_live_budget().to_string();
+            input.update(cx, |input, cx| input.set_content_silent(&text, cx));
+        }
+    }
+
     pub(in crate::features) fn sync_terminal_spacing_input(
         &mut self,
         field: crate::features::settings::spacing::TerminalSpacing,
@@ -751,6 +762,7 @@ impl ZzClawTermApp {
             }
             "idle-lock-minutes" => self.set_idle_lock_minutes(value, cx),
             "terminal-keep-alive-interval" => self.set_terminal_keep_alive_interval(value, cx),
+            "browser-live-tabs" => self.set_browser_max_live_tabs(value, cx),
             "remote-stats-interval" => self.set_remote_stats_interval(value, cx),
             "gpu-monitor-interval" => self.set_gpu_monitor_interval(value, cx),
             "ascend-npu-monitor-interval" => self.set_ascend_npu_monitor_interval(value, cx),

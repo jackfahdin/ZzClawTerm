@@ -48,15 +48,6 @@ pub(crate) const BROWSER_TAB_ICON: &str = "icons/conn/browser.svg";
 /// change, and one test that fails if it changes without the surface.
 const EMBEDDED_TAB_SURFACE: bool = true;
 
-/// How many embedded pages may stay live at the same time.
-///
-/// A live page is a WebView2 renderer process: 120–200 MB and its own message
-/// loop, an order of magnitude more than a terminal. Four is enough for a few
-/// management pages side by side, and beyond it the least recently used page is
-/// stopped rather than opened, so a user who keeps opening tabs pays in seconds
-/// of reload time instead of gigabytes.
-pub(crate) const MAX_EMBEDDED_TABS: usize = 4;
-
 /// Resident estimate for one live page, in megabytes.
 ///
 /// Used only to label the usage panel: it is a budget number, not a measurement,
@@ -723,7 +714,7 @@ impl BrowserFeature {
     }
 
     /// Counts for the usage panel.
-    pub fn usage(&self) -> BrowserUsage {
+    pub fn usage(&self, budget: usize) -> BrowserUsage {
         let live = self
             .tabs
             .values()
@@ -733,7 +724,7 @@ impl BrowserFeature {
             open: self.tabs.len(),
             live,
             stopped: self.tabs.len().saturating_sub(live),
-            budget: MAX_EMBEDDED_TABS,
+            budget,
             estimated_mb: live as u32 * TAB_FOOTPRINT_MB,
         }
     }
@@ -1321,10 +1312,24 @@ mod preserved_tests {
     fn usage_counts_pages_that_are_actually_running() {
         let mut feature = BrowserFeature::default();
         feature.open("a", "a", "https://example.test/");
-        let usage = feature.usage();
+        use zzclawterm_core::models::settings::{
+            DEFAULT_BROWSER_MAX_LIVE_TABS, MAX_BROWSER_MAX_LIVE_TABS,
+        };
+
+        // The supervisor cannot depend on core. Keep both entry points in sync.
+        assert_eq!(
+            usize::from(DEFAULT_BROWSER_MAX_LIVE_TABS),
+            zzclawterm_browser::DEFAULT_LIVE_BUDGET
+        );
+        assert_eq!(
+            usize::from(MAX_BROWSER_MAX_LIVE_TABS),
+            zzclawterm_browser::MAX_LIVE_BUDGET
+        );
+        let usage = feature.usage(9);
         assert_eq!(usage.open, 1);
         assert_eq!(usage.live, 0, "no helper has started yet");
-        assert_eq!(usage.budget, super::MAX_EMBEDDED_TABS);
+        assert_eq!(usage.budget, 9);
+        assert_eq!(feature.usage(2).budget, 2);
         assert!(!usage.at_budget());
     }
     #[test]

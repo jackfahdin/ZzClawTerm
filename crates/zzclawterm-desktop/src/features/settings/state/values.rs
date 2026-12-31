@@ -347,6 +347,17 @@ impl SettingsFeatureState {
     pub(in crate::features) fn toggle_remote_stats_show_users(&mut self) {
         self.summary.ui_remote_stats_show_users = !self.summary.ui_remote_stats_show_users;
     }
+    pub(in crate::features) fn set_browser_max_live_tabs(&mut self, value: u32) {
+        self.summary.browser_max_live_tabs =
+            zzclawterm_core::models::settings::normalize_browser_max_live_tabs(value);
+    }
+    pub(in crate::features) fn browser_live_budget(&self) -> usize {
+        usize::from(
+            zzclawterm_core::models::settings::normalize_browser_max_live_tabs(u32::from(
+                self.summary.browser_max_live_tabs,
+            )),
+        )
+    }
     pub(in crate::features) fn set_remote_stats_interval(&mut self, value: u32) {
         self.summary.ui_remote_stats_interval = value.clamp(1, 60);
     }

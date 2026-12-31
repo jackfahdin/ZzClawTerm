@@ -289,6 +289,26 @@ fn settings_allowlist_excludes_unknown_security_and_device_values() {
 }
 
 #[test]
+fn browser_page_limit_is_local_to_the_device() {
+    let scope = SyncScope {
+        preferences: true,
+        ..Default::default()
+    };
+    let project = |limit: u8| {
+        let settings =
+            json!({"appearance": {"theme": "dark"}, "browser": {"max_live_tabs": limit}});
+        project_entities(
+            &BTreeMap::from([("settings".into(), settings.to_string())]),
+            &scope,
+        )
+        .unwrap()
+    };
+    let projection = project(1);
+    assert!(!projection.values.is_empty());
+    assert_eq!(projection, project(16));
+}
+
+#[test]
 fn font_smoothing_and_app_icon_color_remain_local_when_preferences_are_synced() {
     let scope = SyncScope {
         preferences: true,

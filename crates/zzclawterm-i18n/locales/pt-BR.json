@@ -4865,6 +4865,8 @@
     "actionLayoutClear": "Limpar tela e histórico",
     "actionLayoutExtensions": "Ações de extensões",
     "connectionTypes": "Visibilidade e ordem do tipo de conexão",
+    "browserLiveTabs": "Páginas simultâneas do navegador integrado",
+    "browserLiveTabsDesc": "Ao atingir o limite (1–16), a página em segundo plano sem uso há mais tempo é interrompida e recarregada ao ser reaberta.",
     "connectionTypesDescription": "Arraste para reordenar; o primeiro tipo é o padrão. Ocultar tipos não afeta conexões existentes.",
     "connectionTypesDefaultBadge": "Padrão",
     "connectionTypesKeepOneHint": "Mantenha pelo menos um tipo visível",

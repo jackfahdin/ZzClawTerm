@@ -4865,6 +4865,8 @@
     "actionLayoutClear": "Effacer l’écran et l’historique",
     "actionLayoutExtensions": "Actions des extensions",
     "connectionTypes": "Affichage et ordre des types de connexion",
+    "browserLiveTabs": "Pages simultanées du navigateur intégré",
+    "browserLiveTabsDesc": "Une fois la limite atteinte (1–16), la page masquée la moins récemment consultée s’arrête. Elle se recharge à sa réouverture.",
     "connectionTypesDescription": "Glissez pour réordonner ; le premier type est utilisé par défaut. Masquer un type n’affecte pas les connexions existantes.",
     "connectionTypesDefaultBadge": "Par défaut",
     "connectionTypesKeepOneHint": "Gardez au moins un type visible",

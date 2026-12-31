@@ -3743,6 +3743,36 @@ fn legacy_window_preference_survives_general_settings_edits_without_affecting_cl
 }
 
 #[test]
+fn browser_page_limit_round_trips_without_replacing_existing_browser_preferences() {
+    let dir = unique_temp_dir("settings-browser-tabs");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut raw = serde_json::json!({"browser": {"future": {"enabled": true}}});
+    store.save_settings_value(&raw).unwrap();
+    let mut settings = store.load_app_settings_summary().unwrap();
+    assert_eq!(settings.browser_max_live_tabs, 4);
+    for (value, expected) in [(10, 10), (0, 1), (99, 16)] {
+        settings.browser_max_live_tabs = value;
+        let saved = store.save_general_settings(&settings).unwrap();
+        assert_eq!(saved.browser_max_live_tabs, expected);
+        let stored = store.load_settings_value().unwrap();
+        assert_eq!(
+            stored["browser"]["max_live_tabs"],
+            serde_json::json!(expected)
+        );
+        assert_eq!(stored["browser"]["future"], raw["browser"]["future"]);
+    }
+    raw["browser"]["max_live_tabs"] = serde_json::json!(257);
+    store.save_settings_value(&raw).unwrap();
+    assert_eq!(
+        store
+            .load_app_settings_summary()
+            .unwrap()
+            .browser_max_live_tabs,
+        16
+    );
+}
+
+#[test]
 fn save_general_and_diagnostics_settings_roundtrip() {
     let dir = unique_temp_dir("settings-general-diag");
     let store = ConnectionStore::open(&dir).expect("store");

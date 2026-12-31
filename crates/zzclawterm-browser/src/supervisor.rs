@@ -8,7 +8,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
-const LIMIT: usize = 4;
+/// Preserve the original admission limit for callers without a settings document.
+pub const DEFAULT_LIVE_BUDGET: usize = 4;
+/// Restrict memory use even if the caller passes an unchecked limit.
+pub const MAX_LIVE_BUDGET: usize = 16;
+
 struct Control {
     stop: AtomicBool,
     evicted: AtomicBool,
@@ -25,14 +29,14 @@ fn registry() -> &'static Mutex<Vec<Weak<Control>>> {
     static REGISTRY: OnceLock<Mutex<Vec<Weak<Control>>>> = OnceLock::new();
     REGISTRY.get_or_init(Mutex::default)
 }
-fn admit(control: &Arc<Control>) -> Result<(), HelperError> {
+fn admit(control: &Arc<Control>, budget: usize) -> Result<(), HelperError> {
     let mut registry = registry().lock().unwrap_or_else(|e| e.into_inner());
     registry.retain(|entry| {
         entry
             .upgrade()
             .is_some_and(|c| !c.finished.load(Ordering::Acquire))
     });
-    if registry.len() >= LIMIT {
+    if registry.len() >= budget.clamp(1, MAX_LIVE_BUDGET) {
         let victim = registry
             .iter()
             .filter_map(Weak::upgrade)
@@ -59,7 +63,7 @@ pub struct BrowserHelper {
     queue: Arc<EventQueue>,
 }
 impl BrowserHelper {
-    fn admitted() -> Result<(Arc<Control>, Arc<EventQueue>), HelperError> {
+    fn admitted(budget: usize) -> Result<(Arc<Control>, Arc<EventQueue>), HelperError> {
         let control = Arc::new(Control {
             stop: AtomicBool::new(false),
             evicted: AtomicBool::new(false),
@@ -71,7 +75,7 @@ impl BrowserHelper {
             }),
             wake: Condvar::new(),
         });
-        admit(&control)?;
+        admit(&control, budget)?;
         let queue = Arc::new(EventQueue::default());
         Ok((control, queue))
     }
@@ -85,7 +89,19 @@ impl BrowserHelper {
         profile: Option<Profile>,
         lease: Arc<dyn Send + Sync>,
     ) -> Result<Self, HelperError> {
-        let (control, queue) = Self::admitted()?;
+        Self::spawn_managed_with_budget(path, options, profile, lease, DEFAULT_LIVE_BUDGET)
+    }
+
+    /// The caller supplies its current setting on each admission. Existing pages
+    /// keep their slots until a new launch needs to reclaim a hidden page.
+    pub fn spawn_managed_with_budget(
+        path: &Path,
+        options: SpawnOptions,
+        profile: Option<Profile>,
+        lease: Arc<dyn Send + Sync>,
+        budget: usize,
+    ) -> Result<Self, HelperError> {
+        let (control, queue) = Self::admitted(budget)?;
         let worker_control = control.clone();
         let worker_queue = queue.clone();
         let path = path.to_path_buf();
@@ -170,6 +186,17 @@ impl BrowserHelper {
         profile: Option<Profile>,
         lease: Arc<dyn Send + Sync>,
     ) -> Result<Self, HelperError> {
+        Self::spawn_in_process_with_budget(options, profile, lease, DEFAULT_LIVE_BUDGET)
+    }
+
+    /// Same AppKit lifetime requirements as [Self::spawn_in_process].
+    #[cfg(target_os = "macos")]
+    pub fn spawn_in_process_with_budget(
+        options: SpawnOptions,
+        profile: Option<Profile>,
+        lease: Arc<dyn Send + Sync>,
+        budget: usize,
+    ) -> Result<Self, HelperError> {
         // Even callers without a retained tab profile get a unique ephemeral
         // store whose final reference is released after host disposal.
         let profile = profile.unwrap_or_default();
@@ -178,7 +205,7 @@ impl BrowserHelper {
         // Retain before returning to GPUI: the containing window may close
         // before the worker's first dispatch to the main queue is serviced.
         let parent = crate::host_macos::ParentLease::retain(options.parent)?;
-        let (control, queue) = Self::admitted()?;
+        let (control, queue) = Self::admitted(budget)?;
         let worker_control = control.clone();
         let worker_queue = queue.clone();
         std::thread::Builder::new()
@@ -307,7 +334,7 @@ impl Drop for BrowserHelper {
 mod tests {
     use crate::commands::CommandQueue;
     use crate::process::HelperError;
-    use crate::supervisor::{Control, State, admit};
+    use crate::supervisor::{Control, DEFAULT_LIVE_BUDGET, MAX_LIVE_BUDGET, State, admit};
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Condvar, Mutex};
     use std::time::{Duration, Instant};
@@ -327,29 +354,55 @@ mod tests {
     #[test]
     fn global_budget_includes_starting_and_reaping_and_evicts_only_hidden_lru() {
         let start = Instant::now();
-        let controls: Vec<_> = (0..4)
+        let controls: Vec<_> = (0..DEFAULT_LIVE_BUDGET as u64)
             .map(|i| control(start + Duration::from_secs(i)))
             .collect();
         for control in &controls {
-            admit(control).unwrap();
+            admit(control, DEFAULT_LIVE_BUDGET).unwrap();
         }
         let next = control(start);
-        assert!(matches!(admit(&next), Err(HelperError::Budget)));
+        assert!(matches!(
+            admit(&next, DEFAULT_LIVE_BUDGET),
+            Err(HelperError::Budget)
+        ));
         assert!(controls.iter().all(|c| !c.stop.load(Ordering::Acquire)));
         for c in &controls[1..3] {
             c.state.lock().unwrap().visible = false;
         }
-        assert!(matches!(admit(&next), Err(HelperError::Budget)));
+        assert!(matches!(
+            admit(&next, DEFAULT_LIVE_BUDGET),
+            Err(HelperError::Budget)
+        ));
         assert!(controls[1].evicted.load(Ordering::Acquire));
         assert!(!controls[2].evicted.load(Ordering::Acquire));
         assert!(
-            matches!(admit(&next), Err(HelperError::Budget)),
+            matches!(admit(&next, DEFAULT_LIVE_BUDGET), Err(HelperError::Budget)),
             "reaping retains the slot"
         );
         controls[1].finished.store(true, Ordering::Release);
-        admit(&next).unwrap();
+        admit(&next, DEFAULT_LIVE_BUDGET).unwrap();
+
+        // The registry is shared by all launches. A smaller budget cannot
+        // displace visible pages and a larger one takes effect immediately.
         for c in controls.iter().chain(std::iter::once(&next)) {
             c.finished.store(true, Ordering::Release);
         }
+        let pages: Vec<_> = (0..=MAX_LIVE_BUDGET).map(|_| control(start)).collect();
+        admit(&pages[0], 0).unwrap();
+        assert!(matches!(admit(&pages[1], 0), Err(HelperError::Budget)));
+        admit(&pages[1], 2).unwrap();
+        assert!(matches!(admit(&pages[2], 1), Err(HelperError::Budget)));
+        assert!(
+            pages[..2]
+                .iter()
+                .all(|page| !page.stop.load(Ordering::Acquire))
+        );
+        for page in &pages[2..MAX_LIVE_BUDGET] {
+            admit(page, usize::MAX).unwrap();
+        }
+        assert!(matches!(
+            admit(&pages[MAX_LIVE_BUDGET], usize::MAX),
+            Err(HelperError::Budget)
+        ));
     }
 }

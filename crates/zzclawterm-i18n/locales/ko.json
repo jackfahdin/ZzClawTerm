@@ -4865,6 +4865,8 @@
     "actionLayoutClear": "화면 및 스크롤 기록 지우기",
     "actionLayoutExtensions": "확장 작업",
     "connectionTypes": "연결 유형 표시 및 순서",
+    "browserLiveTabs": "내장 브라우저 동시 실행 페이지 수",
+    "browserLiveTabsDesc": "한도(1~16)에 도달하면 가장 오래 보지 않은 백그라운드 페이지를 중지하고 다시 열 때 새로고침합니다.",
     "connectionTypesDescription": "드래그하여 정렬합니다. 첫 항목이 기본 유형이며, 숨겨도 기존 연결에는 영향을 주지 않습니다.",
     "connectionTypesDefaultBadge": "기본",
     "connectionTypesKeepOneHint": "하나 이상의 유형을 표시해야 합니다",

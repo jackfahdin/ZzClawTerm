@@ -4865,6 +4865,8 @@
     "actionLayoutClear": "画面とスクロール履歴を消去",
     "actionLayoutExtensions": "拡張機能の操作",
     "connectionTypes": "接続タイプの表示と順序",
+    "browserLiveTabs": "内蔵ブラウザーの同時実行ページ数",
+    "browserLiveTabsDesc": "上限（1～16）に達すると、最も長く非表示のページを停止し、再表示時に読み込み直します。",
     "connectionTypesDescription": "ドラッグして並べ替えます。先頭が既定の種類です。非表示にしても既存の接続には影響しません。",
     "connectionTypesDefaultBadge": "既定",
     "connectionTypesKeepOneHint": "少なくとも1つのタイプを表示してください",

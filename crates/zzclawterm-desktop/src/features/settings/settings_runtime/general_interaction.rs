@@ -412,6 +412,16 @@ impl ZzClawTermApp {
         self.save_general_settings(cx);
     }
 
+    pub(in crate::features) fn set_browser_max_live_tabs(
+        &mut self,
+        value: u32,
+        cx: &mut Context<Self>,
+    ) {
+        self.settings.set_browser_max_live_tabs(value);
+        self.save_general_settings(cx);
+        cx.notify();
+    }
+
     pub(in crate::features) fn toggle_credential_autofill(&mut self, cx: &mut Context<Self>) {
         let autofill_enabled = self.settings.toggle_credential_autofill();
         if !autofill_enabled {

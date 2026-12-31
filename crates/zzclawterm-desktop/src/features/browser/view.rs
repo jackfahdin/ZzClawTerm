@@ -581,7 +581,7 @@ impl ZzClawTermApp {
     /// Budget badge: how many pages are live, and what they are assumed to cost.
     fn browser_usage_button(&mut self, id: &str, cx: &mut Context<Self>) -> gpui::AnyElement {
         let palette = self.theme_palette();
-        let usage = self.browser.usage();
+        let usage = self.browser.usage(self.settings.browser_live_budget());
         let app = cx.weak_entity();
         let badge = div()
             .id(gpui::SharedString::from(format!("browser-usage-{id}")))
@@ -623,7 +623,7 @@ impl ZzClawTermApp {
                         (id.clone(), format!("{}  ·  {}", tab.display_title(), state))
                     })
                     .collect();
-                (items, app.browser.usage())
+                (items, app.browser.usage(app.settings.browser_live_budget()))
             };
             let mut menu = vec![ZzClawMenuItem::label(format!(
                 "{} · ~{} MB / {}",

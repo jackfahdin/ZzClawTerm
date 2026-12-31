@@ -4865,6 +4865,8 @@
     "actionLayoutClear": "清屏和清空滚动历史",
     "actionLayoutExtensions": "扩展操作",
     "connectionTypes": "连接类型显示与排序",
+    "browserLiveTabs": "内嵌浏览器并发页面数",
+    "browserLiveTabsDesc": "达到上限（1–16）后，最久未查看的后台页面会停止运行，再次查看时重新加载。",
     "connectionTypesDescription": "拖动排序，首项为默认类型。隐藏类型不影响已有连接。",
     "connectionTypesDefaultBadge": "默认",
     "connectionTypesKeepOneHint": "至少保留一项可见类型",

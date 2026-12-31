@@ -1501,6 +1501,14 @@ pub(super) const DEFINITIONS: &[Definition] = &[
     },
     Definition {
         tab: SettingsTab::General,
+        key: "settings.browserLiveTabs",
+        description: Some("settings.browserLiveTabsDesc"),
+        parent: "settings.windowConnectionBehavior",
+        anchor: None,
+        aliases: "内嵌浏览器 页面 标签 并发 内存 browser tabs live pages memory limit",
+    },
+    Definition {
+        tab: SettingsTab::General,
         key: "settings.connectionTypes",
         description: Some("settings.connectionTypesDescription"),
         parent: "settings.windowConnectionBehavior",
