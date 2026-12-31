@@ -7,6 +7,7 @@
 <p align="center">适用于 Windows、macOS 和 Linux 的原生终端与远程连接管理工具</p>
 
 <p align="center">
+  <a href="https://jackfahdin.github.io/projects/zzclawterm/">项目主页</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>下载正式版</strong></a> ·
   <a href="./docs-site/docs/intro.md">使用手册</a> ·
   <a href="./docs-site/docs/getting-started/upgrade.md">升级与恢复</a> ·

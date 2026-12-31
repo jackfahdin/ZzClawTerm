@@ -7,6 +7,7 @@
 <p align="center">A native terminal and remote connection manager for Windows, macOS, and Linux</p>
 
 <p align="center">
+  <a href="https://jackfahdin.github.io/en/projects/zzclawterm/">Project website</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Stable release</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">User guide</a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">Upgrade and recovery</a> ·

@@ -4,7 +4,7 @@ slug: /
 
 # ZzClawTerm 使用手册
 
-ZzClawTerm 是面向 Windows、macOS 和 Linux 的终端与远程连接工具。你可以把本地终端与 SSH 会话并排打开，在侧栏浏览文件，也可以单独建立文件传输或远程桌面连接。
+[ZzClawTerm](https://jackfahdin.github.io/projects/zzclawterm/) 是面向 Windows、macOS 和 Linux 的终端与远程连接工具。你可以把本地终端与 SSH 会话并排打开，在侧栏浏览文件，也可以单独建立文件传输或远程桌面连接。
 
 ## 从这里开始
 

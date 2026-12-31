@@ -7,6 +7,7 @@
 <p align="center">適用於 Windows、macOS 和 Linux 的原生終端機與遠端連線管理工具</p>
 
 <p align="center">
+  <a href="https://jackfahdin.github.io/projects/zzclawterm/">專案首頁</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>下載正式版</strong></a> ·
   <a href="../docs/intro.md">使用手冊</a> ·
   <a href="../docs/getting-started/upgrade.md">升級與還原</a> ·

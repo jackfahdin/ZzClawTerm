@@ -7,6 +7,7 @@
 <p align="center">Windows, macOS, Linux용 네이티브 터미널 및 원격 연결 관리 도구</p>
 
 <p align="center">
+  <a href="https://jackfahdin.github.io/en/projects/zzclawterm/">프로젝트 홈페이지</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>안정 버전 다운로드</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">사용 설명서(영어)</a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">업데이트 및 복원</a> ·

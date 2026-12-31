@@ -4,7 +4,7 @@ slug: /
 
 # ZzClawTerm user guide
 
-ZzClawTerm manages terminals and remote connections on Windows, macOS and Linux. Open a local shell beside SSH, browse files in the sidebar, or start a standalone file transfer or remote desktop connection.
+[ZzClawTerm](https://jackfahdin.github.io/en/projects/zzclawterm/) manages terminals and remote connections on Windows, macOS and Linux. Open a local shell beside SSH, browse files in the sidebar, or start a standalone file transfer or remote desktop connection.
 
 ## Start here
 

@@ -7,6 +7,7 @@
 <p align="center">Терминал и менеджер удалённых подключений для Windows, macOS и Linux</p>
 
 <p align="center">
+  <a href="https://jackfahdin.github.io/en/projects/zzclawterm/">Сайт проекта</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Стабильная версия</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">Руководство (англ.)</a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">Обновление и восстановление</a> ·

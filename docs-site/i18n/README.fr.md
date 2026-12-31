@@ -7,6 +7,7 @@
 <p align="center">Terminal natif et gestionnaire de connexions à distance pour Windows, macOS et Linux</p>
 
 <p align="center">
+  <a href="https://jackfahdin.github.io/en/projects/zzclawterm/">Site du projet</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Version stable</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">Guide (anglais)</a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">Mise à niveau et restauration</a> ·

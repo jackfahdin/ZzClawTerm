@@ -7,6 +7,7 @@
 <p align="center">Windows、macOS、Linux 向けのネイティブ端末・リモート接続管理ツール</p>
 
 <p align="center">
+  <a href="https://jackfahdin.github.io/en/projects/zzclawterm/">プロジェクトページ</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>安定版をダウンロード</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">マニュアル（英語）</a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">更新と復元</a> ·
