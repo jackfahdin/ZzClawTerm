@@ -72,7 +72,7 @@ pub(in crate::features::terminal) fn terminal_note_targets(
             Some(
                 div()
                     .id(SharedString::from(format!(
-                        "terminal-note-marker-{session_id}-{}",
+                        "terminal-note-marker-{session_id}-{id:?}-{}",
                         bucket.y_px
                     )))
                     .debug_selector(move || format!("terminal-note-marker-{y}"))
@@ -83,7 +83,8 @@ pub(in crate::features::terminal) fn terminal_note_targets(
                     .h(px(height))
                     .cursor_pointer()
                     .tooltip(move |window, cx| ZzClawTooltip::new(text.clone()).build(window, cx))
-                    .on_mouse_down(MouseButton::Left, move |_, _, cx| {
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_click(move |_, _, cx| {
                         cx.stop_propagation();
                         let session_id = session_id.clone();
                         let app = app.clone();

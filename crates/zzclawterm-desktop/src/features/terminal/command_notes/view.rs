@@ -14,6 +14,19 @@ const COMMAND_NOTES_ROW_HEIGHT: f32 = 48.;
 const MAX_VISIBLE_ROWS: usize = 5;
 
 impl ZzClawTermApp {
+    fn command_note_mouse_up(
+        &mut self,
+        _: &gpui::MouseUpEvent,
+        _: &mut gpui::Window,
+        cx: &mut Context<Self>,
+    ) {
+        // A release at the window root can copy an existing terminal selection.
+        // Allow drags that began outside the overlay to finish normally.
+        if !self.terminal.selection.dragging && self.terminal.view.scrollbar_drag.is_none() {
+            cx.stop_propagation();
+        }
+    }
+
     pub(in crate::features::terminal) fn command_notes_trigger(
         &self,
         count: usize,
@@ -51,6 +64,7 @@ impl ZzClawTermApp {
             })
             .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
             .on_any_mouse_down(|_, _, cx| cx.stop_propagation())
+            .on_mouse_up(MouseButton::Left, cx.listener(Self::command_note_mouse_up))
             .on_scroll(|_, _, cx| cx.stop_propagation())
             .on_click(cx.listener(|app, _, window, cx| {
                 cx.stop_propagation();
@@ -329,6 +343,7 @@ impl ZzClawTermApp {
             .flex_col()
             .overflow_hidden()
             .on_any_mouse_down(|_, _, cx| cx.stop_propagation())
+            .on_mouse_up(MouseButton::Left, cx.listener(Self::command_note_mouse_up))
             .on_scroll(|_, _, cx| cx.stop_propagation())
             .on_click(|_, _, cx| cx.stop_propagation())
             .on_key_down(cx.listener(move |app, event: &KeyDownEvent, window, cx| {

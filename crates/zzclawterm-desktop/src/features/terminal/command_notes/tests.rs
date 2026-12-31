@@ -20,6 +20,8 @@ struct PanelHost {
 impl Render for PanelHost {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let clicks = self.background_events.clone();
+        let releases = self.background_events.clone();
+        let app = self.app.clone();
         let scrolls = self.background_events.clone();
         let canvas = self.app.update(cx, |app, cx| {
             app.terminal_canvas_for("s1".into(), cx).into_any_element()
@@ -30,6 +32,10 @@ impl Render for PanelHost {
             .flex()
             .on_click(move |_, _, _| {
                 clicks.fetch_add(1, Ordering::SeqCst);
+            })
+            .on_mouse_up(MouseButton::Left, move |event, _, cx| {
+                releases.fetch_add(1, Ordering::SeqCst);
+                app.update(cx, |app, cx| app.finish_terminal_selection(event, cx));
             })
             .on_scroll(move |_, _, _| {
                 scrolls.fetch_add(1, Ordering::SeqCst);
@@ -91,6 +97,19 @@ fn command_notes_panel_stays_in_the_canvas_and_routes_input_locally(cx: &mut gpu
     assert!(panel.top() >= canvas.top() && panel.bottom() <= canvas.bottom());
     assert!(panel.size.width <= px(302.) && panel.size.height < px(220.));
     let header = point(panel.left() + px(40.), panel.top() + px(14.));
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            let mut settings = app.settings.summary().clone();
+            settings.interaction_copy_on_select = true;
+            app.settings.replace_summary(settings);
+            app.terminal.selection.session_id = Some("s1".into());
+            app.terminal.selection.selection = Some(crate::models::TerminalSelection::from_range(
+                crate::models::TerminalBufferCellPos::new(90, 0),
+                crate::models::TerminalBufferCellPos::new(90, 4),
+            ));
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string("unchanged".into()));
+        });
+    });
     vcx.simulate_click(header, Modifiers::none());
     vcx.simulate_mouse_down(header, MouseButton::Right, Modifiers::none());
     vcx.simulate_mouse_up(header, MouseButton::Right, Modifiers::none());
@@ -102,8 +121,14 @@ fn command_notes_panel_stays_in_the_canvas_and_routes_input_locally(cx: &mut gpu
     vcx.run_until_parked();
     assert_eq!(events.load(Ordering::SeqCst), 0);
     let expected = vcx.update(|_, cx| {
+        assert_eq!(
+            cx.read_from_clipboard()
+                .and_then(|item| item.text())
+                .as_deref(),
+            Some("unchanged")
+        );
         let app = app.read(cx);
-        assert!(app.terminal.selection.selection.is_none());
+        assert!(app.terminal.selection.selection.is_some());
         let view = &app.terminal.view.views["s1"];
         assert_eq!(view.scroll_offset, 0);
         let panel = app.terminal.command_notes_panel.as_ref().unwrap();

@@ -518,6 +518,65 @@ fn altgr_text_wins_over_shortcuts_but_real_ctrl_alt_shortcuts_and_recording_stil
 }
 
 #[test]
+fn command_note_navigation_never_sends_keys_to_the_terminal_or_sync_peers() {
+    with_character_input_host(|cx, app, ids, peers| {
+        let target = cx.update(|_, cx| {
+            app.update(cx, |app, _| {
+                for id in ids {
+                    let protocol = &mut app.terminal.view.views.get_mut(id).unwrap().protocol_state;
+                    protocol.kitty_keyboard_disambiguate = true;
+                    protocol.kitty_keyboard_report_event_types = true;
+                }
+                let mut screen = zzclawterm_terminal::TerminalScreen::new(80, 24);
+                let command =
+                    b"$ \x1b]133;B\x07run\r\n\x1b]133;C\x07ok\r\n\x1b]133;D;0\x07\x1b]133;A\x07";
+                screen.advance(command);
+                screen.advance(command);
+                let snapshot = screen.viewport_snapshot(0);
+                let view = app.terminal.view.views.get_mut(&ids[0]).unwrap();
+                for block in snapshot.command_blocks.iter() {
+                    view.command_blocks.set_note(block.id, "check");
+                }
+                view.command_blocks.sync_snapshot(&snapshot);
+                let target = snapshot.command_blocks[1].id;
+                view.frame_snapshot = Some(snapshot.into());
+                target
+            })
+        });
+        let binding = ShortcutId::FocusTerminalCommandNotes
+            .definition()
+            .default_binding();
+        for keystroke in [
+            binding.chords()[0].keystroke().clone(),
+            Keystroke::parse("down").unwrap(),
+            Keystroke::parse("enter").unwrap(),
+            Keystroke::parse("escape").unwrap(),
+        ] {
+            assert!(!press(
+                cx,
+                KeyDownEvent {
+                    keystroke: keystroke.clone(),
+                    is_held: false,
+                    prefer_character_input: false,
+                }
+            ));
+            cx.update(|window, cx| {
+                window.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke }), cx);
+            });
+        }
+        cx.update(|_, cx| {
+            let app = app.read(cx);
+            assert!(app.terminal.focused_command_note.is_none());
+            assert_eq!(
+                app.terminal.view.views[&ids[0]].command_blocks.selected,
+                Some(target)
+            );
+        });
+        assert_wire(cx, app, ids, peers, b"");
+    });
+}
+
+#[test]
 fn focus_alt_enter_restores_layout_without_sending_keys_to_terminal_or_sync_peers() {
     use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
