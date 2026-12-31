@@ -1,6 +1,4 @@
-use gpui::{
-    AnyElement, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg,
-};
+use gpui::{AnyElement, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
 use std::borrow::Cow;
 use zzclawterm_ui::typography::{
     UI_BODY_REMS, UI_CAPTION_LINE, UI_CAPTION_REMS, UI_WEIGHT_HEADING,
@@ -387,50 +385,6 @@ pub fn select_field(
                 .min_w_0()
                 .child(control),
         )
-}
-
-#[inline(never)]
-pub fn telnet_switch_row_body(
-    palette: ThemePalette,
-    label: SharedString,
-    description: SharedString,
-    enabled: bool,
-    control: ZzClawSwitch,
-) -> gpui::Div {
-    div()
-        .rounded_md()
-        .border_1()
-        .border_color(rgb(palette.border))
-        .bg(rgb(palette.bg))
-        .px_3()
-        .py_2()
-        .opacity(if enabled { 1.0 } else { 0.55 })
-        .flex()
-        .items_start()
-        .justify_between()
-        .gap_3()
-        .child(
-            div()
-                .min_w_0()
-                .flex_1()
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(
-                    div()
-                        .text_xs()
-                        .font_weight(FontWeight(500.))
-                        .text_color(rgb(palette.text))
-                        .child(label),
-                )
-                .child(
-                    div()
-                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                        .text_color(rgb(palette.text_muted))
-                        .child(description),
-                ),
-        )
-        .child(div().mt(px(2.)).flex_none().child(control))
 }
 
 #[cfg(test)]
