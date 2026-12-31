@@ -1,6 +1,5 @@
-# `scripts/*.sh` would not match nested paths: in a pattern containing a slash, `*`
-# does not cross a `/`, so the CI scripts under scripts/ci/ need the `**` form.
-scripts/**/*.sh text eol=lf
+# Shell scripts must use Unix line endings on all platforms.
+*.sh text eol=lf
 
-# Signatures and inventory hashes cover the fixture bytes exactly on every OS.
+# Preserve signed fixture bytes across platforms.
 crates/zzclawterm-plugin-host/tests/fixtures/native/** -text
