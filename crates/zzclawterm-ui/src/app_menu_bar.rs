@@ -97,6 +97,8 @@ pub struct ZzClawAppMenuBar {
     /// The popup handle the bar last focused, held so it outlives the popup and
     /// stays resolvable while the bar decides whether the focus is still its own.
     owned_focus: Option<FocusHandle>,
+    /// True only after this window has acquired a native child overlay.
+    present_above_native: bool,
 }
 
 impl ZzClawAppMenuBar {
@@ -106,6 +108,7 @@ impl ZzClawAppMenuBar {
             selected_index: None,
             action_context: None,
             owned_focus: None,
+            present_above_native: false,
         });
         let entries = menus
             .into_iter()
@@ -120,6 +123,26 @@ impl ZzClawAppMenuBar {
             cx.notify();
         });
         bar
+    }
+
+    pub fn presents_above_native(&self) -> bool {
+        self.present_above_native
+    }
+
+    pub fn set_present_above_native(&mut self, present: bool, cx: &mut Context<Self>) {
+        if self.present_above_native == present {
+            return;
+        }
+        self.present_above_native = present;
+        // The surface may change while a menu is open. Move the cached popup
+        // in place so its current submenu and focus survive the change.
+        for entry in &self.menus {
+            let popup = entry.read(cx).popup_menu.clone();
+            if let Some(popup) = popup {
+                popup.update(cx, |popup, cx| popup.set_present_above_native(present, cx));
+            }
+        }
+        cx.notify();
     }
 
     pub fn refresh_badges(&mut self, cx: &mut Context<Self>) {
@@ -356,7 +379,10 @@ impl ZzClawAppMenuEntry {
         let bar = self.bar.clone();
         let index = self.index;
         let min_width = self.menu.min_width;
+        let present = bar.read(cx).presents_above_native();
         let popup = PopupMenu::build(window, cx, |menu, window, cx| {
+            // Set before appending items so nested menus inherit the surface.
+            let menu = menu.present_above_native(present);
             let menu = style_zzclaw_popup_menu(menu, min_width, None, window, cx);
             items
                 .iter()
@@ -450,6 +476,8 @@ impl Render for ZzClawAppMenuEntry {
             })
             .on_hover(cx.listener(Self::handle_hover))
             .when_some(popup, |this, popup| {
+                // Only the popup content uses native presentation. The outside
+                // click target must not claim the whole webview's input region.
                 this.child(
                     deferred(
                         anchored()
@@ -707,6 +735,49 @@ mod tests {
         cx.update(|window, cx| assert!(!crate::zzclaw_popup_menu_is_active(window, cx)));
         second.update_in(cx, |entry, window, cx| entry.toggle(window, cx));
         assert_eq!(second_builds.get(), 2);
+    }
+
+    #[gpui::test]
+    fn open_and_new_menus_follow_native_presentation_without_losing_focus(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+        let (root, cx) = cx.add_window_view(|window, cx| {
+            let original_focus = cx.focus_handle();
+            original_focus.focus(window, cx);
+            MenuBarFixture {
+                bar: ZzClawAppMenuBar::new(
+                    [
+                        menu("file", Rc::new(Cell::new(0)), true),
+                        menu("view", Rc::new(Cell::new(0)), false),
+                    ],
+                    cx,
+                ),
+                original_focus,
+            }
+        });
+        let bar = root.read_with(cx, |root, _| root.bar.clone());
+        let entries = bar.read_with(cx, |bar, _| bar.menus.clone());
+        entries[0].update_in(cx, |entry, window, cx| entry.toggle(window, cx));
+        draw(cx);
+        cx.update(|window, cx| assert!(crate::zzclaw_popup_obscures_native_surface(window, cx)));
+        let cached = entries[0].read_with(cx, |entry, _| entry.popup_menu.clone().unwrap());
+        bar.update_in(cx, |bar, _, cx| bar.set_present_above_native(true, cx));
+        draw(cx);
+        assert!(cached.read_with(cx, |popup, _| popup.presents_above_native()));
+        cx.update(|window, cx| {
+            assert!(crate::zzclaw_popup_is_active(window, cx));
+            assert!(!crate::zzclaw_popup_obscures_native_surface(window, cx));
+        });
+        entries[1].update_in(cx, |entry, window, cx| {
+            entry.handle_hover(&true, window, cx)
+        });
+        draw(cx);
+        cx.update(|window, cx| {
+            assert!(crate::zzclaw_popup_is_active(window, cx));
+            assert!(!crate::zzclaw_popup_obscures_native_surface(window, cx));
+        });
+        bar.update_in(cx, |bar, _, cx| bar.set_present_above_native(false, cx));
+        draw(cx);
+        cx.update(|window, cx| assert!(crate::zzclaw_popup_obscures_native_surface(window, cx)));
     }
 
     #[gpui::test]

@@ -99,7 +99,7 @@ pub use input::{
 pub use markdown::ZzClawMarkdown;
 pub use menu::{
     ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem,
-    zzclaw_popup_is_active, zzclaw_popup_menu_is_active,
+    zzclaw_popup_is_active, zzclaw_popup_menu_is_active, zzclaw_popup_obscures_native_surface,
 };
 pub use native_overlay::{
     enable_native_child_overlays, zzclaw_modal_overlay, zzclaw_passive_overlay,
