@@ -306,6 +306,7 @@ impl ZzClawTermApp {
             self.commands.automation.kind = match value {
                 "macros" => AutomationKind::Macros,
                 "scripts" => AutomationKind::Scripts,
+                "triggers" => AutomationKind::Triggers,
                 _ => AutomationKind::All,
             };
         } else if let Some(editor) = &mut self.commands.macros.editor {

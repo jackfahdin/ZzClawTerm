@@ -661,3 +661,68 @@ fn page_navigation_moves_focus_out_of_the_hidden_editor(cx: &mut TestAppContext)
         app.commands.automation.window.is_open_or_pending()
     }));
 }
+
+#[gpui::test]
+fn trigger_draft_survives_close_and_invalid_cooldown_cannot_replace_the_saved_rule(
+    cx: &mut TestAppContext,
+) {
+    cx.executor().allow_parking();
+    let _cleanup = crate::test_support::TestAppCleanup::new(cx);
+    let dir = TestTempDir::new("zzclawterm-trigger-draft");
+    let app = app_with_visible_local_session(cx, dir.path(), "session");
+    parent_window(cx, &app);
+    app.update(cx, |app, cx| {
+        app.new_terminal_trigger(cx);
+        assert!(!app.commands.triggers.editor.as_ref().unwrap().draft.enabled);
+        app.apply_trigger_input("name", "Pager".into(), cx);
+        app.apply_trigger_select("match_mode", "regex", cx);
+        app.apply_trigger_input("pattern", "more[?]".into(), cx);
+        app.save_terminal_trigger(cx);
+    });
+    let mut visual = child_window(cx, &app);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while app.read_with(cx, |app, _| app.commands.macros.busy) {
+        cx.run_until_parked();
+        assert!(
+            std::time::Instant::now() < deadline,
+            "trigger save did not finish"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    app.update(cx, |app, cx| {
+        assert!(!app.trigger_editor_is_dirty());
+        assert_eq!(app.session_triggers_summary("session").active_rules, 0);
+        app.apply_trigger_input("cooldown", String::new(), cx);
+        assert!(app.trigger_editor_is_dirty());
+        app.save_terminal_trigger(cx);
+        assert!(!app.commands.macros.busy);
+    });
+    visual.simulate_keystrokes("ctrl-w");
+    cx.run_until_parked();
+    app.update(cx, |app, cx| {
+        assert!(app.existing_text_input("trigger.name").is_none());
+        app.open_automation_window(cx);
+    });
+    let mut visual = child_window(cx, &app);
+    visual.update(|_, cx| {
+        let app = app.read(cx);
+        assert!(app.commands.automation.page == AutomationPage::TriggerEditor);
+        let editor = app.commands.triggers.editor.as_ref().unwrap();
+        assert!(editor.cooldown_input.is_empty());
+        assert!(editor.validation_error.is_some());
+        let field = app.existing_text_input("trigger.pattern").unwrap();
+        assert_eq!(field.read(cx).value(cx).as_str(), "more[?]");
+    });
+    app.update(cx, |app, cx| {
+        app.edit_terminal_macro(macro_document("next"), None, cx)
+    });
+    draw(&mut visual);
+    click(&mut visual, "automation-draft-discard");
+    app.update(cx, |app, _| {
+        assert!(app.commands.triggers.editor.is_none());
+        assert!(app.commands.automation.page == AutomationPage::MacroEditor);
+        let saved = &app.commands.macros.catalog.macros[0];
+        assert_eq!(saved.name, "Pager");
+        assert!(!saved.trigger_document().unwrap().enabled);
+    });
+}

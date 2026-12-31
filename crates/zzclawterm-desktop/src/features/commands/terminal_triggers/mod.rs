@@ -3,12 +3,17 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::time::{Duration, Instant};
 
-use zzclawterm_core::terminal_macro::trigger::TriggerDocument;
+use zzclawterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_core::terminal_macro::trigger::{TriggerDocument, TriggerValidationError};
 
 mod dispatch;
+mod editor;
 mod runtime;
 #[cfg(test)]
 mod tests;
+mod view;
+
+pub(in crate::features) use view::trigger_action_summary as view_action_summary;
 
 pub(super) const TRIGGER_LOOP_WINDOW: Duration = Duration::from_secs(5);
 pub(super) const TRIGGER_LOOP_MAX_FIRES: usize = 30;
@@ -62,9 +67,70 @@ impl TriggerSessionRuntime {
     }
 }
 
+pub(in crate::features) struct TriggerEditorState {
+    pub document: TerminalMacro,
+    pub expected: Option<TerminalMacro>,
+    pub draft: TriggerDocument,
+    saved_draft: TriggerDocument,
+    pub cooldown_input: String,
+    pub connection_query: String,
+    pub validation_error: Option<TriggerValidationError>,
+}
+
+impl TriggerEditorState {
+    pub(super) fn from_document(
+        document: TerminalMacro,
+        expected: Option<TerminalMacro>,
+    ) -> Option<Self> {
+        let draft = document.trigger_document().ok()?.normalized();
+        let cooldown_input = draft.cooldown_ms.to_string();
+        let validation_error = draft.validate().err();
+        Some(Self {
+            document,
+            expected,
+            saved_draft: draft.clone(),
+            draft,
+            cooldown_input,
+            connection_query: String::new(),
+            validation_error,
+        })
+    }
+
+    fn validate_draft(&mut self) {
+        match self.cooldown_input.trim().parse::<u64>() {
+            Ok(ms) => self.draft.cooldown_ms = ms,
+            Err(_) => {
+                self.validation_error = Some(TriggerValidationError::CooldownOutOfRange);
+                return;
+            }
+        }
+        self.validation_error = self.draft.validate().err();
+    }
+
+    // A write completes asynchronously. Refresh only the baseline so edits
+    // made after the submission stay dirty and survive navigation.
+    fn remember_saved(&mut self, submitted: &TerminalMacro) {
+        if let Ok(rule) = submitted.trigger_document() {
+            self.saved_draft = rule;
+            self.expected = Some(submitted.clone());
+            self.document.steps.clone_from(&submitted.steps);
+        }
+    }
+
+    pub(in crate::features) fn is_dirty(&self) -> bool {
+        self.expected.as_ref().is_none_or(|saved| {
+            self.document != *saved
+                || self.cooldown_input.trim().parse::<u64>() != Ok(self.draft.cooldown_ms)
+                || self.saved_draft != self.draft
+        })
+    }
+}
+
 #[derive(Default)]
 pub(in crate::features) struct TriggerFeatureState {
     sessions: HashMap<String, TriggerSessionRuntime>,
+    pub(in crate::features) editor: Option<TriggerEditorState>,
+    pub(in crate::features) status: String,
 }
 
 impl TriggerFeatureState {
@@ -82,6 +148,13 @@ impl TriggerFeatureState {
         sessions: Vec<(String, TriggerSessionRuntime)>,
     ) {
         self.sessions.extend(sessions);
+    }
+
+    pub(in crate::features) fn toggle_blocked(&self, document: &TerminalMacro) -> bool {
+        self.editor.as_ref().is_some_and(|editor| {
+            editor.document.id == document.id
+                && (editor.is_dirty() || editor.expected.as_ref() != Some(document))
+        })
     }
 
     pub(in crate::features) fn tripped_by(&self, id: &str) -> Option<&str> {
