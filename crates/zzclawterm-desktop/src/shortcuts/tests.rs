@@ -434,23 +434,28 @@ fn platform_defaults_resolve_without_overlapping_shortcuts() {
 }
 
 #[test]
-fn new_clear_all_default_yields_to_saved_workspace_shortcuts() {
-    let clear = ShortcutId::TerminalClearAll;
-    let custom = ShortcutId::OpenSettings;
-    let binding = clear.definition().default_binding();
-    let overrides = HashMap::from([(custom.as_str().to_owned(), binding.canonical())]);
-    let resolved = ResolvedKeymap::resolve(&overrides);
-    let contexts = [KeyContext::parse("Terminal").unwrap()];
-    assert_eq!(
-        resolved.diagnostic(clear),
-        Some(&ShortcutDiagnosticKind::Conflict(custom))
-    );
-    assert_eq!(
-        resolve_invocation(&resolved, binding.chords()[0].keystroke(), &contexts)
-            .unwrap()
-            .id,
-        custom
-    );
+fn new_terminal_defaults_yield_to_saved_workspace_shortcuts() {
+    for id in [
+        ShortcutId::TerminalClearAll,
+        ShortcutId::FocusTerminalCommandNotes,
+        ShortcutId::ToggleTerminalCommandNotesPanel,
+    ] {
+        let custom = ShortcutId::OpenSettings;
+        let binding = id.definition().default_binding();
+        let overrides = HashMap::from([(custom.as_str().to_owned(), binding.canonical())]);
+        let resolved = ResolvedKeymap::resolve(&overrides);
+        let contexts = [KeyContext::parse("Terminal").unwrap()];
+        assert_eq!(
+            resolved.diagnostic(id),
+            Some(&ShortcutDiagnosticKind::Conflict(custom))
+        );
+        assert_eq!(
+            resolve_invocation(&resolved, binding.chords()[0].keystroke(), &contexts)
+                .unwrap()
+                .id,
+            custom
+        );
+    }
 }
 
 #[test]

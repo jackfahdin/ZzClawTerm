@@ -43,15 +43,24 @@ impl ResolvedKeymap {
     pub(crate) fn resolve(overrides: &HashMap<String, String>) -> Self {
         let mut resolved = Self::default();
         let mut accepted: Vec<(ShortcutId, ShortcutScope, ShortcutChord)> = Vec::new();
-        // Older versions left the new Clear All chord free for custom shortcuts.
-        // Resolve that default last so an upgrade cannot turn a user's key into a buffer clear.
-        let clear_all = ShortcutId::TerminalClearAll;
-        let deferred =
-            (!overrides.contains_key(clear_all.as_str())).then(|| *clear_all.definition());
+        // Upgrades must not steal chords already assigned in an older keymap.
+        // Explicit overrides keep their normal registry order.
+        let deferred = [
+            ShortcutId::TerminalClearAll,
+            ShortcutId::FocusTerminalCommandNotes,
+            ShortcutId::ToggleTerminalCommandNotesPanel,
+        ];
+        let defer_default =
+            |id: ShortcutId| deferred.contains(&id) && !overrides.contains_key(id.as_str());
         let definitions = SHORTCUT_REGISTRY
             .into_iter()
-            .filter(|item| deferred.is_none() || item.id != clear_all)
-            .chain(deferred);
+            .filter(|item| !defer_default(item.id))
+            .chain(
+                deferred
+                    .iter()
+                    .filter(|&&id| defer_default(id))
+                    .map(|id| *id.definition()),
+            );
         for definition in definitions {
             let binding = match overrides.get(definition.id.as_str()) {
                 Some(raw) if raw.is_empty() => continue,
