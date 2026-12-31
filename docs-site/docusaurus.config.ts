@@ -14,11 +14,11 @@ const config: Config = {
   projectName: 'ZzClawTerm',
 
   onBrokenLinks: 'throw',
-  onBrokenAnchors: 'ignore',
+  onBrokenAnchors: 'throw',
 
   markdown: {
     hooks: {
-      onBrokenMarkdownLinks: 'warn',
+      onBrokenMarkdownLinks: 'throw',
     },
   },
 
@@ -43,6 +43,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          editLocalizedFiles: true,
           editUrl: 'https://github.com/jackfahdin/ZzClawTerm/edit/master/docs-site/',
         },
         blog: false,

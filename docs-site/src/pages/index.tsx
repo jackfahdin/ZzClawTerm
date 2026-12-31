@@ -2,6 +2,7 @@ import React, {type ReactNode} from 'react';
 import clsx from 'clsx';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import ThemedImage from '@theme/ThemedImage';
@@ -329,6 +330,7 @@ function TestimonialSection() {
 }
 
 export default function Home(): React.ReactElement {
+  useBrokenLinks().collectAnchor('features');
   const features: ShowcaseFeature[] = [
     {
       id: 'workspace',

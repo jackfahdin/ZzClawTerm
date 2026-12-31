@@ -90,6 +90,15 @@ jobs:
       - name: Build all locales
         run: pnpm --dir docs-site build
 
+      - name: Check generated HTML for broken UTF-8 and null bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for page in Path("docs-site/build").rglob("*.html"):
+              if "\0" in page.read_text(encoding="utf-8"):
+                  raise SystemExit(f"Null byte in rendered page: {page}")
+          PY
+
   gate:
     name: Docs gate
     runs-on: ubuntu-24.04
