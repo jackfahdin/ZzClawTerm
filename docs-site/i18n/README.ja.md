@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>安定版をダウンロード</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">マニュアル（英語）</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">更新と復元</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">問題を報告</a>
 </p>
 
@@ -45,14 +46,15 @@ ZzClawTerm は Rust と GPUI で開発されています。ローカル端末と
 - **macOS**：`.dmg` を開き、ZzClawTerm を「アプリケーション」にドラッグします。
 - **Linux 互換版**：ファイル名に `glibc231` を含むものを選びます。ポータブル版は展開後に `./start-zzclawterm.sh` で起動します。互換版の設定は通常版とは別に保存されます。
 
-> **0.2.x から 0.3.0 への移行**：設定と鍵をバックアップし、アプリを終了して手動でインストールしてください。Windows ポータブル版では `data/` を残し、プログラムファイルをすべて入れ替えます。
+> **0.2.x から 0.3.x への移行**：設定と鍵をバックアップし、アプリを終了して手動でインストールしてください。Windows ポータブル版では `data/` を残し、プログラムファイルをすべて入れ替えます。
 
 ## 使い方
 
 - 「新規接続」で SSH を選び、ホスト名、ポート、ユーザー名、認証情報を入力します。接続を保存しない場合は「一時 SSH」を使います。
 - SFTP でファイルを開き、ローカルエディタで保存した変更をサーバーに転送できます。画面を分割して複数の端末を比較できます。
 - Mosh、Eternal Terminal、Telnet のほか、踏み台ホストや SSH ポート転送にも対応しています。定型作業はマクロや ZzClawScript で自動化できます。
-- AI アシスタントで出力を解説したり、コマンドの候補を確認したりできます。マスターパスワードを設定すると、暗号化した `.zz` バックアップや WebDAV、S3 互換ストレージ、GitHub Gist 経由の同期を利用できます。
+- 単独の SFTP 接続や FTP/FTPS でファイルを転送できます。監視ダッシュボードでは複数のホストを比較できます。内蔵ブラウザーは Windows と通常版 Linux では Browser コンポーネント、macOS では WKWebView を使います。
+- AI アシスタントで出力の意味やコマンドの候補を確認できます。暗号化した `.zz` バックアップにはファイル用のパスワードを設定します。マスターパスワードを設定すると、WebDAV、S3 互換ストレージ、GitHub Gist で選択したデータを同期できます。
 
 ## 追加コンポーネントと X11
 

@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Version stable</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">Guide (anglais)</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">Mise à niveau et restauration</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">Signaler un problème</a>
 </p>
 
@@ -45,14 +46,15 @@ Dans la [dernière version stable](https://github.com/jackfahdin/ZzClawTerm/rele
 - **macOS** : ouvrez le `.dmg` et glissez ZzClawTerm dans Applications.
 - **Linux avec glibc 2.31** : choisissez un fichier dont le nom contient `glibc231`. Pour la version portable, lancez `./start-zzclawterm.sh` après extraction. Cette version utilise un répertoire de configuration distinct.
 
-> **De 0.2.x à 0.3.0** : sauvegardez vos paramètres et vos clés, quittez l’application et installez la nouvelle version manuellement. Pour la version portable de Windows, conservez le dossier `data/` et remplacez tous les fichiers du programme.
+> **De 0.2.x à 0.3.x** : sauvegardez vos paramètres et vos clés, quittez l’application et installez la nouvelle version manuellement. Pour la version portable de Windows, conservez le dossier `data/` et remplacez tous les fichiers du programme.
 
 ## Premiers pas
 
 - Créez une connexion SSH en indiquant l’hôte, le port, le nom d’utilisateur et la méthode d’authentification. Pour une connexion sans enregistrement, choisissez **SSH temporaire**.
 - Ouvrez l’explorateur SFTP à côté du terminal. Vous pouvez modifier un fichier dans votre éditeur local et renvoyer les changements au serveur à l’enregistrement.
 - Utilisez Mosh, Eternal Terminal ou Telnet, configurez des hôtes de rebond et des tunnels SSH ou automatisez vos tâches avec les macros et ZzClawScript.
-- L’assistant IA peut expliquer la sortie du terminal et proposer des commandes. Un mot de passe principal permet d’exporter des sauvegardes chiffrées `.zz` et de synchroniser les paramètres via WebDAV, un stockage compatible S3 ou GitHub Gist.
+- Transférez des fichiers via une connexion SFTP indépendante ou FTP/FTPS. Comparez plusieurs hôtes dans un tableau de bord. Le navigateur intégré utilise le composant Browser sous Windows et Linux standard, et WKWebView sous macOS.
+- L’assistant IA peut expliquer la sortie du terminal et suggérer des commandes. Choisissez un mot de passe pour le fichier de sauvegarde chiffré `.zz`. Un mot de passe principal permet de synchroniser les données sélectionnées via WebDAV, S3 ou GitHub Gist.
 
 ## Composants et X11
 

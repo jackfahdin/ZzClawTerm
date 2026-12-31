@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>안정 버전 다운로드</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">사용 설명서(영어)</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">업데이트 및 복원</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">문제 신고</a>
 </p>
 
@@ -45,14 +46,15 @@ ZzClawTerm은 Rust와 GPUI로 개발한 데스크톱 앱입니다. 로컬 터미
 - **macOS**: `.dmg`를 열고 ZzClawTerm을 응용 프로그램 폴더로 옮기세요.
 - **Linux 호환 버전**: 파일명에 `glibc231`이 포함된 파일을 선택하세요. 포터블 버전은 압축을 푼 후 `./start-zzclawterm.sh`로 실행하세요. 설정은 일반 버전과 별도로 저장됩니다.
 
-> **0.2.x에서 0.3.0으로 업그레이드**: 설정과 키를 백업하고 앱을 종료한 후 수동으로 설치하세요. Windows 포터블 버전은 기존 `data/` 폴더를 유지하고 나머지 프로그램 파일을 모두 교체하세요.
+> **0.2.x에서 0.3.x으로 업그레이드**: 설정과 키를 백업하고 앱을 종료한 후 수동으로 설치하세요. Windows 포터블 버전은 기존 `data/` 폴더를 유지하고 나머지 프로그램 파일을 모두 교체하세요.
 
 ## 시작하기
 
 - **새 연결**에서 SSH를 선택하고 호스트, 포트, 사용자 이름과 인증 정보를 입력하세요. 연결을 저장하지 않으려면 **임시 SSH**를 사용하세요.
 - 터미널 옆에 SFTP 파일 브라우저를 열고 로컬 편집기에서 저장한 변경 사항을 서버에 올릴 수 있습니다. 화면을 분할하면 여러 세션의 출력을 비교할 수 있습니다.
 - Mosh, Eternal Terminal, Telnet, 점프 호스트와 SSH 포트 전달을 지원합니다. 반복 작업은 매크로나 ZzClawScript로 자동화할 수 있습니다.
-- AI 도우미로 터미널 출력을 해석하고 명령을 제안받을 수 있습니다. 마스터 암호를 설정하면 암호화된 `.zz` 백업을 내보내거나 WebDAV, S3 호환 저장소, GitHub Gist를 통해 설정을 동기화할 수 있습니다.
+- 독립 SFTP 연결이나 FTP/FTPS로 파일을 전송하고 모니터링 대시보드에서 여러 호스트를 비교할 수 있습니다. 내장 브라우저는 Windows와 일반 Linux 버전에서 Browser 구성 요소를, macOS에서 WKWebView를 사용합니다.
+- AI 도우미로 터미널 출력을 해석하고 명령을 제안받을 수 있습니다. 암호화된 `.zz` 백업을 내보낼 때 파일 암호를 지정합니다. 마스터 암호를 설정하면 WebDAV, S3 호환 저장소 또는 GitHub Gist를 통해 선택한 데이터를 동기화할 수 있습니다.
 
 ## 선택 구성 요소와 X11
 

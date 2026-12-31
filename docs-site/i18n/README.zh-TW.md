@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>下載正式版</strong></a> ·
   <a href="../docs/intro.md">使用手冊</a> ·
+  <a href="../docs/getting-started/upgrade.md">升級與還原</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">回報問題</a>
 </p>
 
@@ -45,7 +46,7 @@ ZzClawTerm 以 Rust 和 GPUI 開發。你可以並排開啟本機終端機和遠
 - **macOS**：開啟 `.dmg`，將 ZzClawTerm 拖到「應用程式」。
 - **Linux 相容版**：選擇檔名含 `glibc231` 的套件。可攜版解壓縮後請執行 `./start-zzclawterm.sh`。相容版與一般版的設定位於不同目錄。
 
-> **從 0.2.x 升級至 0.3.0**：請先備份設定和金鑰，結束應用程式後手動安裝。Windows 可攜版請保留原有的 `data/` 資料夾，完整替換程式檔案，再執行 `ZzClawTerm.exe`。
+> **從 0.2.x 升級至 0.3.x**：請先備份設定和金鑰，結束應用程式後手動安裝。Windows 可攜版請保留原有的 `data/` 資料夾，完整替換程式檔案，再執行 `ZzClawTerm.exe`。
 
 ## 開始使用
 
@@ -58,7 +59,8 @@ ZzClawTerm 以 Rust 和 GPUI 開發。你可以並排開啟本機終端機和遠
 - 管理 SSH、Mosh、Eternal Terminal、Telnet、序列埠和本機終端機。支援跳板主機、代理伺服器、SSH 連接埠轉送及一次性密碼。
 - 搜尋指令記錄、標示關鍵字、錄製終端機巨集，或用 ZzClawScript 等待提示並執行下一步。
 - 透過 SSH 查看資源使用情形、程序和容器。設定 AI 模型後，可解讀選取的輸出並產生指令。
-- 設定主密碼後，可匯出 `.zz` 加密備份，或透過 WebDAV、相容 S3 的儲存服務或 GitHub Gist 同步設定。
+- 除了 SSH 側欄，也可以單獨建立 SFTP 或 FTP/FTPS 連線。監控看板可比較多台主機；內嵌瀏覽器在 Windows 和一般 Linux 版本使用 Browser 元件，macOS 使用 WKWebView。
+- 匯出加密的 `.zz` 備份時需設定檔案密碼。設定主密碼後，可透過 WebDAV、相容 S3 的儲存服務或 GitHub Gist 同步選取的設定。
 
 ## 原生元件與 X11
 

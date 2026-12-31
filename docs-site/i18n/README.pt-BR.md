@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>Baixar versão estável</strong></a> ·
   <a href="./en/docusaurus-plugin-content-docs/current/intro.md">Manual (inglês)</a> ·
+  <a href="./en/docusaurus-plugin-content-docs/current/getting-started/upgrade.md">Atualização e recuperação</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">Relatar um problema</a>
 </p>
 
@@ -45,14 +46,15 @@ Na [versão estável mais recente](https://github.com/jackfahdin/ZzClawTerm/rele
 - **macOS**: abra o `.dmg` e arraste o ZzClawTerm para a pasta Aplicativos.
 - **Linux com glibc 2.31**: escolha um arquivo com `glibc231` no nome. Na versão portátil, execute `./start-zzclawterm.sh` após a extração. As configurações ficam em uma pasta separada.
 
-> **Da versão 0.2.x para a 0.3.0**: faça uma cópia das configurações e chaves, feche o aplicativo e instale a nova versão manualmente. Na versão portátil do Windows, mantenha a pasta `data/` e substitua todos os arquivos do programa.
+> **Da versão 0.2.x para a 0.3.x**: faça uma cópia das configurações e chaves, feche o aplicativo e instale a nova versão manualmente. Na versão portátil do Windows, mantenha a pasta `data/` e substitua todos os arquivos do programa.
 
 ## Primeiros passos
 
 - Crie uma conexão SSH com o endereço do servidor, a porta, o usuário e o método de autenticação. Para se conectar sem salvar os dados, use **SSH temporário**.
 - Abra o navegador de arquivos SFTP ao lado do terminal. Você pode editar arquivos no seu editor local e enviar as alterações ao servidor ao salvar.
 - Use Mosh, Eternal Terminal ou Telnet, configure servidores intermediários e túneis SSH e automatize tarefas com macros e ZzClawScript.
-- O assistente de IA pode explicar a saída do terminal e sugerir comandos. Defina uma senha mestra para exportar backups criptografados em `.zz` ou sincronizar configurações via WebDAV, armazenamento compatível com S3 ou GitHub Gist.
+- Transfira arquivos por uma conexão SFTP independente ou por FTP/FTPS. Compare vários hosts no painel de monitoramento. O navegador integrado usa o componente Browser no Windows e nas versões padrão do Linux e o WKWebView no macOS.
+- O assistente de IA pode explicar a saída do terminal e sugerir comandos. Defina uma senha para o arquivo de backup criptografado `.zz`. A senha mestra permite sincronizar os dados selecionados via WebDAV, armazenamento compatível com S3 ou GitHub Gist.
 
 ## Componentes e X11
 

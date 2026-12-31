@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/jackfahdin/ZzClawTerm/releases/latest"><strong>下载正式版</strong></a> ·
   <a href="./docs-site/docs/intro.md">使用手册</a> ·
+  <a href="./docs-site/docs/getting-started/upgrade.md">升级与恢复</a> ·
   <a href="https://github.com/jackfahdin/ZzClawTerm/issues">反馈问题</a>
 </p>
 
@@ -45,23 +46,23 @@ ZzClawTerm 使用 Rust 和 GPUI 开发。你可以把本地终端和 SSH 会话�
 - **macOS**：打开 `.dmg`，将 ZzClawTerm 拖入「应用程序」。
 - **Linux 兼容版**：选择文件名带 `glibc231` 的包。便携版解压后运行 `./start-zzclawterm.sh`。兼容版与普通版的配置分开保存。
 
-> **从 0.2.x 升级到 0.3.0**：请先备份配置和密钥，退出应用后手动安装。Windows 便携版请保留原有的 `data/`，完整替换程序文件。详见 [v0.3.0 更新说明](./scripts/release/notes/v0.3.0.md)。
+> **从 0.2.x 升级到 0.3.x**：请先备份配置和密钥，退出应用后手动安装。Windows 便携版请保留原有的 `data/`，完整替换程序文件。
 
 ## 第一次连接
 
 1. 选择「新建连接 → SSH」，填写主机、端口和用户名，选择密码或私钥认证。无需保存连接时，可直接使用「临时 SSH」。
-2. 打开会话后，在「文件浏览器」中查看远程目录。可以让目录跟随终端切换，也可以用本地编辑器修改文件并在保存后回传。
+2. 连接后，在「文件浏览器」中查看远程目录。要回传修改，选择「使用外部编辑器打开」，保存后按上传提示操作。
 3. 打开本地终端或连接另一台主机，用横向或纵向分屏对照输出。要让会话继续运行，请最小化窗口；关闭最后一个工作区窗口会退出应用。
 
 ## 常用功能
 
 - **连接管理**：按分组管理 SSH、Mosh、Eternal Terminal、Telnet、串口和本地终端，支持从 Xshell、MobaXterm、WindTerm 等客户端导入连接。
-- **文件传输**：通过 [SFTP](./docs-site/docs/guide/file-transfer.md) 浏览和预览远程文件，用传输队列管理上传、下载和重试，也可在终端中使用 ZMODEM。
+- **文件传输**：SSH 侧栏和[独立 SFTP](./docs-site/docs/guide/file-transfer.md) 都能浏览和传输文件，也支持 FTP、FTPS 和终端内的 ZMODEM。
 - **终端与自动化**：搜索历史命令、高亮关键词、录制会话。重复操作可保存为快捷命令或终端宏，也可以用 [ZzClawScript](./docs-site/docs/guide/zzclawscript.md) 等待提示符并按输出执行下一步。
-- **主机监控**：在 SSH 会话中查看 CPU、内存、磁盘和网络使用情况，管理进程与容器。[监控面板](./docs-site/docs/guide/remote-monitoring.md) 还支持 NVIDIA GPU 和昇腾 NPU。
+- **主机监控**：在[监控看板](./docs-site/docs/guide/remote-monitoring.md)比较多台主机的 CPU、内存、磁盘、网络和可选 GPU / NPU 指标，也可在会话旁管理进程与容器。
 - **网络与认证**：配置跳板机、代理和 SSH 端口转发，管理私钥、主机指纹和一次性口令（TOTP / HOTP）。
-- **同步与备份**：设置主密码后，可导出 `.zz` 加密备份，或通过 WebDAV、S3 兼容存储、GitHub Gist 等[同步配置](./docs-site/docs/guide/sync-and-backup.md)。
-- **AI 助手**：配置模型后，可让助手解释选中的终端输出、分析报错或生成命令，执行前可查看命令内容。
+- **同步与备份**：用文件密码导出加密的 `.zz` 备份。设置主密码后，可通过 WebDAV、S3 兼容存储、GitHub Gist 等[同步所选配置](./docs-site/docs/guide/sync-and-backup.md)。
+- **[AI 助手](./docs-site/docs/guide/ai-assistant.md)**：用 Ask 解释选中的终端输出，或用 Agent 分步处理任务。执行权限可单独配置。
 
 ## 原生组件与 X11
 
@@ -71,6 +72,7 @@ SSH、本地终端、串口和 SFTP 可直接使用。其他组件可在「插�
 | --- | --- |
 | 远程桌面 | 安装 RDP Builtin、VNC 或 SPICE。Windows 还可以直接选择系统自带的原生 RDP。 |
 | Android | 终端和投屏使用 Android 组件；仅通过 USB 传文件可安装 Android MTP，无需开启 USB 调试。 |
+| [内嵌浏览器](./docs-site/docs/guide/spice-and-browser.md) | Windows 和 Linux 普通版使用 Browser 组件，macOS 使用系统 WKWebView。 |
 | SSH 图形转发 | 在 SSH 连接中启用 X11 转发，再到「设置 → X11」配置本地显示服务。Windows x64 可安装 ZzXsrv，macOS 使用 XQuartz，Linux 使用 Xorg 或 Xwayland。 |
 
 主程序可通过「帮助 → 检查更新」从 GitHub Releases 获取更新。由外部包管理器维护的版本请通过对应的包管理器升级。原生组件独立发布，支持的平台及离线安装方式见 [原生组件说明](./NATIVE_COMPONENTS.md)。
