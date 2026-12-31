@@ -11,7 +11,7 @@ ZzClawScript runs interactive tasks using ZzClawTerm connections, terminals and 
 - **Run only after connecting:** Use [post-login commands or interaction rules](./ssh-connection.md), for example to respond to a specific device prompt.
 - **Branch on output, loop or coordinate sessions:** Use ZzClawScript as described below.
 
-### Triggers (in development)
+### Triggers
 
 Under **Macros & Scripts → Triggers**, match terminal output using text or a regular expression, then send text or a key. For instance, match `--More--` and send Space only on devices that require pagination. Limit the rule to specific connections and set a cooldown or one-shot mode while testing. Pause triggers for the session if a rule repeats unexpectedly.
 

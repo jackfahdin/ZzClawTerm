@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-These defaults apply to v0.3.3. Check **Settings → Shortcuts** for custom bindings. In a terminal, `Ctrl+C` usually interrupts a command. Use the Copy shortcut below instead. Your OS or desktop may intercept some combinations such as `Cmd+Tab` on macOS.
+These defaults apply to v0.3.4. Check **Settings → Shortcuts** for custom bindings. In a terminal, `Ctrl+C` usually interrupts a command. Use the Copy shortcut below instead. Your OS or desktop may intercept some combinations such as `Cmd+Tab` on macOS.
 
 ## Terminal
 
@@ -93,7 +93,7 @@ Use **Settings → Keybindings** to assign multiple key combinations to the same
 
 Click **Apply** at the bottom of Settings to save changes. Full `.zz` backups preserve custom combinations and disabled shortcuts. Enable **Keybindings (separate for each platform)** to sync these settings between devices on the same platform.
 
-## Command notes shortcuts (in development)
+## Command notes shortcuts
 
 | Action | Windows / Linux | macOS |
 | --- | --- | --- |

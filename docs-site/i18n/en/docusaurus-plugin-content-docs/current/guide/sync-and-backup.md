@@ -50,7 +50,7 @@ Pause edits on other devices and keep a backup from each before resolving confli
 3. Choose **File → Import → Restore ZzClawTerm backup**. Review the replacement prompt, pick the file and enter its export password. Restart as prompted, then verify saved connections, accounts and notes.
 4. The full backup contains application settings and sensitive configuration. Keep separate copies of external key files, recordings and other files. Install platform-specific components again if needed.
 
-**Import individual records (in development):** Select connections, accounts and keys from a `.zz` file in the import wizard. Review duplicates and missing associations before saving. Avoid full restore if you only want to add a few records.
+**Import individual records:** Select connections, accounts and keys from a `.zz` file in the import wizard. Review duplicates and missing associations before saving. Avoid full restore if you only want to add a few records.
 
 ## Change the data directory
 

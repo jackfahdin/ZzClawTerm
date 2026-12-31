@@ -8,7 +8,7 @@ The translation menu uses online translation services independently of the [AI a
 2. Select a short message in the terminal. Hold `Ctrl` (`Cmd` on macOS) and right-click to open the menu even if a regular right-click pastes.
 3. Choose **Translate** and a service. The dialog shows the source, translation and detected language when available. Use **Copy translation** for the entire result.
 
-**In development:** You can also select and copy part of either the source or translated text.
+To copy just one sentence, select it in either the source or the translation.
 
 ## Troubleshooting
 
