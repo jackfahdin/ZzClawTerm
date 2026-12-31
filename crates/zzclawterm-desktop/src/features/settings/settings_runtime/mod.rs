@@ -41,11 +41,27 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
+    fn use_chinese_project_pages(&self) -> bool {
+        matches!(
+            crate::i18n::normalize_locale(&self.settings.summary().language).as_ref(),
+            "zh-CN" | "zh-TW"
+        )
+    }
+
+    pub(in crate::features) fn open_project_homepage(&mut self, cx: &mut Context<Self>) {
+        let url = if self.use_chinese_project_pages() {
+            env!("CARGO_PKG_HOMEPAGE")
+        } else {
+            "https://jackfahdin.github.io/en/projects/zzclawterm/"
+        };
+        self.open_external_url_for_ui(url, cx);
+    }
+
     fn open_manual_page(&mut self, chinese: &str, english: &str, cx: &mut Context<Self>) {
-        let language = crate::i18n::normalize_locale(&self.settings.summary().language);
-        let (directory, page) = match language.as_ref() {
-            "zh-CN" | "zh-TW" => ("docs", chinese),
-            _ => ("i18n/en/docusaurus-plugin-content-docs/current", english),
+        let (directory, page) = if self.use_chinese_project_pages() {
+            ("docs", chinese)
+        } else {
+            ("i18n/en/docusaurus-plugin-content-docs/current", english)
         };
         let url = format!(
             "https://github.com/jackfahdin/ZzClawTerm/blob/master/docs-site/{directory}/{page}"

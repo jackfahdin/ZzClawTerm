@@ -59,6 +59,7 @@ version = "0.3.3"
 edition = "2024"
 authors = ["Jackfahdin"]
 license = "Apache-2.0"
+homepage = "https://jackfahdin.github.io/projects/zzclawterm/"
 repository = "https://github.com/jackfahdin/ZzClawTerm"
 
 [workspace.dependencies]

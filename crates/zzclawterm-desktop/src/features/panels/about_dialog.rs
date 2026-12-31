@@ -217,10 +217,7 @@ impl ZzClawTermApp {
                                 .small()
                                 .full_width()
                                 .on_click(cx.listener(|this, _, _, cx| {
-                                    this.open_external_url_for_ui(
-                                        "https://github.com/jackfahdin/ZzClawTerm",
-                                        cx,
-                                    );
+                                    this.open_project_homepage(cx);
                                 })),
                         ),
                     )
