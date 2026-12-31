@@ -125,6 +125,8 @@ pub fn editor_section_group(
         let heading = div()
             .min_w_0()
             .flex_1()
+            // Give the title space when flex-wrap decides whether the actions fit.
+            .when(action.is_some(), |this| this.flex_basis(px(144.)))
             .flex()
             .flex_col()
             .gap_0p5()

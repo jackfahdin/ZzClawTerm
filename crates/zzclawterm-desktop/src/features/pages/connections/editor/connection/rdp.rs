@@ -409,6 +409,8 @@ fn rdp_preset_bar(
     ];
     div()
         .debug_selector(|| "connection-editor-rdp-presets".to_string())
+        .min_w_0()
+        .max_w_full()
         .flex()
         .flex_wrap()
         .items_center()
@@ -416,7 +418,8 @@ fn rdp_preset_bar(
         .children(items.into_iter().map(|(id, preset, label)| {
             let selected = active == preset;
             div().debug_selector(move || id.to_string()).child(
-                ZzClawButton::new(id, label)
+                ZzClawButton::new(id, label.clone())
+                    .tooltip(label)
                     .small()
                     .compact()
                     .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
