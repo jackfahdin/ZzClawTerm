@@ -825,6 +825,7 @@ pub(super) fn service_with_rename(
                 sftp: Arc::new(SftpSession::new_with_config(client, client_config).await?),
                 connection: Arc::new(Mutex::new(Some(OpenSftpConnection::Multiplex))),
                 persistent: true,
+                slot: None,
             })
         })
         .unwrap();

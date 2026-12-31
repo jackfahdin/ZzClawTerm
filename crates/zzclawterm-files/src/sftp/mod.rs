@@ -39,6 +39,7 @@ use zzclawterm_transport::ssh_channel::{SshChannelConnection, SshChannelOpenErro
 use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 mod delete;
+mod endpoint_lane;
 mod session;
 pub mod sudo;
 use session::SftpSessionFactory;
@@ -113,6 +114,7 @@ pub struct SftpService {
     /// One authenticated connection shared by dedicated SFTP channels when
     /// the session has no caller-owned multiplex handle.
     dedicated: Option<session::DedicatedConnectionCache>,
+    lane: Arc<endpoint_lane::Lane>,
     session_id: u64,
     export_budget: Arc<tokio::sync::Semaphore>,
     browse: Arc<browse::BrowseResources>,
@@ -295,6 +297,7 @@ struct OpenSftpSession {
     sftp: Arc<SftpSession>,
     connection: Arc<StdMutex<Option<OpenSftpConnection>>>,
     persistent: bool,
+    slot: Option<Arc<endpoint_lane::Slot>>,
 }
 
 enum OpenSftpConnection {
@@ -375,7 +378,9 @@ async fn close_sftp_session(session: OpenSftpSession) {
     if session.persistent {
         return;
     }
-    force_close_sftp_session(session).await;
+    if let Some(session) = endpoint_lane::retain(session) {
+        force_close_sftp_session(session).await;
+    }
 }
 
 async fn close_upload_session(session: OpenSftpSession, runtime: &UploadRuntime) {
@@ -547,6 +552,7 @@ struct PooledSftpSession {
     sftp: Arc<SftpSession>,
     connection: Arc<StdMutex<Option<OpenSftpConnection>>>,
     persistent: bool,
+    _slot: Option<Arc<endpoint_lane::Slot>>,
 }
 
 impl PooledSftpSession {
@@ -555,6 +561,7 @@ impl PooledSftpSession {
             sftp: session.sftp,
             connection: session.connection,
             persistent: session.persistent,
+            _slot: session.slot,
         }
     }
 
@@ -581,6 +588,7 @@ impl SftpSessionPool {
         client_config: SftpClientConfig,
     ) -> anyhow::Result<Self> {
         let mut sessions = Vec::with_capacity(size);
+        let factory = factory.clone().allowing_parallel_channel();
         for _ in 0..size {
             match factory.open_with_config(client_config.clone()).await {
                 Ok(session) => {
@@ -619,6 +627,7 @@ impl SftpService {
             self.sudo.clone(),
             self.dedicated.clone(),
         )
+        .with_lane(self.lane.clone())
     }
 
     pub(crate) fn with_sudo(
@@ -662,6 +671,7 @@ impl SftpService {
             .compatibility_mode
             .then(|| Arc::new(SftpCompatibilityState::dedicated()));
         Self {
+            lane: endpoint_lane::Lane::new(&config),
             config,
             multiplex: None,
             sudo: None,
@@ -686,6 +696,7 @@ impl SftpService {
             .compatibility_mode
             .then(|| Arc::new(SftpCompatibilityState::multiplex(multiplex.clone())));
         Ok(Self {
+            lane: endpoint_lane::Lane::new(&config),
             config,
             multiplex: Some(multiplex),
             sudo: None,
@@ -838,7 +849,11 @@ impl SftpService {
         let source_config = self.config.clone();
         let source_factory = self.session_factory();
         let destination_config = destination.config.clone();
-        let destination_factory = destination.session_factory();
+        let mut destination_factory = destination.session_factory();
+        if self.lane.shares_endpoint(&destination.lane) {
+            // Both sides of this copy must be open at the same time.
+            destination_factory = destination_factory.allowing_parallel_channel();
+        }
         let destination_cache = destination
             .compatibility
             .as_ref()

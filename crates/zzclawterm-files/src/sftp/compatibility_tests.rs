@@ -73,6 +73,7 @@ fn seeded_service(
                 sftp: Arc::new(SftpSession::new(client).await?),
                 connection: Arc::new(Mutex::new(Some(OpenSftpConnection::Multiplex))),
                 persistent: true,
+                slot: None,
             })
         })
         .unwrap();

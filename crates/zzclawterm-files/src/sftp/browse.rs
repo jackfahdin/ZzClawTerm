@@ -22,7 +22,7 @@ const IDENTITY_BUDGET: Duration = Duration::from_secs(3);
 
 #[derive(Default)]
 pub(super) struct BrowseResources {
-    pool: Arc<pool::Pool>,
+    pool: pool::Pool,
     identities: identities::IdentityCache,
 }
 

@@ -1,6 +1,8 @@
 //! Every SFTP data channel is opened from the operation's immutable access context.
 use super::sudo::{SERVER_COMMAND, SftpSudoError, SftpSudoLease};
-use super::{OpenSftpConnection, OpenSftpSession, SFTP_COMPATIBILITY_CACHE, open_sftp_channel};
+use super::{
+    OpenSftpConnection, OpenSftpSession, SFTP_COMPATIBILITY_CACHE, endpoint_lane, open_sftp_channel,
+};
 use russh_sftp::client::{Config, SftpSession};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -56,6 +58,8 @@ pub(super) struct SftpSessionFactory {
     pub(super) multiplex: Option<SshMultiplexHandle>,
     pub(super) sudo: Option<SftpSudoLease>,
     pub(super) dedicated: Option<DedicatedConnectionCache>,
+    lane: Option<Arc<endpoint_lane::Lane>>,
+    parallel: bool,
 }
 
 impl SftpSessionFactory {
@@ -70,7 +74,21 @@ impl SftpSessionFactory {
             multiplex,
             sudo,
             dedicated,
+            lane: None,
+            parallel: false,
         }
+    }
+
+    pub(super) fn with_lane(mut self, lane: Arc<endpoint_lane::Lane>) -> Self {
+        if self.sudo.is_none() && !self.config.sftp.compatibility_mode {
+            self.lane = Some(lane);
+        }
+        self
+    }
+
+    pub(super) fn allowing_parallel_channel(mut self) -> Self {
+        self.parallel = true;
+        self
     }
 
     async fn dedicated_owner(&self) -> anyhow::Result<Option<Arc<SshChannelConnection>>> {
@@ -92,6 +110,18 @@ impl SftpSessionFactory {
     }
 
     pub(super) async fn open(&self) -> anyhow::Result<OpenSftpSession> {
+        // Keep the only channel on a file-only connection usable for ordinary
+        // transfers as well as browsing.
+        if self.config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
+            && !self.config.sftp.compatibility_mode
+        {
+            return self
+                .open_with_config(
+                    super::TransferParameters::new(&Default::default(), &self.config.sftp)
+                        .client_config(),
+                )
+                .await;
+        }
         let mut config = Config::default();
         if let Some(depth) = self.config.sftp.pipeline_depth {
             config.max_concurrent_reads = depth.clamp(4, 64) as usize;
@@ -121,6 +151,42 @@ impl SftpSessionFactory {
         if self.config.sftp.compatibility_mode {
             config.max_concurrent_reads = 1;
             config.max_concurrent_writes = 1;
+        }
+        let slot = if let Some(lane) = &self.lane
+            && cache.is_none()
+        {
+            lane.acquire(&config, self.parallel).await.map(Arc::new)
+        } else {
+            None
+        };
+        if let Some(multiplex) = &self.multiplex {
+            anyhow::ensure!(!multiplex.is_closed(), "SSH multiplex handle is closed");
+            multiplex.ensure_matches_config(&self.config)?;
+        }
+        if let Some(slot) = slot.as_ref()
+            && let Some(mut session) = slot.take_channel().await
+        {
+            // A parallel operation may have discarded and replaced a stale
+            // dedicated SSH connection while this channel was idle.
+            let current = match session
+                .connection
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .as_ref()
+            {
+                Some(OpenSftpConnection::Shared(owner)) => self
+                    .dedicated
+                    .as_ref()
+                    .and_then(DedicatedConnectionCache::cached)
+                    .is_some_and(|cached| Arc::ptr_eq(owner, &cached)),
+                Some(OpenSftpConnection::Multiplex) => true,
+                _ => false,
+            };
+            if current {
+                session.slot = Some(slot.clone());
+                return Ok(session);
+            }
+            endpoint_lane::discard(session).await;
         }
         let (sftp, connection) = if let Some(lease) = &self.sudo {
             let multiplex = self.multiplex.as_ref().ok_or(SudoError::ExecUnavailable)?;
@@ -240,6 +306,7 @@ impl SftpSessionFactory {
             sftp: Arc::new(sftp),
             connection: Arc::new(Mutex::new(Some(connection))),
             persistent: cache.is_some(),
+            slot,
         };
         if let Some(lease) = &self.sudo {
             lease.register(&session.sftp)?;

@@ -1,109 +1,65 @@
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicU64, Ordering},
-};
-use std::time::Duration;
+use std::sync::Arc;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 use crate::sftp::session::SftpSessionFactory;
-use crate::sftp::{OpenSftpSession, SftpTransferControl, close_sftp_session};
+use crate::sftp::{OpenSftpSession, SftpTransferControl, endpoint_lane};
 
+// Browsing has a local concurrency budget. The service's lane owns idle
+// channels so a later metadata request can reuse the same subsystem.
 pub(super) struct Pool {
-    idle: Mutex<Vec<Idle>>,
     permits: Arc<Semaphore>,
-    sequence: AtomicU64,
-}
-
-struct Idle {
-    id: u64,
-    session: Option<OpenSftpSession>,
-    runtime: tokio::runtime::Handle,
-}
-
-impl Drop for Idle {
-    fn drop(&mut self) {
-        if let Some(session) = self.session.take() {
-            self.runtime.spawn(async move {
-                let _ =
-                    tokio::time::timeout(Duration::from_secs(2), close_sftp_session(session)).await;
-            });
-        }
-    }
 }
 
 impl Default for Pool {
     fn default() -> Self {
         Self {
-            idle: Mutex::new(Vec::new()),
             permits: Arc::new(Semaphore::new(2)),
-            sequence: AtomicU64::new(0),
         }
     }
 }
 
 pub(super) struct Lease {
-    idle: Idle,
-    pool: Arc<Pool>,
+    session: Option<OpenSftpSession>,
     _permit: OwnedSemaphorePermit,
+}
+
+impl Drop for Lease {
+    fn drop(&mut self) {
+        // A cancelled or failed listing can have outstanding requests.
+        if let Some(session) = self.session.take()
+            && !session.persistent
+        {
+            tokio::spawn(endpoint_lane::discard(session));
+        }
+    }
 }
 
 impl Lease {
     pub(super) fn session(&self) -> &OpenSftpSession {
-        self.idle.session.as_ref().expect("leased session")
+        self.session.as_ref().expect("leased session")
     }
 
     pub(super) fn recycle(mut self) {
-        let Some(session) = self.idle.session.take() else {
-            return;
-        };
-        if session.persistent {
-            // Compatibility mode owns its own channel and operation gate.
-            return;
+        if let Some(session) = self.session.take()
+            && !session.persistent
+        {
+            self.session = endpoint_lane::retain(session);
         }
-        let id = self.pool.sequence.fetch_add(1, Ordering::Relaxed);
-        self.pool
-            .idle
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .push(Idle {
-                id,
-                session: Some(session),
-                runtime: self.idle.runtime.clone(),
-            });
-        let pool = Arc::downgrade(&self.pool);
-        self.idle.runtime.spawn(async move {
-            tokio::time::sleep(Duration::from_secs(30)).await;
-            if let Some(pool) = pool.upgrade() {
-                let mut idle = pool.idle.lock().unwrap_or_else(|e| e.into_inner());
-                if let Some(index) = idle.iter().position(|entry| entry.id == id) {
-                    idle.swap_remove(index);
-                }
-            }
-        });
     }
 }
 
 impl Pool {
     pub(super) async fn acquire(
-        self: &Arc<Self>,
+        &self,
         factory: &SftpSessionFactory,
         control: &SftpTransferControl,
     ) -> anyhow::Result<Lease> {
         let permit = control
             .until_cancelled(self.permits.clone().acquire_owned())
             .await??;
-        let idle = self.idle.lock().unwrap_or_else(|e| e.into_inner()).pop();
-        let idle = match idle {
-            Some(idle) => idle,
-            None => Idle {
-                id: 0,
-                session: Some(control.until_cancelled(factory.open()).await??),
-                runtime: tokio::runtime::Handle::current(),
-            },
-        };
+        let session = control.until_cancelled(factory.open()).await??;
         Ok(Lease {
-            idle,
-            pool: self.clone(),
+            session: Some(session),
             _permit: permit,
         })
     }
@@ -111,9 +67,11 @@ impl Pool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Idle, Pool};
+    use super::Pool;
     use crate::sftp::session::SftpSessionFactory;
-    use crate::sftp::{OpenSftpConnection, OpenSftpSession, SftpTransferControl};
+    use crate::sftp::{
+        OpenSftpConnection, OpenSftpSession, SftpService, SftpTransferControl, close_sftp_session,
+    };
     use russh_sftp::client::SftpSession;
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
@@ -132,27 +90,34 @@ mod tests {
         let (session, ()) = tokio::join!(SftpSession::new(client), handshake);
         let sftp = Arc::new(session.unwrap());
         let pool = Arc::new(Pool::default());
-        pool.idle.lock().unwrap().push(Idle {
-            id: 99,
-            runtime: tokio::runtime::Handle::current(),
-            session: Some(OpenSftpSession {
-                sftp: sftp.clone(),
-                connection: Arc::new(Mutex::new(Some(OpenSftpConnection::Multiplex))),
-                persistent: false,
-            }),
-        });
-        let factory = SftpSessionFactory::new(Default::default(), None, None, None);
+        let service = SftpService::new(Default::default());
+        let slot = service
+            .lane
+            .acquire(&Default::default(), false)
+            .await
+            .unwrap();
+        let connection = Arc::new(Mutex::new(Some(OpenSftpConnection::Multiplex)));
+        close_sftp_session(OpenSftpSession {
+            sftp: sftp.clone(),
+            connection: connection.clone(),
+            persistent: false,
+            slot: Some(Arc::new(slot)),
+        })
+        .await;
+        let factory = service.session_factory();
         let lease = pool
             .acquire(&factory, &SftpTransferControl::new())
             .await
             .unwrap();
         assert!(Arc::ptr_eq(&lease.session().sftp, &sftp));
         lease.recycle();
-        assert_eq!(pool.idle.lock().unwrap().len(), 1);
+        let reused = service.clone().session_factory().open().await.unwrap();
+        assert!(Arc::ptr_eq(&reused.sftp, &sftp));
+        close_sftp_session(reused).await;
         tokio::task::yield_now().await;
-        tokio::time::advance(Duration::from_secs(31)).await;
+        tokio::time::advance(Duration::from_secs(11)).await;
         tokio::task::yield_now().await;
-        assert!(pool.idle.lock().unwrap().is_empty());
+        assert!(connection.lock().unwrap().is_none());
         drop(peer);
     }
 
@@ -165,6 +130,6 @@ mod tests {
         control.cancel();
         let factory = SftpSessionFactory::new(Default::default(), None, None, None);
         assert!(pool.acquire(&factory, &control).await.is_err());
-        assert!(pool.idle.lock().unwrap().is_empty());
+        assert_eq!(pool.permits.available_permits(), 0);
     }
 }
