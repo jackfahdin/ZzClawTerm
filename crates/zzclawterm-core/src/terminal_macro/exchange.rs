@@ -161,6 +161,11 @@ impl MacroExport {
             }
         }
         for mut document in self.macros {
+            // An external archive can contain automatic input. Only a deliberate
+            // local enable should arm a newly imported rule. Preserve opaque steps.
+            if document.is_trigger() && document.trigger_document().is_ok_and(|rule| rule.enabled) {
+                document.steps[0]["enabled"] = serde_json::Value::Bool(false);
+            }
             document.id = new_id();
             document.category_id = document.category_id.and_then(|id| ids.get(&id).cloned());
             catalog.macros.push(document);

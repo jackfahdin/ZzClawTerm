@@ -16307,6 +16307,7 @@ dependencies = [
  "quick-xml 0.40.1",
  "rand 0.10.3",
  "regex",
+ "regex-syntax",
  "rusty-leveldb",
  "semver",
  "serde",

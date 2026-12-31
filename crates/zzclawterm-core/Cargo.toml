@@ -37,6 +37,7 @@ percent-encoding.workspace = true
 quick-xml.workspace = true
 rand.workspace = true
 regex.workspace = true
+regex-syntax = "0.8"
 rusty-leveldb.workspace = true
 serde.workspace = true
 serde_json.workspace = true

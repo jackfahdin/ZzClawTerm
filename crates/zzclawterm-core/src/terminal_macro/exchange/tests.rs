@@ -236,3 +236,45 @@ fn reversed_deep_category_trees_import_without_recursive_traversal() {
         Some(plan.categories.last().unwrap().id.clone())
     );
 }
+
+#[test]
+fn importing_a_mixed_archive_only_disarms_known_triggers() {
+    use crate::terminal_macro::trigger::{TriggerAction, TriggerDocument, TriggerKey};
+
+    let mut trigger = TriggerDocument::new(
+        "Continue?".into(),
+        TriggerAction::SendKey {
+            key: TriggerKey::Space,
+        },
+    );
+    trigger.enabled = true;
+    let document = TerminalMacro::new_trigger("t".into(), "Pager".into(), trigger);
+    let mut future = document.clone();
+    future.id = "f".into();
+    future.steps[0]["action"]["future_guard"] = json!(true);
+    let source = MacroCatalog {
+        macros: vec![
+            TerminalMacro::new("m".into(), "Legacy".into()),
+            TerminalMacro::new_script("s".into(), "Script".into(), "log(1)".into()),
+            document,
+            future,
+        ],
+        ..Default::default()
+    };
+    let archive = MacroExport::from_catalog(&source, &[], None)
+        .unwrap()
+        .encode()
+        .unwrap();
+    let export = MacroExport::parse(&archive).unwrap();
+    assert_eq!(export.macros, source.macros);
+    let imported = export.plan_import(&source, &[], ids()).unwrap().catalog;
+    assert_eq!(&imported.macros[..4], source.macros.as_slice());
+    assert!(imported.macros[4].program().is_ok());
+    assert_eq!(imported.macros[5].script_source().unwrap().source, "log(1)");
+    assert!(!imported.macros[6].trigger_document().unwrap().enabled);
+    assert_eq!(imported.macros[7].steps, source.macros[3].steps);
+    assert_eq!(
+        imported.macros[7].trigger_document(),
+        Err(MacroError::Unsupported)
+    );
+}
