@@ -31,6 +31,8 @@ The standard build needs a working graphics driver and an X11 or Wayland desktop
 
 Local terminals, SSH, standalone SFTP and serial sessions work out of the box. Use **Plugins** to install RDP Builtin, VNC, SPICE, Android, Android MTP, Browser or X11 Server as needed.
 
+Component availability can differ from the application. For example, the Linux ARM64 compatibility build needs a component matching both `aarch64` and `glibc-2.31`. A different architecture or runtime cannot substitute for a missing build.
+
 For offline installation, get the signed ZIP matching your OS, architecture and runtime from [component releases](https://github.com/jackfahdinfork/zzclawterm-plugins/releases). Import it in Plugins **without extracting it**. Windows Native RDP, the system web view on macOS and external X servers on macOS or Linux do not need the corresponding managed component.
 
 Continue to [Your first connection](./quick-start.md), [Session types](../guide/session-types.md) or [Development setup](../development/setup.md).

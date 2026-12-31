@@ -41,14 +41,14 @@ format, or patched dependency revision is changed by this extraction.
 
 ## Validation
 
-Use the package tests while iterating, then run the repository architecture checks,
-`cargo check --workspace`, `cargo test --workspace`, `cargo fmt --all -- --check`,
-and `cargo clippy --workspace --all-targets`.
+Use package tests while iterating. See [CONTRIBUTING.md](../../CONTRIBUTING.md)
+for workspace checks and [the setup guide](../../docs-site/i18n/en/docusaurus-plugin-content-docs/current/development/setup.md)
+for platform prerequisites.
 
-On Windows, run `scripts/release/prepare_android.py` and export its reported
-`FFMPEG_DIR`, adding its `bin` directory to `PATH`, before workspace helper builds
-and tests. The extracted monitor's GPUI debug rendering tests require a larger
-thread stack on this platform (`RUST_MIN_STACK=16777216`); the default stack was
+The desktop workspace does not require preparing Android's FFmpeg libraries.
+To build the helper, follow the [Android instructions](../zzclawterm-android/README.md#bundled-dependencies)
+in the separate plugin workspace. On Windows the monitor's GPUI debug rendering tests required a larger
+thread stack (`RUST_MIN_STACK=16777216`); the default stack was
 insufficient. The same login-user popover test also overflowed in an existing
 pre-extraction desktop test binary with the default stack. Automated rendering
 and input tests do not replace manual native UI smoke testing.

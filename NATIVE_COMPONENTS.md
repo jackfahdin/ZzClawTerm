@@ -14,7 +14,11 @@ ZzClawTerm 在“插件”中按需安装和手动更新官方原生组件。离
 | Browser | `native-browser` | Windows、Linux glibc 2.35 构建 |
 | X11 Server | `x11-ipc2` | Windows x64 |
 
-Windows Native RDP 使用系统组件。Linux 和 macOS 的 X11 转发使用本地显示服务。普通 Wasm 扩展使用独立目录。
+平台列只说明可用的操作系统，具体架构和运行库以该标签下的签名索引为准。
+例如，Linux 兼容版的 ARM64 主程序需要 `aarch64` 与 `glibc-2.31` 同时匹配的组件；
+如果只提供 `x86_64` 或 `glibc-2.35`，则该组件在此构建上不可用。
+
+Windows Native RDP 使用系统组件。macOS 内嵌浏览器使用 WKWebView。Linux 和 macOS 的 X11 转发使用本地显示服务。普通 Wasm 扩展使用独立目录。
 
 ## 版本与验签
 

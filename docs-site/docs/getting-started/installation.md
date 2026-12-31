@@ -31,6 +31,8 @@ Windows 10 / 11 可选三种方式：
 
 本地终端、SSH、独立 SFTP 和串口可直接使用。需要 RDP Builtin、VNC、SPICE、Android、Android MTP、Browser 或 X11 Server 时，在「插件」中安装适用的组件。
 
+主程序支持的架构可能比组件多。例如，Linux ARM64 兼容版需要同时匹配 `aarch64` 和 `glibc-2.31` 的组件，缺少对应包时不能改用其他架构或普通版组件。
+
 离线使用时，从[组件发布页](https://github.com/jackfahdinfork/zzclawterm-plugins/releases) 下载匹配系统、架构和运行库的签名 ZIP，在「插件」中从文件导入，**不用解压**。Windows 原生 RDP、macOS 系统浏览器和 macOS / Linux 的外部 X 服务不需要对应的托管组件。
 
 接下来试试[第一次连接](./quick-start.md)，或查看[会话类型](../guide/session-types.md)。从源码运行见[开发环境](../development/setup.md)。

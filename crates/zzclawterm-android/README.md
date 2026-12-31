@@ -105,17 +105,19 @@ path; those detached servers are left running because ZzClawTerm cannot establis
 process ownership. ZzClawTerm does not delete ADB keys. Device authorization and
 operating-system USB drivers/permissions remain necessary.
 
-Pinned sources and SHA-256 values are in
-[`android-package.json`](../../scripts/release/android-package.json):
-Platform-Tools 37.0.1, Linux ARM64 android-tools 37.0.0p1, scrcpy Server 5.0.1 and
-FFmpeg 8.0.1 commit `894da5ca7d742e4429ffb2af534fcda0103ef593`.
-Official Windows ADB is x86 and uses Windows ARM64 compatibility support;
-official macOS ADB is universal.
+The component build pins sources and checksums in the plugin repository's
+[android-package.json](https://github.com/jackfahdinfork/zzclawterm-plugins/blob/zzclawterm/native/scripts/release/android-package.json).
+The application builds without the helper's FFmpeg development libraries.
 
-Run `python3 scripts/release/prepare_android.py` from the repository root and
-export its reported `FFMPEG_DIR` before Cargo commands. Build
-`zzclawterm-android-helper` beside `zzclawterm`. `ZZCLAWTERM_ANDROID_HELPER` overrides the
-helper path. The independent repository native/scripts/release/components.py prepares and packages these dependencies.
+For helper development, use the `zzclawterm` branch of the separate
+[plugin workspace](https://github.com/jackfahdinfork/zzclawterm-plugins/tree/zzclawterm/native).
+From **that repository's `native/` directory**, run `python3 scripts/release/prepare_android.py`,
+export the reported `FFMPEG_DIR` and add its `bin` directory to `PATH` on Windows.
+Build with `cargo build --locked -p zzclawterm-android-helper` in that same directory.
+Set `ZZCLAWTERM_ANDROID_HELPER` to the resulting executable before launching the host.
+For a complete component with runtime libraries and ADB, use the plugin workspace's
+`scripts/release/components.py` and packaging instructions.
+
 FFmpeg builds require a C compiler, make, pkg-config and libclang; Windows uses
 MSVC and MSYS2 sh/make. Linux ARM64 additionally uses cmake, Ninja and the libraries
 listed in the release workflow.
@@ -178,7 +180,7 @@ properties survive saves. Clients opening ADB data must support the new type.
 
 ## Acceptance probes
 
-Run from the repository root with an explicitly authorized test device:
+Run from the **ZzClawTerm application repository root** with an authorized test device:
 
 ```sh
 cargo run -p zzclawterm-files --example android_files_probe -- HOST:PORT /data/local/tmp

@@ -107,13 +107,20 @@ Distribution patch:
 (SHA-256 `1180dcf5f86d63d73a00c9fe6f0e3f4298676b010e2ce55178f019c257a8ab3d`,
 embedded commit `d2e28809c673f914b49147ca3fa31e08b9e885d7`).
 
-Forks, both on `zzclawterm` with rationale/tests in `ZZCLAWTERM.md`:
+## Historical dependency baseline
+
+The following commits identify the original interoperability run. They are
+not the application's current dependency pins. For a new run, use the exact
+`jackfahdinfork/SSH` and `jackfahdinfork/russh` revisions in the workspace
+[Cargo.toml](../../../Cargo.toml) and its lockfile. Each fork records its patch
+series and checks in `ZZCLAWTERM.md`.
+
+Original revisions:
 
 - <https://github.com/nyakang/ssh-key/commit/247bb1c34740be552e98482c9eb33c7191718125>
 - <https://github.com/nyakang/russh/commit/3d43008f171f95eab98942800be1b2e62569cd2e>
 
-The application pins the production russh implementation above. Additional
-malformed-exchange parser regressions are on the same branch in
+Additional malformed-exchange parser regressions were recorded in
 [`434a8c4`](https://github.com/nyakang/russh/commit/434a8c48795c298d620eb99d5bc2a7ff08b3716e);
 that follow-up changes tests/documentation only.
 

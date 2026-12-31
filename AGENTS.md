@@ -399,21 +399,25 @@ Use package-specific checks while iterating:
 * `cargo test -p <crate-name>`
 * `cargo run -p zzclawterm-app --bin zzclawterm`
 
-SPICE, Builtin/IronRDP, VNC and Android run in isolated, independently released
-helpers acquired through `zzclawterm-plugin-host`. Windows Native RDP remains the
+SPICE, Builtin/IronRDP, VNC, Android, Android MTP, Browser (Windows and regular
+Linux builds) and X11 Server (Windows x64) run in independently released helpers
+acquired through `zzclawterm-plugin-host`. Windows Native RDP remains the
 explicit in-process MSVC/ATL system-component exception.
 
 `cargo run -p zzclawterm-app --bin zzclawterm` and the workspace default build compile
 only application-owned crates. Install native components from Plugins or build
-in `../zzclawterm-plugins/native` and set `ZZCLAWTERM_RDP_HELPER`,
-`ZZCLAWTERM_VNC_HELPER`, `ZZCLAWTERM_SPICE_HELPER` or `ZZCLAWTERM_ANDROID_HELPER`.
+in `../zzclawterm-plugins/native` and set the applicable executable override:
+`ZZCLAWTERM_RDP_HELPER`, `ZZCLAWTERM_VNC_HELPER`, `ZZCLAWTERM_SPICE_HELPER`,
+`ZZCLAWTERM_ANDROID_HELPER`, `ZZCLAWTERM_MTP_HELPER`, `ZZCLAWTERM_BROWSER_HELPER`
+or `ZZCLAWTERM_X11_HELPER`.
 Debug builds also look beside the application executable. Android requires its
 ADB/FFmpeg resources; use the independent repository's packaging instructions.
 
 `scripts/release/package_native.py` produces application packages with MCP only.
 Component publication uses the independent repository's protected signing pipeline
-and signed `native/v1/index.json`. Updates are manual; compatible installed
-versions survive app upgrades. See `NATIVE_COMPONENTS.md`.
+and a signed `index.json` on each component's GitHub Release (`native-<id>`,
+or `x11-ipc2` for X11 Server). Component updates are manual; compatible
+installations survive app upgrades. See [NATIVE_COMPONENTS.md](NATIVE_COMPONENTS.md).
 
 Before review, run the relevant broader checks:
 
