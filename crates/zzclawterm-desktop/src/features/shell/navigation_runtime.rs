@@ -1,5 +1,5 @@
 use crate::features::shell::status::shell_status;
-use gpui::Context;
+use gpui::{Context, Window};
 
 use crate::features::ZzClawTermApp;
 use crate::models::{NavItem, PanelSide, RightFocus, SettingsTab};
@@ -203,6 +203,87 @@ impl ZzClawTermApp {
         }
         self.transfer_browser_visibility_changed(browser_was_visible, cx);
         self.sync_host_tools(cx);
+    }
+
+    pub(in crate::features) fn open_ai_panel(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(side) = self.panel_side_for_item(NavItem::AiAssistant) else {
+            return;
+        };
+        self.hide_secret_inputs(cx);
+        self.ensure_panel_open(NavItem::AiAssistant, cx);
+        if !self.shell.panel_is_floating() {
+            if self.shell.panel_uses_mobile_drawer(side) {
+                match side {
+                    PanelSide::Left => self.shell.panels.mobile_left_open = true,
+                    PanelSide::Right => self.shell.panels.mobile_right_open = true,
+                }
+            }
+            self.persist_ui_layout();
+            self.flush_transfer_panel_snapshot(cx);
+        }
+        if self.panel_is_rendered(NavItem::AiAssistant) {
+            // The first snapshot creates the prompt. Focus its editing component
+            // immediately so the next keystroke can go straight into the draft.
+            if self.ai.settings_config().enabled
+                && self.existing_text_input("ai.chat.prompt").is_none()
+            {
+                self.flush_ai_panel_snapshot(cx);
+            }
+            if self.ai.settings_config().enabled
+                && let Some(input) = self.existing_text_input("ai.chat.prompt")
+            {
+                input.update(cx, |input, cx| input.focus_with_cursor_at_end(window, cx));
+            } else {
+                window.focus(self.ai.chat_focus(), cx);
+            }
+            self.shell
+                .set_operation(shell_status!("runtimeStatus.aiPanelFocused", Ready));
+        }
+        cx.notify();
+    }
+
+    pub(in crate::features) fn toggle_ai_panel(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.panel_is_rendered(NavItem::AiAssistant) {
+            self.open_ai_panel(window, cx);
+            return;
+        }
+        let Some(side) = self.panel_side_for_item(NavItem::AiAssistant) else {
+            return;
+        };
+        if self.ai.transient_menus_are_open() {
+            if self.ai.history_is_open() {
+                // Closing the whole panel must not restore focus to its search owner.
+                self.ai.close_history();
+                let _ = self.ai.take_history_focus();
+                self.forget_text_inputs("ai.history-search");
+            }
+            self.ai.close_transient_menus();
+            self.defer_ai_panel_snapshot_flush(cx);
+        }
+        if self.shell.panel_is_floating() {
+            self.close_floating_panel(side, cx);
+        } else {
+            let browser_was_visible = self.transfer_browser_is_visible();
+            self.dismiss_exclusive_panel(side);
+            if self.shell.panel_uses_mobile_drawer(side) || self.shell.panels.side_collapsed(side) {
+                self.shell.close_mobile_panel(side);
+            }
+            self.persist_ui_layout();
+            self.refresh_visible_panel_content(browser_was_visible, cx);
+            self.flush_transfer_panel_snapshot(cx);
+        }
+        self.focus_active_workspace_surface(window, cx);
+        self.shell
+            .set_operation(shell_status!("runtimeStatus.aiPanelHidden", Ready));
+        cx.notify();
     }
 
     pub(in crate::features) fn toggle_left_sidebar(&mut self, cx: &mut Context<Self>) {

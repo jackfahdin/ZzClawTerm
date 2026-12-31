@@ -84,6 +84,13 @@ impl ShellPanelState {
         }
     }
 
+    pub(in crate::features::shell) fn side_collapsed(&self, side: PanelSide) -> bool {
+        match side {
+            PanelSide::Left => self.left_collapsed,
+            PanelSide::Right => self.right_collapsed,
+        }
+    }
+
     pub(in crate::features) fn set_floating_panel(
         &mut self,
         side: PanelSide,
@@ -387,6 +394,16 @@ impl ShellFeatureState {
 
     pub(in crate::features) fn panel_is_floating(&self) -> bool {
         self.panels.open_mode.is_floating()
+    }
+
+    pub(in crate::features::shell) fn panel_uses_mobile_drawer(&self, side: PanelSide) -> bool {
+        let threshold = match side {
+            PanelSide::Left => 1024.,
+            PanelSide::Right => 768.,
+        };
+        !cfg!(target_os = "macos")
+            && !self.panel_is_floating()
+            && self.viewport_size().0 < threshold
     }
 
     pub(in crate::features) fn floating_panel(&self, side: PanelSide) -> Option<NavItem> {

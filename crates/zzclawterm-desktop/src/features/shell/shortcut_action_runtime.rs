@@ -1,8 +1,7 @@
-use crate::features::shell::status::shell_status;
 use gpui::{Context, Div, InteractiveElement, Stateful, Window};
 
 use crate::features::ZzClawTermApp;
-use crate::models::{NavItem, StartupCommandAction, WorkspaceTabId};
+use crate::models::{StartupCommandAction, WorkspaceTabId};
 use crate::shortcuts::{
     BrowserFillCredentials, CloseTab, CommandShortcutTarget, CopySelectedConnections,
     DownloadFiles, DuplicateSession, DuplicateSessionWithCommand, LockScreen, ManageSyncGroups,
@@ -347,13 +346,7 @@ impl ZzClawTermApp {
             ShortcutId::OpenSettings => {
                 self.execute_title_menu_command(&TitleMenuCommand::OpenSettings, window, cx)
             }
-            ShortcutId::OpenChat => {
-                self.ensure_panel_open(NavItem::AiAssistant, cx);
-                window.focus(self.ai.chat_focus(), cx);
-                self.shell
-                    .set_operation(shell_status!("runtimeStatus.aiPanelFocused", Ready));
-                cx.notify();
-            }
+            ShortcutId::OpenChat => self.toggle_ai_panel(window, cx),
             ShortcutId::ShowAllCommands => {
                 self.toggle_quick_commands_panel(window, cx);
             }

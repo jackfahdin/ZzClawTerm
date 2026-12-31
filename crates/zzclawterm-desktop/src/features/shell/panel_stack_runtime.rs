@@ -545,11 +545,11 @@ impl ZzClawTermApp {
         if !self.activity_side_has_items(activity_side) {
             return false;
         }
-        let (threshold, drawer_open) = match side {
-            PanelSide::Left => (1024., self.shell.mobile_left_panel_open()),
-            PanelSide::Right => (768., self.shell.mobile_right_panel_open()),
+        let drawer_open = match side {
+            PanelSide::Left => self.shell.mobile_left_panel_open(),
+            PanelSide::Right => self.shell.mobile_right_panel_open(),
         };
-        if !cfg!(target_os = "macos") && self.shell.viewport_size().0 < threshold && !drawer_open {
+        if self.shell.panel_uses_mobile_drawer(side) && !drawer_open {
             return false;
         }
         let side_open = match side {
@@ -608,6 +608,27 @@ impl ZzClawTermApp {
             .map(|side| self.workspace_panel_side(side))
     }
 
+    pub(super) fn dismiss_exclusive_panel(&mut self, side: PanelSide) {
+        let fallback = if self.shell.panels.multi_open {
+            self.side_open_panel_ids(side)
+                .into_iter()
+                .find_map(|id| NavItem::from_persistence_id(&id))
+        } else {
+            None
+        };
+        match side {
+            PanelSide::Left => {
+                self.shell.panels.active_left = fallback;
+                self.shell.panels.left_collapsed = fallback.is_none();
+            }
+            PanelSide::Right => {
+                self.shell.panels.active_right = fallback;
+                self.shell.panels.right_collapsed = fallback.is_none();
+                self.shell.panels.right_focus = RightFocus::Default;
+            }
+        }
+    }
+
     pub(in crate::features) fn open_or_toggle_panel(
         &mut self,
         item: NavItem,
@@ -647,22 +668,8 @@ impl ZzClawTermApp {
                 PanelSide::Left => self.shell.panels.active_left,
                 PanelSide::Right => self.shell.panels.active_right,
             };
-            if active == Some(item) {
-                // Dismiss exclusive overlay to stack.
-                let fallback = self
-                    .side_open_panel_ids(side)
-                    .into_iter()
-                    .find_map(|open_id| NavItem::from_persistence_id(&open_id));
-                match side {
-                    PanelSide::Left => {
-                        self.shell.panels.active_left = fallback;
-                        self.shell.panels.left_collapsed = fallback.is_none();
-                    }
-                    PanelSide::Right => {
-                        self.shell.panels.active_right = fallback;
-                        self.shell.panels.right_collapsed = fallback.is_none();
-                    }
-                }
+            if active == Some(item) && !self.shell.panels.side_collapsed(side) {
+                self.dismiss_exclusive_panel(side);
                 self.shell.set_operation(shell_status!(
                     "runtimeStatus.closed",
                     Ready,
