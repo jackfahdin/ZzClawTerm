@@ -52,4 +52,5 @@ target/
 zzclawterm-portable
 /gen/schemas
 /src-tauri
-docs/
+# Private working notes live outside the public site.
+/docs/
