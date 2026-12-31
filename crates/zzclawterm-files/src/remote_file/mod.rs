@@ -386,6 +386,13 @@ impl RemoteFileService {
             lease.check()?;
             return Ok(RemoteFileBackendKind::Sftp);
         }
+        if self
+            .multiplex
+            .as_ref()
+            .is_some_and(SshMultiplexHandle::is_closed)
+        {
+            anyhow::bail!("SSH multiplex handle is closed");
+        }
         let mut selected = self
             .selected
             .lock()
@@ -439,7 +446,17 @@ impl RemoteFileService {
             }
             result
         })
-        .map_err(|()| anyhow::anyhow!(REMOTE_FILE_MANAGER_UNAVAILABLE))?;
+        .map_err(|()| {
+            if self
+                .multiplex
+                .as_ref()
+                .is_some_and(SshMultiplexHandle::is_closed)
+            {
+                anyhow::anyhow!("SSH multiplex handle is closed")
+            } else {
+                anyhow::anyhow!(REMOTE_FILE_MANAGER_UNAVAILABLE)
+            }
+        })?;
 
         if !selection.from_cache {
             let preference = RemoteFileBackendPreference {

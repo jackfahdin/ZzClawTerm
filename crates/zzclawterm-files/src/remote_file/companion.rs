@@ -5,6 +5,9 @@ use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use zzclawterm_transport::SshSessionConfig;
 use zzclawterm_transport::connection_attempt::ShellAvailability;
 
+#[cfg(test)]
+mod ssh_tests;
+
 impl RemoteFileService {
     pub(super) fn active_sftp(&self) -> &SftpService {
         self.companion

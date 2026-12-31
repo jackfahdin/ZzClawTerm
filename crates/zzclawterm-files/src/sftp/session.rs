@@ -14,6 +14,7 @@ use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 #[derive(Clone, Default)]
 pub(super) struct DedicatedConnectionCache {
     owner: Arc<Mutex<Option<Arc<SshChannelConnection>>>>,
+    dial: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl DedicatedConnectionCache {
@@ -91,16 +92,22 @@ impl SftpSessionFactory {
         self
     }
 
-    async fn dedicated_owner(&self) -> anyhow::Result<Option<Arc<SshChannelConnection>>> {
+    async fn dedicated_owner(&self) -> anyhow::Result<(Option<Arc<SshChannelConnection>>, bool)> {
         let Some(cache) = &self.dedicated else {
-            return Ok(None);
+            return Ok((None, false));
         };
         if let Some(owner) = cache.cached() {
-            return Ok(Some(owner));
+            return Ok((Some(owner), true));
+        }
+        // Several independent workers may all miss the cache before the first
+        // handshake finishes. Only the dial is serialized, never channel I/O.
+        let _guard = cache.dial.lock().await;
+        if let Some(owner) = cache.cached() {
+            return Ok((Some(owner), true));
         }
         let owner = Arc::new(SshChannelConnection::connect(&self.config, None).await?);
         cache.store(&owner);
-        Ok(Some(owner))
+        Ok((Some(owner), false))
     }
 
     fn discard_dedicated_owner(&self, stale: &Arc<SshChannelConnection>) {
@@ -234,13 +241,12 @@ impl SftpSessionFactory {
             };
             (sftp, OpenSftpConnection::Multiplex)
         } else {
-            // Reuse a cached authenticated connection when available. If the
-            // cached peer refuses a channel, discard it and retry once with a
-            // fresh connection before returning the failure.
+            // Only a previously cached connection could be stale. Do not log
+            // in a second time after a fresh peer refused its first channel.
             let mut attempt = 0;
             loop {
                 attempt += 1;
-                let shared = self.dedicated_owner().await?;
+                let (shared, reused) = self.dedicated_owner().await?;
                 let owner = match &shared {
                     Some(owner) => Arc::clone(owner),
                     None => Arc::new(
@@ -255,8 +261,16 @@ impl SftpSessionFactory {
                             let Some(cached) = &shared else {
                                 return Err(error);
                             };
+                            // Parallel channel refusal does not mean the first
+                            // connection is stale. It may still be in use.
+                            if matches!(
+                                error.downcast_ref::<russh::Error>(),
+                                Some(russh::Error::ChannelOpenFailure(_))
+                            ) {
+                                return Err(error);
+                            }
                             self.discard_dedicated_owner(cached);
-                            if attempt >= 2 {
+                            if !reused || attempt >= 2 {
                                 return Err(error);
                             }
                             continue;
@@ -269,7 +283,7 @@ impl SftpSessionFactory {
                     } else {
                         let _ = owner.close("SFTP startup failed").await;
                     }
-                    if attempt >= 2 {
+                    if (!reused && self.multiplex.is_none()) || attempt >= 2 {
                         anyhow::bail!("failed to start SFTP subsystem");
                     }
                     continue;
