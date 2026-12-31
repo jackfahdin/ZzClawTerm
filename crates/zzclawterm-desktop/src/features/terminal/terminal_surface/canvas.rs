@@ -102,6 +102,10 @@ impl ZzClawTermApp {
             return;
         }
 
+        if self.handle_terminal_command_note_key(&event.keystroke, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.handle_terminal_local_mode_key(event, cx) {
             cx.stop_propagation();
             return;

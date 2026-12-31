@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use zzclawterm_terminal::command_blocks::CommandBlockId;
 
 use gpui::{
     Bounds, IntoElement, Pixels, SharedString, div, fill, point, prelude::*, px, rgba, size,
@@ -36,6 +37,17 @@ pub enum TerminalOverviewMarkerKind {
     SelectedOccurrence,
     SearchMatch,
     ActiveSearchMatch,
+    CommandNote(CommandBlockId),
+    FocusedCommandNote(CommandBlockId),
+}
+
+impl TerminalOverviewMarkerKind {
+    pub fn note_id(self) -> Option<CommandBlockId> {
+        match self {
+            Self::CommandNote(id) | Self::FocusedCommandNote(id) => Some(id),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -48,6 +60,26 @@ pub struct TerminalOverviewMarker {
 pub struct TerminalOverviewMarkerBucket {
     pub y_px: usize,
     pub kind: TerminalOverviewMarkerKind,
+}
+
+impl TerminalOverviewMarkerBucket {
+    /// Limit the hit box to the painted region. Thumb drags take precedence
+    /// even when the marker overlaps one of the thumb's edges.
+    pub fn note_hit_region(
+        self,
+        metrics: TerminalScrollbarMetrics,
+    ) -> Option<(CommandBlockId, f32, f32)> {
+        let id = self.kind.note_id()?;
+        let mut start = self.y_px as f32;
+        let mut end =
+            (start + TERMINAL_OVERVIEW_MARKER_MIN_HEIGHT_PX as f32).min(metrics.track_height);
+        if start < metrics.thumb_top {
+            end = end.min(metrics.thumb_top);
+        } else {
+            start = start.max(metrics.thumb_top + metrics.thumb_height);
+        }
+        (end > start).then_some((id, start, end - start))
+    }
 }
 
 pub fn terminal_scrollbar_metrics(input: TerminalScrollbarInput) -> TerminalScrollbarMetrics {
@@ -239,7 +271,11 @@ fn terminal_overview_marker_height_px(kind: TerminalOverviewMarkerKind) -> usize
     match kind {
         TerminalOverviewMarkerKind::SelectedOccurrence
         | TerminalOverviewMarkerKind::SearchMatch
-        | TerminalOverviewMarkerKind::ActiveSearchMatch => TERMINAL_OVERVIEW_MARKER_MIN_HEIGHT_PX,
+        | TerminalOverviewMarkerKind::ActiveSearchMatch
+        | TerminalOverviewMarkerKind::CommandNote(_)
+        | TerminalOverviewMarkerKind::FocusedCommandNote(_) => {
+            TERMINAL_OVERVIEW_MARKER_MIN_HEIGHT_PX
+        }
     }
 }
 
@@ -267,6 +303,8 @@ fn terminal_overview_marker_color(
         TerminalOverviewMarkerKind::SelectedOccurrence => (palette.text_muted << 8) | 0xc0,
         TerminalOverviewMarkerKind::SearchMatch => (palette.accent << 8) | 0xb0,
         TerminalOverviewMarkerKind::ActiveSearchMatch => (palette.warning << 8) | 0xd8,
+        TerminalOverviewMarkerKind::CommandNote(_) => (palette.link << 8) | 0xd8,
+        TerminalOverviewMarkerKind::FocusedCommandNote(_) => (palette.primary << 8) | 0xf0,
     }
 }
 
@@ -278,6 +316,45 @@ mod tests {
         terminal_scrollbar_grab_offset_for_pointer, terminal_scrollbar_metrics,
         terminal_scrollbar_thumb_color, thumb_rgba,
     };
+
+    #[test]
+    fn command_note_hit_regions_follow_painted_buckets_without_covering_the_thumb() {
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(20, 8);
+        screen.advance(
+            b"$ \x1b]133;B\x07run\r\n\x1b]133;C\x07out\r\n\x1b]133;D;0\x07\x1b]133;A\x07$ ",
+        );
+        let id = screen.snapshot().command_blocks[0].id;
+        let metrics = terminal_scrollbar_metrics(TerminalScrollbarInput {
+            viewport_rows: 20,
+            scrollback_rows: 80,
+            scroll_offset: 40,
+            track_height: 100.,
+            min_thumb_height: 10.,
+        });
+        let hit = |line| {
+            let markers = [
+                TerminalOverviewMarkerKind::CommandNote(id),
+                TerminalOverviewMarkerKind::ActiveSearchMatch,
+                TerminalOverviewMarkerKind::FocusedCommandNote(id),
+            ]
+            .map(|kind| TerminalOverviewMarker {
+                absolute_line: line,
+                kind,
+            });
+            let buckets = terminal_overview_marker_buckets(&markers, 96, 100);
+            assert_eq!(buckets.len(), 1);
+            assert_eq!(
+                buckets[0].kind,
+                TerminalOverviewMarkerKind::FocusedCommandNote(id)
+            );
+            buckets[0].note_hit_region(metrics)
+        };
+        assert_eq!(hit(0), Some((id, 0., 5.)));
+        assert_eq!(hit(37), Some((id, 37., 3.)));
+        assert_eq!(hit(46), None);
+        assert_eq!(hit(58), Some((id, 60., 3.)));
+        assert_eq!(hit(95), Some((id, 95., 5.)));
+    }
 
     #[test]
     fn thumb_keeps_theme_color_and_increases_opacity_with_interaction() {

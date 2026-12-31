@@ -83,6 +83,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.terminal.focused_command_note = None;
         self.terminal.menus.actions_open = false;
         self.terminal.search.open = true;
         self.terminal.search.active_index = 0;
@@ -112,6 +113,7 @@ impl ZzClawTermApp {
         next: &str,
         cx: &mut Context<Self>,
     ) {
+        self.terminal.focused_command_note = None;
         self.terminal.search.scope = None;
         let query = std::mem::take(&mut self.terminal.search.query);
         if let Some(previous) = previous {
@@ -552,6 +554,27 @@ impl ZzClawTermApp {
                     kind: TerminalOverviewMarkerKind::SelectedOccurrence,
                 }),
         );
+        if self.settings.summary().terminal_show_command_blocks
+            && let Some(view) = self.terminal.view.views.get(session_id)
+            && !view.protocol_state.alternate_screen
+        {
+            let focused = self
+                .terminal
+                .focused_command_note
+                .as_ref()
+                .filter(|(owner, _)| owner == session_id)
+                .map(|(_, id)| *id);
+            markers.extend(view.command_blocks.note_anchors().filter_map(|(id, line)| {
+                (line < total_rows).then_some(TerminalOverviewMarker {
+                    absolute_line: line,
+                    kind: if focused == Some(id) {
+                        TerminalOverviewMarkerKind::FocusedCommandNote(id)
+                    } else {
+                        TerminalOverviewMarkerKind::CommandNote(id)
+                    },
+                })
+            }));
+        }
         if self.session.active_id() == Some(session_id)
             && self.terminal.search.open
             && let Ok(matches) = self.terminal_buffer_matches()
@@ -611,6 +634,20 @@ impl ZzClawTermApp {
         selected_matches.selection.hash(&mut hasher);
         let mut has_markers = !selected_matches.is_empty();
         if let Some(view) = self.terminal.view.views.get(session_id) {
+            let show_notes = self.settings.summary().terminal_show_command_blocks
+                && !view.protocol_state.alternate_screen;
+            show_notes.hash(&mut hasher);
+            if show_notes {
+                self.terminal
+                    .focused_command_note
+                    .as_ref()
+                    .filter(|(owner, _)| owner == session_id)
+                    .hash(&mut hasher);
+                for anchor in view.command_blocks.note_anchors() {
+                    anchor.hash(&mut hasher);
+                    has_markers = true;
+                }
+            }
             let active_buffer_search =
                 self.session.active_id() == Some(session_id) && self.terminal.search.open;
             active_buffer_search.hash(&mut hasher);
@@ -1091,6 +1128,20 @@ mod tests {
             assert_eq!(app.terminal_note_search_matches().unwrap(), [first]);
             app.toggle_terminal_note_search(cx);
             assert_eq!(app.terminal_search_key().unwrap().query, "release.*1");
+            // Ruler navigation changes only the focused note until Enter.
+            app.terminal.focused_command_note = Some(("s1".into(), first));
+            let key = |name| gpui::Keystroke::parse(name).unwrap();
+            assert!(app.handle_terminal_command_note_key(&key("up"), cx));
+            assert_eq!(app.terminal.view.views["s1"].command_blocks.selected, Some(first));
+            let (markers, _) = app.terminal_overview_markers_for_session("s1");
+            assert!(markers.iter().any(|marker| marker.kind == TerminalOverviewMarkerKind::FocusedCommandNote(second)));
+            assert!(app.handle_terminal_command_note_key(&key("enter"), cx));
+            assert_eq!(app.terminal.view.views["s1"].command_blocks.selected, Some(second));
+            assert!(app.handle_terminal_command_note_key(&key("down"), cx));
+            assert_eq!(app.terminal.focused_command_note.as_ref().unwrap().1, first);
+            assert!(app.handle_terminal_command_note_key(&key("escape"), cx));
+            assert!(app.terminal.focused_command_note.is_none());
+            assert!(!app.handle_terminal_command_note_key(&key("enter"), cx));
         });
     }
 

@@ -71,13 +71,29 @@ impl ZzClawTermApp {
         let (overview_markers, overview_total_rows) =
             self.terminal_overview_markers_for_session(session_id);
         let overview_track_height_px = track_height.max(0.0).round() as usize;
-        let overview_marker_buckets = terminal_overview_marker_buckets(
-            &overview_markers,
-            overview_total_rows,
-            overview_track_height_px,
-        )
-        .into();
+        let overview_marker_buckets: std::sync::Arc<[super::TerminalOverviewMarkerBucket]> =
+            terminal_overview_marker_buckets(
+                &overview_markers,
+                overview_total_rows,
+                overview_track_height_px,
+            )
+            .into();
 
+        let note_targets = self
+            .terminal
+            .view
+            .views
+            .get(session_id)
+            .map(|view| {
+                super::terminal_note_targets(
+                    cx.weak_entity(),
+                    session_id,
+                    &view.command_blocks,
+                    &overview_marker_buckets,
+                    metrics,
+                )
+            })
+            .unwrap_or_default();
         div()
             .id(SharedString::from(format!(
                 "terminal-scrollbar-{session_id}"
@@ -158,6 +174,7 @@ impl ZzClawTermApp {
                         overview_marker_buckets,
                         palette,
                     ))
+                    .children(note_targets)
                     .when(show, |this| {
                         this.child(terminal_scrollbar_thumb_element(
                             SharedString::from(thumb_id),

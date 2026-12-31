@@ -50,6 +50,11 @@ impl TerminalCommandBlockState {
         }
     }
 
+    pub fn note_anchors(&self) -> impl DoubleEndedIterator<Item = (CommandBlockId, usize)> + '_ {
+        // Terminal command ids are ordered by start row, including after reflow.
+        self.known_starts.iter().map(|(&id, &line)| (id, line))
+    }
+
     pub fn matching_notes(&self, pattern: &regex::Regex) -> impl Iterator<Item = CommandBlockId> {
         self.notes.iter().filter_map(|(&id, note)| {
             (self.known_starts.contains_key(&id) && pattern.is_match(note)).then_some(id)

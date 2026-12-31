@@ -4,16 +4,17 @@ use crate::features::ZzClawTermApp;
 use crate::models::{StartupCommandAction, WorkspaceTabId};
 use crate::shortcuts::{
     BrowserFillCredentials, CloseTab, CommandShortcutTarget, CopySelectedConnections,
-    DownloadFiles, DuplicateSession, DuplicateSessionWithCommand, LockScreen, ManageSyncGroups,
-    MultiplexSsh, MultiplexSshWithCommand, NewLocalTerminal, NewSession, NextTab,
-    NextTerminalGroup, OpenChat, OpenLayoutMenu, OpenNewSessionMenu, OpenSettings, PreviousTab,
-    PreviousTerminalGroup, QuickSwitch, RenameFile, ResetZoom, SetCompactLayout, SetStandardLayout,
-    ShortcutId, ShortcutInvocation, ShowAllCommands, ShowCommandSuggestions, SwitchToTab,
-    TemporarySshLink, TerminalClear, TerminalClearAll, TerminalCommandNext,
-    TerminalCommandPrevious, TerminalCommandSelect, TerminalCopy, TerminalCopyOrInterrupt,
-    TerminalFind, TerminalLocalMode, TerminalPaste, TerminalPasteSelected, TerminalSelectAll,
-    ToggleLeftSidebar, ToggleNativeFullscreen, TogglePaneFocus, ToggleRdpFullscreen,
-    ToggleRecording, ToggleRightSidebar, ToggleWorkspaceFocus, UploadFile, ZoomIn, ZoomOut,
+    DownloadFiles, DuplicateSession, DuplicateSessionWithCommand, FocusTerminalCommandNotes,
+    LockScreen, ManageSyncGroups, MultiplexSsh, MultiplexSshWithCommand, NewLocalTerminal,
+    NewSession, NextTab, NextTerminalGroup, OpenChat, OpenLayoutMenu, OpenNewSessionMenu,
+    OpenSettings, PreviousTab, PreviousTerminalGroup, QuickSwitch, RenameFile, ResetZoom,
+    SetCompactLayout, SetStandardLayout, ShortcutId, ShortcutInvocation, ShowAllCommands,
+    ShowCommandSuggestions, SwitchToTab, TemporarySshLink, TerminalClear, TerminalClearAll,
+    TerminalCommandNext, TerminalCommandPrevious, TerminalCommandSelect, TerminalCopy,
+    TerminalCopyOrInterrupt, TerminalFind, TerminalLocalMode, TerminalPaste, TerminalPasteSelected,
+    TerminalSelectAll, ToggleLeftSidebar, ToggleNativeFullscreen, TogglePaneFocus,
+    ToggleRdpFullscreen, ToggleRecording, ToggleRightSidebar, ToggleWorkspaceFocus, UploadFile,
+    ZoomIn, ZoomOut,
 };
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
@@ -30,6 +31,7 @@ fn shortcut_interceptor_dispatches(id: ShortcutId) -> bool {
             | ShortcutId::TerminalCommandPrevious
             | ShortcutId::TerminalCommandNext
             | ShortcutId::TerminalCommandSelect
+            | ShortcutId::FocusTerminalCommandNotes
             | ShortcutId::ToggleWorkspaceFocus
     )
 }
@@ -214,6 +216,7 @@ impl ZzClawTermApp {
                 zzclawterm_terminal::command_navigation::CommandNavigationAction::Select,
                 cx,
             ),
+            ShortcutId::FocusTerminalCommandNotes => self.focus_terminal_command_notes(window, cx),
             ShortcutId::TerminalSelectAll => {
                 self.execute_title_menu_command(&TitleMenuCommand::TerminalSelectAll, window, cx)
             }
@@ -439,6 +442,10 @@ impl ZzClawTermApp {
             .on_action(direct_handler!(
                 TerminalCommandSelect,
                 TerminalCommandSelect
+            ))
+            .on_action(direct_handler!(
+                FocusTerminalCommandNotes,
+                FocusTerminalCommandNotes
             ))
             .on_action(direct_handler!(TerminalSelectAll, TerminalSelectAll))
             .on_action(direct_handler!(TerminalLocalMode, TerminalLocalMode))

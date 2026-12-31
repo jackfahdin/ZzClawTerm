@@ -2460,29 +2460,36 @@ impl TerminalSurface {
         });
         let mut overview_markers = self.overview_markers.clone();
         let mut overview_total_rows = self.overview_total_rows;
-        if let Some(index) = self
+        let projection = self
             .snapshot
             .as_ref()
-            .and_then(|snapshot| snapshot.display_rows.as_ref())
-        {
+            .filter(|snapshot| snapshot.display_rows.is_some() || snapshot.logical_lines.is_some());
+        if let Some(snapshot) = projection {
+            let display = snapshot.display_rows.as_deref();
+            let logical = snapshot.logical_lines.as_deref();
             overview_markers = overview_markers
                 .iter()
                 .map(|marker| {
                     let mut marker = *marker;
-                    marker.absolute_line = index.display_row(marker.absolute_line);
+                    if let Some(index) = display {
+                        marker.absolute_line = index.display_row(marker.absolute_line);
+                    } else if let Some(index) = logical {
+                        marker.absolute_line = index.logical_row(marker.absolute_line);
+                    }
                     marker
                 })
                 .collect::<Vec<_>>()
                 .into();
-            overview_total_rows = index.rows();
+            overview_total_rows = display
+                .map(|index| index.rows())
+                .or_else(|| logical.map(|index| index.logical_rows()))
+                .unwrap_or(overview_total_rows);
         }
         let overview_track_height_px =
             track_bounds.map(track_height).unwrap_or(1.0).round() as usize;
-        let overview_marker_buckets = if self
-            .snapshot
-            .as_ref()
-            .is_some_and(|s| s.display_rows.is_some())
-        {
+        let overview_marker_buckets: std::sync::Arc<
+            [super::terminal_surface::TerminalOverviewMarkerBucket],
+        > = if projection.is_some() {
             terminal_overview_marker_buckets(
                 &overview_markers,
                 overview_total_rows,
@@ -2493,6 +2500,18 @@ impl TerminalSurface {
             self.overview_marker_buckets_for_track_height(overview_track_height_px)
         };
 
+        let note_targets = app
+            .as_ref()
+            .map(|app| {
+                super::terminal_surface::terminal_note_targets(
+                    app.downgrade(),
+                    &session_id,
+                    &self.command_blocks,
+                    &overview_marker_buckets,
+                    metrics,
+                )
+            })
+            .unwrap_or_default();
         div()
             .id(SharedString::from(format!(
                 "terminal-scrollbar-{session_id}"
@@ -2592,6 +2611,7 @@ impl TerminalSurface {
                         overview_marker_buckets,
                         palette,
                     ))
+                    .children(note_targets)
                     .when(show, |this| {
                         this.child(terminal_scrollbar_thumb_element(
                             SharedString::from(thumb_id),

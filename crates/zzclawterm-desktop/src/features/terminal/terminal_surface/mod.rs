@@ -1,4 +1,5 @@
 pub(in crate::features) use decorations::terminal_action_links_for_paint_snapshot;
+pub(super) use scrollbar::terminal_note_targets;
 mod decorations;
 mod helpers;
 mod ime;

@@ -46,6 +46,8 @@ pub(in crate::features) struct TerminalFeatureState {
     pub(super) paint: TerminalPaintCacheState,
     pub(super) keyword_popup: KeywordHighlightPopupState,
     pub(super) local_mode: TerminalLocalModeState,
+    pub(super) focused_command_note:
+        Option<(String, zzclawterm_terminal::command_blocks::CommandBlockId)>,
 }
 
 /// Keyboard-driven local selection mode.
@@ -617,6 +619,7 @@ impl TerminalFeatureState {
                 cached_keyword_highlight_rules: None,
             },
             keyword_popup: KeywordHighlightPopupState::default(),
+            focused_command_note: None,
             local_mode: TerminalLocalModeState {
                 session_id: None,
                 cursor: TerminalBufferCellPos::new(0, 0),

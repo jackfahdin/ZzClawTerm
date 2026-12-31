@@ -90,6 +90,7 @@ impl ZzClawTermApp {
         let enabled = self.settings.summary().terminal_show_command_blocks;
         let mut expanded_sessions = Vec::new();
         if !enabled {
+            self.terminal.focused_command_note = None;
             for (session_id, view) in &mut self.terminal.view.views {
                 if !view.command_blocks.expand_all() {
                     continue;
