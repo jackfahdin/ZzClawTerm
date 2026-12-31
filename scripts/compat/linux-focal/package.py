@@ -26,6 +26,7 @@ import prepare_spice
 import spice_associations
 import spice_release
 import spice_unix
+from app_metadata import app_metadata
 
 BINARIES = ("zzclawterm", "zzclawterm-mcp")
 ANDROID_LIBRARIES = {"libavcodec.so.62", "libavformat.so.62", "libavutil.so.60", "libswscale.so.9"}
@@ -258,12 +259,14 @@ def create_deb(stage, output, version, machine=None):
             Priority: optional
             Architecture: {}
             Maintainer: ZzClawTerm compatibility packaging <noreply@github.com>
+            Homepage: {homepage}
             Depends: bash, {}
             Recommends: libvulkan1 | mesa-vulkan-drivers
             Description: ZzClawTerm Ubuntu 20.04 compatibility build with GPU rendering and a CPU fallback
              Includes MCP and private Mesa runtime; native protocol components are installed separately.
              Requires X11. Does not replace libc or system graphics drivers.
-            """).format(version.replace("-", "~"), arch.deb, dependencies), encoding="utf-8")
+            """).format(version.replace("-", "~"), arch.deb, dependencies,
+                        homepage=app_metadata().homepage), encoding="utf-8")
         linux_icons.normalize_permissions(root)
         artifact = output / ("ZzClawTerm_{}_linux_{}_glibc231.deb".format(version, arch.artifact))
         subprocess.run(["dpkg-deb", "--build", "--root-owner-group", str(root), str(artifact)],
@@ -372,10 +375,7 @@ def main():
     parser.add_argument("--version")
     parser.add_argument("--deb", action="store_true", help="also build an installable compatibility deb")
     args = parser.parse_args()
-    version = args.version
-    if version is None:
-        metadata = json.loads(command("cargo", "metadata", "--no-deps", "--offline", "--format-version=1"))
-        version = next(p["version"] for p in metadata["packages"] if p["name"] == "zzclawterm-app")
+    version = args.version if args.version is not None else app_metadata().version
     create_package(args.binary_dir, args.output, version, args.opengl, deb=args.deb)
 
 

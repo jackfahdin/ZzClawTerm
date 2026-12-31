@@ -14,7 +14,6 @@ import sys
 import tarfile
 import textwrap
 import time
-import tomllib
 import zipfile
 from dataclasses import dataclass
 from functools import lru_cache
@@ -27,6 +26,7 @@ import macos_bundle
 import spice_associations
 import windows_msi
 import windows_portable
+from app_metadata import app_metadata
 from native_headers import MACOS_MINIMUM_VERSION
 
 
@@ -189,11 +189,6 @@ def require_tool(name: str) -> str:
     if not path:
         raise RuntimeError(f"required packaging tool not found: {name}")
     return path
-
-
-def workspace_version() -> str:
-    with (ROOT_DIR / "Cargo.toml").open("rb") as handle:
-        return tomllib.load(handle)["workspace"]["package"]["version"]
 
 
 def normalize_version(raw: str) -> str:
@@ -588,6 +583,7 @@ def create_windows_packages(binary: Path, info: TargetInfo, version: str) -> Non
               System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayName" "{identity.display_name}"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "Publisher" "{PUBLISHER}"
+              WriteRegStr HKCU "{identity.windows_uninstall_key}" "URLInfoAbout" "{app_metadata().homepage}"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayVersion" "{version}"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "DisplayIcon" "$INSTDIR\ZzClawTerm.exe"
               WriteRegStr HKCU "{identity.windows_uninstall_key}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
@@ -864,6 +860,7 @@ def create_linux_deb(binary: Path, info: TargetInfo, version: str) -> None:
             Priority: optional
             Architecture: {linux_deb_arch(info.target)}
             Maintainer: {PUBLISHER} <noreply@zzclawterm.app>
+            Homepage: {app_metadata().homepage}
             Depends: {dependencies}
             Recommends: libvulkan1 | mesa-vulkan-drivers
             Description: ZzClawTerm native GPUI terminal and SSH client
@@ -911,7 +908,7 @@ def create_linux_rpm(binary: Path, info: TargetInfo, version: str) -> None:
         Summary: ZzClawTerm native GPUI terminal and SSH client
         Vendor: {PUBLISHER}
         License: Apache-2.0
-        URL: https://zzclawterm.app
+        URL: {app_metadata().homepage}
         BuildArch: {linux_rpm_arch(info.target)}
 
         # Private dlopen libraries must never satisfy other packages' system
@@ -981,7 +978,7 @@ def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("usage: package_native.py <rust-target>")
     info = target_info(sys.argv[1])
-    expected_version = workspace_version()
+    expected_version = app_metadata().version
     version = validate_version(
         os.environ.get("ZZCLAWTERM_VERSION", expected_version), expected_version
     )

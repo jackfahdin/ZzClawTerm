@@ -10,6 +10,8 @@ import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from app_metadata import app_metadata
+
 
 WIX_VERSION = "6.0.2"
 # Assigned to com.jackfahdin.zzclawterm; keep stable across all MSI releases.
@@ -66,6 +68,7 @@ def write_source(staging: Path, output: Path, version: str, architecture: str) -
     element(package, "MediaTemplate", EmbedCab="yes")
     element(package, "Icon", Id="ZzClawTermIcon", SourceFile=str((staging / "icon.ico").resolve()))
     element(package, "Property", Id="ARPPRODUCTICON", Value="ZzClawTermIcon")
+    element(package, "Property", Id="ARPURLINFOABOUT", Value=app_metadata().homepage)
     element(package, "Property", Id="ARPNOMODIFY", Value="1")
     program_files = element(package, "StandardDirectory", Id="ProgramFiles64Folder")
     install_dir = element(program_files, "Directory", Id="INSTALLDIR", Name="ZzClawTerm")
