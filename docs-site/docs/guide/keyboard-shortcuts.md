@@ -1,89 +1,82 @@
 # 快捷键
 
-ZzClawTerm 的快捷键分成两类理解最不容易混淆：
-
-1. **应用级快捷键**：切换面板、开新会话、复制终端内容等，由 ZzClawTerm 处理
-2. **Shell 级按键**：直接发送给远端或本地 shell，例如 `Ctrl+C`
-
-复制终端里的文本要用应用级快捷键，shell 里的 `Ctrl+C` 不会变成复制。
-
-## 约定
-
-- 下表中的 **Ctrl / Cmd** 表示：Windows / Linux 使用 `Ctrl`，macOS 使用 `Cmd`
-- 分组与 **设置 → 快捷键** 中的分类一致，便于对照查找
-- 所有快捷键都可以改，见本页末尾的[自定义快捷键](#自定义快捷键)
+下表列出 v0.3.3 的默认组合。自定义后以「设置 → 快捷键」为准。终端中 `Ctrl+C` 通常会中断正在运行的命令，复制请用下表的「复制」组合。系统或桌面环境可能优先处理某些按键，例如 macOS 的 `Cmd+Tab`。
 
 ## 终端操作
 
-| 快捷键 | 功能 |
-|--------|------|
-| `Ctrl / Cmd + Shift + C` | 复制（无选区时复制可见终端文本） |
-| `Ctrl / Cmd + Shift + V` 或 `Shift + Insert` | 粘贴 |
-| `Ctrl / Cmd + Shift + X` | 粘贴选中的文本 |
-| `Ctrl / Cmd + Shift + F` | 查找 |
-| `Ctrl / Cmd + L` | 清屏 |
-| `Ctrl / Cmd + Alt + Shift + L` | 清除全部终端输出和回滚历史 |
-| `Ctrl / Cmd + Shift + A` | 全选可见终端内容 |
-| `Ctrl / Cmd + Shift + G` | 管理同步输入组 |
-| `Alt + R` | 显示命令建议（输入行为空时列出近期历史和置顶快捷命令） |
-| `Ctrl / Cmd + Shift + R` | 开始或停止当前会话录制 |
-
-终端也可以通过右键菜单粘贴。
+| 操作 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 复制选区；无选区时复制可见终端文本 | `Ctrl+Insert` 或 `Ctrl+Shift+C` | `Cmd+Shift+C` |
+| 粘贴 | `Ctrl+Shift+V` 或 `Shift+Insert` | `Cmd+Shift+V` 或 `Shift+Insert` |
+| 粘贴选定的文本 | `Ctrl+Shift+X` | `Cmd+Shift+X` |
+| 查找 | `Ctrl+Shift+F` | `Cmd+Shift+F` |
+| 清除全部输出和回滚历史 | `Ctrl+Alt+Shift+L` | `Cmd+Option+Shift+L` |
+| 上一命令 | `Ctrl+Shift+←` | `Cmd+Shift+←` |
+| 下一命令 | `Ctrl+Shift+→` | `Cmd+Shift+→` |
+| 选择命令块 | `Ctrl+Shift+/` | `Cmd+Shift+/` |
+| 清屏 | `Ctrl+L` | `Cmd+L` |
+| 全选 | `Ctrl+Shift+A` | `Cmd+Shift+A` |
+| 切换本地模式 | `Ctrl+Enter` | `Cmd+Enter` |
+| 管理同步组 | `Ctrl+Shift+G` | `Cmd+Shift+G` |
+| 显示命令建议 | `Alt+R` | `Option+R` |
+| 开始或停止录制 | `Ctrl+Alt+R` | `Cmd+Option+R` |
 
 ## 标签与会话
 
-| 快捷键 | 功能 |
-|--------|------|
-| `Ctrl / Cmd + Shift + N` | 新建 SSH 会话（打开已保存连接页） |
-| `Ctrl / Cmd + Alt + N` | 打开临时 SSH 连接对话框 |
-| `Ctrl / Cmd + Shift + S` | 打开命令面板 |
-| ``Ctrl / Cmd + ` `` | 新建本地终端 |
-| `Ctrl / Cmd + Shift + W` | 关闭当前标签 |
-| `Ctrl + Tab` | 下一个标签 |
-| `Ctrl + Shift + Tab` | 上一个标签 |
-| `Ctrl / Cmd + 1-8` | 跳转到第 1 到第 8 个标签 |
-| `Ctrl / Cmd + 9` | 跳转到最后一个标签 |
-| `Ctrl / Cmd + Shift + D` | 复制当前会话 |
-| `Ctrl / Cmd + Shift + M` | 复用当前 SSH 连接 |
-| `Ctrl / Cmd + Alt + D` | 复制当前会话并指定启动命令 |
-| `Ctrl / Cmd + Alt + M` | 复用 SSH 连接并指定启动命令 |
+| 操作 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 打开已保存连接 | `Ctrl+Shift+T` | `Cmd+Shift+T` |
+| 打开新建会话菜单 | `Ctrl+Shift+O` | `Cmd+Shift+O` |
+| 临时连接 | `Ctrl+Alt+N` | `Cmd+Option+N` |
+| 打开命令面板 | `Ctrl+Shift+S` | `Cmd+Shift+S` |
+| 新建本地终端 | `Ctrl+反引号` | `Cmd+反引号` |
+| 关闭当前标签 | `Ctrl+Shift+W` | `Cmd+W` 或 `Cmd+Shift+W` |
+| 下一个标签 | `Ctrl+Tab` | `Cmd+Tab` |
+| 上一个标签 | `Ctrl+Shift+Tab` | `Cmd+Shift+Tab` |
+| 下一个终端区域 | 未绑定 | 未绑定 |
+| 上一个终端区域 | 未绑定 | 未绑定 |
+| 切换到第 1–8 个标签，9 为最后一个 | `Ctrl+1–9` | `Cmd+1–9` |
+| 复制会话 | `Ctrl+Shift+D` | `Cmd+Shift+D` |
+| 复用 SSH 连接 | `Ctrl+Shift+M` | `Cmd+Shift+M` |
+| 复制会话并执行命令 | `Ctrl+Alt+D` | `Cmd+Option+D` |
+| 复用 SSH 连接并执行命令 | `Ctrl+Alt+M` | `Cmd+Option+M` |
 
 ## 视图与布局
 
-| 快捷键 | 功能 |
-|--------|------|
-| `Ctrl / Cmd + Shift + E` | 切换左侧边栏 |
-| `Ctrl / Cmd + Shift + B` | 切换右侧边栏 |
-| `Ctrl / Cmd + =` | 放大 |
-| `Ctrl / Cmd + -` | 缩小 |
-| `Ctrl / Cmd + 0` | 重置缩放 |
-| `Ctrl / Cmd + ,` | 打开设置 |
-| `Ctrl / Cmd + Alt + I` | 打开 AI 助手 |
-| `Ctrl / Cmd + Shift + P` | 显示／隐藏底部快捷命令面板 |
+| 操作 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 切换左侧边栏 | `Ctrl+Shift+E` | `Cmd+Shift+E` |
+| 切换右侧边栏 | `Ctrl+Shift+B` | `Cmd+Shift+B` |
+| 聚焦当前分屏 | `Ctrl+Shift+Enter` | `Cmd+Shift+Enter` |
+| 切换工作区专注模式 | `Alt+Enter` | `Option+Enter` |
+| 使用标准工作区布局 | 未绑定 | 未绑定 |
+| 使用紧凑工作区布局 | 未绑定 | 未绑定 |
+| 打开工作区布局菜单 | 未绑定 | 未绑定 |
+| 原生全屏 | `F11` | `Ctrl+Cmd+F` |
+| RDP 全屏 | `Ctrl+Shift+Alt+F11` | `Ctrl+Shift+Option+F11` |
+| 放大 | `Ctrl+=` 或 `Ctrl+Shift+=` | `Cmd+=` 或 `Cmd+Shift+=` |
+| 缩小 | `Ctrl+-` | `Cmd+-` |
+| 重置缩放 | `Ctrl+0` | `Cmd+0` |
+| 打开设置 | `Ctrl+,` | `Cmd+,` |
+| 显示／隐藏 AI 助手 | `Ctrl+Alt+I` | `Cmd+Option+I` |
+| 显示／隐藏快捷命令面板 | `Ctrl+Shift+P` | `Cmd+Shift+P` |
+| 填入浏览器登录表单 | `Ctrl+Shift+U` | `Cmd+Shift+U` |
 
-`Ctrl / Cmd + Shift + P` 在设置里标为 **显示／隐藏快捷命令面板**。打开时聚焦搜索框，再次按下会隐藏面板并将焦点返回工作区；重新打开会保留筛选条件和面板高度。首屏的 **打开快捷命令** 入口只负责打开面板。
+## 文件、连接与安全
 
-`Ctrl / Cmd + Shift + S` 打开命令面板浮层，用于搜索工作区标签、连接中的会话和已保存连接。
+| 操作 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 重命名文件/目录 | `F2` | `F2` |
+| 上传文件 | `F3` | `F3` |
+| 下载选中 | `F4` | `F4` |
+| 复制所选已保存连接副本 | `Ctrl+Alt+C` | `Cmd+Option+C` |
+| 锁定屏幕 | `Ctrl+Shift+L` | `Cmd+Shift+L` |
 
-## 文件管理器
+文件操作需要文件浏览器获得焦点。「打开命令面板」可搜索标签、正在连接的会话和已保存连接；「显示／隐藏快捷命令面板」用于查找和执行[快捷命令](./quick-commands.md)。
 
-| 快捷键 | 功能 |
-|--------|------|
-| `F2` | 重命名选中的文件或目录 |
+## 全局窗口快捷键
 
-该快捷键只在文件浏览器获得焦点时生效。
-
-## 已保存连接
-
-| 快捷键 | 功能 |
-|--------|------|
-| `Ctrl / Cmd + Alt + C` | 复制选中的已保存连接 |
-
-## 特殊功能
-
-| 快捷键 | 功能 |
-|--------|------|
-| `Ctrl / Cmd + Shift + L` | 锁定屏幕 |
+在「设置 → 常规」录入组合键，即使 ZzClawTerm 不在前台，也能隐藏或恢复工作区窗口。会话继续运行。该组合仅在本机保存，不参与快捷键云同步。Linux 需要 X11 桌面会话。若系统提示已占用，请换一组组合键。
 
 ## 自定义快捷键
 
@@ -100,8 +93,9 @@ ZzClawTerm 的快捷键分成两类理解最不容易混淆：
 
 点击设置页底部的 **应用** 保存更改。完整 `.zz` 备份会保留自定义组合和禁用状态。云同步启用 **快捷键（按平台隔离）** 类别时，这些设置会在同平台设备间同步。
 
-## 使用建议
+## 命令备注快捷键（开发中）
 
-- 经常在终端里复制日志：记住 `Ctrl / Cmd + Shift + C`
-- 同时管理远程与本地会话：`Ctrl / Cmd + Shift + N` 和 ``Ctrl / Cmd + ` ``
-- 使用锁屏功能：记住 `Ctrl / Cmd + Shift + L`
+| 操作 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 聚焦命令备注 | `Ctrl+Alt+Shift+N` | `Cmd+Option+Shift+N` |
+| 打开命令备注面板 | `Ctrl+Alt+Shift+M` | `Cmd+Option+Shift+M` |

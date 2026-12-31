@@ -2,7 +2,18 @@
 title: ZzClawScript terminal automation
 ---
 
-ZzClawScript runs interactive tasks using ZzClawTerm connections, terminals and credentials. Open **Quick commands → Terminal macros → New script**, edit the source, then choose **Check** or **Run**.
+ZzClawScript runs interactive tasks using ZzClawTerm connections, terminals and credentials. Open **Quick Commands → Macros & Scripts → New Script**, edit the source, then choose **Check** or **Run**.
+
+## Choose an automation method
+
+- **Reuse one command:** Save a [quick command](./quick-commands.md) with optional variables.
+- **Repeat a fixed sequence:** Record a step macro and check the target terminal before replaying it.
+- **Run only after connecting:** Use [post-login commands or interaction rules](./ssh-connection.md), for example to respond to a specific device prompt.
+- **Branch on output, loop or coordinate sessions:** Use ZzClawScript as described below.
+
+### Triggers (in development)
+
+Under **Macros & Scripts → Triggers**, match terminal output using text or a regular expression, then send text or a key. For instance, match `--More--` and send Space only on devices that require pagination. Limit the rule to specific connections and set a cooldown or one-shot mode while testing. Pause triggers for the session if a rule repeats unexpectedly.
 
 ## Editing and running
 

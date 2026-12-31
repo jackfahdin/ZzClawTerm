@@ -18,7 +18,7 @@ Use **Ctrl/Cmd + right-click** to open the terminal menu even when right-click i
 
 In **Settings → Interaction**, you can also adjust:
 
-- **Copy on select**
+- **Copy on select** copies selected text when you release the mouse. Enable **Copy success notification** separately to see feedback.
 - **Terminal right-click** (menu, paste, or no action). With Paste selected, right-click pastes even when a terminal program tracks the mouse. Use **Alt + right-click** to send the click to that program. If mouse tracking is off, it still pastes.
 - Word separators
 - Default character encoding
@@ -41,14 +41,9 @@ In **Settings → Interaction**, you can also adjust:
 
 ## Command history and suggestions
 
-ZzClawTerm provides two related helpers for session workflows.
+### Command history and notes
 
-### Command history
-
-- Commands entered in the terminal are recorded automatically
-- Fuzzy search is supported
-- You can review history from the **Command History** panel on the right
-- The search UI keeps recent queries so repeated log/error searches are easier
+Search **Command History** on the right to find a previous command. Preview a long command before clicking Copy. Copying does not run it. To mark the output of a particular run, add a note such as “Disk usage before deployment” from the command block summary. Choose note search in terminal find to return to that block.
 
 ### Terminal find
 
@@ -61,7 +56,11 @@ ZzClawTerm provides two related helpers for session workflows.
 
 ### Input suggestions
 
-While typing, ZzClawTerm suggests commands based on history. In **Settings → Interaction**, you can enable suggestions and set the minimum and maximum history command lengths. Length filters select completion candidates while preserving history records.
+As you type a command such as `git `, suggestions can come from history, built-in command and option descriptions, custom specs and path lookups. Built-in descriptions come from local data and may be in English. Showing them makes no AI request and uses no model quota. To explain specific output, use the [AI assistant](./ai-assistant.md).
+
+- **Open manually:** Press `Alt+R` (`Option+R` on macOS). On an empty line, you can see recent commands and pinned quick commands.
+- **Open automatically:** Adjust suggestions in **Settings → Interaction**. Manual access still works when automatic suggestions are off. History length limits filter suggestions without deleting records.
+- **Inspect and dismiss:** The popup opens above or below the cursor according to space in the pane. Its width adapts to the font and content. Preview long commands or dismiss the popup by left-clicking outside it or moving focus away.
 
 ### Path completion
 
@@ -220,7 +219,7 @@ A few things to keep in mind:
 - **Automatic (recommended)**: falls back as described above, and most rules never need to think about it.
 - **Standard engine only**: disables the enhanced engine. Useful when tracking down a rule that works but feels slow. Look-around patterns then report an explicit error instead of silently doing nothing.
 
-The Ctrl+F search inside the terminal still uses the standard engine and does **not** support look-around. The enhanced engine currently applies to keyword highlighting only.
+Terminal find (`Ctrl+Shift+F` or `Cmd+Shift+F` on macOS) still uses the standard engine and does **not** support look-around. The enhanced engine currently applies to keyword highlighting only.
 
 #### Import custom highlight rules
 
@@ -295,7 +294,7 @@ In **Settings → Search**, you can maintain a custom search engine list, with p
 
 ### Translation providers
 
-**Google** and **Microsoft** work out of the box; **DeepL**, **Baidu**, **Alibaba**, and **Youdao** only appear in the menu after you enter credentials in **Settings → Translation**. See [Translation](./translation.md) for the full description.
+**Google** and **Microsoft** require network access but no API keys; **DeepL**, **Baidu**, **Alibaba**, and **Youdao** only appear in the menu after you enter credentials in **Settings → Translation**. See [Translation](./translation.md) for the full description.
 
 ## Session recording
 

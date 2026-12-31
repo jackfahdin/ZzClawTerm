@@ -72,13 +72,13 @@ These sequences in a command script are interpreted when it is sent:
 
 Any other backslash sequence is left alone, so `\d` in a regular expression and `C:\Users` in a Windows path arrive as typed. Write `\\` when you want one literal backslash.
 
-Device logins, serial menus, and older systems often need "send a chunk, wait a second, send the next one". Put `\p` between the chunks:
+For example, in a POSIX shell, print the working directory, wait a second and then show the time:
 
 ```text
-admin\r\psecret\r\pdisplay version
+pwd\r\pdate
 ```
 
-This script sends `admin` and Enter, waits one second, sends `secret` and Enter, then waits another second before sending `display version`. `\p` only pauses; use `\r` to submit each login response. Stacking `\p\p` waits two seconds.
+Here `\r` submits the first command and `\p` waits one second. Stacking `\p\p` waits two seconds. Pauses do not wait for a prompt. To wait for specific output, use [SSH post-login interaction rules](./ssh-connection.md) or [ZzClawScript](./zzclawscript.md).
 
 Targets are fixed when the script starts sending (after submitting any variables). Switching tabs during a pause keeps the same targets. New quick commands, typing, or pasting into a target cancel the remaining steps for that session; other targets continue. Disconnecting or closing a session also cancels its remaining steps.
 
@@ -96,7 +96,7 @@ In text mode, open the **…** menu at the bottom right of the command sender an
 
 In packet mode with a zero send interval, `pwd\r\pwhoami\r` sends the second command one second after the first. Each `\p` adds one second to the configured interval. Post-login commands also respect the initial login delay and add a final carriage return unless the script ends in CR or LF.
 
-An actual line break after `\r\p` is ignored. An explicit `\n` still sends LF. For paths or shell commands containing backslashes, leave interpretation off or use `\\` for a literal backslash.
+In the command sender’s line-by-line mode, only physical line breaks in the editor trigger the line interval. Parsed `\r` and `\n` are sent to the terminal without adding an interval. In packet mode, an actual line break after `\r\p` is ignored. An explicit `\n` still sends LF. For paths or shell commands containing backslashes, leave interpretation off or use `\\` for a literal backslash.
 
 ## Categories, search, sorting, and view modes
 

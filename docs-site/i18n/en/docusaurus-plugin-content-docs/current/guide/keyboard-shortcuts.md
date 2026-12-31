@@ -1,89 +1,82 @@
-# Keyboard Shortcuts
+# Keyboard shortcuts
 
-The easiest way to understand ZzClawTerm shortcuts is to split them into two groups:
+These defaults apply to v0.3.3. Check **Settings → Shortcuts** for custom bindings. In a terminal, `Ctrl+C` usually interrupts a command. Use the Copy shortcut below instead. Your OS or desktop may intercept some combinations such as `Cmd+Tab` on macOS.
 
-1. **App-level shortcuts** — toggle panels, create sessions, copy terminal content; handled by ZzClawTerm
-2. **Shell-level keys** — keys sent to the remote or local shell, such as `Ctrl+C`
+## Terminal
 
-Copying terminal text needs an app-level shortcut; `Ctrl+C` in the shell will not become a copy action.
-
-## Conventions
-
-- **Ctrl / Cmd** means `Ctrl` on Windows/Linux and `Cmd` on macOS
-- The groups below match the categories in **Settings → Keybindings**, so the two are easy to cross-reference
-- Every shortcut is rebindable — see [Customizing shortcuts](#customizing-shortcuts)
-
-## Terminal operations
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl / Cmd + Shift + C` | Copy (copies visible terminal text when there is no selection) |
-| `Ctrl / Cmd + Shift + V` or `Shift + Insert` | Paste |
-| `Ctrl / Cmd + Shift + X` | Paste selected text |
-| `Ctrl / Cmd + Shift + F` | Find |
-| `Ctrl / Cmd + L` | Clear screen |
-| `Ctrl / Cmd + Alt + Shift + L` | Clear all terminal output and scrollback |
-| `Ctrl / Cmd + Shift + A` | Select all visible terminal content |
-| `Ctrl / Cmd + Shift + G` | Manage synchronized input groups |
-| `Alt + R` | Show command suggestions (recent history and pinned quick commands when the input line is empty) |
-| `Ctrl / Cmd + Shift + R` | Start or stop recording the current session |
-
-You can also paste from the terminal context menu.
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Copy selection or visible terminal text | `Ctrl+Insert` or `Ctrl+Shift+C` | `Cmd+Shift+C` |
+| Paste | `Ctrl+Shift+V` or `Shift+Insert` | `Cmd+Shift+V` or `Shift+Insert` |
+| Paste Selected Text | `Ctrl+Shift+X` | `Cmd+Shift+X` |
+| Find | `Ctrl+Shift+F` | `Cmd+Shift+F` |
+| Clear all output and scrollback | `Ctrl+Alt+Shift+L` | `Cmd+Option+Shift+L` |
+| Previous command | `Ctrl+Shift+←` | `Cmd+Shift+←` |
+| Next command | `Ctrl+Shift+→` | `Cmd+Shift+→` |
+| Select command block | `Ctrl+Shift+/` | `Cmd+Shift+/` |
+| Clear Screen | `Ctrl+L` | `Cmd+L` |
+| Select All | `Ctrl+Shift+A` | `Cmd+Shift+A` |
+| Toggle local mode | `Ctrl+Enter` | `Cmd+Enter` |
+| Sync Groups | `Ctrl+Shift+G` | `Cmd+Shift+G` |
+| Show Command Suggestions | `Alt+R` | `Option+R` |
+| Start or stop recording | `Ctrl+Alt+R` | `Cmd+Option+R` |
 
 ## Tabs and sessions
 
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl / Cmd + Shift + N` | New SSH session (opens the saved connections page) |
-| `Ctrl / Cmd + Alt + N` | Open the temporary SSH connection dialog |
-| `Ctrl / Cmd + Shift + S` | Open Command Palette |
-| ``Ctrl / Cmd + ` `` | New local terminal |
-| `Ctrl / Cmd + Shift + W` | Close current tab |
-| `Ctrl + Tab` | Next tab |
-| `Ctrl + Shift + Tab` | Previous tab |
-| `Ctrl / Cmd + 1-8` | Jump to tabs 1 through 8 |
-| `Ctrl / Cmd + 9` | Jump to the last tab |
-| `Ctrl / Cmd + Shift + D` | Duplicate current session |
-| `Ctrl / Cmd + Shift + M` | Multiplex the current SSH connection |
-| `Ctrl / Cmd + Alt + D` | Duplicate current session with a startup command |
-| `Ctrl / Cmd + Alt + M` | Multiplex SSH with a startup command |
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Open saved connections | `Ctrl+Shift+T` | `Cmd+Shift+T` |
+| Open New Session Menu | `Ctrl+Shift+O` | `Cmd+Shift+O` |
+| Temporary Connection | `Ctrl+Alt+N` | `Cmd+Option+N` |
+| Open Command Palette | `Ctrl+Shift+S` | `Cmd+Shift+S` |
+| New Local Terminal | `Ctrl+Backtick` | `Cmd+Backtick` |
+| Close Active Tab | `Ctrl+Shift+W` | `Cmd+W` or `Cmd+Shift+W` |
+| Next Tab | `Ctrl+Tab` | `Cmd+Tab` |
+| Previous Tab | `Ctrl+Shift+Tab` | `Cmd+Shift+Tab` |
+| Next Terminal Group | Unassigned | Unassigned |
+| Previous Terminal Group | Unassigned | Unassigned |
+| Tabs 1–8; 9 selects the last tab | `Ctrl+1–9` | `Cmd+1–9` |
+| Duplicate Session | `Ctrl+Shift+D` | `Cmd+Shift+D` |
+| Reuse SSH Connection | `Ctrl+Shift+M` | `Cmd+Shift+M` |
+| Duplicate Session and Run Command | `Ctrl+Alt+D` | `Cmd+Option+D` |
+| Reuse SSH Connection and Run Command | `Ctrl+Alt+M` | `Cmd+Option+M` |
 
 ## View and layout
 
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl / Cmd + Shift + E` | Toggle the left sidebar |
-| `Ctrl / Cmd + Shift + B` | Toggle the right sidebar |
-| `Ctrl / Cmd + =` | Zoom in |
-| `Ctrl / Cmd + -` | Zoom out |
-| `Ctrl / Cmd + 0` | Reset zoom |
-| `Ctrl / Cmd + ,` | Open settings |
-| `Ctrl / Cmd + Alt + I` | Open AI assistant |
-| `Ctrl / Cmd + Shift + P` | Show/hide the bottom quick commands panel |
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Toggle Left Sidebar | `Ctrl+Shift+E` | `Cmd+Shift+E` |
+| Right Sidebar | `Ctrl+Shift+B` | `Cmd+Shift+B` |
+| Focus Pane | `Ctrl+Shift+Enter` | `Cmd+Shift+Enter` |
+| Toggle workspace focus | `Alt+Enter` | `Option+Enter` |
+| Use standard workspace layout | Unassigned | Unassigned |
+| Use compact workspace layout | Unassigned | Unassigned |
+| Open workspace layout menu | Unassigned | Unassigned |
+| Fullscreen | `F11` | `Ctrl+Cmd+F` |
+| RDP fullscreen | `Ctrl+Shift+Alt+F11` | `Ctrl+Shift+Option+F11` |
+| Zoom In | `Ctrl+=` or `Ctrl+Shift+=` | `Cmd+=` or `Cmd+Shift+=` |
+| Zoom Out | `Ctrl+-` | `Cmd+-` |
+| Reset Zoom | `Ctrl+0` | `Cmd+0` |
+| Open Settings | `Ctrl+,` | `Cmd+,` |
+| Show/Hide AI Assistant | `Ctrl+Alt+I` | `Cmd+Option+I` |
+| Show/Hide Quick Commands Panel | `Ctrl+Shift+P` | `Cmd+Shift+P` |
+| Fill browser sign-in form | `Ctrl+Shift+U` | `Cmd+Shift+U` |
 
-`Ctrl / Cmd + Shift + P` is labeled **Show/Hide Quick Commands Panel** in settings. Opening it focuses the search field; pressing the shortcut again hides the panel and returns focus to the workspace. Reopening preserves filters and panel height. The welcome screen’s **Open Quick Commands** action only opens the panel.
+## Files, connections and security
 
-`Ctrl / Cmd + Shift + S` opens the Command Palette overlay to search workspace tabs, connecting sessions, and saved connections.
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Rename File/Folder | `F2` | `F2` |
+| Upload Files | `F3` | `F3` |
+| Download | `F4` | `F4` |
+| Duplicate Selected Saved Connections | `Ctrl+Alt+C` | `Cmd+Option+C` |
+| Lock Screen | `Ctrl+Shift+L` | `Cmd+Shift+L` |
 
-## File explorer
+File actions require focus in the file browser. The command palette finds tabs, connecting sessions and saved connections. The Quick Commands panel finds and runs [quick commands](./quick-commands.md).
 
-| Shortcut | Action |
-|----------|--------|
-| `F2` | Rename the selected file or directory |
+## Global window shortcut
 
-This shortcut applies only while the file explorer has focus.
-
-## Saved connections
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl / Cmd + Alt + C` | Copy the selected saved connections |
-
-## Special
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl / Cmd + Shift + L` | Lock the screen |
+Under **Settings → General**, record a combination to hide or restore workspace windows even while another app has focus. Sessions keep running. This shortcut stays on the current computer and is excluded from cloud sync. Linux requires an X11 desktop session. Choose a different combination if it is already registered.
 
 ## Customizing shortcuts
 
@@ -100,8 +93,9 @@ Use **Settings → Keybindings** to assign multiple key combinations to the same
 
 Click **Apply** at the bottom of Settings to save changes. Full `.zz` backups preserve custom combinations and disabled shortcuts. Enable **Keybindings (separate for each platform)** to sync these settings between devices on the same platform.
 
-## Practical advice
+## Command notes shortcuts (in development)
 
-- Copying logs from the terminal often: remember `Ctrl / Cmd + Shift + C`
-- Managing remote and local sessions together: `Ctrl / Cmd + Shift + N` and ``Ctrl / Cmd + ` ``
-- Using the lock screen: remember `Ctrl / Cmd + Shift + L`
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Focus command notes | `Ctrl+Alt+Shift+N` | `Cmd+Option+Shift+N` |
+| Open command notes panel | `Ctrl+Alt+Shift+M` | `Cmd+Option+Shift+M` |
