@@ -70,7 +70,7 @@ fn overwrite_preserves_ownership_and_full_mode_despite_configured_default() -> a
                         .iter()
                         .any(|attrs| attrs.permissions == Some(mode))
                 );
-                assert_eq!(files.open_permissions, [Some(mode & 0o755)]);
+                assert_eq!(files.open_permissions, [Some(mode & 0o705)]);
             }
             assert_eq!(files.contents.len(), 1);
         }

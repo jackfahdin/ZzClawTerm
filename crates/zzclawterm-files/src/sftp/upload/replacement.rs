@@ -21,6 +21,10 @@ use std::path::Path;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 
+#[derive(Debug, thiserror::Error)]
+#[error("The upload rename could not be verified")]
+struct PublicationUncertain;
+
 fn sibling(path: &[u8], kind: &str) -> Vec<u8> {
     // Stay below NAME_MAX even if the destination itself is at the limit.
     let start = path
@@ -56,8 +60,10 @@ pub(super) async fn upload<F: FnMut(SftpTransferProgress) + Send>(
     original: RemoteSnapshot,
 ) -> anyhow::Result<u64> {
     let staged = sibling(target, "upload");
-    // Never grant special bits or shared write access to incomplete content.
-    let mode = original.attributes().permissions.expect("verified mode") & 0o755;
+    // The sibling may initially belong to a different group. Leave group
+    // access, special bits and shared writes for the final metadata restore.
+    // Windows OpenSSH needs its owner/other ACL supplied at OPEN.
+    let mode = original.attributes().permissions.expect("verified mode") & 0o705;
     let mut file = match await_sftp_request(
         control,
         session.open_with_flags_and_attributes_bytes(
@@ -105,7 +111,7 @@ pub(super) async fn upload<F: FnMut(SftpTransferProgress) + Send>(
             opened
                 .attributes()
                 .permissions
-                .is_some_and(|value| value & 0o7022 == 0),
+                .is_some_and(|value| value & 0o7777 & !mode == 0),
             "Staged upload has unsafe creation permissions"
         );
         report(0);
@@ -174,6 +180,12 @@ pub(super) async fn upload<F: FnMut(SftpTransferProgress) + Send>(
         Ok(()) => {
             runtime.finish_file(target, checkpoint.expect("published upload"));
             Ok(bytes)
+        }
+        Err(error) if error.is::<PublicationUncertain>() => {
+            // The stage may already be gone. A file now at its old name could
+            // belong to another writer, even if its attributes happen to match.
+            runtime.block();
+            Err(error)
         }
         Err(error) => {
             // A cancellation must still close and clean up the owned sibling.
@@ -291,11 +303,17 @@ async fn publish(
     control.check_cancelled()?;
     // Once a rename starts, wait for its definite outcome even on cancellation.
     // An unacknowledged publish cannot be repeated or rolled back blindly.
+    let finalize = SftpTransferControl::new();
     match session
         .posix_rename_bytes(staged.to_vec(), target.to_vec())
         .await
     {
-        Ok(()) => return Ok(()),
+        Ok(()) => {
+            return ready
+                .verify_path(session, target, &finalize)
+                .await
+                .map_err(|error| error.context(PublicationUncertain));
+        }
         Err(error) if posix_rename_unsupported(&error) => {}
         Err(error) => return Err(rename_error(error)),
     }
@@ -304,14 +322,23 @@ async fn publish(
     original.verify_path(session, target, control).await?;
     ready.verify_path(session, staged, control).await?;
     control.check_cancelled()?;
-    session
-        .rename_bytes(target, &backup[..])
-        .await
-        .map_err(rename_error)?;
+    let backup_warning = || {
+        format!(
+            "Upload interrupted; original may remain in {}",
+            String::from_utf8_lossy(&backup)
+        )
+    };
+    if let Err(error) = session.rename_bytes(target, &backup[..]).await {
+        let error = rename_error(error);
+        return Err(if error.is::<PublicationUncertain>() {
+            error.context(backup_warning())
+        } else {
+            error
+        });
+    }
 
     // Plain v3 RENAME must refuse an occupied destination. Do not remove a
     // competing file to make room, including while recovering the original.
-    let finalize = SftpTransferControl::new();
     let publish = async {
         original.verify_path(session, &backup, &finalize).await?;
         ready.verify_path(session, staged, &finalize).await?;
@@ -323,9 +350,10 @@ async fn publish(
     }
     .await;
     if let Err(error) = publish {
-        if require_absent_file(session, target, &finalize)
-            .await
-            .is_err()
+        if error.is::<PublicationUncertain>()
+            || require_absent_file(session, target, &finalize)
+                .await
+                .is_err()
             || original
                 .verify_path(session, &backup, &finalize)
                 .await
@@ -333,16 +361,13 @@ async fn publish(
             || session.rename_bytes(&backup[..], target).await.is_err()
         {
             runtime.block();
-            return Err(error.context(format!(
-                "Upload interrupted; original may remain in {}",
-                String::from_utf8_lossy(&backup)
-            )));
+            return Err(error.context(backup_warning()));
         }
         return Err(error);
     }
     if let Err(error) = ready.verify_path(session, target, &finalize).await {
         runtime.block();
-        return Err(error.context(format!(
+        return Err(error.context(PublicationUncertain).context(format!(
             "Could not verify replacement; original retained in {}",
             String::from_utf8_lossy(&backup)
         )));
@@ -363,6 +388,6 @@ fn rename_error(error: russh_sftp::client::error::Error) -> anyhow::Error {
     if confirmed_failure(&error) {
         error
     } else {
-        error.context(UploadRetryUnsafe)
+        error.context(PublicationUncertain)
     }
 }

@@ -4468,8 +4468,10 @@ where
                     last_progress_snapshot = current_snapshot;
                     last_progress_at = Instant::now();
                 } else if context.control.is_cancelled() {
-                    workers.abort_all();
-                    return Err(anyhow::anyhow!(SFTP_TRANSFER_CANCELLED));
+                    // Let in-flight publishes finish or restore their backups.
+                    // Workers check this same control between bounded requests.
+                    queue.lock().map_err(|_| anyhow::anyhow!("upload queue lock poisoned"))?.clear();
+                    first_error.get_or_insert_with(|| anyhow::anyhow!(SFTP_TRANSFER_CANCELLED));
                 } else if current_snapshot != last_progress_snapshot {
                     last_progress_snapshot = current_snapshot;
                     last_progress_at = Instant::now();

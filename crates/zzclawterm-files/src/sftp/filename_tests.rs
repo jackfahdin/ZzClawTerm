@@ -93,6 +93,7 @@ pub(super) struct Files {
     pub(super) change_before_fstat: bool,
     pub(super) fstat_permissions: Option<u32>,
     pub(super) created_permissions: Option<u32>,
+    pub(super) ignore_creation_mode: bool,
     pub(super) open_permissions: Vec<Option<u32>>,
 }
 
@@ -266,7 +267,9 @@ fn reply(
                                 Some(creation_mode.map_or(mode, |requested| {
                                     (mode & !0o666) | (requested & 0o606)
                                 }));
-                        } else if let Some(mode) = creation_mode {
+                        } else if !files.ignore_creation_mode
+                            && let Some(mode) = creation_mode
+                        {
                             attrs.permissions = Some(0o100000 | mode);
                         }
                         files.attributes.insert(path.clone(), attrs);
