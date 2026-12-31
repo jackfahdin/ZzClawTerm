@@ -10,9 +10,10 @@ use crate::sftp_transfer_types::{
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
+mod companion;
 pub(crate) mod copy_inventory;
 pub(crate) mod copy_progress;
 #[cfg(test)]
@@ -147,6 +148,9 @@ pub struct RemoteFileService {
     config: SshSessionConfig,
     multiplex: Option<SshMultiplexHandle>,
     sftp_service: SftpService,
+    // Backend selection serializes probes. Publish only a working companion,
+    // and remember a failed attempt across the cached and full probes.
+    companion: Arc<OnceLock<Option<SftpService>>>,
     preference_store: Option<Arc<dyn RemoteFileBackendPreferenceStore>>,
     selected: Arc<Mutex<Option<RemoteFileBackendKind>>>,
 }
@@ -357,6 +361,7 @@ impl RemoteFileService {
             config,
             multiplex,
             sftp_service,
+            companion: Arc::new(OnceLock::new()),
             preference_store,
             selected: Arc::new(Mutex::new(None)),
         }
@@ -466,7 +471,7 @@ impl RemoteFileService {
 
     fn probe(&self, backend: RemoteFileBackendKind) -> anyhow::Result<()> {
         match backend {
-            RemoteFileBackendKind::Sftp => self.sftp()?.list_dir(".").map(|_| ()),
+            RemoteFileBackendKind::Sftp => self.probe_sftp(),
             kind => self.shell(kind).probe(),
         }
     }
@@ -480,11 +485,18 @@ impl RemoteFileService {
     }
 
     pub(crate) fn export_sftp_service(&self) -> SftpService {
-        self.sftp_service.clone()
+        self.active_sftp().clone()
     }
 
-    fn sftp(&self) -> anyhow::Result<SftpService> {
-        Ok(self.sftp_service.clone())
+    fn sftp(&self) -> anyhow::Result<&SftpService> {
+        if self
+            .multiplex
+            .as_ref()
+            .is_some_and(SshMultiplexHandle::is_closed)
+        {
+            anyhow::bail!("SSH multiplex handle is closed");
+        }
+        Ok(self.active_sftp())
     }
 
     fn shell(&self, kind: RemoteFileBackendKind) -> ShellRemote {
@@ -509,7 +521,7 @@ impl RemoteFileService {
             .ok_or_else(|| anyhow::anyhow!("file source unavailable"))?;
         if kind == RemoteFileBackendKind::Sftp {
             return self
-                .sftp_service
+                .sftp()?
                 .list_completion_directory(path, limits, control, deadline);
         }
         self.require_display_path(path)?;
@@ -583,7 +595,7 @@ impl RemoteFileService {
             .ok_or_else(|| anyhow::anyhow!("file source unavailable"))?;
         if kind == RemoteFileBackendKind::Sftp {
             return self
-                .sftp_service
+                .sftp()?
                 .completion_target_is_directory(path, control, deadline);
         }
         self.require_display_path(path)?;
@@ -611,7 +623,7 @@ impl RemoteFileService {
                 .is_none_or(|kind| kind == RemoteFileBackendKind::Sftp),
             "lightweight listing requires SFTP"
         );
-        self.sftp_service
+        self.sftp()?
             .list_directory_lightweight(path, limits, control, deadline)
     }
 
@@ -626,7 +638,7 @@ impl RemoteFileService {
                 .is_none_or(|kind| kind == RemoteFileBackendKind::Sftp),
             "directory target probing requires SFTP"
         );
-        self.sftp_service
+        self.sftp()?
             .probe_directory_targets(paths, control, deadline)
     }
 
@@ -711,7 +723,7 @@ impl RemoteFileService {
             self.backend()? == RemoteFileBackendKind::Sftp,
             "Identity selection requires SFTP"
         );
-        self.sftp_service.identity_catalog(kind)
+        self.sftp()?.identity_catalog(kind)
     }
 
     pub fn remote_file_properties(
@@ -1930,7 +1942,7 @@ impl FileCopyRequest {
                 {
                     let bytes = source.sftp()?.copy_remote_path_to(
                         &source_path,
-                        &destination.sftp()?,
+                        destination.sftp()?,
                         &target,
                         control,
                         options.transfer_options().clone(),
