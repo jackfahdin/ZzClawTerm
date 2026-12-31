@@ -13,6 +13,7 @@ use crate::shortcuts;
 pub(crate) enum TitleMenuCommand {
     NewWindow,
     NewSession,
+    TemporaryConnection,
     DefaultSessionSettings,
     OpenFileManager,
     OpenAssets,
@@ -80,6 +81,7 @@ impl TitleMenuCommand {
         match self {
             Self::NewWindow => Box::new(crate::app_shell::NativeNewWindow),
             Self::NewSession => Box::new(shortcuts::NewSession),
+            Self::TemporaryConnection => Box::new(shortcuts::TemporarySshLink),
             Self::ZoomIn => Box::new(shortcuts::ZoomIn),
             Self::ZoomOut => Box::new(shortcuts::ZoomOut),
             Self::ResetZoom => Box::new(shortcuts::ResetZoom),
@@ -113,6 +115,7 @@ impl TitleMenuCommand {
                 | Self::ViewLogs
                 | Self::NewWindow
                 | Self::NewSession
+                | Self::TemporaryConnection
                 | Self::DefaultSessionSettings
                 | Self::OpenFileManager
                 | Self::OpenAssets

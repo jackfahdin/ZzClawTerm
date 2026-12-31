@@ -145,6 +145,10 @@ impl ZzClawTermApp {
                 self.prepare_title_menu(cx);
                 self.open_connection_editor(None, None, false, window, cx);
             }
+            TitleMenuCommand::TemporaryConnection => {
+                self.prepare_title_menu(cx);
+                self.open_temporary_ssh_link_dialog(window, cx);
+            }
             TitleMenuCommand::DefaultSessionSettings => {
                 self.prepare_title_menu(cx);
                 self.open_default_session_settings(window, cx);
@@ -336,6 +340,10 @@ impl ZzClawTermApp {
                 .icon("icons/conn/add.svg")
                 .shortcut(self.display_shortcut_for("tab.newSession", "Ctrl+Shift+T"))
                 .command(TitleMenuCommand::NewSession),
+            TitleMenuDefinition::action(t!("temporarySsh.title"))
+                .icon("icons/conn/flash.svg")
+                .shortcut(self.display_shortcut_for("tab.temporarySshLink", "Ctrl+Alt+N"))
+                .command(TitleMenuCommand::TemporaryConnection),
             TitleMenuDefinition::action(t!("menu.defaultSessionSettings"))
                 .icon("icons/settings.svg")
                 .command(TitleMenuCommand::DefaultSessionSettings),
@@ -769,7 +777,7 @@ mod tests {
 
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{AppRuntime, NativeUpdateInfo, RuntimeMode, uuid};
-    use zzclawterm_ui::ZzClawMenuItem;
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawMenuItem};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
@@ -839,6 +847,61 @@ mod tests {
             self.app
                 .update(cx, |app, cx| app.with_shortcut_action_handlers(root, cx))
         }
+    }
+
+    #[test]
+    fn file_menu_opens_temporary_connection_with_the_configured_shortcut() {
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        cx.update(zzclawterm_ui::init_components);
+        let app = menu_app(&mut cx);
+        let command = TitleMenuCommand::TemporaryConnection;
+        app.update(&mut cx, |app, cx| {
+            app.sync_component_theme(cx);
+            let mut settings = app.settings.summary().clone();
+            settings
+                .keybindings
+                .insert("tab.temporarySshLink".into(), "Ctrl+Alt+U".into());
+            app.settings.replace_summary(settings);
+            let items = app.title_file_menu_items(cx);
+            let index = items
+                .iter()
+                .position(|item| {
+                    item.kind == TitleMenuKind::Action(Some(TitleMenuCommand::NewSession))
+                })
+                .expect("new session");
+            let entry = &items[index + 1];
+            assert_eq!(entry.kind, TitleMenuKind::Action(Some(command.clone())));
+            assert_eq!(
+                entry.label.as_ref(),
+                rust_i18n::t!("temporarySsh.title").as_ref()
+            );
+            assert_eq!(entry.shortcut.as_deref(), Some("Ctrl+Alt+U"));
+            assert!(app.title_menu_command_enabled(&command, cx));
+            assert!(!command.needs_main_window());
+            assert!(
+                command
+                    .native_action()
+                    .as_any()
+                    .is::<crate::shortcuts::TemporarySshLink>()
+            );
+        });
+        let (_, window) = cx.add_window_view(|window, cx| {
+            let host = cx.new(|_| MenuCommandWindow);
+            zzclawterm_ui::zzclaw_root(host, window, cx)
+        });
+        window.update(|window, cx| {
+            window.activate_window();
+            let _ = window.draw(cx);
+            app.update(cx, |app, cx| {
+                app.execute_title_menu_command(&command, window, cx);
+                assert!(window.has_active_zzclaw_dialog(cx));
+                assert_eq!(
+                    app.shell.status(),
+                    rust_i18n::t!("sessionStatus.temporaryLinkOpened")
+                );
+            });
+        });
     }
 
     #[test]
@@ -1083,6 +1146,9 @@ mod tests {
                     assert!(!app.settings.summary().terminal_show_line_numbers);
                     assert!(!app.settings.summary().terminal_show_wrap_markers);
                     assert!(!app.title_menu_command_enabled(&TitleMenuCommand::NewWindow, cx));
+                    assert!(
+                        !app.title_menu_command_enabled(&TitleMenuCommand::TemporaryConnection, cx)
+                    );
                     assert!(app.title_menu_command_enabled(&TitleMenuCommand::About, cx));
                 });
             })

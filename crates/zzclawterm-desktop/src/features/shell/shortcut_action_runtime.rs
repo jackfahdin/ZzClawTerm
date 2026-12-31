@@ -241,7 +241,9 @@ impl ZzClawTermApp {
                     self.open_new_session_menu(anchor, cx);
                 }
             }
-            ShortcutId::TemporarySshLink => self.open_temporary_ssh_link_dialog(window, cx),
+            ShortcutId::TemporarySshLink => {
+                self.execute_title_menu_command(&TitleMenuCommand::TemporaryConnection, window, cx)
+            }
             ShortcutId::QuickSwitch => {
                 self.execute_title_menu_command(&TitleMenuCommand::QuickSwitch, window, cx)
             }

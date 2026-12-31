@@ -329,6 +329,9 @@ pub(crate) fn init(cx: &mut App) {
         cx.on_action(|_: &crate::shortcuts::NewSession, cx| {
             route(TitleMenuCommand::NewSession, cx)
         });
+        cx.on_action(|_: &crate::shortcuts::TemporarySshLink, cx| {
+            route(TitleMenuCommand::TemporaryConnection, cx)
+        });
         cx.on_action(|_: &crate::shortcuts::OpenSettings, cx| {
             route(TitleMenuCommand::OpenSettings, cx)
         });
