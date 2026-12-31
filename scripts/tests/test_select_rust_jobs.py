@@ -452,7 +452,7 @@ class WorkflowWiringTests(unittest.TestCase):
             events = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
             self.assertIn("  workflow_dispatch:", events)
             self.assertIn("  merge_group:\n    types: [checks_requested]", events)
-            branches = "[main, migration/gpui, migration/standalone-gpui]"
+            branches = "[master]"
             self.assertIn(f"  push:\n    branches: {branches}", events)
             self.assertIn(f"  pull_request:\n    branches: {branches}", events)
             self.assertNotRegex(events, r"(?m)^\s+paths(?:-ignore)?:")
