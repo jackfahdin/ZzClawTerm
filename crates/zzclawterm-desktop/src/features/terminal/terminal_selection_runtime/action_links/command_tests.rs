@@ -57,6 +57,7 @@ fn action_link_command_dispatch_and_menu_follow_current_insert_setting(cx: &mut 
                     state.model.clear_input();
                     state.model.phase = EditPhase::Ready;
                     let menu = ActionLinkMenuState {
+                        expanded: None,
                         generation: 1,
                         session_id: id.clone(),
                         x: px(0.),

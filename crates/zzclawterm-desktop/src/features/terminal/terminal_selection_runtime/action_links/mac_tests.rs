@@ -27,6 +27,7 @@ fn menu(session_id: &str, generation: u64) -> ActionLinkMenuState {
     )
     .remove(0);
     ActionLinkMenuState {
+        expanded: None,
         generation,
         session_id: session_id.into(),
         x: px(900.),
@@ -275,8 +276,8 @@ fn mac_copy_never_touches_the_wire_and_the_default_keeps_the_source_spelling(
     }
 }
 
-struct MenuHost {
-    app: Entity<ZzClawTermApp>,
+pub(super) struct MenuHost {
+    pub(super) app: Entity<ZzClawTermApp>,
 }
 
 impl Render for MenuHost {
@@ -304,7 +305,7 @@ impl Render for MenuHost {
     }
 }
 
-fn draw(cx: &mut VisualTestContext) {
+pub(super) fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
     cx.update(|window, cx| {
         let _ = window.draw(cx);

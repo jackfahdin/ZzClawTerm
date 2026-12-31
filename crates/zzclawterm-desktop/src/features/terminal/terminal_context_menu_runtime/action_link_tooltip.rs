@@ -23,6 +23,11 @@ impl ActionLinkTooltipPresentation {
                 activation_key: "terminal.actionLinkOpen",
                 icon_path: "icons/settings/link.svg",
             },
+            ActionLinkTarget::OpenNetworkTool { .. } => Self {
+                title_key: None,
+                activation_key: "terminal.actionLinkOpen",
+                icon_path: "icons/network.svg",
+            },
             ActionLinkTarget::OpenConnection { kind, saved_id, .. } => Self {
                 title_key: None,
                 activation_key: if saved_id.is_some() {

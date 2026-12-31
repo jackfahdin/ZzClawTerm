@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use gpui::{Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_core::mac_address::{MacAddressCase, MacAddressFormat};
 use zzclawterm_core::truncate_preview;
@@ -6,6 +8,7 @@ use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawT
 
 use crate::action_links::ActionLinkTarget;
 use crate::features::ZzClawTermApp;
+use crate::models::connections::ActionLinkGroup;
 
 use super::helpers::{clamp_menu_position, terminal_ctx_item_with_icon};
 
@@ -13,6 +16,10 @@ use super::helpers::{clamp_menu_position, terminal_ctx_item_with_icon};
 /// longest natural button is 135px; pinning all rows to 144px keeps one hit
 /// target and one hover surface, with slack for a different mono fallback.
 const MAC_SAMPLE_WIDTH: f32 = 144.;
+const GROUP_HEADER_HEIGHT: f32 = 52.;
+const MENU_ROW_HEIGHT: f32 = 28.;
+const MENU_PADDING: f32 = 4.;
+const SUBMENU_WIDTH: f32 = 300.;
 
 /// Split a MAC format sample into hex runs and separator runs so the
 /// separators can be highlighted. Samples are pure ASCII, so byte offsets are
@@ -48,24 +55,31 @@ impl ZzClawTermApp {
         if !self.action_link_source_is_active(&menu.session_id) {
             return div().into_any_element();
         }
+        let menu = Rc::new(menu);
+        let grouped = menu
+            .actions
+            .iter()
+            .any(|action| matches!(action.target, ActionLinkTarget::OpenNetworkTool { .. }));
         let is_mac = menu
             .actions
             .iter()
             .any(|action| action.mac_format.is_some());
         // MAC rows fit the shared menu width: the long sample sits on the left
         // and only a single `aa` chip sits on the right.
-        let menu_width = 260.;
         let (viewport_w, viewport_h) = self.shell.viewport_size();
+        let menu_width = 260_f32.min((viewport_w - 16.).max(0.));
+        let max_height = 360_f32.min((viewport_h - 16.).max(0.));
         let (menu_x, menu_y) = clamp_menu_position(
             f32::from(menu.x),
             f32::from(menu.y),
             menu_width,
-            360.,
+            max_height,
             viewport_w,
             viewport_h,
         );
+        let mut submenu = None;
         let mut items = div()
-            .max_h(px(360.))
+            .max_h(px(max_height))
             .overflow_y_scrollbar()
             .py_1()
             .flex()
@@ -73,7 +87,15 @@ impl ZzClawTermApp {
             .child(
                 div()
                     .px_3()
-                    .py_2()
+                    .when(grouped, |header| {
+                        header
+                            .h(px(GROUP_HEADER_HEIGHT))
+                            .flex_none()
+                            .flex()
+                            .flex_col()
+                            .justify_center()
+                    })
+                    .when(!grouped, |header| header.py_2())
                     .border_b_1()
                     .border_color(rgb(palette.border))
                     .child(
@@ -208,7 +230,72 @@ impl ZzClawTermApp {
                 );
             }
         } else {
+            let mut panel_items = div()
+                .max_h(px(max_height))
+                .overflow_y_scrollbar()
+                .py(px(MENU_PADDING))
+                .flex()
+                .flex_col();
+            let mut panel_rows = 0;
+            let mut anchor_index = 0;
+            if grouped {
+                for (index, (group, key, title, icon)) in [
+                    (
+                        ActionLinkGroup::NetworkTools,
+                        "network",
+                        rust_i18n::t!("terminal.actionLinkNetworkTools"),
+                        "icons/network.svg",
+                    ),
+                    (
+                        ActionLinkGroup::Connections,
+                        "connections",
+                        rust_i18n::t!("terminal.actionLinkConnections"),
+                        "icons/conn/connect.svg",
+                    ),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let open = menu.expanded == Some(group);
+                    if open {
+                        anchor_index = index;
+                    }
+                    let origin = menu.clone();
+                    let row = terminal_ctx_item_with_icon(
+                        palette,
+                        format!("action-link-menu-group-{key}"),
+                        title.to_string(),
+                        Some(zzclawterm_ui::icons::IconDef::mono(
+                            icon,
+                            palette.text_muted,
+                        )),
+                        Some("›".to_string()),
+                        cx.listener(move |this, _, _, cx| {
+                            if !this.action_link_source_is_active(&origin.session_id) {
+                                return;
+                            }
+                            if let Some(current) = this.terminal.menus.action_link_menu.as_mut()
+                                && current == origin.as_ref()
+                            {
+                                current.expanded = (!open).then_some(group);
+                                cx.notify();
+                            }
+                        }),
+                    );
+                    items = items.child(
+                        div()
+                            .flex_none()
+                            .debug_selector(move || format!("action-link-menu-group-{key}"))
+                            .when(open, |row| row.bg(rgb(palette.hover)))
+                            .child(row),
+                    );
+                }
+            }
             for action in &menu.actions {
+                let group = ActionLinkGroup::for_target(&action.target).filter(|_| grouped);
+                if group.is_some() && group != menu.expanded {
+                    continue;
+                }
                 let target = action.target.clone();
                 let command_preview = match &target {
                     ActionLinkTarget::ExecuteCommand(command) => Some(command.clone()),
@@ -216,7 +303,11 @@ impl ZzClawTermApp {
                 };
                 let origin = menu.clone();
                 let label = if action.is_default {
-                    format!("{} (default)", action.label)
+                    format!(
+                        "{} ({})",
+                        action.label,
+                        rust_i18n::t!("terminal.actionLinkDefaultBadge")
+                    )
                 } else {
                     action.label.clone()
                 };
@@ -227,6 +318,7 @@ impl ZzClawTermApp {
                     Some(zzclawterm_ui::icons::IconDef::mono(
                         match &target {
                             ActionLinkTarget::OpenUrl(_) => "icons/conn/connect.svg",
+                            ActionLinkTarget::OpenNetworkTool { .. } => "icons/network.svg",
                             ActionLinkTarget::OpenConnection { kind, .. } => {
                                 crate::action_links::connection_action_icon(*kind)
                             }
@@ -254,7 +346,51 @@ impl ZzClawTermApp {
                         .build(window, cx)
                     })
                 });
-                items = items.child(row);
+                if group.is_some() {
+                    panel_items = panel_items.child(div().flex_none().child(row));
+                    panel_rows += 1;
+                } else {
+                    items = items.child(row);
+                }
+            }
+
+            if panel_rows > 0 {
+                // A sibling shell escapes the primary panel's scroll clip.
+                let width = SUBMENU_WIDTH.min((viewport_w - 16.).max(0.));
+                let height =
+                    (panel_rows as f32 * MENU_ROW_HEIGHT + MENU_PADDING * 2.).min(max_height);
+                let right = menu_x + menu_width + MENU_PADDING;
+                let left = if right + width <= viewport_w - 8. {
+                    right
+                } else {
+                    menu_x - width - MENU_PADDING
+                };
+                let (x, y) = clamp_menu_position(
+                    left,
+                    menu_y + GROUP_HEADER_HEIGHT + anchor_index as f32 * MENU_ROW_HEIGHT,
+                    width,
+                    height,
+                    viewport_w,
+                    viewport_h,
+                );
+                submenu = Some(
+                    div()
+                        .id("action-link-submenu")
+                        .debug_selector(|| "action-link-submenu".into())
+                        .absolute()
+                        .left(px(x))
+                        .top(px(y))
+                        .w(px(width))
+                        .rounded_md()
+                        .border_1()
+                        .border_color(rgb(palette.border))
+                        .bg(self.shell_surface_color(palette.surface))
+                        .shadow_lg()
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+                        .on_click(|_, _, cx| cx.stop_propagation())
+                        .child(panel_items),
+                );
             }
         }
         div()
@@ -294,6 +430,7 @@ impl ZzClawTermApp {
                     .on_click(|_, _, cx| cx.stop_propagation())
                     .child(items),
             )
+            .children(submenu)
             .into_any_element()
     }
 }

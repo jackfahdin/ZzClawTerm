@@ -31,6 +31,7 @@ use std::time::Duration;
 
 use gpui::{AnyElement, Context};
 use rust_i18n::t;
+use zzclawterm_core::action_links::ActionLinkNetworkTool;
 use zzclawterm_core::models::networktools::NetworkToolsSettings;
 use zzclawterm_core::models::port_scan::PortScanSettings;
 use zzclawterm_store::StoreDomain;
@@ -213,6 +214,30 @@ impl ZzClawTermApp {
         let changed = state.apply_events(events);
         // Keep the header clock moving even on a tick with no results.
         state.tick_elapsed() || changed
+    }
+
+    /// Terminal links open the ordinary form. In particular a CIDR stays a
+    /// single editable value until the drawer validates the user's submission.
+    pub(in crate::features) fn open_network_tool_draft(
+        &mut self,
+        tool: ActionLinkNetworkTool,
+        target: String,
+        cx: &mut Context<Self>,
+    ) {
+        match tool {
+            ActionLinkNetworkTool::Ping => {
+                self.networktools.ping.link_draft = Some(target);
+                self.open_ping_window(cx);
+            }
+            ActionLinkNetworkTool::HostScan => {
+                self.networktools.host_scan.link_draft = Some(target);
+                self.open_host_scan_window(cx);
+            }
+            ActionLinkNetworkTool::PortScan => return self.open_port_scan_for(&target, cx),
+        }
+        // Open windows observe this notification. Newly created windows
+        // receive the notification from finish_open.
+        cx.notify();
     }
 
     /// Open the Ping Sweep child window; reopen if it was closed.
@@ -719,6 +744,49 @@ impl ZzClawTermApp {
             text,
             cx,
         );
+    }
+}
+
+#[cfg(test)]
+mod address_tests {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::test_support::{TestAppCleanup, TestConfigDir};
+    use zzclawterm_core::action_links::ActionLinkNetworkTool;
+
+    #[gpui::test]
+    fn address_links_only_prefill_tools_and_keep_previous_run_targets(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        let root = TestConfigDir::new("zzclawterm-address-tool-drafts");
+        let _cleanup = TestAppCleanup::new(cx);
+        let app = app_with_visible_local_session(cx, root.path(), "source");
+        app.update(cx, |app, cx| {
+            // Hold window creation pending so the draft is observable before
+            // the child window consumes it.
+            assert!(app.networktools.ping.begin_open());
+            assert!(app.networktools.host_scan.begin_open());
+            assert!(app.networktools.port_scan.begin_open());
+            app.networktools.ping.targets = vec!["192.0.2.8".into()].into();
+            app.networktools.host_scan.targets = vec!["192.0.2.9".into()];
+
+            for tool in [
+                ActionLinkNetworkTool::Ping,
+                ActionLinkNetworkTool::HostScan,
+                ActionLinkNetworkTool::PortScan,
+            ] {
+                let address = std::net::Ipv4Addr::new(192, 0, 2, 5);
+                app.open_network_tool_draft(tool, tool.target(address), cx);
+            }
+            let tools = &app.networktools;
+            assert_eq!(tools.ping.link_draft.as_deref(), Some("192.0.2.0/24"));
+            assert_eq!(tools.host_scan.link_draft.as_deref(), Some("192.0.2.0/24"));
+            assert_eq!(tools.port_scan.host_input(), "192.0.2.5");
+            assert_eq!(tools.ping.targets.as_ref(), ["192.0.2.8"]);
+            assert_eq!(tools.host_scan.targets, ["192.0.2.9"]);
+            assert!(tools.ping.runner().is_none());
+            assert!(tools.host_scan.runner().is_none());
+            assert!(tools.port_scan.runner().is_none());
+        });
     }
 }
 

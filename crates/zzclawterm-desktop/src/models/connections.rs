@@ -719,8 +719,25 @@ pub(crate) struct ActionLinkMenuAction {
     pub(crate) is_default: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ActionLinkGroup {
+    NetworkTools,
+    Connections,
+}
+
+impl ActionLinkGroup {
+    pub(crate) fn for_target(target: &ActionLinkTarget) -> Option<Self> {
+        match target {
+            ActionLinkTarget::OpenNetworkTool { .. } => Some(Self::NetworkTools),
+            ActionLinkTarget::OpenConnection { .. } => Some(Self::Connections),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ActionLinkMenuState {
+    pub(crate) expanded: Option<ActionLinkGroup>,
     /// Distinguishes reopened menus even at the same location in the same session.
     pub(crate) generation: u64,
     pub(crate) session_id: String,

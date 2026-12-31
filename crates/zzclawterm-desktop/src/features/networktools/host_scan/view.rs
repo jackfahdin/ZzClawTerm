@@ -92,6 +92,18 @@ impl HostScanWindow {
         let app_subscription = cx.observe(&app, |this, app, cx| {
             this.sync_locale(cx);
             this.apply_target_request(&app, cx);
+            if app.read(cx).networktools.host_scan.link_draft.is_some()
+                && let Some(target) =
+                    app.update(cx, |app, _| app.networktools.host_scan.link_draft.take())
+            {
+                this.target_error = None;
+                this.open_drawer(cx);
+                if let Some(drawer) = &this.drawer {
+                    drawer
+                        .form
+                        .update(cx, |state, cx| state.set_content(&target, cx));
+                }
+            }
             cx.notify();
         });
         // A request that opened this window is already reflected by the seed

@@ -63,6 +63,27 @@ impl ActionLinkAction {
     }
 }
 
+/// A terminal link can prefill an existing tool's form. The tool still owns
+/// target validation and the user's decision to start.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActionLinkNetworkTool {
+    Ping,
+    HostScan,
+    PortScan,
+}
+
+impl ActionLinkNetworkTool {
+    pub fn target(self, address: std::net::Ipv4Addr) -> String {
+        match self {
+            Self::Ping | Self::HostScan => {
+                let [a, b, c, _] = address.octets();
+                format!("{a}.{b}.{c}.0/24")
+            }
+            Self::PortScan => address.to_string(),
+        }
+    }
+}
+
 /// Exactly one execution target, shared by menu and modifier-click dispatch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ActionLinkTarget {
@@ -70,6 +91,10 @@ pub enum ActionLinkTarget {
     OpenUrl(String),
     CopyText(String),
     PasteText(String),
+    OpenNetworkTool {
+        tool: ActionLinkNetworkTool,
+        target: String,
+    },
     /// Snapshot only the public endpoint and identity. The desktop must
     /// revalidate the saved connection before starting a session.
     OpenConnection {
@@ -88,6 +113,7 @@ impl ActionLinkTarget {
             | Self::CopyText(text)
             | Self::PasteText(text) => text,
             Self::OpenConnection { host, .. } => host,
+            Self::OpenNetworkTool { target, .. } => target,
         }
     }
 }

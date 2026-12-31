@@ -114,8 +114,20 @@ impl PingWindow {
         chrome: ChildWindowChrome,
         cx: &mut Context<Self>,
     ) -> Self {
-        let app_subscription = cx.observe(&app, |this, _, cx| {
+        let app_subscription = cx.observe(&app, |this, app, cx| {
             this.sync_locale(cx);
+            if app.read(cx).networktools.ping.link_draft.is_some()
+                && let Some(target) =
+                    app.update(cx, |app, _| app.networktools.ping.link_draft.take())
+            {
+                this.target_error = None;
+                this.open_drawer(cx);
+                if let Some(drawer) = &this.drawer {
+                    drawer
+                        .form
+                        .update(cx, |state, cx| state.set_content(&target, cx));
+                }
+            }
             cx.notify();
         });
         Self {

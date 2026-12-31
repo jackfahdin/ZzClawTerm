@@ -476,6 +476,7 @@ impl ZzClawTermApp {
             .action_link_menu_generation
             .wrapping_add(1);
         self.terminal.menus.action_link_menu = Some(ActionLinkMenuState {
+            expanded: None,
             generation: self.terminal.menus.action_link_menu_generation,
             session_id,
             x: event.position().x,
@@ -651,6 +652,10 @@ impl ZzClawTermApp {
                 }
             }
             ActionLinkTarget::OpenUrl(url) => self.open_external_url_for_ui(&url, cx),
+            ActionLinkTarget::OpenNetworkTool { tool, target } => {
+                self.open_network_tool_draft(tool, target, cx);
+                return;
+            }
             ActionLinkTarget::OpenConnection {
                 kind,
                 host,

@@ -199,6 +199,9 @@ struct ConfigWindowEntry {
 /// nothing proportional to the size of the sweep.
 #[derive(Default)]
 pub struct PingState {
+    /// Consumed once by the window. A terminal link only changes the draft,
+    /// keeping the previous run and its results intact until the user starts.
+    pub(super) link_draft: Option<String>,
     pub window: ChildWindowSlot,
     runner: Option<(PingSweepRunner, BackgroundCleanup)>,
     pub targets: Arc<[String]>,
@@ -230,6 +233,7 @@ impl PingState {
         self.window.begin_open()
     }
     pub fn cancel_open(&mut self) {
+        self.link_draft = None;
         self.window.cancel_open();
     }
     pub fn finish_open(&mut self, handle: zzclawterm_ui::ZzClawWindowHandle) {
@@ -323,6 +327,7 @@ impl PingState {
         settle_elapsed_clock(&mut self.started_at, &mut self.last_elapsed_ms);
     }
     pub fn close(&mut self) {
+        self.link_draft = None;
         self.window.cancel_open();
         self.window = ChildWindowSlot::default();
         self.stop_runner();
@@ -450,6 +455,9 @@ impl HostScanRow {
 /// deep-copies the table per frame.
 #[derive(Default)]
 pub struct HostScanState {
+    /// Consumed once by the window. A terminal link only changes the draft,
+    /// keeping the previous run and its results intact until the user starts.
+    pub(super) link_draft: Option<String>,
     pub window: ChildWindowSlot,
     runner: Option<(HostScanRunner, BackgroundCleanup)>,
     /// Every probed host, keyed for a stable IP order. Rows are the alive subset.
@@ -486,6 +494,7 @@ impl HostScanState {
         self.window.begin_open()
     }
     pub fn cancel_open(&mut self) {
+        self.link_draft = None;
         self.window.cancel_open();
     }
     pub fn finish_open(&mut self, handle: ZzClawWindowHandle) {
@@ -494,6 +503,7 @@ impl HostScanState {
 
     /// Fill this tool's target draft with a host chosen elsewhere in the app.
     pub fn request_target(&mut self, ip: &str) {
+        self.link_draft = None;
         self.target_request_seq = self.target_request_seq.wrapping_add(1);
         self.target_request = Some((self.target_request_seq, ip.to_string()));
         self.targets = vec![ip.to_string()];
@@ -666,6 +676,7 @@ impl HostScanState {
 
     /// Close the window and stop the run.
     pub fn close(&mut self) {
+        self.link_draft = None;
         self.window.cancel_open();
         self.window = ChildWindowSlot::default();
         self.stop();
